@@ -32,13 +32,13 @@ Existing development: ZNOVA
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 3/32 steps closed, 1 deviation. Next: PROJECT_CONVENTIONS · Convenzioni del progetto in CLAUDE.md (action, skill init). Run: node .claude/nova/install.mjs next
+Playbook: 4/32 steps closed, 1 deviation. Next: BRANCH_AND_PR · Branch di sviluppo e pull request (action, skill cli-git). Run: node .claude/nova/install.mjs next
 
 ## A · Fondamenta
 
 - [x] **TOOLKIT_VERIFY** · Verifica degli strumenti del piano · _gate_ · `nova-wolf` · optional — done 2026-12-03 in 2 min, decided by A-01 Lead (deviation per decision of c.ferraro@key2.it): Recorded deviation per decision of c.ferraro@key2.it (docs/handoff.md, Decision): verify exit 1 only for cli-sap-odata (sap-odata CLI, required SYSTEM_TOOL); the steps that use it are skipped, OData read with Nova ARC-1 or marked manual. All else non-blocking: 92 AVAILABLE, 4 MISSING, 8 MANUAL. Report: docs/steps/TOOLKIT_VERIFY.md (deviation: closed while verify blocks: cli-sap-odata)
 - [x] **SKILLS_DISCOVERY** · Skill per le funzioni ancora da coprire · _action_ · `find-skills` · optional — done 2026-12-03 in 2 min: One uncovered function (IMPORT_QA_PROD). Ecosystem search by nova-researcher 2026-12-03: 0 candidates meeting the rule (5 non-official, installs unverified, rejected); npx not run (no downloads in sandbox). Gap text written in docs/steps/SKILLS_DISCOVERY.md; registration in the configurator left to a person (configurator unreachable: ECONNREFUSED), recorded as ask. IMPORT_QA_PROD stays by hand.
-- [ ] **PROJECT_CONVENTIONS** · Convenzioni del progetto in CLAUDE.md · _action_ · `init` · optional
+- [x] **PROJECT_CONVENTIONS** · Convenzioni del progetto in CLAUDE.md · _action_ · `init` · optional — done 2026-12-03 in 1 min: CLAUDE.md written (40 lines): purpose/type/target/release from the profile, layout, commands (npm install, npx abaplint, ARC-1 for activation/ABAP Unit/ATC, install.mjs next), working rule (one step at a time, no gate without evidence, no secrets, nova(<STEP>) commits), AskUserQuestion rule, guardrails.
 - [ ] **BRANCH_AND_PR** · Branch di sviluppo e pull request · _action_ · `cli-git` · optional
 - [ ] **SOURCES_CHECK** · Fonti SAP raggiungibili · _gate_ · `mcp-sap-docs` · optional
 - [ ] **CC_USAGE_SETUP** · Raccolta dell'uso in produzione attiva · _gate_ · a person's · optional
