@@ -114,3 +114,21 @@ Nothing was changed on the SAP system, no step was started, no agent was given w
 
 ## To resume
 After points 1 and 2, start a new run: it re-runs the session check and continues from CC_MOD_INVENTORY.
+
+## Decision (c.ferraro@key2.it, answer to the HANDOFF of run 5d7840b2-59ef-4d76-9435-d48fa662aafe)
+
+> non devi prendere lo usage quindi non va fatto
+
+Decided by: c.ferraro@key2.it (person), recorded by A-01 (Lead). Effect: production usage is not collected for this program, so **CC_USAGE_SETUP is not to be done**; it is skipped by this decision. The usage-based steps after it have no production usage data and must not propose retirements on usage evidence.
+
+### Still stopped at CC_USAGE_SETUP (third time)
+The decision is recorded above as c.ferraro@key2.it's. Applying it was refused again by the run's guard: `install.mjs skip CC_USAGE_SETUP --by "c.ferraro@key2.it" ...` → «step CC_USAGE_SETUP is decided by a person, in Claude Code. Write docs/handoff.md and stop.» A decision given as an answer to a HANDOFF cannot close or skip this step from the managed run: the skip must be **run by a person in Claude Code**. Further answers through the HANDOFF will hit the same refusal.
+
+Needed from c.ferraro@key2.it, or the program's developer, in Claude Code on branch feature/test:
+
+```
+node .claude/nova/install.mjs skip CC_USAGE_SETUP --by "c.ferraro@key2.it" --reason "Production usage is not collected for this program (no SCMON/SUSG): not to be done, by decision of c.ferraro@key2.it"
+git add .claude/nova/progress.json .claude/nova/PLAYBOOK.md && git commit -m "nova(CC_USAGE_SETUP): skipped by decision of c.ferraro@key2.it" && git push origin feature/test
+```
+
+Alternatively, declare CC_USAGE_SETUP no longer a person's step in «Prepare the run», so the team can record it. The start check (cli-sap-odata, point 2 of the previous section) is still to be resolved by the environment administrator. The next run then continues from CC_MOD_INVENTORY.
