@@ -1,6 +1,6 @@
 # Handoff — development "Test" (Nova WOLF, Claude Managed Agents)
 
-**Status:** stopped before any step. The start check of the session failed: «Ambiente non pronto (MANAGED)».
+**Status:** answered — resolved by the decision of c.ferraro@key2.it (below). The earlier run stopped before any step because the start check failed: «Ambiente non pronto (MANAGED)».
 
 ## What happened
 - `node .claude/nova/install.mjs session --managed --anthropic docx,pptx,pdf --mcp sap-developers,sap-docs,nova-arc-1` exited 1.
@@ -21,3 +21,12 @@ This sandbox must not download or install programs, so the tool was not installe
 
 ## To resume
 Once cli-sap-odata is available in the environment (or its steps are declared a person's), start a new run: it re-runs the session check and continues from TOOLKIT_VERIFY.
+
+## Decision (c.ferraro@key2.it, answer to the HANDOFF of run 00549b0e-3285-42dd-94ce-36f7f315ba8c)
+
+> Salta i passi che usano la CLI sap-odata: in questo ambiente non c'è. Leggi i servizi OData con Nova ARC-1 se serve, altrimenti segnali come da fare a mano e prosegui con gli altri passi.
+
+Decided by: c.ferraro@key2.it (person), recorded by A-01 (Lead) in the next run. Effect:
+- cli-sap-odata stays MISSING in this environment; it no longer stops the run.
+- The steps that use the sap-odata CLI (skill `sap-odata-cli`) are skipped: where an OData service has to be read, Nova ARC-1 reads it; otherwise the step is marked to be done by hand and the run goes on.
+- TOOLKIT_VERIFY records cli-sap-odata in its report under this decision.
