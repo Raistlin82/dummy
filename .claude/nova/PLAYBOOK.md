@@ -32,7 +32,7 @@ Existing development: ZNOVA
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 2/32 steps closed. Next: TOOLKIT_VERIFY · Verifica degli strumenti del piano (gate, skill nova-wolf). Run: node .claude/nova/install.mjs next
+Playbook: 9/32 steps closed. Next: TOOLKIT_VERIFY · Verifica degli strumenti del piano (gate, skill nova-wolf). Run: node .claude/nova/install.mjs next
 
 ## A · Fondamenta
 
@@ -41,7 +41,7 @@ Playbook: 2/32 steps closed. Next: TOOLKIT_VERIFY · Verifica degli strumenti de
 - [ ] **PROJECT_CONVENTIONS** · Convenzioni del progetto in CLAUDE.md · _action_ · `init` · optional
 - [ ] **BRANCH_AND_PR** · Branch di sviluppo e pull request · _action_ · `cli-git` · optional
 - [ ] **SOURCES_CHECK** · Fonti SAP raggiungibili · _gate_ · `mcp-sap-docs` · optional
-- [x] **CC_USAGE_SETUP** · Raccolta dell'uso in produzione attiva · _gate_ · a person's · optional — done 2026-12-03, decided by c.ferraro: Test: SCMON/SUSG non attivi, scritto in docs/program/usage.md
+- [-] **CC_USAGE_SETUP** · Raccolta dell'uso in produzione attiva · _gate_ · a person's · optional — skipped 2026-12-03: Dati d'uso non disponibili: facoltativi in questo programma
 - [ ] **CC_MOD_INVENTORY** · Inventario delle modifiche al codice SAP e delle note · _action_ · `mcp-nova-arc-1` · delegated to A-04 · optional
 - [ ] **CC_MOD_DECISION** · Decisione su ogni modifica e su ogni nota · _approval_ · `mcp-nova-arc-1` · optional
 - [ ] **CC_MOD_CLEANUP** · Pulizia delle modifiche e delle note nel sistema di sviluppo · _gate_ · `mcp-nova-arc-1` · optional
@@ -50,27 +50,27 @@ Playbook: 2/32 steps closed. Next: TOOLKIT_VERIFY · Verifica degli strumenti de
 
 - [ ] **CC_PERIMETER** · Perimetro del programma · _action_ · `setup-abap-mirror` · delegated to A-04 · optional
 - [-] **CC_INVENTORY_DOCS** · Inventario documentato del perimetro · _action_ · not done · delegated to A-04 · optional — skipped , decided by the rigor of the development (STANDARD): Solo nel livello di rigore Completo: si aggiunge con una scelta sulla funzione
-- [ ] **CC_USAGE** · Uso a runtime del perimetro · _action_ · `sap-unused-code` · delegated to A-16 · optional
+- [-] **CC_USAGE** · Uso a runtime del perimetro · _action_ · `sap-unused-code` · delegated to A-16 · optional — skipped 2026-12-03: Dati d'uso non disponibili: facoltativi in questo programma
 - [ ] **CC_DOSSIER** · Dossier dall'ECC di partenza · _action_ · `sap-migration-dossier` · delegated to A-04 · optional
-- [ ] **CC_RETIRE_CANDIDATES** · Candidati al ritiro · _action_ · `sap-unused-code` · delegated to A-16 · optional
+- [-] **CC_RETIRE_CANDIDATES** · Candidati al ritiro · _action_ · `sap-unused-code` · delegated to A-16 · optional — skipped 2026-12-03: Dati d'uso non disponibili: facoltativi in questo programma
 - [ ] **CR_DISCOVER** · Discover su tutto il perimetro · _action_ · `sap-erp-clean-core-refactor` · delegated to A-04 · optional
 - [ ] **CR_ESTIMATE** · Stima di tutto il perimetro · _action_ · `sap-erp-clean-core-refactor` · delegated to A-13 · optional
 - [ ] **CC_ARCH_DIAGRAMS** · Mappa del codice custom del programma in draw.io · _action_ · `drawio` · delegated to A-14 · optional · challenge required
 - [ ] **CC_AS_IS_REPORT** · Documento di analisi AS-IS del programma · _action_ · NOVA toolkit · delegated to A-14 · optional
 - [ ] **CC_WAVE_PLAN** · Piano delle wave · _action_ · NOVA toolkit · delegated to A-13 · optional
 - [ ] **CC_WAVES_RUN** · Wave in parallelo · _action_ · NOVA toolkit · optional
-- [ ] **CC_RETIRE_CONFIRM** · Conferma della quarantena, oggetto per oggetto · _approval_ · a person's · optional
+- [-] **CC_RETIRE_CONFIRM** · Conferma della quarantena, oggetto per oggetto · _approval_ · a person's · optional — skipped 2026-12-03: Dati d'uso non disponibili: facoltativi in questo programma
 ## D · Quality gate
 
 - [ ] **CC_ATC_CLEAN_CORE_SETUP** · Variante ATC Clean Core del programma · _action_ · `mcp-nova-arc-1` · optional
 - [ ] **CC_ATC_GOVERNANCE** · Esenzioni e baseline ATC del programma · _action_ · `sap-clean-core-atc` · optional
 - [ ] **CR_GOVERN** · Registro Clean Core del sistema · _action_ · `sap-erp-clean-core-refactor` · delegated to A-07 · optional
-- [ ] **CC_RETIRE_QUARANTINE** · Quarantena degli oggetti confermati · _action_ · `mcp-nova-arc-1` · delegated to A-16 · optional
-- [ ] **CC_RETIRE_USAGE** · Controllo dell'uso in quarantena · _action_ · `mcp-nova-arc-1` · delegated to A-16 · optional
+- [-] **CC_RETIRE_QUARANTINE** · Quarantena degli oggetti confermati · _action_ · `mcp-nova-arc-1` · delegated to A-16 · optional — skipped 2026-12-03: Dati d'uso non disponibili: facoltativi in questo programma
+- [-] **CC_RETIRE_USAGE** · Controllo dell'uso in quarantena · _action_ · `mcp-nova-arc-1` · delegated to A-16 · optional — skipped 2026-12-03: Dati d'uso non disponibili: facoltativi in questo programma
 ## E · Release & handover
 
-- [ ] **CC_RETIRE_DELETE** · Cancellazione degli oggetti ritirati · _action_ · `sap-transport-review` · delegated to A-16 · optional
-- [ ] **CC_RETIRE_RELEASED** · Cancellazione rilasciata, letta da Nova in SAP · _gate_ · NOVA toolkit · delegated to A-12 · optional
+- [-] **CC_RETIRE_DELETE** · Cancellazione degli oggetti ritirati · _action_ · `sap-transport-review` · delegated to A-16 · optional — skipped 2026-12-03: Dati d'uso non disponibili: facoltativi in questo programma
+- [-] **CC_RETIRE_RELEASED** · Cancellazione rilasciata, letta da Nova in SAP · _gate_ · NOVA toolkit · delegated to A-12 · optional — skipped 2026-12-03: Dati d'uso non disponibili: facoltativi in questo programma
 - [ ] **IMPORT_QA_PROD** · Import in qualità e produzione · _gate_ · by hand · optional
 - [ ] **CC_FINAL_REPORT** · Documento finale del programma · _action_ · NOVA toolkit · delegated to A-14 · optional
 - [ ] **CC_PROGRAM_CLOSE** · Chiusura del programma · _gate_ · `sap-clean-core-atc` · optional
