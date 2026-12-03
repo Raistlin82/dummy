@@ -230,3 +230,31 @@ Decided by: c.ferraro@key2.it (person), recorded by A-01 (Lead).
 **Resolved.** The branch now has the person's commit 81d60ef «Clean Core: dati d'uso facoltativi, sap-odata non necessaria» (Gabriele Rendina, 2026-12-03 17:19 +0100). It records in progress.json that CC_USAGE_SETUP, CC_USAGE, CC_RETIRE_CANDIDATES, CC_RETIRE_CONFIRM, CC_RETIRE_QUARANTINE, CC_RETIRE_USAGE, CC_RETIRE_DELETE and CC_RETIRE_RELEASED are skipped, decided by c.ferraro@key2.it («Dati d'uso facoltativi: non disponibili»). It also updates the manifest so that sap-odata is no longer needed. The run's own `skip` of CC_USAGE_SETUP was refused again, as expected, but it is no longer needed.
 
 The start check, re-run: **«Ambiente pronto (MANAGED)»**, exit 0, 104 entries checked; preflight.json committed. Playbook: 15/32 steps closed. The run continues from **CC_MOD_INVENTORY**.
+
+
+---
+
+# Handoff — run after the decision of run cab836e3 (stopped at CC_MOD_INVENTORY)
+
+**Status:** CC_USAGE_SETUP is resolved, skipped by the person (commit 81d60ef). The start check is ready. Playbook: 15/32 steps closed. **CC_MOD_INVENTORY was started and run, but it is left open** because its inventory could not be made.
+
+## What was done in CC_MOD_INVENTORY
+- nova-researcher answered the documentation questions: docs/research/CC_MOD_INVENTORY-research.md, read 2026-12-03.
+- A copy of the Lead, acting as A-04, worked read-only through Nova ARC-1. Its result is in docs/program/modifications.md, with an empty registry in docs/program/registry/mod-inventory.json. Each point below was checked on the system:
+  - ATC variants: ABAP_CLEAN_CORE_DEVELOPMENT and Z_CLEAN_CORE exist.
+  - ATC with Z_CLEAN_CORE on the 7 ZNOVA* packages ran complete, with no finding from a modification check. These runs cover only Z objects, so they cannot show modifications to SAP objects.
+  - ATC with ABAP_CLEAN_CORE_DEVELOPMENT processed 0 objects.
+- **SMODILOG / SMODISRC could not be read.** SAPRead TABLE_QUERY was refused by the run's guard three times: twice in the step's thread, once from the Lead. The message was «table data is read only in the steps that declare it (CC_MOD_INVENTORY, …), not in a step not known». The step was started (progress.json, committed in 34ca137) and staged, but the guard did not link the calls of the step's thread to CC_MOD_INVENTORY.
+- MODIFICATIONS_FOUND and SAP_NOTES_FOUND are therefore **not known**, which is not the same as zero. The step is not closed: closing it would mean volumes or an inventory without evidence.
+
+The next step, **CC_MOD_DECISION**, is always run by a person in Claude Code, so the run would stop there in any case.
+
+## What is needed, from whom, and why
+| # | What | From whom | Why |
+|---|---|---|---|
+| 1 | The data the step asks from a person, in SAP GUI on S4H, saved with the date in docs/program/exports/: the **SE95 export** of all modified SAP objects (type, name, package, with or without Modification Assistant, DDIC, last change, user, request); the **SPDD and SPAU entries still open**, with their objects; the **SNOTE notes** with their status (obsolete, to adjust, DDIC objects created by hand, Note 2513585); optionally an **SE16 extract of SMODILOG** with INACTIVE = space. | Developer or Basis of S4H | Without them, or without SMODILOG, the inventory has no source and the volumes are unknown. |
+| 2 | Confirm in SCI/ADT whether the ATC variant **Z_CLEAN_CORE** contains «Search for customer modifications» and its parameter «Only Business Modifications» (Note 3679781). Also say why ABAP_CLEAN_CORE_DEVELOPMENT processes 0 objects through ADT. | Developer / ATC administrator | So that modifications can be counted, and business modifications counted apart. |
+| 3 | Make the run's guard recognise the calls of a step thread (brief «Step CC_MOD_INVENTORY: …») as that step. Otherwise SMODILOG can never be read in an unattended run. | Whoever configures the run / the executor | The step declares the table reads, but the guard refused them as «not in a step not known». |
+| 4 | Then, in Claude Code: complete CC_MOD_INVENTORY from the exports, or let the next run do it, and decide CC_MOD_DECISION (a person's step). | c.ferraro@key2.it / the program's developer | CC_MOD_DECISION is always a person's. |
+
+Still open from before: Nova ARC-1 transport access returns HTTP 400 for KEY2_DEV; package ZNOVA_CLEAN does not exist on S4H.
