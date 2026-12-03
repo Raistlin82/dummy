@@ -32,7 +32,7 @@ Existing development: ZNOVA
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 6/32 steps closed, 1 deviation. Next: CC_USAGE_SETUP · Raccolta dell'uso in produzione attiva (gate). Run: node .claude/nova/install.mjs next
+Playbook: 7/32 steps closed, 1 deviation. Next: CC_USAGE_SETUP · Raccolta dell'uso in produzione attiva (gate). Run: node .claude/nova/install.mjs next
 
 ## A · Fondamenta
 
@@ -71,7 +71,7 @@ Playbook: 6/32 steps closed, 1 deviation. Next: CC_USAGE_SETUP · Raccolta dell'
 
 - [ ] **CC_RETIRE_DELETE** · Cancellazione degli oggetti ritirati · _action_ · `sap-transport-review` · delegated to A-16 · optional
 - [ ] **CC_RETIRE_RELEASED** · Cancellazione rilasciata, letta da Nova in SAP · _gate_ · NOVA toolkit · delegated to A-12 · optional
-- [ ] **IMPORT_QA_PROD** · Import in qualità e produzione · _gate_ · by hand · optional
+- [-] **IMPORT_QA_PROD** · Import in qualità e produzione · _gate_ · by hand · optional — skipped 2026-12-03, decided by c.ferraro@key2.it: Decision of c.ferraro@key2.it (docs/handoff.md): Clean Core-only program, the import into QA and production does not concern it and is manual
 - [ ] **CC_FINAL_REPORT** · Documento finale del programma · _action_ · NOVA toolkit · delegated to A-14 · optional
 - [ ] **CC_PROGRAM_CLOSE** · Chiusura del programma · _gate_ · `sap-clean-core-atc` · optional
 

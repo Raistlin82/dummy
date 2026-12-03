@@ -68,3 +68,22 @@ node .claude/nova/install.mjs skip CC_USAGE_SETUP --by "c.ferraro@key2.it" --rea
 ```
 
 Needed from: c.ferraro@key2.it, or the developer of the program, in Claude Code.
+
+## Decision (c.ferraro@key2.it, answer to the HANDOFF of run 3dcd3e3a-f71b-4e62-8d7d-30af4d133a6d)
+
+> Programma solo Clean Core: l'import in QA e produzione non riguarda questo programma, è manuale. Registra la lacuna se serve e prosegui verso i passi Clean Core.
+
+Decided by: c.ferraro@key2.it (person), recorded by A-01 (Lead). Effect:
+- **IMPORT_QA_PROD** does not concern this Clean Core-only program. The import into QA and production is manual, outside the program, and the step is skipped by this decision.
+- The **gap** of IMPORT_QA_PROD (no skill in the ecosystem, docs/steps/SKILLS_DISCOVERY.md) is recorded as an open task for the catalog admin (`ask` on SKILLS_DISCOVERY). The configurator cannot be reached from the sandbox, so it is registered there when someone logs in.
+
+IMPORT_QA_PROD was skipped in this run, `--by "c.ferraro@key2.it"`, with this decision as the reason.
+
+### Still stopped at CC_USAGE_SETUP
+The skip of **CC_USAGE_SETUP**, which c.ferraro@key2.it decided in the previous answer, has not been recorded yet: the playbook still names it as the next step. The run's guard allows it only from Claude Code, by a person. Needed from c.ferraro@key2.it or the program's developer, in Claude Code:
+
+```
+node .claude/nova/install.mjs skip CC_USAGE_SETUP --by "c.ferraro@key2.it" --reason "CC_USAGE_SETUP cannot be done (no SCMON/SUSG production usage collection): skipped by decision of c.ferraro@key2.it"
+```
+
+Then commit and push `.claude/nova/progress.json`. The next run continues from CC_MOD_INVENTORY.
