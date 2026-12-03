@@ -30,3 +30,26 @@ Decided by: c.ferraro@key2.it (person), recorded by A-01 (Lead) in the next run.
 - cli-sap-odata stays MISSING in this environment; it no longer stops the run.
 - The steps that use the sap-odata CLI (skill `sap-odata-cli`) are skipped: where an OData service has to be read, Nova ARC-1 reads it; otherwise the step is marked to be done by hand and the run goes on.
 - TOOLKIT_VERIFY records cli-sap-odata in its report under this decision.
+
+---
+
+# Handoff — run after the decision (stopped at CC_USAGE_SETUP)
+
+**Status:** stopped because the next step, **CC_USAGE_SETUP** (Raccolta dell'uso in produzione attiva), is always done by a person in Claude Code.
+
+Closed in this run: TOOLKIT_VERIFY (recorded deviation, by the decision above), SKILLS_DISCOVERY, PROJECT_CONVENTIONS, BRANCH_AND_PR, SOURCES_CHECK. Playbook: 7/32 steps closed.
+
+## What is needed, from whom, and why
+- **From Basis (production system), with dates**, for CC_USAGE_SETUP. Removing unused code and analysing usage only make sense with at least one year of production usage data (Custom Code Migration Guide 2025, 1.2):
+  - SCMON active in production with daily aggregation, and SUSG collecting its data (/SDF/SCMON on releases without SCMON, SAP Note 2679723);
+  - the start date of the collection, to be written in docs/program/usage.md;
+  - how the data will arrive, since production is never connected: SUSG snapshots transferred by Basis into the development system S4H (from file or via RFC), or their export in docs/program/exports/, with the date and the period covered.
+  - If collection starts now, the program goes on, but CC_USAGE proposes no retirements until 12 months are covered, unless a person accepts a shorter period.
+- The developer closes CC_USAGE_SETUP in Claude Code with that evidence (`node .claude/nova/install.mjs done CC_USAGE_SETUP --evidence "..."`).
+
+## Open points found on the way (not blocking now)
+- **Transport access through Nova ARC-1 returns HTTP 400** for user KEY2_DEV (SAPTransport list; authProbe transportAccess=false), although the plan expects transport writes. Basis or the ARC-1 admin must fix this before the steps that need a transport (CC_MOD_CLEANUP, CC_RETIRE_*).
+- Package **ZNOVA_CLEAN** (an allowed write package) does not exist on S4H; the manifest's tools package is `$ZNOVA`, but the system has ZNOVA_TOOLS. This needs checking at CC_SYSTEM_READY / CC_PERIMETER.
+- The system did not confirm the release and client (SAPRead COMPONENTS returned an empty list). CC_SYSTEM_READY should confirm them.
+- For the catalog admins: register the SKILLS_DISCOVERY gap for IMPORT_QA_PROD (text in docs/steps/SKILLS_DISCOVERY.md; the configurator could not be reached). Required plan servers that no step uses: mcp-adt-sap and mcp-btp-admin (docs/steps/SOURCES_CHECK.md §5).
+- sap-developers can be searched only by the Lead and its copies, while all documentation lookups go to nova-researcher, which does not have that server. Give nova-researcher the server, or accept the describe call as its test.
