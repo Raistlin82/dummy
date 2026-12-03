@@ -87,3 +87,30 @@ node .claude/nova/install.mjs skip CC_USAGE_SETUP --by "c.ferraro@key2.it" --rea
 ```
 
 Then commit and push `.claude/nova/progress.json`. The next run continues from CC_MOD_INVENTORY.
+
+
+---
+
+# Handoff — run of 2026-12-03 15:13 UTC (stopped before any step)
+
+**Status:** stopped before any step. Two reasons, either of which stops the run:
+
+1. **Start check not ready.** `node .claude/nova/install.mjs session --managed --anthropic docx,pptx,pdf --mcp sap-developers,sap-docs,nova-arc-1` exited 1: «Ambiente non pronto (MANAGED): 1 missing … cli-sap-odata». The check is in `.claude/nova/preflight.json` (committed with this handoff): 104 entries, 93 PRESENT, 5 MISSING, 6 UNVERIFIED. c.ferraro@key2.it already decided that the steps using the sap-odata CLI are skipped (decision above), but the start check of the managed environment still counts cli-sap-odata as blocking, and the run's rules stop at a failed start check.
+2. **The next step is a person's.** `node .claude/nova/install.mjs wait --clear`: no step waits outside the run. `status`: 7/32 steps closed, 1 deviation; next is **CC_USAGE_SETUP** (Raccolta dell'uso in produzione attiva, gate). It is always run by a person in Claude Code. c.ferraro@key2.it decided to skip it, but the run's guard refuses `skip` for this step from the sandbox, so the skip is still not recorded.
+
+Nothing was changed on the SAP system, no step was started, no agent was given work.
+
+## What is needed, from whom, and why
+| # | What | From whom | Why |
+|---|---|---|---|
+| 1 | Record the skip of CC_USAGE_SETUP in Claude Code: `node .claude/nova/install.mjs skip CC_USAGE_SETUP --by "c.ferraro@key2.it" --reason "CC_USAGE_SETUP cannot be done (no SCMON/SUSG production usage collection): skipped by decision of c.ferraro@key2.it"`, then commit and push `.claude/nova/progress.json` and `.claude/nova/PLAYBOOK.md` on feature/test. | c.ferraro@key2.it, or the program's developer, in Claude Code | Only a person in Claude Code may close or skip CC_USAGE_SETUP; without it every run stops here. |
+| 2 | Make the start check pass for cli-sap-odata: add the CLI `sap-odata` 0.2.0 to the packages of the managed environment (`wolf managed-setup --packages <file.json>`), **or** declare the steps that use the skill `sap-odata-cli` as a person's in «Prepare the run», so that the check no longer blocks. | Administrator of the managed environment / the person who prepares the run | The person's decision to skip those steps is recorded in this file, but the start check of the managed environment still reports cli-sap-odata as missing and blocking; this sandbox must not install it. |
+
+## Reported, not blocking (for information)
+- MISSING, not blocking in the managed check: security-guidance (plugin; listed as required by `session`), cli-drawio, cli-graphify, cli-piper.
+- UNVERIFIED (claude.ai account skills, not synced here): docx, file-reading, pdf, pdf-reading, pptx, xlsx.
+- Not linked in this run: btp-administration, exa.
+- The open points of the earlier handoff stay open (Nova ARC-1 transport access HTTP 400 for KEY2_DEV; package ZNOVA_CLEAN missing on S4H; release and client not confirmed).
+
+## To resume
+After points 1 and 2, start a new run: it re-runs the session check and continues from CC_MOD_INVENTORY.
