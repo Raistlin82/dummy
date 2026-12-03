@@ -45,7 +45,7 @@ Playbook: 1/32 steps closed. Next: TOOLKIT_VERIFY · Verifica degli strumenti de
 - [ ] **CC_MOD_INVENTORY** · Inventario delle modifiche al codice SAP e delle note · _action_ · `mcp-nova-arc-1` · delegated to A-04 · optional
 - [ ] **CC_MOD_DECISION** · Decisione su ogni modifica e su ogni nota · _approval_ · `mcp-nova-arc-1` · optional
 - [ ] **CC_MOD_CLEANUP** · Pulizia delle modifiche e delle note nel sistema di sviluppo · _gate_ · `mcp-nova-arc-1` · optional
-- [ ] **CC_SYSTEM_READY** · Sistema del programma pronto · _gate_ · `bootstrap-system-context` · delegated to A-00 · optional
+- [ ] **CC_SYSTEM_READY** · Sistema del programma pronto · _gate_ · `bootstrap-system-context` · optional
 ## B · Discovery & Design
 
 - [ ] **CC_PERIMETER** · Perimetro del programma · _action_ · `setup-abap-mirror` · delegated to A-04 · optional
