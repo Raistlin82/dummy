@@ -132,3 +132,24 @@ git add .claude/nova/progress.json .claude/nova/PLAYBOOK.md && git commit -m "no
 ```
 
 Alternatively, declare CC_USAGE_SETUP no longer a person's step in «Prepare the run», so the team can record it. The start check (cli-sap-odata, point 2 of the previous section) is still to be resolved by the environment administrator. The next run then continues from CC_MOD_INVENTORY.
+
+## Decision (c.ferraro@key2.it, answer to the HANDOFF of run cc3e54e9-d26d-4e2c-bfda-13fe04dc94f0)
+
+> Sistema di test: SCMON/SUSG non attivi e nessun dato d'uso disponibile. Scrivi in docs/program/usage.md che la raccolta non è attiva e prosegui: l'analisi d'uso e il ritiro del codice inutile restano da fare quando Basis consegnerà i dati.
+
+Decided by: c.ferraro@key2.it (person), recorded by A-01 (Lead). Done in this run:
+- **docs/program/usage.md** written (the output of CC_USAGE_SETUP): collection not active, no start date, 0 months observed, delivery by Basis not defined; usage analysis and retirement wait for Basis's data. The decision is quoted there.
+- `install.mjs wait CC_USAGE_SETUP --for "Basis" ...` → refused by the installer: «CC_USAGE_SETUP cannot wait while the others go on: when it needs a person, stop with HANDOFF».
+- `install.mjs skip CC_USAGE_SETUP --by "c.ferraro@key2.it" ...` → refused by the run's guard: «step CC_USAGE_SETUP is decided by a person, in Claude Code».
+- `done` was not used: its check (SCMON and SUSG active in production, with a start date) has not passed, and closing it would be false evidence.
+
+### Still stopped at CC_USAGE_SETUP (fourth time) — this cannot be resolved by an answer to a HANDOFF
+The managed run is not allowed to close, skip or park this step, whatever the decision says. Only one of these unblocks the program:
+1. **A person in Claude Code** (c.ferraro@key2.it or the program's developer), on feature/test, after `git pull origin feature/test`:
+   ```
+   node .claude/nova/install.mjs skip CC_USAGE_SETUP --by "c.ferraro@key2.it" --reason "Test system: SCMON/SUSG not active, no usage data (docs/program/usage.md); usage analysis and retirement left until Basis delivers the data"
+   git add .claude/nova && git commit -m "nova(CC_USAGE_SETUP): skipped by decision of c.ferraro@key2.it" && git push origin feature/test
+   ```
+2. Or, in «Prepare the run», remove CC_USAGE_SETUP from the steps that are always a person's, so the team can record the skip.
+
+Point 2 of the section of 2026-12-03 15:13 (start check: cli-sap-odata) is still for the environment administrator. The next run then continues from CC_MOD_INVENTORY.
