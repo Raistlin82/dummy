@@ -1,0 +1,1191 @@
+{
+  "schema": "nova-inventory/1",
+  "checkedAt": "2026-12-03T14:43:16.534Z",
+  "development": {
+    "id": "ce701536-65ed-4946-9dd3-00fb26565ce2",
+    "title": "Test",
+    "planCalculatedAt": "2026-12-03T14:29:43.970Z"
+  },
+  "installation": {
+    "host": "vm",
+    "cloud": false,
+    "place": "MANAGED",
+    "project": "dummy"
+  },
+  "summary": {
+    "entries": 104,
+    "PRESENT": 93,
+    "OUTDATED": 0,
+    "MISSING": 5,
+    "UNVERIFIED": 6,
+    "blocking": ["cli-sap-odata"]
+  },
+  "items": [
+    {
+      "id": "abap",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/abap",
+      "version": "422f5c7622e7",
+      "detail": ".claude/nova/skills-store/skills/abap",
+      "pin": "422f5c7622e7e42b9000b532b71cc23b9d0e6a44882a7ee242bc085dd440ac8a"
+    },
+    {
+      "id": "abap-cloud",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/abap-cloud",
+      "version": "c2a7f3ecfd5c",
+      "detail": ".claude/nova/skills-store/skills/abap-cloud",
+      "pin": "c2a7f3ecfd5c9591b7f1d0ca354cc91c1fde2cfb5af5d445a0e5d99f70f6ac33"
+    },
+    {
+      "id": "abap-cloud-migration",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/abap-cloud-migration",
+      "version": "c645db31b8e3",
+      "detail": ".claude/nova/skills-store/skills/abap-cloud-migration",
+      "pin": "c645db31b8e3691cea16d53f296d94d219f726a2a7ada12136fe416f0c4e2374"
+    },
+    {
+      "id": "abap-sql-amdp",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/abap-sql-amdp",
+      "version": "f8fd7795ce1c",
+      "detail": ".claude/nova/skills-store/skills/abap-sql-amdp",
+      "pin": "f8fd7795ce1cf21157c7adb91b52b4a2812f653500ec93fb7bc783208e080249"
+    },
+    {
+      "id": "abap-unit-testing",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/abap-unit-testing",
+      "version": "d76cfc5ec625",
+      "detail": ".claude/nova/skills-store/skills/abap-unit-testing",
+      "pin": "d76cfc5ec6257d46404f548131b33da2c972aa5b575d68766d5a653338068fe8"
+    },
+    {
+      "id": "abapgit",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/abapgit",
+      "version": "5510021d5d9e",
+      "detail": ".claude/nova/skills-store/skills/abapgit",
+      "pin": "5510021d5d9e5a810d0d0d0a294d58fb2bb63bcb77eec4f6509c8bb173d81c00"
+    },
+    {
+      "id": "atc-cloudification",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/atc-cloudification",
+      "version": "fe442ca9552e",
+      "detail": ".claude/nova/skills-store/skills/atc-cloudification",
+      "pin": "fe442ca9552ea9368a0963874e244cd10b511fc4235bb9230a2e7d717a5ebf25"
+    },
+    {
+      "id": "authorization-iam",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/authorization-iam",
+      "version": "cb6a2cb7d973",
+      "detail": ".claude/nova/skills-store/skills/authorization-iam",
+      "pin": "cb6a2cb7d9730ae466bd67a4f1bcf204e7e24deece333d2f31329389e24dd0bf"
+    },
+    {
+      "id": "bootstrap-system-context",
+      "method": "REPO_SKILL",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/bootstrap-system-context",
+      "version": "824a5fdae9d0",
+      "detail": ".claude/nova/skills-store/skills/bootstrap-system-context",
+      "pin": "824a5fdae9d01fa1264ca72587a6dcf11c238d5ef874a52518061e6dc73f4513",
+      "hold": {
+        "reason": "Nova ARC-1 resta al commit e032cdc fino alla prova sul sistema SAP S/4HANA 2025: il ramo sincronizzato con ARC-1 upstream (claude/nova-sync-upstream-20261120) si adotta con i passi di docs/wolf/14, sezione 10.2. Un amministratore toglie il blocco dopo la prova.",
+        "by": "source arc-1-fork"
+      }
+    },
+    {
+      "id": "btp-diagram-generator",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/btp-diagram-generator",
+      "version": "707f0071d8a9",
+      "detail": ".claude/nova/skills-store/skills/btp-diagram-generator",
+      "pin": "707f0071d8a9261486dd6ac24b7efb7adc5320cf51dec0dc98d644719126a253"
+    },
+    {
+      "id": "cds-view-entities",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/cds-view-entities",
+      "version": "594e03195e90",
+      "detail": ".claude/nova/skills-store/skills/cds-view-entities",
+      "pin": "594e03195e90bff4426191a9ce46498b1d14b2b59998027a940d957234b4f93c"
+    },
+    {
+      "id": "clean-abap",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/clean-abap",
+      "version": "4dc9bc82cd41",
+      "detail": ".claude/nova/skills-store/skills/clean-abap",
+      "pin": "4dc9bc82cd41415be278c1dcae9e4c681b35b28de2c722ce9e0e3a38a57f7a2d"
+    },
+    {
+      "id": "clean-core-extensibility",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/clean-core-extensibility",
+      "version": "c8bb3837f835",
+      "detail": ".claude/nova/skills-store/skills/clean-core-extensibility",
+      "pin": "c8bb3837f8357da3e1e8ae973ca4c91bf02365a4813c2e2fd1b46ef395540119"
+    },
+    {
+      "id": "clean-core-general",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/clean-core-general",
+      "version": "dd30e7d81849",
+      "detail": ".claude/nova/skills-store/skills/clean-core-general",
+      "pin": "dd30e7d8184938c9760c32fecbd336af1336cfaf49be637050725be3ce5d3d4d"
+    },
+    {
+      "id": "clean-core-integration",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/clean-core-integration",
+      "version": "3d1dba736702",
+      "detail": ".claude/nova/skills-store/skills/clean-core-integration",
+      "pin": "3d1dba7367020ad6396a6db2afc48de6124b27450c4c63a45cf7dd2af5f6c94b"
+    },
+    {
+      "id": "debug-slow-sql",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/debug-slow-sql",
+      "version": "1bda59e01856",
+      "detail": ".claude/nova/skills-store/skills/debug-slow-sql",
+      "pin": "1bda59e018569fd5e1de5727edaf27aba2ff74801fa7d67251b7f229c3895f71",
+      "hold": {
+        "reason": "Nova ARC-1 resta al commit e032cdc fino alla prova sul sistema SAP S/4HANA 2025: il ramo sincronizzato con ARC-1 upstream (claude/nova-sync-upstream-20261120) si adotta con i passi di docs/wolf/14, sezione 10.2. Un amministratore toglie il blocco dopo la prova.",
+        "by": "source arc-1-fork"
+      }
+    },
+    {
+      "id": "doc-coauthoring",
+      "method": "REPO_SKILL",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/doc-coauthoring",
+      "version": "b964e4c3ffe1",
+      "detail": ".claude/nova/skills-store/skills/doc-coauthoring",
+      "pin": "b964e4c3ffe13f66f76dd7919073e60c7aec622cd8a8363bb36323188100cf8e"
+    },
+    {
+      "id": "drawio",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/drawio",
+      "version": "f7738fc49f20",
+      "detail": ".claude/nova/skills-store/skills/drawio",
+      "pin": "f7738fc49f20b54e9714935691992ce36f043bd5e5194d7e714ec5e1de3beac8"
+    },
+    {
+      "id": "drawio-skill-sap",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/drawio-skill-sap",
+      "version": "66757c1e6ca8",
+      "detail": ".claude/nova/skills-store/skills/drawio-skill-sap",
+      "pin": "66757c1e6ca8054b3599701501d48345558144d324c2b7cf5bee7dc123befab9"
+    },
+    {
+      "id": "explain-abap-code",
+      "method": "REPO_SKILL",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/explain-abap-code",
+      "version": "7e84b4fa91f8",
+      "detail": ".claude/nova/skills-store/skills/explain-abap-code",
+      "pin": "7e84b4fa91f8eb2c2be3d0a7856cae0bcb02e1967c9ddd708f1dd5e3894a0ed4",
+      "hold": {
+        "reason": "Nova ARC-1 resta al commit e032cdc fino alla prova sul sistema SAP S/4HANA 2025: il ramo sincronizzato con ARC-1 upstream (claude/nova-sync-upstream-20261120) si adotta con i passi di docs/wolf/14, sezione 10.2. Un amministratore toglie il blocco dopo la prova.",
+        "by": "source arc-1-fork"
+      }
+    },
+    {
+      "id": "find-skills",
+      "method": "REPO_SKILL",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/find-skills",
+      "version": "913b9d37d0d5",
+      "detail": ".claude/nova/skills-store/skills/find-skills",
+      "pin": "913b9d37d0d54047dd65222bb8c67b2bf04e3cb87dcad1729068d7a8b2c8c396"
+    },
+    {
+      "id": "generate-abap-unit-test",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/generate-abap-unit-test",
+      "version": "ef0ab60c0c52",
+      "detail": ".claude/nova/skills-store/skills/generate-abap-unit-test",
+      "pin": "ef0ab60c0c5225a37e7870cf7286d5482ac524985cbea2665f1e731908b6874b",
+      "hold": {
+        "reason": "Nova ARC-1 resta al commit e032cdc fino alla prova sul sistema SAP S/4HANA 2025: il ramo sincronizzato con ARC-1 upstream (claude/nova-sync-upstream-20261120) si adotta con i passi di docs/wolf/14, sezione 10.2. Un amministratore toglie il blocco dopo la prova.",
+        "by": "source arc-1-fork"
+      }
+    },
+    {
+      "id": "generate-cds-unit-test",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/generate-cds-unit-test",
+      "version": "667a0f7732cb",
+      "detail": ".claude/nova/skills-store/skills/generate-cds-unit-test",
+      "pin": "667a0f7732cbf4cc6971891ed42e7fc5d90f962a4998779f01428a11435d557a",
+      "hold": {
+        "reason": "Nova ARC-1 resta al commit e032cdc fino alla prova sul sistema SAP S/4HANA 2025: il ramo sincronizzato con ARC-1 upstream (claude/nova-sync-upstream-20261120) si adotta con i passi di docs/wolf/14, sezione 10.2. Un amministratore toglie il blocco dopo la prova.",
+        "by": "source arc-1-fork"
+      }
+    },
+    {
+      "id": "migrate-custom-code",
+      "method": "REPO_SKILL",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/migrate-custom-code",
+      "version": "6f4589cdc1ac",
+      "detail": ".claude/nova/skills-store/skills/migrate-custom-code",
+      "pin": "6f4589cdc1acbd97a51aaf49966cf9408d31532627945cd4b85d7bab27a241d3",
+      "hold": {
+        "reason": "Nova ARC-1 resta al commit e032cdc fino alla prova sul sistema SAP S/4HANA 2025: il ramo sincronizzato con ARC-1 upstream (claude/nova-sync-upstream-20261120) si adotta con i passi di docs/wolf/14, sezione 10.2. Un amministratore toglie il blocco dopo la prova.",
+        "by": "source arc-1-fork"
+      }
+    },
+    {
+      "id": "migrate-segw-to-rap",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/migrate-segw-to-rap",
+      "version": "d5ddea2a078b",
+      "detail": ".claude/nova/skills-store/skills/migrate-segw-to-rap",
+      "pin": "d5ddea2a078b7b9c74e37a3fbff3ea779c1cae9273bb86615fbe52aee61125d6",
+      "hold": {
+        "reason": "Nova ARC-1 resta al commit e032cdc fino alla prova sul sistema SAP S/4HANA 2025: il ramo sincronizzato con ARC-1 upstream (claude/nova-sync-upstream-20261120) si adotta con i passi di docs/wolf/14, sezione 10.2. Un amministratore toglie il blocco dopo la prova.",
+        "by": "source arc-1-fork"
+      }
+    },
+    {
+      "id": "nova-authorizations",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/nova-authorizations",
+      "version": "669711699bfd",
+      "detail": ".claude/nova/skills-store/skills/nova-authorizations",
+      "pin": "669711699bfd69e7c269665eacb3751ea74dd5621b93e4ae83470d7c7f30b730"
+    },
+    {
+      "id": "nova-business-partner",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/nova-business-partner",
+      "version": "77df53838a54",
+      "detail": ".claude/nova/skills-store/skills/nova-business-partner",
+      "pin": "77df53838a54cd64839ad74403594bf02232c452560bc64c5ec9b8ef033b92ec"
+    },
+    {
+      "id": "nova-ips-provisioning",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/nova-ips-provisioning",
+      "version": "6a70cd5ba8b0",
+      "detail": ".claude/nova/skills-store/skills/nova-ips-provisioning",
+      "pin": "6a70cd5ba8b03c9fb74c648824abb3f7290ffdcc02284362b1bcf09dd52e630d"
+    },
+    {
+      "id": "nova-namespace-move",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/nova-namespace-move",
+      "version": "1b763ccdd23e",
+      "detail": ".claude/nova/skills-store/skills/nova-namespace-move",
+      "pin": "1b763ccdd23ed1978a26f34525f64d4acfd9a022c4e05851b1c7c6ada215d4d6"
+    },
+    {
+      "id": "nova-performance",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/nova-performance",
+      "version": "d3d70412e872",
+      "detail": ".claude/nova/skills-store/skills/nova-performance",
+      "pin": "d3d70412e87210962e8675b595cf164f1b8b9382bca2a3654b1b977ae728751a"
+    },
+    {
+      "id": "nova-rap-business-config",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/nova-rap-business-config",
+      "version": "92d31d86b53a",
+      "detail": ".claude/nova/skills-store/skills/nova-rap-business-config",
+      "pin": "92d31d86b53acbef574fdcdfddf80cbb9862f1706e311c91471825f4f816593b"
+    },
+    {
+      "id": "nova-retirement-analyst",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/nova-retirement-analyst",
+      "version": "be3ef21b8165",
+      "detail": ".claude/nova/skills-store/skills/nova-retirement-analyst",
+      "pin": "be3ef21b8165017d6191d1f456fecb12014f1e8f8fdab64cbb24ed36f0d21e6c"
+    },
+    {
+      "id": "nova-wolf",
+      "method": "REPO_SKILL",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/skills/nova-wolf",
+      "version": "ea677aa9fc66",
+      "detail": ".claude/skills/nova-wolf",
+      "pin": "ea677aa9fc66d4eb62b89a1a57c2d54e40c8f891a3478ef7ee3fbc4bb7cbfe50"
+    },
+    {
+      "id": "prune-tests",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/prune-tests",
+      "version": "2703bbd52c84",
+      "detail": ".claude/nova/skills-store/skills/prune-tests",
+      "pin": "2703bbd52c84be285e94ae184889f5cb274b307de93fe0b017c9b050e4a2247c",
+      "hold": {
+        "reason": "Fonte nuova (30/11/2026): prune-tests è adottata al commit d5b68da letto nella revisione, come sfidante in sola lettura delle funzioni che scrivono test. Un commit nuovo cambia le istruzioni dello sfidante: un amministratore toglie il blocco dopo averlo letto (o dopo il banco di valutazione G2, quando eval.required è acceso).",
+        "by": "source caldoai"
+      }
+    },
+    {
+      "id": "released-abap-classes",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/released-abap-classes",
+      "version": "39958efeaa4c",
+      "detail": ".claude/nova/skills-store/skills/released-abap-classes",
+      "pin": "39958efeaa4cc04237ac54c6ebe5ac2f045a4ed719b959007686da9cda4a765c"
+    },
+    {
+      "id": "sap-arc1-kit",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/sap-arc1-kit",
+      "version": "daf36358fe47",
+      "detail": ".claude/nova/skills-store/skills/sap-arc1-kit",
+      "pin": "daf36358fe47495dc4a4766d1b755978ace65847665fa587c825c8f29f63f1df"
+    },
+    {
+      "id": "sap-clean-core-atc",
+      "method": "REPO_SKILL",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/sap-clean-core-atc",
+      "version": "a21e97349833",
+      "detail": ".claude/nova/skills-store/skills/sap-clean-core-atc",
+      "pin": "a21e97349833fd007e5abb2c5949082c4041affeeda35133631213f576584b95",
+      "hold": {
+        "reason": "Nova ARC-1 resta al commit e032cdc fino alla prova sul sistema SAP S/4HANA 2025: il ramo sincronizzato con ARC-1 upstream (claude/nova-sync-upstream-20261120) si adotta con i passi di docs/wolf/14, sezione 10.2. Un amministratore toglie il blocco dopo la prova.",
+        "by": "source arc-1-fork"
+      }
+    },
+    {
+      "id": "sap-clean-core-expert",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/sap-clean-core-expert",
+      "version": "64dd6cf4e0e6",
+      "detail": ".claude/nova/skills-store/skills/sap-clean-core-expert",
+      "pin": "64dd6cf4e0e63ed669ed8374e2e559e2a19689d7edd35c8b16b3fe763158d452"
+    },
+    {
+      "id": "sap-erp-clean-core-refactor",
+      "method": "REPO_SKILL",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/sap-erp-clean-core-refactor",
+      "version": "a7f58beb6e81",
+      "detail": ".claude/nova/skills-store/skills/sap-erp-clean-core-refactor",
+      "pin": "a7f58beb6e814d69edd4387858b4b2a2f3a232404613deddb283f2fd24687aba",
+      "hold": {
+        "reason": "Nova ARC-1 resta al commit e032cdc fino alla prova sul sistema SAP S/4HANA 2025: il ramo sincronizzato con ARC-1 upstream (claude/nova-sync-upstream-20261120) si adotta con i passi di docs/wolf/14, sezione 10.2. Un amministratore toglie il blocco dopo la prova.",
+        "by": "source arc-1-fork"
+      }
+    },
+    {
+      "id": "sap-migration-dossier",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/sap-migration-dossier",
+      "version": "7a3ce91a00d0",
+      "detail": ".claude/nova/skills-store/skills/sap-migration-dossier",
+      "pin": "7a3ce91a00d0e9bd4cba7dd004afb59c5458359bb0820441a43eb658767416f0",
+      "hold": {
+        "reason": "Nova ARC-1 resta al commit e032cdc fino alla prova sul sistema SAP S/4HANA 2025: il ramo sincronizzato con ARC-1 upstream (claude/nova-sync-upstream-20261120) si adotta con i passi di docs/wolf/14, sezione 10.2. Un amministratore toglie il blocco dopo la prova.",
+        "by": "source arc-1-fork"
+      }
+    },
+    {
+      "id": "sap-object-documenter",
+      "method": "REPO_SKILL",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/sap-object-documenter",
+      "version": "d0a984f2d297",
+      "detail": ".claude/nova/skills-store/skills/sap-object-documenter",
+      "pin": "d0a984f2d297bc5144f4cf0aef36bc498e83bbbb84ff9840e6afab998ee90487",
+      "hold": {
+        "reason": "Nova ARC-1 resta al commit e032cdc fino alla prova sul sistema SAP S/4HANA 2025: il ramo sincronizzato con ARC-1 upstream (claude/nova-sync-upstream-20261120) si adotta con i passi di docs/wolf/14, sezione 10.2. Un amministratore toglie il blocco dopo la prova.",
+        "by": "source arc-1-fork"
+      }
+    },
+    {
+      "id": "sap-odata-cli",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/sap-odata-cli",
+      "version": "4e31029e7d11",
+      "detail": ".claude/nova/skills-store/skills/sap-odata-cli",
+      "pin": "4e31029e7d1199662fb3148e53176d4da53ce4b81f5c4b7b0d0692ba14f8a7c8"
+    },
+    {
+      "id": "sap-smartform-xml",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/sap-smartform-xml",
+      "version": "142f2a4b0790",
+      "detail": ".claude/nova/skills-store/skills/sap-smartform-xml",
+      "pin": "142f2a4b0790663abb5806d3515f70756aaf1e401467eb2a4d185622a6853d73"
+    },
+    {
+      "id": "sap-transport-overview",
+      "method": "REPO_SKILL",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/sap-transport-overview",
+      "version": "6a2b89e12105",
+      "detail": ".claude/nova/skills-store/skills/sap-transport-overview",
+      "pin": "6a2b89e12105d3272bae735de9dcfbccaba16d26d5f402f7c8f32ee74b9c698f",
+      "hold": {
+        "reason": "Nova ARC-1 resta al commit e032cdc fino alla prova sul sistema SAP S/4HANA 2025: il ramo sincronizzato con ARC-1 upstream (claude/nova-sync-upstream-20261120) si adotta con i passi di docs/wolf/14, sezione 10.2. Un amministratore toglie il blocco dopo la prova.",
+        "by": "source arc-1-fork"
+      }
+    },
+    {
+      "id": "sap-transport-review",
+      "method": "REPO_SKILL",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/sap-transport-review",
+      "version": "36d56ca2100e",
+      "detail": ".claude/nova/skills-store/skills/sap-transport-review",
+      "pin": "36d56ca2100e83d3bd7dac11ef4325827375bc159c164b9ce9fa342fd166fc6c",
+      "hold": {
+        "reason": "Nova ARC-1 resta al commit e032cdc fino alla prova sul sistema SAP S/4HANA 2025: il ramo sincronizzato con ARC-1 upstream (claude/nova-sync-upstream-20261120) si adotta con i passi di docs/wolf/14, sezione 10.2. Un amministratore toglie il blocco dopo la prova.",
+        "by": "source arc-1-fork"
+      }
+    },
+    {
+      "id": "sap-transport-risk-checklist",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/sap-transport-risk-checklist",
+      "version": "7a9544ce1bc7",
+      "detail": ".claude/nova/skills-store/skills/sap-transport-risk-checklist",
+      "pin": "7a9544ce1bc7474d163b9bdae66f56b9946b8086f2e3382ef556e2a74640450f"
+    },
+    {
+      "id": "sap-unused-code",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/sap-unused-code",
+      "version": "b49a459d7a74",
+      "detail": ".claude/nova/skills-store/skills/sap-unused-code",
+      "pin": "b49a459d7a746436ae9d809033e6506e39c7bb62746259ca7a334a9b03c852c0",
+      "hold": {
+        "reason": "Nova ARC-1 resta al commit e032cdc fino alla prova sul sistema SAP S/4HANA 2025: il ramo sincronizzato con ARC-1 upstream (claude/nova-sync-upstream-20261120) si adotta con i passi di docs/wolf/14, sezione 10.2. Un amministratore toglie il blocco dopo la prova.",
+        "by": "source arc-1-fork"
+      }
+    },
+    {
+      "id": "setup-abap-mirror",
+      "method": "REPO_SKILL",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/setup-abap-mirror",
+      "version": "aaefb688f79f",
+      "detail": ".claude/nova/skills-store/skills/setup-abap-mirror",
+      "pin": "aaefb688f79f208ba5609f2a6df3e8781e401032696314f4584ab2c83489f420",
+      "hold": {
+        "reason": "Nova ARC-1 resta al commit e032cdc fino alla prova sul sistema SAP S/4HANA 2025: il ramo sincronizzato con ARC-1 upstream (claude/nova-sync-upstream-20261120) si adotta con i passi di docs/wolf/14, sezione 10.2. Un amministratore toglie il blocco dopo la prova.",
+        "by": "source arc-1-fork"
+      }
+    },
+    {
+      "id": "skov-abap-rap",
+      "method": "REPO_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/abap-rap",
+      "version": "d5d050599f69",
+      "detail": ".claude/nova/skills-store/skills/abap-rap",
+      "pin": "d5d050599f69617212fc98d9a7ca39dc3600fe55d1c5d2b7c1a27e8def46154d"
+    },
+    {
+      "id": "clean-core-extensibility-atc-assessment",
+      "method": "SESSION_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/clean-core-extensibility-atc-assessment",
+      "version": "090689956428",
+      "detail": ".claude/nova/skills-store/skills/clean-core-extensibility-atc-assessment",
+      "pin": "090689956428dc711e382ce73f1dc80f2423b800b1a884ddac858871f093e326"
+    },
+    {
+      "id": "sap-abap",
+      "method": "SESSION_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/sap-abap",
+      "version": "5135b9605601",
+      "detail": ".claude/nova/skills-store/skills/sap-abap",
+      "pin": "5135b96056013a4064d79cf0a24e3b48d5724cbd1e45ab52ed71dd5c8e98a96d"
+    },
+    {
+      "id": "sap-abap-cds",
+      "method": "SESSION_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/sap-abap-cds",
+      "version": "449e137ed2a9",
+      "detail": ".claude/nova/skills-store/skills/sap-abap-cds",
+      "pin": "449e137ed2a96261fa7cc2befa776c29ff8b5e0ecbd72022a68591fc1204ccbb"
+    },
+    {
+      "id": "sap-btp-cloud-identity-services",
+      "method": "SESSION_SKILL",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/sap-btp-cloud-identity-services",
+      "version": "a6290e539aaa",
+      "detail": ".claude/nova/skills-store/skills/sap-btp-cloud-identity-services",
+      "pin": "a6290e539aaa8567070a8f9cb9390d030408babcfd8e177c3c449ea2a8a10251"
+    },
+    {
+      "id": "sap-sqlscript",
+      "method": "SESSION_SKILL",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/sap-sqlscript",
+      "version": "a9a7c560fc36",
+      "detail": ".claude/nova/skills-store/skills/sap-sqlscript",
+      "pin": "a9a7c560fc36ff7e5b985e3b64d8821a1a853e5c545e2f30a7a295d9108e4b2c"
+    },
+    {
+      "id": "audit-method",
+      "method": "REPO_FILE",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/audit-template/METHOD.md",
+      "detail": ".claude/audit-template/METHOD.md",
+      "pin": "256c05a550586fbea3756796105591cf71629da51c7604dcedf21ec23d171875"
+    },
+    {
+      "id": "cmd-clean-core-ask",
+      "method": "REPO_FILE",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/commands/clean-core-ask.md",
+      "version": "fa9aa6226328",
+      "detail": ".claude/nova/skills-store/commands/clean-core-ask.md",
+      "pin": "fa9aa6226328098e8c49bf0631c4c62631aecdc3ba48e0a70656abe83b7d8206"
+    },
+    {
+      "id": "cmd-nova-audit-all",
+      "method": "REPO_FILE",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/commands/nova-audit-all.md",
+      "version": "dc1bdf8858c5",
+      "detail": ".claude/nova/skills-store/commands/nova-audit-all.md",
+      "pin": "dc1bdf8858c5ed6543f54dafab95105c2e27a3f8f418d49f65d52fb6c8308f18"
+    },
+    {
+      "id": "cmd-nova-audit-profile",
+      "method": "REPO_FILE",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/commands/nova-audit-profile.md",
+      "version": "fb172bc6160e",
+      "detail": ".claude/nova/skills-store/commands/nova-audit-profile.md",
+      "pin": "fb172bc6160e5c00334091ef17291196ab4628b4ada6d55af8e13a33408604c3"
+    },
+    {
+      "id": "cmd-nova-check-clean-level-a",
+      "method": "REPO_FILE",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/commands/nova-check-clean-level-a.md",
+      "version": "a7bc4cef9545",
+      "detail": ".claude/nova/skills-store/commands/nova-check-clean-level-a.md",
+      "pin": "a7bc4cef9545d593fe4d638d63e676d7d4be6cba2c319dbbaa8eda517e84a370"
+    },
+    {
+      "id": "cmd-nova-context-save",
+      "method": "REPO_FILE",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/commands/nova-context-save.md",
+      "version": "e47091002b68",
+      "detail": ".claude/nova/skills-store/commands/nova-context-save.md",
+      "pin": "e47091002b680be52be342ac72747a9841260f7a6e6b4b655a21bef0528897db"
+    },
+    {
+      "id": "cmd-nova-enforce-customizing",
+      "method": "REPO_FILE",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/commands/nova-enforce-customizing.md",
+      "version": "1d28b8ef729c",
+      "detail": ".claude/nova/skills-store/commands/nova-enforce-customizing.md",
+      "pin": "1d28b8ef729c3a15d44809ef312865cecd6ed0a71a69f97e631e8d49a89f68a5"
+    },
+    {
+      "id": "cmd-nova-sap-audit-full",
+      "method": "REPO_FILE",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/commands/nova-sap-audit-full.md",
+      "version": "274cc7741987",
+      "detail": ".claude/nova/skills-store/commands/nova-sap-audit-full.md",
+      "pin": "274cc7741987d3721b33fe996591500e02f864a94d342002bc1d544a12946a9e"
+    },
+    {
+      "id": "cmd-nova-security-matrix",
+      "method": "REPO_FILE",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/commands/nova-security-matrix.md",
+      "version": "3aedd5e38e1f",
+      "detail": ".claude/nova/skills-store/commands/nova-security-matrix.md",
+      "pin": "3aedd5e38e1f9750c0bbad90d52b74c9f2185b864676e48a6e8e1f45b3bb9069"
+    },
+    {
+      "id": "cmd-nova-tech-docs",
+      "method": "REPO_FILE",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/commands/nova-tech-docs.md",
+      "version": "b41011ccf367",
+      "detail": ".claude/nova/skills-store/commands/nova-tech-docs.md",
+      "pin": "b41011ccf3674856acb69e7ceef21ac599afb3de73f4db4fe810287626e25c81"
+    },
+    {
+      "id": "cmd-nova-test-run",
+      "method": "REPO_FILE",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/commands/nova-test-run.md",
+      "version": "5d2071b42cbb",
+      "detail": ".claude/nova/skills-store/commands/nova-test-run.md",
+      "pin": "5d2071b42cbb3317e29e4536e31ef3776dde8d50ce0e31b5f5c18dd64356cd42"
+    },
+    {
+      "id": "cmd-nova-text-polish",
+      "method": "REPO_FILE",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/commands/nova-text-polish.md",
+      "version": "9f78bb9d2b68",
+      "detail": ".claude/nova/skills-store/commands/nova-text-polish.md",
+      "pin": "9f78bb9d2b68a06c608b25e84461d99dc8ba3e08a3ba3ac9c0f3dce946cb807a"
+    },
+    {
+      "id": "prt-code-reviewer",
+      "method": "REPO_FILE",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/agents/code-reviewer.md",
+      "version": "019395c3ce45",
+      "detail": ".claude/agents/code-reviewer.md",
+      "pin": "019395c3ce457460115cc703e2f4a86fed4bbe560dc58355051c4d877155d366"
+    },
+    {
+      "id": "prt-code-simplifier",
+      "method": "REPO_FILE",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/agents/code-simplifier.md",
+      "version": "976ddb22b84b",
+      "detail": ".claude/agents/code-simplifier.md",
+      "pin": "976ddb22b84bc5a714216531a75db5e73169554add6b953442beeedb49b56891"
+    },
+    {
+      "id": "prt-comment-analyzer",
+      "method": "REPO_FILE",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/agents/comment-analyzer.md",
+      "version": "4a9c1f2eb823",
+      "detail": ".claude/agents/comment-analyzer.md",
+      "pin": "4a9c1f2eb8234a4b9231983e75739663d512e1aed242388964a165a719b84698"
+    },
+    {
+      "id": "prt-pr-test-analyzer",
+      "method": "REPO_FILE",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/agents/pr-test-analyzer.md",
+      "version": "fcb1cde9ba7b",
+      "detail": ".claude/agents/pr-test-analyzer.md",
+      "pin": "fcb1cde9ba7b21694b508766a8d6a79bc91bed9982f828f816210059934f46b4"
+    },
+    {
+      "id": "prt-silent-failure-hunter",
+      "method": "REPO_FILE",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/agents/silent-failure-hunter.md",
+      "version": "fa9b0daec5a2",
+      "detail": ".claude/agents/silent-failure-hunter.md",
+      "pin": "fa9b0daec5a267e7e66435cc48b3328301fc9f70c3af259fe248881327a1babc"
+    },
+    {
+      "id": "prt-type-design-analyzer",
+      "method": "REPO_FILE",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/agents/type-design-analyzer.md",
+      "version": "c1cf67843d3c",
+      "detail": ".claude/agents/type-design-analyzer.md",
+      "pin": "c1cf67843d3c4fd27ddf6b24aa92521414b16c01610e7f7e87212c7b8681198d"
+    },
+    {
+      "id": "mcp-adt-sap",
+      "method": "MCP_SERVER",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".mcp.json",
+      "version": "http://localhost:${ADT_MCP_PORT:-2234}/mcp",
+      "detail": ".mcp.json#adt"
+    },
+    {
+      "id": "mcp-btp-admin",
+      "method": "MCP_SERVER",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".mcp.json",
+      "version": "https://sso.mcp.btp.cloud.sap/mcp",
+      "detail": ".mcp.json#btp-administration"
+    },
+    {
+      "id": "mcp-drawio",
+      "method": "MCP_SERVER",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".mcp.json",
+      "version": "npx @drawio/mcp@1.12.0",
+      "detail": ".mcp.json#drawio",
+      "pin": "1.12.0",
+      "hold": {
+        "reason": "Review needed: untrusted source, new executable version @drawio/mcp 1.12.0 → 1.13.0",
+        "by": "entry"
+      }
+    },
+    {
+      "id": "mcp-exa",
+      "method": "MCP_SERVER",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".mcp.json",
+      "version": "https://mcp.exa.ai/mcp",
+      "detail": ".mcp.json#exa"
+    },
+    {
+      "id": "mcp-lisa",
+      "method": "MCP_SERVER",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".mcp.json",
+      "version": "npx @lisa-mcp/server@0.9.5",
+      "detail": ".mcp.json#lisa",
+      "pin": "0.9.5",
+      "hold": {
+        "reason": "Review needed: untrusted source, new executable version @lisa-mcp/server 0.9.5 → 0.9.6",
+        "by": "entry"
+      }
+    },
+    {
+      "id": "mcp-nova-arc-1",
+      "method": "MCP_SERVER",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".mcp.json",
+      "version": "https://nova-dev-org-arc1-s4d-arc1-mcp-server.cfapps.eu10-005.hana.ondemand.com/mcp",
+      "detail": ".mcp.json#nova-arc-1",
+      "pin": "e032cdcffe6a7f78d5d86f2868a5ab2fb5de90df",
+      "hold": {
+        "reason": "Nova ARC-1 resta al commit e032cdc fino alla prova sul sistema SAP S/4HANA 2025: il ramo sincronizzato con ARC-1 upstream (claude/nova-sync-upstream-20261120) si adotta con i passi di docs/wolf/14, sezione 10.2. Un amministratore toglie il blocco dopo la prova.",
+        "by": "source arc-1-fork"
+      }
+    },
+    {
+      "id": "mcp-nova-arc-1-source",
+      "method": "MCP_SERVER",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".mcp.json",
+      "version": "npx github:Raistlin82/arc-1-fork#e032cdcffe6a",
+      "detail": ".mcp.json#nova-arc-1-source",
+      "pin": "e032cdcffe6a7f78d5d86f2868a5ab2fb5de90df",
+      "hold": {
+        "reason": "Nova ARC-1 resta al commit e032cdc fino alla prova sul sistema SAP S/4HANA 2025: il ramo sincronizzato con ARC-1 upstream (claude/nova-sync-upstream-20261120) si adotta con i passi di docs/wolf/14, sezione 10.2. Un amministratore toglie il blocco dopo la prova.",
+        "by": "source arc-1-fork"
+      }
+    },
+    {
+      "id": "mcp-sap-developers",
+      "method": "MCP_SERVER",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".mcp.json",
+      "version": "https://developers.sap.com/mcp/search",
+      "detail": ".mcp.json#sap-developers"
+    },
+    {
+      "id": "mcp-sap-docs",
+      "method": "MCP_SERVER",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".mcp.json",
+      "version": "https://mcp-sap-docs.marianzeis.de/mcp",
+      "detail": ".mcp.json#sap-docs"
+    },
+    {
+      "id": "cli-abaplint",
+      "method": "NPM_PACKAGE",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": "package.json",
+      "detail": "in package.json; npm install still to run for @abaplint/cli",
+      "pin": "2.120.103",
+      "hold": {
+        "reason": "Review needed: untrusted source, new executable version @abaplint/cli 2.120.103 → 2.120.106",
+        "by": "entry"
+      }
+    },
+    {
+      "id": "claude-security",
+      "method": "PLUGIN",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "PROJECT",
+      "where": ".claude/nova/skills-store/skills/claude-security",
+      "version": "5e4b6f34f218",
+      "detail": ".claude/nova/skills-store/skills/claude-security",
+      "pin": "5e4b6f34f21865d3f6e957ea43b26bcbba28f1f3c05a271641139204e6757926"
+    },
+    {
+      "id": "security-guidance",
+      "method": "PLUGIN",
+      "required": true,
+      "status": "MISSING",
+      "detail": "install the plugin once: claude plugin install security-guidance@nova-skills --scope project (apply declares it)",
+      "pin": "f672c8c84b06d373c3976557b28229c158c49af0dd3c85f2f10574b74eb4260e"
+    },
+    {
+      "id": "cli-drawio",
+      "method": "SYSTEM_TOOL",
+      "required": false,
+      "status": "MISSING",
+      "scope": "ENVIRONMENT",
+      "where": "PATH",
+      "detail": "drawio is not installed: draw.io desktop v31.7.0 dalle release di jgraph/drawio-desktop (deb, rpm, AppImage, dmg, exe). Senza schermo: xvfb-run -a drawio --no-sandbox -x ...; in alternativa l'immagine Docker rlespinasse/drawio-desktop-headless. Senza draw.io desktop la skill drawio scrive solo XML o un URL dell'editor, senza Mermaid né export"
+    },
+    {
+      "id": "cli-git",
+      "method": "SYSTEM_TOOL",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "ENVIRONMENT",
+      "where": "PATH",
+      "detail": "git version 2.43.0"
+    },
+    {
+      "id": "cli-graphify",
+      "method": "SYSTEM_TOOL",
+      "required": false,
+      "status": "MISSING",
+      "scope": "ENVIRONMENT",
+      "where": "PATH",
+      "detail": "graphify is not installed: Python 3.10+ e uv: uv tool install graphifyy==0.9.106, poi graphify install --project, che scrive la skill in .claude/skills/graphify/SKILL.md e un blocco in .claude/CLAUDE.md (da rivedere prima del commit). Prima del grafo un .graphifyignore con .claude/, node_modules/, .mcp.json e graphify-out/; poi graphify extract . --code-only (in locale, senza rete) e graphify cluster-only . --no-label. I documenti passano solo dal modello della sessione, mai da un backend esterno con una API key (Gemini, Kimi, DeepSeek, OpenAI). graphify-out/ va in .gitignore quando contiene documenti del cliente"
+    },
+    {
+      "id": "cli-piper",
+      "method": "SYSTEM_TOOL",
+      "required": false,
+      "status": "MISSING",
+      "scope": "ENVIRONMENT",
+      "where": "PATH",
+      "detail": "piper is not installed: Binario piper della release v1.539.0 di SAP/jenkins-library (https://github.com/SAP/jenkins-library/releases/download/v1.539.0/piper) o, su GitHub Actions, SAP/project-piper-action@v1.27.1 con piper-version v1.539.0. Gira solo nella pipeline CI del cliente, mai lanciato dall'agente contro i sistemi, tanto meno in produzione: l'agente scrive .pipeline/config.yml e il workflow, la pipeline esegue. Credenziali (utente di comunicazione SAP_COM_0948 per abapEnvironmentPullGitRepo, gCTS, service key di cTMS e della Cloud Integration) solo nei secret della pipeline, mai nel repository"
+    },
+    {
+      "id": "cli-sap-odata",
+      "method": "SYSTEM_TOOL",
+      "required": true,
+      "status": "MISSING",
+      "scope": "ENVIRONMENT",
+      "where": "PATH",
+      "detail": "sap-odata is not installed: CLI sap-odata 0.2.0 da kts982/sap-odata-explorer: cargo install sap-odata-cli (Rust 1.88+), scoop install sap-odata o sap-odata.exe dalla release su Windows. Profili con sap-odata setup, fatto dallo sviluppatore; la password resta nel portachiavi del sistema operativo"
+    },
+    {
+      "id": "docx",
+      "method": "ACCOUNT",
+      "required": true,
+      "status": "UNVERIFIED",
+      "detail": "the skills of the claude.ai account are not synced here: sign in with the claude.ai account, or install it locally: claude plugin install document-skills@anthropic-agent-skills"
+    },
+    {
+      "id": "file-reading",
+      "method": "ACCOUNT",
+      "required": false,
+      "status": "UNVERIFIED",
+      "detail": "the skills of the claude.ai account are not synced here: sign in with the claude.ai account"
+    },
+    {
+      "id": "pdf",
+      "method": "ACCOUNT",
+      "required": false,
+      "status": "UNVERIFIED",
+      "detail": "the skills of the claude.ai account are not synced here: sign in with the claude.ai account, or install it locally: claude plugin install document-skills@anthropic-agent-skills"
+    },
+    {
+      "id": "pdf-reading",
+      "method": "ACCOUNT",
+      "required": false,
+      "status": "UNVERIFIED",
+      "detail": "the skills of the claude.ai account are not synced here: sign in with the claude.ai account"
+    },
+    {
+      "id": "pptx",
+      "method": "ACCOUNT",
+      "required": false,
+      "status": "UNVERIFIED",
+      "detail": "the skills of the claude.ai account are not synced here: sign in with the claude.ai account, or install it locally: claude plugin install document-skills@anthropic-agent-skills"
+    },
+    {
+      "id": "xlsx",
+      "method": "ACCOUNT",
+      "required": false,
+      "status": "UNVERIFIED",
+      "detail": "the skills of the claude.ai account are not synced here: sign in with the claude.ai account, or install it locally: claude plugin install document-skills@anthropic-agent-skills"
+    },
+    {
+      "id": "code-review",
+      "method": "BUILTIN",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "ENVIRONMENT",
+      "where": "Claude Code",
+      "detail": "built into Claude Code"
+    },
+    {
+      "id": "fewer-permission-prompts",
+      "method": "BUILTIN",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "ENVIRONMENT",
+      "where": "Claude Code",
+      "detail": "built into Claude Code"
+    },
+    {
+      "id": "init",
+      "method": "BUILTIN",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "ENVIRONMENT",
+      "where": "Claude Code",
+      "detail": "built into Claude Code"
+    },
+    {
+      "id": "run",
+      "method": "BUILTIN",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "ENVIRONMENT",
+      "where": "Claude Code",
+      "detail": "built into Claude Code"
+    },
+    {
+      "id": "security-review",
+      "method": "BUILTIN",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "ENVIRONMENT",
+      "where": "Claude Code",
+      "detail": "built into Claude Code"
+    },
+    {
+      "id": "session-start-hook",
+      "method": "BUILTIN",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "ENVIRONMENT",
+      "where": "Claude Code",
+      "detail": "built into Claude Code"
+    },
+    {
+      "id": "simplify",
+      "method": "BUILTIN",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "ENVIRONMENT",
+      "where": "Claude Code",
+      "detail": "built into Claude Code"
+    },
+    {
+      "id": "update-config",
+      "method": "BUILTIN",
+      "required": true,
+      "status": "PRESENT",
+      "scope": "ENVIRONMENT",
+      "where": "Claude Code",
+      "detail": "built into Claude Code"
+    },
+    {
+      "id": "workflow-authoring",
+      "method": "BUILTIN",
+      "required": false,
+      "status": "PRESENT",
+      "scope": "ENVIRONMENT",
+      "where": "Claude Code",
+      "detail": "built into Claude Code"
+    }
+  ]
+}
