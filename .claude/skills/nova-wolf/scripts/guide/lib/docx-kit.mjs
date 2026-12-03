@@ -5,6 +5,7 @@
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { fadePng, pngSize, solidPng } from './brand.mjs';
 import { plain, runsOf } from './model.mjs';
 
@@ -190,7 +191,7 @@ export async function fixBookmarkIds(JSZip, buf) {
 export function officePdf(file, target, work) {
   const tmp = path.join(work, 'pdf');
   rmSync(tmp, { recursive: true, force: true });
-  const r = spawnSync('soffice', [`-env:UserInstallation=file://${work}/lo`, '--headless', '--convert-to', 'pdf', '--outdir', tmp, file], { encoding: 'utf8', timeout: 300_000 });
+  const r = spawnSync('soffice', [`-env:UserInstallation=${pathToFileURL(path.join(work, 'lo')).href}`, '--headless', '--convert-to', 'pdf', '--outdir', tmp, file], { encoding: 'utf8', timeout: 300_000 });
   const made = existsSync(tmp) ? readdirSync(tmp).find((x) => x.endsWith('.pdf')) : null;
   if (r.status === 0 && made) { copyFileSync(path.join(tmp, made), target); return { target }; }
   return { reason: r.error?.message ?? r.stderr };

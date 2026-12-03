@@ -32,7 +32,7 @@
  *  The archive's superseded.txt, like its index, may be named by a current document (the step that writes it says so).
  */
 import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { existsSync, realpathSync } from 'node:fs'
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
@@ -222,4 +222,13 @@ async function main(argv) {
   return r.findings.length ? 1 : 0
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) process.exit(await main(process.argv.slice(2)))
+// Node runs the real path of the entry script: compare with it, the copy in .claude/skills may be a link. Imported by
+// another program, process.argv[1] may name no file: then this script is not the entry point.
+const invoked = (() => {
+  try {
+    return Boolean(process.argv[1]) && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+  } catch {
+    return false
+  }
+})()
+if (invoked) process.exit(await main(process.argv.slice(2)))

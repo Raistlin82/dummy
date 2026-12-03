@@ -662,6 +662,10 @@ export function validateManifest(manifest) {
     // only an action on many independent objects runs by lots: a check reads, an approval is a person's
     if (step?.lots !== undefined && (typeof step.lots !== 'boolean' || (step.lots && step.kind !== 'ACTION')))
       problems.push(`${at}: lots is true only for an action`)
+    // the workers of the lots the administrator chose (engine.lotWorkers, speed of a massive program, PO 2/12/2026)
+    if (step?.lotWorkers !== undefined && (!Number.isInteger(step.lotWorkers) || step.lotWorkers < 1 || step.lotWorkers > LOT_WORKERS_MAX))
+      problems.push(`${at}: lotWorkers is a whole number from 1 to ${LOT_WORKERS_MAX}`)
+    else if (step?.lotWorkers !== undefined && !step.lots) problems.push(`${at}: lotWorkers only with lots`)
     // a person decides an approval: no subagent does it
     if (step?.effort !== undefined && (!EFFORTS.includes(step.effort) || (step.effort === 'LOW' && step.kind === 'APPROVAL')))
       problems.push(`${at}: the effort must be one of ${EFFORTS.join(', ')}, and an approval is not LOW`)
@@ -673,6 +677,14 @@ export function validateManifest(manifest) {
     // the agent of the team that does the step (docs/wolf/18): its code; a decision is the authority's or a person's
     if (step?.agent !== undefined && (!/^A-\d{2}$/.test(String(step.agent?.code ?? step.agent)) || step.kind === 'APPROVAL'))
       problems.push(`${at}: the agent of a step is the code of an agent of the team (A-14), and an approval has none`)
+  }
+  // the agents of the team of the plan (their manifests for Claude Code): a name of a subagent file, a model, a prompt
+  if (manifest.agents !== undefined) {
+    if (!Array.isArray(manifest.agents)) problems.push('agents: a list')
+    else for (const [index, agent] of manifest.agents.entries())
+      if (!/^A-\d{2}$/.test(agent?.code ?? '') || !teamSubagentOf(agent.code, agent.subagent) || !agent.model || !agent.prompt ||
+        !Array.isArray(agent.tools) || agent.tools.some(tool => typeof tool !== 'string' || /[\n\r]/.test(tool)) || /[\n\r]/.test(`${agent.model}${agent.effort ?? ''}`))
+        problems.push(`agents[${index}]: an agent of the team needs its code (A-14), its subagent (wolf-a-14), a model, a prompt and its tools`)
   }
   if (problems.length) throw new Error(`invalid manifest:\n  ${problems.join('\n  ')}`)
   return manifest
@@ -1053,12 +1065,20 @@ async function inspectPlugin(entry, root, { env = process.env, home = homedir() 
 // a check asks a tool on the PATH for its version, nothing else: the manifest cannot run commands
 const VERSION_ARGUMENTS = new Set(['version', '--version', '-version', '-v', '-V', '--short', '--client'])
 
+/**
+ * The commands of a check (plain commands joined by &&, run without a shell), or null when one of them does more than
+ * ask a program on the PATH for its version: such a check is never run, and the tool is MANUAL.
+ */
+export function checkCommands(check) {
+  const commands = check.split('&&').map(command => command.trim().split(/\s+/))
+  return commands.some(([command, ...args]) => !/^[\w.-]+$/.test(command ?? '') || !args.every(a => VERSION_ARGUMENTS.has(a)))
+    ? null : commands
+}
+
 async function inspectTool(entry) {
   if (!entry.check) return state('MANUAL', entry.prerequisites ?? `install ${entry.package ?? entry.id} in the environment`)
-  // plain commands joined by &&, run without a shell
-  const commands = entry.check.split('&&').map(command => command.trim().split(/\s+/))
-  if (commands.some(([command, ...args]) => !/^[\w.-]+$/.test(command ?? '') || !args.every(a => VERSION_ARGUMENTS.has(a))))
-    return state('MANUAL', `check not run, it does not only ask for a version: ${entry.check}`)
+  const commands = checkCommands(entry.check)
+  if (!commands) return state('MANUAL', `check not run, it does not only ask for a version: ${entry.check}`)
   try {
     let output = ''
     for (const [command, ...args] of commands) {
@@ -1107,13 +1127,50 @@ const MACHINE_SCOPES = new Set(['PERSONAL', 'MANAGED', 'ACCOUNT', 'PLUGIN', 'ENV
 /** The tools a step uses, as opposed to the skills of the repository: only those are «needed at the step» when one step uses them. */
 const TOOL_METHODS = new Set(['SYSTEM_TOOL', 'NPM_PACKAGE', 'MCP_SERVER', 'PLUGIN', 'ACCOUNT'])
 const WAY_NAMES = { CLAUDE_CODE: 'Claude Code (a person at the keyboard)', AGENT_SDK: 'the unattended way (Claude Managed Agents, the runtime of Nova WOLF)' }
+/**
+ * The programs whose login needs a person (cf login --sso, btp login --sso, kubectl with the OIDC login of the person):
+ * the configurator marks them in the manifest (`personLogin`: the executors where nobody can complete it, from the needs
+ * of «Prepare the run», configurator/srv/run-needs.js). In a sandbox of Claude Managed Agents their steps are a person's,
+ * declared before the start, or done with btp-administration: missing there, they are said, never «Blocking», and never
+ * installed (decision of the product owner, 19/11/2026).
+ */
+const MANAGED_HOST = 'managed-agents'
+const personLoginHere = (entry, host) => host === MANAGED_HOST && (entry.personLogin ?? []).includes('MANAGED_AGENTS')
+/** What verify says of the connection lines in a sandbox of Claude Managed Agents: facts for the run, not tasks here. */
+export const MANAGED_CONNECTION_NOTE = 'Connection: in this sandbox nobody sets a variable or links a server. The remote ' +
+  'servers come from «Collega i server MCP» and the vault of the person who started the run; what they lack is a step of a ' +
+  'person, declared in «Prepare the run». Write these lines in the report of the step; they are not questions.'
+/**
+ * The connection lines of verify in a sandbox of Claude Managed Agents (pure): facts, never «set it in the environment
+ * Claude Code starts from». A server without its variables, and how btp-administration signs in on this landscape.
+ */
+export function managedConnectionLines(manifest, reached) {
+  const lines = reached.missing.map(m => `${m.entry.mcp?.name ?? m.entry.id}: ${m.variables.join(', ')} not set in this sandbox`)
+  const btp = (manifest.items ?? []).find(entry => entry.id === 'mcp-btp-admin' && entry.mcp?.config)
+  if (btp) lines.push(`${btp.mcp.name ?? 'btp-administration'}: ${btp.mcp.config.headers ? 'Direct Connection' : 'Single Sign-On'}; on ` +
+    'this run it comes linked by «Collega i server MCP», or its steps are a person\'s')
+  return lines
+}
+/** The closing rule of verify (TOOLKIT_VERIFY): exit 0 closes the step, whatever stays MISSING or MANUAL without blocking. */
+export const VERIFY_PASSED = 'Verify: exit 0, nothing blocks here. TOOLKIT_VERIFY is DONE: close it now (node .claude/nova/install.mjs done ' +
+  'TOOLKIT_VERIFY --evidence "verify exit 0, <counts>") and write in its report the entries MISSING or MANUAL that do not block, the tools of one step, the ' +
+  'informative ones and the connection lines. None of them is a question for a person.'
+export const VERIFY_BLOCKED = 'Verify: exit 1, the entries «Blocking» above block. Never download or install a program from ' +
+  'the internet to make them pass: a program comes from the setup script or the packages of the environment, or from the ' +
+  'machine of a person. In a run without a person, stop with HANDOFF that names them.'
 
 /**
  * What `next` adds for a step (docs/wolf/19, section 36): its tools that are missing here (relevanceOf leaves them out of
  * «Blocking» until their step), and, for a step that reads SAP BTP, the landscape the configurator knows, so that the
  * step does not go looking for it. Lines, none when there is nothing to say.
  */
-export async function stepContextLines(manifest, step, root, { inspectOne = inspect } = {}) {
+export async function stepContextLines(manifest, step, root, { inspectOne = inspect, place = placeOf({ env: process.env }) } = {}) {
+  // a step with cf in a Claude Code cloud session (docs/wolf/38, decision 8): never done there, the code would pass through
+  // the model; the session stops and says where it is done
+  if (place === 'CLOUD' && [step.skill, ...(step.fallbacks ?? []).map(f => f.id)].includes('cli-cf'))
+    return [`This step uses cf, which a Claude Code cloud session does not do (decision of 28/11/2026): stop with HANDOFF naming ` +
+      `${step.id} and saying it is done from the PC of the person or on the platform of Nova WOLF. Never run cf login here and ` +
+      'never ask anyone for a one-time code.']
   const ids = new Set([step.skill, ...(step.fallbacks ?? []).map(f => f.id), ...(step.challengers ?? []).map(c => c.id)].filter(Boolean))
   const tools = (manifest.items ?? []).filter(entry => ids.has(entry.id) && TOOL_METHODS.has(entry.method))
   const missing = [], absent = new Set()
@@ -1127,8 +1184,9 @@ export async function stepContextLines(manifest, step, root, { inspectOne = insp
   const lines = !missing.length ? [] : backup
     ? [`Tools of this step not ready here: ${missing.join('; ')}. Do not install it from here: do the step with its fallback ` +
       `${backup}, as the instruction says, and close it with --fallback ${backup}.`]
-    : [`Tools of this step not ready here: ${missing.join('; ')}. Make them ready before the step, or ` +
-      'stop with a handoff that names them.']
+    : [`Tools of this step not ready here: ${missing.join('; ')}. Never download or install a program from the internet ` +
+      'yourself (no binary without a checksum the catalog pins): a person makes them ready (the setup script or the ' +
+      'packages of the environment, or the machine), or stop with a handoff that names them.']
   const btp = [...ids].some(id => BTP_READERS.has(id)) || /^BTP_/.test(step.id ?? '')
   const landscape = btp ? landscapeMarkdown(manifest) : []
   if (landscape.length) lines.push('The configurator already knows the SAP BTP landscape of this development: use it, do not ' +
@@ -1138,10 +1196,155 @@ export async function stepContextLines(manifest, step, root, { inspectOne = insp
 /** The entries that read SAP BTP: the server MCP of its administration and its command line. */
 const BTP_READERS = new Set(['mcp-btp-admin', 'cli-btp'])
 
-/** Where this installer runs: AGENT_SDK in a sandbox of Claude Managed Agents or a session of the runtime, else CLAUDE_CODE. */
+/**
+ * Where this installer runs: AGENT_SDK in a sandbox of Claude Managed Agents, a session of the runtime or the start check
+ * of the runner (NOVA_PLACE PLATFORM or MANAGED), else CLAUDE_CODE.
+ */
 export async function runsHere(root, env = process.env) {
-  return env.NOVA_STEP_SESSION || env.WOLF_CORRELATION_ID || await readSandbox(root) ? 'AGENT_SDK' : 'CLAUDE_CODE'
+  return env.NOVA_STEP_SESSION || env.WOLF_CORRELATION_ID || ['PLATFORM', 'MANAGED'].includes(env.NOVA_PLACE) || await readSandbox(root)
+    ? 'AGENT_SDK' : 'CLAUDE_CODE'
 }
+
+// ---------------------------------------------------------------------------
+// The start check (docs/wolf/38, item 4; product owner, 28/11/2026): one check, the same in the four places a development
+// runs, before any step. It is verify (what makes it exit 1, with relevanceOf: nothing new blocks), the inventory with the
+// place it was made in, sent to the configurator («Stato dell'installazione», row «Ambienti di esecuzione»), and one
+// sentence: «Ambiente pronto», or what is missing and how it is put right in that place.
+// ---------------------------------------------------------------------------
+
+/** The places of an installation: the PC of a person, a Claude Code cloud session, the runner of the platform, Claude Managed Agents. */
+export const PLACES = ['PC', 'CLOUD', 'PLATFORM', 'MANAGED']
+/**
+ * Where this installation is (pure): NOVA_PLACE when the runner or the managed session says it, a sandbox of Claude
+ * Managed Agents, a Claude Code cloud session (CLAUDE_CODE_REMOTE=true), else the PC of a person.
+ */
+export function placeOf({ env = process.env, sandbox = null } = {}) {
+  if (PLACES.includes(env.NOVA_PLACE)) return env.NOVA_PLACE
+  if (sandbox?.host === MANAGED_HOST) return 'MANAGED'
+  return env.CLAUDE_CODE_REMOTE === 'true' ? 'CLOUD' : 'PC'
+}
+/** How what is missing is put right, in each place: the one sentence of the start check after the list. */
+export const PLACE_FIX = {
+  PC: 'node .claude/nova/install.mjs apply installs what the plan can install here; a program, a plugin or a skill of the ' +
+    'account each entry above says how, on this PC',
+  CLOUD: 'an owner adds it to the setup script of the cloud environment «Nova WOLF» (tools/cloud-env/README.md, section 0), ' +
+    'then a new session starts with it',
+  PLATFORM: 'rebuild the image of the runtime with it (runtime/deploy/Dockerfile, the toolkit of prebake) and deploy it again; ' +
+    'a runner on a machine of its own has it installed there',
+  MANAGED: 'an administrator adds it to the packages of the environment (wolf managed-setup --packages <file.json>), or declares ' +
+    'its steps as a person\'s in «Prepare the run»; never a download from this sandbox'
+}
+/** Where session --managed leaves the report of its start check: the executor sends it, the sandbox cannot reach the configurator. */
+export const PREFLIGHT_FILE = `${HOME}/preflight.json`
+
+/** How a run without a person signs in to cf: the setting cli.access of the configurator (docs/wolf/38, decision 8). */
+export const CLI_ACCESS = ['PASSCODE', 'TECHNICAL_USER']
+/** Whether a person is signed in to cf on this machine: cf target exits 0 (it prints the target, never a token). */
+export function cfSignedIn({ exec = spawnSync } = {}) {
+  const result = exec('cf', ['target'], { encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'pipe'] })
+  return result?.status === 0
+}
+
+/**
+ * The access of the CLIs at the start check (docs/wolf/38, decisions 4 and 8; product owner, 28/11/2026): null when no
+ * open step of the plan uses cf (its skill or a fallback), else { ready, line }:
+ *  - PC: the person signs in herself; ready when cf target answers;
+ *  - CLOUD: a Claude Code cloud session never does the steps with cf (the code would pass through the model): not ready
+ *    only when the next open step is one, else a line that says the session stops there;
+ *  - PLATFORM: the runner signs in before the steps, with the one-time code a person gives in «Da decidere» or with the
+ *    technical user of SAP Credential Store (`mode`, from the runner);
+ *  - MANAGED: the one-time code comes in the message of the session, also with the technical user, whose password never
+ *    enters the sandbox (product owner, 29/11/2026).
+ */
+export async function cliAccessCheck(manifest, root, { place, mode = 'PASSCODE', signedIn = cfSignedIn } = {}) {
+  const progress = await readProgress(root)
+  const open = (manifest.playbook ?? []).filter(step => step?.id && !step.skippedByRigor && step.coverage !== 'SKIPPED' &&
+    !['DONE', 'SKIPPED'].includes(progress.steps?.[step.id]?.status))
+  const steps = open.filter(step => [step.skill, ...(step.fallbacks ?? []).map(f => f.id)].includes('cli-cf')).map(step => step.id)
+  if (!steps.length) return null
+  const list = steps.join(', ')
+  if (place === 'PC') return signedIn()
+    ? { ready: true, line: `Accesso delle CLI pronto: cf is signed in on this PC (steps ${list}).` }
+    : { ready: false, line: `Accesso delle CLI non pronto: the steps ${list} use cf and nobody is signed in to cf on this PC: ` +
+      'the person runs cf login -a <API endpoint of the landscape> --sso herself, then the check again.' }
+  if (place === 'CLOUD') {
+    const next = open[0]?.id
+    return steps.includes(next)
+      ? { ready: false, line: `Accesso delle CLI non pronto: the next step ${next} uses cf, which a Claude Code cloud session does not do: ` +
+        'it is done from the PC of the person or on the platform of Nova WOLF, then a cloud session goes on from the step after it.' }
+      : { ready: true, line: `Accesso delle CLI: the steps ${list} use cf, which a Claude Code cloud session does not do: when one is next ` +
+        'the session stops, and it is done from the PC of the person or on the platform.' }
+  }
+  // with the technical user too (product owner, 29/11/2026): its password never enters the sandbox, a person gives a code
+  if (place === 'MANAGED') return { ready: true, line: `Accesso delle CLI pronto: the one-time code of cf comes in the message of this session (steps ${list}).` }
+  return mode === 'TECHNICAL_USER'
+    ? { ready: true, line: `Accesso delle CLI pronto: the runner signs in to cf as the technical user of SAP Credential Store before the steps (${list}).` }
+    : { ready: true, line: `Accesso delle CLI pronto: the runner asks a person in «Da decidere» for a one-time code of cf before the steps (${list}).` }
+}
+
+/**
+ * The start check: verify and the inventory of this installation, in `place`. Returns { place, ready, blocking: [{ id,
+ * detail }], line (the one sentence: «Ambiente pronto», or what is missing and how to fix it here), report (the inventory
+ * for the configurator, with its place; its summary.blocking is what the check stopped on) }.
+ */
+export async function preflight(manifest, root, { place, env = process.env, now = new Date(), cliAccess = null, signedIn } = {}) {
+  const sandbox = await readSandbox(root)
+  place = PLACES.includes(place) ? place : placeOf({ env, sandbox })
+  // the start check of the runner judges as a session of the runtime: what only a person's PC needs is not its business
+  const scoped = { ...env, NOVA_PLACE: place }
+  const results = await verify(manifest, root, { env: scoped })
+  const index = await installation(root)
+  const owned = await inventory(manifest, root, { index, env: scoped })
+  const overridden = owned.filter(r => r.shadows)
+  const reached = connection(manifest, env)
+  const without = (await readProgress(root)).noSystem
+  const ids = verifyBlocks({ results, overridden, reached, without })
+  const detailOf = id => results.find(r => r.entry.id === id)?.detail ?? overridden.find(r => r.entry.id === id)?.detail ??
+    reached.missing.find(m => m.entry.id === id)?.variables?.map(v => `${v} not set`).join(', ') ?? 'not ready'
+  const blocking = ids.map(id => ({ id, detail: String(detailOf(id)).slice(0, 300) }))
+  // the access of the CLIs (docs/wolf/38, decision 8): its own sentence; when it is not ready the start check stops too, and
+  // the configurator reads cli-cf among what is missing
+  const cli = await cliAccessCheck(manifest, root, { place, mode: CLI_ACCESS.includes(cliAccess) ? cliAccess : 'PASSCODE',
+    ...(signedIn ? { signedIn } : {}) })
+  const cliBlocks = cli && !cli.ready
+  const report = inventoryReport(manifest, owned, root, { now, index, place })
+  report.summary = { ...report.summary, blocking: cliBlocks && !ids.includes('cli-cf') ? [...ids, 'cli-cf'] : ids }
+  const line = (blocking.length
+    ? `Ambiente non pronto (${place}): ${blocking.length} missing, nothing runs until ${blocking.length === 1 ? 'it is' : 'they are'} there: ` +
+      `${blocking.map(b => `${b.id} (${b.detail})`).join('; ')}. How to fix it here: ${PLACE_FIX[place]}.`
+    : `Ambiente pronto (${place}): nothing the plan needs is missing (${results.length} entries checked).`) + (cli ? ` ${cli.line}` : '')
+  return { place, ready: !blocking.length && !cliBlocks, blocking: cliBlocks ? [...blocking, { id: 'cli-access', detail: cli.line.slice(0, 300) }] : blocking,
+    line, report, ...(cli ? { cliAccess: cli } : {}) }
+}
+
+/**
+ * Sends the report of a start check to the configurator (/install/developments/<id>/inventory) with the login of
+ * nova-config.mjs or NOVA_CONFIG_URL and NOVA_CONFIG_AUTHORIZATION. Returns { sent, why }: a configurator not reachable
+ * (a sandbox of Claude Managed Agents, a PC without a login) never stops the check.
+ */
+export async function sendInventory(manifest, report, { env = process.env } = {}) {
+  const id = manifest.development?.id
+  if (!id) return { sent: false, why: 'no development' }
+  const session = await configuratorSession({ env }).catch(error => ({ why: error.message }))
+  if (!session.api) return { sent: false, why: session.why }
+  try {
+    const response = await fetch(`${session.api}/install/developments/${encodeURIComponent(id)}/inventory`, {
+      method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000),
+      headers: { Authorization: session.authorization, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(report)
+    })
+    const type = response.headers.get('content-type') ?? ''
+    if (!response.ok || !type.includes('json')) return { sent: false, why: `HTTP ${response.status}` }
+    return { sent: true }
+  } catch (error) {
+    return { sent: false, why: error.cause?.code ?? error.name ?? 'error' }
+  }
+}
+
+/** The line of the start check about the configurator: the report went there, or why not. */
+export const sentLine = outcome => outcome.sent ? 'The start check is in the configurator («Stato dell\'installazione»).'
+  : `The start check did not reach the configurator (${outcome.why}).`
+
 
 /** The steps of the playbook that use each entry, as skill, fallback or challenger: Map id → [{ id, engine }]. */
 export function stepsUsing(manifest) {
@@ -1159,7 +1362,8 @@ export function stepsUsing(manifest) {
  * account and the steps that use it (none: the way of the development) never run where this installer runs; { step } when
  * it is a tool of one step only. `here` is CLAUDE_CODE or AGENT_SDK (runsHere); `scope` the scope of the copy found.
  */
-export function relevanceOf(manifest, entry, { here = 'CLAUDE_CODE', scope, uses = stepsUsing(manifest) } = {}) {
+export function relevanceOf(manifest, entry, { here = 'CLAUDE_CODE', scope, uses = stepsUsing(manifest), host = null } = {}) {
+  if (personLoginHere(entry, host)) return { informative: 'PERSON_LOGIN' }
   const steps = uses.get(entry.id) ?? []
   const policy = manifest.development?.enginePolicy
   if (MACHINE_METHODS.has(entry.method) || MACHINE_SCOPES.has(scope)) {
@@ -1172,11 +1376,11 @@ export function relevanceOf(manifest, entry, { here = 'CLAUDE_CODE', scope, uses
 }
 
 /** The results of verify or inventory with what does not block here marked so (relevanceOf): blocking false, and why. */
-export function withRelevance(manifest, results, { here = 'CLAUDE_CODE' } = {}) {
+export function withRelevance(manifest, results, { here = 'CLAUDE_CODE', host = null } = {}) {
   const uses = stepsUsing(manifest)
   return results.map(r => {
     if (!(r.blocking ?? blocks(r.entry, r.status))) return r
-    const why = relevanceOf(manifest, r.entry, { here, scope: r.scope, uses })
+    const why = relevanceOf(manifest, r.entry, { here, scope: r.scope, uses, host })
     return why ? { ...r, blocking: false, relevance: why } : r
   })
 }
@@ -1185,7 +1389,23 @@ export function withRelevance(manifest, results, { here = 'CLAUDE_CODE' } = {}) 
  * Where every entry of the manifest stands in the project. A challenger that a required challenge waits for blocks
  * like a required entry when it is missing, or not the pinned content.
  */
-export async function verify(manifest, root) {
+/**
+ * What makes verify exit 1: the blocking entries, a pinned copy overridden by a blocking one, the connection to the SAP
+ * systems. Without a system, recorded as a deviation (no-system), the connection to Nova ARC-1 is said, not blocking.
+ */
+function verifyBlocks({ results, overridden, reached, without }) {
+  return [...new Set([...summarize(results).blocking, ...overridden.filter(r => r.blocking).map(r => r.entry.id),
+    ...without ? [] : reached.blocking])]
+}
+
+/** The entries for which verify exits 1 now (the check of TOOLKIT_VERIFY): none when verify passes. */
+export async function verifyBlocking(manifest, root) {
+  const results = await verify(manifest, root)
+  const overridden = (await inventory(manifest, root).catch(() => [])).filter(r => r.shadows)
+  return verifyBlocks({ results, overridden, reached: connection(manifest), without: (await readProgress(root)).noSystem })
+}
+
+export async function verify(manifest, root, { env = process.env } = {}) {
   manifest = storedView(manifest)
   const awaited = await awaitedChallengers(manifest, root)
   const results = []
@@ -1198,12 +1418,16 @@ export async function verify(manifest, root) {
     const holder = GIT.has(entry.method) ? holders.get(entry.target) : undefined
     if (holder && holder !== entry.id)
       Object.assign(found, { detail: clashText(manifest, entry, holder), clash: targetClashes(manifest).get(entry.target) })
-    const steps = awaited.get(entry.id)
-    if (steps && !entry.required && blocks({ ...entry, required: true }, found.status))
+    // a challenger not available here blocks only when no other challenger of that step is (decision of the product
+    // owner, 19/11/2026: exa missing never blocks SCENARIO_RESEARCH, SAP Docs and the other challengers review it)
+    const steps = awaited.get(entry.id)?.filter(stepId => !(manifest.playbook ?? []).find(step => step.id === stepId)?.challengers
+      ?.some(c => c.id !== entry.id && c.method && !c.excluded && !c.team && inspected.has(c.id) &&
+        !blocks({ ...c, required: true, method: c.method }, inspected.get(c.id).status)))
+    if (steps?.length && !entry.required && blocks({ ...entry, required: true }, found.status))
       Object.assign(found, { blocking: true, detail: `${found.detail}; the required challenge of ${steps.join(', ')} waits for it` })
     results.push({ entry, ...found })
   }
-  return withRelevance(manifest, results, { here: await runsHere(root) })
+  return withRelevance(manifest, results, { here: await runsHere(root, env), host: (await readSandbox(root))?.host ?? null })
 }
 
 // ---------------------------------------------------------------------------
@@ -1614,7 +1838,9 @@ function systemsMarkdown(manifest) {
     : `Nova ARC-1 on your machine, from the team's fork${s.signIn === 'SERVICE_KEY' ? ', with the service key of the system' : ''}: ` +
       `set ${(s.variables ?? []).map(v => `\`${v}\``).join(', ')} in your environment, never in the repository`
   return ['## SAP systems', '',
-    ...systems.map(([role, s]) => `- **${s.name}** (${s.id}), ${role}${s.writes === false ? ', read only' : ''}: ${how(s)}.` +
+    ...systems.map(([role, s]) => `- **${s.name}** (${s.id}), ${role}${s.noWritePackage
+      ? ', read only until the development has a package the system allows (its perimeter in the configurator): Nova ARC-1 never writes in $TMP'
+      : s.writes === false ? ', read only' : ''}: ${how(s)}.` +
       (s.sapUrl ? ` System address for SAP Fiori tools: ${s.sapUrl}${s.client ? `, client ${s.client}` : ''}.` : '')),
     '']
 }
@@ -1855,7 +2081,7 @@ export const inventoryBlocks = (entry, status) => entry.required === true &&
  * developer. Before the installation it tells what the developer already has;
  * after it, what still lacks and what overrides the pinned copies of the project.
  */
-export async function inventory(manifest, root, { where = claudeHome(), plugins, index } = {}) {
+export async function inventory(manifest, root, { where = claudeHome(), plugins, index, env = process.env } = {}) {
   manifest = storedView(manifest)
   const have = index ?? await installation(root, { where, plugins })
   // what apply would do, with where each entry stands in the project
@@ -1884,7 +2110,7 @@ export async function inventory(manifest, root, { where = claudeHome(), plugins,
   // in a cloud session the team entries come from the claude.ai account of the team (decision of 18/11/2026): reported
   // as account skills, never blocking; on a workstation they are in the clone of the team repository, not reported here
   if (have.cloud) results.push(...await teamStanding(manifest, have))
-  return withRelevance(manifest, results, { here: await runsHere(root) })
+  return withRelevance(manifest, results, { here: await runsHere(root, env), host: (await readSandbox(root))?.host ?? null })
 }
 
 /** How a cloud session has the team entries: a skill on the claude.ai account, or a command that asks it instead. */
@@ -1918,7 +2144,7 @@ const pinOf = entry => entry.integrity ?? entry.source?.ref ?? entry.version
  * with `catalog`, no development), apply is not what the developer runs, and
  * the report adds what the installation has that the catalog does not know.
  */
-export function inventoryReport(manifest, results, root, { now = new Date(), where = claudeHome(), index } = {}) {
+export function inventoryReport(manifest, results, root, { now = new Date(), where = claudeHome(), index, place = placeOf() } = {}) {
   const catalog = Boolean(manifest.catalog)
   return {
     schema: INVENTORY_SCHEMA,
@@ -1927,7 +2153,8 @@ export function inventoryReport(manifest, results, root, { now = new Date(), whe
     development: manifest.development?.id ? withoutEmpty({ id: manifest.development.id, title: manifest.development.title,
       planCalculatedAt: manifest.development.planCalculatedAt }) : undefined,
     catalog: catalog ? { generatedAt: manifest.catalog.generatedAt ?? manifest.generatedAt } : undefined,
-    installation: { host: hostname(), cloud: where.cloud, project: basename(resolve(root)) },
+    // the place of the installation (docs/wolf/38): PC, CLOUD, PLATFORM or MANAGED; cloud stays for a configurator of before
+    installation: { host: hostname(), cloud: where.cloud || place === 'CLOUD', place, project: basename(resolve(root)) },
     summary: summarize(results, INVENTORY_STATUSES),
     items: results.map(r => withoutEmpty({
       id: r.entry.id, method: r.entry.method, required: r.entry.required === true, status: r.status, scope: r.scope,
@@ -2407,6 +2634,11 @@ export function waveLines(manifest, root, top) {
 
 export async function apply(manifest, root, { force = false, log = console.log, installer = fileURLToPath(import.meta.url),
   runLockfile = runPackageManager, keepOwn = false, dataOrigin } = {}) {
+  // an agent of the plan without its manifest for Claude Code: its steps would go to a subagent made up on the spot,
+  // without its prompt, tools and model (audit of the manifests, 2/12/2026): nothing is installed
+  if (Array.isArray(manifest.agentsMissing) && manifest.agentsMissing.length)
+    throw new Error(`the agents ${manifest.agentsMissing.join(', ')} of the steps of this plan have no manifest for Claude Code ` +
+      'in the configurator: an administrator materializes them (Squadra e motori, «Materializza tutti»), then install the plan again')
   // the plan as the configurator wrote it is the copy kept in .claude/nova; with staging, its skills go to the store
   const original = manifest
   manifest = storedView(manifest)
@@ -2512,7 +2744,7 @@ export async function apply(manifest, root, { force = false, log = console.log, 
     if (store.left.length) log(`store    ${store.left.join(', ')}: changed by hand, left in .claude/skills, where every session lists ` +
       'it: move the changes away and remove it')
   }
-  await writeSettings(root, manifest, { approve, unapprove })
+  await writeSettings(root, manifest, { approve, unapprove, previous })
   const installed = new Set(actions.filter(a => a.done || (a.action === 'keep' && a.status === 'AVAILABLE')).map(a => a.entry.id))
   await writeLock(root, manifest, previous, installed)
   await writeGitignore(root, manifest)
@@ -2539,6 +2771,10 @@ export async function apply(manifest, root, { force = false, log = console.log, 
   const challenger = await writeChallenger(root, manifest)
   // the researcher last: a new folder is said once, by the subagent before it
   const researcher = await writeResearcher(root, manifest)
+  // the agents of the team the plan names, from their manifests (wolf-a-NN)
+  const teamAgents = await writeTeamAgents(root, manifest)
+  if (teamAgents.written.length) log(`agents   ${teamAgents.written.join(', ')}: the agents of the team of this plan, from their manifests (.claude/agents)`)
+  for (const name of teamAgents.kept) log(`agents   ${name}: a file of yours with that name stays as it is, not the one of its manifest`)
   await writeJson(root, FILES.manifest, original)
   if (resolve(installer) !== resolve(at(root, FILES.installer)))
     await writeText(root, FILES.installer, await readFile(installer, 'utf8'))
@@ -2635,10 +2871,45 @@ export function switchLines(switched) {
   return []
 }
 
-/** .claude/settings.json: the SessionStart hook, the MCP approvals, the plugins pinned by commit. */
-async function writeSettings(root, manifest, { approve, unapprove }) {
+/**
+ * The env of .claude/settings.json with the aliases of Claude Code pinned to the models the configurator adopted (G2,
+ * follow-up S2; decision of the product owner of 29/11/2026): ANTHROPIC_DEFAULT_<ALIAS>_MODEL = the id of the family in
+ * the manifest, only when the route of the plan is the Claude API (manifest.modelRoute), so that a subagent on «opus»
+ * runs the model the bench let in, not the latest one Claude Code knows. Through the gateway nothing is written. A value
+ * the developer set (not the id of that family in this plan or the one before) is never touched; the pins Nova wrote go
+ * away when the route is no longer the Claude API. Pure: returns the new env, or undefined when empty.
+ */
+export function modelPinEnv(env = {}, manifest = {}, previous = null) {
+  const next = { ...env }
+  const ours = (name, tier) => [manifest, previous].some(m => (m?.models ?? []).some(f => f.tier === tier && f.id && f.id === next[name]))
+  const pin = manifest.modelRoute === 'CLAUDE_API'
+  for (const tier of Object.keys(MODEL_ALIASES)) {
+    const name = `ANTHROPIC_DEFAULT_${MODEL_ALIASES[tier].toUpperCase()}_MODEL`
+    const family = (manifest.models ?? []).find(f => f.tier === tier && f.id)
+    const free = next[name] === undefined || ours(name, tier)
+    if (!free) continue
+    if (pin && family) next[name] = family.id
+    else delete next[name]
+  }
+  return Object.keys(next).length ? next : undefined
+}
+
+/** .claude/settings.json: the SessionStart hook, the MCP approvals, the plugins pinned by commit, the model pins. */
+async function writeSettings(root, manifest, { approve, unapprove, previous = null }) {
   const settings = await readJson(root, FILES.settings, {})
   const next = structuredClone(settings)
+
+  const env = modelPinEnv(next.env, manifest, previous)
+  if (env) next.env = env
+  else delete next.env
+
+  // the advisor of the session (product owner 30/11/2026): the highest between the one of the team and those of the
+  // steps of the plan, as the configurator gives it; the one this installer wrote goes when the plan has none; a value
+  // the developer set by hand (not the one written before) stays, as the pins of the models (modelPinEnv)
+  const advisor = manifest.advisor?.id
+  const ours = next.advisorModel === undefined || next.advisorModel === previous?.advisor?.id
+  if (advisor && ours) next.advisorModel = advisor
+  else if (!advisor && ours) delete next.advisorModel
 
   // its own hook: the hooks the root writes for the developments in its subfolders (registerRoot) also name an
   // installer, of another folder, and do not count
@@ -2667,8 +2938,32 @@ async function writeSettings(root, manifest, { approve, unapprove }) {
   if (Object.keys(marketplaces).length) next.extraKnownMarketplaces = marketplaces
   else delete next.extraKnownMarketplaces
 
+  // the report launcher of the kit of Nova ARC-1 (Custom_LaunchReport, a tool of a plugin that Nova ARC-1 cannot deny):
+  // denied in the session of the project when the business tests of the development do not go DIRECT (docs/wolf/15;
+  // decision of the product owner of 21/11/2026), under the names of both Nova ARC-1 servers, as the runtime does. Only
+  // for a plan with Nova ARC-1; a route not known is not DIRECT
+  const deny = new Set(next.permissions?.deny ?? [])
+  // at the root of a repository whose developments are in subfolders, the denial registerRoot keeps for them stays
+  // (its record root.json says so), whatever the plan of the root (third review)
+  const forFolders = (await readJson(root, ROOT_FILE, {})).launcherDeny === true
+  const launcher = launcherDenied(manifest) || forFolders
+  for (const name of REPORT_LAUNCHER) launcher ? deny.add(name) : deny.delete(name)
+  if (deny.size) next.permissions = { ...next.permissions, deny: [...deny] }
+  else if (next.permissions) {
+    const { deny: _, ...rest } = next.permissions
+    if (Object.keys(rest).length) next.permissions = rest
+    else delete next.permissions
+  }
+
   if (!isDeepStrictEqual(next, settings)) await writeJson(root, FILES.settings, next)
 }
+
+/** The report launcher of the kit under the names of both Nova ARC-1 servers, current and of before the rename. */
+const ARC1_NAMES = Object.freeze(['nova-arc-1', 'arc-1', 'nova-arc-1-source', 'arc-1-source'])
+export const REPORT_LAUNCHER = Object.freeze(ARC1_NAMES.map(server => `mcp__${server}__Custom_LaunchReport`))
+const planHasArc1 = manifest => (manifest.items ?? []).some(item => item.method === 'MCP_SERVER' && ARC1_NAMES.includes(item.mcp?.name))
+// whether a plan denies the launcher: it has Nova ARC-1 and its business tests do not go DIRECT
+const launcherDenied = manifest => Boolean(manifest) && planHasArc1(manifest) && manifest.development?.access?.BUSINESS_TEST?.path !== 'DIRECT'
 
 // the plugins of the plan, by name, each with its source pinned by commit
 function planPlugins(manifest) {
@@ -3950,8 +4245,11 @@ export async function markStarted(root, ids, { now = new Date(), manifest } = {}
 
 /** How many checks run at the same time, at most: each one is a subagent, and the system they read is shared. */
 export const PARALLEL_MAX = 6
-/** The most lots of a step by lots at the same time: the SAP system, its locks and Nova ARC-1 serve them all. */
-export const LOTS_MAX = 4
+/** The lots of a step at the same time when the manifest says none (engine.lotWorkers, 8 since the trial V1 of the speed, PO 2/12/2026): 8 agents and the session stay under the 20 calls of the Nova ARC-1 of NOVA. */
+export const LOTS_MAX = 8
+// the most workers of the lots an administrator may choose (engine.lotWorkers of the configurator): the Nova ARC-1 of
+// NOVA keeps 20 calls to SAP at a time (ARC1_MAX_CONCURRENT, set by nova-install), shared by the waves at once on a system
+export const LOT_WORKERS_MAX = 10
 
 /**
  * The steps to run now. The next step alone, unless it is a parallel check: then also the parallel checks after it,
@@ -4261,7 +4559,7 @@ export function volumesOf(list) {
 }
 
 export async function closeStep(manifest, root, id, { status = 'DONE', evidence, by, reason, fallback, force = false, now = new Date(),
-  volumes = {} } = {}) {
+  volumes = {}, here = null } = {}) {
   const progress = await readProgress(root)
   const state = playbookState(manifest, progress)
   const index = state.findIndex(s => s.step.id === id)
@@ -4283,7 +4581,9 @@ export async function closeStep(manifest, root, id, { status = 'DONE', evidence,
     problems.push(`${id} is a person's decision: --by names the person who decided, not an agent`)
   if (status === 'SKIPPED' && !reason) problems.push(`say why ${id} is skipped with --reason`)
   const mandatorySkip = status === 'SKIPPED' && step.mandatory !== false
-  if (mandatorySkip && !force) problems.push(`${id} is mandatory: it is skipped only with --force, as a recorded deviation`)
+  // the review before the release is never skipped, not even with --force (S17 of the review of 26/11/2026)
+  if (status === 'SKIPPED' && NEVER_SKIPPED_STEPS.has(id)) problems.push(`${id} is the review before the release: it is never skipped`)
+  else if (mandatorySkip && !force) problems.push(`${id} is mandatory: it is skipped only with --force, as a recorded deviation`)
   // a parallel check closes before the other checks of its round: they ran at the same time, on the same tree
   // a step that waits outside the run, and those that wait for it, hold only the steps that need them (docs/wolf/23)
   const open = state.slice(0, index).filter(s => s.status === 'PENDING' && s.step.mandatory !== false &&
@@ -4295,12 +4595,19 @@ export async function closeStep(manifest, root, id, { status = 'DONE', evidence,
   const unchallenged = required ? pendingChallengers(step, progress) : []
   if (unchallenged.length && !force)
     problems.push(`${id} is challenged: record the review of ${namesOf(step, unchallenged).join(', ')} with ` +
-      `challenge ${id} --skill <challenger> --report <file> --accepted <n> --rejected <n>, or its absence with --missing --reason`)
-  // installed, yet it did not review: the independent review of a required challenge is missing
+      `challenge ${id} --skill <challenger> --report <file> --accepted <n> --rejected <n>, or, when one is not available ` +
+      'in this run (not connected, not linked, not in this sandbox), its absence with --missing --reason: the step closes ' +
+      'with the reviews of the others')
+  // the challengers that could not review, with their reason, and those that did (decision of the product owner,
+  // 19/11/2026: a challenger not available in this run never blocks a required challenge; it closes with those that are)
   const absent = required ? (step.challengers ?? []).filter(c => c.method && !c.excluded && recorded?.[c.id]?.missing).map(c => c.id) : []
-  if (absent.length && !force)
-    problems.push(`${namesOf(step, absent).join(', ')} ${absent.length === 1 ? 'is' : 'are'} installed but did not review ${id}: ` +
-      'the step closes without that review only with --force, as a recorded deviation')
+  const reviewed = required ? (step.challengers ?? []).filter(c => !c.excluded && recorded?.[c.id] && !recorded[c.id].missing).map(c => c.id) : []
+  // none reviewed: with a person at the keyboard the step closes without a review only with --force; in a run without
+  // a person it closes with the deviation recorded, never a question
+  const unattended = absent.length && !reviewed.length && (here ?? await runsHere(root)) === 'AGENT_SDK'
+  if (absent.length && !reviewed.length && !force && !unattended)
+    problems.push(`${namesOf(step, absent).join(', ')} ${absent.length === 1 ? 'is' : 'are'} installed but did not review ${id}, ` +
+      'and no other challenger did: the step closes without a review only with --force, as a recorded deviation')
   // every challenger left out: the deviation the configurator counted, on the step it waives
   const leftOut = required && step.challengers?.length && step.challengers.every(c => c.excluded) ? step.challengers.map(c => c.id) : []
   const escalated = Object.values(recorded ?? {}).reduce((sum, c) => sum + escalations(c), 0)
@@ -4313,15 +4620,24 @@ export async function closeStep(manifest, root, id, { status = 'DONE', evidence,
   if (unapproved && !force)
     problems.push(`${unapproved} change${unapproved === 1 ? '' : 's'} to the approved specification wait for its re-approval: ` +
       'node .claude/nova/install.mjs spec-change --approve --by "<who approved>", then close ' + id)
+  // the gate of the tools closes on its own check, run again here: verify exits 0 (decision of the product owner,
+  // 21/11/2026); with --force it closes as a recorded deviation
+  const verifyBlocked = status === 'DONE' && id === 'TOOLKIT_VERIFY' ? await verifyBlocking(manifest, root) : []
+  if (verifyBlocked.length && !force)
+    problems.push(`${id} closes when verify passes, and node .claude/nova/install.mjs verify exits 1 now (Blocking: ` +
+      `${verifyBlocked.join(', ')}): solve them and run verify again, or close it with --force, as a recorded deviation`)
   if (problems.length) throw new Error(problems.join('; '))
   const deviations = [
     ...force ? [
+      verifyBlocked.length ? `closed while verify blocks: ${verifyBlocked.join(', ')}` : null,
       open.length ? `closed before ${open.join(', ')}` : null,
       unapproved ? `closed with ${unapproved} change${unapproved === 1 ? '' : 's'} to the specification not approved again` : null,
       mandatorySkip ? 'mandatory step skipped' : null,
       unchallenged.length ? `closed without the challenge of ${unchallenged.join(', ')}` : null,
-      absent.length ? `closed without the review of ${absent.join(', ')}, installed` : null
+      absent.length && !reviewed.length && !unattended ? `closed without the review of ${absent.join(', ')}, installed` : null
     ] : [],
+    // no challenger available in a run without a person: the deviation, with why each one could not review
+    unattended ? `closed without an independent review: ${absent.map(c => `${c} not available in this run (${recorded[c].missing})`).join('; ')}` : null,
     // decided in the configurator, where the team sees it
     leftOut.length ? `challenge of ${leftOut.join(', ')} left out by the developer` : null
   ].filter(Boolean)
@@ -4359,8 +4675,10 @@ function planEntry(manifest, given) {
  * findings and the decision on each one, and how many were accepted, rejected
  * or escalated to a person. The challenger is given by its id or by the name
  * it is called by. `missing` records instead why the challenger could not
- * review it (not installed, not reachable): the step can close without it,
- * with --force when the manifest installs it (see closeStep). A new round keeps
+ * review it (not installed, not reachable, not connected in this run): the step
+ * closes with the reviews of the other challengers; when none reviewed, with
+ * --force in Claude Code, or with the deviation recorded in a run without a
+ * person (see closeStep). A new round keeps
  * the earlier ones, whose escalated findings still wait for a person. The
  * review belongs to the output it saw: reopening the step drops it.
  *
@@ -5028,11 +5346,11 @@ function effortNote(step, { fresh = false } = {}) {
       ? ` on ${aliasOf(step.model)} (the model parameter of the Agent tool)` : ''}, with ` +
       'the instruction, the check and the skill; it stops and hands back what needs a decision, a confirmation or a ' +
       'write on a SAP system or on SAP BTP. Then check what it changed, and close the step here. ' + NO_SUBAGENT
-  // a parallel check runs in nova-checker, on Sonnet; one on another family (Opus for a review of high effort, Fable)
-  // gets the alias of the step at the call
-  if (step.parallel && step.model?.tier && step.model.tier !== 'SONNET')
+  // a parallel check runs in nova-checker on the model the plan gives its step, at the call: the checker has none of its
+  // own (audit of the manifests, 2/12/2026)
+  if (step.parallel && step.model?.tier)
     return `In its round, launch nova-checker for this check on ${aliasOf(step.model)} (the model parameter of the ` +
-      'Agent tool), not on its default Sonnet.'
+      'Agent tool).'
   if (step.effort === 'HIGH')
     return 'Effort high: a choice that is hard to change later. Do it thoroughly, on the model the step names (see Model): ' +
       'read the sources, weigh the options and say why you chose; when the output is at risk, have it challenged.'
@@ -5078,9 +5396,16 @@ export function decisionNote(step) {
   const who = `${step.authority.code} ${step.authority.name}`
   const model = step.model ? ` (${step.model.version ?? step.model.tierName ?? step.model.tier}${step.model.id ? ` · ${step.model.id}` : ''}, reasoning ${(step.model.reasoningName ?? step.model.reasoning).toLowerCase()})` : ''
   return `Decided by the team: ${who}${model} decides this step, not a person` +
-    (step.authority.responsibility ? ` (${step.authority.responsibility})` : '') + '. Prepare the evidence the step asks ' +
-    `for, then have ${step.authority.code} decide on it, independently of whoever did the work: in Claude Code a subagent on ` +
-    `${(step.model?.tier ?? 'OPUS').toLowerCase()} with this role as the first part of its prompt; on Claude Managed Agents the agent ` +
+    (step.authority.responsibility ? ` (${step.authority.responsibility})` : '') + '.' +
+    // the role of the agent for the type of this program (A-02, product owner 1/12/2026): its one agent decides every
+    // program, so the role goes with the step to it, in the request
+    (step.authority.role ? ` Its role in this program, to give it with the evidence: ${step.authority.role}` : '') +
+    ' Prepare the evidence the step asks ' +
+    `for, then have ${step.authority.code} decide on it, independently of whoever did the work: in Claude Code ` +
+    // its subagent, written by the installer from its manifest (its prompt, its tools, its model), when the plan carries it
+    (step.authority.subagent ? `the subagent ${step.authority.subagent} (.claude/agents/${step.authority.subagent}.md, from its manifest), never ` +
+      'one made up for the occasion' : `a subagent on ${(step.model?.tier ?? 'OPUS').toLowerCase()} with this role as the first part of its prompt`) +
+    `; on Claude Managed Agents the agent ` +
     `${authorityName(step.authority.code)}. It answers Approve, Do not approve or A change is needed, with its reasons; ` +
     `close the step only on Approve, with its decision: done ${step.id} --by "${who}" --evidence "<its reasons>". A change goes back to the step ` +
     'it concerns. What it cannot decide on the evidence (a business choice, a risk it does not accept) goes to a person: ' +
@@ -5148,6 +5473,110 @@ export async function managedSession(root, manifest, { anthropic, mcp } = {}) {
   return { fetched: actions.filter(a => a.done).length, failures }
 }
 
+// ---------------------------------------------------------------------------
+// The command-line tools in a sandbox of Claude Managed Agents (docs/wolf/38, item 7; product owner, 28/11/2026): a strict
+// exception to «never a download of the agents» of 19/11. This installer, not the agent, downloads cf, btp, kubectl, helm
+// and terraform, only those the plan has, only from their official addresses, at the versions of tools/cli-pins.json
+// (CLI_PINS repeats it: the test of the installer keeps them equal), and installs one only when its sha256 is the pinned
+// one. btp only with the SAP Developer License accepted (--sap-developer-license 3.2, which the executor adds when
+// NOVA_ACCEPT_SAP_DEVELOPER_LICENSE=3.2 is set where it runs).
+// ---------------------------------------------------------------------------
+
+/** The pinned command-line tools: a copy of tools/cli-pins.json (tools). */
+export const CLI_PINS = {
+  cf: { version: '8.19.0', url: 'https://packages.cloudfoundry.org/stable?release=linux64-binary&version=8.19.0&source=github',
+    sha256: '98268ab3134bb3a1c97ffce797b4e6d35590a82e006cd098ad7a29f0a5cae7d8', binary: 'cf8', archive: 'tgz' },
+  btp: { version: '2.116.3', url: 'https://tools.hana.ondemand.com/additional/btp-cli-linux-amd64-2.116.3.tar.gz',
+    sha256: 'f7003924f914181d434bb6705b4a5bbff7c88f01f2e3c442cda76bb9b2a16ec6', binary: 'linux-amd64/btp', archive: 'tgz', cookie: 'eula_3_2_agreed=tools.hana.ondemand.com/developer-license-3_2.txt' },
+  kubectl: { version: '1.37.2', url: 'https://dl.k8s.io/release/v1.37.2/bin/linux/amd64/kubectl',
+    sha256: 'c04487523e7aa7d1493f7808174c899db93d7a9cf57531420cd76b9bd415f8f4', binary: 'kubectl', archive: 'none' },
+  helm: { version: '4.3.2', url: 'https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz',
+    sha256: 'd1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983', binary: 'linux-amd64/helm', archive: 'tgz' },
+  terraform: { version: '1.16.5', url: 'https://releases.hashicorp.com/terraform/1.16.5/terraform_1.16.5_linux_amd64.zip',
+    sha256: '2bc2fcfff033265c9e02ca0351f01794eb122f62a9b2a49a3294b9e49eaab5e4', binary: 'terraform', archive: 'zip' }
+}
+/** The entries of the catalog that are those tools. */
+export const CLI_OF_ENTRY = { 'cli-cf': ['cf'], 'cli-btp': ['btp'], 'cli-kubectl-helm': ['kubectl', 'helm'], 'cli-terraform-btp': ['terraform'] }
+/** The license the SAP BTP CLI is downloaded under. */
+export const SAP_DEVELOPER_LICENSE = '3.2'
+
+/** The tools of CLI_PINS the plan has, in the order of CLI_PINS (pure). */
+export const clisOfPlan = manifest => {
+  const ids = new Set((manifest.items ?? []).map(e => e.id))
+  const wanted = new Set(Object.entries(CLI_OF_ENTRY).filter(([id]) => ids.has(id)).flatMap(([, tools]) => tools))
+  return Object.keys(CLI_PINS).filter(tool => wanted.has(tool))
+}
+
+/** Whether a command answers on the PATH. */
+const onPath = async command => {
+  try { await run('sh', ['-c', `command -v ${command}`], { timeout: 10000 }); return true } catch { return false }
+}
+
+/**
+ * Downloads and installs the command-line tools of the plan that this sandbox lacks into `dir` (by default /usr/local/bin
+ * when it can be written, else ~/.local/bin, which joins the PATH of this process). A download whose sha256 is not the
+ * pinned one writes nothing. Returns { dir, installed: [tool], present: [tool], failures: [{ tool, reason }] }.
+ */
+export async function installClis(manifest, { license = null, dir, fetchImpl = fetch, has = onPath, env = process.env, pins = CLI_PINS } = {}) {
+  const tools = clisOfPlan(manifest)
+  const outcome = { dir: null, installed: [], present: [], failures: [] }
+  if (!tools.length) return outcome
+  if (!dir) {
+    dir = '/usr/local/bin'
+    try { await writeFile(join(dir, '.nova-write-test'), ''); await rm(join(dir, '.nova-write-test')) } catch { dir = join(homedir(), '.local', 'bin') }
+  }
+  outcome.dir = dir
+  await mkdir(dir, { recursive: true })
+  if (!(env.PATH ?? '').split(':').includes(dir)) env.PATH = `${dir}:${env.PATH ?? ''}`
+  const work = await mkdtemp(join(tmpdir(), 'nova-cli-'))
+  try {
+    for (const tool of tools) {
+      const pin = pins[tool]
+      if (await has(tool)) { outcome.present.push(tool); continue }
+      if (tool === 'btp' && license !== SAP_DEVELOPER_LICENSE) {
+        outcome.failures.push({ tool, reason: `the SAP Developer License ${SAP_DEVELOPER_LICENSE} is not accepted (NOVA_ACCEPT_SAP_DEVELOPER_LICENSE=${SAP_DEVELOPER_LICENSE} where the executor runs)` })
+        continue
+      }
+      try {
+        const response = await fetchImpl(pin.url, { redirect: 'follow', signal: AbortSignal.timeout(300000),
+          headers: pin.cookie ? { Cookie: pin.cookie } : {} })
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        const bytes = Buffer.from(await response.arrayBuffer())
+        const got = sha256Of(bytes)
+        if (got !== pin.sha256) throw new Error(`sha256 ${got.slice(0, 12)}… is not the pinned ${pin.sha256.slice(0, 12)}…: nothing installed`)
+        const folder = join(work, tool)
+        await mkdir(folder, { recursive: true })
+        const file = join(folder, pin.archive === 'none' ? tool : `download.${pin.archive}`)
+        await writeFile(file, bytes)
+        if (pin.archive === 'tgz') await run('tar', ['-xzf', file, '-C', folder, pin.binary], { timeout: 120000 })
+        if (pin.archive === 'zip') {
+          if (await has('unzip')) await run('unzip', ['-oq', file, pin.binary, '-d', folder], { timeout: 120000 })
+          else await run('python3', ['-I', '-m', 'zipfile', '-e', file, folder], { timeout: 120000 })
+        }
+        const binary = pin.archive === 'none' ? file : join(folder, pin.binary)
+        // cf comes as cf8 with the link cf: both, as the setup of the cloud environment installs it
+        const name = tool === 'cf' ? 'cf8' : tool
+        await copyFile(binary, join(dir, name))
+        await chmod(join(dir, name), 0o755)
+        if (tool === 'cf') { await rm(join(dir, 'cf'), { force: true }); await run('ln', ['-s', 'cf8', join(dir, 'cf')]) }
+        outcome.installed.push(tool)
+      } catch (error) {
+        outcome.failures.push({ tool, reason: String(error?.message ?? error).slice(0, 300) })
+      }
+    }
+  } finally {
+    await rm(work, { recursive: true, force: true })
+  }
+  return outcome
+}
+
+/** The line of session --managed about the command-line tools. */
+export const clisLine = outcome => !outcome.dir ? '' : `Command-line tools in ${outcome.dir}: ` + [
+  outcome.installed.length ? `installed ${outcome.installed.join(', ')} (sha256 verified)` : '',
+  outcome.present.length ? `already here ${outcome.present.join(', ')}` : '',
+  outcome.failures.length ? `not installed ${outcome.failures.map(f => `${f.tool} (${f.reason})`).join('; ')}` : ''
+].filter(Boolean).join('; ') + '.'
+
 // what replaces a built-in command of Claude Code in a sandbox: the same job, done by the agent
 const BUILTIN_HERE = {
   init: 'not here (a command of Claude Code): write CLAUDE.md yourself as /init does, with the commands to build, test and run, the layout and the conventions of the repository',
@@ -5184,10 +5613,18 @@ async function whereInSandbox(helper, role, manifest, sandbox, root) {
   else if (method === 'BUILTIN') how = BUILTIN_HERE[helper.id] ?? 'not here (a command of Claude Code): do its job yourself, or use a fallback, or write docs/handoff.md'
   else if (method === 'MCP_SERVER') {
     const server = item.mcp?.name ?? helper.id
-    how = (sandbox.mcp ?? []).includes(server) ? `the MCP server ${server}, connected to this agent`
+    // the servers of a session are the Lead's and its copies': an agent of the roster has only those it was set up with
+    // (review of 20/11/2026: a thread of another agent was told it had a server it did not have)
+    how = (sandbox.mcp ?? []).includes(server) ? `the MCP server ${server}, connected to the Lead of this session and to its copies: if you ` +
+      'are another agent of the team and do not have it, hand the step back to the Lead, which gives it to a copy of itself'
       : `the MCP server ${server} is not connected in this sandbox: use its command line tools or the documentation, or a fallback; if the step cannot be done without it, write docs/handoff.md`
   } else if (method === 'NPM_PACKAGE') how = `npm install, then npm exec -- <its command> (${item.package ?? helper.id}, from package.json)`
-  else if (method === 'SYSTEM_TOOL') how = `install it if the sandbox lacks it${item.check ? ` (check: ${item.check})` : ''}; if it cannot be installed, use a fallback or write docs/handoff.md`
+  // never an install by the agent: a program of the sandbox comes from the environment (decision of the product owner,
+  // 19/11/2026: no download without a published checksum, a missing tool goes to the readiness of the run or a handoff)
+  else if (method === 'SYSTEM_TOOL') how = `a program of this sandbox${item.check ? ` (check: ${item.check})` : ''}: if it is missing, never ` +
+    'download or install it from the internet; ' + (personLoginHere(item, sandbox.host)
+      ? 'its login needs a person anyway, so this step is a person\'s on this run: write docs/handoff.md naming it and stop'
+      : 'use a fallback, or write docs/handoff.md naming it and stop, so that a person adds it to the packages of the environment')
   else how = 'see the instruction of the step'
   // a challenger the sandbox lacks is recorded as missing, as the playbook asks when a challenger cannot review
   const lacking = /^(not |the MCP server \S+ is not|a plugin|a skill of the claude\.ai)/.test(how) && !how.startsWith('not staged')
@@ -5242,12 +5679,44 @@ export function agentNote(step) {
   const who = `${agent} ${step.agentName ?? ''}`.trim()
   const scope = WRITE_SCOPES[step.agentWriteScope]
   return `Agent of the step: ${who} does this step, not the Lead` +
-    (step.agentResponsibility ? ` (${step.agentResponsibility})` : '') + `.${scope ? ` ${scope}` : ''} Delegate the step to it: ` +
-    `in Claude Code a subagent${step.model ? ` on ${aliasOf(step.model)} (the model parameter of the Agent tool)` : ''} with ` +
-    'this role as the first part of its prompt, then the instruction, the check and the skill' +
-    (step.lots ? '; with lots, each nova-worker of the step works with this role' : '') +
-    `; with wolf steps and on Claude Managed Agents the step runs as the agent ${agent} of the team. Check what it ` +
+    (step.agentResponsibility ? ` (${step.agentResponsibility})` : '') + '.' +
+    // the role of the agent for the type of this program (A-02, product owner 1/12/2026), given with the instruction
+    (step.agentRole ? ` Its role in this program, to give it with the instruction: ${step.agentRole}` : '') +
+    `${scope ? ` ${scope}` : ''} Delegate the step to it: ` +
+    // its subagent, written by the installer from its manifest, when the plan carries it
+    (step.agentSubagent ? `in Claude Code the subagent ${step.agentSubagent} (.claude/agents/${step.agentSubagent}.md, from its manifest: its ` +
+      'prompt, its tools, its model), with the instruction, the check and the skill'
+      : `in Claude Code a subagent${step.model ? ` on ${aliasOf(step.model)} (the model parameter of the Agent tool)` : ''} with ` +
+        'this role as the first part of its prompt, then the instruction, the check and the skill') +
+    (step.lots ? `; with lots, each lot goes to it, ${(step.lotWorkers ?? LOTS_MAX) === 1 ? 'one after the other' : `up to ${step.lotWorkers ?? LOTS_MAX} at the same time`} (By lots, below)` : '') +
+    `; with wolf steps and on Claude Managed Agents the step runs as the agent ${agent} of the team.` +
+    // the table data of the step (decision of the product owner of 1/12/2026): in Claude Code nothing holds the agent to
+    // this step, so its subagent never reads table data; the session reads it, as the step executor, and hands it over
+    (step.tableData ? ` This step reads table data: in Claude Code you read it yourself, as the step executor, and hand it to ` +
+      `${agent} with the instruction; its subagent does not read table data there.` : '') + ` Check what it ` +
     `hands back against the check of the step, and close the step here. ${NO_SUBAGENT}`
+}
+
+/**
+ * How a step by lots is split and to whom (the trial V1 of the speed, 2/12/2026: with «a package, or up to 50 objects»
+ * the session made one lot of 40 objects of 8 packages, and with an agent of the step it never gave the lots to
+ * nova-worker). With N workers (engine.lotWorkers, 8 by default) and more than one package the lots are mandatory, at
+ * least min(N, packages), never one; each lot goes to the subagent of the agent of the step when it has one, else to
+ * nova-worker; with 1 worker the lots go one after the other.
+ */
+export function lotsNote(step) {
+  const workers = step.lotWorkers ?? LOTS_MAX
+  const subagent = agentOf(step) && step.agentSubagent ? `the subagent ${step.agentSubagent} of the agent of the step (.claude/agents/${step.agentSubagent}.md)`
+    : `the subagent nova-worker (${FILES.worker})`
+  const split = 'By lots: split the objects of the step into disjoint lots, one lot per package (a package of more than 50 objects ' +
+    'in lots of up to 50)'
+  const each = 'with the instruction, the skill and its objects. Each one changes only the objects of its lot and hands back the diffs, ' +
+    'what is written and what needs a decision; the approvals, the activation, the report and the close of the step stay here.'
+  return workers === 1
+    ? `${split}, and give each lot to ${subagent}, one after the other, ${each} ${NO_SUBAGENT}`
+    : `${split}; with more than one package never a single lot: at least ${workers} lots, or one per package when there are fewer ` +
+      `packages; a single package of up to 50 objects is one lot, given to one agent. Give each lot to ${subagent}, one call of the ` +
+      `Agent tool per lot, up to ${workers} at the same time in one message, ${each} Give the next lot to the first that ends. ${NO_SUBAGENT}`
 }
 
 /** One step in full: what to do, with which skill or command, how it is checked, and how to close it. */
@@ -5272,14 +5741,12 @@ export function describeStep(step, progress = { steps: {} }, { fresh = false } =
     ...(step.parallel && byHand(step, progress) ? ['Parallel check done by hand: no checker can run it, so it comes ' +
       'before the round of the other parallel checks, alone, in this session.']
       : step.parallel ? ['Parallel check: it reads and reports, it changes nothing. Run it with the other parallel checks of ' +
-        `its round (node .claude/nova/install.mjs ready) in the read-only subagent nova-checker (${FILES.checker}), which ` +
+        // a check of an agent of the team runs in the subagent of that agent (follow-up of the review of 020eaa1e)
+        `its round (node .claude/nova/install.mjs ready) in ${agentOf(step) && step.agentSubagent ? `the subagent of its agent, ${step.agentSubagent} ` +
+          `(${`.claude/agents/${step.agentSubagent}.md`}), not in nova-checker,` : `the read-only subagent nova-checker (${FILES.checker}),`} which ` +
         `writes its report into ${checkReportFile(step.id)}; fix its findings afterwards, in this session, one step at a time.`]
         : []),
-    ...(step.lots ? [`By lots: split the objects of the step into disjoint lots (a package, or up to 50 objects), and give ` +
-      `each lot to the subagent nova-worker (${FILES.worker}), up to ${LOTS_MAX} at the same time, with the instruction, ` +
-      'the skill and its objects. Each one changes only the objects of its lot and hands back the diffs, what is written ' +
-      'and what needs a decision; the approvals, the activation, the report and the close of the step stay here. Give the ' +
-      `next lot to the first that ends. ${NO_SUBAGENT}`] : []),
+    ...(step.lots ? [lotsNote(step)] : []),
     ...(skill ? [`${TOOL_LABELS[step.skillKind] ?? 'Skill'}: ${skill}`] : []),
     ...(step.alternatives ? [`Other candidates: ${step.alternatives}`] : []),
     ...(step.fallbacks?.length ? [`Fallback: ${step.fallbacks.map(helperOf).join(', ')} — only when the skill cannot run: ` +
@@ -5306,7 +5773,8 @@ export function describeStep(step, progress = { steps: {} }, { fresh = false } =
     ...(step.output ? [`Output: ${step.output}`] : []),
     ...(step.reference ? [`SAP documentation: ${step.reference}`] : []),
     ...(step.challengers?.length ? ['', 'Challenge: once the output is ready, have each challenger review it in the read-only ' +
-      `subagent nova-challenger (${FILES.challenger}): the request, the instruction of the step and the files of the output, ` +
+      `subagent nova-challenger (${FILES.challenger})${step.model?.tier && !step.model.session ? ` on ${aliasOf(step.model)} (the model parameter of the Agent tool)` : ''}: ` +
+      'the request, the instruction of the step and the files of the output, ' +
       'not your reasoning. Check every finding before you accept it; a person decides on those you escalate. Record each review:',
     `  node .claude/nova/install.mjs challenge ${step.id} --skill <challenger> --report ${FILES.challenges}/${step.id}-<challenger>.md ` +
       '--accepted <n> --rejected <n> --escalated <n>',
@@ -5439,10 +5907,18 @@ function choicesMarkdown(manifest) {
  * The keys of Nova ARC-1 in .mcp.json (based on ARC-1, Key2's fork): nova-arc-1 and nova-arc-1-source, and arc-1 and
  * arc-1-source of before the rename (2026-11-12), which a manifest written before it still names: the same server.
  */
+/** The steps never skipped, not even with --force: the review before the release (S17 of the review of 26/11/2026). */
+export const NEVER_SKIPPED_STEPS = new Set(['CCW_REVIEW', 'SAP_CHANGE_REVIEW', 'SAP_CHANGE_DECIDED'])
 export const ARC1_SERVERS = ['nova-arc-1', 'nova-arc-1-source', 'arc-1', 'arc-1-source']
+/** One more source system of the Double Maintenance: nova-arc-1-source-<system>, read only like nova-arc-1-source. */
+export const SOURCE_SERVER = /^nova-arc-1-source-[a-z0-9]+(-[a-z0-9]+)*$/
+/** The read-only tools of a server of the catalog, the extra source servers as nova-arc-1-source. */
+export const readOnlyToolsOf = name => READ_ONLY_TOOLS[name] ?? (SOURCE_SERVER.test(name) ? READ_ONLY_TOOLS['nova-arc-1-source'] : undefined)
 export const READ_ONLY_TOOLS = {
   'sap-docs': ['search', 'fetch', 'sap_community_search', 'sap_search_objects', 'sap_get_object_details', 'abap_feature_matrix',
     'sap_discovery_center_search', 'sap_discovery_center_service', 'ui5_version_diff'],
+  // SAP Developers (developers.sap.com/mcp/search): anonymous and read only, complementary to sap-docs
+  'sap-developers': ['search_tutorials', 'list_missions', 'get_mission', 'get_tutorial', 'search_events'],
   'cap-js': ['search_model', 'search_docs'],
   // not run_ui5_linter, which can fix files
   'ui5-mcp-server': ['get_api_reference', 'get_guidelines', 'get_integration_cards_guidelines', 'get_project_info',
@@ -5478,7 +5954,7 @@ const CHALLENGER_MARK = '<!-- Written by the NOVA installer from the manifest: d
 export function challengerAgent(manifest) {
   const servers = new Set(manifest.items.filter(e => e.mcp?.name && !e.mcp.invalid).map(e => e.mcp.name))
   const tools = ['Read', 'Grep', 'Glob', 'Skill', 'WebFetch', 'WebSearch',
-    ...[...servers].sort().flatMap(name => (READ_ONLY_TOOLS[name] ?? []).map(tool => `mcp__${name}__${tool}`))]
+    ...[...servers].sort().flatMap(name => (readOnlyToolsOf(name) ?? []).map(tool => `mcp__${name}__${tool}`))]
   return [
     '---',
     'name: nova-challenger',
@@ -5548,8 +6024,10 @@ const CHECK_TOOLS = Object.fromEntries(ARC1_SERVERS.map(name => [name, ['SAPDiag
  */
 export function checkerAgent(manifest) {
   const servers = new Set(manifest.items.filter(e => e.mcp?.name && !e.mcp.invalid).map(e => e.mcp.name))
-  const tools = ['Read', 'Grep', 'Glob', 'Bash', 'Skill', 'WebFetch', 'WebSearch',
-    ...[...servers].sort().flatMap(name => [...new Set([...READ_ONLY_TOOLS[name] ?? [], ...CHECK_TOOLS[name] ?? []])]
+  // Bash: a check runs the commands of its step (npm run lint, npm audit, cds lint, ui5lint, the tests); never the web:
+  // the documentation is the researcher's (audit of the manifests, 2/12/2026)
+  const tools = ['Read', 'Grep', 'Glob', 'Bash', 'Skill',
+    ...[...servers].sort().flatMap(name => [...new Set([...readOnlyToolsOf(name) ?? [], ...(CHECK_TOOLS[name] ?? (SOURCE_SERVER.test(name) ? ['SAPDiagnose'] : []))])]
       .map(tool => `mcp__${name}__${tool}`))]
   return [
     '---',
@@ -5558,9 +6036,8 @@ export function checkerAgent(manifest) {
       'the other checks of its round run, and reports the result and the findings without changing anything. Use it ' +
       'only for the steps that `install.mjs ready` gives as a round.',
     `tools: ${tools.join(', ')}`,
-    // a check only reads and reports: Sonnet (its latest version: the alias), never below medium; a check on another
-    // family gets its alias at the call (track W12)
-    'model: sonnet',
+    // no model of its own: each check runs on the model the plan gives its step, given at the call (modelNote; audit of
+    // the manifests, 2/12/2026)
     '---',
     '',
     CHALLENGER_MARK,
@@ -5714,6 +6191,7 @@ export function workerAgent() {
  */
 export const RESEARCH_TOOLS = {
   'sap-docs': READ_ONLY_TOOLS['sap-docs'],
+  'sap-developers': READ_ONLY_TOOLS['sap-developers'],
   'cap-js': ['search_docs'],
   'ui5-mcp-server': ['get_api_reference', 'get_guidelines', 'get_version_info'],
   'fiori-mcp': ['search_docs'],
@@ -5777,6 +6255,69 @@ export function researcherAgent(manifest = {}) {
     '- nothing else.',
     ''
   ].join('\n')
+}
+
+/** The mark of a subagent file written from a manifest of the team: only those are replaced or removed. */
+export const TEAM_AGENT_MARK = 'Generated by the NOVA installer from the Runtime Manifest'
+/**
+ * Whether a name is the subagent of an agent of the team: wolf-a-NN, or its copy for the model and the reasoning the plan
+ * gives a step, wolf-a-NN-<family>-<effort> (the chain of the plan; independent review of the union of giro-2, 1/12/2026).
+ */
+export const TEAM_SUBAGENT = /^wolf-a-\d{2}(-(sonnet|opus|fable|haiku)-(low|medium|high|xhigh|max))?$/
+export const teamSubagentOf = (code, name) => {
+  const base = `wolf-${String(code).toLowerCase()}`
+  return TEAM_SUBAGENT.test(String(name ?? '')) && (name === base || String(name).startsWith(`${base}-`))
+}
+
+/**
+ * .claude/agents/wolf-a-NN.md: an agent of the team the plan names (the agent of a step, the authority of a decision), from
+ * its manifest for Claude Code as the configurator pinned it (review of 20/11/2026): its prompt, its tools, its model and
+ * reasoning, with the version and the digest of the manifest. The same file wolf agents of the runtime writes.
+ */
+export function teamAgentFile(agent) {
+  const list = values => values.map(v => JSON.stringify(v)).join(', ')
+  const responsibility = String(agent.prompt ?? '').split('\n').find(line => line.startsWith('Your responsibility')) ?? ''
+  return [
+    '---',
+    `name: ${agent.subagent}`,
+    `description: ${JSON.stringify(`${agent.code} ${agent.name ?? ''}. ${responsibility} Use it only for the steps and the decisions the NOVA playbook gives to ${agent.code}.`)}`,
+    `tools: ${(agent.tools ?? []).join(', ')}`,
+    ...(agent.disallowedTools?.length ? [`disallowedTools: ${agent.disallowedTools.join(', ')}`] : []),
+    `model: ${agent.model}`,
+    ...(agent.effort ? [`effort: ${agent.effort}`] : []),
+    ...(agent.skills?.length ? [`skills: [${list(agent.skills)}]`] : []),
+    '---',
+    '',
+    `<!-- ${TEAM_AGENT_MARK} ${agent.code} ${agent.version ?? ''} (CLAUDE_CODE, sha256 ${agent.contentHash ?? ''}). Do not edit: change the ` +
+      'agent in the configurator (Squadra e motori), materialize its manifest and install the plan again. -->',
+    '',
+    String(agent.prompt ?? ''),
+    ''
+  ].join('\n')
+}
+
+/**
+ * Writes the subagents of the agents of the team the plan carries, and removes those written before for an agent the plan
+ * no longer names. A file of the developer with that name (without the mark), or one the runtime wrote (wolf agents),
+ * stays as it is. Returns { written: [names], removed: [names], kept: [names] }.
+ */
+async function writeTeamAgents(root, manifest) {
+  const out = { written: [], removed: [], kept: [] }
+  const wanted = new Map((manifest.agents ?? []).map(agent => [`${agent.subagent}.md`, agent]))
+  const dir = at(root, '.claude/agents')
+  for (const [file, agent] of wanted) {
+    const current = await readText(root, `.claude/agents/${file}`)
+    if (current !== null && !current.includes(TEAM_AGENT_MARK)) { out.kept.push(agent.subagent); continue }
+    await writeText(root, `.claude/agents/${file}`, teamAgentFile(agent))
+    out.written.push(agent.subagent)
+  }
+  let names = []
+  try { names = await readdir(dir) } catch { /* no subagent yet */ }
+  for (const name of names) {
+    if (!TEAM_SUBAGENT.test(name.replace(/\.md$/, '')) || !name.endsWith('.md') || wanted.has(name)) continue
+    if ((await readText(root, `.claude/agents/${name}`))?.includes(TEAM_AGENT_MARK)) { await rm(join(dir, name), { force: true }); out.removed.push(name.replace(/\.md$/, '')) }
+  }
+  return out
 }
 
 /** Writes the researcher when the development has a playbook; removes it, when it is ours, once it has none. */
@@ -5914,7 +6455,15 @@ export async function registerRoot(root, { log = console.log } = {}) {
   // the MCP servers: those of the developments, unless two give the same name a different server
   const mcp = await readJson(root, FILES.mcp, {})
   const servers = { ...mcp.mcpServers }
-  for (const name of record.servers ?? []) delete servers[name]
+  // only the servers it took from a development and nobody changed since: a server the root wrote itself under the same
+  // name (the Nova ARC-1 of the program at the root after a run that took the one of a wave) is the root's own (review
+  // of round 5). A root.json of before has the names only: its servers count as taken, as before, once; this run
+  // records their configuration (independent review of 29/11: a development that changed its server kept the old one)
+  const taken = []
+  for (const name of record.servers ?? []) {
+    if (!(name in servers)) continue
+    if (!record.configs || isDeepStrictEqual(record.configs[name], servers[name])) { delete servers[name]; taken.push(name) }
+  }
   const offered = new Map(), clashes = new Map(), approvals = new Set()
   for (const folder of folders) {
     const theirs = (await readJson(join(root, folder), FILES.mcp, {})).mcpServers ?? {}
@@ -5935,10 +6484,31 @@ export async function registerRoot(root, { log = console.log } = {}) {
   }
   if (Object.keys(servers).length || mcp.mcpServers) await writeJson(root, FILES.mcp, { ...mcp, mcpServers: sortKeys(servers) })
   const approved = new Set(next.enabledMcpjsonServers ?? [])
-  for (const name of record.servers ?? []) if (!merged.includes(name)) approved.delete(name)
+  for (const name of taken) if (!merged.includes(name)) approved.delete(name)
   for (const name of merged) if (approvals.has(name)) approved.add(name)
   if (approved.size) next.enabledMcpjsonServers = [...approved].sort()
   else delete next.enabledMcpjsonServers
+  // the report launcher of the kit: a session at the root has the Nova ARC-1 of the developments, so it is denied there
+  // when one of them denies it (its business tests not DIRECT: writeSettings), or when the plan of the root itself does;
+  // only these names are taken away when none does. root.json records the denial for the developments, which an install
+  // at the root keeps (writeSettings)
+  // a development counts only when the root session has its Nova ARC-1 (merged above): a root that keeps its own server
+  // of that name, or a name two developments give different servers, never runs theirs (fourth review, P1)
+  let forFolders = false
+  for (const folder of folders) {
+    const theirs = Object.keys((await readJson(join(root, folder), FILES.mcp, {})).mcpServers ?? {}).filter(name => ARC1_NAMES.includes(name))
+    if (theirs.some(name => merged.includes(name)) &&
+      ((await readJson(join(root, folder), FILES.settings, {})).permissions?.deny ?? []).some(name => REPORT_LAUNCHER.includes(name))) forFolders = true
+  }
+  const launcher = forFolders || launcherDenied(await readJson(root, FILES.manifest, null))
+  const deny = new Set(next.permissions?.deny ?? [])
+  for (const name of REPORT_LAUNCHER) launcher ? deny.add(name) : deny.delete(name)
+  if (deny.size) next.permissions = { ...next.permissions, deny: [...deny] }
+  else if (next.permissions?.deny) {
+    const { deny: _, ...rest } = next.permissions
+    if (Object.keys(rest).length) next.permissions = rest
+    else delete next.permissions
+  }
   if (!isDeepStrictEqual(next, settings)) await writeJson(root, FILES.settings, next)
 
   // the subagents of NOVA: the first development that has one gives it; a file of the developer stays
@@ -5959,7 +6529,8 @@ export async function registerRoot(root, { log = console.log } = {}) {
       agents[file] = 'removed'
     }
   }
-  await writeJson(root, ROOT_FILE, { folders, servers: merged })
+  await writeJson(root, ROOT_FILE, { folders, servers: merged, configs: Object.fromEntries(merged.map(name => [name, servers[name]])),
+    ...(forFolders ? { launcherDeny: true } : {}) })
 
   log(folders.length ? `NOVA developments in this repository: ${folders.join(', ')}.` : 'No NOVA development in the subfolders.')
   for (const folder of folders) log(`Hook     SessionStart: ${rootHook(folder)}`)
@@ -6053,7 +6624,7 @@ export function summarize(results, statuses = STATUSES) {
  * inventory of the developer's installation, each with the scope of its copy.
  */
 export function report(manifest, results,
-  { fetched = 0, failures = [], lines = 12, playbook = null, installation = false, request = false } = {}) {
+  { fetched = 0, failures = [], lines = 12, playbook = null, installation = false, request = false, host = null } = {}) {
   const statuses = installation ? INVENTORY_STATUSES : STATUSES
   const fine = installation ? 'PRESENT' : 'AVAILABLE'
   const blocked = r => Boolean(r.blocking ?? blocks(r.entry, r.status))
@@ -6071,12 +6642,20 @@ export function report(manifest, results,
     out.push(`What the application must do: ${FILES.request}` +
       (manifest.development.functionalOwner ? ` (functional owner: ${manifest.development.functionalOwner})` : ''))
   if (s.blocking.length)
-    out.push(`Blocking (required): ${s.blocking.join(', ')}. Run: node .claude/nova/install.mjs ${installation ? 'inventory' : 'verify'}`)
+    out.push(`Blocking (required): ${s.blocking.join(', ')}. ` + (host === MANAGED_HOST
+      ? 'Never download or install a program in this sandbox: write docs/handoff.md naming them and stop (HANDOFF), so ' +
+        'that a person puts them in the environment of Claude Managed Agents or declares their steps as a person\'s.'
+      : `Run: node .claude/nova/install.mjs ${installation ? 'inventory' : 'verify'}`))
   if (s.atStep?.length) out.push(`Needed at one step only, not now: ${s.atStep.join(', ')}; next says it again when that step starts.`)
   const elsewhere = results.filter(r => r.relevance?.informative)
-  for (const way of new Set(elsewhere.map(r => r.relevance.informative)))
-    out.push(`Informative, not needed on this machine: ${elsewhere.filter(r => r.relevance.informative === way).map(r => r.entry.id).join(', ')} ` +
-      `matter only for the steps that run with ${WAY_NAMES[way] ?? way}, which has its own.`)
+  for (const way of new Set(elsewhere.map(r => r.relevance.informative))) {
+    const ids = elsewhere.filter(r => r.relevance.informative === way).map(r => r.entry.id).join(', ')
+    out.push(way === 'PERSON_LOGIN'
+      ? `Informative, not needed in this sandbox: ${ids}: their login needs a person (cf login --sso, btp login --sso, ` +
+        'kubectl with the OIDC login), so on Claude Managed Agents the steps that use them are a person\'s, declared in ' +
+        '«Prepare the run», or done with btp-administration. Never download or install them here.'
+      : `Informative, not needed on this machine: ${ids} matter only for the steps that run with ${WAY_NAMES[way] ?? way}, which has its own.`)
+  }
   for (const f of failures) out.push(`- ${f.entry.id}: ${f.reason}`)
   const attention = results
     .filter(r => r.status !== fine && !(r.status === 'MANUAL' && !r.entry.required))
@@ -6139,9 +6718,17 @@ const USAGE = `NOVA skills installer
   node install.mjs inventory [--manifest <file|url>] [--project <dir>] [--json] [--output <file>]
                                                   how this installation has each entry: PRESENT, OUTDATED,
                                                   MISSING, UNVERIFIED, and where the copy in use comes from
+  node install.mjs preflight [--place PC|CLOUD|PLATFORM|MANAGED] [--cli-access PASSCODE|TECHNICAL_USER] [--send] [--json] [--output <file>]
+                                                  the start check: verify and the inventory with the place
+                                                  (by default from the environment), «Ambiente pronto» or what
+                                                  is missing and how to fix it there, and the access of the CLIs
+                                                  (cf); exit 1 when something blocks; --send reports it
   node install.mjs session [--project <dir>]                                    SessionStart hook
   node install.mjs session --managed [--anthropic docx,pptx] [--mcp nova-arc-1,...]  in a sandbox of Claude Managed Agents: also
-                                                  the skills of the plugins, and next says where each skill of a step is
+                                                  the skills of the plugins, and next says where each skill of a step is;
+                                                  then the command-line tools of the plan (tools/cli-pins.json,
+                                                  sha256 verified; btp with --sap-developer-license 3.2) and the
+                                                  start check (MANAGED), its report in ${PREFLIGHT_FILE}
   node install.mjs root    [--project <dir>]           in a repository with a NOVA development in each subfolder: registers
                                                   them at its root (a SessionStart hook each, the NOVA subagents, the
                                                   MCP servers that do not clash), for a session opened there
@@ -6240,7 +6827,7 @@ const FLAGS = new Set(['--force', '--keep-own', '--json', '--help', '--missing',
   '--managed', '--none'])
 const VALUES = new Set(['--manifest', '--project', '--evidence', '--by', '--reason', '--note', '--output', '--fallback', '--skill', '--report',
   '--accepted', '--rejected', '--escalated', '--max', '--only', '--home', '--file', '--since', '--force-only', '--anthropic', '--mcp',
-  '--dir', '--challenger', '--skills', '--owner', '--holder', '--for', '--what'])
+  '--dir', '--challenger', '--skills', '--owner', '--holder', '--for', '--what', '--place', '--sap-developer-license', '--cli-access'])
 const STEP_COMMANDS = new Set(['done', 'skip', 'reopen', 'challenge', 'amend', 'wait', 'ask'])
 
 /** --force for every entry; --force-only <id,id> for those entries only (F8): a Set of ids. */
@@ -6281,7 +6868,7 @@ export async function main(argv, { log = console.log } = {}) {
   }
   const options = parseArguments(argv)
   if (!options.command || options.help ||
-    !['plan', 'apply', 'verify', 'inventory', 'session', 'cloud', 'team', 'catalog', 'status', 'progress', 'next', 'ready', 'done', 'skip', 'no-system', 'root', 'stage',
+    !['plan', 'apply', 'verify', 'inventory', 'preflight', 'session', 'cloud', 'team', 'catalog', 'status', 'progress', 'next', 'ready', 'done', 'skip', 'no-system', 'root', 'stage',
       'reopen', 'challenge', 'amend', 'spec-change', 'wait', 'ask'].includes(options.command)) {
     log(USAGE)
     return options.command && !options.help ? 2 : 0
@@ -6316,16 +6903,42 @@ export async function main(argv, { log = console.log } = {}) {
     await session(root, { manifestPath: options.manifest, log })
     if (options.managed) {
       const list = value => (value ?? '').split(',').map(v => v.trim()).filter(Boolean)
-      const result = await managedSession(root, await loadManifest(options.manifest ?? at(root, FILES.manifest)),
+      const manifest = await loadManifest(options.manifest ?? at(root, FILES.manifest))
+      const result = await managedSession(root, manifest,
         { anthropic: options.anthropic === undefined ? undefined : list(options.anthropic), mcp: options.mcp === undefined ? undefined : list(options.mcp) })
       log(`Claude Managed Agents: ${result.fetched} plugin skill${result.fetched === 1 ? '' : 's'} fetched` +
         (result.failures.length ? `; not fetched: ${result.failures.map(f => `${f.entry.id} (${f.reason})`).join('; ')}` : '') +
         '. node .claude/nova/install.mjs next says, step by step, where each skill is in this sandbox.')
-      return result.failures.length ? 1 : 0
+      // the command-line tools of the plan, before the start check that looks for them (docs/wolf/38, item 7)
+      const clis = await installClis(manifest, { license: options['sap-developer-license'] ?? null })
+      if (clis.dir) log(clisLine(clis))
+      // the start check of the sandbox (docs/wolf/38, item 4): its report stays in the folder, the executor sends it
+      const check = await preflight(manifest, root, { place: 'MANAGED', cliAccess: options['cli-access'] ?? null })
+      await writeJson(root, PREFLIGHT_FILE, check.report)
+      const outcome = await sendInventory(manifest, check.report)
+      log(check.line)
+      log(outcome.sent ? sentLine(outcome) : `The start check is in ${PREFLIGHT_FILE}: commit it with the progress, the executor sends ` +
+        'it to the configurator.')
+      if (!check.ready) log('Write docs/handoff.md naming them and stop (HANDOFF) before any step.')
+      return result.failures.length || !check.ready ? 1 : 0
     }
     return 0
   }
   const manifest = await loadManifest(options.manifest ?? at(root, FILES.manifest))
+  if (options.command === 'preflight') {
+    if (options.place && !PLACES.includes(options.place)) throw new Error(`--place is one of ${PLACES.join(', ')}`)
+    if (options['cli-access'] && !CLI_ACCESS.includes(options['cli-access'])) throw new Error(`--cli-access is one of ${CLI_ACCESS.join(', ')}`)
+    const result = await preflight(manifest, root, { place: options.place, cliAccess: options['cli-access'] ?? null })
+    const outcome = options.send ? await sendInventory(manifest, result.report) : null
+    if (options.output) await writeFile(resolve(options.output), JSON.stringify(result.report, null, 2) + '\n')
+    if (options.json) log(JSON.stringify({ place: result.place, ready: result.ready, blocking: result.blocking, line: result.line,
+      ...(outcome ? { sent: outcome } : {}), report: result.report }, null, 2))
+    else {
+      log(result.line)
+      if (outcome) log(sentLine(outcome))
+    }
+    return result.ready ? 0 : 1
+  }
   if (options.command === 'cloud') {
     const result = await cloudPlugins(manifest, { force: options.force, root, log })
     if (result.skipped) log(`Nothing to do: ${result.skipped} (CLAUDE_CODE_REMOTE is not true); --force installs them anyway.`)
@@ -6384,6 +6997,7 @@ export async function main(argv, { log = console.log } = {}) {
   }
   if (options.command === 'verify') {
     const results = await verify(manifest, root)
+    const host = (await readSandbox(root))?.host ?? null
     // a copy of the user or of the organization that overrides a pinned one: the session would not use the pin
     const overridden = (await inventory(manifest, root).catch(() => [])).filter(r => r.shadows)
     // the connection to the SAP systems, and the variables the servers need that this environment does not set
@@ -6396,22 +7010,30 @@ export async function main(argv, { log = console.log } = {}) {
       printResults(results, log)
       for (const r of overridden)
         log(`${pad('OVERRIDDEN', 10)}  ${pad(r.entry.required ? 'required' : '', 8)}  ${pad(r.entry.method, 13)}  ${r.entry.id}  ${r.detail}`)
-      log(report(manifest, results, { lines: 0 }))
+      log(report(manifest, results, { lines: 0, host }))
       if (overridden.length) log(`Overridden in this installation: ${overridden.map(r => r.entry.id).join(', ')}. Run: node .claude/nova/install.mjs inventory`)
-      for (const line of reached.lines) log(`Connection: ${line}`)
+      // in a sandbox of Claude Managed Agents the variables and the links of the servers are facts for «Prepare the run»,
+      // never something the agent sets here (decision of the product owner, 19/11/2026)
+      const connectionLines = host === MANAGED_HOST ? managedConnectionLines(manifest, reached) : reached.lines
+      for (const line of connectionLines) log(`Connection: ${line}`)
+      if (host === MANAGED_HOST && connectionLines.length) log(MANAGED_CONNECTION_NOTE)
       if (without) log(`Connection: ${noSystemLine(without)}`)
       const mcpNote = await mcpPendingNote(manifest, root)
       if (mcpNote) log(`MCP: ${mcpNote}`)
       const repository = await repositoryCheck(manifest, root)
       if (repository) log(`Repository: ${repository.line}`)
     }
-    // without a system, recorded as a deviation (no-system), the connection to Nova ARC-1 is said, not blocking
-    return summarize(results).blocking.length || overridden.some(r => r.blocking) || (reached.blocking.length && !without) ? 1 : 0
+    const code = verifyBlocks({ results, overridden, reached, without }).length ? 1 : 0
+    // the closing rule while TOOLKIT_VERIFY is open in the playbook
+    const open = (manifest.playbook ?? []).some(step => step.id === 'TOOLKIT_VERIFY') &&
+      !['DONE', 'SKIPPED'].includes((await readProgress(root)).steps?.TOOLKIT_VERIFY?.status)
+    if (!options.json && open) log(code ? VERIFY_BLOCKED : VERIFY_PASSED)
+    return code
   }
   if (options.command === 'inventory') {
     const index = await installation(root)
     const results = await inventory(manifest, root, { index })
-    const payload = inventoryReport(manifest, results, root, { index })
+    const payload = inventoryReport(manifest, results, root, { index, place: placeOf({ sandbox: await readSandbox(root) }) })
     if (options.output) await writeFile(resolve(options.output), JSON.stringify(payload, null, 2) + '\n')
     if (options.json) log(JSON.stringify(payload, null, 2))
     else {

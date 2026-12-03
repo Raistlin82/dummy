@@ -25,6 +25,7 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, relative, resolve, sep } from 'node:path'
+import { realpathSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
 const SKIP = new Set(['node_modules', 'dist', '.git', '.claude', 'coverage', 'gen', 'target', 'graphify-out'])
@@ -257,5 +258,14 @@ export async function main(argv = process.argv.slice(2), { log = console.log } =
   return result.failed ? 1 : 0
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href)
+// Node runs the real path of the entry script: compare with it, the copy in .claude/skills may be a link. Imported by
+// another program, process.argv[1] may name no file: then this script is not the entry point.
+const invoked = (() => {
+  try {
+    return Boolean(process.argv[1]) && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+  } catch {
+    return false
+  }
+})()
+if (invoked)
   main().then(code => { process.exitCode = code }, error => { console.error(error.message); process.exitCode = 2 })

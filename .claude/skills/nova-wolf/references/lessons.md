@@ -223,7 +223,7 @@ Le lezioni stanno qui e non nel `CLAUDE.md` di un progetto: lì le legge solo ch
 - **Il `where` di `@restrict` non protegge CREATE e NEW: serve un `before(['CREATE','NEW'])` che deriva insieme e colonna dai grant.**
   - *Perché:* il runtime valuta solo i ruoli: una riga poteva nascere globale o di un'altra società, e senza CREATE il draftActivate aggirava il guard.
   - *Verifica:* un POST su un'altra società, più la controprova 403 su draftEdit e DELETE.
-  - *Passi:* `CAP_LOGIC`, `SECURITY_MATRIX`.
+  - *Passi:* `CAP_LOGIC`, `AUTH_MATRIX`.
   - *Fonte:* nova-invoice-suite (CLAUDE.md), companyScopeCreateGuard (M-3).
 - **Nei profili con utenti di prova si usa `kind: 'mocked'` o `basic`, mai `dummy`.**
   - *Perché:* `dummy` rende ogni richiesta privilegiata: la suite di autorizzazione confermava solo gli accessi, e 27 asserzioni di diniego erano false.
@@ -360,7 +360,7 @@ Le lezioni stanno qui e non nel `CLAUDE.md` di un progetto: lì le legge solo ch
 - **Il grant di un'azione e il suo flag di disponibilità sono un unico lavoro.**
   - *Perché:* `@Core.OperationAvailable` con un path DISABILITA invece di nascondere: un bottone attivo che risponde 403. E una proprietà `@UI.Hidden` esce dal `$select`.
   - *Verifica:* un gate deriva dal CSN i ruoli di lettura e d'azione, e i flag che consultano il ruolo.
-  - *Passi:* `FE_ANNOTATIONS`, `SECURITY_MATRIX`.
+  - *Passi:* `FE_ANNOTATIONS`, `AUTH_MATRIX`.
   - *Fonte:* nova-invoice-suite (CLAUDE.md), D2/M-01, NEW-02.
 - **Il validatore del manifest controlla lo schema, non la semantica di Fiori elements: i commenti vanno in chiavi dedicate FUORI dalle mappe iterate (`actions`, `targets`, `sections`, `subSections`, `columns`).**
   - *Perché:* un `_comment` fra le azioni rendeva un bottone vuoto; `noDataText`, che in FE v4 non esiste, risultava valido; `controllerExtensions` nel target non veniva mai istanziato.
@@ -424,12 +424,12 @@ Le lezioni stanno qui e non nel `CLAUDE.md` di un progetto: lì le legge solo ch
 - **Se uno scope è filtrato per un attributo, il role template che lo concede deve portarlo.**
   - *Perché:* senza attributo la condizione diventa `'1'='2'`: l'app si apre vuota, senza 403 e senza log.
   - *Verifica:* un gate per coppia (template, definizione), che deriva le esenzioni.
-  - *Passi:* `SECURITY_MATRIX`, `CF_ROLES_DEV`.
+  - *Passi:* `AUTH_MATRIX`, `CF_ROLES_DEV`.
   - *Fonte:* nova-invoice-suite (CLAUDE.md), X-01.
 - **Un guard si descrive per quello che è (controllo di coerenza o confine) e guarda il dato, non chi chiama.**
   - *Perché:* un controllo descritto come confine chiude la domanda; uno di quelli era pura cerimonia davanti a un superamministratore.
   - *Verifica:* la società attribuita dal registro si confronta con quella dichiarata, per tutti.
-  - *Passi:* `CAP_LOGIC`, `SECURITY_MATRIX`.
+  - *Passi:* `CAP_LOGIC`, `AUTH_MATRIX`.
   - *Fonte:* nova-invoice-suite (CLAUDE.md), R9-33, R9-34.
 
 ## Dipendenze

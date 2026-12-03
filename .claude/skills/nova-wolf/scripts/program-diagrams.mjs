@@ -48,14 +48,14 @@
  * Exit 0 when written, or checked with no problem; 1 with problems; 2 on an error.
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync, realpathSync } from 'node:fs'
 import { delimiter, join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { inflateRawSync } from 'node:zlib'
 import { attr, parseStyle, parseXml } from './drawio-normalize.mjs'
 import { FILES, LEVELS, MODIFICATIONS, NO_PACKAGE, domainsOf, fingerprintOf, firstAndLast, landscapeOf, loadRegister,
-  normalizeUses, normalizeVolumes, normalizeWaves, packageUses, packagesOf, programOf, readJson, readText,
+  keyOf, normalizeUses, normalizeVolumes, normalizeWaves, packageUses, packagesOf, programOf, readJson, readText,
   recorded, shareAB, statsOf, waveScope } from './lib/program-data.mjs'
 import { LINE, fitText, textWidth, wrapText } from './lib/text-metrics.mjs'
 
@@ -108,7 +108,7 @@ const WORDS = {
     focusNames: { CODE: 'ABAP code', UI5: 'SAPUI5 apps', PERFORMANCE: 'performance' }, inRegister: 'objects in the register',
     units: 'units of the wave', notInRegister: 'packages not in the register', findingsNow: 'findings now',
     waves: 'waves', objectsPlan: 'objects in the plan', notInWave: 'In no wave', packagesInWaves: 'packages in a wave',
-    packagesOut: 'in no wave',
+    packagesOut: 'with objects in no wave',
     wavesMissing: 'Plan of the waves not recorded: the file docs/program/waves.json is missing (the step CC_WAVE_PLAN writes it).',
     share: 'A+B', volumesStart: 'Units by level at the start, from the volumes of the program',
     volumesNow: 'Units by level now, from the volumes of the program',
@@ -155,7 +155,7 @@ const WORDS = {
     focusNames: { CODE: 'codice ABAP', UI5: 'app SAPUI5', PERFORMANCE: 'prestazioni' }, inRegister: 'oggetti nel registro',
     units: 'unità della wave', notInRegister: 'package non nel registro', findingsNow: 'finding oggi',
     waves: 'wave', objectsPlan: 'oggetti nel piano', notInWave: 'In nessuna wave', packagesInWaves: 'package in una wave',
-    packagesOut: 'in nessuna wave',
+    packagesOut: 'con oggetti in nessuna wave',
     wavesMissing: 'Piano delle wave non rilevato: manca il file docs/program/waves.json (lo scrive il passo CC_WAVE_PLAN).',
     share: 'A+B', volumesStart: 'Unità per livello alla partenza, dai volumi del programma',
     volumesNow: 'Unità per livello oggi, dai volumi del programma',
@@ -346,8 +346,12 @@ function wavesModel(data, W) {
     text.line(findingsText(W, s.findings)).line(toBe ? levelLine(W, W.nowLevel, s.levelNow) : levelLine(W, W.level, s.levelStart))
     return { key: `package:${name}@${band}`, text, good: toBe && allDone(s) }
   }
+  // the objects a wave takes, with the rule of waveScope: «In no wave» shows only the others, so that a part a wave takes
+  // with its main object is not counted twice (independent review of 28/11, n. 7)
+  const takenRows = new Set()
   const bands = waves.map((w, n) => {
     const scope = waveScope(w, data.register.objects)
+    for (const o of scope.rows) takenRows.add(keyOf(o))
     const known = [...scope.byPackage].filter(([name]) => p.names.includes(name))
     for (const [name] of known) taken.add(name)
     const text = block(LABEL_W - 16).title(w.title, { wrap: true })
@@ -357,13 +361,29 @@ function wavesModel(data, W) {
     const before = w.dependsOn.filter(t => orderOf.has(t)).map(t => orderOf.get(t)).sort((a, b) => a - b)
     if (before.length) text.line(`${W.after}: ${before.join(', ')}`)
     if (before.length < w.dependsOn.length) text.line(`${W.depsUnknown} ${w.dependsOn.length - before.length}`)
-    if (known.length < scope.byPackage.size) text.line(`${W.notInRegister} ${scope.byPackage.size - known.length}`)
+    // a package of the plan with rows of its own only as parts of units of other packages is in the register: its parts
+    // are drawn with their unit (independent review of 28/11, n. 4)
+    const ownPackages = new Set(data.register.objects.map(o => o.package ?? NO_PACKAGE))
+    const missing = [...scope.byPackage.keys()].filter(name => !p.names.includes(name) && !ownPackages.has(name))
+    if (missing.length) text.line(`${W.notInRegister} ${missing.length}`)
     return { key: `wave:${n + 1}`, text, cards: known.map(([name, part]) => card(name, n + 1, part.rows, w.packages ? null : part.units)) }
   })
-  const out = p.names.filter(name => !taken.has(name))
-  if (out.length) bands.push({ key: 'wave:none', cards: out.map(name => card(name, 'none', p.now(name).rows ?? [], null)),
+  // «In no wave»: every object no wave takes, by the package of its unit (the one of its main object), with the rule of
+  // waveScope; a package a wave takes only in part shows the rest here too (independent review of 28/11, n. 3)
+  const all = data.register.objects.filter(o => !MODIFICATIONS.has(o.type))
+  const unitPackage = new Map(all.filter(o => !o.main).map(o => [keyOf(o), o.package ?? NO_PACKAGE]))
+  const leftBy = new Map()
+  for (const o of all) {
+    if (takenRows.has(keyOf(o))) continue
+    const at = o.main && unitPackage.has(o.main) ? unitPackage.get(o.main) : o.package ?? NO_PACKAGE
+    if (!leftBy.has(at)) leftBy.set(at, [])
+    leftBy.get(at).push(o)
+  }
+  // a package of the start alone (no row now) and in no wave keeps its card, as before
+  const out = p.names.filter(name => leftBy.has(name) || (!taken.has(name) && !(p.now(name).rows ?? []).length))
+  if (out.length) bands.push({ key: 'wave:none', cards: out.map(name => card(name, 'none', leftBy.get(name) ?? p.now(name).rows ?? [], null)),
     text: block(LABEL_W - 16).title(W.notInWave, { wrap: true })
-      .line(`${W.packages} ${out.length} · ${W.objects} ${out.reduce((sum, name) => sum + p.now(name).objects, 0)}`) })
+      .line(`${W.packages} ${out.length} · ${W.objects} ${out.reduce((sum, name) => sum + (leftBy.has(name) ? statsOf(leftBy.get(name)).objects : p.now(name).objects), 0)}`) })
   const index = new Map(waves.map((w, n) => [w.title, n + 1]))
   const edges = waves.flatMap((w, n) => w.dependsOn.filter(t => index.has(t) && index.get(t) !== n + 1).map(t => [`wave:${index.get(t)}`, `wave:${n + 1}`]))
   const planned = key => waves.some(w => w[key] !== null) ? waves.reduce((sum, w) => sum + (w[key] ?? 0), 0) : null
@@ -960,5 +980,14 @@ export async function main(argv, { log = console.log, env = process.env } = {}) 
   return count ? 1 : 0
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href)
+// Node runs the real path of the entry script: compare with it, the copy in .claude/skills may be a link. Imported by
+// another program, process.argv[1] may name no file: then this script is not the entry point.
+const invoked = (() => {
+  try {
+    return Boolean(process.argv[1]) && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+  } catch {
+    return false
+  }
+})()
+if (invoked)
   main(process.argv.slice(2)).then(code => process.exit(code), error => { console.error(error.message); process.exit(2) })

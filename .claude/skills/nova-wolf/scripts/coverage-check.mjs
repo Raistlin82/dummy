@@ -21,7 +21,7 @@
  * not count. Exit 1 when an object is neither documented nor excluded, or an exclusion names no delivered object.
  */
 import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises'
-import { existsSync, statSync } from 'node:fs'
+import { existsSync, statSync, realpathSync } from 'node:fs'
 import { join, relative, dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
@@ -239,5 +239,14 @@ async function main(argv) {
   return r.missing.length || r.staleExclusions.length ? 1 : 0
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href)
+// Node runs the real path of the entry script: compare with it, the copy in .claude/skills may be a link. Imported by
+// another program, process.argv[1] may name no file: then this script is not the entry point.
+const invoked = (() => {
+  try {
+    return Boolean(process.argv[1]) && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+  } catch {
+    return false
+  }
+})()
+if (invoked)
   process.exit(await main(process.argv.slice(2)).catch(error => { console.error(error.message); return 2 }))

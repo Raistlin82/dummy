@@ -1,0 +1,34 @@
+{
+  "description": "Punti di contatto del codice custom con clienti e fornitori: cosa cercare con Nova ARC-1 (where-used e ricerca nel sorgente). La classe va nella colonna Classe di docs/business-partner.md; pattern rimanda a references/patterns.md.",
+  "tables": {
+    "customer": ["KNA1", "KNB1", "KNB5", "KNBK", "KNVV", "KNVP", "KNVI", "KNVK", "KNAS"],
+    "supplier": ["LFA1", "LFB1", "LFB5", "LFBK", "LFM1", "LFM2", "LFAS"],
+    "classes": {
+      "select": { "class": "READ", "pattern": "BP-05" },
+      "update_insert_modify_delete": { "class": "WRITE_DIRECT", "pattern": "BP-03" },
+      "append_include": { "class": "CUSTOM_FIELD", "pattern": "BP-06" }
+    }
+  },
+  "transactions": {
+    "customer": ["XD01", "XD02", "FD01", "FD02", "VD01", "VD02"],
+    "supplier": ["XK01", "XK02", "FK01", "FK02", "MK01", "MK02"],
+    "search": ["CALL TRANSACTION '<transazione>'", "BDC_INSERT", "BDC_OPEN_GROUP", "bdcdata con TCODE = '<transazione>'"],
+    "class": "BATCH_INPUT",
+    "pattern": { "customer": "BP-01", "supplier": "BP-02" }
+  },
+  "function_modules": {
+    "note": "Moduli funzione e BAPI di clienti e fornitori: l'elenco esatto si legge sul sistema (where-used dei gruppi di funzioni di cliente e fornitore) e si confronta con la nota dell'elemento di semplificazione; da verificare, non da usare come elenco chiuso.",
+    "class": "API_CLASSIC",
+    "pattern": "BP-04"
+  },
+  "screen_exits": {
+    "note": "Exit e BAdI di schermata delle transazioni XD e XK, e gli append che mostrano: si leggono sul sistema (enhancement e implementazioni BAdI attive del perimetro).",
+    "class": "CUSTOM_FIELD",
+    "pattern": "BP-07"
+  },
+  "inbound_interfaces": {
+    "note": "Interfacce in entrata che creano o cambiano clienti e fornitori: IDoc, RFC, file. Dal registro delle interfacce del programma (CC_INTERFACES) o dal where-used del codice che le elabora.",
+    "class": "WRITE_DIRECT",
+    "pattern": "BP-08"
+  }
+}

@@ -1,6 +1,6 @@
 # Third-party content
 
-Written by the NOVA skills installer from the installation manifest of the development "Sample".
+Written by the NOVA skills installer from the installation manifest of the development "Test".
 Do not edit: the installer rewrites it.
 
 Committed in this repository at the pinned commit, under the license of their source; the license files of
@@ -8,92 +8,80 @@ each source are in [licenses/](licenses/).
 
 | Entry | Source | Commit | Path | In the project | License |
 |---|---|---|---|---|---|
-| btp-cli | https://github.com/SAP-samples/joule-a2a-agent-toolkit | `7d284bd6d6e8` | skills/btp-cli | .claude/nova/skills-store/skills/btp-cli | Apache-2.0 |
+| abap | https://github.com/likweitan/abap-skills | `b3306bea54e7` | skills/abap | .claude/nova/skills-store/skills/abap | MIT |
+| abap-cloud | https://github.com/likweitan/abap-skills | `b3306bea54e7` | skills/abap-cloud | .claude/nova/skills-store/skills/abap-cloud | MIT |
+| abap-cloud-migration | https://github.com/likweitan/abap-skills | `b3306bea54e7` | skills/abap-cloud-migration | .claude/nova/skills-store/skills/abap-cloud-migration | MIT |
+| abap-sql-amdp | https://github.com/likweitan/abap-skills | `b3306bea54e7` | skills/abap-sql-amdp | .claude/nova/skills-store/skills/abap-sql-amdp | MIT |
+| abap-unit-testing | https://github.com/likweitan/abap-skills | `b3306bea54e7` | skills/abap-unit-testing | .claude/nova/skills-store/skills/abap-unit-testing | MIT |
+| abapgit | https://github.com/likweitan/abap-skills | `b3306bea54e7` | skills/abapgit | .claude/nova/skills-store/skills/abapgit | MIT |
+| atc-cloudification | https://github.com/likweitan/abap-skills | `b3306bea54e7` | skills/atc-cloudification | .claude/nova/skills-store/skills/atc-cloudification | MIT |
+| authorization-iam | https://github.com/likweitan/abap-skills | `b3306bea54e7` | skills/authorization-iam | .claude/nova/skills-store/skills/authorization-iam | MIT |
+| bootstrap-system-context | https://github.com/Raistlin82/arc-1-fork | `e032cdcffe6a` | skills/bootstrap-system-context | .claude/nova/skills-store/skills/bootstrap-system-context | MIT |
 | btp-diagram-generator | https://github.com/likweitan/abap-skills | `b3306bea54e7` | skills/btp-diagram-generator | .claude/nova/skills-store/skills/btp-diagram-generator | MIT |
-| cf-cli | https://github.com/SAP-samples/joule-a2a-agent-toolkit | `7d284bd6d6e8` | skills/cf-cli | .claude/nova/skills-store/skills/cf-cli | Apache-2.0 |
+| cds-view-entities | https://github.com/likweitan/abap-skills | `b3306bea54e7` | skills/cds-view-entities | .claude/nova/skills-store/skills/cds-view-entities | MIT |
+| clean-abap | https://github.com/attilaberencsi/sapskills | `b7f2dc96cd57` | skills/clean-abap | .claude/nova/skills-store/skills/clean-abap | Apache-2.0 |
+| clean-core-extensibility | https://github.com/SAP/ai-skills-library | `34999d15a5ec` | plugins/clean-core-skills/skills/clean-core-extensibility | .claude/nova/skills-store/skills/clean-core-extensibility | Apache-2.0 |
+| clean-core-general | https://github.com/SAP/ai-skills-library | `34999d15a5ec` | plugins/clean-core-skills/skills/clean-core-general | .claude/nova/skills-store/skills/clean-core-general | Apache-2.0 |
+| clean-core-integration | https://github.com/SAP/ai-skills-library | `34999d15a5ec` | plugins/clean-core-skills/skills/clean-core-integration | .claude/nova/skills-store/skills/clean-core-integration | Apache-2.0 |
+| debug-slow-sql | https://github.com/Raistlin82/arc-1-fork | `e032cdcffe6a` | skills/debug-slow-sql | .claude/nova/skills-store/skills/debug-slow-sql | MIT |
 | doc-coauthoring | https://github.com/anthropics/skills | `2c5958ecac7c` | skills/doc-coauthoring | .claude/nova/skills-store/skills/doc-coauthoring | Apache-2.0 |
 | drawio | https://github.com/jgraph/drawio-mcp | `cfc1b916b9de` | plugins/claude-code/skills/drawio | .claude/nova/skills-store/skills/drawio | Apache-2.0 |
 | drawio-skill-sap | https://github.com/lofonD/SAP-BTP-Architecture-Diagram-Generator | `820fc56ecb35` | skills/drawio-skill-sap | .claude/nova/skills-store/skills/drawio-skill-sap | MIT |
+| explain-abap-code | https://github.com/Raistlin82/arc-1-fork | `e032cdcffe6a` | skills/explain-abap-code | .claude/nova/skills-store/skills/explain-abap-code | MIT |
 | find-skills | https://github.com/vercel-labs/skills | `e781cb4d0743` | skills/find-skills | .claude/nova/skills-store/skills/find-skills | MIT |
-| fix-bootstrap-params | https://github.com/UI5/plugins-coding-agents | `2b8c4a944e39` | plugins/ui5-modernization/skills/fix-bootstrap-params | .claude/nova/skills-store/skills/fix-bootstrap-params | Apache-2.0 |
-| fix-component-async | https://github.com/UI5/plugins-coding-agents | `2b8c4a944e39` | plugins/ui5-modernization/skills/fix-component-async | .claude/nova/skills-store/skills/fix-component-async | Apache-2.0 |
-| fix-control-renderer | https://github.com/UI5/plugins-coding-agents | `2b8c4a944e39` | plugins/ui5-modernization/skills/fix-control-renderer | .claude/nova/skills-store/skills/fix-control-renderer | Apache-2.0 |
-| fix-csp-compliance | https://github.com/UI5/plugins-coding-agents | `2b8c4a944e39` | plugins/ui5-modernization/skills/fix-csp-compliance | .claude/nova/skills-store/skills/fix-csp-compliance | Apache-2.0 |
-| fix-cyclic-deps | https://github.com/UI5/plugins-coding-agents | `2b8c4a944e39` | plugins/ui5-modernization/skills/fix-cyclic-deps | .claude/nova/skills-store/skills/fix-cyclic-deps | Apache-2.0 |
-| fix-deprecated-controls | https://github.com/UI5/plugins-coding-agents | `2b8c4a944e39` | plugins/ui5-modernization/skills/fix-deprecated-controls | .claude/nova/skills-store/skills/fix-deprecated-controls | Apache-2.0 |
-| fix-js-globals | https://github.com/UI5/plugins-coding-agents | `2b8c4a944e39` | plugins/ui5-modernization/skills/fix-js-globals | .claude/nova/skills-store/skills/fix-js-globals | Apache-2.0 |
-| fix-library-init | https://github.com/UI5/plugins-coding-agents | `2b8c4a944e39` | plugins/ui5-modernization/skills/fix-library-init | .claude/nova/skills-store/skills/fix-library-init | Apache-2.0 |
-| fix-linter-blind-spots | https://github.com/UI5/plugins-coding-agents | `2b8c4a944e39` | plugins/ui5-modernization/skills/fix-linter-blind-spots | .claude/nova/skills-store/skills/fix-linter-blind-spots | Apache-2.0 |
-| fix-manifest-json | https://github.com/UI5/plugins-coding-agents | `2b8c4a944e39` | plugins/ui5-modernization/skills/fix-manifest-json | .claude/nova/skills-store/skills/fix-manifest-json | Apache-2.0 |
-| fix-partially-deprecated-apis | https://github.com/UI5/plugins-coding-agents | `2b8c4a944e39` | plugins/ui5-modernization/skills/fix-partially-deprecated-apis | .claude/nova/skills-store/skills/fix-partially-deprecated-apis | Apache-2.0 |
-| fix-pseudo-modules | https://github.com/UI5/plugins-coding-agents | `2b8c4a944e39` | plugins/ui5-modernization/skills/fix-pseudo-modules | .claude/nova/skills-store/skills/fix-pseudo-modules | Apache-2.0 |
-| fix-table-row-mode | https://github.com/UI5/plugins-coding-agents | `2b8c4a944e39` | plugins/ui5-modernization/skills/fix-table-row-mode | .claude/nova/skills-store/skills/fix-table-row-mode | Apache-2.0 |
-| fix-xml-globals | https://github.com/UI5/plugins-coding-agents | `2b8c4a944e39` | plugins/ui5-modernization/skills/fix-xml-globals | .claude/nova/skills-store/skills/fix-xml-globals | Apache-2.0 |
-| fix-xml-native-html | https://github.com/UI5/plugins-coding-agents | `2b8c4a944e39` | plugins/ui5-modernization/skills/fix-xml-native-html | .claude/nova/skills-store/skills/fix-xml-native-html | Apache-2.0 |
-| mcp-first-fiori | https://github.com/SAP-samples/cap-agentic-engineered | `a70fd5f6bb66` | skills/sap-fiori | .claude/nova/skills-store/skills/sap-fiori | Apache-2.0 |
-| nova-calm-write | https://github.com/Raistlin82/nova-app-builder-skill | `a18b90b58f2b` | skills/nova-calm-write | .claude/nova/skills-store/skills/nova-calm-write | not declared |
-| nova-ips-provisioning | https://github.com/Raistlin82/nova-app-builder-skill | `a18b90b58f2b` | skills/nova-ips-provisioning | .claude/nova/skills-store/skills/nova-ips-provisioning | not declared |
-| nova-wolf | https://github.com/Raistlin82/nova-app-builder-skill | `a18b90b58f2b` | skills/nova-wolf | .claude/skills/nova-wolf | not declared |
-| praman-bridge-injection | https://github.com/mrkanitkar/praman-sap-testing | `0c130fc170c4` | skills/bridge-injection | .claude/nova/skills-store/skills/bridge-injection | Apache-2.0 |
-| praman-cli-syntax | https://github.com/mrkanitkar/praman-sap-testing | `0c130fc170c4` | skills/cli-syntax | .claude/nova/skills-store/skills/cli-syntax | Apache-2.0 |
-| praman-fiori-elements | https://github.com/mrkanitkar/praman-sap-testing | `0c130fc170c4` | skills/fiori-elements | .claude/nova/skills-store/skills/fiori-elements | Apache-2.0 |
-| praman-navigation | https://github.com/mrkanitkar/praman-sap-testing | `0c130fc170c4` | skills/navigation | .claude/nova/skills-store/skills/navigation | Apache-2.0 |
-| praman-odata-testing | https://github.com/mrkanitkar/praman-sap-testing | `0c130fc170c4` | skills/odata-testing | .claude/nova/skills-store/skills/odata-testing | Apache-2.0 |
-| praman-sap-authentication | https://github.com/mrkanitkar/praman-sap-testing | `0c130fc170c4` | skills/sap-authentication | .claude/nova/skills-store/skills/sap-authentication | Apache-2.0 |
-| praman-ui5-controls | https://github.com/mrkanitkar/praman-sap-testing | `0c130fc170c4` | skills/ui5-controls | .claude/nova/skills-store/skills/ui5-controls | Apache-2.0 |
-| praman-verification | https://github.com/mrkanitkar/praman-sap-testing | `0c130fc170c4` | skills/verification | .claude/nova/skills-store/skills/verification | Apache-2.0 |
-| sap-fiori-app-development | https://github.com/SAP/open-ux-tools | `facd5f58212d` | plugins-coding-agents/fiori/skills/sap-fiori-app-development | .claude/nova/skills-store/skills/sap-fiori-app-development | Apache-2.0 |
-| sap-fiori-create-cli | https://github.com/SAP/open-ux-tools | `facd5f58212d` | plugins-coding-agents/fiori/skills/sap-fiori-create-cli | .claude/nova/skills-store/skills/sap-fiori-create-cli | Apache-2.0 |
-| sap-fiori-guidelines | https://github.com/SAP/ai-skills-library | `cd0bb455ec68` | skills/sap-fiori-guidelines | .claude/nova/skills-store/skills/sap-fiori-guidelines | Apache-2.0 |
-| sap-fiori-tree-table | https://github.com/SAP/open-ux-tools | `facd5f58212d` | plugins-coding-agents/fiori/skills/sap-fiori-tree-table | .claude/nova/skills-store/skills/sap-fiori-tree-table | Apache-2.0 |
-| skov-btp-workzone | https://github.com/DanKromp/skillOverflow | `bfea98869237` | skills/btp-workzone | .claude/nova/skills-store/skills/btp-workzone | Apache-2.0 |
-| skov-fiori-annotations | https://github.com/DanKromp/skillOverflow | `bfea98869237` | skills/fiori-annotations | .claude/nova/skills-store/skills/fiori-annotations | Apache-2.0 |
-| skov-fiori-elements-floorplans | https://github.com/DanKromp/skillOverflow | `bfea98869237` | skills/fiori-elements-floorplans | .claude/nova/skills-store/skills/fiori-elements-floorplans | Apache-2.0 |
-| skov-fiori-navigation | https://github.com/DanKromp/skillOverflow | `bfea98869237` | skills/fiori-navigation | .claude/nova/skills-store/skills/fiori-navigation | Apache-2.0 |
-| skov-ui5-custom-controls | https://github.com/DanKromp/skillOverflow | `bfea98869237` | skills/ui5-custom-controls | .claude/nova/skills-store/skills/ui5-custom-controls | Apache-2.0 |
-| skov-ui5-data-binding | https://github.com/DanKromp/skillOverflow | `bfea98869237` | skills/ui5-data-binding | .claude/nova/skills-store/skills/ui5-data-binding | Apache-2.0 |
-| skov-ui5-i18n | https://github.com/DanKromp/skillOverflow | `bfea98869237` | skills/ui5-i18n | .claude/nova/skills-store/skills/ui5-i18n | Apache-2.0 |
-| ui-theme-designer-design-tokens | https://github.com/SAP/ui-theme-designer-plugins-for-coding-agents | `3eff5832700d` | plugins/ui-theme-designer/skills/ui-theme-designer-design-tokens | .claude/nova/skills-store/skills/ui-theme-designer-design-tokens | Apache-2.0 |
-| ui-theme-designer-help | https://github.com/SAP/ui-theme-designer-plugins-for-coding-agents | `3eff5832700d` | plugins/ui-theme-designer/skills/ui-theme-designer-help | .claude/nova/skills-store/skills/ui-theme-designer-help | Apache-2.0 |
-| ui5-best-practices | https://github.com/UI5/plugins-coding-agents | `a99b882ce364` | plugins/ui5/skills/ui5-best-practices | .claude/nova/skills-store/skills/ui5-best-practices | Apache-2.0 |
-| ui5-best-practices-accessibility | https://github.com/UI5/plugins-coding-agents | `a99b882ce364` | plugins/ui5/skills/ui5-best-practices-accessibility | .claude/nova/skills-store/skills/ui5-best-practices-accessibility | Apache-2.0 |
-| ui5-best-practices-integration-cards | https://github.com/UI5/plugins-coding-agents | `a99b882ce364` | plugins/ui5/skills/ui5-best-practices-integration-cards | .claude/nova/skills-store/skills/ui5-best-practices-integration-cards | Apache-2.0 |
-| ui5-best-practices-mdc | https://github.com/UI5/plugins-coding-agents | `a99b882ce364` | plugins/ui5/skills/ui5-best-practices-mdc | .claude/nova/skills-store/skills/ui5-best-practices-mdc | Apache-2.0 |
-| ui5-best-practices-qunit | https://github.com/UI5/plugins-coding-agents | `a99b882ce364` | plugins/ui5/skills/ui5-best-practices-qunit | .claude/nova/skills-store/skills/ui5-best-practices-qunit | Apache-2.0 |
-| ui5-best-practices-tables | https://github.com/UI5/plugins-coding-agents | `a99b882ce364` | plugins/ui5/skills/ui5-best-practices-tables | .claude/nova/skills-store/skills/ui5-best-practices-tables | Apache-2.0 |
-| ui5-typescript-conversion | https://github.com/UI5/plugins-coding-agents | `2b8c4a944e39` | plugins/ui5-typescript-conversion/skills/ui5-typescript-conversion | .claude/nova/skills-store/skills/ui5-typescript-conversion | Apache-2.0 |
-| webapp-testing | https://github.com/anthropics/skills | `2c5958ecac7c` | skills/webapp-testing | .claude/nova/skills-store/skills/webapp-testing | Apache-2.0 |
-| audit-method | https://github.com/Raistlin82/nova-app-builder-skill | `a18b90b58f2b` | commands/audit-template/METHOD.md | .claude/audit-template/METHOD.md | not declared |
-| cmd-nova-app-audit | https://github.com/Raistlin82/nova-app-builder-skill | `a18b90b58f2b` | commands/nova-app-audit.md | .claude/nova/skills-store/commands/nova-app-audit.md | not declared |
-| cmd-nova-audit-all | https://github.com/Raistlin82/nova-app-builder-skill | `a18b90b58f2b` | commands/nova-audit-all.md | .claude/nova/skills-store/commands/nova-audit-all.md | not declared |
-| cmd-nova-audit-profile | https://github.com/Raistlin82/nova-app-builder-skill | `a18b90b58f2b` | commands/nova-audit-profile.md | .claude/nova/skills-store/commands/nova-audit-profile.md | not declared |
-| cmd-nova-context-save | https://github.com/Raistlin82/nova-app-builder-skill | `a18b90b58f2b` | commands/nova-context-save.md | .claude/nova/skills-store/commands/nova-context-save.md | not declared |
-| cmd-nova-e2e-create | https://github.com/Raistlin82/nova-app-builder-skill | `a18b90b58f2b` | commands/nova-e2e-create.md | .claude/nova/skills-store/commands/nova-e2e-create.md | not declared |
-| cmd-nova-e2e-run | https://github.com/Raistlin82/nova-app-builder-skill | `a18b90b58f2b` | commands/nova-e2e-run.md | .claude/nova/skills-store/commands/nova-e2e-run.md | not declared |
-| cmd-nova-sap-audit-full | https://github.com/Raistlin82/nova-app-builder-skill | `a18b90b58f2b` | commands/nova-sap-audit-full.md | .claude/nova/skills-store/commands/nova-sap-audit-full.md | not declared |
-| cmd-nova-security-matrix | https://github.com/Raistlin82/nova-app-builder-skill | `a18b90b58f2b` | commands/nova-security-matrix.md | .claude/nova/skills-store/commands/nova-security-matrix.md | not declared |
-| cmd-nova-tech-docs | https://github.com/Raistlin82/nova-app-builder-skill | `a18b90b58f2b` | commands/nova-tech-docs.md | .claude/nova/skills-store/commands/nova-tech-docs.md | not declared |
-| cmd-nova-text-polish | https://github.com/Raistlin82/nova-app-builder-skill | `a18b90b58f2b` | commands/nova-text-polish.md | .claude/nova/skills-store/commands/nova-text-polish.md | not declared |
-| cmd-nova-ux-quality | https://github.com/Raistlin82/nova-app-builder-skill | `a18b90b58f2b` | commands/nova-ux-quality.md | .claude/nova/skills-store/commands/nova-ux-quality.md | not declared |
-| praman-agent-sap-architect | https://github.com/mrkanitkar/praman-sap-testing | `0c130fc170c4` | agents/sap-architect.md | .claude/agents/sap-architect.md | Apache-2.0 |
-| praman-agent-sap-explorer | https://github.com/mrkanitkar/praman-sap-testing | `0c130fc170c4` | agents/sap-explorer.md | .claude/agents/sap-explorer.md | Apache-2.0 |
-| praman-agent-test-generator | https://github.com/mrkanitkar/praman-sap-testing | `0c130fc170c4` | agents/test-generator.md | .claude/agents/test-generator.md | Apache-2.0 |
-| praman-agent-test-healer | https://github.com/mrkanitkar/praman-sap-testing | `0c130fc170c4` | agents/test-healer.md | .claude/agents/test-healer.md | Apache-2.0 |
+| generate-abap-unit-test | https://github.com/Raistlin82/arc-1-fork | `e032cdcffe6a` | skills/generate-abap-unit-test | .claude/nova/skills-store/skills/generate-abap-unit-test | MIT |
+| generate-cds-unit-test | https://github.com/Raistlin82/arc-1-fork | `e032cdcffe6a` | skills/generate-cds-unit-test | .claude/nova/skills-store/skills/generate-cds-unit-test | MIT |
+| migrate-custom-code | https://github.com/Raistlin82/arc-1-fork | `e032cdcffe6a` | skills/migrate-custom-code | .claude/nova/skills-store/skills/migrate-custom-code | MIT |
+| migrate-segw-to-rap | https://github.com/Raistlin82/arc-1-fork | `e032cdcffe6a` | skills/migrate-segw-to-rap | .claude/nova/skills-store/skills/migrate-segw-to-rap | MIT |
+| nova-authorizations | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | skills/nova-authorizations | .claude/nova/skills-store/skills/nova-authorizations | not declared |
+| nova-business-partner | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | skills/nova-business-partner | .claude/nova/skills-store/skills/nova-business-partner | not declared |
+| nova-ips-provisioning | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | skills/nova-ips-provisioning | .claude/nova/skills-store/skills/nova-ips-provisioning | not declared |
+| nova-namespace-move | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | skills/nova-namespace-move | .claude/nova/skills-store/skills/nova-namespace-move | not declared |
+| nova-performance | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | skills/nova-performance | .claude/nova/skills-store/skills/nova-performance | not declared |
+| nova-rap-business-config | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | skills/nova-rap-business-config | .claude/nova/skills-store/skills/nova-rap-business-config | not declared |
+| nova-retirement-analyst | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | skills/nova-retirement-analyst | .claude/nova/skills-store/skills/nova-retirement-analyst | not declared |
+| nova-wolf | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | skills/nova-wolf | .claude/skills/nova-wolf | not declared |
+| prune-tests | https://github.com/caldoai/skills | `d5b68dace378` | skills/prune-tests | .claude/nova/skills-store/skills/prune-tests | MIT |
+| released-abap-classes | https://github.com/likweitan/abap-skills | `b3306bea54e7` | skills/released-abap-classes | .claude/nova/skills-store/skills/released-abap-classes | MIT |
+| sap-arc1-kit | https://github.com/silvius1996/claude-sap-kit | `b2f25b29023a` | skills/sap-arc1-kit | .claude/nova/skills-store/skills/sap-arc1-kit | MIT |
+| sap-clean-core-atc | https://github.com/Raistlin82/arc-1-fork | `e032cdcffe6a` | skills/sap-clean-core-atc | .claude/nova/skills-store/skills/sap-clean-core-atc | MIT |
+| sap-clean-core-expert | https://github.com/Raistlin82/sap-clean-core-expert | `39846273dae1` | skills/sap-clean-core-expert | .claude/nova/skills-store/skills/sap-clean-core-expert | MIT |
+| sap-erp-clean-core-refactor | https://github.com/Raistlin82/arc-1-fork | `e032cdcffe6a` | skills/sap-erp-clean-core-refactor | .claude/nova/skills-store/skills/sap-erp-clean-core-refactor | MIT |
+| sap-migration-dossier | https://github.com/Raistlin82/arc-1-fork | `e032cdcffe6a` | skills/sap-migration-dossier | .claude/nova/skills-store/skills/sap-migration-dossier | MIT |
+| sap-object-documenter | https://github.com/Raistlin82/arc-1-fork | `e032cdcffe6a` | skills/sap-object-documenter | .claude/nova/skills-store/skills/sap-object-documenter | MIT |
+| sap-odata-cli | https://github.com/kts982/sap-odata-explorer | `1966f18d5db5` | skills/sap-odata-cli | .claude/nova/skills-store/skills/sap-odata-cli | MIT |
+| sap-smartform-xml | https://github.com/silvius1996/claude-sap-kit | `b2f25b29023a` | skills/sap-smartform-xml | .claude/nova/skills-store/skills/sap-smartform-xml | MIT |
+| sap-transport-overview | https://github.com/Raistlin82/arc-1-fork | `e032cdcffe6a` | skills/sap-transport-overview | .claude/nova/skills-store/skills/sap-transport-overview | MIT |
+| sap-transport-review | https://github.com/Raistlin82/arc-1-fork | `e032cdcffe6a` | skills/sap-transport-review | .claude/nova/skills-store/skills/sap-transport-review | MIT |
+| sap-transport-risk-checklist | https://github.com/dozimple-labs/sap-skills | `600a8fd6782e` | skills/sap-transport-risk-checklist | .claude/nova/skills-store/skills/sap-transport-risk-checklist | Apache-2.0 |
+| sap-unused-code | https://github.com/Raistlin82/arc-1-fork | `e032cdcffe6a` | skills/sap-unused-code | .claude/nova/skills-store/skills/sap-unused-code | MIT |
+| setup-abap-mirror | https://github.com/Raistlin82/arc-1-fork | `e032cdcffe6a` | skills/setup-abap-mirror | .claude/nova/skills-store/skills/setup-abap-mirror | MIT |
+| skov-abap-rap | https://github.com/DanKromp/skillOverflow | `bfea98869237` | skills/abap-rap | .claude/nova/skills-store/skills/abap-rap | Apache-2.0 |
+| audit-method | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | commands/audit-template/METHOD.md | .claude/audit-template/METHOD.md | not declared |
+| cmd-clean-core-ask | https://github.com/Raistlin82/sap-clean-core-expert | `39846273dae1` | commands/clean-core-ask.md | .claude/nova/skills-store/commands/clean-core-ask.md | MIT |
+| cmd-nova-audit-all | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | commands/nova-audit-all.md | .claude/nova/skills-store/commands/nova-audit-all.md | not declared |
+| cmd-nova-audit-profile | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | commands/nova-audit-profile.md | .claude/nova/skills-store/commands/nova-audit-profile.md | not declared |
+| cmd-nova-check-clean-level-a | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | commands/nova-check-clean-level-a.md | .claude/nova/skills-store/commands/nova-check-clean-level-a.md | not declared |
+| cmd-nova-context-save | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | commands/nova-context-save.md | .claude/nova/skills-store/commands/nova-context-save.md | not declared |
+| cmd-nova-enforce-customizing | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | commands/nova-enforce-customizing.md | .claude/nova/skills-store/commands/nova-enforce-customizing.md | not declared |
+| cmd-nova-sap-audit-full | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | commands/nova-sap-audit-full.md | .claude/nova/skills-store/commands/nova-sap-audit-full.md | not declared |
+| cmd-nova-security-matrix | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | commands/nova-security-matrix.md | .claude/nova/skills-store/commands/nova-security-matrix.md | not declared |
+| cmd-nova-tech-docs | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | commands/nova-tech-docs.md | .claude/nova/skills-store/commands/nova-tech-docs.md | not declared |
+| cmd-nova-test-run | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | commands/nova-test-run.md | .claude/nova/skills-store/commands/nova-test-run.md | not declared |
+| cmd-nova-text-polish | https://github.com/Raistlin82/nova-app-builder-skill | `8a58f151c97b` | commands/nova-text-polish.md | .claude/nova/skills-store/commands/nova-text-polish.md | not declared |
+| prt-code-reviewer | https://github.com/anthropics/claude-plugins-official | `e0ab6e51219e` | plugins/pr-review-toolkit/agents/code-reviewer.md | .claude/agents/code-reviewer.md | Apache-2.0 |
+| prt-code-simplifier | https://github.com/anthropics/claude-plugins-official | `e0ab6e51219e` | plugins/pr-review-toolkit/agents/code-simplifier.md | .claude/agents/code-simplifier.md | Apache-2.0 |
+| prt-comment-analyzer | https://github.com/anthropics/claude-plugins-official | `e0ab6e51219e` | plugins/pr-review-toolkit/agents/comment-analyzer.md | .claude/agents/comment-analyzer.md | Apache-2.0 |
+| prt-pr-test-analyzer | https://github.com/anthropics/claude-plugins-official | `e0ab6e51219e` | plugins/pr-review-toolkit/agents/pr-test-analyzer.md | .claude/agents/pr-test-analyzer.md | Apache-2.0 |
+| prt-silent-failure-hunter | https://github.com/anthropics/claude-plugins-official | `e0ab6e51219e` | plugins/pr-review-toolkit/agents/silent-failure-hunter.md | .claude/agents/silent-failure-hunter.md | Apache-2.0 |
+| prt-type-design-analyzer | https://github.com/anthropics/claude-plugins-official | `e0ab6e51219e` | plugins/pr-review-toolkit/agents/type-design-analyzer.md | .claude/agents/type-design-analyzer.md | Apache-2.0 |
 
 Fetched at session start by the SessionStart hook and never committed (GPL-3.0, no declared license, or data that do not belong in this repository):
 
 | Entry | Source | Commit | Path | In the project | License |
 |---|---|---|---|---|---|
-| sap-btp-best-practices | https://github.com/secondsky/sap-skills | `652a861d3ed4` | plugins/sap-btp-best-practices/skills/sap-btp-best-practices | .claude/nova/skills-store/skills/sap-btp-best-practices | GPL-3.0 |
-| sap-btp-business-application-studio | https://github.com/secondsky/sap-skills | `652a861d3ed4` | plugins/sap-btp-business-application-studio/skills/sap-btp-business-application-studio | .claude/nova/skills-store/skills/sap-btp-business-application-studio | GPL-3.0 |
+| clean-core-extensibility-atc-assessment | https://github.com/SAP/ai-skills-library | `34999d15a5ec` | plugins/clean-core-skills/skills/clean-core-extensibility-atc-assessment | .claude/nova/skills-store/skills/clean-core-extensibility-atc-assessment | Apache-2.0 |
+| sap-abap | https://github.com/secondsky/sap-skills | `652a861d3ed4` | plugins/sap-abap/skills/sap-abap | .claude/nova/skills-store/skills/sap-abap | GPL-3.0 |
+| sap-abap-cds | https://github.com/secondsky/sap-skills | `652a861d3ed4` | plugins/sap-abap-cds/skills/sap-abap-cds | .claude/nova/skills-store/skills/sap-abap-cds | GPL-3.0 |
 | sap-btp-cloud-identity-services | https://github.com/secondsky/sap-skills | `652a861d3ed4` | plugins/sap-btp-cloud-identity-services/skills/sap-btp-cloud-identity-services | .claude/nova/skills-store/skills/sap-btp-cloud-identity-services | GPL-3.0 |
-| sap-btp-cloud-logging | https://github.com/secondsky/sap-skills | `652a861d3ed4` | plugins/sap-btp-cloud-logging/skills/sap-btp-cloud-logging | .claude/nova/skills-store/skills/sap-btp-cloud-logging | GPL-3.0 |
-| sap-btp-cloud-platform | https://github.com/secondsky/sap-skills | `652a861d3ed4` | plugins/sap-btp-cloud-platform/skills/sap-btp-cloud-platform | .claude/nova/skills-store/skills/sap-btp-cloud-platform | GPL-3.0 |
-| sap-btp-cloud-transport-management | https://github.com/secondsky/sap-skills | `652a861d3ed4` | plugins/sap-btp-cloud-transport-management/skills/sap-btp-cloud-transport-management | .claude/nova/skills-store/skills/sap-btp-cloud-transport-management | GPL-3.0 |
-| sap-btp-developer-guide | https://github.com/secondsky/sap-skills | `652a861d3ed4` | plugins/sap-btp-developer-guide/skills/sap-btp-developer-guide | .claude/nova/skills-store/skills/sap-btp-developer-guide | GPL-3.0 |
-| sap-btp-service-manager | https://github.com/secondsky/sap-skills | `652a861d3ed4` | plugins/sap-btp-service-manager/skills/sap-btp-service-manager | .claude/nova/skills-store/skills/sap-btp-service-manager | GPL-3.0 |
-| sap-fiori-tools | https://github.com/secondsky/sap-skills | `652a861d3ed4` | plugins/sap-fiori-tools/skills/sap-fiori-tools | .claude/nova/skills-store/skills/sap-fiori-tools | GPL-3.0 |
-| sapui5 | https://github.com/secondsky/sap-skills | `652a861d3ed4` | plugins/sapui5/skills/sapui5 | .claude/nova/skills-store/skills/sapui5 | GPL-3.0 |
-| sapui5-cli | https://github.com/secondsky/sap-skills | `652a861d3ed4` | plugins/sapui5-cli/skills/sapui5-cli | .claude/nova/skills-store/skills/sapui5-cli | GPL-3.0 |
-| sapui5-linter | https://github.com/secondsky/sap-skills | `652a861d3ed4` | plugins/sapui5-linter/skills/sapui5-linter | .claude/nova/skills-store/skills/sapui5-linter | GPL-3.0 |
-| sk-web-perf | https://github.com/secondsky/sap-skills | `652a861d3ed4` | .agents/skills/web-perf | .claude/nova/skills-store/skills/web-perf | GPL-3.0 |
+| sap-sqlscript | https://github.com/secondsky/sap-skills | `652a861d3ed4` | plugins/sap-sqlscript/skills/sap-sqlscript | .claude/nova/skills-store/skills/sap-sqlscript | GPL-3.0 |

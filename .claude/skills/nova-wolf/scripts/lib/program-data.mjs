@@ -107,11 +107,18 @@ export function loadRegister(root, given) {
 export const perimeterOf = objects => objects.filter(o => !MODIFICATIONS.has(o.type))
 
 const counter = keys => Object.fromEntries([...keys, 'none'].map(k => [k, 0]))
-/** The numbers of a set of objects: how many, by status, usage and level, their findings. */
+/**
+ * The numbers of a set of objects: how many, by status, usage and level, their findings. One unit of count, as the
+ * configurator has it (decision of the product owner on finding b4b-reports-15, and of 28/11/2026 for the documents): a
+ * main object with its parts counts once, so a part (a row with `main`) is not an object of its own; its findings add to
+ * those of the set.
+ */
 export function statsOf(objects) {
-  const stats = { objects: objects.length, status: {}, done: 0, retired: 0, retiring: 0, usage: counter(USAGES),
+  const units = objects.filter(o => !o.main)
+  const stats = { objects: units.length, status: {}, done: 0, retired: 0, retiring: 0, usage: counter(USAGES),
     levelStart: counter(LEVELS), levelNow: counter(LEVELS), findings: null }
-  for (const o of objects) {
+  for (const o of objects) if (o.findings !== null && o.main) stats.findings = (stats.findings ?? 0) + o.findings
+  for (const o of units) {
     if (o.status) stats.status[o.status] = (stats.status[o.status] ?? 0) + 1
     if (DONE.has(o.status)) stats.done++
     if (o.status === 'RETIRED') stats.retired++
@@ -132,10 +139,23 @@ export function shareAB(levels) {
 }
 
 /** The packages of the perimeter, by name, each with its objects and their numbers: Map package → { package, rows, ...statsOf }. */
+/**
+ * The package of the unit of each object of a register, by key: a part goes with its main object, in its package
+ * (decisions of the product owner, 28/11/2026: one unit of count everywhere); a part whose main object is not in the
+ * register stays in its own. The same rule for the counts, the findings and the uses between packages.
+ */
+export function unitPackages(objects) {
+  const perimeter = perimeterOf(objects)
+  const mains = new Map(perimeter.filter(o => !o.main).map(o => [keyOf(o), o.package ?? NO_PACKAGE]))
+  return new Map(perimeter.map(o => [keyOf(o), o.main && mains.has(o.main) ? mains.get(o.main) : o.package ?? NO_PACKAGE]))
+}
+
 export function packagesOf(objects) {
   const by = new Map()
-  for (const o of perimeterOf(objects)) {
-    const name = o.package ?? NO_PACKAGE
+  const perimeter = perimeterOf(objects)
+  const unitPackage = unitPackages(objects)
+  for (const o of perimeter) {
+    const name = unitPackage.get(keyOf(o))
     if (!by.has(name)) by.set(name, [])
     by.get(name).push(o)
   }
@@ -178,7 +198,8 @@ export function normalizeUses(rows, file = 'the where-used') {
  * package, outside: where-used with an end that is not in the register }.
  */
 export function packageUses(objects, uses) {
-  const packageOf = new Map(perimeterOf(objects).map(o => [keyOf(o), o.package ?? NO_PACKAGE]))
+  // the package of the unit, as packagesOf: a use from a part is a use of its unit (independent review of 28/11, n. 3)
+  const packageOf = unitPackages(objects)
   const result = { pairs: new Map(), uses: new Map(), usedBy: new Map(), inside: 0, outside: 0 }
   const add = (map, key, value) => { if (!map.has(key)) map.set(key, new Set()); map.get(key).add(value) }
   for (const { from, to } of uses) {
@@ -219,8 +240,8 @@ export function waveObject(text) {
 
 /**
  * What a wave of the plan takes from a register: { rows, byPackage: Map package → { rows, units } }. A wave of packages
- * takes the objects of its packages; a wave of single objects the objects it names with their parts (units: how many
- * it names in that package).
+ * takes the objects of its packages, each main object with its parts wherever they are; a wave of single objects the
+ * objects it names with their parts (units: how many it names in that package).
  */
 export function waveScope(wave, objects) {
   const perimeter = perimeterOf(objects)
@@ -229,10 +250,23 @@ export function waveScope(wave, objects) {
   if (wave.packages) {
     const names = new Set(wave.packages)
     for (const name of [...names].sort()) slot(name)
-    for (const o of perimeter) if (names.has(o.package ?? NO_PACKAGE)) slot(o.package ?? NO_PACKAGE).rows.push(o)
+    // a part goes with its main object when the register has it: in the wave of the package of the main object, never
+    // in the one of its own package (the configurator takes the unit, srv/ledger.js assignToWave)
+    const mainPackage = new Map(perimeter.filter(o => !o.main).map(o => [keyOf(o), o.package ?? NO_PACKAGE]))
+    for (const o of perimeter) {
+      const at = o.main && mainPackage.has(o.main) ? mainPackage.get(o.main) : o.package ?? NO_PACKAGE
+      if (names.has(at)) slot(at).rows.push(o)
+    }
   } else {
-    const named = new Map((wave.objects ?? []).map(waveObject).map(o => [o.key, o]))
     const packageOf = new Map(perimeter.map(o => [keyOf(o), o.package ?? NO_PACKAGE]))
+    // a named part stands for its unit, its main object with all its parts, as the configurator takes it (unitsOf;
+    // independent review of 28/11, n. 9)
+    const mainOf = new Map(perimeter.filter(o => o.main && packageOf.has(o.main)).map(o => [keyOf(o), o.main]))
+    const named = new Map()
+    for (const o of (wave.objects ?? []).map(waveObject)) {
+      const unit = mainOf.get(o.key) ?? o.key
+      if (!named.has(unit)) named.set(unit, unit === o.key ? o : { key: unit, package: null })
+    }
     for (const o of named.values()) slot(packageOf.get(o.key) ?? o.package ?? NO_PACKAGE).units++
     for (const o of perimeter) {
       const unit = named.has(keyOf(o)) ? keyOf(o) : o.main && named.has(o.main) ? o.main : null
@@ -335,7 +369,10 @@ export function programOf(root) {
   try { manifest = readJson(resolve(root, FILES.manifest)) } catch { manifest = undefined }
   const development = manifest?.development ?? {}
   const text = value => typeof value === 'string' && value.trim() ? value.trim() : null
-  return { title: text(development.title), type: text(development.type) ?? text(development.type?.code) }
+  // the scopes the program chose at its creation (docs/wolf/27): null when the manifest does not say them
+  const scopes = development.program?.scopes
+  return { title: text(development.title), type: text(development.type) ?? text(development.type?.code),
+    scopes: Array.isArray(scopes) ? scopes.map(scope => String(scope).toUpperCase()) : null }
 }
 
 /** A value with the keys of its objects sorted, so two equal values give the same text. */

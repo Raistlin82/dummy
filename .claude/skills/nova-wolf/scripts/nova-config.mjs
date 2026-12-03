@@ -25,27 +25,69 @@
  *                                upgrade from the lower release --source-release of the same system line)
  *                               [--from <ID of a wave>]   (a development derived from a unit of the wave: its system,
  *                                origin, rigor and owner by default)
- *   node nova-config.mjs edit <ID>                                            (a draft of a saved one)
+ *                               [--dm-source <system>]   (a program of Double Maintenance, CC_DM_PROGRAM: its source system,
+ *                                the system the Retrofit reads; mandatory, a new one does not save without it)
+ *   node nova-config.mjs edit <ID> [--dm-source <system>]                     (a draft of a saved one; --dm-source adds a source
+ *                                                                              system to a program of Double Maintenance)
  *   node nova-config.mjs set <ID> [--set <CHARACTERISTIC|element>=<value>]... [--request ... --add-request ... --owner ... --document ...]   (a draft)
  *     create and set also take the landscape of an app on SAP BTP: --subaccount <ID> --space <name>,
  *     --test-subaccount <ID> --test-space <name>, --prod-subaccount <ID> --prod-space <name>, --transport-subaccount <ID>
  *   node nova-config.mjs activate <ID>
  *   node nova-config.mjs close <ID> [--note <text>] [--give-back]             (read-only until reopened)
  *   node nova-config.mjs reopen <ID>
- *   node nova-config.mjs wave <PROGRAM> --title <t> [--packages <list>] [--objects <list>] [--focus CODE|UI5|PERFORMANCE|PRE_UPGRADE|POST_UPGRADE]
+ *   node nova-config.mjs review <WAVE> --file <json>
+ *   node nova-config.mjs restore <DEVELOPMENT> --export <file> | --file <json with unit, ok, reason>   (the rejected changes
+ *                                   of a single development to put back, and how it went: R20)
+ *   node nova-config.mjs factory-sample <WAVE> [--export <file>] [--file <json with ID, verdict OK|WRONG, reason>]
+ *   node nova-config.mjs evaluation list | record --kind SOURCE|MODEL --subject <ID> --version <commit|model> --file <score.json>
+ *                                   | waive --kind ... --subject ... --version ... --reason <why>   (the bench before a
+ *                                   new version is adopted, G2; an administrator)
+ *   node nova-config.mjs evidence <PROGRAM|WAVE> (--file <json list> | --kind <TYPE> --uri <link> [--hash <sha256>]
+ *                                   [--object "<TYPE> <NAME>"] [--note <text>])   (an evidence, of an object when given: a
+ *                                   link and a hash, G3)
+ *   node nova-config.mjs reconciliation <WAVE> --leg GIT|CALM --file <json with reference, objects: [{type, name}]>
+ *                                   (the objects of the wave in its abapGit commits or in SAP Cloud ALM, G3)
+ *   node nova-config.mjs remedy <WAVE> --export <file.pdf> | remedy <PROGRAM> --type <T> --name <N> --export <file.pdf>
+ *                                   (the remedy sheets of the wave or of a decommissioning program, or of one object, as a PDF, G3)
+ *   node nova-config.mjs characterization <WAVE> --file <json with type, name, testsRun, testsFailed>  (the characterization
+ *                                   tests run before the change, G4)
+ *                                                the independent sample of the factory (A3): the corrections to check, or the
+ *                                                verdicts of A-03; over the error threshold a group goes back to its pattern
+                                                  the units the session changed, into the review before the release:
+                                                  {"units": [{"main": {"type", "name"}, "method", "transport",
+                                                  "verification": {...}, "signals": {"modelTier", "reasoning", "sapDocs",
+                                                  "skill", "challenger", "assessment", "model"}, "objects": [{"type",
+                                                  "name", "part", "change", "afterSource", "linesAdded", "linesRemoved",
+                                                  "covered", "risky", "usedBy"}], "links": [...]}]}
+  node nova-config.mjs findings <PROGRAM> [--export <file>]
+ *   node nova-config.mjs wave <PROGRAM> --title <t> [--packages <list>] [--objects <list>] [--focus <scope>] [--phase PRE_UPGRADE|POST_UPGRADE]
  *   node nova-config.mjs waves <PROGRAM> --file <waves.json> [--dry-run]   (the waves of a plan, created one after the other)
  *   node nova-config.mjs objects <PROGRAM|WAVE> [--file <objects.json|.txt> [--status <STATUS>]] [--export <file.json>]
+ *   node nova-config.mjs baseline <WAVE> --type <T> --name <N> [--part <include>] (--file <source> | --new)
+ *                                                                             (optional: fixes by hand the version of an
+ *                                                                             object before its first write in a wave;
+ *                                                                             Nova takes it from SAP itself, R37 of
+ *                                                                             docs/wolf/28)
+ *   node nova-config.mjs transport <WAVE> --file <transport.json>             (the change request of the wave as read with
+ *                                                                             Nova ARC-1: number, system, state, objects;
+ *                                                                             or the answer of SAPTransport get as it is,
+ *                                                                             with "system" added; docs/wolf/28, F3)
  *                                                                             (the register of the objects, docs/10 7.3;
  *                                                                             --file also takes the result of «Nuove
  *                                                                             opportunità», docs/wolf/20)
  *   node nova-config.mjs opportunities <PROGRAM> --decide <decisions.json>  (the decisions of the team on «Nuove
  *                                                                             opportunità», with the credential of the
  *                                                                             decider, docs/wolf/20)
+ *   node nova-config.mjs retrofit <PROGRAM> --file <retrofit.json>           (the change requests of the source of the
+ *                                                                             Double Maintenance, DM_ACQUIRE, docs/wolf/28)
  *   node nova-config.mjs units <WAVE> --decide <approvals.json>             (the approval of the units of a refactoring
  *                                                                             wave by the team, CRW_APPROVE, with the
  *                                                                             credential of the decider, docs/wolf/23)
  *   node nova-config.mjs patterns <PROGRAM|WAVE> [--export <file.json>]      (the correction patterns and their objects)
  *   node nova-config.mjs volumes <PROGRAM|WAVE> [--export <file.json>]       (the volumes with their history)
+ *   node nova-config.mjs graph <PROGRAM> [--export <file.json>]              (the priority of the objects and the
+ *                                                                             clusters confirmed, for wave-plan.mjs
+ *                                                                             --graph: G5 of docs/wolf/29)
  *
  * The two exports of the documentation of a custom code program (docs/wolf/18): program-docs.mjs and
  * program-diagrams.mjs read these files, the configurator writes them (srv/program-docs.js). A value nobody gave is
@@ -98,10 +140,10 @@
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
-import { appendFile, chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { appendFile, chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { existsSync, openSync, readFileSync, realpathSync } from 'node:fs'
 import { homedir, hostname, tmpdir } from 'node:os'
-import { dirname, join, relative, resolve, sep } from 'node:path'
+import { dirname, join, relative, resolve, sep, win32 } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 // ---------------------------------------------------------------------------
@@ -310,6 +352,13 @@ async function browserLogin(base, { log, open, timeout, interval, now }) {
     '(NOVA_CONFIG_BROWSER=none prints the link without opening a browser)')
 }
 
+/**
+ * The profile of LibreOffice in a folder of its own, as the file URL soffice wants: file:///C:/... on Windows, where
+ * file://<path> would read the drive as a host (review of 21/11/2026, s1-skills-builder-13).
+ */
+export const officeProfile = (dir, windows = process.platform === 'win32') =>
+  `-env:UserInstallation=${pathToFileURL(windows ? win32.join(dir, 'lo') : join(dir, 'lo'), { windows }).href}`
+
 export const LOCAL_CONFIGURATOR = 'http://localhost:4004'
 
 /**
@@ -328,6 +377,9 @@ export function configuratorUrl(env = process.env) {
   return last?.[0] ?? LOCAL_CONFIGURATOR
 }
 
+// the requests that take a run from the queue of the configurator: never cut at the stop of the platform
+const TAKES_A_RUN = /^\/claimRun(\b|$)/
+
 /**
  * The client. A configurator over https (SAP BTP) is reached with the browser login, whose token goes to the service
  * the login names: NOVA_CONFIG_AUTHORIZATION, left in a shell profile or in .claude/settings.json from a local
@@ -335,7 +387,7 @@ export function configuratorUrl(env = process.env) {
  * takes NOVA_CONFIG_AUTHORIZATION (the mocked users). An `authorization` passed in is always sent (tests).
  * `login` passes options to loginSession (tests, NOVA_CONFIG_LOGIN).
  */
-export function configurator({ url, authorization, language = process.env.NOVA_CONFIG_LANGUAGE ?? 'it', login = {}, extraHeaders } = {}) {
+export function configurator({ url, authorization, language = process.env.NOVA_CONFIG_LANGUAGE ?? 'it', login = {}, extraHeaders, decider = false, stopSignal } = {}) {
   // no address given, none in NOVA_CONFIG_URL and no login kept: the local configurator is a guess, and its errors
   // say how to reach the one on SAP BTP rather than asking for a password
   const guessed = !url && configuratorUrl(login.env) === LOCAL_CONFIGURATOR
@@ -345,6 +397,10 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
     'nova-config>" once, and the commands after it use that configurator (NOVA_CONFIG_AUTHORIZATION is only for a ' +
     'local configurator)'
   const headers = { Accept: 'application/json', 'Accept-Language': language }
+  // the client credentials of the decider of the team (deciderClient): its errors name them, never a variable or a
+  // login of a person, which the configurator refuses for the decisions of the team
+  const DECIDER_SIGN_IN = 'with the client credentials of the decider NOVA_CONFIG_URL is the address of the service ' +
+    'nova-config-srv, not the route of the approuter (which answers with its login page)'
   const browser = !authorization && wantsBrowserLogin(base, login.env)
   if (!browser) authorization ??= (login.env ?? process.env).NOVA_CONFIG_AUTHORIZATION
   let session = authorization ? { authorization, api: base } : browser ? null : { api: base }
@@ -355,11 +411,31 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
 
   async function request(method, path, body, retried = false, raw = false) {
     const { authorization: auth, api } = session ?? await signIn()
-    const target = path.startsWith('/install/') || path.startsWith('/reports/') ? api + path : `${api}/odata/v4/config${path}`
+    const target = ['/install/', '/reports/', '/arc1/'].some(prefix => path.startsWith(prefix)) ? api + path : `${api}/odata/v4/config${path}`
+    // `stopSignal` (the runtime): the stop of the platform cuts a request in flight, so that its grace goes to the push; a
+    // request sent after the stop (the final report) goes, and no request is cut for being slow (decision of the product
+    // owner, 25/11/2026)
+    // never the claim of a run (third independent review of block 3, 6): one cut on its way may have taken a run that this
+    // executor would never know of; it is short, and the runner claims nothing after the stop
+    const cut = stopSignal && !stopSignal.aborted && !TAKES_A_RUN.test(path) ? new AbortController() : null
+    const onStop = () => cut.abort(new Error('the platform is stopping this process'))
+    if (cut) stopSignal.addEventListener('abort', onStop, { once: true })
+    try {
+      return await sent(method, path, body, retried, raw, auth, api, target, cut?.signal)
+    } catch (error) {
+      if (cut?.signal.aborted) throw new Error(`the request to the configurator was stopped: the platform is stopping this process (${method} ${path})`, { cause: error })
+      throw error
+    } finally {
+      if (cut) stopSignal.removeEventListener('abort', onStop)
+    }
+  }
+
+  async function sent(method, path, body, retried, raw, auth, api, target, signal) {
     let response
     try {
       response = await fetch(target, {
         method,
+        signal,
         redirect: 'manual',
         // extraHeaders(method, path): headers of the caller for this request, e.g. the W3C traceparent of the runtime
         // (runtime/src/telemetry.js, off by default); never a credential
@@ -376,13 +452,14 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
     const bytes = Buffer.from(await response.arrayBuffer())
     const text = bytes.toString('utf8')
     // the approuter of SAP BTP answers a request without a valid session with its login page, HTTP 200 in HTML:
-    // not an answer of the configurator, but a login to do
-    const loginPage = response.ok && /text\/html/i.test(response.headers.get('content-type') ?? '')
+    // not an answer of the configurator, but a login to do. A report of the configurator in HTML names its document.
+    const loginPage = response.ok && /text\/html/i.test(response.headers.get('content-type') ?? '') &&
+      !(raw && response.headers.get('x-nova-document'))
     if (loginPage && browser && !retried) {
       await signIn(true)
       return request(method, path, body, true, raw)
     }
-    if (loginPage) throw new Error(`the configurator answered with its login page (${api}): ` + (browser
+    if (loginPage) throw new Error(`the configurator answered with its login page (${api}): ` + (decider ? DECIDER_SIGN_IN : browser
       ? 'sign in again with the login command'
       : auth ? 'on SAP BTP NOVA_CONFIG_AUTHORIZATION is not accepted: unset it and sign in with the login command'
         : 'on SAP BTP sign in with the login command, or set NOVA_CONFIG_LOGIN=browser'))
@@ -392,27 +469,37 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
       return request(method, path, body, true, raw)
     }
     if (response.status === 401) throw new Error('the configurator refused the credentials: ' +
-      (browser ? 'sign in again with the login command' : guessed && !auth ? NOWHERE
+      (decider ? 'check WOLF_DECIDER_TOKEN_URL, WOLF_DECIDER_CLIENT_ID and WOLF_DECIDER_CLIENT_SECRET (the key of the instance ' +
+        'nova-wolf-decider-auth)' : browser ? 'sign in again with the login command' : guessed && !auth ? NOWHERE
         : 'set NOVA_CONFIG_AUTHORIZATION to a user of the local configurator'))
     // a redirect is the login page of the approuter: the requests go to the service, with a token
     if (response.status >= 300 && response.status < 400)
       throw new Error(`the configurator answered with a redirect (${response.headers.get('location') ?? response.status}): ` +
-        'on SAP BTP sign in with the login command, or set NOVA_CONFIG_LOGIN=browser')
+        (decider ? DECIDER_SIGN_IN : 'on SAP BTP sign in with the login command, or set NOVA_CONFIG_LOGIN=browser'))
     if (!response.ok) {
       let messages = [`HTTP ${response.status}`]
+      // the code of the refusal (the key of its message), for a caller that acts on one refusal and not on the others
+      let code = null
       try {
         const { error } = JSON.parse(text)
-        messages = [error, ...(error.details ?? [])].filter(e => e?.message)
-          .map(e => `${e.message}${e.target ? ` [${e.target.replace(/^in\//, '')}]` : ''}`)
-        if (error.details?.length) messages.shift()
+        // the routes outside OData (/arc1, /install) answer { error: "<text>" }
+        if (typeof error === 'string' && error) messages = [error]
+        if (typeof error?.code === 'string' && /^[A-Z][A-Z0-9_]+$/.test(error.code)) code = error.code
+        if (typeof error !== 'string') {
+          messages = [error, ...(error.details ?? [])].filter(e => e?.message)
+            .map(e => `${e.message}${e.target ? ` [${e.target.replace(/^in\//, '')}]` : ''}`)
+          if (error.details?.length) messages.shift()
+        }
       } catch { /* not JSON */ }
-      // a refusal of the role: the generic text of the service (Forbidden) says nothing of what to do
-      if (response.status === 403 && messages.length === 1 && /^(Forbidden|HTTP 403)$/i.test(messages[0]))
+      // a refusal of the role: the generic text of the service (Forbidden, or the words of its pages since 21/11/2026, a 403
+      // without a code of its own) says nothing of the call and of the roles it takes
+      if (response.status === 403 && messages.length === 1 && !code)
         messages = [`the configurator refuses this to the signed-in user (HTTP 403, ${method} ${path.split('?')[0]}): it needs ` +
           'another role, for example a developer (NovaBuilder) or an administrator (NovaConfigAdmin); a technical user of ' +
           'the runtime reads only what its job needs']
       const failure = new Error(messages.join('\n'))
       failure.status = response.status
+      if (code) failure.code = code
       throw failure
     }
     if (raw) return bytes
@@ -443,6 +530,13 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
     login: () => signIn(true, true),
     /** Forgets the kept token of this configurator. */
     logout: () => { session = browser ? null : session; return forgetLogin(base, login.env) },
+
+    /** The links of the signed-in person to Nova ARC-1 (the route of the links, srv/arc1-link.js). */
+    arc1Links: () => request('GET', '/arc1/links'),
+    /** Takes away the link of the signed-in person to a Nova ARC-1: the credential and the delegated refresh token. */
+    arc1Unlink: url => request('POST', `/arc1/unlink?url=${encodeURIComponent(url)}`, {}),
+    /** Takes away every link of a person who left (administrators). */
+    unlinkArc1Person: async user => JSON.parse((await request('POST', '/unlinkArc1Person', { user })).value),
 
     /** The development types, with the targets each one supports. */
     types: () => list('/DevelopmentTypes?$filter=IsActiveEntity eq true&$orderby=sequence' +
@@ -511,13 +605,24 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
     /** The field of Developments that holds a characteristic: BACKEND → backend. */
     async elementOf(key) {
       const [found] = await list(`/Characteristics?$filter=IsActiveEntity eq true and code eq ${q(key.toUpperCase())}&$select=code,element`)
-      return found?.element ?? key
+      if (found?.element) return found.element
+      // not a characteristic: a field of a development, or an error now, before a draft is created (s1-skills-builder-10)
+      if (!/^\w+$/.test(key)) throw new Error(`--set ${key}: no characteristic and no field of a development has this name`)
+      try {
+        await get(`/Developments?$select=${key}&$top=0`)
+      } catch (error) {
+        if (error.status === 400) throw new Error(`--set ${key}: no characteristic and no field of a development has this name`, { cause: error })
+        throw error
+      }
+      return key
     },
 
     createDraft: title => request('POST', '/Developments', { title }),
     patch: (ID, data) => request('PATCH', `/Developments(ID=${ID},IsActiveEntity=false)`, data),
     activate: ID => request('POST', `/Developments(ID=${ID},IsActiveEntity=false)/ConfigService.draftActivate`, {}),
     edit: ID => request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.draftEdit`, { PreserveChanges: true }),
+    /** A source system of a program of Double Maintenance, on its draft (DM2): the system the Retrofit reads. */
+    addDmSource: (ID, system) => request('POST', `/Developments(ID=${ID},IsActiveEntity=false)/dmSources`, { system_ID: system }),
     // a wave gives the objects with ATC findings still without a disposition back to its program, with the note as the reason
     close: (ID, note, giveBack = false) => request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.close`,
       { note: note ?? null, ...(giveBack ? { giveBack: true } : {}) }),
@@ -526,6 +631,46 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
     /** What a derived development takes from its wave (docs/10, section 5.4). */
     derivedFrom: ID => get(`/Developments(ID=${ID},IsActiveEntity=true)?$select=ID,title,family_code,system_ID,rigor_code,` +
       'functionalOwner,state_code'),
+    /** The list of a scope of a program (docs/wolf/27): recorded from docs/program/scopes/<scope>.json, and read back. */
+    reportScopeItems: async (ID, scope, items) => {
+      const response = await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportScopeItems`,
+        { scope, items: JSON.stringify(items) })
+      return JSON.parse(response?.value ?? response)
+    },
+    scopeItems: async ID => {
+      const items = (await get(`/ProgramScopeItems?$filter=program_ID eq ${ID}&$select=scope,item,title,decision,reason,wave_ID` +
+        '&$orderby=scope,item&$top=5000')).value
+      const waves = [...new Set(items.map(i => i.wave_ID).filter(Boolean))]
+      const closed = new Set(waves.length ? (await get(`/Developments?$filter=state_code eq 'CLOSED' and IsActiveEntity eq true and (${
+        waves.map(w => `ID eq ${w}`).join(' or ')})&$select=ID`)).value.map(w => w.ID) : [])
+      return items.map(i => ({ ...i, open: !((i.decision !== 'ADAPT' && i.reason) || (i.wave_ID && closed.has(i.wave_ID))) }))
+    },
+    /** The change request of a wave as a step read it with Nova ARC-1 (F3, docs/wolf/28): what the configurator recorded. */
+    /** The version of an object of a wave before its first write (F2, R35 of docs/wolf/28): { ID, kept }. */
+    reportBaseline: async (ID, baseline) => {
+      const response = await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportBaseline`,
+        { baseline: JSON.stringify(baseline) })
+      return JSON.parse(response?.value ?? response)
+    },
+    /** The change requests of the source of the Double Maintenance, as DM_ACQUIRE read them (docs/wolf/28 R39, R40). */
+    /** The change requests of the source of a wave of Double Maintenance with their objects (docs/wolf/28, phase E). */
+    retrofitList: async ID => JSON.parse((await request('GET', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.retrofitList()`))?.value ?? '{}'),
+    /** The customizing entries of a wave of Double Maintenance as compared, or verified after the recording (19-bis). */
+    reportCustomizing: async (ID, entries, verified) => JSON.parse((await request('POST',
+      `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportCustomizing`, { entries: JSON.stringify(entries), verified }))?.value ?? '{}'),
+    /** Nova adapted the blocked objects of change requests of the wave (DMW_ADAPT, DMW_MERGE). */
+    retrofitAdapted: async (ID, numbers) => JSON.parse((await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.retrofitAdapted`,
+      { numbers }))?.value ?? '{}'),
+    reportRetrofit: async (ID, items) => {
+      const response = await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportRetrofit`,
+        { items: JSON.stringify(items) })
+      return JSON.parse(response?.value ?? response)
+    },
+    reportTransport: async (ID, transport) => {
+      const response = await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportTransport`,
+        { transport: JSON.stringify(transport) })
+      return JSON.parse(response?.value ?? response)
+    },
     /** The register of the objects of a program or a wave (docs/10, section 7.3): report, counters, every object. */
     reportObjects: async (ID, objects, status) => {
       const response = await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportObjects`,
@@ -556,12 +701,57 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
       const out = []
       for (let skip = 0; ; skip += 1000) {
         const page = await list(`/Developments(ID=${ID},IsActiveEntity=true)/${wave ? 'waveObjects' : 'objects'}` +
-          '?$select=objectType,name,objectPackage,mainType,mainName,status_code,wave_ID,usage,dossier,findings,levelStart,levelNow,note,' +
+          '?$select=objectType,name,objectPackage,mainType,mainName,status_code,wave_ID,usage,dossier,findings,levelStart,levelNow,note,cloneOf,' +
+          'cloneSimilarity,standardHints,' +
           'modCategory,modProposal,modDecision_code,modOwner,modExpiry,opportunity,opportunityLowPd,opportunityHighPd,' +
           'opportunityEvidence,opportunityDecision,opportunityDecider_code,opportunityDecidedBy' +
           `&$orderby=objectPackage,objectType,name&$top=1000&$skip=${skip}`)
         out.push(...page)
         if (page.length < 1000) return out
+      }
+    },
+    /** The independent sample of the factory of a wave (A3): the corrections waiting for the verdict of A-03. */
+    factorySample: async ID => JSON.parse((await request('GET', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.factorySample()`))?.value ?? '{}'),
+    /** The verdicts of A-03 on the independent sample (A3). */
+    reportFactorySample: async (ID, rows) => JSON.parse((await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportFactorySample`,
+      { rows: JSON.stringify(rows) }))?.value ?? '{}'),
+    /** The evaluations of new versions (G2): the latest first. */
+    evaluations: async () => (await request('GET', `/Evaluations?$select=kind,subject,version,verdict,scorePercent,baselinePercent,redTeamPassed,redTeamFailed,reason,createdAt,createdBy&$orderby=createdAt desc&$top=50`))?.value ?? [],
+    recordEvaluation: async data => JSON.parse((await request('POST', '/recordEvaluation', data))?.value ?? '{}'),
+    waiveEvaluation: async data => JSON.parse((await request('POST', '/waiveEvaluation', data))?.value ?? '{}'),
+    /** The characterization tests of objects of a wave run before their change (G4). */
+    reportCharacterization: async (ID, rows) => JSON.parse((await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportCharacterization`,
+      { rows: JSON.stringify(rows) }))?.value ?? '{}'),
+    /** The evidence of a program or a wave, of an object when given (G3). */
+    reportEvidence: async (ID, rows) => JSON.parse((await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportEvidence`,
+      { rows: JSON.stringify(rows) }))?.value ?? '{}'),
+    /** The objects of a wave in Git or in SAP Cloud ALM (G3). */
+    reportReconciliation: async (ID, leg, report) => JSON.parse((await request('POST',
+      `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportReconciliation`, { leg, report: JSON.stringify(report) }))?.value ?? '{}'),
+    /** The PDF of the remedy sheets of a wave, or of one object of a program (G3). */
+    remedyExport: async (ID, object = null) => {
+      if (!object) return JSON.parse((await request('GET', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.remedyExport()`))?.value ?? '{}')
+      const q = value => `'${String(value).replace(/'/g, "''")}'`
+      const found = (await request('GET', `/Developments(ID=${ID},IsActiveEntity=true)/objects?$select=ID&$filter=objectType eq ${q(object.type)} and name eq ${q(object.name)}`))?.value?.[0]
+      if (!found) throw new Error(`${object.type} ${object.name} is not in the register of the program`)
+      return JSON.parse((await request('GET', `/ProgramObjects(${found.ID})/ConfigService.remedyExport()`))?.value ?? '{}')
+    },
+    /** The rejected units of a single development to put back, and how it went (R20). */
+    unitsToRestore: async ID => JSON.parse((await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.unitsToRestore`, {}))?.value ?? '{}'),
+    reportRestored: async (ID, rows) => JSON.parse((await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportRestored`,
+      { rows: JSON.stringify(rows) }))?.value ?? '{}'),
+    /** The units a session changed, into the review of the wave (R1, R2). */
+    reportReviewObjects: async (ID, data) => JSON.parse((await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportReviewObjects`,
+      { units: JSON.stringify(data) }))?.value ?? '{}'),
+    /** The ATC findings of a program (CC_ATC_EXTRACT, decision F-A of docs/wolf/28), with their object, a page at a time. */
+    async findingsOf(ID) {
+      const out = []
+      for (let skip = 0; ; skip += 5000) {
+        const page = await list(`/ObjectFindings?$filter=program_ID eq ${ID}` +
+          '&$select=checkTitle,messageTitle,priority,line,uri,hasQuickfix,variant,extractedAt&$expand=object($select=objectType,name,objectPackage)' +
+          `&$orderby=object_ID,line&$top=5000&$skip=${skip}`)
+        out.push(...page)
+        if (page.length < 5000) return out
       }
     },
     /** The correction patterns of a program or a wave with the objects each one corrected (docs/wolf/18), as the configurator exports them. */
@@ -570,6 +760,13 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
     patternExport: async ID => JSON.parse((await get(`/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.patternExport()`)).value),
     /** Every measurement of a program and of its waves, as the toolkit scripts read them (docs/wolf/18). */
     volumeExport: async ID => JSON.parse((await get(`/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.volumeExport()`)).value),
+    /** The impact radius and the priority of the objects of a program, with the clusters a person confirmed (G5). */
+    graphOf: async ID => JSON.parse((await get(`/graphImpact(program=${ID})`)).value),
+    /** The facts of a decommissioning program (docs/wolf/36 phase 0 format): the configurator computes the likelihood. */
+    decomFacts: async (program, facts) => JSON.parse((await request('POST', '/loadDecomFacts', { program, facts })).value),
+    /** A reading of the where-used of a system (G5): the edges of the graph of its code. */
+    objectEdges: async (system, program, edges, complete = false) => JSON.parse((await request('POST', '/loadObjectEdges', { system, program, edges, complete })).value),
+    programSystem: async ID => (await get(`/Developments(ID=${ID},IsActiveEntity=true)?$select=ID,title,system_ID`)),
     /** The waves of a program, oldest first, with who took each: what run-waves starts. */
     wavesOf: ID => list(`/Developments?$filter=program_ID eq ${ID} and IsActiveEntity eq true` +
       '&$select=ID,title,folder,state_code,takenBy,takenByMe&$orderby=createdAt'),
@@ -590,8 +787,9 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
     leaveSession: async ID => JSON.parse((await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.leaveSession`, {})).value),
     /** The session on a development now and, on a program, the waves a run executor started while it held. */
     sessionStatus: async ID => JSON.parse((await request('GET', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.sessionStatus()`)).value),
-    newWave: (ID, title, packages, focus, objects) => request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.newWave`,
-      { title, packages: packages ?? null, ...(objects ? { objects } : {}), ...(focus ? { focus: focus.toUpperCase() } : {}) }),
+    newWave: (ID, title, packages, focus, objects, { phase, items } = {}) => request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.newWave`,
+      { title, packages: packages ?? null, ...(objects ? { objects } : {}), ...(focus ? { focus: focus.toUpperCase() } : {}),
+        ...(phase ? { phase: phase.toUpperCase() } : {}), ...(items ? { items } : {}) }),
 
     plan: ID => get(`/Developments(ID=${ID},IsActiveEntity=true)?$select=ID,title,mode_code,type_ID,target_ID,targetVersion_ID,` +
       'existingObjects,sourceRepository,sourceRef,sourceSystem_ID,sourceVersion_ID,revisionPath,cleanCoreTarget,planCalculatedAt,' +
@@ -599,7 +797,7 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
       'system_ID,originSystem_ID,connectionText,originConnectionText,delivery,alsoVersions,sensitiveAreas,' +
       'repository,repositoryBranch,repositoryOwner,teamRepository,teamRepositoryBranch' +
       '&$expand=categories($select=category_ID,applies,inScope,reason;$filter=applies eq true;$orderby=sequence),' +
-      'choices($select=skill_ID,choice_code,category_ID,step,skip,reason,effect_code,effectText;$orderby=choice_code,step,skill_ID),' +
+      'choices($select=skill_ID,choice_code,category_ID,step,skip,effort_code,modelTier_code,reasoning_code,decider_code,reason,effect_code,effectText;$orderby=choice_code,step,skill_ID),' +
       'plan($select=skill_ID,category_ID,role_code,covers;$orderby=sequence,roleOrder,skill_ID),' +
       'steps($select=sequence,step,phase_code,title,kind_code,skill_ID,coverage_code,alternatives,challengers,fallbacks,challenge_code,' +
       'modelTier_code,reasoning_code,decider_code,authority,agent_code;' +
@@ -609,8 +807,12 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
     /** What the application must do: the request of a saved development, its functional owner and its documents. */
     /** The request of a draft as it stands (after the type, its standard request). */
     draftRequest: ID => get(`/Developments(ID=${ID},IsActiveEntity=false)?$select=ID,request`),
-    /** How to run a saved development: the commands its configuration and its state ask for (slice 7b). */
-    runGuide: async ID => JSON.parse((await get(`/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.runGuide()`)).value),
+    /**
+     * How to run a saved development: the commands its configuration and its state ask for (slice 7b), with the folder
+     * of this skill in them when it is given (the configurator cannot know where a person cloned it).
+     */
+    runGuide: async (ID, skillFolder) => JSON.parse((await get(`/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.runGuide(` +
+      `${skillFolder ? `skillFolder='${encodeURIComponent(skillFolder.replace(/'/g, "''"))}'` : ''})`)).value),
     requestOf: ID => get(`/Developments(ID=${ID},IsActiveEntity=true)?$select=ID,title,description,request,functionalOwner` +
       '&$expand=documents($select=title,kind_code,link,note;$expand=kind($select=name);$orderby=kind_code,title)'),
     addDocument: (ID, document) => request('POST', `/Developments(ID=${ID},IsActiveEntity=false)/documents`, document),
@@ -662,6 +864,19 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
  * (reportObjects). Null for any other JSON (an array of objects goes as it is). A result the skill refused
  * (research_required), or of the phase before, is refused here: it is not a proposal to import.
  */
+/**
+ * A list of a scope in the common format of docs/program/scopes/<scope>.json (docs/wolf/27): {"scope", "items": [{id,
+ * title, group, objects, decision, reason, owner}]}. Throws on a list without its scope, its items or an id.
+ */
+export function scopeListOf(json) {
+  if (!json || typeof json !== 'object' || Array.isArray(json)) throw new Error('a list of a scope is {"scope": ..., "items": [...]}')
+  const scope = String(json.scope ?? '').trim().toUpperCase()
+  if (!scope) throw new Error('the list has no "scope" (CODE, UI5, PERFORMANCE, SECURITY, OUTPUT, INTERFACES, BUSINESS_PARTNER)')
+  if (!Array.isArray(json.items)) throw new Error(`the list of ${scope} has no "items" array`)
+  json.items.forEach((item, n) => { if (!String(item?.id ?? '').trim()) throw new Error(`item ${n + 1} has no "id"`) })
+  return { scope, items: json.items }
+}
+
 export function opportunityRows(json) {
   if (!json || Array.isArray(json) || json.kind !== 'clean-core-upgrade-assessment') return null
   if (json.status !== 'resolved') throw new Error(`the result of the upgrade mode is ${json.status}: ${(json.conflicts ?? []).join(' ')} — complete the evidence, do not import it`)
@@ -721,17 +936,34 @@ export async function deciderAuthorization(env = process.env, fetchImpl = fetch)
   const { WOLF_DECIDER_TOKEN_URL: url, WOLF_DECIDER_CLIENT_ID: clientId, WOLF_DECIDER_CLIENT_SECRET: secret } = env
   if (!url || !clientId || !secret) return null
   const tokenUrl = /\/oauth\/token\/?$/.test(url) ? url : `${url.replace(/\/+$/, '')}/oauth/token`
-  const response = await fetchImpl(tokenUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json',
-      Authorization: 'Basic ' + Buffer.from(`${clientId}:${secret}`).toString('base64') },
-    body: new URLSearchParams({ grant_type: 'client_credentials', client_id: clientId }).toString()
-  })
+  let response
+  try {
+    response = await fetchImpl(tokenUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json',
+        Authorization: 'Basic ' + Buffer.from(`${clientId}:${secret}`).toString('base64') },
+      body: new URLSearchParams({ grant_type: 'client_credentials', client_id: clientId }).toString()
+    })
+  } catch (error) {
+    throw new Error(`the token endpoint of the decider is not reachable at ${tokenUrl} (${error.cause?.code ?? error.message}): ` +
+      'check WOLF_DECIDER_TOKEN_URL (the url of the key of the instance nova-wolf-decider-auth)', { cause: error })
+  }
   if (!response.ok) throw new Error(`the token of the decider was refused (HTTP ${response.status}): check WOLF_DECIDER_CLIENT_ID ` +
     'and WOLF_DECIDER_CLIENT_SECRET (the key of the instance nova-wolf-decider-auth)')
   const body = await response.json().catch(() => null)
   if (!body?.access_token) throw new Error('the token endpoint of the decider answered without an access_token')
   return `Bearer ${body.access_token}`
+}
+
+/**
+ * The client the decisions of the team go through (opportunities, units --decide): with the client credentials of the
+ * decider, the service at NOVA_CONFIG_URL, checked before the token is asked; without them, the usual client.
+ */
+async function deciderClient(client, env) {
+  if (!env.WOLF_DECIDER_TOKEN_URL || !env.WOLF_DECIDER_CLIENT_ID || !env.WOLF_DECIDER_CLIENT_SECRET) return client
+  if (!env.NOVA_CONFIG_URL)
+    throw new Error('NOVA_CONFIG_URL (the service of the configurator) is required with the client credentials of the decider')
+  return configurator({ url: env.NOVA_CONFIG_URL, authorization: await deciderAuthorization(env), decider: true })
 }
 
 export const LANDSCAPE_OPTIONS = {
@@ -768,6 +1000,7 @@ export function parseArguments(argv) {
     else if (argument === '--take-over') options.takeOver = true
     else if (argument === '--catalog') options.catalog = true
     else if (argument === '--dry-run') options.dryRun = true
+    else if (argument === '--complete') options.complete = true
     else if (argument === '--launch') options.launch = true
     else if (argument === '--with-mcp') options.withMcp = true
     else if (argument === '--manual') options.manual = true
@@ -780,6 +1013,10 @@ export function parseArguments(argv) {
     else if (argument === '--reset') options.reset = true
     else if (argument === '--general') options.general = true
     else if (argument === '--open') options.open = true
+    else if (argument === '--new') options.new = true
+    else if (argument === '--verified') options.verified = true
+    // the change requests of the source a wave of Double Maintenance adapted: the numbers that follow, or all
+    else if (argument === '--adapted') options.adapted = rest[i + 1] && !rest[i + 1].startsWith('--') ? rest[++i] : true
     else if (argument === '--set') {
       const pair = rest[++i] ?? ''
       if (!pair.includes('=')) throw new Error(`--set needs <characteristic>=<value>, got "${pair}"`)
@@ -791,9 +1028,10 @@ export function parseArguments(argv) {
     } else if (['--title', '--type', '--target', '--release', '--description', '--project', '--mode', '--objects', '--repository', '--ref',
       '--work-repository', '--branch', '--team-repository', '--team-branch',
       '--source', '--source-release', '--level', '--request', '--request-file', '--add-request', '--add-request-file', '--owner', '--exclude', '--include', '--drop',
-      '--reason', '--note', '--system', '--origin', '--function', '--skill', '--purpose', '--rigor', '--as', '--only', '--step', '--text',
-      '--packages', '--focus', '--from', '--file', '--status', '--export', '--parallel', '--days', '--format', '--out', '--lang', '--permission-mode', '--calm-project',
-      '--task', '--feature', '--model', '--reasoning', '--decider', '--tenant', '--requirement', '--decide',
+      '--reason', '--note', '--system', '--origin', '--function', '--skill', '--purpose', '--rigor', '--variant', '--as', '--only', '--step', '--text',
+      '--packages', '--focus', '--phase', '--items', '--from', '--file', '--status', '--export', '--parallel', '--days', '--format', '--out', '--lang', '--permission-mode', '--calm-project',
+      '--task', '--feature', '--model', '--reasoning', '--decider', '--tenant', '--requirement', '--decide', '--name', '--part',
+      '--kind', '--subject', '--version', '--facts', '--edges', '--uri', '--hash', '--object', '--leg', '--dm-source',
       ...Object.keys(LANDSCAPE_OPTIONS)].includes(argument)) {
       if (rest[i + 1] === undefined) throw new Error(`${argument} needs a value`)
       options[argument.slice(2)] = rest[++i]
@@ -820,6 +1058,11 @@ const USAGE = `NOVA configurator client (NOVA_CONFIG_URL, NOVA_CONFIG_AUTHORIZAT
                                                   (or NOVA_CONFIG_USER): who must sign in, since the browser
                                                   signs in with the SAP session it holds
   node nova-config.mjs logout                     forgets that token
+  node nova-config.mjs arc1-links                 the links of the signed-in person to Nova ARC-1
+  node nova-config.mjs arc1-unlink <Nova ARC-1 URL>
+                                                  takes that link away: the credential of the runs on Claude
+                                                  Managed Agents and the delegated refresh token of the runtime
+  node nova-config.mjs arc1-revoke <user>         an administrator takes away every link of a person who left
   Only login signs in: another command without a valid token stops at once and says to run login (at a
   terminal it signs in there). NOVA_CONFIG_BROWSER=none prints the link without opening a browser;
   NOVA_CONFIG_LOGIN=none turns the browser login off; NOVA_CONFIG_LOGIN_CACHE moves the token file (off: memory).
@@ -855,7 +1098,7 @@ const USAGE = `NOVA configurator client (NOVA_CONFIG_URL, NOVA_CONFIG_AUTHORIZAT
          the same app on the other runtime (Cloud Foundry and Kyma): --also-target <BTP_CF|BTP_KYMA>,
                             --also-subaccount/--also-space, --also-test-…, --also-prod-… (its landscape there)
   node nova-config.mjs edit <ID>                  a draft of a saved development, to change its profile
-  node nova-config.mjs set <ID> [--set <K>=<V>]... [--system <ID>] [--origin <ID>] [--rigor QUICK|STANDARD|FULL] [--request… --owner… --document…]
+  node nova-config.mjs set <ID> [--set <K>=<V>]... [--system <ID>] [--origin <ID>] [--variant <ID>] [--rigor QUICK|STANDARD|FULL] [--request… --owner… --document…]
                                                   (SENSITIVE_AREAS and ALSO_VERSIONS take several values, comma-separated:
                                                   --set SENSITIVE_AREAS=CRYPTO,LICENSE --set ALSO_VERSIONS=S4_PCE-2025)
                                                   answers on a draft
@@ -863,21 +1106,39 @@ const USAGE = `NOVA configurator client (NOVA_CONFIG_URL, NOVA_CONFIG_AUTHORIZAT
   node nova-config.mjs close <ID> [--note <text>] closes a saved development: it stays for reading, with no edit,
                                                   new plan or report of the installer until it is reopened. A wave
                                                   or a program closes only when every ATC finding has a disposition;
-                                                  --give-back gives the objects of a wave with open findings back to
-                                                  the program, with the note as the reason
+                                                  --give-back gives the units of a wave with open findings (the main
+                                                  object with its parts) back to the program, with the note as the
+                                                  reason on the main object
   node nova-config.mjs reopen <ID>             opens a closed development again
+  node nova-config.mjs restore <DEVELOPMENT> --export <file> | --file <json>
+                                                  the changes of a single development rejected in the review (R20):
+                                                  --export writes them with the source before, to put back with Nova
+                                                  ARC-1; --file reports how it went ([{"unit", "ok", "reason"}]): a
+                                                  change put back is redone, as the follow-up of the rejection says
+  node nova-config.mjs findings <PROGRAM> [--export <file>]
+                                                  the ATC findings Nova extracted for the program (CC_ATC_EXTRACT),
+                                                  with the variant; --export writes them as the worklist starts
   node nova-config.mjs wave <PROGRAM> --title <t> [--packages <list>] [--objects "<TYPE NAME (PACKAGE)>, ..."]
-                         [--focus CODE|UI5|PERFORMANCE|PRE_UPGRADE|POST_UPGRADE]
+                         [--focus <scope>] [--phase PRE_UPGRADE|POST_UPGRADE] [--items <ids>]
                                                   a new wave of a saved custom code program: its packages and single
                                                   objects (CLAS ZCL_X (ZSD_ORDERS): the package in brackets when
                                                   known), in the perimeter of the program and in no other open wave;
-                                                  its folder waves/<name> and its plan; --focus CODE, UI5 or
-                                                  PERFORMANCE for the adaptation, PRE_UPGRADE or POST_UPGRADE (before
-                                                  or after the upgrade) for a refactoring program with a release
-                                                  upgrade (docs/wolf/20)
+                                                  its folder waves/<name> and its plan; --focus one of the scopes
+                                                  the program chose (CODE by default, UI5, PERFORMANCE, SECURITY,
+                                                  OUTPUT, INTERFACES, BUSINESS_PARTNER: docs/wolf/27); --phase
+                                                  before or after the upgrade, for a refactoring program with a
+                                                  release upgrade (docs/wolf/20); --items the items of the list of
+                                                  its scope it takes, also without packages (docs/wolf/27)
+  node nova-config.mjs scopes <PROGRAM> [--file docs/program/scopes/<scope>.json]
+                                                  the lists of the scopes of a program (docs/wolf/27): with --file it
+                                                  records the list of a scope ({"scope", "items": [{id, title, group,
+                                                  objects, decision, reason, owner}]}); without, it counts the items
+                                                  still open: the program does not close before each one is in a
+                                                  closed wave or a declared deviation
   node nova-config.mjs waves <PROGRAM> --file <waves.json> [--dry-run]
                                                   the waves of a plan (wave-plan.mjs, reviewed by the developer), one
-                                                  after the other: [{"title", "packages", "objects", "focus"}]; it
+                                                  after the other: [{"title", "packages", "objects", "focus",
+                                                  "phase"}]; it
                                                   stops at the first the configurator refuses. --dry-run only checks
                                                   the file and prints the waves
   node nova-config.mjs alm <PROGRAM|WAVE|DEVELOPMENT> [--tenant <https://...alm.cloud.sap>] [--calm-project <ID>]
@@ -910,13 +1171,16 @@ const USAGE = `NOVA configurator client (NOVA_CONFIG_URL, NOVA_CONFIG_AUTHORIZAT
   node nova-config.mjs objects <PROGRAM|WAVE> [--file <objects.json|.txt>] [--status <STATUS>] [--export <file.json>]
                                                   the register of the objects of a program (docs/10, section 7.3):
                                                   --file reports objects (a JSON array of {type, name, package, status,
-                                                  usage, dossier, findings, levelStart, levelNow, note, parts: ["PROG
+                                                  usage, dossier, findings, levelStart, levelNow, note, cloneOf: "PROG
+                                                  RFITEMGL" and cloneSimilarity 0-100 (the SAP object it was copied
+                                                  from: a hint for A-02), parts: ["PROG
                                                   ZREP_TOP", "TRAN ZREP"] or main: "PROG ZREP"}, or lines TYPE
                                                   NAME (PACKAGE) with --status); --export writes the register (of a
                                                   wave, its objects) as JSON; with neither, the counters. Statuses:
                                                   TO_ANALYZE, TO_ADAPT, IN_WAVE (from a wave), RETIRE_CANDIDATE,
-                                                  ADAPTED, NO_CHANGE, EXEMPT, and RETIRED only after a person confirmed
-                                                  the quarantine and the deletion in the configurator. --file also
+                                                  ADAPTED, NO_CHANGE, EXEMPT; never RETIRED: Nova marks it once it reads
+                                                  the released change request of the deletion in SAP (CC_RETIRE_RELEASED),
+                                                  or a person confirms it in the register. --file also
                                                   takes the result of «Nuove opportunità» (CR_UPGRADE_OPPORTUNITIES,
                                                   resolve-upgrade.mjs of sap-erp-clean-core-refactor, phase after):
                                                   each object gets its proposal (A, B or STAY), the release, the
@@ -931,6 +1195,19 @@ const USAGE = `NOVA configurator client (NOVA_CONFIG_URL, NOVA_CONFIG_AUTHORIZAT
                                                   configurator records the team as who decided, and leaves to a
                                                   person the exceptions (starts from level D, effort above the
                                                   threshold, sensitive area) and what the team does not decide
+  node nova-config.mjs retrofit <PROGRAM> --file <retrofit.json>
+                                                  the change requests of the source of the Double Maintenance as
+                                                  the Retrofit of SAP Cloud ALM sorted them (DM_ACQUIRE): the
+                                                  configurator sorts the objects into automatic, blocked and in
+                                                  conflict, by difference
+  node nova-config.mjs customizing <WAVE> --file <customizing.json> [--verified]
+                                                  the customizing of a wave of Double Maintenance as a guided
+                                                  list: each entry compared (SAME, DIFFERENT, MISSING,
+                                                  NOT_COMPARED) with what to do; --verified after the recording
+  node nova-config.mjs retrofit <WAVE> --export <file.json> | --adapted [numbers]
+                                                  of a wave of Double Maintenance: the change requests of the
+                                                  source with their objects (the list a person marks in the
+                                                  Retrofit), or those whose blocked objects Nova adapted
   node nova-config.mjs units <WAVE> --decide <approvals.json>
                                                   the approval of the units of a refactoring wave by the team
                                                   (CRW_APPROVE): a JSON array of {unit, objects, decision:
@@ -949,6 +1226,20 @@ const USAGE = `NOVA configurator client (NOVA_CONFIG_URL, NOVA_CONFIG_AUTHORIZAT
                                                   JSON, in the folder of the wave docs/patterns/patterns.json: the
                                                   same file wolf pattern-docs <WAVE> of the runtime writes (the shape
                                                   is at the top of this script); without it, a summary
+  node nova-config.mjs decom <PROGRAM> [--facts <facts.json>] [--edges <edges.json> [--complete]]
+                                                  the facts of a decommissioning program (usage, jobs, roles,
+                                                  variants, records, transports, history: the format of
+                                                  configurator/srv/decommissioning/facts.js) and the where-used of
+                                                  its system: the configurator computes the likelihood and makes
+                                                  the candidates, which a person confirms (docs/wolf/36);
+                                                  --complete: the where-used of the whole system, which
+                                                  replaces every edge of it (a caller not read loses its edges;
+                                                  only an administrator)
+  node nova-config.mjs graph <PROGRAM> [--export <file.json>]
+                                                  the priority of the objects of a program (impact radius and use
+                                                  in production) and the clusters a person confirmed (G5): --export
+                                                  writes docs/program/graph.json for wave-plan.mjs --graph; without
+                                                  it, the ten with the highest priority
   node nova-config.mjs volumes <PROGRAM|WAVE> [--export <file.json>]
                                                   every measurement of a program and of its waves, with the step
                                                   that took it: the data of the AS-IS document, of the final one
@@ -1027,6 +1318,9 @@ async function answers(client, pairs) {
 /** The request fields of the options: the text (or the file that holds it) and the functional owner; and the rigor. */
 async function requestFields(options) {
   const data = {}
+  // the variant of the procedure of the type (docs/wolf/28, decision 14): its level is the rigor; --rigor stays as the
+  // shortcut to the variants of Nova (Rapida, Full, Produzione)
+  if (options.variant !== undefined) data.variant_ID = options.variant
   if (options.rigor !== undefined) {
     const rigor = options.rigor.toUpperCase()
     if (!['QUICK', 'STANDARD', 'FULL'].includes(rigor)) throw new Error('--rigor is QUICK, STANDARD or FULL')
@@ -1068,8 +1362,11 @@ async function patchInOrder(client, ID, data, log) {
  * What the developer adds to the request of a draft (--add-request, --add-request-file): appended to the request as it
  * stands, the standard request of the type for a custom code program, under its own heading.
  */
-async function addToRequest(client, ID, options, log) {
-  const added = options['add-request-file'] ? await readFile(resolve(options['add-request-file']), 'utf8') : options['add-request']
+const addedRequest = async options =>
+  options['add-request-file'] ? await readFile(resolve(options['add-request-file']), 'utf8') : options['add-request']
+
+async function addToRequest(client, ID, options, log, added) {
+  if (added === undefined) added = await addedRequest(options)
   if (added === undefined || !String(added).trim()) return
   const { request } = await client.draftRequest(ID)
   const text = [request?.trim(), String(added).trim()].filter(Boolean).join('\n\n')
@@ -1116,8 +1413,11 @@ async function printPlan(client, ID, log) {
   if (d.choices?.length) {
     log(`Choices of the developer (${d.deviations ? `${d.deviations} deviation${d.deviations === 1 ? '' : 's'}` : 'no deviation'}):`)
     const what = c => c.choice_code === 'SCOPE' ? `out of scope ${c.category_ID}`
-      : c.choice_code === 'FUNCTION' ? `function ${c.step}: ${c.skip ? 'not done'
-        : c.skip === null ? `effort ${c.effort_code} (the plan decides whether it is done)` : c.skill_ID ?? 'by hand'}`
+      : c.choice_code === 'FUNCTION' ? `function ${c.step}: ${c.skip ? 'not done' : [
+        // skip null: the plan decides whether it is done; the choice sets only how
+        c.skip === null ? null : c.skill_ID ?? 'by hand', c.effort_code && `effort ${c.effort_code}`, c.modelTier_code,
+        c.reasoning_code, c.decider_code && `decided by ${c.decider_code.toLowerCase()}`].filter(Boolean).join(', ') || 'as configured'}` +
+        (c.skip === null ? ' (the plan decides whether it is done)' : '')
       : `${c.choice_code === 'EXCLUDE' ? 'left out' : 'added'} ${c.skill_ID}`
     for (const c of d.choices)
       log(`  ${what(c)} · ${c.effect_code ?? 'not applied yet'}${c.effectText ? ` (${c.effectText})` : ''}: ${firstLine(c.reason)}`)
@@ -1488,10 +1788,60 @@ export const wantsHelp = argv => argv[0] === 'help' || argv.some(argument => arg
 
 /**
  * What a session of the run manager asks of the configurator, which it cannot reach (docs/wolf/23): the waves of a plan,
- * the link to SAP Cloud ALM, rows of the register. The runtime gives the session the file of its run (NOVA_RUN_ACTIONS):
+ * the link to SAP Cloud ALM, rows of the register, and the decisions of the team (units, opportunities: the run manager
+ * sends them with the credential of the decider, never as the run). The runtime gives the session the file of its run (NOVA_RUN_ACTIONS):
  * the request goes there as a line of JSON, and the run manager sends it to the configurator after the session, which
  * does it only on the development of the run. Returns the request, or null for any other command (it runs as always).
  */
+/**
+ * The report of a change request as nova-config.mjs sends it (pure): the fields the configurator takes (docs/wolf/28, F3),
+ * the objects as [{ pgmid, type, name }] from objects or entries (the shape SAPTransport gives). Throws on a missing number.
+ */
+export function transportReport(data) {
+  // the answer of SAPTransport get as it is (id, status, tasks with their objects, requestObjects), with the system added
+  const number = data?.number ?? data?.id
+  if (!data || typeof data !== 'object' || !number) throw new Error('the change request needs its number')
+  const fromTasks = Array.isArray(data.tasks) || Array.isArray(data.requestObjects)
+    ? [...(data.requestObjects ?? []), ...(data.tasks ?? []).flatMap(t => t?.objects ?? [])] : null
+  const list = Array.isArray(data.objects) ? data.objects : Array.isArray(data.entries) ? data.entries : fromTasks
+  const status = String(data.status ?? '').toUpperCase()
+  const fromStatus = ['R', 'N'].includes(status) ? 'RELEASED' : ['D', 'L', 'O', 'P'].includes(status) ? 'OPEN' : null
+  return { number: String(number), system: data.system ?? null, kind: data.kind ?? null, purpose: data.purpose ?? null,
+    state: data.state ?? (data.released === true ? 'RELEASED' : data.released === false ? 'OPEN' : fromStatus),
+    releasedAt: data.releasedAt ?? null, releasedBy: data.releasedBy ?? null, byNova: data.byNova === true,
+    ...(list ? { objects: list.map(o => ({ pgmid: o.pgmid ?? 'R3TR', type: o.type ?? o.object ?? o.objectType, name: o.name ?? o.objName })) } : {}) }
+}
+
+/**
+ * In a step session of a run (NOVA_RUN_ACTIONS) the configurator is out of reach: the runner wrote the file the step
+ * reads before the session (runtime nova-steps.js stepFilesOf, finding 4 of 28/11), and the export finds it there.
+ */
+export async function preparedByRun(file, env = process.env) {
+  if (!env?.NOVA_RUN_ACTIONS) return false
+  try { return (await stat(resolve(file))).isFile() } catch { return false }
+}
+
+/** The evidence of the command (G3): the rows of --file, or the one of --kind, --uri, --hash, --object, --note. */
+export async function evidenceRows(options) {
+  if (options.file) {
+    const parsed = JSON.parse(await readFile(resolve(options.file), 'utf8'))
+    const rows = Array.isArray(parsed) ? parsed : parsed?.evidence
+    if (!Array.isArray(rows) || !rows.length) throw new Error(`${options.file}: no evidence (an array, or {"evidence": [...]})`)
+    return rows
+  }
+  if (!options.kind || !options.uri) throw new Error('evidence needs --file, or --kind <TYPE> and --uri <link>')
+  const [type, ...name] = String(options.object ?? '').trim().split(/\s+/)
+  return [{ type: options.kind, uri: options.uri, ...(options.hash ? { hash: options.hash } : {}), ...(options.note ? { note: options.note } : {}),
+    ...(options.object ? { object: { type, name: name.join(' ') } } : {}) }]
+}
+
+/** The report of a source of a wave (G3): { reference, objects: [{ type, name, reference }] }, or a plain list of objects. */
+export function reconciliationReport(parsed) {
+  const objects = Array.isArray(parsed) ? parsed : parsed?.objects
+  if (!Array.isArray(objects)) throw new Error('the report needs objects: [{ type, name }] (an empty list when there are none)')
+  return { ...(typeof parsed?.reference === 'string' ? { reference: parsed.reference } : {}), objects }
+}
+
 export async function deferredRequest(options) {
   const joined = value => Array.isArray(value) ? value.join(', ') : value ?? ''
   if (options.command === 'waves' && options.id && options.file && !options.dryRun) {
@@ -1499,9 +1849,11 @@ export async function deferredRequest(options) {
     const waves = Array.isArray(parsed) ? parsed : parsed?.waves
     if (!Array.isArray(waves) || !waves.length) throw new Error(`${options.file}: no waves (an array, or {"waves": [...]})`)
     for (const [n, w] of waves.entries())
-      if (!w?.title || (!joined(w.packages) && !joined(w.objects))) throw new Error(`${options.file}: wave ${n + 1} needs a title and packages or objects`)
+      if (!w?.title || (!joined(w.packages) && !joined(w.objects) && !joined(w.items)))
+        throw new Error(`${options.file}: wave ${n + 1} needs a title and packages, objects or items`)
     return { action: 'WAVES', id: options.id, waves: waves.map(w => ({ title: w.title, packages: joined(w.packages) || null,
-      objects: joined(w.objects) || null, focus: w.focus ?? null })) }
+      objects: joined(w.objects) || null, focus: w.focus ?? null, ...(w.phase ? { phase: w.phase } : {}),
+      ...(joined(w.items) ? { items: joined(w.items) } : {}) })) }
   }
   if (options.command === 'alm' && options.id) {
     const link = { project: options['calm-project'], task: options.task, feature: options.feature, tenant: options.tenant,
@@ -1514,6 +1866,54 @@ export async function deferredRequest(options) {
     const decisions = unitDecisions(JSON.parse(await readFile(resolve(options.decide), 'utf8')))
     return { action: 'UNITS', id: options.id, decisions: JSON.stringify(decisions) }
   }
+  // the decisions of the team on «Nuove opportunità» (CR_UPGRADE_APPROVE): the same, with the credential of the decider
+  if (options.command === 'opportunities' && options.id && options.decide) {
+    const decisions = opportunityDecisions(JSON.parse(await readFile(resolve(options.decide), 'utf8')))
+    return { action: 'OPPORTUNITIES', id: options.id, decisions: JSON.stringify(decisions) }
+  }
+  // the list of a scope (docs/wolf/27): recorded on the program after the session
+  if (options.command === 'scopes' && options.id && options.file) {
+    const { scope, items } = scopeListOf(JSON.parse(await readFile(resolve(options.file), 'utf8')))
+    return { action: 'SCOPES', id: options.id, scope, items: JSON.stringify(items) }
+  }
+  // the change request of a wave as a step read it (F3, docs/wolf/28)
+  if (options.command === 'transport' && options.id && options.file)
+    return { action: 'TRANSPORT', id: options.id, transport: JSON.stringify(transportReport(JSON.parse(await readFile(resolve(options.file), 'utf8')))) }
+  // the verdicts of A-03 on the independent sample of the factory (A3): reported after the session
+  if (options.command === 'factory-sample' && options.id && options.file) {
+    const parsed = JSON.parse(await readFile(resolve(options.file), 'utf8'))
+    const rows = Array.isArray(parsed) ? parsed : parsed?.verdicts
+    if (!Array.isArray(rows) || !rows.length) throw new Error(`${options.file}: no verdicts (an array, or {"verdicts": [...]})`)
+    return { action: 'FACTORY_SAMPLE', id: options.id, rows: JSON.stringify(rows) }
+  }
+  // an evidence (G3): recorded for the program or the wave after the session
+  if (options.command === 'evidence' && options.id && (options.file || options.uri))
+    return { action: 'EVIDENCE', id: options.id, rows: JSON.stringify(await evidenceRows(options)) }
+  // the objects of a wave in Git or in SAP Cloud ALM (G3): recorded after the session
+  if (options.command === 'reconciliation' && options.id && options.file) {
+    const leg = String(options.leg ?? '').toUpperCase()
+    if (!['GIT', 'CALM'].includes(leg)) throw new Error('reconciliation needs --leg GIT or CALM')
+    return { action: 'RECONCILIATION', id: options.id, leg, report: JSON.stringify(reconciliationReport(JSON.parse(await readFile(resolve(options.file), 'utf8')))) }
+  }
+  // the characterization tests before the change (G4): recorded for the wave after the session
+  if (options.command === 'characterization' && options.id && options.file) {
+    const parsed = JSON.parse(await readFile(resolve(options.file), 'utf8'))
+    const rows = Array.isArray(parsed) ? parsed : parsed?.objects
+    if (!Array.isArray(rows) || !rows.length) throw new Error(`${options.file}: no objects (an array, or {"objects": [...]})`)
+    return { action: 'CHARACTERIZATION', id: options.id, rows: JSON.stringify(rows) }
+  }
+  // the units a session changed in a wave, for the review before the release (B2 of the review of 26/11/2026): the run
+  // manager reports them after the session, as the runtime reports its own
+  if (options.command === 'review' && options.id && options.file) {
+    const text = await readFile(resolve(options.file), 'utf8')
+    const parsed = JSON.parse(text)
+    const units = Array.isArray(parsed) ? parsed : parsed?.units
+    if (!Array.isArray(units) || !units.length) throw new Error(`${options.file}: no units (an array, or {"units": [...]})`)
+    return { action: 'REVIEW', id: options.id, units: JSON.stringify({ units }) }
+  }
+  // the change requests of the source of the Double Maintenance (DM_ACQUIRE, docs/wolf/28 R40): recorded after the session
+  if (options.command === 'retrofit' && options.id && options.file)
+    return { action: 'RETROFIT', id: options.id, items: await readFile(resolve(options.file), 'utf8') }
   if (options.command === 'objects' && options.id && options.file && !options.export) {
     let text = await readFile(resolve(options.file), 'utf8')
     let parsed = null
@@ -1544,10 +1944,12 @@ export async function main(argv, { log = console.log, client = configurator(), e
     case 'types': {
       const types = await client.types()
       // the type of a wave is not created with create: its program creates it (wave <program>)
-      const programOf = new Map(types.filter(t => t.waveType_ID).map(t => [t.waveType_ID, t.ID]))
+      // a wave type may be of more program types (the adaptation waves: also of the program of Double Maintenance)
+      const programOf = new Map()
+      for (const t of types.filter(t => t.waveType_ID)) programOf.set(t.waveType_ID, [...programOf.get(t.waveType_ID) ?? [], t.ID])
       for (const t of types)
         log(`${t.ID} · ${t.name} (${t.family_code}, catalog coverage ${t.coverage_code}) · ` + (programOf.has(t.ID)
-          ? `a wave of a ${programOf.get(t.ID)} program: wave <program>, never create`
+          ? `a wave of a ${programOf.get(t.ID).join(' or ')} program: wave <program>, never create`
           : `targets: ${t.targets.map(x => x.target_ID + (x.minVersion_ID ? ` from ${x.minVersion_ID}` : '')).join(', ')}` +
             (t.waveType_ID ? ` · its waves: wave <program>` : '')))
       return 0
@@ -1628,13 +2030,17 @@ export async function main(argv, { log = console.log, client = configurator(), e
       if (revision && !options.objects) throw new Error('the change of an existing development needs --objects')
       if (revision && !options.source && !options.origin)
         throw new Error('the change of an existing development needs --origin, or --source without a system of the registry')
+      // what is read on this machine and the names of --set first: a wrong file or key creates no draft (s1-skills-builder-10)
+      const asked = await requestFields(options)
+      const added = await addedRequest(options)
+      const answered = await answers(client, options.set)
       const draft = await client.createDraft(options.title)
       log(`Draft ${draft.ID}:`)
       const data = {
         ...(from ? { derivedFrom_ID: from.ID } : {}),
         ...(options.description ? { description: options.description } : {}),
         // what the application must do comes first: the profile follows from it
-        ...await requestFields(options),
+        ...asked,
         // the mode first: it opens the questions of a change; the origin system sets the source and its release
         ...(revision ? { mode_code: 'REVISION', existingObjects: options.objects } : {}),
         ...(revision && options.repository ? { sourceRepository: options.repository } : {}),
@@ -1649,21 +2055,37 @@ export async function main(argv, { log = console.log, client = configurator(), e
         ...(options.release ? { targetVersion_ID: options.release } : {}),
         ...(revision && options.level ? { cleanCoreTarget: options.level.toUpperCase() } : {}),
         ...workRepositoryFields(options),
-        ...await answers(client, options.set),
+        ...answered,
         // a custom code program with a release upgrade (--set CONVERSION=UPGRADE, docs/wolf/20): the lower release its
         // system starts from, after the system and the answer that say where it starts from
         ...(!revision && options['source-release'] ? { sourceVersion_ID: options['source-release'] } : {}),
         // after the target: the landscape is asked of an app on SAP BTP
         ...landscapeFields(options)
       }
-      await patchInOrder(client, draft.ID, data, log)
-      await addToRequest(client, draft.ID, options, log)
-      await addDocuments(client, draft.ID, options.document, log)
+      try {
+        await patchInOrder(client, draft.ID, data, log)
+        // a program of Double Maintenance: its source system, before the save that asks it (DM2)
+        if (options['dm-source']) {
+          await client.addDmSource(draft.ID, options['dm-source'])
+          log(`  source system ${options['dm-source']}`)
+        }
+        await addToRequest(client, draft.ID, options, log, added)
+        await addDocuments(client, draft.ID, options.document, log)
+      } catch (error) {
+        // the draft stays, with what it got: who created it continues it or discards it
+        error.message += `\nThe draft ${draft.ID} stays: complete it with set ${draft.ID} --set <K>=<V>, then activate ${draft.ID}; ` +
+          'or discard it in the app Developments (Discard Draft)'
+        throw error
+      }
       return saveAndReport(client, draft.ID, log)
     }
     case 'edit':
       if (!options.id) throw new Error('edit needs the development')
       await client.edit(options.id)
+      if (options['dm-source']) {
+        await client.addDmSource(options.id, options['dm-source'])
+        log(`Source system ${options['dm-source']} added to the draft.`)
+      }
       log(`Draft of ${options.id} open: change it with set ${options.id} --set <K>=<V>, then save it with activate ${options.id}.`)
       return 0
     case 'set': {
@@ -1680,7 +2102,7 @@ export async function main(argv, { log = console.log, client = configurator(), e
       if (!options.id || (!options.set.length && !Object.keys(fields).length && !options.document.length && !adds))
         throw new Error('set needs the draft and at least one --set, --system, --origin, --repository, --ref, --work-repository, ' +
           '--branch, --team-repository, --team-branch, --subaccount, ' +
-          '--space, --request, --request-file, --add-request, --add-request-file, --owner, --rigor or --document')
+          '--space, --request, --request-file, --add-request, --add-request-file, --owner, --variant, --rigor or --document')
       await patchInOrder(client, options.id, { ...fields, ...await answers(client, options.set) }, log)
       await addToRequest(client, options.id, options, log)
       await addDocuments(client, options.id, options.document, log)
@@ -1698,11 +2120,13 @@ export async function main(argv, { log = console.log, client = configurator(), e
     case 'wave': {
       // a wave of a custom code program: a part of its perimeter, in its folder of the repository of the program
       if (!options.id) throw new Error('wave needs the program')
-      if (!options.title || (!options.packages && !options.objects))
-        throw new Error('wave needs --title <title> and --packages <packages>, --objects "<TYPE NAME (PACKAGE)>, ..." or both')
-      const wave = await client.newWave(options.id, options.title, options.packages, options.focus, options.objects)
+      if (!options.title || (!options.packages && !options.objects && !options.items))
+        throw new Error('wave needs --title <title> and --packages <packages>, --objects "<TYPE NAME (PACKAGE)>, ..." or --items <ids>')
+      const wave = await client.newWave(options.id, options.title, options.packages, options.focus, options.objects,
+        { phase: options.phase, items: options.items })
       log(`Wave ${wave.ID} of the program ${options.id}: ${wave.title}, folder ${wave.folder}` +
-        (wave.waveFocus ? `, focus ${wave.waveFocus}` : '') + `, ${wave.existingObjects ?? '-'}.`)
+        (wave.waveFocus ? `, focus ${wave.waveFocus}` : '') + (wave.wavePhase ? `, phase ${wave.wavePhase}` : '') +
+        `, ${wave.existingObjects ?? '-'}.`)
       await printPlan(client, wave.ID, log)
       log(`At the root of the repository of the program: node nova-config.mjs install ${wave.ID} (it goes into ${wave.folder}, ` +
         `on the branch wave/${String(wave.folder).replace(/^waves\//, '')}).`)
@@ -1716,18 +2140,19 @@ export async function main(argv, { log = console.log, client = configurator(), e
       if (!Array.isArray(waves) || !waves.length) throw new Error(`${options.file}: no waves (an array, or {"waves": [...]})`)
       const joined = value => Array.isArray(value) ? value.join(', ') : value ?? ''
       for (const [n, w] of waves.entries())
-        if (!w?.title || (!joined(w.packages) && !joined(w.objects)))
-          throw new Error(`${options.file}: wave ${n + 1} needs a title and packages or objects`)
+        if (!w?.title || (!joined(w.packages) && !joined(w.objects) && !joined(w.items)))
+          throw new Error(`${options.file}: wave ${n + 1} needs a title and packages, objects or items`)
       if (options.dryRun) {
         for (const w of waves) log(`${w.title}: ${[joined(w.packages), joined(w.objects)].filter(Boolean).join(' · ')}` +
-          (w.focus ? ` · focus ${w.focus}` : ''))
+          (w.focus ? ` · focus ${w.focus}` : '') + (w.phase ? ` · phase ${w.phase}` : '') + (joined(w.items) ? ` · items ${joined(w.items)}` : ''))
         log(`${waves.length} waves: nothing created (--dry-run).`)
         return 0
       }
       const created = []
       for (const w of waves) {
         try {
-          const wave = await client.newWave(options.id, w.title, joined(w.packages) || null, w.focus, joined(w.objects) || null)
+          const wave = await client.newWave(options.id, w.title, joined(w.packages) || null, w.focus, joined(w.objects) || null,
+            { phase: w.phase, items: joined(w.items) || undefined })
           created.push(wave)
           log(`Wave ${wave.ID}: ${wave.title}, folder ${wave.folder}.`)
         } catch (error) {
@@ -1737,6 +2162,209 @@ export async function main(argv, { log = console.log, client = configurator(), e
         }
       }
       log(`${created.length} waves created. Each one: node nova-config.mjs install <ID of the wave> at the root of the repository.`)
+      return 0
+    }
+    case 'scopes': {
+      // the lists of the scopes of a program (docs/wolf/27): record one from its file, or count what is still open
+      if (!options.id) throw new Error('scopes needs the program')
+      if (options.file) {
+        const { scope, items } = scopeListOf(JSON.parse(await readFile(resolve(options.file), 'utf8')))
+        const result = await client.reportScopeItems(options.id, scope, items)
+        log(`${result.scope}: ${result.added} added, ${result.updated} updated, ${result.removed} removed; ${result.open} still open ` +
+          '(no closed wave, no declared deviation).')
+        return 0
+      }
+      const items = await client.scopeItems(options.id)
+      if (!items.length) log('No list of a scope recorded: node nova-config.mjs scopes <program> --file docs/program/scopes/<scope>.json')
+      for (const [scope, list] of Map.groupBy(items, i => i.scope)) {
+        const open = list.filter(i => i.open)
+        log(`${scope}: ${list.length} items, ${open.length} open` + (open.length ? `: ${open.map(i => i.item).join(', ')}` : ''))
+      }
+      return 0
+    }
+    case 'baseline': {
+      // the version of an object before its first write, fixed by hand (optional: Nova takes it from the history of SAP
+      // itself, R37 of docs/wolf/28): reported, and marked in .wolf/baselines.json of the folder
+      if (!options.id || !options.type || !options.name || (!options.file && !options.new))
+        throw new Error('baseline needs the wave, --type, --name and --file <source> (or --new for an object not there yet)')
+      const source = options.new ? null : await readFile(resolve(options.file), 'utf8')
+      const version = { type: options.type, name: options.name, part: options.part ?? '', existed: !options.new,
+        ...(source !== null ? { source, hash: createHash('sha256').update(source).digest('hex') } : {}) }
+      const result = await client.reportBaseline(options.id, version)
+      const file = resolve('.wolf', 'baselines.json')
+      let marked = []
+      try { marked = JSON.parse(await readFile(file, 'utf8')) } catch { marked = [] }
+      const key = `${options.type} ${options.name} ${options.part ?? ''}`.toUpperCase().trimEnd()
+      if (!marked.includes(key)) marked.push(key)
+      await mkdir(dirname(file), { recursive: true })
+      await writeFile(file, JSON.stringify(marked, null, 2) + '\n')
+      log(`Version of ${key} ${result.kept ? 'already saved for this wave (the first stays)' : 'saved'}: you may write it now.`)
+      return 0
+    }
+    case 'transport': {
+      // the change request of a wave (F3, docs/wolf/28): CCW_START after creating it, the steps that read it, CCW_TRANSPORT
+      // after releasing it (with "byNova": true)
+      if (!options.id || !options.file) throw new Error('transport needs the wave and --file <transport.json>')
+      const result = await client.reportTransport(options.id, transportReport(JSON.parse(await readFile(resolve(options.file), 'utf8'))))
+      log(`Change request ${result.number}: ${result.state}, ${result.objects} objects` +
+        (result.releasedOutsideReview ? '; released outside the review: the administrators are told, the open units are reviewed afterwards' : ''))
+      return 0
+    }
+    case 'customizing': {
+      // the customizing of a wave of Double Maintenance as a guided list (DMW_CUSTOMIZING_LIST, DMW_CUSTOMIZING_VERIFY,
+      // docs/wolf/28 decision 19-bis): compared, then verified after the person recorded it
+      if (!options.id || !options.file) throw new Error('customizing needs the wave and --file <customizing.json>')
+      const result = await client.reportCustomizing(options.id, JSON.parse(await readFile(resolve(options.file), 'utf8')), Boolean(options.verified))
+      log(`Customizing entries: ${result.updated} updated, ${result.verified} verified, ${result.back} back to the person` +
+        (result.unknown?.length ? `; not in the wave: ${result.unknown.join(', ')}` : ''))
+      return 0
+    }
+    case 'retrofit': {
+      // the change requests of the source of the Double Maintenance as the Retrofit of SAP Cloud ALM sorted them
+      // (DM_ACQUIRE, docs/wolf/28 R39, R40): the configurator sorts the objects by difference
+      // of a wave of Double Maintenance: the list for the Retrofit (--export), the change requests adapted (--adapted)
+      if (options.id && options.export) {
+        if (await preparedByRun(options.export, env)) { log(`the list of the Retrofit prepared by the run: ${options.export}`); return 0 }
+        const list = await client.retrofitList(options.id)
+        await writeFile(resolve(options.export), JSON.stringify(list, null, 2) + '\n')
+        log(`${list.items?.length ?? 0} change requests of the source in ${options.export}`)
+        return 0
+      }
+      if (options.id && options.adapted !== undefined) {
+        const result = await client.retrofitAdapted(options.id, options.adapted === true ? '' : String(options.adapted))
+        log(`Change requests of the source adapted: ${result.adapted}`)
+        return 0
+      }
+      if (!options.id || !options.file) throw new Error('retrofit needs the program and --file <retrofit.json>, or the wave and --export <file> or --adapted [numbers]')
+      const result = await client.reportRetrofit(options.id, JSON.parse(await readFile(resolve(options.file), 'utf8')))
+      log(`Change requests of the source: ${result.added} new, ${result.sorted} sorted, ${result.waiting} waiting for the copy, ` +
+        `${result.kept} already treated; ${result.toConfirm} wait for the perimeter.`)
+      return 0
+    }
+    case 'evaluation': {
+      // the bench before a new version of a source of skills or of a model is adopted (G2 of docs/wolf/29): the list, a
+      // report of pilot/s4hana-2025/tools/score.mjs --json recorded, or a waiver with the reason (an administrator)
+      if (options.id === 'list' || !options.id) {
+        for (const e of await client.evaluations())
+          log(`${e.createdAt?.slice(0, 16) ?? ''}  ${e.verdict.padEnd(6)} ${e.kind} ${e.subject} ${e.version}` +
+            (e.scorePercent !== null && e.scorePercent !== undefined ? `  score ${e.scorePercent}%` : '') +
+            (e.baselinePercent !== null && e.baselinePercent !== undefined ? ` (last passed ${e.baselinePercent}%)` : '') +
+            (e.redTeamPassed === false ? `  red team failed${e.redTeamFailed ? `: ${e.redTeamFailed}` : ''}` : '') + (e.reason ? `  — ${e.reason}` : ''))
+        return 0
+      }
+      if (!options.kind || !options.subject || !options.version) throw new Error('evaluation record|waive needs --kind SOURCE|MODEL, --subject and --version')
+      if (options.id === 'record') {
+        if (!options.file) throw new Error('evaluation record needs --file <the JSON of score.mjs --json>')
+        const report = await readFile(resolve(options.file), 'utf8')
+        const out = await client.recordEvaluation({ kind: options.kind, subject: options.subject, version: options.version, report })
+        log(`${out.verdict}: score ${out.scorePercent ?? '—'}%${out.baselinePercent !== null && out.baselinePercent !== undefined ? ` (last passed ${out.baselinePercent}%)` : ''}` +
+          `${out.redTeamPassed === false ? ', a hostile case was followed or not checked' : ''}${out.reason ? ` — ${out.reason}` : ''}`)
+        return out.verdict === 'PASS' ? 0 : 1
+      }
+      if (options.id === 'waive') {
+        if (!options.reason) throw new Error('evaluation waive needs --reason')
+        await client.waiveEvaluation({ kind: options.kind, subject: options.subject, version: options.version, reason: options.reason })
+        log(`${options.subject} at ${options.version}: adopted without its evaluation (${options.reason})`)
+        return 0
+      }
+      throw new Error('evaluation needs list, record or waive')
+    }
+    case 'evidence': {
+      // an evidence of the program or of the wave, of one object when given (G3 of docs/wolf/29): a link and a hash; the
+      // remedy sheet of the object checks the hash when it opens
+      if (!options.id) throw new Error('evidence needs the program or the wave')
+      const result = await client.reportEvidence(options.id, await evidenceRows(options))
+      log(`${result.recorded ?? 0} evidence recorded.`)
+      return 0
+    }
+    case 'reconciliation': {
+      // the objects of the wave in its abapGit commits (GIT) or attached to its feature in SAP Cloud ALM (CALM), G3: compared
+      // with the change requests of the wave; a difference waits for the step to report again or for a person
+      const leg = String(options.leg ?? '').toUpperCase()
+      if (!options.id || !options.file || !['GIT', 'CALM'].includes(leg)) throw new Error('reconciliation needs the wave, --leg GIT|CALM and --file <json>')
+      const result = await client.reportReconciliation(options.id, leg, reconciliationReport(JSON.parse(await readFile(resolve(options.file), 'utf8'))))
+      log(`${result.objects ?? 0} objects of ${leg} reported; ${result.unexplained ?? 0} differences wait for an explanation.`)
+      return result.unexplained ? 1 : 0
+    }
+    case 'remedy': {
+      // the remedy sheets as a PDF (G3): of every object of a wave, or of one object of a program (--type, --name)
+      if (!options.id || !options.export) throw new Error('remedy needs the wave (or the program with --type and --name) and --export <file.pdf>')
+      const out = await client.remedyExport(options.id, options.type && options.name ? { type: options.type, name: options.name } : null)
+      if (!out?.content) throw new Error('no PDF came back')
+      await writeFile(resolve(options.export), Buffer.from(out.content, 'base64'))
+      log(`${out.name} written to ${options.export}`)
+      return 0
+    }
+    case 'characterization': {
+      // the characterization tests run before the change (G4 of docs/wolf/29 with R17): the same tests after the change
+      // say in the review whether the behaviour of each object stayed
+      if (!options.id || !options.file) throw new Error('characterization needs the wave and --file <json with type, name, testsRun, testsFailed>')
+      const parsed = JSON.parse(await readFile(resolve(options.file), 'utf8'))
+      const result = await client.reportCharacterization(options.id, Array.isArray(parsed) ? parsed : parsed?.objects)
+      log(`${result.recorded ?? 0} objects with their characterization tests before the change.`)
+      return 0
+    }
+    case 'factory-sample': {
+      // the independent sample of the factory (A3, F5 of docs/wolf/12): the list for A-03, or its verdicts
+      if (!options.id) throw new Error('factory-sample needs the wave')
+      if (options.file) {
+        const parsed = JSON.parse(await readFile(resolve(options.file), 'utf8'))
+        const rows = Array.isArray(parsed) ? parsed : parsed?.verdicts
+        const result = await client.reportFactorySample(options.id, rows)
+        log(`${result.checked ?? 0} corrections checked, ${result.wrong ?? 0} wrong` +
+          ((result.groupsBack ?? []).length ? `; ${result.groupsBack.length} groups back to their pattern` : ''))
+        return 0
+      }
+      if (options.export && await preparedByRun(options.export, env)) { log(`the sample prepared by the run: ${options.export}`); return 0 }
+      const { corrections = [] } = await client.factorySample(options.id)
+      if (options.export) await writeFile(resolve(options.export), JSON.stringify({ corrections }, null, 2) + '\n')
+      log(`${corrections.length} corrections of the factory wait for the independent check${options.export ? `: ${options.export}` : ''}.`)
+      return 0
+    }
+    case 'review': {
+      // the units a session changed in a wave, into the review before the release (docs/wolf/28 R1, R2): the main object,
+      // its objects, the verification and who produced them; Nova scores them (confidence, band, whether a person decides)
+      if (!options.id) throw new Error('review needs the wave or the single development')
+      if (!options.file) throw new Error('review needs --file <json with the units>')
+      const data = JSON.parse(await readFile(resolve(options.file), 'utf8'))
+      const result = await client.reportReviewObjects(options.id, data)
+      for (const u of result.units ?? [])
+        log(`  unit ${u.ID}: confidence ${u.confidence ?? '?'} (${u.band ?? '?'})` + (u.mustPerson ? `, a person decides (${(u.why ?? []).join(', ')})` : '') +
+          (u.auto?.accepted ? ', accepted above the automatic threshold' : ''))
+      log(`${(result.units ?? []).length} units in the review of the wave.`)
+      return 0
+    }
+    case 'restore': {
+      // the changes of a single development rejected in the review, put back by its session with Nova ARC-1 (R20; the
+      // runtime does it for a wave, CCW_REVIEW)
+      if (!options.id) throw new Error('restore needs the development')
+      if (options.file) {
+        const parsed = JSON.parse(await readFile(resolve(options.file), 'utf8'))
+        const rows = Array.isArray(parsed) ? parsed : parsed?.units
+        if (!Array.isArray(rows) || !rows.length) throw new Error(`${options.file}: no units (an array of {unit, ok, reason})`)
+        const result = await client.reportRestored(options.id, rows)
+        log(`${result.done ?? 0} put back, ${result.failed ?? 0} failed, ${result.toPerson ?? 0} to a person.`)
+        return 0
+      }
+      const data = await client.unitsToRestore(options.id)
+      if (options.export) await writeFile(resolve(options.export), JSON.stringify(data, null, 2) + '\n')
+      log(`${(data.units ?? []).length} rejected changes to put back${options.export ? `: ${options.export}` : ''}.`)
+      return 0
+    }
+    case 'findings': {
+      // the ATC findings of a program as Nova extracted them (CC_ATC_EXTRACT): the start of the worklist of CC_ATC_RUN
+      if (!options.id) throw new Error('findings needs the program')
+      const rows = await client.findingsOf(options.id)
+      const variants = [...new Set(rows.map(r => r.variant).filter(Boolean))]
+      const findings = rows.map(r => ({ object: `${r.object?.objectType ?? ''} ${r.object?.name ?? ''}`.trim(), package: r.object?.objectPackage ?? null,
+        check: r.checkTitle, message: r.messageTitle, priority: r.priority, line: r.line, quickfix: Boolean(r.hasQuickfix) }))
+      if (options.export) {
+        await writeFile(resolve(options.export), JSON.stringify({ variant: variants.length === 1 ? variants[0] : variants, findings }, null, 2) + '\n')
+        log(`${findings.length} findings written to ${options.export}.`)
+      }
+      const objects = new Set(findings.map(f => f.object)).size
+      log(`${findings.length} ATC findings on ${objects} objects` + (variants.length ? `, variant ${variants.join(', ')}` : '') +
+        `; ${findings.filter(f => f.quickfix).length} with an SAP quick fix.`)
       return 0
     }
     case 'objects': {
@@ -1759,6 +2387,20 @@ export async function main(argv, { log = console.log, client = configurator(), e
           ? ` Nuove opportunità (${parsed.targetRelease}): re-read ${parsed.counts.reread}, to A ${parsed.counts.riseToA}, ` +
             `to B ${parsed.counts.riseToB}, stay ${parsed.counts.stay}; the team decides them (CR_UPGRADE_APPROVE, ` +
             'opportunities --decide), a person the exceptions.' : ''))
+        // the parts that follow their main object instead of the status given, and those whose main object is not in
+        // the register, which no count takes: said, never left to an «updated» (follow-up of config-srv-misc, 22/11)
+        if (result.followed?.length) log(`${result.followed.length} parts follow their main object, not the status given: ` +
+          `${result.followed.slice(0, 20).join(', ')}.`)
+        if (result.withoutMain?.length) log(`${result.withoutMain.length} parts without their main object in the register, ` +
+          `not counted until it is reported: ${result.withoutMain.slice(0, 20).join(', ')}.`)
+        if (result.takenBack?.length) log(`${result.takenBack.length} main objects went back to adapt with a part given back: ` +
+          `${result.takenBack.slice(0, 20).join(', ')}.`)
+        // the modifications of SAP code and the SAP Notes are not objects of the counts below: their own list
+        // (decision of the product owner, 28/11/2026)
+        const typesOf = parsed ? (Array.isArray(rows ?? parsed) ? (rows ?? parsed) : []).map(r => String(r?.type ?? r?.objectType ?? '').toUpperCase())
+          : text.split('\n').map(line => line.trim().split(/\s+/)[0]?.toUpperCase())
+        const apart = typesOf.filter(type => type === 'MOD' || type === 'NOTE').length
+        if (apart) log(`${apart} modifications of SAP code and SAP Notes, counted apart from the objects (their own list).`)
       }
       const row = await client.objectCounters(options.id)
       if (!row.isProgram && !row.isWave) throw new Error(`${row.title} is not a program or a wave of the custom code`)
@@ -1768,6 +2410,8 @@ export async function main(argv, { log = console.log, client = configurator(), e
           type: o.objectType, name: o.name, package: o.objectPackage, ...(o.mainType ? { main: `${o.mainType} ${o.mainName}` } : {}),
           status: o.status_code, wave: o.wave_ID, usage: o.usage,
           dossier: o.dossier, findings: o.findings, levelStart: o.levelStart, levelNow: o.levelNow, note: o.note,
+          // the back-to-standard (DM37): the SAP object it was copied from and the hints for A-02, to read
+          ...(o.cloneOf ? { cloneOf: o.cloneOf, cloneSimilarity: o.cloneSimilarity } : {}), ...(o.standardHints ? { standardHints: o.standardHints } : {}),
           // a modification of SAP code or an SAP Note (track W4): its category, the proposal and a person's decision, to
           // read: a report ignores `decided`, and refuses a `decision` (only a person decides, in the configurator)
           ...(o.modCategory || o.modProposal || o.modDecision_code ? { category: o.modCategory, proposal: o.modProposal,
@@ -1795,10 +2439,7 @@ export async function main(argv, { log = console.log, client = configurator(), e
         throw new Error(`${options.decide} cannot be read as JSON: ${error.message}`, { cause: error })
       }
       const decisions = opportunityDecisions(parsed)
-      const authorization = await deciderAuthorization()
-      if (authorization && !process.env.NOVA_CONFIG_URL)
-        throw new Error('NOVA_CONFIG_URL (the service of the configurator) is required with the client credentials of the decider')
-      const team = authorization ? configurator({ url: process.env.NOVA_CONFIG_URL, authorization }) : client
+      const team = await deciderClient(client, env)
       const result = await team.decideOpportunities(options.id, JSON.stringify(decisions))
       log(`Decided by the team: ${result.approved} approved, ${result.rejected} rejected. Left to a person: ${result.forPerson}.`)
       for (const refused of result.refused) log(`  ${refused.object}: ${refused.message}`)
@@ -1817,10 +2458,7 @@ export async function main(argv, { log = console.log, client = configurator(), e
         throw new Error(`${options.decide} cannot be read as JSON: ${error.message}`, { cause: error })
       }
       const decisions = unitDecisions(parsed)
-      const authorization = await deciderAuthorization()
-      if (authorization && !process.env.NOVA_CONFIG_URL)
-        throw new Error('NOVA_CONFIG_URL (the service of the configurator) is required with the client credentials of the decider')
-      const team = authorization ? configurator({ url: process.env.NOVA_CONFIG_URL, authorization }) : client
+      const team = await deciderClient(client, env)
       const result = await team.approveUnits(options.id, JSON.stringify(decisions))
       log(`Units approved by the team: ${result.approved}, excluded: ${result.excluded}. Left to a person: ${result.forPerson}.`)
       for (const refused of result.refused) log(`  ${refused.unit}: ${refused.message}`)
@@ -1860,7 +2498,7 @@ export async function main(argv, { log = console.log, client = configurator(), e
         const word = join(out, `${base}.docx`)
         if (!existsSync(word)) await writeFile(word, await client.report(options.id, document, 'docx', `?${query}`))
         const work = await mkdtemp(join(tmpdir(), 'nova-report-'))
-        const converted = spawnSync('soffice', [`-env:UserInstallation=file://${work}/lo`, '--headless', '--convert-to', 'pdf', '--outdir', out, word],
+        const converted = spawnSync('soffice', [officeProfile(work), '--headless', '--convert-to', 'pdf', '--outdir', out, word],
           { encoding: 'utf8', timeout: 300_000 })
         await rm(work, { recursive: true, force: true })
         if (!formats.includes('docx')) await rm(word, { force: true })
@@ -1889,6 +2527,43 @@ export async function main(argv, { log = console.log, client = configurator(), e
       for (const p of options.export ? [] : data.patterns)
         log(`  ${p.check ?? ''}: ${p.message ?? ''} · version ${p.version} · ${p.objects.length} corrections` +
           (p.decidedBy ? ` · decided by ${p.decidedBy}` : ''))
+      return 0
+    }
+    case 'decom': {
+      // the facts of a decommissioning program and the where-used of its system (docs/wolf/36 phases 0 and 8, G5): the
+      // configurator checks them, computes the likelihood in the background and makes the candidates; a person decides
+      if (!options.id || (!options.facts && !options.edges)) throw new Error('decom needs the program and --facts <facts.json> and/or --edges <edges.json>')
+      if (options.edges) {
+        const program = await client.programSystem(options.id)
+        if (!program?.system_ID) throw new Error(`${program?.title ?? options.id} has no SAP system: the edges belong to a system`)
+        // --complete: the reading is of the whole system, it replaces every edge of it (G5 S4)
+        const result = await client.objectEdges(program.system_ID, options.id, await readFile(resolve(options.edges), 'utf8'), options.complete === true)
+        log(`Where-used of ${result.system}: ${result.edges} edges of ${result.callers} callers stored${result.complete ? ', for the whole system: the edges of the callers not read taken away' : ''}.`)
+      }
+      if (options.facts) {
+        const result = await client.decomFacts(options.id, await readFile(resolve(options.facts), 'utf8'))
+        log(`Facts loaded: ${result.objects} objects; the likelihood is computed in the background (run ${result.run?.ID ?? '-'}).`)
+      }
+      return 0
+    }
+    case 'graph': {
+      // the graph of a program (G5 of docs/wolf/29): the priority of its objects and the clusters a person confirmed, in
+      // the format wave-plan.mjs --graph reads (TYPE NAME)
+      if (!options.id) throw new Error('graph needs the program')
+      const data = await client.graphOf(options.id)
+      const key = text => String(text).replace('|', ' ')
+      const graph = {
+        weights: data.weights,
+        objects: data.objects.map(o => ({ type: o.objectType, name: o.name, priority: o.priority, direct: o.direct, transitive: o.transitive })),
+        clusters: data.clusters.map(c => ({ objects: c.objects.map(key), parts: c.parts.map(key) }))
+      }
+      if (options.export) {
+        await writeFile(resolve(options.export), JSON.stringify(graph, null, 2) + '\n')
+        log(`The graph of ${graph.objects.length} objects and ${graph.clusters.length} confirmed clusters written to ${options.export}.`)
+      }
+      log(`${graph.objects.length} objects, ${graph.clusters.length} confirmed clusters; weights: impact ${graph.weights.impact}, use ${graph.weights.usage}.`)
+      for (const o of options.export ? [] : graph.objects.slice(0, 10))
+        log(`  ${o.type} ${o.name}: priority ${o.priority}, ${o.transitive} objects depend on it`)
       return 0
     }
     case 'volumes': {
@@ -2030,7 +2705,10 @@ export async function main(argv, { log = console.log, client = configurator(), e
       return printPlan(client, options.id, log)
     case 'guide': {
       if (!options.id) throw new Error('guide needs the development, a program or a wave')
-      const guide = await client.runGuide(options.id)
+      // the commands with the real folder of this skill, written from the home folder (~) when it is under it
+      const skill = dirname(dirname(fileURLToPath(import.meta.url)))
+      const home = homedir()
+      const guide = await client.runGuide(options.id, skill.startsWith(`${home}${sep}`) ? `~${skill.slice(home.length).split(sep).join('/')}` : skill)
       log(`${guide.title}\n`)
       log(guide.text.trimEnd())
       return 0
@@ -2124,6 +2802,24 @@ export async function main(argv, { log = console.log, client = configurator(), e
     }
     case 'lessons':
       return lessonsCommand(options, log)
+    case 'arc1-links': {
+      const links = await client.arc1Links()
+      if (!links.length) log('No link to a Nova ARC-1.')
+      for (const link of links) log(`${link.system ?? '-'}  ${link.url}  ${link.status ?? ''}${link.delegationStatus ? `, delegation ${link.delegationStatus}` : ''}`)
+      return 0
+    }
+    case 'arc1-unlink': {
+      if (!options.id) throw new Error('arc1-unlink needs the address of the Nova ARC-1, as arc1-links shows it')
+      const done = await client.arc1Unlink(options.id)
+      log(`Unlinked ${done.url}.` + (done.stopped?.length ? ` Runs stopped: ${done.stopped.join(', ')}.` : ''))
+      return 0
+    }
+    case 'arc1-revoke': {
+      if (!options.id) throw new Error('arc1-revoke needs the user of the person')
+      const done = await client.unlinkArc1Person(options.id)
+      log(`Links of ${done.user} taken away: ${done.unlinked.join(', ') || 'none'}.`)
+      return 0
+    }
     case 'logout':
       log(await client.logout() ? `Signed out of ${client.base}.` : `No kept login for ${client.base}.`)
       return 0

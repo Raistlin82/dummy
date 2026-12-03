@@ -33,7 +33,7 @@
  * Node.js 22, no dependencies.
  */
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, appendFileSync, mkdirSync } from 'node:fs'
+import { existsSync, readFileSync, appendFileSync, mkdirSync, realpathSync } from 'node:fs'
 import { request as httpsRequest } from 'node:https'
 import { dirname, join, relative, resolve, isAbsolute } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -407,6 +407,15 @@ async function main(argv) {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+// Node runs the real path of the entry script: compare with it, the copy in .claude/skills may be a link. Imported by
+// another program, process.argv[1] may name no file: then this script is not the entry point.
+const invoked = (() => {
+  try {
+    return Boolean(process.argv[1]) && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+  } catch {
+    return false
+  }
+})()
+if (invoked) {
   main(process.argv.slice(2)).catch(e => fail(e.message))
 }

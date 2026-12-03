@@ -1,205 +1,113 @@
-# Playbook · Sample
+# Playbook · Test
 
 The standard procedure of this development, from the NOVA configurator: follow the steps in order.
 Written by the NOVA installer from the manifest and `progress.json`; do not edit it, use
 `node .claude/nova/install.mjs next`, `done <step>`, `skip <step>`.
 
-The parallel checks only read: `node .claude/nova/install.mjs ready` gives the round to run now, up to 6 checks, each in the read-only subagent nova-checker. Then `ready --check`: the round must leave the tree as it found it, and it lists the reports the checkers wrote in .claude/nova/checks. A check done by hand comes before the round, alone. The fixes come after, in series.
-
 Ask the user every question with the AskUserQuestion tool, with choices: 2 to 4 options drawn from the configurator, the repository or the request, the recommended one first, up to 4 questions a call; confirmations and approvals are choices too. Never ask for a secret. Without the tool, a numbered list of the same options.
 
-- Modalità: Nuovo sviluppo
-- Tipologia: App SAP Fiori elements
-- Target di deployment: SAP BTP Cloud Foundry
-- Interfaccia utente: SAP Fiori elements
-- Versione SAPUI5: SAPUI5 1.148
-- Floorplan: List report e object page
-- Estensioni custom della UI: No
-- Versione OData: OData V4
-- Crea o modifica dati: Sì
-- Bozza (draft): Sì
-- Backend: Nessun backend
-- Linguaggio: TypeScript
-- Funzionalità AI: No
-- Processo a fasi: No
-- Pubblicazione sul SAP Store: No
-- Pubblicazione dell'app su SAP BTP: Site di SAP Build Work Zone, standard edition
-- App di SAP S/4HANA nello stesso site: No
-- Vista del site di SAP Build Work Zone: Spaces e pages
-- SAP Cloud ALM: Sì
-- Configurazione di SAP BTP: Guidata
+- Modalità: Modifica di uno sviluppo esistente
+- Tipologia: Programma di refactoring Clean Core
+- Sistema sorgente: SAP S/4HANA (on-premise)
+- Release sorgente: SAP S/4HANA 2025
+- Target di deployment: SAP S/4HANA (on-premise)
+- Release: SAP S/4HANA 2025
+- Percorso della modifica: Nello stesso sistema
+- Livello Clean Core obiettivo: Livello A
+- Versione del linguaggio ABAP: ABAP Standard
+- SAP Cloud ALM: No
 - Consegna dello sviluppo: Progetto del cliente
+- Diagrammi di una modifica: Solo lo stato finale
 - Brand dei documenti per il cliente: Dell'azienda che sviluppa
+- Situazione del sistema: Già SAP S/4HANA alla release di arrivo
 - Proprietario del repository: Dell'azienda che sviluppa
+- Ambiti del programma: Codice ABAP
+- Clienti e fornitori: Sì
 
-## SAP BTP landscape
+Existing development: ZNOVA
 
-- **Development**: SAP BTP sviluppo (subaccount di NOVA) (BTP_DEV): subaccount dev-emykt6ie (ID 83bccc77-527a-45c4-a09c-f28c31abc152); global account keytobusinesssrl; region eu10; Cloud Foundry https://api.cf.eu10-005.hana.ondemand.com, org nova-dev-org, space nova-dev-space; IAS https://aww4s9pgx.accounts.ondemand.com; SAP Cloud ALM https://key-to-business-srl-cloudalm.eu20.alm.cloud.sap; btp-administration with Direct Connection (IAS tenant aww4s9pgx).
+## SAP systems
 
-Before any check or change in SAP BTP, make sure you are on the development subaccount above: with btp-administration the subaccount 83bccc77-527a-45c4-a09c-f28c31abc152, with the cf CLI `cf login -a https://api.cf.eu10-005.hana.ondemand.com --sso` and `cf target -o "nova-dev-org" -s "nova-dev-space"`. Test and production are only read, and changed by who administers them.
-
-Missing landscapes (test, production, transports) are asked to the developer before UAT_TEST and the release.
+- **S/4HANA 2025 sviluppo** (S4H), the development is built on: the team's Nova ARC-1 on SAP BTP, https://nova-dev-org-arc1-s4d-arc1-mcp-server.cfapps.eu10-005.hana.ondemand.com/mcp: the first time, sign in in the browser (`/mcp` in Claude Code); in SAP you act as yourself.
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 2/76 steps closed. Next: TOOLKIT_VERIFY · Verifica degli strumenti del piano (gate, skill nova-wolf). Run: node .claude/nova/install.mjs next
+Playbook: 1/32 steps closed. Next: TOOLKIT_VERIFY · Verifica degli strumenti del piano (gate, skill nova-wolf). Run: node .claude/nova/install.mjs next
 
 ## A · Fondamenta
 
-- [ ] **TOOLKIT_VERIFY** · Verifica degli strumenti del piano · _gate_ · `nova-wolf`
-- [ ] **SKILLS_DISCOVERY** · Skill per le funzioni ancora da coprire · _action_ · `find-skills`
-- [ ] **BTP_ENVIRONMENT** · Ambiente SAP BTP pronto · _gate_ · `mcp-btp-admin`
-- [ ] **PROJECT_CONVENTIONS** · Convenzioni del progetto in CLAUDE.md · _action_ · `init`
-- [ ] **BRANCH_AND_PR** · Branch di sviluppo e pull request · _action_ · `cli-git`
-- [ ] **SOURCES_CHECK** · Fonti SAP raggiungibili · _gate_ · `mcp-sap-docs`
-- [ ] **SCENARIO_RESEARCH** · Ricerca dello scenario sulla documentazione SAP · _action_ · `mcp-sap-docs` · challenge required
+- [ ] **TOOLKIT_VERIFY** · Verifica degli strumenti del piano · _gate_ · `nova-wolf` · optional
+- [ ] **SKILLS_DISCOVERY** · Skill per le funzioni ancora da coprire · _action_ · `find-skills` · optional
+- [ ] **PROJECT_CONVENTIONS** · Convenzioni del progetto in CLAUDE.md · _action_ · `init` · optional
+- [ ] **BRANCH_AND_PR** · Branch di sviluppo e pull request · _action_ · `cli-git` · optional
+- [ ] **SOURCES_CHECK** · Fonti SAP raggiungibili · _gate_ · `mcp-sap-docs` · optional
+- [ ] **CC_USAGE_SETUP** · Raccolta dell'uso in produzione attiva · _gate_ · a person's · optional
+- [ ] **CC_MOD_INVENTORY** · Inventario delle modifiche al codice SAP e delle note · _action_ · `mcp-nova-arc-1` · delegated to A-04 · optional
+- [ ] **CC_MOD_DECISION** · Decisione su ogni modifica e su ogni nota · _approval_ · `mcp-nova-arc-1` · optional
+- [ ] **CC_MOD_CLEANUP** · Pulizia delle modifiche e delle note nel sistema di sviluppo · _gate_ · `mcp-nova-arc-1` · optional
+- [ ] **CC_SYSTEM_READY** · Sistema del programma pronto · _gate_ · `bootstrap-system-context` · delegated to A-00 · optional
 ## B · Discovery & Design
 
-- [ ] **CALM_PROJECT** · Lo sviluppo nel progetto SAP Cloud ALM · _action_ · `nova-calm-write`
-- [ ] **REQUIREMENTS_SPEC** · Specifica dei requisiti · _action_ · `doc-coauthoring`
-- [ ] **SPEC_APPROVAL** · Approvazione della specifica · _approval_ · decided by A-03
-- [ ] **CALM_BACKLOG** · Il backlog nel progetto SAP Cloud ALM · _action_ · `nova-calm-write`
-- [ ] **SOLUTION_DESIGN** · Architettura e solution design · _action_ · `btp-diagram-generator` · challenge required
-- [ ] **DIAGRAM_CHECK** · Diagrammi di architettura validati e rivisti · _gate_ · `btp-diagram-generator`
-- [ ] **DESIGN_APPROVAL** · Approvazione dell'architettura · _approval_ · decided by A-02
-- [ ] **AUDIT_PROFILE** · Profilo d'audit · _action_ · `/nova-audit-profile`
-- [ ] **UX_DESIGN** · Disegno UX secondo SAP Fiori · _action_ · `sap-fiori-guidelines`
-- [ ] **UI5_VERSION_SELECT** · Scelta della versione SAPUI5 · _action_ · `sapui5`
-## C · Build
-
-- [ ] **FE_GENERATE** · Generazione dell'app Fiori elements · _action_ · `sap-fiori-app-development`
-- [ ] **FE_ANNOTATIONS** · Annotazioni e pagine · _action_ · `sap-fiori-app-development`
-- [ ] **FE_RUN_CHECK** · L'app parte e mostra i dati · _gate_ · `run`
-- [ ] **UI5_TYPESCRIPT** · Setup o conversione TypeScript dell'app UI5 · _action_ · `ui5-typescript-conversion`
-- [ ] **LAUNCHPAD_BTP** · Contenuto del launchpad su BTP · _action_ · `sap-fiori-tools`
-- [ ] **APPROUTER_BTP** · App su BTP con l'application router del progetto · _action_ · `sap-fiori-tools`
+- [ ] **CC_PERIMETER** · Perimetro del programma · _action_ · `setup-abap-mirror` · delegated to A-04 · optional
+- [-] **CC_INVENTORY_DOCS** · Inventario documentato del perimetro · _action_ · not done · delegated to A-04 · optional — skipped , decided by the rigor of the development (STANDARD): Solo nel livello di rigore Completo: si aggiunge con una scelta sulla funzione
+- [ ] **CC_USAGE** · Uso a runtime del perimetro · _action_ · `sap-unused-code` · delegated to A-16 · optional
+- [ ] **CC_DOSSIER** · Dossier dall'ECC di partenza · _action_ · `sap-migration-dossier` · delegated to A-04 · optional
+- [ ] **CC_RETIRE_CANDIDATES** · Candidati al ritiro · _action_ · `sap-unused-code` · delegated to A-16 · optional
+- [ ] **CR_DISCOVER** · Discover su tutto il perimetro · _action_ · `sap-erp-clean-core-refactor` · delegated to A-04 · optional
+- [ ] **CR_ESTIMATE** · Stima di tutto il perimetro · _action_ · `sap-erp-clean-core-refactor` · delegated to A-13 · optional
+- [ ] **CC_ARCH_DIAGRAMS** · Mappa del codice custom del programma in draw.io · _action_ · `drawio` · delegated to A-14 · optional · challenge required
+- [ ] **CC_AS_IS_REPORT** · Documento di analisi AS-IS del programma · _action_ · NOVA toolkit · delegated to A-14 · optional
+- [ ] **CC_WAVE_PLAN** · Piano delle wave · _action_ · NOVA toolkit · delegated to A-13 · optional
+- [ ] **CC_WAVES_RUN** · Wave in parallelo · _action_ · NOVA toolkit · optional
+- [ ] **CC_RETIRE_CONFIRM** · Conferma della quarantena, oggetto per oggetto · _approval_ · a person's · optional
 ## D · Quality gate
 
-- [ ] **IDENTITY_SETUP** · Identity Authentication, trust e SSO · _gate_ · `mcp-btp-admin`
-- [ ] **AUTH_MATRIX** · Matrice di ruoli e autorizzazioni · _action_ · `/nova-security-matrix` · challenge required
-- [ ] **IAS_CONFIG_DEV** · Applicazione, gruppi e utenti di test in IAS (sviluppo) · _action_ · `sap-btp-cloud-identity-services` · optional
-- [ ] **IDENTITY_PROVISIONING** · Utenti e gruppi con Identity Provisioning · _action_ · `nova-ips-provisioning` · optional
-- [ ] **SECURITY_REVIEW** · Revisione di sicurezza · _gate_ · `security-review` · parallel check
-- [ ] **SUPPLY_CHAIN** · Dipendenze e SBOM · _gate_ · `cli-supply-chain` · parallel check
-- [ ] **LINT** · Lint · _gate_ · `cli-ui5-linter` · parallel check
-- [ ] **APP_AUDIT** · Audit di ogni app · _gate_ · `/nova-app-audit` · parallel check
-- [ ] **I18N_COMPLETENESS** · Testi traducibili e completi · _gate_ · `/nova-text-polish` · parallel check
-- [ ] **CODE_REVIEW** · Revisione del codice · _gate_ · `code-review` · parallel check
-- [-] **UI_TESTS** · Test QUnit e OPA5 del codice freestyle · _gate_ · not done — skipped , decided by the rigor of the development (STANDARD): Solo nel livello di rigore Completo: si aggiunge con una scelta sulla funzione
-- [ ] **E2E_A11Y** · End-to-end e accessibilità · _gate_ · `/nova-e2e-run`
+- [ ] **CC_ATC_CLEAN_CORE_SETUP** · Variante ATC Clean Core del programma · _action_ · `mcp-nova-arc-1` · optional
+- [ ] **CC_ATC_GOVERNANCE** · Esenzioni e baseline ATC del programma · _action_ · `sap-clean-core-atc` · optional
+- [ ] **CR_GOVERN** · Registro Clean Core del sistema · _action_ · `sap-erp-clean-core-refactor` · delegated to A-07 · optional
+- [ ] **CC_RETIRE_QUARANTINE** · Quarantena degli oggetti confermati · _action_ · `mcp-nova-arc-1` · delegated to A-16 · optional
+- [ ] **CC_RETIRE_USAGE** · Controllo dell'uso in quarantena · _action_ · `mcp-nova-arc-1` · delegated to A-16 · optional
 ## E · Release & handover
 
-- [ ] **CI_PIPELINE** · Pipeline CI con i gate · _action_ · `sap-btp-developer-guide`
-- [ ] **DEPLOY_PREREQS** · Prerequisiti del deploy nel subaccount di sviluppo · _gate_ · `mcp-btp-admin`
-- [ ] **CF_BUILD** · Archivio MTA · _gate_ · `cli-mbt`
-- [ ] **CF_DEPLOY_DEV** · Deploy su Cloud Foundry (sviluppo) · _action_ · `cli-cf`
-- [ ] **CF_ROLES_DEV** · Ruoli agli utenti di test (Cloud Foundry) · _action_ · `mcp-btp-admin`
-- [ ] **CF_DEPLOY_CHECK** · Verifica del deploy su Cloud Foundry · _gate_ · `cli-cf` · parallel check
-- [ ] **APP_URL_CHECK** · App aperta dal suo URL, con i dati del backend · _gate_ · `run`
-- [ ] **WORKZONE_SITE_DEV** · App nel site di SAP Build Work Zone (sviluppo) · _action_ · `sap-fiori-tools`
-- [ ] **WORKZONE_CHECK** · App aperta dal site, con i dati del backend · _gate_ · `run`
-- [-] **APP_PERFORMANCE** · Prestazioni dell'app · _gate_ · not done — skipped , decided by the rigor of the development (STANDARD): Solo nel livello di rigore Completo: si aggiunge con una scelta sulla funzione
-- [ ] **OBSERVABILITY** · Log, metriche e allarmi · _action_ · `sap-btp-cloud-logging`
-- [ ] **CALM_OPERATIONS** · Registrazione e monitoraggio in SAP Cloud ALM · _action_ · `mcp-calmcp`
-- [ ] **RELEASE_AUDIT** · Audit di rilascio · _gate_ · `/nova-audit-all`
-- [ ] **CTMS_SETUP** · SAP Cloud Transport Management per l'app · _action_ · `sap-btp-cloud-transport-management`
-- [ ] **CF_DEPLOY_TEST** · Deploy nel subaccount di test (Cloud Foundry) · _action_ · `sap-btp-cloud-transport-management`
-- [ ] **TEST_SYSTEM_CONFIG** · Configurazione del sistema di test · _action_ · `mcp-btp-admin`
-- [ ] **CALM_TEST** · Test e qualità nella feature di SAP Cloud ALM · _action_ · `nova-calm-write`
-- [ ] **UAT_TEST** · Collaudo nel sistema di test · _gate_ · `/nova-e2e-run`
-- [ ] **ALM_FEATURE** · Feature di SAP Cloud ALM pronta al deploy · _action_ · `mcp-calmcp`
-- [ ] **ROLLBACK_PLAN** · Piano di ripristino del rilascio · _action_ · `cf-cli`
-- [ ] **GO_LIVE_APPROVAL** · Approvazione del rilascio in produzione · _approval_ · a person's
-- [ ] **BTP_PROD_ENVIRONMENT** · Ambiente SAP BTP di produzione pronto · _gate_ · `mcp-btp-admin`
-- [ ] **PROD_ROLE_ASSIGNMENTS** · Assegnazioni dei ruoli in produzione · _action_ · `mcp-btp-admin`
-- [ ] **RELEASE_CF_PROD** · Rilascio in produzione (Cloud Foundry) · _action_ · `sap-btp-cloud-transport-management`
-- [ ] **NON_TRANSPORTED_CONFIG** · Configurazione che non si trasporta · _action_ · `mcp-btp-admin`
-- [ ] **PROD_ROLES_CHECK** · Ruoli di produzione verificati · _gate_ · `mcp-btp-admin`
-- [ ] **SMOKE_PROD** · Verifica in produzione · _gate_ · `cf-cli`
-- [ ] **CALM_MONITORING_CHECK** · Monitoraggio attivo in SAP Cloud ALM · _gate_ · `mcp-calmcp`
-- [ ] **CALM_DEPLOYED** · Rilascio registrato in SAP Cloud ALM · _action_ · `nova-calm-write`
-- [ ] **CODE_GRAPH_HANDOVER** · Grafo dello sviluppo consegnato · _action_ · `cli-graphify`
-- [ ] **FUNCTIONAL_DOCS** · Documentazione funzionale · _action_ · `doc-coauthoring`
-- [ ] **TECH_DOCS** · Documentazione tecnica · _action_ · `/nova-tech-docs`
-- [ ] **DOCS_DELIVERABLES** · Documento funzionale (DF) e tecnico (DT) nel formato del cliente · _action_ · `docx`
-- [ ] **CALM_DOCUMENTS** · Documenti nel progetto SAP Cloud ALM · _action_ · `nova-calm-write`
-- [ ] **RELEASE_NOTES** · Release notes · _action_ · `docx`
-- [ ] **BTP_LANDSCAPE_EXPORT** · Landscape SAP BTP esportato in codice Terraform · _action_ · `cli-btptf`
-- [ ] **DOCS_COVERAGE** · Ogni oggetto consegnato è documentato · _gate_ · NOVA toolkit
-- [ ] **INSTALL_CONFIG_GUIDE** · Guida di installazione e configurazione per il cliente · _action_ · NOVA toolkit
-- [ ] **USER_GUIDE** · Guide d'uso per ruolo · _action_ · NOVA toolkit
-- [ ] **GUIDE_CHECK** · Guide per il cliente complete e solo con lo stato finale · _gate_ · NOVA toolkit
-- [ ] **HANDOVER_APPROVAL** · Consegna e chiusura dello sviluppo · _approval_ · decided by A-03
+- [ ] **CC_RETIRE_DELETE** · Cancellazione degli oggetti ritirati · _action_ · `sap-transport-review` · delegated to A-16 · optional
+- [ ] **CC_RETIRE_RELEASED** · Cancellazione rilasciata, letta da Nova in SAP · _gate_ · NOVA toolkit · delegated to A-12 · optional
+- [ ] **IMPORT_QA_PROD** · Import in qualità e produzione · _gate_ · by hand · optional
+- [ ] **CC_FINAL_REPORT** · Documento finale del programma · _action_ · NOVA toolkit · delegated to A-14 · optional
+- [ ] **CC_PROGRAM_CLOSE** · Chiusura del programma · _gate_ · `sap-clean-core-atc` · optional
 
 ## Steps in full
 
 ### TOOLKIT_VERIFY · Verifica degli strumenti del piano
 
-gate · category Toolkit & bootstrap · skill `nova-wolf` · applies because: Sempre
+gate, optional · category Toolkit & bootstrap · skill `nova-wolf` · applies because: Sempre
 
-Esegui la verifica dell'installazione. Se blocca, risolvi prima di tutto il resto:
-- strumenti di sistema mancanti: vanno nello script di setup dell'ambiente (sessione cloud) o sulla macchina;
-- il landscape SAP BTP dello sviluppo (PLAYBOOK.md, sezione SAP BTP landscape): se manca il subaccount di sviluppo, chiedilo allo sviluppatore e fallo registrare nel configuratore prima di BTP_ENVIRONMENT;
+Esegui la verifica dell'installazione (node .claude/nova/install.mjs verify).
+Se esce con 0 il passo è fatto: chiudilo subito, con l'esito come evidenza. Le voci MISSING o MANUAL che non bloccano, quelle che servono a un passo solo, quelle informative e le righe della connessione vanno nel rapporto del passo: non sono domande per lo sviluppatore.
+Se esce con 1, risolvi prima di tutto il resto quello che blocca:
+- strumenti di sistema mancanti: non scaricarli e non installarli tu da internet (nessun programma senza un checksum pubblicato che il catalogo fissa); li mette una persona nello script di setup dell'ambiente (sessione cloud), nei pacchetti dell'ambiente di Claude Managed Agents (wolf managed-setup --packages) o sulla macchina;
+- la connessione ai sistemi SAP, che la verifica mostra (PLAYBOOK.md, sezione SAP systems): con il Nova ARC-1 del team su SAP BTP accedi una volta nel browser con il tuo utente (/mcp in Claude Code, poi nova-arc-1), senza password; con Nova ARC-1 sul PC imposta le variabili che la verifica elenca (SAP_USER e SAP_PASSWORD, o SAP_BTP_SERVICE_KEY_FILE per BTP ABAP; SAP_SOURCE_USER e SAP_SOURCE_PASSWORD per il sistema di origine di una modifica) nell'ambiente da cui parte Claude Code, mai nel repository. Senza un sistema nello sviluppo servono anche SAP_URL e SAP_CLIENT;
 - le altre variabili dei server MCP che la verifica elenca;
 - skill dell'account (docx, xlsx, pptx, pdf): da abilitare su claude.ai;
 - plugin: da installare in locale con claude plugin install.
 Ripeti finché la verifica esce con 0.
+In un'esecuzione senza una persona (Claude Managed Agents, il runtime di Nova WOLF, una sessione nel cloud) nella sandbox non imposti variabili, non colleghi server MCP e non installi strumenti: sono fatti di «Prepara l'esecuzione», e li scrivi nel rapporto. Se qualcosa blocca, fermati con HANDOFF che lo nomina.
 
-**Check:** node .claude/nova/install.mjs verify esce con 0 (nessuna voce obbligatoria bloccante)
+**Check:** node .claude/nova/install.mjs verify esce con 0 (nessuna voce obbligatoria bloccante); le voci che non bloccano sono nel rapporto del passo
 
 ### SKILLS_DISCOVERY · Skill per le funzioni ancora da coprire
 
-action · category Toolkit & bootstrap · skill `find-skills` · applies because: Sempre
+action, optional · category Toolkit & bootstrap · skill `find-skills` · applies because: Sempre
 
 Le funzioni del piano Da coprire (nessuna skill del catalogo le fa) sono quelle che .claude/nova/PLAYBOOK.md segna «none: done by hand, no skill covers this function yet», e il configuratore elenca nella sezione Funzioni con la copertura Da coprire. Se non ce ne sono, il passo si chiude subito.
-Per ognuna cerca nell'ecosistema aperto con find-skills, come prescrive la skill: prima la classifica di skills.sh, poi npx skills find <dominio della funzione> e npx skills find <dominio> --owner sap per le fonti SAP.
+Per ognuna cerca nell'ecosistema aperto con find-skills, come prescrive la skill: prima la classifica di skills.sh, poi npx skills@1.8.1 find <dominio della funzione> e npx skills@1.8.1 find <dominio> --owner sap per le fonti SAP.
 Un candidato vale solo con una fonte ufficiale (SAP, Anthropic, Vercel, il produttore dello strumento) o con almeno cento installazioni e un repository mantenuto: registralo nel gap della funzione per gli amministratori del catalogo, con installazioni, fonte e il comando npx skills add <owner/repo@skill> (node <skill>/scripts/nova-config.mjs gap <ID> --step <PASSO> --text "<candidato>" --source https://skills.sh/<owner>/<repo>/<skill>). Senza candidati, scrivilo nel gap.
 Non installarlo tu: una skill entra in uno sviluppo solo dal catalogo, valutata e pinnata dagli amministratori; intanto la funzione si fa a mano, come il piano dice.
 
 **Check:** ogni funzione Da coprire del piano con i candidati trovati, o con la ricerca senza esito, registrata nel suo gap
 
-### BTP_ENVIRONMENT · Ambiente SAP BTP pronto
-
-gate · category Toolkit & bootstrap · skill `mcp-btp-admin` · applies because: Piattaforma: SAP BTP
-
-Il subaccount da controllare è quello di sviluppo del landscape dello sviluppo (PLAYBOOK.md, sezione SAP BTP landscape): global account, subaccount (ID), regione e, su Cloud Foundry, org e space, su Kyma il cluster e il namespace. Non è quello su cui gira NOVA, se non è registrato così, né quello su cui btp-administration o la CLI puntano per caso: prima di ogni controllo verifica di essere su quel subaccount (btp-administration: il subaccount con quell'ID; su Cloud Foundry cf target con org e space dello sviluppo, su Kyma il kubeconfig del cluster e il namespace) e, se lo sviluppo non ne ha uno, fermati e chiedilo allo sviluppatore.
-Prima di ogni controllo verifica la coerenza del profilo con il landscape e con le regole di SAP, e un conflitto lo porti subito allo sviluppatore come decisione a scelta, prima di qualunque lavoro:
-- SAP Build Work Zone: dal 20 marzo 2025 l'abbonamento chiede la trust del subaccount con un tenant di SAP Cloud Identity Services; un profilo con il solo SAP ID Service e un site è in conflitto (scegli: stabilire la trust con IAS prima dell'abbonamento · nessun site, application router del progetto);
-- il tenant IAS del landscape (PLAYBOOK.md, SAP BTP landscape: IAS) è quello che il subaccount ha davvero in Security › Trust Configuration.
-Per leggere il subaccount ci sono due strade, e lo sviluppatore ne sceglie una sola volta (chiediglielo, una volta per sviluppo, e scrivi la scelta nel rapporto del passo):
-1. il server MCP per l'amministrazione di SAP BTP (btp-administration: /mcp in Claude Code, poi il login SAP nel browser): solo dove il login OAuth si completa, cioè in una sessione locale. In una sessione cloud il server non si autentica (il sistema risponde che richiede autenticazione e che Claude non può avviare il login OAuth) anche se verify lo vede in .mcp.json: lì non lo provare;
-2. la btp CLI, che in una sessione cloud è la sola strada. Non c'è, va installata e collegata una volta per sessione:
-   a. scarica il client Linux (btp-cli-linux-amd64-latest.tar.gz, o arm64) da https://tools.hana.ondemand.com/additional/, estrailo con tar -xzf e mettilo in un PATH della sessione; il sito chiede di accettare la licenza SAP Developer: la accetta lo sviluppatore, non tu al suo posto (fonte: SAP Help «Download and Start Using the BTP CLI Client», letta il 2026-11-05; l'indirizzo cli.btp.cloud.sap/btpcli-install.sh è l'altra strada documentata, e la rete della sessione può bloccarla);
-   b. il login lo lanci da Bash in background (run_in_background), perché resta in attesa: btp login --sso manual --url https://cli.btp.cloud.sap --subdomain <sottodominio del global account> --idp <origin key del tenant IAS>. La CLI stampa un indirizzo (--sso manual non apre il browser): lo sviluppatore lo apre e accede, la CLI si chiude da sola. Nessun comando con ! e nessun codice monouso da incollare: il codice monouso è di cf login --sso, non della btp CLI. L'indirizzo vale circa 5 minuti: un tentativo non completato finisce con «Could not log in to CLI server» e si rilancia (fonte: SAP Help «Log in with Single Sign-On», letta il 2026-11-05);
-   c. la sessione della CLI sta in ~/.config/.btp/config.json (cartella nascosta .btp), fuori dal repository: nessun segreto nel repository, e a fine lavoro btp logout;
-   d. un utente IAS senza ruoli sul subaccount legge solo il global account (btp get accounts/subaccount, btp list accounts/entitlement --global-account, che riporta anche le assegnazioni per subaccount): trust, abbonamenti e role collection del subaccount rispondono 403 o «not authorized», con le regole sotto;
-   e. cf login --sso chiede un passcode monouso: da una sessione cloud lo space di Cloud Foundry non si legge, e il controllo dello space è NON VERIFICATO finché lo sviluppatore non lo legge con il proprio cf login.
-Con la btp CLI, se il global account ha un identity provider custom (un tenant IAS) il login è btp login --sso manual --idp <tenant>, non solo --sso: gli origin key validi li dà btp list security/trust --global-account. Le role collection valgono per l'utente di un identity provider: chi entra con l'IAS custom ha bisogno di Global Account Viewer e Subaccount Viewer (o Administrator) assegnate al suo utente di quell'origin, altrimenti trust, abbonamenti e role collection del subaccount rispondono 403. Un controllo che risponde 403 non è verde: è NON VERIFICATO, con la role collection che manca, finché l'amministratore non la assegna:
-- l'org di Cloud Foundry del landscape e lo space dell'app: se lo space non c'è ancora, crearlo è la prima modifica da proporre (cf create-space, con il tuo utente come Space Developer);
-- gli entitlement e le quote dei piani che lo sviluppo usa:
-- destination (lite);
-- html5-apps-repo, piano app-host per il deployer;
-- SAP Cloud Logging (OBSERVABILITY) e, se il modello ha dati personali, SAP Audit Log;
-- l'abbonamento a SAP Build Work Zone nell'edizione del profilo e la role collection Launchpad_Admin per chi configura il site;
-- il trust del subaccount con il tenant di SAP Cloud Identity Services del landscape (PLAYBOOK.md, SAP BTP landscape: IAS): un tenant per sviluppo e test, uno per la produzione; se manca, stabilirlo è una modifica da proporre (Security › Trust Configuration › Establish Trust), prima del primo deploy;
-- SAP Audit Log se il modello ha dati personali.
-Guarda anche, senza modificarli, i subaccount di test e produzione del landscape: se non ci sono, o non hanno gli entitlement dei piani a pagamento che il test e la produzione chiedono (SOLUTION_DESIGN), scrivilo fra le cose da chiedere agli amministratori.
-Poi aggiungi solo quello che manca, in quest'ordine: space ed entitlement, la trust con il tenant IAS, gli abbonamenti (SAP Build Work Zone e Application Frontend si appoggiano alla trust già attiva), le role collection. Tutto prima del primo deploy: non si rimanda a dopo un errore del deploy. Ogni modifica la confermi con l'utente prima di farla, e la fa chi ne ha i diritti con il proprio utente: un 403 dice quale role collection serve. Mai nel subaccount di produzione: quello passa dal rilascio.
-Con la CLI btp (la strada di una sessione cloud, o di chi non usa il server MCP) fai gli stessi controlli: btp list accounts/entitlement, btp list accounts/subscription, btp list security/role-collection.
-Nel rapporto del passo scrivi cosa c'era, cosa hai aggiunto e cosa resta da chiedere agli amministratori.
-
-**Fallback:** cli-btp, when the skill cannot run
-
-**Check:** ambiente o servizio del target attivo; entitlement, abbonamenti e role collection dello sviluppo assegnati
-trust del subaccount con il tenant IAS del landscape attiva
-SAP Build Work Zone sottoscritto
-quello che manca è una richiesta aperta agli amministratori, da chiudere prima del primo deploy (DEPLOY_PREREQS)
-
-**SAP documentation:** https://help.sap.com/docs/BTP/65de2977205c403bbc107264b8eccf4b/2d167cbbcec4417486d4f3fdfffa58e1.html
-
 ### PROJECT_CONVENTIONS · Convenzioni del progetto in CLAUDE.md
 
-action · category Toolkit & bootstrap · skill `init` · applies because: Sempre
+action, optional · category Toolkit & bootstrap · skill `init` · applies because: Sempre
 
 Crea o aggiorna CLAUDE.md con:
 - scopo dello sviluppo, tipologia, target e release (dal profilo);
@@ -211,10 +119,11 @@ Crea o aggiorna CLAUDE.md con:
 
 ### BRANCH_AND_PR · Branch di sviluppo e pull request
 
-action · category Toolkit & bootstrap · skill `cli-git` · applies because: Sempre
+action, optional · category Toolkit & bootstrap · skill `cli-git` · applies because: Sempre
 
 Lavora su un branch dedicato (feature/<nome-sviluppo>) e apri una pull request in bozza al primo commit.
 Variante dichiarata: se il proprietario del repository ha deciso rami brevi, uno per passo o per gruppo di passi, con squash in main e senza un ramo feature/* di lunga durata, lo scrivi in PLAYBOOK.md come decisione (chi, quando, perché) e lavori così: un branch per passo (nova/<PASSO>), la sua pull request in bozza al primo commit, squash in main alla chiusura del passo. La storia del playbook sta allora nei commit dei passi e nei rapporti dei gate, non in un'unica pull request.
+Un programma di codice custom ha un repository solo (docs/10): il programma lavora nella radice, ogni wave nella sua cartella waves/<id>/ e sul ramo wave/<id>, con la sua pull request in bozza; due wave non toccano gli stessi file.
 Il repository è quello dello sviluppo nel configuratore (development.repository del manifest, con il ramo principale): la sessione lavora in un suo clone; se il remote origin della cartella è un altro, fermati e chiedi all'utente se clonare quello registrato o correggere lo sviluppo. Le wave di un programma usano il repository del programma, salvo uno diverso registrato sulla wave.
 Ogni passo chiuso è un commit con il riferimento al passo: nova(<PASSO>): <cosa è stato fatto>.
 La pull request raccoglie la storia del playbook (PLAYBOOK.md) e le evidenze dei gate.
@@ -226,1101 +135,425 @@ Con git crea il branch; la pull request (merge request su GitLab) la apri in boz
 
 ### SOURCES_CHECK · Fonti SAP raggiungibili
 
-gate · category Grounding su fonti SAP · skill `mcp-sap-docs` · applies because: Sempre
+gate, optional · category Grounding su fonti SAP · skill `mcp-sap-docs` · applies because: Sempre
 
-Verifica che i server MCP del piano rispondano con una ricerca di prova (sap-docs sempre; ui5, fiori, cap, nova-arc-1 secondo il piano).
+Verifica che i server MCP del piano rispondano con una ricerca di prova (sap-docs e sap-developers sempre; ui5, fiori, cap, nova-arc-1 secondo il piano).
 Claude Code legge .mcp.json all'avvio della sessione: i server che install o apply hanno appena scritto non sono caricati in quella sessione, e il passo non può passare lì (l'installatore lo dice dopo apply e in next, ready e verify). Il passo si fa da una sessione nuova, non con un altro connettore al posto del server: il connettore SAP Docs di claude.ai è un'altra voce del piano, non il server sap-docs.
 Prova solo i server che il piano di questo sviluppo assegna alle sue categorie, non ogni server di .mcp.json: un server di un altro prodotto (le BW Modeling Tools senza SAP BW/4HANA, SAP Cloud ALM senza CLOUD_ALM=YES) non si prova e non blocca; se il piano ne contiene uno che lo sviluppo non usa, segnalalo agli amministratori come condizione mancante.
+Per nova-arc-1 una lettura del sistema (SAPRead type SYSTEM): risponde il sistema dello sviluppo, con il tuo utente.
 Da qui in avanti ogni scelta tecnica cita la documentazione SAP della release target, non la memoria.
 
 **Check:** ogni server MCP del piano risponde a una ricerca di prova
 
-### SCENARIO_RESEARCH · Ricerca dello scenario sulla documentazione SAP
+### CC_USAGE_SETUP · Raccolta dell'uso in produzione attiva
 
-action · category Grounding su fonti SAP · skill `mcp-sap-docs` · applies because: Sempre
+gate, optional · category Grounding su fonti SAP · skill none: a person's, prepare the evidence and ask them with choices · applies because: Tipologia: Programma di refactoring Clean Core
 
-Prima della specifica, ricostruisci dalla documentazione tutto quello che SAP prescrive per lo scenario del profilo (tipologia, target, backend, integrazioni, launchpad), dall'ambiente al rilascio in produzione e all'esercizio. Consulta ogni fonte, non una sola:
-- il server MCP SAP Docs: SAP Help della release target, SAP BTP Developer's Guide, capire, SAPUI5 e Fiori elements, ABAP, missioni e servizi del Discovery Center, SAP Community;
-- le pagine fuori da SAP Help, lette con la ricerca web di Claude Code (WebSearch, WebFetch) o con un server di ricerca web dell'utente se ne ha uno: i tutorial e le missioni di SAP Developers (developers.sap.com), le architetture di riferimento dello SAP Architecture Center, i repository SAP-samples;
-- i server MCP del piano (cap, fiori, ui5, nova-arc-1) per le API e gli oggetti reali.
-Le sfidanti del piano rivedono docs/research.md ciascuna con le sue fonti (Exa per la ricerca web, sap-pce-expert per la Private Edition, i server MCP di CAP, Fiori, UI5 e UI5 Web Components per il loro stack): ogni attività documentata che manca o una fonte superata è un rilievo da verificare.
-Scrivi docs/research.md: per fase, ogni attività che SAP documenta, dove si fa (repository, SAP BTP, sistema SAP, SAP Build Work Zone), se si esegue con uno strumento del piano o a mano, e la fonte (URL).
-Confronta l'elenco con il playbook (.claude/nova/PLAYBOOK.md): per ogni attività la funzione che la copre, oppure MANCANTE. Per ogni attività MANCANTE cerca prima una skill con find-skills (npx skills find <attività>, anche --owner sap): i candidati con una fonte ufficiale o con almeno cento installazioni li scrivi accanto all'attività, con installazioni, fonte e comando. Le attività mancanti le presenti all'utente prima della specifica e le aggiungi alla specifica e all'architettura come lavoro da fare. Ognuna la registri anche nel configuratore, perché gli amministratori la vedano e ne facciano una funzione della procedura: node <skill>/scripts/nova-config.mjs gap <ID> --step <PASSO o SCENARIO_RESEARCH> --text "<cosa manca e perché>" --source <URL della fonte>.
+Il ritiro del codice inutile e l'analisi dell'uso valgono solo con almeno un anno di dati di uso della produzione (Custom Code Migration Guide 2025, 1.2): un job annuale o un'interfaccia chiamata di rado non si vedono in un periodo più corto. All'inizio del programma chiedi a Basis, con la data:
+- SCMON attivo in produzione (o /SDF/SCMON sulle release che non lo hanno, nota SAP 2679723) con l'aggregazione giornaliera, e SUSG che ne raccoglie i dati;
+- la data di inizio della raccolta, che scrivi in docs/program/usage.md: CC_USAGE dice il periodo osservato da quella data;
+- come arriveranno i dati, perché la produzione non si collega mai (docs/wolf/27, sezione 8): gli snapshot di SUSG trasferiti da Basis nel sistema di sviluppo (Transferring Usage Data Between Systems, da file o via RFC), o il loro export in docs/program/exports/, con la data e il periodo coperto.
+Se la raccolta era già attiva, scrivi da quando; se parte adesso, il programma va avanti e CC_USAGE non propone ritiri finché il periodo non arriva a 12 mesi, salvo che una persona accetti un periodo più corto.
 
-**Fallback:** find-skills, when the skill cannot run
+**Check:** SCMON e SUSG attivi in produzione, con la data di inizio della raccolta e il modo in cui Basis consegna gli snapshot
 
-**Challengers:** mcp-exa, mcp-fiori, mcp-ui5 (challenge required)
+**Output:** docs/program/usage.md
 
-**Output:** docs/research.md
+**SAP documentation:** https://help.sap.com/doc/9dcbc5e47ba54a5cbb509afaa49dd5a1/2025.000/en-US/CustomCodeMigration_EndtoEnd.pdf
 
-### CALM_PROJECT · Lo sviluppo nel progetto SAP Cloud ALM
+### CC_MOD_INVENTORY · Inventario delle modifiche al codice SAP e delle note
 
-action · category Requisiti, specifica & accettazione · skill `nova-calm-write` · applies because: SAP Cloud ALM: Sì
+action, optional · category Grounding su fonti SAP · skill `mcp-nova-arc-1` · applies because: Tipologia: Programma di refactoring Clean Core
 
-Il cliente usa SAP Cloud ALM: lo sviluppo vive in un progetto di implementazione. Con il server MCP di Cloud ALM, in sola lettura (Project API: progetto, timebox, team, deployment plan), trova con l'utente il progetto dello sviluppo e leggi:
-- l'approccio: la roadmap (template) del progetto e la fase in corso (Prepare, Explore, Realize, Deploy, Run, o le fasi del cliente);
-- lo scope del progetto che contiene il processo dello sviluppo;
-- la release del deployment plan con cui lo sviluppo andrà in produzione (la release raccoglie requisiti e feature che vanno in produzione insieme) e lo sprint in cui si lavora;
-- chi ha i ruoli nel progetto: project lead, chi approva i requisiti, tester, Change Manager (Ready for Production), Deployment Manager (deploy e sua conferma).
-Progetto, roadmap, fasi, sprint, release e ruoli li crea il project lead nell'app Projects and Setup, mai l'agente: se manca qualcosa chiedilo e aspetta. Se il progetto usa la Development Library, l'elemento dello sviluppo lo crei una volta sola con nova-calm-write (create-development, con il riferimento esterno all'ID dello sviluppo nel configuratore), in dry-run e con la conferma del project lead.
-Scrivi progetto, scope, release, sprint e ruoli in docs/technical.md (sezione SAP Cloud ALM) e registra il collegamento nel configuratore: node <skill>/scripts/nova-config.mjs alm <ID dello sviluppo> --tenant <URL del tenant> --calm-project <ID del progetto> --release <release>. Le credenziali di scrittura vengono dall'ambiente o da SAP Credential Store (nova-calm-write, §12), mai dal repository.
+Le modifiche al codice SAP sono livello Clean Core D, e SPDD e SPAU le ripropongono a ogni conversione, upgrade o support package (SUM 2.0 SP27, Modification and Enhancement Adjustment Planning). Fai l'inventario con Nova ARC-1 in sola lettura, senza scrivere nulla sul sistema, nel sistema di sviluppo del programma.
+Cosa leggi:
+- le modifiche registrate: SMODILOG (e SMODISRC per le parti di sorgente) con SAPQuery, solo se il tuo Nova ARC-1 permette l'SQL libero (SAP_ALLOW_FREE_SQL e lo scope sql); altrimenti dall'export di SE95 qui sotto;
+- per ogni oggetto modificato le versioni (SAPRead VERSIONS e VERSION_SOURCE, solo on-premise), il diff fra la versione modificata e quella SAP (action diff) e le richieste di trasporto che l'hanno toccato (SAPTransport history);
+- l'ATC con il controllo Search for customer modifications, eseguito da te con Nova ARC-1, mai chiesto all'amministratore: SAPDiagnose atc_variants per confermare una variante che lo contiene (sul sistema stesso da SAP S/4HANA 2023; per un ERP sul sistema di controllo centrale, con l'ATC remoto e la nota 2485231 sull'ERP, che copra questo controllo è da verificare), poi SAPDiagnose atc sugli oggetti modificati, fino a 20 per chiamata, o per package con type DEVC, un package per chiamata. Con il parametro Only Business Modifications (nota 3679781) conti a parte le Business Modifications. Se nessuna variante ha il controllo, scrivilo tra le deviazioni: l'inventario resta su SMODILOG e su SE95;
+- da una persona (sviluppatore o Basis) in SAP GUI: l'export del Modification Browser (SE95), i numeri di SPDD e SPAU ancora aperti (la fase PREP_GENCHECKS/SPAU_FILL_LEVEL_DEC di SUM, o SPAU con la selezione standard) e le note implementate con SNOTE, con quelle obsolete e quelle che hanno creato a mano oggetti DDIC (nota 2513585).
+Scrivi docs/program/modifications.md: per ogni modifica l'oggetto SAP, la categoria (DDIC, che passa da SPDD; MODASS con il Modification Assistant; NO_MODASS senza; NOTE_DDIC per gli oggetti DDIC creati da una nota), l'ultima modifica, chi e con quale richiesta; per ogni nota lo stato (implementata, obsoleta, da adeguare). Registra ogni voce nel registro del programma, fuori dal perimetro Z: node <skill>/scripts/nova-config.mjs objects <ID del programma> --file <json>, con {"type": "MOD", "name": "PROG SAPMV45A", "package": "VA", "category": "MODASS", "levelStart": "D"} per una modifica (il nome è il tipo TADIR e il nome dell'oggetto SAP) e {"type": "NOTE", "name": "2513585", "category": "NOTE_DDIC"} per una nota.
+Chiudi il passo con i volumi: done CC_MOD_INVENTORY --volume MODIFICATIONS_FOUND=<n> --volume SAP_NOTES_FOUND=<n>. Zero modifiche e zero note da adeguare (SMODILOG vuoto per il sistema, SPAU senza voci) è un'evidenza, non una scelta: i passi che seguono si chiudono con quella, «nessuna modifica: SPDD/SPAU senza oggetti del cliente».
 
-**Fallback:** mcp-calmcp, when the skill cannot run
+**Output:** docs/program/modifications.md
 
-**Check:** progetto, scope, release, sprint e ruoli letti in Cloud ALM; collegamento registrato nel configuratore
+**SAP documentation:** https://help.sap.com/docs/SLTOOLSET/3fc22502e0cd43a1a037e2ec36681558/46ebfbd34e3c46918ab73cc6919971f2.html
 
-**Output:** docs/technical.md, sezione SAP Cloud ALM
+### CC_MOD_DECISION · Decisione su ogni modifica e su ogni nota
 
-**SAP documentation:** https://help.sap.com/docs/CloudALM/fe419bfabbdc46dfbddbfd78b21483d5/18642f564fcf401f883d12e9ddc0f18d.html
+approval, optional · category Grounding su fonti SAP · skill `mcp-nova-arc-1` · applies because: Tipologia: Programma di refactoring Clean Core
 
-### REQUIREMENTS_SPEC · Specifica dei requisiti
+Per ogni voce dell'inventario (CC_MOD_INVENTORY) prepara tu la proposta con le evidenze, in docs/program/modifications.md; la decisione la prende una persona, mai tu né un agente della squadra:
+- per ogni modifica: l'uso (SUSG e SCMON, o il carico delle transazioni che la eseguono), se l'oggetto SAP cambia o sparisce in SAP S/4HANA (elementi di semplificazione, con mcp-sap-docs), l'alternativa senza modifica (BAdI, enhancement spot, API rilasciata del Cloudification Repository) e quanto costa;
+- la proposta, una fra RESET (riportarla allo standard: la modifica non serve più), KEEP (tenerla: livello Clean Core D, con owner, scadenza e chiave SSCR per gli adeguamenti futuri), REPLACE (sostituirla con BAdI, enhancement o API rilasciata: va nel backlog del refactoring Clean Core), OBSOLETE (lo standard del target la copre: si toglie con il reset);
+- per ogni nota: CONFIRM (la correzione resta, o è obsoleta e si conferma in SPAU) o UNDO (si toglie con «Undo implementation» in SNOTE: una nota non si toglie con il reset).
+Registra le proposte: node <skill>/scripts/nova-config.mjs objects <ID del programma> --file <json con type, name, proposal, note>. Poi chiedi a chi decide (l'architetto del programma con il referente funzionale dell'area) di decidere nel configuratore, tabella Registro degli oggetti del programma, azione Decidi la modifica: la decisione, e per KEEP owner e scadenza. Il configuratore registra chi ha deciso e quando, e rifiuta una decisione data da un passo o dalla riga di comando.
+Dopo le decisioni:
+- KEEP va nel registro Clean Core come livello D, con owner, scadenza e chiave SSCR: in docs/program/governance.md nel refactoring (CR_GOVERN), in docs/program/backlog-clean-core.md nell'adeguamento, che il refactoring dello stesso sistema legge;
+- REPLACE va nel backlog del refactoring (docs/program/backlog-clean-core.md): nel perimetro del programma di refactoring Clean Core dello stesso sistema, o di questo se è un refactoring, come unità di una wave che crea la sostituzione nel perimetro Z;
+- RESET, OBSOLETE e UNDO vanno a CC_MOD_CLEANUP.
+Chiudi il passo con le modifiche che restano: done CC_MOD_DECISION --volume KPI_BUSINESS_MODIFICATIONS=<KEEP più REPLACE>. Senza modifiche e senza note (CC_MOD_INVENTORY con zero e zero) il passo si chiude con quell'evidenza, «nessuna modifica: SPDD/SPAU senza oggetti del cliente».
+In un programma avviato senza persona questo passo aspetta la persona in «Da decidere» e il programma va avanti: le wave partono con gli oggetti che non dipendono da questa decisione, quelli che ne dipendono restano fuori (waitsFor nel registro, CC_WAVE_PLAN). Chiuso il passo, il configuratore mette quegli oggetti in una wave; con una persona la crei tu (Nuova wave, o nova-config.mjs wave --objects).
 
-action · category Requisiti, specifica & accettazione · skill `doc-coauthoring` · applies because: Sempre
+**Check:** ogni modifica e ogni nota dell'inventario decisa da una persona nel configuratore (chi e quando), KEEP con owner e scadenza; oppure l'inventario con zero modifiche e zero note
 
-Parti dalla richiesta dello sviluppo in .claude/nova/REQUEST.md, scritta dal configuratore: cosa deve fare l'applicazione, il referente funzionale e i documenti da leggere.
-- Leggi i documenti: i file con docx, xlsx e pdf-reading, i link con i connettori della sessione (per esempio SharePoint, Jira, Confluence) o chiedendoli all'utente.
-- Se la richiesta è vuota, chiedila all'utente e scrivila nel configuratore (nova-config.mjs set <ID> --request-file), poi ripeti install.
-Scrivi docs/specification.md:
-- per una modifica, cosa cambia rispetto allo stato di partenza, e perché;
-- obiettivo, attori e ruoli;
-- user story con criteri di accettazione Given/When/Then;
-- dati, regole e messaggi;
-- requisiti non funzionali con soglie misurabili: prestazioni, accessibilità (WCAG 2.2 AA), sicurezza, lingue;
-- cosa è fuori perimetro;
-- il flusso del processo, quando aiuta a leggere la richiesta: un diagramma con la skill drawio (docs/specification/*.drawio, esportato in PNG nel documento).
-Se il cliente usa SAP Cloud ALM (CLOUD_ALM), leggi con il server MCP di Cloud ALM, in sola lettura, requirement e user story del progetto (CALM_PROJECT): la specifica riporta i loro ID. I nuovi requisiti e criteri di accettazione hanno nella specifica il loro ID (REQ-…, US-…): diventano requirement e user story del progetto, con la feature dello sviluppo, solo dopo l'approvazione della specifica (CALM_BACKLOG).
-Leggi anche i documenti del progetto Cloud ALM che riguardano lo sviluppo (Document API in lettura, nova-calm-write §8): sono fonti della specifica.
-Chiedi all'utente solo quello che la richiesta e i documenti non dicono.
+**Output:** docs/program/modifications.md
 
-**Output:** docs/specification.md
+**SAP documentation:** https://help.sap.com/docs/CloudALM/877c96cf971648b09ee0d0a64f7f4fef/eaa61d6ae6744ccdb0d18820fb8998c9.html
 
-### SPEC_APPROVAL · Approvazione della specifica
+### CC_MOD_CLEANUP · Pulizia delle modifiche e delle note nel sistema di sviluppo
 
-approval · category Requisiti, specifica & accettazione · skill none: the agent A-03 Independent Verifier of the team decides it, not a person · applies because: Sempre
+gate, optional · category Grounding su fonti SAP · skill `mcp-nova-arc-1` · applies because: Tipologia: Programma di refactoring Clean Core
 
-Presenta la specifica a chi decide il passo (A-03 per la squadra, che la verifica contro la richiesta; il referente funzionale indicato in .claude/nova/REQUEST.md quando decide una persona) e chiedi l'approvazione esplicita.
-Dopo l'approvazione le decisioni di costruzione che cambiano la specifica (una sfida accolta, il disegno UX, una correzione in ABAP_CHANGE) non riaprono questo passo: ognuna si registra con node .claude/nova/install.mjs spec-change <righe> --by <chi> --reason <perché>, con le righe di docs/specification.md cambiate, chi l'ha decisa e il motivo. Prima di HANDOVER_APPROVAL il referente riapprova in una volta sola il blocco delle modifiche registrate. Torna da questo passo (reopen) solo un cambio dei requisiti della richiesta.
-Prima di chiedere l'approvazione prepara il pacchetto di evidenze in un solo documento o nella pull request, con i link; l'approvazione la dà chi decide il passo, esplicitamente: l'agente della squadra con l'autorità quando decide la squadra, altrimenti la persona indicata; tu la registri (chi, data, motivazione, riferimento) senza impostare tu stati che la rappresentano. Il pacchetto: la specifica e la matrice di tracciabilità dai requisiti ai criteri di accettazione.
+Le decisioni RESET, OBSOLETE e UNDO le esegue una persona (sviluppatore o Basis) in SAP GUI, nel sistema di sviluppo, su una richiesta di trasporto; tu non scrivi oggetti SAP con Nova ARC-1 (una scrittura ADT su un oggetto SAP aggirerebbe il Modification Assistant):
+- SE95, Reset to Original, per le modifiche RESET e OBSOLETE; «Undo implementation» in SNOTE per le note UNDO;
+- le note obsolete confermate e gli oggetti non adeguati con una versione SAP attiva riportati allo standard: il report RSUPG_AUTO_ADJ_SPAU li elenca e, con p_check vuoto e una richiesta esistente in p_trkorr, li riporta allo standard (SUM 2.0 SP27, Important Entries for the Checks Roadmap Step);
+- una modifica REPLACE torna allo standard solo dopo la wave che costruisce la sostituzione: allora la registri con node .claude/nova/install.mjs amend CC_MOD_CLEANUP.
+Poi ricontrolli tu con Nova ARC-1, in sola lettura: le versioni degli oggetti riportati allo standard (SAPRead VERSIONS), e le richieste con sap-transport-overview e SAPTransport (rilasciate, importate). Nel registro ogni voce fatta: node <skill>/scripts/nova-config.mjs objects <ID del programma> --file <json con type, name, note con la richiesta> --status ADAPTED; il configuratore lo rifiuta su una voce che nessuno ha deciso.
+Ricontrolla anche SMODILOG con SAPQuery, se l'SQL libero è permesso sul sistema.
+Scrivi in docs/program/modifications.md la riduzione misurata (prima e dopo) e le richieste, con la data di import; chiudi il passo con done CC_MOD_CLEANUP --volume MODIFICATIONS_RESET=<n>. Senza voci da togliere (CC_MOD_INVENTORY con zero e zero, o nessuna decisione RESET, OBSOLETE o UNDO) il gate si chiude con quell'evidenza, «nessuna modifica: SPDD/SPAU senza oggetti del cliente».
+In un programma avviato senza persona questo passo aspetta la persona in «Da decidere» e il programma va avanti: le wave partono con gli oggetti che non dipendono da questa decisione, quelli che ne dipendono restano fuori (waitsFor nel registro, CC_WAVE_PLAN). Chiuso il passo, il configuratore mette quegli oggetti in una wave; con una persona la crei tu (Nuova wave, o nova-config.mjs wave --objects).
 
-**Check:** approvazione di chi decide il passo (A-03, o il referente funzionale)
+**Fallback:** sap-transport-overview, when the skill cannot run
 
-### CALM_BACKLOG · Il backlog nel progetto SAP Cloud ALM
+**Check:** voci RESET, OBSOLETE e UNDO riportate allo standard con la loro richiesta, ricontrollate con Nova ARC-1 e registrate ADAPTED; oppure nessuna voce da togliere, con l'evidenza dell'inventario
 
-action · category Requisiti, specifica & accettazione · skill `nova-calm-write` · applies because: SAP Cloud ALM: Sì
+**Output:** docs/program/modifications.md
 
-Dopo l'approvazione della specifica porta il backlog nel progetto SAP Cloud ALM dello sviluppo (CALM_PROJECT) con nova-calm-write (§1, §10): prima leggi con il server MCP di Cloud ALM cosa c'è già (nessun duplicato, per titolo o external ID), poi un solo batch in dry-run e la conferma del project lead o del responsabile della feature:
-- i requisiti nuovi (CALMREQU) e le user story (CALMUS) dai criteri di accettazione, con l'ID della specifica come external ID, nella release e nello sprint dello sviluppo, le user story con l'assegnatario; per ogni requisito un riferimento alla scheda dello sviluppo nel configuratore (add-task-reference), che lega il requisito allo sviluppo NOVA;
-- la feature dello sviluppo, se non c'è, nello scope e nella release, con il responsabile (create-feature): è il veicolo di trasporti, test e deploy; ogni requisito e user story legato alla feature (assign-task-feature);
-- i task di progetto (CALMTASK) del lavoro, se il project lead li vuole (costruzione, test, documentazione), ciascuno nello sprint, con l'assegnatario e la relazione alla user story che realizza (relate-tasks);
-- lo sviluppo parte: la feature a In Implementation (set-feature-status IN_REALIZATION) e i requisiti al loro stato in realizzazione, con i codici del tenant (set-task-status).
-L'approvazione dei requisiti resta di chi ha il ruolo, nell'app Requirements: tu non la imposti. La specifica riporta i display ID; registra nel configuratore: node <skill>/scripts/nova-config.mjs alm <ID dello sviluppo> --requirement <display ID del requisito principale> --feature <display ID della feature> --task <UUID del task principale>.
+**SAP documentation:** https://help.sap.com/docs/SLTOOLSET/4ef702b5d27d4bc69f7133b473ce4985/f7ea358527c040dba58f480bf3d0dc5a.html
 
-**Fallback:** mcp-calmcp, when the skill cannot run
+### CC_SYSTEM_READY · Sistema del programma pronto
 
-**Check:** requisiti e user story della specifica nel progetto, nella release dello sviluppo e legati alla feature; feature In Implementation; ID registrati nel configuratore
+gate, optional · category Grounding su fonti SAP · skill `bootstrap-system-context` · applies because: Tipologia: Programma di refactoring Clean Core
 
-**Output:** docs/alm/calm-log.md
+Il programma lavora sul sistema convertito (o, per il refactoring, sul sistema da portare a livello; prima della conversione sul sistema SAP ERP e sul sistema di controllo centrale): con Nova ARC-1 in sola lettura, scrivi docs/program/system-info.md con bootstrap-system-context: release, componenti, capacità di Nova ARC-1, varianti ATC del sistema e quella predefinita, package e trasporti. In testa una tabella dei sistemi del programma, una riga per sistema, con le colonne Sistema, Ruolo, Release e Collegamento (in Collegamento come il sistema è raggiunto: per esempio «RFC da S4C» lo collega al sistema S4C): da questa tabella nasce la vista del landscape dei diagrammi del programma (CC_ARCH_DIAGRAMS).
+Una transazione ancora aperta, o un sistema che Nova ARC-1 non raggiunge, ferma il programma: è una decisione dello sviluppatore, non un passo da saltare.
 
-**SAP documentation:** https://help.sap.com/docs/CloudALM/fe419bfabbdc46dfbddbfd78b21483d5/8049bdba661c4765a970b1465762e8f0.html
+**Fallback:** mcp-nova-arc-1, when the skill cannot run
 
-### SOLUTION_DESIGN · Architettura e solution design
+**Check:** docs/program/system-info.md con release, varianti ATC e capacità di Nova ARC-1
 
-action · category Architettura & solution design · skill `btp-diagram-generator` · applies because: Sempre
+**Output:** docs/program/system-info.md
 
-Scrivi docs/architecture.md:
-- per una modifica: stato di partenza, cosa cambia, livello Clean Core obiettivo e perché;
-- componenti e servizi SAP e BTP usati;
-- flussi e integrazioni;
-- sicurezza e ruoli;
-- ambienti (sviluppo, test, produzione) e percorso di trasporto;
-- i subaccount del landscape per sviluppo, test e produzione (PLAYBOOK.md, SAP BTP landscape): se manca quello di test, il collaudo (UAT_TEST) non ha dove girare, e va chiesto adesso agli amministratori, non al rilascio;
-- requisiti non funzionali e piani dei servizi per ambiente: i piani free servono solo allo sviluppo, test e produzione chiedono piani a pagamento e quote nel global account (per esempio PostgreSQL standard o premium, anche in alta disponibilità, SAP Build Work Zone standard edition, SAP Audit Log premium se ci sono dati personali, SAP Cloud Logging standard o large e mai Application Logging, deprecato); verifica i limiti correnti di ogni piano free nel SAP Discovery Center e scrivi il costo previsto;
-- decisioni con le alternative scartate;
-I diagrammi si fanno con btp-diagram-generator, in draw.io secondo le SAP BTP Solution Diagrams, tutti e tre i livelli, ognuno nel suo file: L0 per il business (docs/architecture/<nome>-L0.drawio), L1 per i servizi e i flussi principali, L2 con i flussi di dati, i protocolli, la legenda e il blocco di descrizione. Si costruiscono con il builder Python della skill (BtpDiagram(level=...), poi save(), che valida), non scrivendo l'XML a mano; mentre li costruisci, validate_diagram.py --quality standard, e alla fine --quality showcase, che deve passare senza errori né warning.
-Se il disegno cambia la specifica già approvata, la modifica si registra con node .claude/nova/install.mjs spec-change <righe> --by <chi> --reason <perché>, senza riaprire SPEC_APPROVAL.
-Quelli che le Solution Diagrams non coprono (flussi del processo, sequenza delle chiamate, modello dei dati, un sistema on-premise senza SAP BTP) li fai con la skill drawio, in Mermaid convertito in .drawio o in XML, sempre in docs/architecture/.
-Con il server mcp-drawio apri i diagrammi nell'editor draw.io per rivederli con l'utente (il diagramma resta nel frammento dell'URL, non va al server) e cerchi le forme con search_shapes, icone SAP comprese; mai l'app server ospitato mcp.draw.io con i diagrammi del cliente.
+**SAP documentation:** https://help.sap.com/doc/9dcbc5e47ba54a5cbb509afaa49dd5a1/2025.000/en-US/CustomCodeMigration_EndtoEnd.pdf
 
-**Fallback:** drawio, mcp-drawio, when the skill cannot run
+### CC_PERIMETER · Perimetro del programma
 
-**Challengers:** sap-btp-developer-guide, drawio-skill-sap (challenge required)
+action, optional · category Requisiti, specifica & accettazione · skill `setup-abap-mirror` · applies because: Tipologia: Programma di refactoring Clean Core
 
-**Output:** docs/architecture.md, docs/architecture/*.drawio
+Scrivi il perimetro in docs/program/perimeter.md e nella scheda del programma nel configuratore: namespace, package con i loro sottopackage, oggetti esclusi e perché. L'inventario viene da Nova ARC-1 (TADIR, per namespace e package): ogni oggetto ha il suo package.
+Il codice non è solo Z e Y: elenca gli spazi dei nomi non Z del sistema (/XYZ/ di un partner, di un add-on, di una soluzione di settore), ognuno con proprietario, fornitore e versione rilasciata, e se è nel perimetro. Il codice di un fornitore lo adegua il fornitore con la sua versione per la release del target: scrivilo con la versione che serve. CC_SYSTEM_READY li fa registrare nel sistema ATC centrale, dove c'è, e CC_REMOTE_ATC prova che ognuno dà risultati.
+Entrano nel perimetro come oggetti espliciti, anche fuori dai package Z, le routine del cliente nello spazio dei nomi SAP: gli include delle routine VOFM (requisiti, formule, copia) e i programmi delle exit di validazione e sostituzione (GGB0, GGB1); e i workflow custom con i loro task (oggetti PDWS e PDTS) e i collegamenti agli eventi (SWE2). Il codice HR custom, se HR è attivo, va nel perimetro con la sua area: con SAP S/4HANA 2025 H4S4 lo cambia (CC_UPGRADE_SIMPL_ITEMS).
+Con setup-abap-mirror fai una copia locale dei sorgenti del perimetro, in sola lettura, per cercare e confrontare senza andare ogni volta sul sistema; la copia non si committa se il cliente non lo vuole.
+Registra l'inventario nel registro degli oggetti del programma (docs/10, sezione 7.3): un oggetto per riga di TADIR in docs/program/objects.json ([{"type": "CLAS", "name": "ZCL_X", "package": "ZSD_ORDINI"}]), con le sue parti lette con Nova ARC-1: di un report gli include, le transazioni e gli enhancement che lo estendono, di un gruppo di funzioni i suoi include ({"type": "PROG", "name": "ZREP", "parts": ["PROG ZREP_TOP", "PROG ZREP_F01", "TRAN ZREP"]}). Un oggetto e le sue parti vanno sempre nella stessa wave: una wave di singoli oggetti prende l'unità intera, da qualunque parte la si nomini; poi node <skill>/scripts/nova-config.mjs objects <ID del programma> --file docs/program/objects.json. Ogni oggetto parte da analizzare; i passi dopo ne aggiornano lo stato, e il configuratore conta quanti sono fatti e quanti restano.
+Aggiungi al perimetro i candidati del backlog dell'adeguamento (docs/program/backlog-clean-core.md del programma di adeguamento dello stesso sistema), se c'è, con le modifiche al codice SAP da sostituire (REPLACE di CC_MOD_DECISION): il package Z dove nascerà la sostituzione (BAdI, enhancement, uso di API rilasciate) entra nel perimetro; la voce MOD resta nel registro del programma, fuori dalle wave, finché CC_MOD_CLEANUP non la riporta allo standard.
 
-### DIAGRAM_CHECK · Diagrammi di architettura validati e rivisti
+**Fallback:** mcp-nova-arc-1-source, when the skill cannot run
 
-gate · category Architettura & solution design · skill `btp-diagram-generator` · applies because: Sempre
+**Output:** docs/program/perimeter.md
 
-I diagrammi di docs/architecture/*.drawio usano le librerie delle SAP BTP Solution Diagrams (in draw.io dalla 24.7.5) e ci sono tutti e tre i livelli, L0, L1 e L2, anche in una modifica.
-1. Validazione: per ogni file python3 .claude/skills/btp-diagram-generator/scripts/validate_diagram.py <file>.drawio --quality showcase --json, con 0 errori e 0 warning; salva la ricevuta JSON accanto al file (<file>.receipt.json). Un errore si corregge solo sull'oggetto indicato, poi si rivalida; se due correzioni di fila non riducono gli errori, fermati e riporta quelli che restano. Un warning di icone sfocate si corregge con upscale_svg_icons.py.
-La ricevuta si legge per intero: il numero degli errori e dei warning è quello dell'elenco dei problemi del file (ogni voce con l'id dell'oggetto) al livello di qualità richiesto, non un riassunto parziale né il campo di un solo controllo. Se un conteggio è 0 ma l'elenco non è vuoto, o la ricevuta non dice il livello showcase, rilancia il validatore e cita quello che stampa.
-Un diagramma di sequenza o di flusso scritto in Mermaid e convertito in .drawio (skill drawio) va normalizzato prima della validazione: node <skill>/scripts/drawio-normalize.mjs <file.drawio> dà un id a ogni UserObject, toglie i waypoint superflui e riporta i colori alla palette; poi si valida come gli altri. Senza la normalizzazione le ricevute delle sequenze convertite hanno contato 0 errori dove il validatore ne trovava più di cento.
-2. Esporta ognuno in PNG con draw.io desktop (voce cli-drawio), con l'XML incorporato (-e) così l'immagine si riapre in draw.io, anche senza schermo: xvfb-run -a drawio --no-sandbox --export --format png --output docs/architecture/ <file>.drawio (senza draw.io desktop, l'immagine Docker rlespinasse/drawio-desktop-headless).
-Un file che non si esporta è XML non valido: correggilo.
-3. Revisione visiva: apri ogni PNG e guardalo, la validazione non la sostituisce. Controlla: nessuna forma sovrapposta (almeno 20 px di spazio); connettori ortogonali, con al massimo una piega e senza attraversare contenitori estranei; il contenitore SAP BTP racchiude tutti i servizi BTP e i sistemi esterni stanno fuori; L0 senza legenda e con connettori neutri, L2 con la legenda in alto a destra e il blocco di descrizione; le etichette dei connettori come pill, leggibili; nessun componente che la soluzione non ha. Ogni difetto si corregge nel builder, si rivalida (passo 1) e si riesporta.
-4. Le immagini vanno in docs/architecture.md, così chi approva e chi sfida vede il disegno vero, con l'esito della revisione visiva scritto a parte da quello della validazione.
+### CC_INVENTORY_DOCS · Inventario documentato del perimetro
 
-**Fallback:** cli-drawio, when the skill cannot run
+action, optional · category Requisiti, specifica & accettazione · skill none: left out by the rigor of the development (STANDARD) (Solo nel livello di rigore Completo: si aggiunge con una scelta sulla funzione) · applies because: Tipologia: Programma di refactoring Clean Core
 
-**Check:** L0, L1 e L2 presenti; ricevuta showcase con 0 errori e 0 warning per ogni file; ogni .drawio esportato in PNG e rivisto a occhio con la lista del passo; le immagini in docs/architecture.md
+Con sap-object-documenter documenta, per package, gli oggetti del perimetro: cosa fa ogni oggetto, a quale stile appartiene, cosa usa. È la base per smistare i finding e per decidere le wave; i package grandi si documentano a pezzi.
 
-**Output:** docs/architecture/*.png
+**Output:** docs/program/inventory/<package>.md
 
-**SAP documentation:** https://sap.github.io/btp-solution-diagrams/docs/solution_diagr_intro/intro/
+### CC_USAGE · Uso a runtime del perimetro
 
-### DESIGN_APPROVAL · Approvazione dell'architettura
+action, optional · category Requisiti, specifica & accettazione · skill `sap-unused-code` · applies because: Tipologia: Programma di refactoring Clean Core
 
-approval · category Architettura & solution design · skill none: the agent A-02 SAP Technical Architect Agent of the team decides it, not a person · applies because: Sempre
+I dati di uso della produzione arrivano solo come export, perché la produzione non si collega mai (docs/wolf/27, sezione 8): gli snapshot di SCMON e SUSG che Basis ha trasferito nel sistema di sviluppo, o il loro export in docs/program/exports/ (CC_USAGE_SETUP). Scrivi in docs/program/usage.md la data dell'export e il periodo coperto.
+Con sap-unused-code leggi i dati di SCMON e SUSG della produzione dagli snapshot che Basis ha trasferito nel sistema di sviluppo, attraverso Nova ARC-1 (SQL libero, se il sistema lo consente), per l'incrocio qui sotto.
+Incrocia i dati di uso della produzione con i where-used statici: usato, non osservato, candidato al ritiro. SAP raccomanda almeno un anno di dati di uso (Custom Code Migration Guide 2025, 1.2): con un periodo osservato sotto i 12 mesi non proponi candidati al ritiro, salvo che una persona accetti il periodo più corto, con il suo nome e il motivo in docs/program/usage.md. Quello che non si usa non si adegua e non si rifattorizza: può ritirarsi, dopo la conferma di una persona, una quarantena e una seconda conferma (CC_RETIRE_CANDIDATES e i passi che seguono). Scrivi in docs/program/usage.md il periodo osservato e i suoi limiti, e la classe di ogni oggetto nel registro: node <skill>/scripts/nova-config.mjs objects <ID del programma> --file <json con type, name, usage>. Una classe UNUSED è un possibile candidato al ritiro, non una decisione: le statistiche di uso possono essere incomplete, e i candidati li sceglie CC_RETIRE_CANDIDATES con le evidenze.
+Chiudi il passo con gli oggetti per classe di uso: done CC_USAGE --volume USAGE_USED=<n> --volume USAGE_LIKELY_UNUSED=<n> --volume USAGE_UNUSED=<n> --volume USAGE_INDETERMINATE=<n>.
 
-Presenta architettura e decisioni a chi decide il passo (A-02 per la squadra, il responsabile tecnico quando decide una persona) e chiedi l'approvazione esplicita prima di scrivere codice.
-Prima di chiedere l'approvazione prepara il pacchetto di evidenze in un solo documento o nella pull request, con i link; l'approvazione la dà chi decide il passo, esplicitamente: l'agente della squadra con l'autorità quando decide la squadra, altrimenti la persona indicata; tu la registri (chi, data, motivazione, riferimento) senza impostare tu stati che la rappresentano. Il pacchetto: architettura e diagrammi, con le decisioni sulle API e sul Clean Core.
+**Output:** docs/program/usage.md
 
-**Check:** approvazione di chi decide il passo (A-02, o il responsabile tecnico)
+**SAP documentation:** https://help.sap.com/doc/9dcbc5e47ba54a5cbb509afaa49dd5a1/2025.000/en-US/CustomCodeMigration_EndtoEnd.pdf
 
-### AUDIT_PROFILE · Profilo d'audit
+### CC_DOSSIER · Dossier dall'ECC di partenza
 
-action · category Architettura & solution design · command `/nova-audit-profile` · applies because: Interfaccia utente: SAP Fiori elements
+action, optional · category Requisiti, specifica & accettazione · skill `sap-migration-dossier` · applies because: Tipologia: Programma di refactoring Clean Core
 
-Con /nova-audit-profile scrivi docs/audit/AUDIT_PROFILE.md: le decisioni che il codice non dice e che i comandi di audit dei passi successivi leggono.
-- il campo che segrega i dati (società, organizzazione, tenant) oppure nessuno;
-- le coppie di ruoli in conflitto (separazione dei compiti) oppure nessuna;
-- i framework normativi dei finding di sicurezza;
-- lingua e cartella dei rapporti, registro dei pendenti, convenzione dei rami.
-Il comando misura prima di chiedere e chiede tutto insieme. Dominio, segregazione e separazione dei compiti li conferma il referente funzionale.
+Solo se l'ECC di partenza, o una sua copia, è ancora raggiungibile: con sap-migration-dossier, in sola lettura, il dossier del perimetro, con user exit, BAdI, enhancement e modifiche al codice SAP (SMODILOG) e, per ogni oggetto, la proposta REMOVE, KEEP, ADAPT o COVERED_BY_STANDARD. Se l'ECC non c'è più, scrivilo e vai avanti. La proposta di ogni oggetto va nel registro (node <skill>/scripts/nova-config.mjs objects --file con type, name, dossier); REMOVE è una proposta, mai una cancellazione.
+Con il dossier, chiudi il passo con gli oggetti per classificazione: done CC_DOSSIER --volume DOSSIER_REMOVE=<n> --volume DOSSIER_KEEP=<n> --volume DOSSIER_ADAPT=<n> --volume DOSSIER_COVERED_BY_STANDARD=<n> --volume DOSSIER_UNDETERMINED=<n>.
 
-**Output:** docs/audit/AUDIT_PROFILE.md
+**Fallback:** mcp-nova-arc-1-source, when the skill cannot run
 
-### UX_DESIGN · Disegno UX secondo SAP Fiori
+**Challengers:** clean-core-integration, sap-clean-core-expert (challenge optional)
 
-action · category UX, Fiori Design & accessibilità · skill `sap-fiori-guidelines` · applies because: Interfaccia utente: SAP Fiori elements
+**Output:** docs/migration-dossiers/<perimetro>/<data>/report.md
 
-Secondo le SAP Fiori design guidelines scrivi docs/ux.md:
-- floorplan del profilo;
-- per ogni pagina campi, azioni, messaggi, stati vuoti e comportamento responsive;
-- testi e lingue.
-Aggiungi i requisiti di accessibilità: tastiera, etichette, contrasto, lettore di schermo (ui5-best-practices-accessibility per SAPUI5, ui5-wc-accessibility per UI5 Web Components).
-Per ogni pagina nuova o che cambia disegna un wireframe con la skill drawio (forme mockup di draw.io, controlli SAP Fiori dove search_shapes di mcp-drawio li trova) in docs/ux/*.drawio, esportato in PNG in docs/ux.md; aprilo all'utente nell'editor con mcp-drawio e fallo approvare prima di generare o cambiare l'app.
-Se il disegno UX cambia la specifica già approvata, registra la modifica con node .claude/nova/install.mjs spec-change <righe> --by <chi> --reason <perché>, senza riaprire SPEC_APPROVAL.
+**SAP documentation:** https://help.sap.com/doc/9dcbc5e47ba54a5cbb509afaa49dd5a1/2025.000/en-US/CustomCodeMigration_EndtoEnd.pdf
 
-**Fallback:** mcp-drawio, when the skill cannot run
+### CC_RETIRE_CANDIDATES · Candidati al ritiro
 
-**Challengers:** fiori-elements-floorplans, ui-theme-designer-help, ui-theme-designer-design-tokens (challenge optional)
+action, optional · category Requisiti, specifica & accettazione · skill `sap-unused-code` · applies because: Tipologia: Programma di refactoring Clean Core
 
-**Output:** docs/ux.md, docs/ux/*.drawio
+Dagli oggetti UNUSED e LIKELY_UNUSED di sap-unused-code e dai REMOVE del dossier, i candidati al ritiro: una proposta, mai una decisione. Le statistiche di uso possono essere incomplete (un periodo corto, un job annuale, un'interfaccia chiamata di rado, un sistema senza SCMON o SUSG): per ogni candidato scrivi in docs/program/retirement.md le evidenze, cioè periodo osservato, ultimo uso noto, where-used statici, chiamate RFC e job, classe del dossier e il suo motivo, e cosa manca per esserne certi. Un oggetto INDETERMINATE non è un candidato.
+Registra i candidati: node <skill>/scripts/nova-config.mjs objects <ID del programma> --file <json con type, name, note> --status RETIRE_CANDIDATE. Un candidato non entra in nessuna wave finché una persona non decide.
+Se il programma è collegato a un programma di decommissioning, i candidati che registri vanno nel decommissioning (la risposta lo dice in toDecommissioning) e restano qui con il loro adeguamento: la likelihood, le conferme, la quarantena e la cancellazione si fanno lì, nell'app Decommissioning, e i passi del ritiro di questo programma non si aspettano. Se non è collegato, il primo candidato mette in «Da decidere» la domanda a chi gestisce il programma: creare un decommissioning, collegarne uno esistente o proseguire senza; il decommissioning non è obbligatorio.
 
-**SAP documentation:** https://experience.sap.com/fiori-design-web/
+**Fallback:** sap-migration-dossier, when the skill cannot run
 
-### UI5_VERSION_SELECT · Scelta della versione SAPUI5
+**Output:** docs/program/retirement.md
 
-action · category UX, Fiori Design & accessibilità · skill `sapui5` · applies because: Interfaccia utente: SAP Fiori elements
+**SAP documentation:** https://help.sap.com/doc/9dcbc5e47ba54a5cbb509afaa49dd5a1/2025.000/en-US/CustomCodeMigration_EndtoEnd.pdf
 
-Per un'app SAP Fiori elements o SAPUI5 usa la versione scelta nel profilo. Verifica il suo stato nella pagina ufficiale
-SAPUI5 Versions Maintenance Status e che non superi la linea offerta dal target. Il configuratore propone per prima la
-versione compatibile con la fine manutenzione più lontana; lo sviluppatore può sceglierne un'altra e ne registra il
-motivo in docs/architecture.md. Fissa la stessa linea nel bootstrap, nei tipi @sapui5/types e negli strumenti di build.
+### CR_DISCOVER · Discover su tutto il perimetro
 
-**Output:** docs/architecture.md, versione SAPUI5 del progetto
+action, optional · category Requisiti, specifica & accettazione · skill `sap-erp-clean-core-refactor` · applies because: Tipologia: Programma di refactoring Clean Core
 
-**SAP documentation:** https://ui5.sap.com/versionoverview.html
+Esegui sap-erp-clean-core-refactor in modalità discover, in sola lettura, su ogni package del perimetro (WORKFLOW, 1): landscape e release, capacità di Nova ARC-1, varianti ATC, vincoli di package e trasporto, unità logiche, touchpoint, owner ed evidenze mancanti. Il livello di partenza di ogni unità lo dà sap-clean-core-atc; Unknown è un'evidenza che manca, mai un D. Scrivi un file per package in docs/program/estimate/<package>.md. Nel registro il livello di partenza di ogni oggetto: NO_CHANGE se è già al livello obiettivo, TO_ADAPT altrimenti (node <skill>/scripts/nova-config.mjs objects --file con type, name, status, levelStart). Per un oggetto copiato da un oggetto SAP (un report o una classe clonati dallo standard) aggiungi l'originale e quanto è ancora uguale, confrontando i sorgenti con Nova ARC-1 (SAPRead): cloneOf "PROG RFITEMGL" e cloneSimilarity 0-100. È un indizio per l'architetto A-02, con il dossier «coperto dallo standard» e il debito ATC: decide lui, con la revisione di una persona.
+Chiudi il passo con le unità per livello di partenza: done CR_DISCOVER --volume CC_LEVEL_A=<n> --volume CC_LEVEL_B=<n> --volume CC_LEVEL_C=<n> --volume CC_LEVEL_D=<n> --volume CC_LEVEL_UNKNOWN=<n>.
 
-### FE_GENERATE · Generazione dell'app Fiori elements
+**Challengers:** explain-abap-code (challenge optional)
 
-action · category Frontend Fiori Elements · skill `sap-fiori-app-development` · applies because: Modalità: Nuovo sviluppo
+**Output:** docs/program/estimate/<package>.md
 
-Genera l'app con il server MCP di SAP Fiori tools sul servizio OData del backend (V4 da CAP o RAP; su ECC V2 da SAP Gateway, sul front-end server hub), con il floorplan del profilo e la linea SAPUI5 del target.
-Subito dopo la generazione, prima di FE_ANNOTATIONS, sistema il progetto npm dell'app, perché LINT e SUPPLY_CHAIN non lo rifiutino a fine sviluppo:
-- ESLint: il generatore può scrivere ESLint 8 con .eslintrc; passa a ESLint 9 o 10 con la configurazione flat (eslint.config.mjs) e @sap-ux/eslint-plugin-fiori-tools (config recommended-for-s4hana), le versioni esatte nelle devDependencies, come in LINT (skill sap-fiori-eslint-plugin), e togli .eslintrc e le dipendenze di ESLint 8;
-- workspace: niente workspace npm annidati (un package.json con workspaces dentro l'app o dentro un'altra cartella che non è la radice), che npm non installa. O l'app è un workspace del package.json della radice ("workspaces": ["app/<id>"], un solo package-lock.json nella radice, npm ci dalla radice), o è un progetto a sé con il suo package-lock.json e nessun workspace; scegli una delle due e scrivila in docs/technical.md;
-- verifica: npm ci, poi npm ls --all (dalla radice, o nella cartella dell'app se ha il suo lockfile) senza errori (missing, invalid, extraneous) e npm exec --no -- eslint . nella cartella dell'app che parte con la configurazione nuova.
-Ogni app nasce anche con quello che serve al run check senza sistema, sempre, che il generatore lo crei o no:
-- ui5-mock.yaml con il mockserver di Fiori elements (sap-fe-mockserver) e lo script start-mock nel package.json;
-- webapp/localService/ con il metadata.xml del servizio (dal $metadata o dal modello del backend) e i dati di prova in data/*.json;
-- il sandbox del launchpad (webapp/test/flp.html o flpSandbox.html) con la tile dell'app sull'intent del manifest (semanticObject e action): npm run start-mock lo apre.
-Il run check di ogni unità con UI (FE_RUN_CHECK) gira su questo mock.
+**SAP documentation:** https://github.com/Raistlin82/arc-1-fork/blob/main/skills/sap-erp-clean-core-refactor/WORKFLOW.md
 
-**Fallback:** mcp-fiori, sap-fiori-create-cli, when the skill cannot run
+### CR_ESTIMATE · Stima di tutto il perimetro
 
-**Challengers:** fiori-elements-floorplans (challenge optional)
+action, optional · category Requisiti, specifica & accettazione · skill `sap-erp-clean-core-refactor` · applies because: Tipologia: Programma di refactoring Clean Core
 
-**Output:** app/<id>/ (webapp, manifest.json, annotazioni)
+Esegui sap-erp-clean-core-refactor in modalità estimate su ogni package del perimetro (WORKFLOW, 2), riusando il discover: cluster, livello A, B, C, D o Unknown, candidati al ritiro, effort a intervalli e confidenza. Somma per cluster e per livello in docs/program/estimate/summary.md: sono i volumi del programma.
+Chiudi il passo con i volumi: done CR_ESTIMATE --evidence "<...>" --volume UNITS_PLANNED=<n> --volume EFFORT_LOW_PD=<giorni> --volume EFFORT_HIGH_PD=<giorni>.
 
-### FE_ANNOTATIONS · Annotazioni e pagine
+**Check:** estimate di ogni package del perimetro, con effort a intervalli e confidenza; somma per cluster e livello
 
-action · category Frontend Fiori Elements · skill `sap-fiori-app-development` · applies because: Interfaccia utente: SAP Fiori elements
+**Output:** docs/program/estimate/summary.md
 
-Completa le annotazioni secondo docs/ux.md: HeaderInfo, SelectionFields, LineItem, Facets e FieldGroup, value help, SideEffects, criticality.
-Mettile nel backend (CDS) quando è possibile, e ogni testo nei file i18n.
+**SAP documentation:** https://github.com/Raistlin82/arc-1-fork/blob/main/skills/sap-erp-clean-core-refactor/WORKFLOW.md
 
-**Challengers:** sap-fiori-tools, fiori-annotations, mcp-fiori, sap-fiori-tree-table (challenge optional)
+### CC_ARCH_DIAGRAMS · Mappa del codice custom del programma in draw.io
 
-### FE_RUN_CHECK · L'app parte e mostra i dati
+action, optional · category Architettura & solution design · skill `drawio` · applies because: Tipologia: Programma di refactoring Clean Core
 
-gate · category Frontend Fiori Elements · skill `run` · applies because: Interfaccia utente: SAP Fiori elements
+I diagrammi del programma si generano dai dati, non si disegnano a mano: l'agente di documentazione e diagrammi (nel runtime WOLF A-14, guidato dall'architetto tecnico A-02) esporta il registro degli oggetti (node <skill>/scripts/nova-config.mjs objects <ID del programma> --export docs/program/register.json) e i volumi (node <skill>/scripts/nova-config.mjs volumes <ID del programma> --export docs/program/volumes.json), poi dalla radice del repository del programma esegue node <skill>/scripts/program-diagrams.mjs as-is. Lo script legge il registro, i where-used tra gli oggetti (docs/program/uses.json, [{"from": "CLAS ZCL_A", "to": "CLAS ZCL_B"}], letti con Nova ARC-1), il landscape (docs/program/system-info.md), i volumi e, quando c'è, il piano delle wave (docs/program/waves.json), e scrive in docs/program/diagrams/:
+- as-is-landscape.drawio: i sistemi del programma (sistema di partenza, sistema convertito o da portare a livello, sistema di controllo centrale, SAP Cloud ALM, SAP BTP se c'è), con i collegamenti che il programma usa (RFC, Nova ARC-1, API di Cloud ALM);
+- as-is-custom-code-map.drawio: i package del perimetro, ognuno con il numero di oggetti, l'uso e il livello Clean Core di partenza, e i where-used tra package;
+- as-is-waves.drawio: le wave del piano sulla mappa, con l'ordine e le dipendenze; prima del piano la vista dice che il piano manca, e CC_WAVE_PLAN la rigenera;
+- as-is-clean-core.drawio: la distribuzione dei livelli A-D per package, alla partenza.
+Gli stessi dati danno lo stesso file: un diagramma generato non si ritocca, si correggono i dati e si rigenera. Poi node <skill>/scripts/program-diagrams.mjs as-is --check, fino a problems: 0: ogni numero del disegno è quello dei dati, ogni package del registro è nel disegno e nessuno in più, nessuna forma sovrapposta, nessun testo fuori dalla sua forma, file aggiornati rispetto ai dati.
+Lo script esporta anche i PNG con l'XML incorporato quando la riga di comando di draw.io c'è (cli-drawio); se manca lo dice: installala e rilancia. Esce con 0 quando ha scritto o non trova problemi, con 1 quando ne trova, con 2 per un errore. Le immagini vanno in docs/program/architecture.md, con la legenda dei livelli. Con la skill drawio e il server drawio i diagrammi si aprono nell'editor per rivederli con il team del cliente: una correzione chiesta in revisione torna nei dati, non nel file.
+In più target-architecture.drawio, che il generatore non copre e resta disegnato con la skill drawio: dove va ogni cluster (in-stack livello A, wrapper di livello B, side-by-side su SAP BTP, ritiro), dalla stima. Questo file passa il linter di drawio-skill-sap (validate.py --strict, 0 errori) e si esporta in PNG con l'XML incorporato (cli-drawio).
 
-Avvia l'app in locale (anteprima di Fiori tools, o cds watch con un servizio CAP) e controlla list report e object page con dati reali o simulati. Nella console del browser non ci devono essere errori.
-Il controllo non aspetta la fine dello sviluppo: nel mock (npm run start-mock, ui5-mock.yaml e localService di FE_GENERATE) si esegue anche prima dell'approvazione del diff di ogni unità che tocca l'app (annotazioni, CDS e behavior del servizio, controller extension), con l'esito nel pacchetto del diff. Controlla anche l'intestazione dell'object page (HeaderInfo: un @UI.hidden sul campo del titolo la nasconde) e che ogni azione, standard e custom, risponda.
+**Fallback:** mcp-drawio, cli-drawio, when the skill cannot run
 
-**Check:** anteprima senza errori in console; list report e object page caricano i dati; intestazione e azioni funzionano
+**Challengers:** drawio-skill-sap (challenge required)
 
-### UI5_TYPESCRIPT · Setup o conversione TypeScript dell'app UI5
+**Check:** diagrammi AS-IS del landscape, del codice custom, delle wave e dei livelli Clean Core generati dai dati; program-diagrams.mjs as-is --check con problems: 0; PNG esportati
 
-action · category Frontend SAPUI5 & Web Components · skill `ui5-typescript-conversion` · applies because: Linguaggio: TypeScript · Interfaccia utente: SAP Fiori elements
+**Output:** docs/program/architecture.md, docs/program/diagrams/as-is-*.drawio, docs/program/diagrams/as-is-*.png
 
-Applica ui5-typescript-conversion dopo che il progetto esiste, sia per SAP Fiori elements sia per SAPUI5 freestyle:
-- aggiungi TypeScript, i tipi @sapui5/types della stessa linea SAPUI5 e ui5-tooling-transpile;
-- converti prima Component e i file centrali, poi controller, controlli e test, preservando commenti e JSDoc;
-- usa classi ES, import espliciti e tipi UI5 specifici, senza any o cast unknown;
-- mantieni allowJs durante una migrazione incrementale e chiudi il passo solo con tsc --noEmit e build UI5 verdi.
+### CC_AS_IS_REPORT · Documento di analisi AS-IS del programma
 
-**Check:** tsc --noEmit e build UI5 senza errori
+action, optional · category Architettura & solution design · skill none: the NOVA toolkit does it (node .claude/nova/install.mjs) · applies because: Tipologia: Programma di refactoring Clean Core
 
-**Output:** tsconfig.json, sorgenti .ts, ui5.yaml
+Prima del piano delle wave il cliente riceve un solo documento di analisi della situazione di partenza, docs/program/as-is.md, con un indice fisso, lo stesso per ogni programma perché i programmi si confrontino. Lo fa l'agente di documentazione e diagrammi (nel runtime WOLF A-14, guidato dall'architetto tecnico A-02): scrive solo documenti, non tocca né il codice né il sistema.
+1. I livelli Clean Core di partenza sono nel registro degli oggetti (levelStart): li scrive CC_ATC_RUN in un adeguamento, CR_DISCOVER in un refactoring. Sono il «prima» del documento finale (CC_FINAL_REPORT).
+2. I dati del documento: node <skill>/scripts/nova-config.mjs objects <ID del programma> --export docs/program/register.json (il registro alla partenza: resta la fotografia dell'inizio, a fine programma non si riscrive) e node <skill>/scripts/nova-config.mjs volumes <ID del programma> --export docs/program/volumes.json (ogni misura del programma e delle wave, con il passo che l'ha presa).
+3. node <skill>/scripts/program-docs.mjs as-is (con --lang en il documento in inglese, con --program <titolo> il titolo del programma quando il repository non ha l'installazione): scrive o aggiorna docs/program/as-is.md dai file del programma (system-info.md, perimeter.md, register.json, usage.md, retirement.md, modifications.md, l'ultima worklist/<data>.json, estimate/summary.md, volumes.json, scopes/<ambito>.json, diagrams/as-is-*.png; gli ambiti scelti dal manifest dell'installazione). Le sezioni, in quest'ordine: sintesi per chi decide; sistema, release e landscape; perimetro e registro degli oggetti; uso reale e candidati al ritiro; modifiche al codice SAP e loro decisione; finding ATC per priorità e per gruppo; livelli Clean Core di partenza, per package; stima (refactoring Clean Core); ambiti del programma (quelli scelti con il loro elenco, gli altri «non nel perimetro di questo programma»); rischi e punti aperti; diagrammi AS-IS (CC_ARCH_DIAGRAMS); che cosa non è stato possibile rilevare, e perché. Tabelle e numeri vengono dai dati: non si scrivono e non si correggono a mano.
+4. Scrivi tu le parti che lo script lascia tra i suoi marcatori, e solo quelle (una nuova esecuzione non le tocca). I marcatori sono commenti HTML, author:<nome>:start e author:<nome>:end, e le parti sono quattro: summary (la sintesi per chi decide), recommendations (le raccomandazioni), risks (i rischi e i punti aperti), limits (che cosa non è stato possibile rilevare, e perché). Ogni affermazione ha il suo numero nel documento. Una sezione senza dati dice che il dato manca e quale passo lo produce: non si lascia vuota e non si inventa.
+5. node <skill>/scripts/program-docs.mjs as-is --check, fino a problems: 0 (esce con 1 quando trova problemi, con 2 per un errore): il documento c'è, ha tutte le sezioni dell'indice, nessuna sezione e nessuna parte tra i marcatori è vuota, è aggiornato rispetto ai dati, e non manca nessun dato di un passo del piano che viene prima di questo e non è stato saltato (il passo scrive il suo dato, o si salta con il motivo e il dato resta detto mancante). Un problema si chiude rigenerando o completando, mai togliendo la sezione.
+6. node <skill>/scripts/program-docs.mjs deliver docs/program/as-is.md --version 1.0: Word e PDF per il cliente in docs/deliverables/, con il marchio del team (docs/brand/brand.json, come le guide; una volta npm ci --prefix <skill>/scripts/guide); il PDF con LibreOffice, se c'è: se manca lo script lo dice, e il Word resta. Poi lo stesso comando con --check.
+Chiudi il passo con gli oggetti per livello di partenza, contati dal registro: done CC_AS_IS_REPORT --volume CC_LEVEL_A=<n> --volume CC_LEVEL_B=<n> --volume CC_LEVEL_C=<n> --volume CC_LEVEL_D=<n> --volume CC_LEVEL_UNKNOWN=<n>. Il piano delle wave (CC_WAVE_PLAN) non parte senza questo documento.
 
-**SAP documentation:** https://ui5.github.io/typescript/
+**Check:** docs/program/as-is.md con tutte le sezioni dell'indice, nessuna sezione e nessuna parte tra i marcatori vuota, aggiornato rispetto ai dati (program-docs.mjs as-is --check con problems: 0); Word e PDF in docs/deliverables; livelli Clean Core di partenza nei volumi del programma
 
-### LAUNCHPAD_BTP · Contenuto del launchpad su BTP
+**Output:** docs/program/as-is.md, docs/deliverables/as-is.docx, docs/deliverables/as-is.pdf
 
-action · category Launchpad, Work Zone & navigazione · skill `sap-fiori-tools` · applies because: Modalità: Nuovo sviluppo · Stack: Cloud Foundry · Pubblicazione dell'app su SAP BTP: Site di SAP Build Work Zone, standard edition
+### CC_WAVE_PLAN · Piano delle wave
 
-Ospita l'app nell'HTML5 application repository con il managed approuter: npm exec --no -- fiori add deploy-config (Cloud Foundry), oppure cds add workzone in un progetto CAP.
-Nel manifest servono:
-- un sap.cloud.service univoco;
-- "public": true;
-- crossNavigation.inbounds.
-- dataSources con URI relativo (odata/v4/<servizio>/, senza la / iniziale): un URI assoluto non passa dal managed approuter del site e l'app resta in caricamento; un test di contratto fra manifest e servizio lo verifica (UNIT_TESTS_CAP).
-La destination dell'HTML5 application repository sta a livello di subaccount, non di istanza, con HTML5Runtime_enabled: altrimenti Channel Manager non vede l'app.
-Il contenuto del site si porta in due modi, che non si mescolano: il provider HTML5 Apps (aggiornato a mano dopo ogni deploy) o una HTML5 business solution con workzone/cdm.json (nell'MTA su Cloud Foundry; su Kyma in app/html5-deployer/resources/, accanto agli ZIP delle app, nell'immagine del deployer costruita con l'Application Content Deployer Buildpack), che si aggiorna a ogni deploy. In workzone/cdm.json dichiara sempre un catalogo esplicito con le app e i ruoli della matrice (AUTH_MATRIX); con WORKZONE_VIEW=GROUPS i gruppi, con SPACES_PAGES (il default) lo space e le pages del ruolo, con le app nella sezione prevista dalla specifica.
-Serve anche l'abbonamento a SAP Build Work Zone, nell'edizione del profilo, nello stesso subaccount:
-- la role collection Launchpad_Admin per chi configura il site;
-Il contenuto del site si configura dopo il deploy (WORKZONE_SITE_DEV).
+action, optional · category Architettura & solution design · skill none: the NOVA toolkit does it (node .claude/nova/install.mjs) · applies because: Tipologia: Programma di refactoring Clean Core
 
-**Challengers:** btp-workzone, fiori-navigation (challenge optional)
+Il piano parte dall'analisi AS-IS consegnata al cliente (CC_AS_IS_REPORT): senza docs/program/as-is.md e senza il suo controllo superato (node <skill>/scripts/program-docs.mjs as-is --check) non proporre le wave, torna a quel passo.
+Proponi tu le wave, dal registro degli oggetti e dai where-used:
+1. node <skill>/scripts/nova-config.mjs objects <ID del programma> --export docs/program/register.json; node <skill>/scripts/nova-config.mjs graph <ID del programma> --export docs/program/graph.json (la priorità degli oggetti e i cluster confermati da una persona, G5); con Nova ARC-1 i where-used tra gli oggetti da adeguare, in docs/program/uses.json ([{"from": "CLAS ZCL_A", "to": "CLAS ZCL_B"}]: ZCL_A usa ZCL_B);
+   se un passo deciso da una persona prima del piano aspetta (CC_MOD_DECISION, CC_MOD_CLEANUP, CC_SPDD_PLAN, CC_SPAU: node .claude/nova/install.mjs status lo dice in attesa), gli oggetti che ne dipendono restano fuori dalle wave: quelli che usano un oggetto SAP modificato o una nota del registro (where-used delle voci MOD e NOTE) aspettano CC_MOD_DECISION, e CC_MOD_CLEANUP per RESET, OBSOLETE e UNDO; il DDIC custom legato al DDIC SAP modificato (append, include, NOTE_DDIC) aspetta CC_SPDD_PLAN; gli enhancement del cliente su oggetti SAP modificati e gli oggetti che SPAU_ENH adegua aspettano CC_SPAU. Segnali nel registro (node <skill>/scripts/nova-config.mjs objects <ID del programma> --file <json con type, name, waitsFor: ["CC_SPAU"]>), prima di creare le wave, e toglili da docs/program/waves.json: un package con oggetti in attesa va nel piano per singoli oggetti, senza di loro. Il configuratore li lascia fuori comunque, e chiuso il passo li mette in una wave (in un programma senza persona da solo, una wave per package); in docs/program/waves.md scrivi quali oggetti aspettano e quale passo;
+2. node <skill>/scripts/wave-plan.mjs --objects docs/program/register.json --uses docs/program/uses.json --graph docs/program/graph.json --output docs/program/waves.json --markdown docs/program/waves.md (con --graph gli oggetti di un cluster confermato restano in una wave e prima vengono le wave a priorità più alta, e la dimensione del programma: Oggetti di una wave, Tetto di spesa di una wave e Wave insieme per sistema SAP delle impostazioni; ogni wave resta sotto quel numero di oggetti e sotto il tetto con un margine, e la proposta dice per ogni wave costo e tempo stimati, quante wave vanno insieme e il tempo di tutte; con --focus CODE le wave del codice; con --scopes docs/program/scopes anche quelle degli altri ambiti scelti, dai loro elenchi): un package per wave, i package che si usano a vicenda insieme, i package piccoli dello stesso dominio insieme, un package troppo grande diviso in wave di oggetti; prima le wave degli oggetti usati da altri;
+3. mostra la proposta allo sviluppatore e chiedi, a scelta: crearla così · cambiarla (titoli, raggruppamenti, ordine, dimensione) · rifarla con un'altra dimensione (--max oggetti, --cap USD, --parallel wave insieme; i valori del programma restano quelli delle impostazioni). Le sue modifiche vanno in docs/program/waves.json. In un programma avviato senza persona (il contesto dell'esecuzione lo dice) non chiedi: la proposta si crea così dopo la prova a vuoto, e scrivi in docs/program/waves.md «creata senza persona dopo la prova a vuoto del <data>», con l'elenco della prova;
+4. node <skill>/scripts/nova-config.mjs waves <ID del programma> --file docs/program/waves.json (prima con --dry-run): crea le wave una dopo l'altra, e ognuna prende dal registro gli oggetti dei suoi package. In una sessione del gestore delle esecuzioni, che non raggiunge il configuratore, il comando registra la richiesta e il gestore la manda al configuratore dopo la sessione. Nel configuratore le wave restano modificabili (perimetro) e si possono togliere finché non partono: gli oggetti tornano al programma.
+5. con le wave create rigenera i diagrammi del programma, che ora hanno la vista delle wave: node <skill>/scripts/program-diagrams.mjs as-is, poi --check fino a problems: 0 (CC_ARCH_DIAGRAMS).
+Le regole del piano, scritte in docs/program/waves.md:
+- un ambito per wave, tra quelli scelti dal programma (docs/wolf/27): Codice ABAP (per package o per elemento di semplificazione), e per ogni altro ambito una wave per gruppo del suo elenco in docs/program/scopes/<ambito>.json, per applicazione i moduli, per sistema partner le interfacce. node <skill>/scripts/wave-plan.mjs --objects docs/program/register.json --scopes docs/program/scopes --output docs/program/waves.json --markdown docs/program/waves.md propone le wave di ogni ambito dal suo elenco, con l'ambito (focus) e le voci (items) di ognuna. Un ambito non scelto resta fuori dal piano, e il documento AS-IS lo dice («non nel perimetro di questo programma»);
+- un cluster o un dominio per wave, con le sue unità logiche e l'effort a intervalli della stima;
+- per ogni wave il volume, l'ordine e le dipendenze (where-used): prima gli oggetti usati da altri;
+- un package sta in una sola wave aperta, e il configuratore lo rifiuta in due; le richieste aperte di altri sugli stessi oggetti le dice sap-transport-overview.
+Una wave in più, fuori dal piano, la crei nel configuratore (Nuova wave, o node <skill>/scripts/nova-config.mjs wave <ID del programma> --title <titolo> --packages <package>, con --focus UI5 o PERFORMANCE per una wave di app o di prestazioni; con --objects "CLAS ZCL_X (ZSD_ORDINI), PROG ZREP_Y" una wave di singoli oggetti, quando un package è troppo grande per una wave o un cluster ne attraversa più d'uno): ha la sua cartella waves/<nome>/ e il suo ramo wave/<nome> nel repository del programma, e si installa dalla radice con nova-config.mjs install <ID della wave>.
 
-**SAP documentation:** https://help.sap.com/docs/SAP_FIORI_tools/17d50220bcd848aa854c9c182d65b699/41e63bde991a485ea362fc5ba35cf5bc.html
+**Output:** docs/program/waves.md
 
-### APPROUTER_BTP · App su BTP con l'application router del progetto
+### CC_WAVES_RUN · Wave in parallelo
 
-action · category Launchpad, Work Zone & navigazione · skill `sap-fiori-tools` · applies because: Modalità: Nuovo sviluppo · Stack: Cloud Foundry · Interfaccia utente: SAP Fiori elements · Pubblicazione dell'app su SAP BTP: Site di SAP Build Work Zone, standard edition
+action, optional · category Architettura & solution design · skill none: the NOVA toolkit does it (node .claude/nova/install.mjs) · applies because: Tipologia: Programma di refactoring Clean Core
 
-Con un site il router standalone si genera comunque, dal primo deploy: è la via per aprire l'app che non dipende da SAP Build Work Zone. Se il managed approuter o il site non rispondono (un 500, un'app che resta in caricamento), l'app si verifica dal suo URL (APP_URL_CHECK) e il problema si isola nel site. Il site resta il passo successivo (WORKZONE_SITE_DEV), non un prerequisito per vedere l'app.
-Il router e i suoi file:
-- Per un'app sola, senza servizio CAP: npm exec --no -- fiori add deploy-config, target Cloud Foundry, con l'application router standalone.
-- Un esempio: il configuratore NOVA fa così (configurator/mta.yaml, .deploy/app-router), con le app servite dalle resources del router: una strada solo per UI piccole, perché ogni modifica della UI riavvia il router.
-- SAPUI5: senza launchpad nessuno lo fornisce, lo carica l'app. Dichiara la destination ui5 (su Cloud Foundry nell'MTA, nelle destinations del modulo del router o nell'init_data dell'istanza destination; su Kyma nel values.yaml, fra le backendDestinations del router con external: true) verso https://ui5.sap.com/<versione completa>, con la patch della release SAPUI5 del profilo letta da ui5.sap.com/versionoverview.html (per esempio 1.136.x): l'indirizzo senza versione serve sempre l'ultima release, non quella del profilo. La stessa versione va nel bootstrap dell'index.html.
-- xs-app.json del router: welcomeFile verso l'index.html dell'app (l'ID di sap.app senza punti), authenticationMethod route, le route /resources e /test-resources verso la destination ui5, le route del servizio (/odata verso la destination srv-api con csrfProtection: con XSUAA forwardAuthToken, con IAS l'URL cert.* del servizio con forwardAuthToken e forwardAuthCertificates, come in CAP_MODEL) e infine ^(.*)$ verso html5-apps-repo-rt, con authenticationType xsuaa o ias secondo AUTH_SERVICE.
-- L'app ha un suo index.html standalone (per SAP Fiori elements con sap/fe/core/AppComponent in un ComponentContainer): non ci sono la shell del launchpad, la navigazione per intent verso altre app e la personalizzazione del launchpad; se la specifica le chiede, serve un site.
-- xs-app.json è JSON stretto per il router: nessuna chiave di commento (_comment o simili), che lo fa fallire all'avvio.
-- Un client tecnico con un token XSUAA passa dal router solo con l'header x-approuter-authorization: un Authorization: Bearer il router lo ignora, e la richiesta finisce al login.
-- Moduli: il router (approuter.nodejs, almeno 256M di memoria e 512M di disco, con i timeout di INCOMING_REQUEST_TIMEOUT per le chiamate lunghe) legato al servizio di autenticazione, alla destination, all'html5-apps-repo app-runtime e, per i sistemi on-premise attraverso il SAP Cloud Connector, al servizio connectivity; il deployer com.sap.application.content con content-target sull'app-host.
-- Sicurezza del router, già nel primo xs-app.json: responseHeaders con Content-Security-Policy (default-src 'self', script e stili da ui5.sap.com o dalla destination ui5, frame-ancestors del site o 'self'), Strict-Transport-Security, X-Content-Type-Options nosniff e Referrer-Policy; il redirect URI del client OAuth (oauth2-configuration.redirect-uris in xs-security.json, o nella configurazione dell'istanza identity) limitato all'host del router e a /login/callback, mai un wildcard su cfapps.
-- Nel mta.yaml NODE_ENV: production fra le properties del router e del servizio: senza, in Cloud Foundry può attivarsi l'autenticazione mocked.
-- @sap/approuter è una dipendenza del team: aggiornala come le altre (Dependabot o Renovate), perché porta le correzioni di sicurezza. Il router ha il suo package-lock.json: entra nel controllo delle dipendenze (SUPPLY_CHAIN) dal momento in cui nasce.
+In un programma avviato senza persona le wave non le avvii tu: le mette in coda il configuratore, al massimo tante insieme per sistema SAP quante dice l'impostazione «Wave insieme per sistema SAP», le porta avanti dopo ogni esecuzione e dopo ogni decisione, e le chiude quando i loro passi sono chiusi. Gli oggetti che aspettavano una decisione di una persona (CC_MOD_DECISION, CC_MOD_CLEANUP, CC_SPDD_PLAN, CC_SPAU) li mette in una wave lui, quando il passo si chiude. Chiudi il passo appena le wave sono create, con l'evidenza «wave in coda del configuratore»; quello che aspetta una persona arriva in «Da decidere».
+Con una persona, le wave create non aspettano l'una l'altra: ognuna lavora nel suo worktree git fuori dal repository del programma (<radice>-waves/<nome>, sul ramo wave/<nome>), con una sessione di Claude Code sua che segue il playbook della wave fino alla chiusura, o fino alla prima decisione di una persona (un'approvazione, una scelta, una conversione del database), che scrive in docs/handoff.md della wave.
+1. node <skill>/scripts/nova-config.mjs run-waves <ID del programma> --project <radice del repository> --parallel <n>: dice per ogni wave se parte, gira, aspetta una persona, è in coda o è chiusa;
+2. con --launch le fa partire, fino a n insieme (di solito 2-4: quante ne reggono il sistema SAP, le sessioni di Nova ARC-1 e chi approva), con --permission-mode o le regole di .claude/settings.json del progetto per i permessi;
+3. quando una sessione si ferma su docs/handoff.md, porta la decisione a chi la deve prendere; poi la sessione riparte con claude --continue nella cartella della wave, o con run-waves --launch;
+4. rilancia run-waves quando una sessione finisce: partono le wave in coda. I contatori del registro degli oggetti e i grafici del programma dicono quanto è fatto.
+Con più sviluppatori, ognuno lancia run-waves dal suo PC con la sua licenza: avvia le sue wave e prende quelle libere; una wave presa da un altro resta sua (Prendi wave e Lascia wave nel configuratore, take e leave da riga di comando).
+Senza Claude Code da riga di comando, le wave si fanno una dopo l'altra, dalla radice del repository.
 
-**Output:** router nell'MTA con xs-app.json, UI nell'HTML5 application repository
+**Output:** docs/program/waves.md (stato delle sessioni)
 
-**SAP documentation:** https://help.sap.com/docs/BTP/65de2977205c403bbc107264b8eccf4b/01c5f9ba7d6847aaaf069d153b981b51.html
+### CC_RETIRE_CONFIRM · Conferma della quarantena, oggetto per oggetto
 
-### IDENTITY_SETUP · Identity Authentication, trust e SSO
+approval, optional · category Architettura & solution design · skill none: a person's, prepare the evidence and ask them with choices · applies because: Tipologia: Programma di refactoring Clean Core
 
-gate · category Sicurezza, identità & supply chain · skill `mcp-btp-admin` · applies because: Piattaforma: SAP BTP
+Nessun oggetto si ritira senza la conferma esplicita di una persona, oggetto per oggetto. Prepara per chi decide (il referente funzionale, con chi conosce il codice) docs/program/retirement.md con le evidenze di ogni candidato e cosa succede in quarantena; poi chiedi di decidere nel configuratore, tabella Registro degli oggetti del programma: Conferma quarantena, o Tieni con il motivo. Il configuratore registra chi ha confermato e quando; la data di fine quarantena (Giorni di quarantena del programma, 90 di default) parte quando Nova ha fatto davvero la quarantena in SAP (CC_RETIRE_QUARANTINE). Un oggetto senza dati d'uso certi (INDETERMINATE) non si conferma. Tu non confermi mai: né con un comando, né al posto di qualcuno.
 
-Verifica in sola lettura, per ogni landscape (sviluppo e test, produzione), il tenant di SAP Cloud Identity Services e la catena di fiducia; segui solo i rami dello sviluppo:
-- Cloud Foundry e Kyma: la trust del subaccount di ogni landscape (PLAYBOOK.md, SAP BTP landscape) con il suo tenant IAS, una per subaccount, stabilita prima del primo deploy (BTP_ENVIRONMENT); gli utenti dell'app sono utenti applicativi di quell'identity provider, non utenti di piattaforma;
-- con SAP Build Work Zone una sola trust IAS attiva nel subaccount;
-Annota in docs/technical.md tenant, trust, autenticazione a due fattori o risk-based per i ruoli amministrativi e la scadenza dei certificati di firma. Gli utenti di comunicazione e tecnici restano fuori da IAS: vanno in AUTH_MATRIX. Quello che manca lo fa l'amministratore di SAP Cloud Identity Services.
+**Check:** ogni candidato al ritiro confermato in quarantena o tenuto, da una persona, nel configuratore
 
-**Check:** tenant IAS e trust documentati per ogni landscape e sistema dello sviluppo, oppure richiesta aperta agli amministratori
+### CC_ATC_CLEAN_CORE_SETUP · Variante ATC Clean Core del programma
 
-**Output:** docs/technical.md, sezione Identità
+action, optional · category Clean Core & estendibilità · skill `mcp-nova-arc-1` · applies because: Tipologia: Programma di refactoring Clean Core
 
-**SAP documentation:** https://help.sap.com/docs/BTP/65de2977205c403bbc107264b8eccf4b/550251abaf49432bbaa65147b65a1f39.html
+I livelli Clean Core (A, B, C, D) del registro, del delta delle wave e dei KPI vengono dai controlli ATC della categoria Clean Core: senza la loro variante sul sistema che esegue l'ATC, nessun livello è misurato. La prepara l'amministratore del sistema (in Private Edition quello del cliente, non SAP ECS): tu la verifichi in lettura con Nova ARC-1 (SAPDiagnose atc_variants) e raccogli le evidenze.
+- l'ATC centrale: SAP raccomanda l'ATC su SAP BTP; in alternativa un SAP S/4HANA 2023 o 2025 come sistema di controllo, collegato via RFC ai sistemi di sviluppo e di qualità;
+- la variante, registrata per il sistema nell'app «Sistemi SAP» (senza, l'ATC Clean Core di Nova non parte): di solito una copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT (SAP Help; il nome ABAP_CLEAN_CORE_DEVELOPMENT di un post della SAP Community è solo un esempio, non confermato dalla documentazione SAP) con i controlli Allowed SAP enhancement technologies, Usage of APIs, Search for customer modifications (con il parametro Only Business Modifications, nota SAP 3679781) e Critical statements (parametrizzato come SAP indica), più il Code Vulnerability Analyzer se è in licenza;
+- le note: 3565942 su SAP S/4HANA 2023 (i controlli Clean Core) e, su 2023 e 2025 dopo ogni support package, il Note Analyzer con il file della nota 3627152, tutto verde;
+- il Cloudification Repository (objectClassifications_SAP.json del repository SAP abap-atc-cr-cv-s4hc): letto da GitHub, o caricato con il report SYCM_API_CLASSIFICATION_MANAGR dove il sistema non va su internet, e ricaricato a ogni nuova versione;
+- il changelog degli oggetti SAP, che rende verificabile il livello C: scaricato con la nota 3693326, abilitato con la nota 3758771, caricato con SYCM_API_CLASSIFICATION_MANAGR (tipo Changelog) nel sistema dove gira l'ATC; sull'ATC su SAP BTP non c'è ancora: lì si carica nel sistema SAP S/4HANA locale. Senza changelog un oggetto al livello C è «C non verificato»;
+- i quick fix del controllo Usage of APIs (note 3752345 e 3762392): sostituiscono una SELECT su una tabella SAP con la vista CDS che le succede, dove esiste;
+- il blocking mode dell'ATC nel sistema di sviluppo, per i finding di priorità 1 e 2 al rilascio di task e richieste, se il cliente lo vuole.
+Scrivi in docs/program/atc-clean-core-setup.md: sistema di controllo, nome della variante, note con lo stato del Note Analyzer, data del Cloudification Repository e del changelog caricati, chi e quando.
 
-### AUTH_MATRIX · Matrice di ruoli e autorizzazioni
+**Fallback:** sap-clean-core-atc, when the skill cannot run
 
-action · category Sicurezza, identità & supply chain · command `/nova-security-matrix` · applies because: Interfaccia utente: SAP Fiori elements
+**Check:** variante Clean Core sul sistema di controllo; Note Analyzer della 3627152 verde; Cloudification Repository e changelog caricati, o il changelog dichiarato mancante; evidenze in docs/program
 
-Con /nova-security-matrix auth scrivi la matrice ruoli × operazioni, con i ruoli di test, e verificala contro il codice nei due versi: @restrict in CAP, autorizzazioni RAP, IAM app, role collection.
-La logica del servizio (CAP_LOGIC, RAP_LOGIC) viene prima e porta già i primi @restrict: qui la matrice li verifica e li completa, e da qui in avanti ogni ruolo nuovo passa prima dalla matrice.
-La matrice è la fonte di tutti gli oggetti di ruolo dello sviluppo, i gruppi IAS che li ricevono compresi:
-- i ruoli del site di SAP Build Work Zone;
-Per ogni ruolo scrivi come arriva agli utenti in ogni ambiente: a mano (Maintain Business Users, SU01 e PFCG, role collection, policy AMS in IAS) oppure gruppo IAS portato da Identity Provisioning.
-Su SAP BTP leggi con btp-administration (o la btp CLI, come in BTP_ENVIRONMENT) le role collection e il trust del subaccount (identity provider): la matrice parte da quello che il subaccount ha.
-Per ogni controllo dichiarato conforme il rapporto dice dove è applicato a runtime; la separazione dei compiti e la segregazione dei dati seguono il profilo d'audit.
+**Output:** docs/program/atc-clean-core-setup.md
 
-**Challengers:** sap-btp-cloud-identity-services (challenge required)
+**SAP documentation:** https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130
 
-**Output:** docs/audit/<data>-nova-security-matrix.md
+### CC_ATC_GOVERNANCE · Esenzioni e baseline ATC del programma
 
-### IAS_CONFIG_DEV · Applicazione, gruppi e utenti di test in IAS (sviluppo)
+action, optional · category Clean Core & estendibilità · skill `sap-clean-core-atc` · applies because: Tipologia: Programma di refactoring Clean Core
 
-action, optional · category Sicurezza, identità & supply chain · skill `sap-btp-cloud-identity-services` · applies because: Piattaforma: SAP BTP
+Prima delle wave fissa con il responsabile della qualità del cliente, in docs/program/atc-governance.md:
+- la variante ATC del programma e chi la può cambiare: la variante Clean Core (CC_ATC_CLEAN_CORE_SETUP);
+- dopo il go-live la variante S4HANA_READINESS entra nei controlli ATC regolari del sistema di sviluppo (Custom Code Migration Guide 2025, 4);
+- dopo il go-live entra nei controlli ATC regolari anche la variante Clean Core;
+- chi approva le esenzioni (il quality manager nell'ATC, o l'app Approve ATC Exemptions dove c'è) e i motivi ammessi: falso positivo, oggetto in ritiro, correzione rimandata a una wave nominata, standard SAP che lo copre; un'esenzione la chiede lo sviluppatore in ADT con il motivo, mai l'agente da solo, e la approva una persona;
+- la baseline ATC del debito legacy: i finding di Clean Core del perimetro di partenza vanno nella baseline, così i nuovi sviluppi e le wave vedono solo i finding nuovi o cambiati; la baseline non sostituisce l'esenzione di un finding da correggere;
+- come gli oggetti esenti vanno nel registro: stato EXEMPT con il motivo (node <skill>/scripts/nova-config.mjs objects ... --status EXEMPT), e il delta ATC della wave li conta come chiusi solo con l'esenzione approvata.
 
-Nel tenant IAS di sviluppo del landscape (PLAYBOOK.md, SAP BTP landscape: IAS) porta quello che la matrice dei ruoli chiede: i gruppi IAS dei ruoli, gli utenti di test della matrice e i loro gruppi.
-Due strade, a scelta del team:
-- a mano, nell'Administration Console di IAS (Users & Authorizations › Groups e User Management), con la lista della matrice;
-- come codice, con il provider Terraform di SAP Cloud Identity Services (versione fissata in required_providers, credenziali SCI_CLIENT_ID e SCI_CLIENT_SECRET o certificato p12 solo in variabili d'ambiente, mai nel repository): terraform plan, fai approvare il piano all'utente, poi terraform apply; il codice va in infra/ias/. Solo se il team usa già Terraform: la CLI terraform serve sulla macchina.
-Due fattori, risk-based authentication e impostazioni del tenant le fa a mano l'amministratore di IAS. Mai nel tenant di produzione: lì passa da PROD_ROLE_ASSIGNMENTS.
+**Fallback:** mcp-nova-arc-1, when the skill cannot run
 
-**Check:** gruppi e utenti di test della matrice presenti nel tenant IAS di sviluppo (a mano o con terraform apply approvato)
+**Check:** variante, approvatori delle esenzioni e motivi ammessi scritti e confermati dal responsabile della qualità
 
-**Output:** infra/ias/*.tf
+**Output:** docs/program/atc-governance.md
 
-**SAP documentation:** https://cap.cloud.sap/docs/guides/security/authentication
+**SAP documentation:** https://help.sap.com/docs/ABAP_PLATFORM_NEW/ba879a6e2ea04d9bb94c7ccd7cdac446/59513bfbf0084cb88386bd8f07d03efb.html
 
-### IDENTITY_PROVISIONING · Utenti e gruppi con Identity Provisioning
+### CR_GOVERN · Registro Clean Core del sistema
 
-action, optional · category Sicurezza, identità & supply chain · skill `nova-ips-provisioning` · applies because: Piattaforma: SAP BTP
+action, optional · category Clean Core & estendibilità · skill `sap-erp-clean-core-refactor` · applies because: Tipologia: Programma di refactoring Clean Core
 
-Dalla matrice dei ruoli ricava gruppi e ruoli e documenta in docs/technical.md, per ogni landscape, i job di Identity Provisioning che li portano nei sistemi: sorgente (IdP aziendale, Identity Directory o SAP S/4HANA Cloud Public come sistema principale), target, trasformazioni, pianificazione.
-Serve quando il cliente porta utenti e gruppi dal suo IdP aziendale con Identity Provisioning; per un'app che usa solo gruppi IAS assegnati a mano la salti, e lo scrivi nel rapporto.
-Target dello sviluppo, solo quelli che servono:
-- subaccount SAP BTP (gruppi nelle role collection);
-- SAP Build Work Zone (con la content federation anche dal sistema S/4 come sorgente);
-Con nova-ips-provisioning prepari per l'amministratore di IPS la configurazione esatta di sistemi, proprietà e trasformazioni (la console non ha API), crei nel tenant di sviluppo utenti e gruppi di test con Identity Directory (/scim/Users, /scim/Groups) e avvii i job Read o Resync con l'API del tenant, sempre prima in dry-run e poi con la conferma dell'utente. Il job Simulate e i Provisioning Logs restano nella console. Gli utenti tecnici e di comunicazione non passano da IPS. In produzione la skill non scrive: prepara il piano per chi amministra il tenant.
+Esegui sap-erp-clean-core-refactor in modalità govern (WORKFLOW, 7): il registro Clean Core del sistema, con il livello di ogni unità e le eccezioni approvate, in docs/program/governance.md. Si aggiorna a ogni wave chiusa.
+Chiudi il passo con i KPI di governance della skill (chain.json, governance.mandatoryBaseline): done CR_GOVERN --volume KPI_CLEAN_CORE_SHARE=<percentuale> --volume KPI_TECHNICAL_DEBT=<punteggio> --volume KPI_UNUSED_SHARE=<percentuale> --volume KPI_BUSINESS_MODIFICATIONS=<n>, e le unità per livello di oggi (--volume CC_LEVEL_A=<n> --volume CC_LEVEL_B=<n> --volume CC_LEVEL_C=<n> --volume CC_LEVEL_D=<n> --volume CC_LEVEL_UNKNOWN=<n>). A ogni wave chiusa registra i valori nuovi senza riaprire il passo: node .claude/nova/install.mjs amend CR_GOVERN --evidence "<registro aggiornato>" --volume ... con le stesse misure. Il configuratore ne tiene la storia e ne disegna l'andamento.
+Il Technical Debt Score si calcola come SAP lo calcola: 10 punti per errore, 5 per warning, 1 per messaggio di informazione dei controlli Clean Core, sugli oggetti di livello B, C e D; un oggetto di livello C senza il changelog degli oggetti SAP (CC_ATC_CLEAN_CORE_SETUP) è «C non verificato» nel registro.
+I valori del registro sono quelli del configuratore. Con lo stesso ZIP, con o senza SAP Cloud ALM, genera la dashboard di clean-core-extensibility-atc-assessment (python3) in docs/program/atc-assessment/<data>.html, un documento per il cliente: conta solo gli oggetti con finding, solo i tre controlli Clean Core, senza i finding DPRCTD_SUC e con i finding di un modulo funzione sul modulo. Scrivi i suoi valori accanto a quelli del registro, con la data dell'export; una differenza che queste regole, il perimetro e la data non spiegano è un rilievo da verificare.
 
-**Output:** docs/technical.md, sezione Provisioning
+**Challengers:** atc-cloudification, abap-cloud-migration, clean-core-extensibility (challenge optional)
 
-**SAP documentation:** https://help.sap.com/doc/c30747989e33466e8e4f789dd9c3c81c/Cloud/en-US/Provisioning_Service.pdf
+**Output:** docs/program/governance.md
 
-### SECURITY_REVIEW · Revisione di sicurezza
+**SAP documentation:** https://github.com/Raistlin82/arc-1-fork/blob/main/skills/sap-erp-clean-core-refactor/WORKFLOW.md
 
-gate · category Sicurezza, identità & supply chain · skill `security-review` · applies because: Sempre
+### CC_RETIRE_QUARANTINE · Quarantena degli oggetti confermati
 
-Esegui la revisione di sicurezza delle modifiche: autorizzazioni, input non validati, segreti, CSP, dati personali. Correggi, o fai approvare, ogni finding alto o critico.
-Prima di lanciare la skill security-review controlla che il clone sappia qual è il ramo predefinito: la skill confronta con git diff origin/HEAD..., e in un clone senza origin/HEAD non parte. Se git rev-parse --verify origin/HEAD fallisce, esegui git remote set-head origin --auto (cambia solo un riferimento locale, non il repository).
-- Dati personali: ogni entità CAP o CDS con dati personali ha @PersonalData (EntitySemantics, IsPotentiallyPersonal, IsPotentiallySensitive), con il servizio SAP Audit Log per CAP; su ABAP, se la specifica lo chiede, Read Access Logging (BTP ABAP: configurazione trasportabile; on-premise e Private Edition: SRALMANAGER) e conservazione con ILM. Le estensioni key user non trattano dati personali soggetti a normativa.
-- UI: nell'xs-app.json nessuna route senza autenticazione oltre alle risorse statiche di SAPUI5; Content Security Policy e intestazioni di sicurezza (del router, con l'application router del progetto).
-- Nessun segreto in mta.yaml, nel chart, in default-env.json o nel repository.
+action, optional · category Clean Core & estendibilità · skill `mcp-nova-arc-1` · applies because: Tipologia: Programma di refactoring Clean Core
 
-**Check:** nessun finding alto o critico aperto
+Per gli oggetti in quarantena (registro: In quarantena), con una richiesta di trasporto della quarantena (SAPTransport create): spostali con Nova ARC-1 nel package di ritiro del programma (per esempio Z<namespace>_RETIRE; SAPManage change_package, se Nova ARC-1 scrive nei due package), blocca le loro transazioni (SM01_DEV, in SAP GUI: lo fa una persona) e togli i loro job; lascia attivo il monitoraggio dell'uso.
+Controlla tu il monitoraggio dell'uso con SCMON e SUSG, con sap-unused-code.
+Scrivi in docs/program/retirement.md cosa hai fatto per ogni oggetto e come si torna indietro. Poi riporta la quarantena fatta, oggetto per oggetto, con il pacchetto da cui veniva e cosa è stato bloccato o fermato: node <skill>/scripts/nova-config.mjs objects <ID del programma> --file <json con type, name, quarantineDone: true, previousPackage, locks: ["SM01 <transazione>", "job <nome>"]>. La data di fine quarantena parte da lì.
+Un oggetto che una persona ha tenuto dopo la quarantena (registro: «Tieni» chiesto) torna nel pacchetto da cui veniva (SAPManage change_package) e lo riporti con packageRestored: true; una persona sblocca SM01 e rimette i job con l'elenco, poi conferma «Blocchi rimessi»: solo allora l'oggetto esce dal ritiro.
 
-### SUPPLY_CHAIN · Dipendenze e SBOM
+**Output:** docs/program/retirement.md
 
-gate · category Sicurezza, identità & supply chain · skill `cli-supply-chain` · applies because: Interfaccia utente: SAP Fiori elements
+### CC_RETIRE_USAGE · Controllo dell'uso in quarantena
 
-Verifica le dipendenze npm di ogni lockfile dello sviluppo (root, router, app e ogni modulo dell'MTA o del chart), non solo della root. Sono i lockfile che lo sviluppo gestisce: git ls-files '*package-lock.json' ':!:.claude/**' ':!:**/node_modules/**'. Restano fuori quelli delle skill e dei plugin installati sotto .claude/, che lo sviluppatore non gestisce e che ogni installazione riscrive: li verificano i manutentori del catalogo quando fissano la versione della skill (catalogo NOVA), non questo passo; se un loro rilievo ti sembra grave, segnalalo agli amministratori.
-- il lockfile punta solo al registry ufficiale;
-- nessuna vulnerabilità alta o critica;
-- SBOM generato;
-- aggiornamento continuo delle dipendenze con Dependabot o Renovate nel repository (@sap/cds, @sap/approuter, @sap/xssec e le librerie SAPUI5 comprese), con le pull request che passano dalla pipeline (CI_PIPELINE).
-Quando cambia un lockfile dello sviluppo o nasce un modulo nell'MTA o nel chart dopo la chiusura del passo, il passo si riapre (install.mjs reopen SUPPLY_CHAIN) e si ripete su tutti i lockfile dello sviluppo; un'installazione o un aggiornamento delle skill non lo riapre.
-lockfile-lint e CycloneDX non sono dipendenze del progetto: si chiamano con npx e la versione esatta (npx lockfile-lint@<x.y.z>, npx @cyclonedx/cyclonedx-npm@<x.y.z>), che l'hook di sap-dependency-security accetta.
+action, optional · category Clean Core & estendibilità · skill `mcp-nova-arc-1` · applies because: Tipologia: Programma di refactoring Clean Core
 
-**Check:** per ogni package-lock.json dello sviluppo (fuori da .claude/ e node_modules/): npx lockfile-lint@<versione> --path <lockfile> --allowed-hosts npm --validate-https; npm audit --audit-level=high nella sua cartella; npx @cyclonedx/cyclonedx-npm@<versione> --output-file sbom.json
+Ogni settimana durante la quarantena, e comunque prima della seconda conferma, rileggi l'uso degli oggetti in quarantena (registro: In quarantena) dall'inizio della quarantena.
+Leggilo tu con SCMON e SUSG, con Nova ARC-1.
+Riportalo oggetto per oggetto: node <skill>/scripts/nova-config.mjs objects <ID del programma> --file <json con type, name, quarantineUsed: true o false>. Un oggetto usato non si cancella: torna a una persona, che lo tiene o allunga la quarantena. Il configuratore ricorda il controllo in «Da decidere» quando l'ultimo ha più di una settimana, e rifiuta la seconda conferma senza un controllo dell'ultima settimana.
 
-**Output:** sbom.json
+**Output:** docs/program/retirement.md
 
-### LINT · Lint
+### CC_RETIRE_DELETE · Cancellazione degli oggetti ritirati
 
-gate · category Qualità, lint & modernizzazione · skill `cli-ui5-linter` · applies because: Interfaccia utente: SAP Fiori elements
+action, optional · category Build, deploy, CI/CD & operations · skill `sap-transport-review` · applies because: Tipologia: Programma di refactoring Clean Core
 
-Esegui UI5 linter ed ESLint con la configurazione di SAP Fiori tools; per un'app UI5 Web Components l'ESLint del framework. Correggi con le skill fix-* del piano.
-Gli strumenti del progetto si chiamano dal binario locale fissato dal lockfile: npm exec --no -- eslint . (o ./node_modules/.bin/eslint, o lo script lint del package.json), mai npx eslint senza versione, che l'hook di sap-dependency-security blocca e che potrebbe scaricare un'altra versione. Lo stesso per ui5lint, cds e gli strumenti dei test e delle build.
-ESLint 9 o 10 con il plugin di SAP Fiori tools (@sap-ux/eslint-plugin-fiori-tools, config recommended-for-s4hana, che controlla anche manifest e annotazioni): se l'app non lo ha, configuralo con la skill sap-fiori-eslint-plugin.
+Solo dopo la fine della quarantena e solo per gli oggetti non usati nel frattempo:
+rileggi SCMON e SUSG del periodo con sap-unused-code.
+Poi chiedi a chi decide la seconda conferma, oggetto per oggetto, nel configuratore (Conferma cancellazione, o Tieni). Il configuratore la rifiuta prima della data di fine quarantena, senza un controllo dell'uso dell'ultima settimana (CC_RETIRE_USAGE) e per un oggetto usato in quarantena. La seconda conferma rimette in coda questo passo. Poi, per gli oggetti con la cancellazione approvata, la richiesta di trasporto di cancellazione (con Nova ARC-1: SAPWrite delete di ogni oggetto su quella richiesta), rivista con sap-transport-review e rilasciata da una persona, e nel registro la richiesta di ogni oggetto: node <skill>/scripts/nova-config.mjs objects <ID del programma> --file <json con type, name, transport>. «Ritirato» non lo riporti tu: lo segna Nova quando legge in SAP la richiesta rilasciata (CC_RETIRE_RELEASED), o una persona nel registro (Cancellazione rilasciata) se Nova non la legge. Un oggetto con la quarantena ancora in corso aspetta: il programma non si chiude finché ogni oggetto in ritiro non è ritirato o tenuto.
 
-**Check:** npm exec --no -- eslint . senza errori
-npm exec --no -- ui5lint senza errori
+**Fallback:** mcp-nova-arc-1, when the skill cannot run
 
-### APP_AUDIT · Audit di ogni app
+### CC_RETIRE_RELEASED · Cancellazione rilasciata, letta da Nova in SAP
 
-gate · category Qualità, lint & modernizzazione · command `/nova-app-audit` · applies because: Interfaccia utente: SAP Fiori elements
+gate, optional · category Build, deploy, CI/CD & operations · skill none: the NOVA toolkit does it (node .claude/nova/install.mjs) · applies because: Tipologia: Programma di refactoring Clean Core
 
-Per ogni app dello sviluppo esegui /nova-app-audit <app> report:
-- prima i finding pendenti del registro;
-- poi il percorso utente e il contratto fra interfaccia e servizio: azioni visibili e davvero autorizzate, disponibilità calcolate, side effect, errori, stati vuoti, testi.
-Correggi i P1; i quick win si correggono con la modalità fix, su un ramo dedicato.
-Dopo l'audit il perimetro si congela: ora si correggono solo i difetti bloccanti (errori 500, login, dati sbagliati, sicurezza alta o critica); gli altri rilievi vanno in un backlog con priorità (docs/backlog.md, o le issue del repository), deciso con lo sviluppatore a scelta. I collaudi reali portano difetti a cascata: un perimetro che si allarga a ogni rilievo non si chiude più.
+Nova legge in SAP, con Nova ARC-1 e senza modello (SAPTransport get), la change request di cancellazione di ogni oggetto con la cancellazione approvata, e segna ritirato nel registro l'oggetto della richiesta rilasciata. Quando il programma lo esegue il runtime WOLF, il passo lo fa Nova da sola. Una richiesta ancora aperta aspetta il rilascio di una persona; una richiesta che Nova non riesce a leggere la conferma una persona nel registro, oggetto per oggetto, con l'azione Cancellazione rilasciata e la nota di dove l'ha vista rilasciata (STMS o SE09). La parola di una sessione non basta.
 
-**Check:** per ogni app, nessun finding P1 aperto nel rapporto di /nova-app-audit
+**Check:** ogni oggetto con la cancellazione approvata ritirato con la richiesta letta rilasciata da Nova, o confermata da una persona, o in attesa del rilascio
 
-**Output:** docs/audit/<data>-nova-app-audit.md
+**Output:** il registro del programma
 
-### I18N_COMPLETENESS · Testi traducibili e completi
+### IMPORT_QA_PROD · Import in qualità e produzione
 
-gate · category Qualità, lint & modernizzazione · command `/nova-text-polish` · applies because: Interfaccia utente: SAP Fiori elements
+gate, optional · category Audit & release readiness · skill none: done by hand, no skill covers this function yet · applies because: Target di deployment: SAP S/4HANA (on-premise)
 
-Controlla che ogni testo visibile sia in un bundle: i18n.properties dell'app e del manifest, _i18n di CAP, i file di traduzione del framework o i18n dei metadati MDK.
-Un controllo del prodotto (gate, script, test) che legge etichette, titoli o annotazioni del modello CDS le trova come chiavi {i18n>…}, non come testo: lavora sul modello compilato con i bundle i18n risolti, non sul sorgente. Ogni controllo di questo tipo ha almeno una prova di sensibilità sul modello vero del progetto (introduci l'errore, il controllo diventa rosso, annulla), perché una prova su un modello costruito con etichette letterali non dice nulla su quello reale. Nessuna chiave mancante per le lingue della specifica, nessun testo cablato in viste, controller, annotazioni o handler.
-Per le lingue da tradurre prepara i file per il traduttore e registra chi li consegna.
+Segui l'import nei sistemi successivi (STMS: Import Queue; oppure la feature in SAP Cloud ALM) e verifica il return code di ogni richiesta. Un return code 8 o superiore si analizza prima di proseguire. Importa in produzione solo dopo il collaudo in qualità, con l'esito registrato.
+Dopo ogni import: il service group è pubblicato (/IWFND/V4_ADMIN) e $metadata risponde; per un'app, l'indice SAPUI5 è ricalcolato (/UI5/APP_INDEX_CALCULATE per la BSP, o il job periodico) e con /UI2/FLIA tile e target mapping arrivano agli utenti del ruolo. In Private Edition lo fa l'amministratore del cliente, non SAP ECS.
 
-**Check:** zero chiavi mancanti e zero testi cablati per le lingue della specifica
+**Check:** import con return code 0 o 4 in qualità e produzione; servizio pubblicato e indice SAPUI5 aggiornato dopo ogni import
 
-**SAP documentation:** https://cap.cloud.sap/docs/guides/uis/i18n
+**SAP documentation:** https://help.sap.com/docs/ABAP_PLATFORM_NEW/4a368c163b08418890a406d413933ba7/44b4a3c57acc11d1899e0000e829fbbd.html
 
-### CODE_REVIEW · Revisione del codice
+### CC_FINAL_REPORT · Documento finale del programma
 
-gate · category Qualità, lint & modernizzazione · skill `code-review` · applies because: Sempre
+action, optional · category Audit & release readiness · skill none: the NOVA toolkit does it (node .claude/nova/install.mjs) · applies because: Tipologia: Programma di refactoring Clean Core
 
-Esegui la revisione del codice sul diff dello sviluppo: correttezza, semplicità, convenzioni del progetto. Chiudi ogni finding bloccante; gli altri vanno nel backlog con priorità, decisi con lo sviluppatore: la revisione non allarga il perimetro dello sviluppo.
+Con tutte le wave chiuse e prima della chiusura del programma (CC_PROGRAM_CLOSE, che lo controlla) il cliente riceve il documento finale, docs/program/final-report.md: che cosa è cambiato, con i KPI prima e dopo e i diagrammi TO-BE accanto agli AS-IS. Lo fa l'agente di documentazione e diagrammi (nel runtime WOLF A-14, guidato dall'architetto tecnico A-02): scrive solo documenti e diagrammi.
+1. Il registro di oggi: node <skill>/scripts/nova-config.mjs objects <ID del programma> --export docs/program/register-final.json, con il livello di partenza e di oggi di ogni oggetto, i finding rimasti e gli oggetti ritirati. docs/program/register.json resta la fotografia dell'inizio: non si riscrive.
+2. I valori di arrivo, prima del documento: il «dopo» di un KPI è l'ultimo valore del programma, e c'è solo se la misura è stata presa di nuovo. Contali dal registro di oggi e registrali senza riaprire il passo che li ha misurati alla partenza, poi esporta le misure:
+- node .claude/nova/install.mjs amend CR_GOVERN --evidence "<registro Clean Core a fine programma>" --volume FINDINGS_OPEN=<n> --volume CC_LEVEL_A=<n> --volume CC_LEVEL_B=<n> --volume CC_LEVEL_C=<n> --volume CC_LEVEL_D=<n> --volume CC_LEVEL_UNKNOWN=<n> --volume KPI_CLEAN_CORE_SHARE=<percentuale> --volume KPI_TECHNICAL_DEBT=<punteggio> --volume KPI_UNUSED_SHARE=<percentuale> --volume KPI_BUSINESS_MODIFICATIONS=<n>;
+- node <skill>/scripts/nova-config.mjs volumes <ID del programma> --export docs/program/volumes.json: ogni misura del programma e delle wave, con il passo che l'ha presa. I rapporti delle wave (docs/report.md e docs/lessons.md di ogni wave) e i documenti dei pattern di correzione (docs/patterns/ di ogni wave) sono già nel repository.
+3. node <skill>/scripts/program-diagrams.mjs to-be --now docs/program/register-final.json: le stesse viste dell'AS-IS (landscape, custom-code-map, waves, clean-core) con lo stato di arrivo e la partenza accanto, in docs/program/diagrams/to-be-*.drawio con i PNG; poi lo stesso comando con --check, fino a problems: 0. I diagrammi AS-IS restano quelli consegnati con l'analisi (CC_ARCH_DIAGRAMS): non si rigenerano.
+4. node <skill>/scripts/program-docs.mjs final (con --lang en il documento in inglese): scrive o aggiorna docs/program/final-report.md. Le sezioni, in quest'ordine: sintesi; che cosa è stato fatto, wave per wave; KPI prima e dopo (finding aperti, livelli Clean Core A-D, codice ritirato, modifiche al codice SAP); pattern di correzione applicati; deviazioni approvate e ciò che resta; governance dopo il programma; diagrammi TO-BE accanto agli AS-IS; lezioni. I KPI e la tabella per wave vengono dai dati: non si scrivono e non si correggono a mano.
+   - i KPI dicono anche la quota A+B e il debito tecnico (CR_GOVERN);
+5. Scrivi tu le parti che lo script lascia tra i suoi marcatori (commenti HTML author:<nome>:start e author:<nome>:end), e solo quelle: summary (la sintesi), deviations (le deviazioni approvate e ciò che resta, con il motivo), lessons (le lezioni, dalle docs/lessons.md delle wave). Un KPI senza il «prima» o senza il «dopo» dice quale misura manca e quale passo la registra: non si stima. La governance dopo il programma lo script la prende da docs/program/atc-governance.md (CC_ATC_GOVERNANCE)
+   - e anche da docs/program/governance.md (CR_GOVERN).
+6. node <skill>/scripts/program-docs.mjs final --check, fino a problems: 0: tutte le sezioni dell'indice, nessuna sezione e nessuna parte tra i marcatori vuota, documento aggiornato rispetto ai dati.
+7. node <skill>/scripts/program-docs.mjs deliver docs/program/final-report.md --version 1.0: Word e PDF per il cliente in docs/deliverables/, con il marchio del team; poi lo stesso comando con --check.
+Chiudi il passo con l'evidenza dei due controlli (problems: 0 per il documento e per i diagrammi): done CC_FINAL_REPORT --evidence "<esito dei due controlli>".
 
-**Check:** nessun finding bloccante aperto
+**Check:** valori di arrivo registrati nei volumi; docs/program/final-report.md con tutte le sezioni dell'indice, nessuna vuota, aggiornato rispetto ai dati (program-docs.mjs final --check con problems: 0); diagrammi TO-BE generati (program-diagrams.mjs to-be --check con problems: 0); Word e PDF in docs/deliverables
 
-### UI_TESTS · Test QUnit e OPA5 del codice freestyle
+**Output:** docs/program/final-report.md, docs/program/register-final.json, docs/program/diagrams/to-be-*.drawio, docs/deliverables/final-report.docx, docs/deliverables/final-report.pdf
 
-gate · category Testing · skill none: left out by the rigor of the development (STANDARD) (Solo nel livello di rigore Completo: si aggiunge con una scelta sulla funzione) · applies because: Interfaccia utente: SAP Fiori elements
+### CC_PROGRAM_CLOSE · Chiusura del programma
 
-Scrivi i QUnit della logica del frontend (controller, formatter, modelli) e gli OPA5 solo delle viste e delle interazioni che il codice dell'app costruisce; i percorsi utente della specifica sono dell'end-to-end (E2E_A11Y), non si scrivono due volte. Eseguili headless, nello stesso npm test.
+gate, optional · category Audit & release readiness · skill `sap-clean-core-atc` · applies because: Tipologia: Programma di refactoring Clean Core
 
-**Check:** test QUnit e OPA5 verdi in modalità headless
+Il programma si chiude quando tutte le sue wave sono chiuse (il configuratore lo controlla):
+- livello obiettivo raggiunto per ogni unità, o deviazioni approvate; registro Clean Core aggiornato;
+- il documento finale del programma (CC_FINAL_REPORT, segnato fatto: il configuratore rifiuta la chiusura finché non lo è): docs/program/final-report.md c'è e passa il suo controllo (node <skill>/scripts/program-docs.mjs final --check, problems: 0), con i diagrammi TO-BE (node <skill>/scripts/program-diagrams.mjs to-be --now docs/program/register-final.json --check, problems: 0) e Word e PDF in docs/deliverables/; se manca o non passa, il programma non si chiude: torna a quel passo;
+- la governance che resta dopo il programma: S4HANA_READINESS nei controlli ATC regolari, il Runtime Check Monitor pianificato, le esenzioni con il loro approvatore (CC_ATC_GOVERNANCE);
+- nella governance anche la variante Clean Core nei controlli ATC regolari e il blocking mode per le priorità 1 e 2;
+- volumi finali del programma nel configuratore; nel registro degli oggetti nessun oggetto ancora da fare (node <skill>/scripts/nova-config.mjs objects <ID del programma>), o ognuno con la sua deviazione approvata;
+- ogni voce degli elenchi degli ambiti (docs/program/scopes/<ambito>.json) in una wave chiusa o con la sua deviazione dichiarata (decision diversa da ADAPT, con reason): node <skill>/scripts/nova-config.mjs scopes <ID del programma> le conta, e il configuratore rifiuta la chiusura finché una voce resta aperta; ogni ambito scelto ha il suo elenco, mandato anche vuoto per dire che non c'è niente da adattare (il configuratore lo controlla);
+- ogni passo del piano chiuso, fatto o saltato con il motivo (install.mjs done o skip): il configuratore rifiuta la chiusura finché un passo resta aperto e li elenca;
 
-### E2E_A11Y · End-to-end e accessibilità
+**Check:** wave chiuse; registro degli oggetti senza oggetti ancora da fare, o con deviazioni approvate; ogni voce degli elenchi degli ambiti in una wave chiusa o con la sua deviazione; documento finale del programma presente e verificato (program-docs.mjs final --check)
+livello obiettivo raggiunto o deviazioni approvate, registro aggiornato
 
-gate · category Testing · command `/nova-e2e-run` · applies because: Interfaccia utente: SAP Fiori elements
-
-È l'unico livello di test dei percorsi utente: un percorso si scrive una volta, qui.
-Per Fiori elements non si scrivono OPA5 delle pagine generate, che provano il framework; il codice custom (controller extension, building block, formatter) ha i suoi QUnit nello stesso npm test.
-Se l'app ha già una suite OPA5 o QUnit, la esegui nella stessa esecuzione, non la riscrivi.
-Con il rigore Standard basta un end-to-end di fumo: il percorso principale della richiesta (aprire l'elenco, aprire un dettaglio, la modifica o l'azione principale, salvare), e l'accessibilità con axe sulla pagina iniziale e su un dettaglio. Tutti i percorsi e la misura completa dell'accessibilità sono del rigore Completo, o di una richiesta esplicita.
-Con /nova-e2e-create scrivi i percorsi principali della richiesta, poi eseguili con /nova-e2e-run in locale: con cds watch e i dati di prova, o con il mock server di SAP Fiori tools (per un'app UI5 Web Components il dev server del framework). Il deploy viene dopo: sull'app deployata li ripeti nella verifica dall'URL o dal site (APP_URL_CHECK, WORKZONE_CHECK).
-Il runner si sceglie una volta per progetto e si scrive in docs/technical.md: Playwright con playwright-praman (selettori sul registro dei controlli UI5, helper per List Report e Object Page, regressione visiva sui temi Horizon; con /praman-plan, /praman-generate e /praman-heal) oppure wdi5 su WebdriverIO, con i selettori di OPA5 e del Test Recorder di UI5. Se l'app ha già una suite wdi5, si resta su wdi5.
-
-**Check:** flussi end-to-end verdi; nessuna violazione axe seria o critica
-
-### CI_PIPELINE · Pipeline CI con i gate
-
-action · category Build, deploy, CI/CD & operations · skill `sap-btp-developer-guide` · applies because: Stack: Cloud Foundry
-
-Configura la pipeline, con cds add github-actions oppure SAP Continuous Integration and Delivery. I passi sono:
-1. npm ci;
-2. lint:
-- UI5 linter ed ESLint;
-3. test (npm test, la stessa suite dei passi di test, senza una seconda suite della pipeline);
-4. controlli di sicurezza;
-6. mbt build e deploy nello space di sviluppo del landscape (PLAYBOOK.md, SAP BTP landscape), attivo solo dopo che il primo deploy a mano (CF_DEPLOY_DEV) è riuscito;
-8. con SAP Cloud Transport Management, upload dello stesso archivio sul nodo di sviluppo, che lo porta in coda al nodo di test: si attiva quando CTMS_SETUP ha creato i nodi.
-Un gate che fallisce blocca il merge e il deploy. Le credenziali di deploy vanno solo nei segreti della pipeline, mai un utente personale:
-- un utente tecnico di piattaforma con il ruolo Space Developer nello space e la service key dell'istanza di cTMS per l'upload;
-Se il cliente ha una pipeline Jenkins o GitHub Actions con Project Piper, usa i suoi step invece di scriverne di nuovi: tmsUpload e tmsExport per SAP Cloud Transport Management; per BTP ABAP environment abapEnvironmentRunATCCheck, abapEnvironmentRunAUnitTest e abapEnvironmentPullGitRepo verso il sistema di test; con gCTS on-premise gctsExecuteABAPQualityChecks e gctsExecuteABAPUnitTests. La pipeline la esegue il cliente con le sue credenziali; l'import in produzione resta a chi la amministra, dopo GO_LIVE_APPROVAL.
-
-**Output:** .github/workflows/*.yml
-
-**SAP documentation:** https://cap.cloud.sap/docs/guides/deploy/cicd
-
-### DEPLOY_PREREQS · Prerequisiti del deploy nel subaccount di sviluppo
-
-gate · category Build, deploy, CI/CD & operations · skill `mcp-btp-admin` · applies because: Stack: Cloud Foundry
-
-Prima del primo deploy, e di ogni deploy che aggiunge un servizio, ricontrolla sul subaccount di sviluppo del landscape (PLAYBOOK.md, SAP BTP landscape) quello che il deploy usa, in sola lettura con btp-administration (o la btp CLI, come in BTP_ENVIRONMENT) o con la CLI btp. Il deploy non si lancia per scoprire cosa manca: un errore del deploy su un prerequisito vuol dire che questo controllo è stato saltato.
-- ogni risorsa del mta.yaml (o del chart): servizio e piano hanno l'entitlement e la quota liberi nel subaccount (btp list accounts/entitlement); un'istanza che esiste già ha lo stesso piano;
-- la trust del subaccount con il tenant IAS del landscape, attiva (Security › Trust Configuration): gli utenti dell'app e quelli di test vengono da lì;
-- l'abbonamento a SAP Build Work Zone nell'edizione del profilo, in stato Subscribed (btp list accounts/subscription), una sola trust IAS attiva nel subaccount e la role collection di amministrazione del site (Launchpad_Admin, o quelle dell'advanced edition) assegnata a chi configura il site;
-- la destination dell'HTML5 application repository a livello di subaccount, con HTML5Runtime_enabled (LAUNCHPAD_BTP), se il contenuto non arriva da workzone/cdm.json;
-- lo space di sviluppo esiste e il tuo utente è Space Developer;
-Se manca qualcosa fermati prima del deploy: con la conferma dell'utente lo aggiunge chi ne ha i diritti, come in BTP_ENVIRONMENT (trust e abbonamenti li fa l'amministratore del subaccount), poi ripeti il controllo. Nel rapporto del passo scrivi ogni voce con il suo esito.
-
-**Fallback:** cli-btp, when the skill cannot run
-
-**Check:** ogni servizio e piano del mta.yaml o del chart ha entitlement e quota; trust IAS del subaccount attiva
-SAP Build Work Zone sottoscritto, una sola trust IAS attiva, role collection di amministrazione assegnata
-
-**SAP documentation:** https://help.sap.com/docs/BTP/65de2977205c403bbc107264b8eccf4b/2d167cbbcec4417486d4f3fdfffa58e1.html
-
-### CF_BUILD · Archivio MTA
-
-gate · category Build, deploy, CI/CD & operations · skill `cli-mbt` · applies because: Stack: Cloud Foundry
-
-Congela le dipendenze (npm install --package-lock-only) e committa il lockfile.
-Costruisci l'archivio con mbt build -t gen --mtar mta.tar: lo stesso archivio va poi in test e in produzione.
-Quello che cambia fra gli ambienti va in un descrittore di estensione per ambiente (dev.mtaext, test.mtaext, prod.mtaext): piani dei servizi (per esempio PostgreSQL free in sviluppo, standard o premium in test e produzione), memoria e istanze, URL e nomi delle destination; si passa con cf deploy mta.tar -e <ambiente>.mtaext, o sul nodo di SAP Cloud Transport Management (CTMS_SETUP). Nessun segreto nei .mtaext: le credenziali restano nei servizi e nelle destination.
-Nel mta.yaml:
-- un modulo che è un workspace npm della root (per esempio il modulo html5 dell'app) si costruisce solo con npm run build, senza npm ci: npm ci nel workspace cancella il node_modules della root e mbt sparisce (Error 127).
-Prima della build, npm audit --omit=dev --audit-level=high in ogni cartella con un package-lock.json (root, router, app, moduli dell'MTA): un modulo nuovo porta un lockfile nuovo, e SUPPLY_CHAIN si riapre (install.mjs reopen SUPPLY_CHAIN).
-Errori tipici: package-lock.json mancante (npm ci fallisce dentro mbt), disk-quota troppo bassa nel mta.yaml.
-
-**Check:** mbt build senza errori; gen/mta.tar presente; un .mtaext per ogni ambiente del landscape; npm audit senza vulnerabilità alte o critiche in ogni lockfile
-
-**Output:** gen/mta.tar, *.mtaext
-
-**SAP documentation:** https://cap.cloud.sap/docs/guides/deploy/to-cf
-
-### CF_DEPLOY_DEV · Deploy su Cloud Foundry (sviluppo)
-
-action · category Build, deploy, CI/CD & operations · skill `cli-cf` · applies because: Stack: Cloud Foundry
-
-Accedi allo space di sviluppo del landscape (PLAYBOOK.md, SAP BTP landscape: API endpoint, org, space):
-- cf login -a <API endpoint> --sso con il tuo utente, oppure, con un utente tecnico, cf api e cf login --origin;
-- poi cf target -o <org> -s <space>; cf target deve mostrare l'org e lo space del landscape, non quelli di un altro progetto (NOVA compreso).
-Fai il deploy solo con DEPLOY_PREREQS superato: trust IAS, abbonamenti ed entitlement vengono prima del deploy, mai dopo un suo errore.
-Fai il deploy con cf deploy gen/mta.tar (plugin MultiApps). cds up fa build e deploy insieme, ma non conserva l'archivio per il trasporto.
-Non fare mai il deploy nello space di produzione: quello passa dal rilascio.
-
-**SAP documentation:** https://cap.cloud.sap/docs/guides/deploy/to-cf
-
-### CF_ROLES_DEV · Ruoli agli utenti di test (Cloud Foundry)
-
-action · category Build, deploy, CI/CD & operations · skill `mcp-btp-admin` · applies because: Stack: Cloud Foundry
-
-Nel subaccount di sviluppo del landscape, dopo il deploy, i ruoli della matrice (AUTH_MATRIX) arrivano agli utenti di test, uno per ruolo, sempre dopo la conferma dell'utente. Gli utenti sono utenti applicativi dell'identity provider del subaccount (il tenant IAS del landscape), non utenti di piattaforma.
-Restano da assegnare le role collection del site di SAP Build Work Zone (WORKZONE_SITE_DEV).
-Nel subaccount di produzione le assegna chi lo amministra, non il builder.
-
-**Fallback:** cli-btp, when the skill cannot run
-
-**SAP documentation:** https://help.sap.com/docs/BTP/65de2977205c403bbc107264b8eccf4b/2d167cbbcec4417486d4f3fdfffa58e1.html
-
-### CF_DEPLOY_CHECK · Verifica del deploy su Cloud Foundry
-
-gate · category Build, deploy, CI/CD & operations · skill `cli-cf` · applies because: Stack: Cloud Foundry
-
-Controlla l'MTA con cf mta <id> e cf apps:
-- il router avviato;
-- il deployer HTML5 è terminato e l'app è nell'HTML5 application repository (cf html5-list); la prova dal site è WORKZONE_CHECK;
-Poi verifica gli endpoint:
-I log dell'app arrivano in SAP Cloud Logging (OpenSearch Dashboards dell'istanza cloud-logging) e nessuna app è legata al servizio deprecato application-logs (cf services).
-Con @PersonalData: modifica un dato personale con l'utente di test e trova la voce nell'Audit Log Viewer.
-Davanti a un errore prima raccogli l'evidenza (cf logs --recent, cf dmol, l'x-request-id o il correlation id della risposta, una chiamata diretta all'endpoint), poi fai una sola ipotesi alla volta e la verifichi prima della successiva.
-Il deploy di sviluppo è un controllo di correttezza, non solo un passo operativo: trova difetti che nessun audit della configurazione vede. Ogni wave di modifiche successive che tocca modello, sicurezza, router, MTA o configurazione (le correzioni di un audit, una revisione, una funzione nuova) si chiude con un nuovo deploy di sviluppo e questo controllo: riapri CF_DEPLOY_DEV e CF_DEPLOY_CHECK (install.mjs reopen).
-
-**Check:** cf mta: app avviate
-
-**SAP documentation:** https://cap.cloud.sap/docs/guides/deploy/health-checks
-
-### APP_URL_CHECK · App aperta dal suo URL, con i dati del backend
-
-gate · category Build, deploy, CI/CD & operations · skill `run` · applies because: Modalità: Nuovo sviluppo · Stack: Cloud Foundry · Interfaccia utente: SAP Fiori elements · Pubblicazione dell'app su SAP BTP: Site di SAP Build Work Zone, standard edition
-
-Con un utente di test apri l'URL dell'app (con un site, prima di metterla nel site: è la verifica che non dipende da SAP Build Work Zone): quello dell'application router (su Cloud Foundry cf app <router>, su Kyma l'host dell'APIRule) o quello di Application Frontend (cockpit, HTML5 › Application Frontend):
-- senza sessione il browser va al login dell'identity provider delle applicazioni, poi torna sull'app;
-- l'app parte dal welcomeFile, con la versione SAPUI5 prevista, e legge i dati del backend con l'identità dell'utente (con SAP S/4HANA, principal propagation);
-- un utente senza la role collection o il gruppo dell'app riceve 403 dal servizio;
-- nella console del browser non ci sono errori, e le chiamate di scrittura passano il token CSRF.
-
-**Check:** dall'URL: login, app avviata, dati letti con l'utente di test, 403 senza ruolo; console senza errori
-
-**SAP documentation:** https://help.sap.com/docs/BTP/65de2977205c403bbc107264b8eccf4b/01c5f9ba7d6847aaaf069d153b981b51.html
-
-### WORKZONE_SITE_DEV · App nel site di SAP Build Work Zone (sviluppo)
-
-action · category Build, deploy, CI/CD & operations · skill `sap-fiori-tools` · applies because: Modalità: Nuovo sviluppo · Stack: Cloud Foundry · Interfaccia utente: SAP Fiori elements · Pubblicazione dell'app su SAP BTP: Site di SAP Build Work Zone, standard edition
-
-Dopo il deploy, nel site di sviluppo di SAP Build Work Zone:
-Con workzone/cdm.json il content provider si crea una volta in Channel Manager e poi si aggiorna da solo; con il provider HTML5 Apps, a ogni deploy:
-1. in Channel Manager aggiorna il provider HTML5 Apps, che legge l'HTML5 application repository;
-2. dal Content Explorer aggiungi l'app al contenuto del site;
-3. aggiungila al catalogo e al ruolo del site; con WORKZONE_VIEW=GROUPS anche al gruppo, con SPACES_PAGES allo space e alla page del ruolo (dal cdm.json, o nell'editor di spaces e pages del site con il provider HTML5 Apps), e attiva la vista a spaces e pages nelle impostazioni del site;
-4. il ruolo del site genera una role collection nel subaccount: assegnala agli utenti di test con btp-administration (o la btp CLI, come in BTP_ENVIRONMENT), dopo la conferma dell'utente, come quelle dell'app (CF_ROLES_DEV o KYMA_ROLES_DEV).
-
-**Output:** site di sviluppo con app, catalogo, ruolo e gruppo o page
-
-**SAP documentation:** https://help.sap.com/docs/SAP_FIORI_tools/17d50220bcd848aa854c9c182d65b699/41e63bde991a485ea362fc5ba35cf5bc.html
-
-### WORKZONE_CHECK · App aperta dal site, con i dati del backend
-
-gate · category Build, deploy, CI/CD & operations · skill `run` · applies because: Modalità: Nuovo sviluppo · Stack: Cloud Foundry · Interfaccia utente: SAP Fiori elements · Pubblicazione dell'app su SAP BTP: Site di SAP Build Work Zone, standard edition
-
-Con un utente di test, apri il site di sviluppo di SAP Build Work Zone:
-- il tile dell'app c'è, nel catalogo e con il ruolo previsti, e nel gruppo o, con spaces e pages, sulla page prevista dello space del ruolo;
-- l'app parte dal tile e legge i dati del backend con l'identità dell'utente (con SAP S/4HANA, principal propagation: i dati sono quelli che l'utente vede nel sistema);
-- con la content federation, nello stesso site compaiono anche le app di SAP S/4HANA dei suoi ruoli.
-Nella console del browser non ci sono errori.
-
-**Check:** dal site: tile presente, app avviata, dati letti con l'utente di test; console senza errori
-
-**SAP documentation:** https://help.sap.com/docs/SAP_FIORI_tools/17d50220bcd848aa854c9c182d65b699/41e63bde991a485ea362fc5ba35cf5bc.html
-
-### APP_PERFORMANCE · Prestazioni dell'app
-
-gate · category Build, deploy, CI/CD & operations · skill none: left out by the rigor of the development (STANDARD) (Solo nel livello di rigore Completo: si aggiunge con una scelta sulla funzione) · applies because: Interfaccia utente: SAP Fiori elements
-
-Misura le prestazioni sull'app deployata nello sviluppo, dal suo URL o dal site (APP_URL_CHECK, WORKZONE_CHECK), non sull'anteprima locale: in locale mancano rete, autenticazione e build di produzione, e le misure non dicono nulla sulle soglie.
-Misura i flussi principali della specifica, con i dati di prova realistici: tempo al primo contenuto utile della pagina iniziale e dell'object page, numero e dimensione delle richieste, richieste OData in $batch, $select ed $expand senza campi inutili, growing o paginazione sulle tabelle.
-Verifica la checklist SAPUI5: bootstrap asincrono, Component-preload generato dalla build, librerie del manifest solo quelle usate, viste caricate in modo lazy.
-Registra le misure e le soglie del catalogo NFR (REQUIREMENTS_SPEC) in docs/technical.md.
-
-**Check:** misure registrate; ogni soglia NFR rispettata o scostamento approvato
-
-**Output:** docs/technical.md
-
-**SAP documentation:** https://ui5.sap.com/#/topic/9c6400e
-
-### OBSERVABILITY · Log, metriche e allarmi
-
-action · category Build, deploy, CI/CD & operations · skill `sap-btp-cloud-logging` · applies because: Stack: Cloud Foundry
-
-Collega l'applicazione a SAP Cloud Logging (servizio cloud-logging): log strutturati, metriche e allarmi sugli errori. Prevedi il controllo di salute.
-Mai SAP Application Logging Service (servizio application-logs): è uscito dagli Eligible Cloud Services il 31/07/2025 (SAP Note 3557260) e non si rinnova; il suo successore è SAP Cloud Logging. Le skill che lo propongono ancora (per esempio le guide di piattaforma, con cf create-service application-logs) vanno seguite su SAP Cloud Logging. Se il progetto ha già un'istanza o un binding application-logs, migralo a cloud-logging e scrivilo nel rapporto del passo.
-Piani di cloud-logging: dev solo per lo sviluppo; standard o large per test e produzione, dimensionati sul volume dei log e sulla conservazione (7 giorni di default).
-Cloud Foundry: istanza cloud-logging con ingest_otlp abilitato nel mta.yaml, legata al servizio, al sidecar MTX e all'application router.
-Con SAP Cloud ALM (CLOUD_ALM) strumenta il servizio con OpenTelemetry di SAP: dipendenza @sap/xotel-agent-ext-js dal registry SAP (credenziali in .npmrc fuori dal repository), NODE_ARGS=-r @sap/xotel-agent-ext-js nello start, SAP_CALM_SERVICE_NAME e SAP_CALM_SERVICE_TYPE nel mta.yaml o nel values.yaml, binding alla destination CALM_datacollector del subaccount (creata dopo la conferma dell'utente), e, con l'application router del progetto, FESR dal router per il Real User Monitoring. La 2.x dell'agente non convive con @cap-js/telemetry 1.x.
-Per un job, il run log di SAP Job Scheduling service. Credenziali e certificati da rinnovare vanno nella tabella di docs/technical.md (TECH_DOCS).
-
-### CALM_OPERATIONS · Registrazione e monitoraggio in SAP Cloud ALM
-
-action · category Build, deploy, CI/CD & operations · skill `mcp-calmcp` · applies because: SAP Cloud ALM: Sì · Piattaforma: SAP BTP
-
-Verifica che il sistema o il servizio di produzione sia registrato in Landscape Management di SAP Cloud ALM, e prepara per l'amministratore di Cloud ALM i casi d'uso da attivare; segui solo le voci dello sviluppo:
-- Cloud Foundry e Kyma: l'app strumentata con OpenTelemetry (OBSERVABILITY), Health e Integration & Exception Monitoring del subaccount, e il Real User Monitoring per un'app con UI;
-Per ogni caso d'uso definisci filtri (servizio OData, BSP, iFlow, topic, oggetto di application log, job), eventi, soglie e destinatari degli allarmi, e l'azione dell'evento: e-mail ai destinatari registrati in Notification Management, un ticket verso lo strumento ITSM del cliente (External API Management) o un operation flow; le situazioni passano dall'Intelligent Event Processing. Un servizio non SAP o non strumentato può mandare metriche, log e tracce con le Raw Data Inbound API (OpenTelemetry): è una scelta dell'architettura, scritta in docs/architecture.md. Scrivi in docs/technical.md cosa si monitora e chi riceve gli allarmi. Il server MCP di Cloud ALM legge soltanto, e per registrazione, attivazione e allarmi non esistono API pubbliche: li fa a mano l'amministratore di Cloud ALM, dopo la conferma dell'utente, dalla lista di consegna di nova-calm-write (references/operations-handover.md).
-
-**Output:** docs/technical.md, sezione Monitoraggio
-
-**SAP documentation:** https://support.sap.com/en/alm/sap-cloud-alm/operations/expert-portal/integration-monitoring/int-mon-content.html
-
-### RELEASE_AUDIT · Audit di rilascio
-
-gate · category Audit & release readiness · command `/nova-audit-all` · applies because: Interfaccia utente: SAP Fiori elements
-
-Prima dell'audit riesegui i controlli scaduti: `install.mjs status` (come `ready` e `next`) elenca come stale i gate di lint, audit, test, sicurezza e dipendenze chiusi prima di commit che hanno cambiato file del progetto fuori da .claude/ (per esempio uno script aggiunto dopo LINT, che rompe npm run lint). Rieseguili sul codice di adesso e registra il nuovo esito con `install.mjs amend <passo> --evidence`; se falliscono correggi e rieseguili. L'audit parte solo senza gate stale, e un gate stale non si cita come evidenza.
-Con ogni rigore, Completo compreso, l'audit di rilascio non rifà gli audit dei passi già chiusi sullo stesso codice (SECURITY_REVIEW, APP_AUDIT, CODE_REVIEW, I18N_COMPLETENESS, /nova-ux-quality di E2E_A11Y, i controlli del giro): ne cita i rapporti con il loro commit e ricontrolla solo il diff da quel commit (git diff <commit> HEAD -- <percorsi che l'audit misura>) e il registro dei rilievi pendenti. Se il diff è vuoto (git diff --quiet) il rapporto del passo vale com'è; se non lo è, l'audit rivede solo i file cambiati.
-Lo stesso per i controlli: `install.mjs ready` elenca quelli passati sullo stesso identico codice (lint, ATC, sicurezza, dipendenze), con la loro evidenza. Quell'esito vale: citalo nel rapporto, non rieseguirlo.
-Con il rigore Rapido o Standard esegui solo gli audit che nessun passo ha fatto, ciascuno con il suo comando.
-Il rapporto riporta, per ogni audit, se è citato (passo, rapporto, commit, esito del diff) o eseguito, gli audit non eseguiti con il motivo, e i requisiti della richiesta coperti dai test. Si chiude solo senza finding bloccanti aperti, nel registro come nel diff.
-
-**Check:** nessun finding bloccante aperto nel report di audit
-
-**Output:** docs/audit/<data>-nova-audit-all.md
-
-### CTMS_SETUP · SAP Cloud Transport Management per l'app
-
-action · category Audit & release readiness · skill `sap-btp-cloud-transport-management` · applies because: Stack: Cloud Foundry · Piattaforma: SAP BTP
-
-Una volta per landscape, prima del primo trasporto, e poi per ogni app i suoi nodi. Il subaccount di cTMS è quello dei trasporti del landscape (PLAYBOOK.md, SAP BTP landscape: Transports): SAP chiede un subaccount amministrativo centrale, mai il global account o il subaccount di SAP Cloud ALM. Se lo sviluppo non ne ha uno, chiedilo allo sviluppatore e fallo registrare. Tutto quello che segue lo fa, dopo la conferma dell'utente, chi amministra quel subaccount con il proprio utente; tu prepari la lista esatta e poi verifichi in sola lettura con btp-administration (o la btp CLI, come in BTP_ENVIRONMENT).
-Nel subaccount dei trasporti, una volta:
-- l'abbonamento a Cloud Transport Management e un'istanza del servizio (piano standard) con la sua service key, per l'upload della pipeline e, con SAP Cloud ALM, per la sua destination;
-- le role collection di cTMS (Administrator, Landscape Operator, Import Operator, Export Operator, Viewer) a chi disegna il landscape e a chi importa: import in produzione solo a chi la amministra.
-Per l'app, nel subaccount dei trasporti:
-- una destination per ogni nodo di destinazione, verso il SAP Cloud Deployment service dello space di test e di produzione: URL https://deploy-service.cf.<dominio>/slprot/<org>/<space>/slp (dominio dall'API endpoint del subaccount di destinazione, org e space del landscape, con la codifica URL dei caratteri speciali), autenticazione OAuth2Password con Client ID cf, Token Service URL https://login.cf.<dominio>, un utente tecnico di piattaforma con Space Developer nello space di destinazione; la password la inserisce l'amministratore nel cockpit, mai nel repository o nella chat;
-- i nodi: <APP>_DEV con Allow Upload to Node (sorgente, niente destination), <APP>_TEST e <APP>_PROD con content type Multitarget Application e la loro destination; la rotta DEV → TEST → PROD;
-- una prova con un archivio di prova: upload sul nodo di sviluppo, import in test, stato Succeeded.
-L'upload lo fa la pipeline (CI_PIPELINE) con la service key dell'istanza, nei segreti della pipeline, o a mano dal nodo di sviluppo.
-Con SAP Cloud ALM (il tenant del landscape), nel subaccount in cui è sottoscritto SAP Cloud ALM chi lo amministra crea la destination CALM_FTR_CTMS_<suffisso> (tipo HTTP, Internet, OAuth2ClientCredentials, URL uri, client ID e secret e Token Service URL con /oauth/token dalla service key dell'istanza di cTMS): il nome non si cambia più, e mai due destination verso la stessa istanza. Entro qualche minuto i trasporti compaiono nell'app Features con il nome della destination come prefisso, e il deploy in test e produzione si fa dalla feature (ALM_FEATURE). Un'istanza di cTMS di produzione si collega solo al tenant di SAP Cloud ALM di produzione.
-
-**Fallback:** mcp-btp-admin, cli-btp, when the skill cannot run
-
-**Check:** nodi DEV, TEST e PROD con la rotta e le destination verso gli space; upload di prova importato in test
-i trasporti visibili nell'app Features di SAP Cloud ALM
-
-**Output:** docs/technical.md, sezione Trasporti
-
-**SAP documentation:** https://help.sap.com/docs/TRANSPORT_MANAGEMENT_SERVICE/7f7160ec0d8546c6b3eab72fb5ad6fd8/d2005d5d2fc346b98eff7146107243fc.html
-
-### CF_DEPLOY_TEST · Deploy nel subaccount di test (Cloud Foundry)
-
-action · category Audit & release readiness · skill `sap-btp-cloud-transport-management` · applies because: Stack: Cloud Foundry · Piattaforma: SAP BTP
-
-Porta nel subaccount di test del landscape (PLAYBOOK.md, SAP BTP landscape: Test) lo stesso archivio provato in sviluppo, senza un nuovo build. Se lo sviluppo non ha il subaccount di test, chiedilo allo sviluppatore e fallo registrare prima.
-- Prima, in sola lettura con btp-administration (o la btp CLI, come in BTP_ENVIRONMENT), sul subaccount di test gli stessi controlli di BTP_ENVIRONMENT: space dell'app, entitlement e quote dei piani, trust con il tenant IAS di test (uno per sviluppo e test, o il suo); quello che manca lo fa chi amministra il test.
-- Con SAP Cloud ALM l'import in test parte dalla feature (ALM_FEATURE).
-- Il deploy: con SAP Cloud Transport Management l'archivio caricato sul nodo di sviluppo è in coda al nodo di test, e si importa da lì; senza cTMS la pipeline fa cf deploy nello space di test con il suo utente tecnico.
-- Dopo il deploy le stesse verifiche di CF_DEPLOY_CHECK sull'URL di test, e i ruoli della matrice agli utenti del collaudo, dati da chi amministra il test (gruppi IAS o role collection).
-
-**Fallback:** cf-cli, when the skill cannot run
-
-**Check:** app avviata nel subaccount di test dallo stesso archivio; /health 200; utenti del collaudo con i loro ruoli
-
-**SAP documentation:** https://help.sap.com/docs/TRANSPORT_MANAGEMENT_SERVICE/7f7160ec0d8546c6b3eab72fb5ad6fd8/d2005d5d2fc346b98eff7146107243fc.html
-
-### TEST_SYSTEM_CONFIG · Configurazione del sistema di test
-
-action · category Audit & release readiness · skill `mcp-btp-admin` · applies because: Piattaforma: SAP BTP
-
-Il trasporto porta gli oggetti, non la configurazione dei sistemi, e il collaudo ne ha bisogno: prima di UAT_TEST prepara per il sistema o il tenant di test la lista di quello che va ricreato, con i valori del test e senza segreti, e consegnala a chi lo amministra; tu poi verifichi in sola lettura. Solo le voci dello sviluppo:
-- app su SAP BTP: la trust del subaccount con il tenant IAS del landscape e l'identity provider degli utenti applicativi; le destination create a mano nel subaccount (quelle dell'MTA o del chart arrivano con il deploy); i gruppi IAS del test e le loro assegnazioni alle policy AMS o alle role collection;
-- la destination CALM_datacollector del subaccount di test per il monitoraggio (OBSERVABILITY);
-Scrivi in docs/technical.md la lista con l'esito della verifica.
-
-**Fallback:** cli-btp, when the skill cannot run
-
-**Check:** ogni configurazione della lista presente nel sistema di test, verificata in sola lettura
-
-**Output:** docs/technical.md, sezione Configurazione per ambiente
-
-**SAP documentation:** https://help.sap.com/doc/92f2c1b209a243639a63769070b0dd58/s4hana_cloud/en-US/6e28a25c7dcd4aa395328b1784736547.pdf
-
-### CALM_TEST · Test e qualità nella feature di SAP Cloud ALM
-
-action · category Audit & release readiness · skill `nova-calm-write` · applies because: SAP Cloud ALM: Sì · Piattaforma: SAP BTP · Consegna dello sviluppo: Progetto del cliente
-
-Quando lo sviluppo è nel sistema o nel subaccount di test, con nova-calm-write (§2, §4, §10), in dry-run e con la conferma di chi ha il ruolo nel progetto:
-- la feature a In Testing (set-feature-status IN_TESTING: la consegna al test, ruolo Developer o project lead);
-- i test case manuali del collaudo, uno per user story del flusso principale, con attività e azioni dai criteri Given/When/Then e il riferimento alla specifica, legati alla user story (TaskAssignments della Test Cases API, con il corpo della specifica CALM_TM, o nell'app); il test plan e la sua esecuzione li prepara e li conduce il test manager nelle app Test Preparation e Test Execution: tu gli dai l'elenco dei test case e delle user story che coprono;
-- le evidenze della qualità nella feature: gli esiti della CI (ci-evidence, con il report JUnit e il link all'esecuzione) e il risultato ATC dello sviluppo con i finding per priorità (add-feature-reference); Cloud ALM non riceve risultati di test via API;
-- un test fallito che non si corregge nella stessa sessione diventa un difetto (create-defect, legato alla feature con assign-task-feature), e la feature torna a In Implementation finché il difetto non è chiuso.
-Le scritture vanno nel registro docs/alm/calm-log.md.
-
-**Fallback:** mcp-calmcp, when the skill cannot run
-
-**Check:** feature In Testing con i test case del collaudo legati alle user story, le evidenze della CI e dell'ATC; ogni difetto aperto legato alla feature
-
-**Output:** docs/alm/calm-log.md
-
-**SAP documentation:** https://help.sap.com/docs/CloudALM/cc59d0e81b41459dacc138c99c0eba76/f5a18b8e81d0492c82eba16fb7dfac62.html
-
-### UAT_TEST · Collaudo nel sistema di test
-
-gate · category Audit & release readiness · command `/nova-e2e-run` · applies because: Piattaforma: SAP BTP
-
-Prima dell'approvazione del rilascio il referente funzionale esegue nel sistema o nel tenant di test i test di accettazione della specifica, sullo stesso contenuto che andrà in produzione; tu prepari gli script di test dalla specifica e registri l'esito che ti dà, a scelta (superato, superato con rilievi, non superato):
-- Cloud Foundry: il subaccount di test con lo stesso archivio di CF_DEPLOY_TEST;
-Con SAP Cloud ALM il referente esegue i test case del collaudo preparati in CALM_TEST nell'app Test Execution, dove il loro esito resta; un test non superato è un difetto legato alla feature.
-Tu prepari gli script dai criteri di accettazione, esegui solo lo smoke end-to-end di supporto sull'ambiente di test e raccogli le evidenze; l'esito del collaudo lo dà il referente.
-Via governata per lo smoke end-to-end di supporto sull'ambiente di test: non ha un endpoint configurato per questo sistema, quindi se ne occupa una persona con l'utente di test (le chiamate e le transazioni di prova) e tu alleghi l'evidenza in docs/evidence/ con chi e quando; non usare Nova ARC-1 e non cercare un'altra strada.
-
-**Check:** sviluppo nel sistema di test; test di accettazione superati, con l'esito registrato dal referente funzionale; con SAP S/4HANA, collegamento al sistema di test verificato
-
-**SAP documentation:** https://help.sap.com/docs/TRANSPORT_MANAGEMENT_SERVICE/7f7160ec0d8546c6b3eab72fb5ad6fd8/d2005d5d2fc346b98eff7146107243fc.html
-
-### ALM_FEATURE · Feature di SAP Cloud ALM pronta al deploy
-
-action · category Audit & release readiness · skill `mcp-calmcp` · applies because: SAP Cloud ALM: Sì · Piattaforma: SAP BTP · Consegna dello sviluppo: Progetto del cliente
-
-Dopo il collaudo e prima dell'approvazione del rilascio, con il server MCP di Cloud ALM in sola lettura verifica che la feature dello sviluppo abbia requisito, user story, test del flusso principale con l'esito in Test Execution, nessun difetto aperto e tutti i veicoli di trasporto, secondo il target:
-- SAP BTP (MTA, SAP Integration Suite, SAP Build, SAP HANA Cloud, SAP Analytics Cloud e SAP Datasphere, BTP ABAP con Export Commit): le richieste di SAP Cloud Transport Management, che vede con la destination CALM_FTR_CTMS_<suffisso> creata nel subaccount di SAP Cloud ALM verso l'istanza di cTMS del subaccount dei trasporti (CTMS_SETUP); assegna alla feature ogni richiesta dell'app.
-Con nova-calm-write, prima in dry-run e poi con la conferma di chi ha il ruolo Tester nel progetto, aggiungi le evidenze che mancano (ci-evidence) e porti la feature a Successfully Tested (set-feature-status SUCCESSFULLY_TESTED) e le user story collaudate al loro stato chiuso. La feature Successfully Tested, con il pacchetto delle evidenze, va a GO_LIVE_APPROVAL; dopo l'approvazione il Change Manager la porta a Ready for Production nell'app Features (l'API non lo consente), e il Deployment Manager fa il deploy dalla feature e lo conferma (Deployed): sono passi di persone, mai dell'agente. La configurazione dei sistemi (/SDF/ALM_SETUP, TMS) la fa il loro amministratore (Basis).
-
-**Check:** feature con requisito, test ed esito, nessun difetto aperto, ogni trasporto o richiesta di cTMS assegnato; stato Successfully Tested
-
-**SAP documentation:** https://help.sap.com/docs/CloudALM/877c96cf971648b09ee0d0a64f7f4fef/6e55eba7e9d04547ad8118b500cee2a2.html
-
-### ROLLBACK_PLAN · Piano di ripristino del rilascio
-
-action · category Audit & release readiness · skill `cf-cli` · applies because: Stack: Cloud Foundry
-
-Prima di GO_LIVE_APPROVAL scrivi in docs/technical.md come si torna indietro:
-- rilascio con cf deploy --strategy blue-green e --backup-previous-version (rollback-mta è sperimentale), ricordando che servizi legati e contenuto dell'HTML5 application repository non tornano indietro;
-La versione a cui si torna ha il suo tag git. Dalla sessione cloud il push del tag può essere rifiutato (403): prepara per l'utente le istruzioni (GitHub, Releases › Draft a new release, nome del tag, Target sul commit rilasciato, con l'hash) invece di provarci, e scrivi in docs/technical.md il tag quando esiste.
-Prova il ripristino una volta nel subaccount di test.
-
-**Challengers:** sap-btp-cloud-transport-management (challenge optional)
-
-**Check:** piano di ripristino in docs/technical.md, provato in test
-
-**Output:** docs/technical.md
-
-**SAP documentation:** https://github.com/SAP-docs/btp-cloud-platform/blob/main/docs/50-administration-and-ops/multitarget-application-commands-for-the-cloud-foundry-environment-65ddb1b.md
-
-### GO_LIVE_APPROVAL · Approvazione del rilascio in produzione
-
-approval · category Audit & release readiness · skill none: a person's, prepare the evidence and ask them with choices · applies because: Piattaforma: SAP BTP · Consegna dello sviluppo: Progetto del cliente
-
-Presenta al responsabile del rilascio le evidenze dei gate (il report di audit, se il piano ha l'audit di rilascio), gli esiti dei test, la lista delle modifiche e chiedi l'approvazione esplicita della data e della finestra di rilascio.
-Prima di chiedere l'approvazione prepara il pacchetto di evidenze in un solo documento o nella pull request, con i link; l'approvazione la dà chi decide il passo, esplicitamente: l'agente della squadra con l'autorità quando decide la squadra, altrimenti la persona indicata; tu la registri (chi, data, motivazione, riferimento) senza impostare tu stati che la rappresentano. Il pacchetto: il report di /nova-audit-all (RELEASE_AUDIT), l'esito di UAT_TEST, le richieste di trasporto o la feature, le modifiche della pull request e il piano di rientro.
-Con SAP Cloud ALM, dopo l'approvazione la persona imposta la feature a Ready for Production nell'app Features: non si imposta via API.
-
-**Check:** approvazione del responsabile del rilascio
-
-### BTP_PROD_ENVIRONMENT · Ambiente SAP BTP di produzione pronto
-
-gate · category Audit & release readiness · skill `mcp-btp-admin` · applies because: Piattaforma: SAP BTP
-
-Prima del rilascio confronta con btp-administration (o la btp CLI, come in BTP_ENVIRONMENT), in sola lettura, il subaccount di produzione del landscape con quello di test (PLAYBOOK.md, SAP BTP landscape: Production e Test); se lo sviluppo non ha il subaccount di produzione, chiedilo allo sviluppatore e fallo registrare:
-- ambiente o abbonamento del target, entitlement e quote dei piani dello sviluppo;
-- destination e trust verso i sistemi di produzione;
-- role collection per gli utenti di produzione, mappate a gruppi del tenant IAS di produzione (PROD_ROLE_ASSIGNMENTS);
-- trust con il tenant IAS di produzione e, solo per la tipologia, il broker degli eventi, le capability e le role collection di SAP Integration Suite, SAP Job Scheduling service, Forms service by Adobe, SAP Audit Log; per Joule la formation di produzione (Joule, SAP Build build-default, IAS e il tenant SAP S/4HANA di produzione) in stato Ready: una sottoscrizione di Joule si integra con un solo tenant per prodotto.
-Quello che manca lo fa chi amministra la produzione, con il proprio utente, dopo l'approvazione del rilascio: il builder prepara la lista.
-
-**Fallback:** cli-btp, when the skill cannot run
-
-**Check:** il subaccount di produzione ha ambiente, entitlement, destination e role collection dello sviluppo
-
-**SAP documentation:** https://help.sap.com/docs/BTP/65de2977205c403bbc107264b8eccf4b/2d167cbbcec4417486d4f3fdfffa58e1.html
-
-### PROD_ROLE_ASSIGNMENTS · Assegnazioni dei ruoli in produzione
-
-action · category Audit & release readiness · skill `mcp-btp-admin` · applies because: Piattaforma: SAP BTP · Consegna dello sviluppo: Progetto del cliente
-
-Da AUTH_MATRIX prepara la lista delle assegnazioni di produzione e consegnala all'amministratore:
-- gruppi IAS di produzione ↔ role collection del subaccount (app e servizi);
-- gruppi IAS di produzione ↔ role collection del site di SAP Build Work Zone;
-- job di Identity Provisioning che li portano nei sistemi (nova-ips-provisioning, in produzione, stampa soltanto il piano).
-Le assegnazioni le esegue l'amministratore di produzione con il proprio utente, dopo che i ruoli sono arrivati in produzione con il rilascio; la verifica in sola lettura è PROD_ROLES_CHECK, dopo il rilascio.
-
-**Fallback:** cli-btp, nova-ips-provisioning, when the skill cannot run
-
-**Check:** lista delle assegnazioni di produzione consegnata all'amministratore, per ogni ruolo della matrice
-
-**Output:** docs/technical.md, sezione Produzione
-
-**SAP documentation:** https://help.sap.com/docs/BTP/65de2977205c403bbc107264b8eccf4b/2d167cbbcec4417486d4f3fdfffa58e1.html
-
-### RELEASE_CF_PROD · Rilascio in produzione (Cloud Foundry)
-
-action · category Audit & release readiness · skill `sap-btp-cloud-transport-management` · applies because: Stack: Cloud Foundry
-
-Porta nel subaccount di produzione del landscape (PLAYBOOK.md, SAP BTP landscape: Production) lo stesso archivio MTA già provato in test, senza un nuovo build.
-Con SAP Cloud Transport Management (CTMS_SETUP: nodi DEV → TEST → PROD, destination verso il deploy service di ogni space):
-1. l'archivio è quello caricato dalla pipeline sul nodo di sviluppo e importato in test (CF_DEPLOY_TEST);
-2. import in PROD dello stesso archivio già collaudato in test (UAT_TEST), fatto da chi ha l'Import Operator su quel nodo;
-3. lo stato della richiesta deve essere Succeeded o Warning.
-Con SAP Cloud ALM la richiesta di cTMS è nella feature e il deploy in produzione si fa dalla feature (ALM_FEATURE), non dall'import queue.
-In alternativa, senza cTMS, deploy sullo space di produzione dalla pipeline, per esempio su una GitHub Release, con l'utente tecnico della produzione.
-Un'app in SAP Build Work Zone entra nel site di produzione come in sviluppo (WORKZONE_SITE_DEV): lo fa chi amministra il subaccount di produzione, che assegna anche le role collection. Con workzone/cdm.json il contenuto del site viaggia nell'MTA; con il provider HTML5 Apps il contenuto (ruoli, gruppi, cataloghi) si trasporta con Cloud Transport Management; le app HTML5 viaggiano sempre nell'MTA.
-Quello che non viaggia nell'MTA è in NON_TRANSPORTED_CONFIG.
-
-**Check:** MTA importato in produzione; applicazioni avviate
-
-**SAP documentation:** https://help.sap.com/docs/TRANSPORT_MANAGEMENT_SERVICE/7f7160ec0d8546c6b3eab72fb5ad6fd8/d2005d5d2fc346b98eff7146107243fc.html
-
-### NON_TRANSPORTED_CONFIG · Configurazione che non si trasporta
-
-action · category Audit & release readiness · skill `mcp-btp-admin` · applies because: Piattaforma: SAP BTP · Consegna dello sviluppo: Progetto del cliente
-
-Il trasporto porta gli oggetti, non la configurazione dei sistemi. Per la produzione, dopo GO_LIVE_APPROVAL, prepara la lista di quello che va ricreato (la stessa del sistema di test, TEST_SYSTEM_CONFIG), con i valori di produzione e senza segreti, e consegnala a chi la amministra; tu poi verifichi in sola lettura. Solo le voci dello sviluppo:
-- app su SAP BTP: la trust del subaccount con il tenant IAS del landscape e l'identity provider degli utenti applicativi; le destination create a mano nel subaccount (quelle dell'MTA o del chart arrivano con il deploy); i gruppi IAS e le loro assegnazioni alle policy AMS o alle role collection (PROD_ROLE_ASSIGNMENTS);
-- la destination CALM_datacollector del subaccount di produzione per il monitoraggio (OBSERVABILITY);
-Scrivi in docs/technical.md la lista con l'esito della verifica.
-
-**Fallback:** cli-btp, when the skill cannot run
-
-**Check:** ogni configurazione della lista presente nel sistema di produzione, verificata in sola lettura
-
-**Output:** docs/technical.md, sezione Configurazione per ambiente
-
-**SAP documentation:** https://help.sap.com/doc/92f2c1b209a243639a63769070b0dd58/s4hana_cloud/en-US/6e28a25c7dcd4aa395328b1784736547.pdf
-
-### PROD_ROLES_CHECK · Ruoli di produzione verificati
-
-gate · category Audit & release readiness · skill `mcp-btp-admin` · applies because: Piattaforma: SAP BTP · Consegna dello sviluppo: Progetto del cliente
-
-Dopo il rilascio in produzione verifica in sola lettura che le assegnazioni di PROD_ROLE_ASSIGNMENTS siano state fatte:
-- con btp-administration (o la btp CLI, come in BTP_ENVIRONMENT): role collection del subaccount di produzione mappate ai gruppi IAS previsti;
-Registra l'esito in docs/technical.md, sezione Produzione.
-
-**Fallback:** cli-btp, when the skill cannot run
-
-**Check:** ogni ruolo della matrice assegnato in produzione al gruppo previsto, verificato in sola lettura
-
-**SAP documentation:** https://help.sap.com/docs/BTP/65de2977205c403bbc107264b8eccf4b/2d167cbbcec4417486d4f3fdfffa58e1.html
-
-### SMOKE_PROD · Verifica in produzione
-
-gate · category Audit & release readiness · skill `cf-cli` · applies because: Piattaforma: SAP BTP · Consegna dello sviluppo: Progetto del cliente
-
-Con un utente di test autorizzato percorri il flusso principale in produzione, in sola lettura dove si può, e controlla log ed errori della prima ora; segui il ramo dello sviluppo:
-- app: dal launchpad o dal site di SAP Build Work Zone, tile sulla page prevista; app avviata, dati caricati, console senza errori;
-Via governata per il flusso principale e la chiamata reale in produzione: non ha un endpoint configurato per questo sistema, quindi se ne occupa una persona con l'utente di test (le chiamate e le transazioni di prova) e tu alleghi l'evidenza in docs/evidence/ con chi e quando; non usare Nova ARC-1 e non cercare un'altra strada.
-
-**Fallback:** run, mcp-calmcp, when the skill cannot run
-
-**Check:** flusso principale riuscito in produzione; nessun errore nei log e nei monitor della prima ora
-
-### CALM_MONITORING_CHECK · Monitoraggio attivo in SAP Cloud ALM
-
-gate · category Audit & release readiness · skill `mcp-calmcp` · applies because: SAP Cloud ALM: Sì · Piattaforma: SAP BTP · Consegna dello sviluppo: Progetto del cliente
-
-Dopo la verifica in produzione leggi con il server MCP di Cloud ALM i dati del servizio di produzione: il servizio in Landscape Management, Health Monitoring con dati, l'eccezione o il messaggio di prova arrivati in Integration & Exception Monitoring, gli allarmi configurati con i destinatari e l'azione dell'evento di docs/technical.md, e l'allarme di prova arrivato a chi deve riceverlo.
-Per un'app su SAP BTP con UI anche le richieste del Real User Monitoring dall'URL di produzione.
-
-**Check:** servizio di produzione visibile in Cloud ALM con dati; eccezione di prova ricevuta; allarmi con destinatari
-
-**SAP documentation:** https://support.sap.com/en/alm/sap-cloud-alm/operations/expert-portal/data-collection-infrastructure.html
-
-### CALM_DEPLOYED · Rilascio registrato in SAP Cloud ALM
-
-action · category Audit & release readiness · skill `nova-calm-write` · applies because: SAP Cloud ALM: Sì · Piattaforma: SAP BTP · Consegna dello sviluppo: Progetto del cliente
-
-Dopo il rilascio in produzione, in lettura con il server MCP di Cloud ALM: la feature è Deployed, cioè il Deployment Manager ha fatto il deploy dalla feature e lo ha confermato, e i trasporti o le richieste di cTMS sono nel sistema di produzione. Se non lo è, il passo aspetta chi ha il ruolo: l'agente non conferma il deploy. Poi con nova-calm-write (§10), un batch in dry-run e la conferma del project lead:
-- i task di progetto e le user story dello sviluppo chiusi, con i codici di stato del tenant (set-task-status), e sul task principale un commento con versione, data e riferimento del rilascio (add-task-comment);
-- i requisiti realizzati al loro stato finale nel tenant, se il project lead li chiude da NOVA; altrimenti nella sua lista;
-- un difetto ancora aperto resta aperto, con il motivo nel rapporto del passo.
-Scrivi l'esito in docs/alm/calm-log.md.
-
-**Fallback:** mcp-calmcp, when the skill cannot run
-
-**Check:** feature Deployed confermata dal Deployment Manager; task e user story chiusi; requisiti allo stato finale o nella lista del project lead
-
-**Output:** docs/alm/calm-log.md
-
-**SAP documentation:** https://help.sap.com/docs/CloudALM/877c96cf971648b09ee0d0a64f7f4fef/6e55eba7e9d04547ad8118b500cee2a2.html
-
-### CODE_GRAPH_HANDOVER · Grafo dello sviluppo consegnato
-
-action · category Documentazione & deliverable · skill `cli-graphify` · applies because: Modalità: Nuovo sviluppo · Interfaccia utente: SAP Fiori elements
-
-A sviluppo finito costruisci il grafo del repository con graphify (PyPI graphifyy 0.9.73), in locale e senza rete, con gli stessi comandi di CODE_GRAPH:
-1. uv tool install graphifyy==0.9.73, poi graphify install --project (rivedi il blocco che aggiunge a .claude/CLAUDE.md prima di committarlo);
-2. .graphifyignore nella radice con .claude/, node_modules/, .mcp.json, graphify-out/: senza, il grafo è fatto delle skill installate e non dello sviluppo;
-3. graphify extract . --code-only, poi graphify cluster-only . --no-label.
-Il grafo serve alla documentazione di questa fase (FUNCTIONAL_DOCS, TECH_DOCS: architettura, flussi e dipendenze letti dal grafo e verificati sul codice) e resta a chi farà le modifiche future, che lo aggiornano con graphify update . invece di ricostruire la mappa da capo.
-I documenti del cliente (docs/input, PDF, capitolati) entrano nel grafo solo con la conferma dell'utente, con /graphify . nella sessione, e passano solo dal modello della sessione: mai un backend esterno con una API key (--backend gemini, kimi, deepseek, openai, claude). graphify-out/ va in .gitignore quando contiene documenti del cliente; altrimenti si committa, con GRAPH_REPORT.md e .graphifyignore.
-Il grafo ha la struttura di JavaScript, TypeScript e Java (servizi CAP, handler, controller, moduli UI5 e plug-in del launchpad); i file .cds e il codice ABAP restano testo: per il modello CDS vale il compilatore (cds compile), per ABAP Nova ARC-1. Se il repository non ha codice JavaScript, TypeScript o Java, salta il passo scrivendo il motivo: la struttura ABAP la documenta ABAP_OBJECT_DOCS con Nova ARC-1.
-
-**Output:** graphify-out/GRAPH_REPORT.md, .graphifyignore
-
-### FUNCTIONAL_DOCS · Documentazione funzionale
-
-action · category Documentazione & deliverable · skill `doc-coauthoring` · applies because: Sempre
-
-Scrivi docs/functional.md, il documento funzionale di quello che lo sviluppo fa davvero, al rilascio (non quello che la specifica chiedeva): dalla specifica, dal codice e dall'app o dal sistema provati. Per ogni tipologia:
-- scopo, utenti e ruoli, con quello che ogni ruolo può fare;
-- schermate e navigazione: per ogni pagina campi, filtri, azioni e messaggi, con le schermate reali; i ruoli che vedono ogni app (tile, catalogo, role collection);
-- la tracciabilità: ogni requisito o user story (con l'ID di docs/specification.md, e di SAP Cloud ALM se c'è) → funzione o oggetto che lo realizza → test che lo prova (con l'esito);
-- le differenze dalla specifica approvata, con il motivo e chi le ha decise.
-I diagrammi (flusso del processo, navigazione tra le app, flussi di integrazione) li fai con la skill drawio in docs/diagrams/*.drawio, esportati in PNG con l'XML incorporato, così chi riceve il documento li riapre e li modifica in draw.io.
-
-**Check:** ogni requisito della specifica ha la sua funzione e il suo test, o una differenza motivata
-
-**Output:** docs/functional.md, docs/diagrams/*.drawio
-
-### TECH_DOCS · Documentazione tecnica
-
-action · category Documentazione & deliverable · command `/nova-tech-docs` · applies because: Sempre
-
-Genera la documentazione tecnica dal codice e dai modelli:
-- oggetti e dipendenze; il codice ABAP lo documenta, oggetto per oggetto, ABAP_OBJECT_DOCS quando il piano lo ha (altrimenti qui, con sap-object-documenter se il piano la installa): qui lo colleghi;
-- servizi e API ($metadata, OpenAPI);
-- configurazione degli ambienti, con la tabella delle credenziali: ogni binding, service key, utente di comunicazione e certificato (XSUAA o IAS X.509, destination, trust dell'istanza api-access che scade dopo due anni, SAP Cloud Connector, STRUST o trust store del tenant, Security Material, broker degli eventi, pull secret del registry), la scadenza, chi lo rinnova e come ruota senza fermo (Cloud Foundry: nuovo binding e restage; Kyma: credRotationPolicy della ServiceBinding); nella Private Edition quali passano da una service request a SAP ECS; nessuna service key di test resta attiva dopo il rilascio;
-- procedura di rilascio;
-- i diagrammi del modello dei dati (dal CDS o dal DDIC), delle chiamate tra i componenti e del deploy, con la skill drawio in docs/diagrams/*.drawio ed esportati in PNG con l'XML incorporato.
-Le API si generano dal modello compilato (per CAP cds compile srv --service all --to openapi e --to edmx), i ruoli si leggono dal codice, gli ambienti si descrivono senza credenziali, ogni sezione con la sua fonte: esegui /nova-tech-docs, che scrive docs/technical.md con questo metodo.
-
-**Check:** ogni servizio con il suo OpenAPI o EDMX generato; ogni ruolo documentato; nessun segreto
-
-**Output:** docs/technical.md, docs/api/
-
-### DOCS_DELIVERABLES · Documento funzionale (DF) e tecnico (DT) nel formato del cliente
-
-action · category Documentazione & deliverable · skill `docx` · applies because: Sempre
-
-Produci i due documenti di consegna in Word, nel template del cliente: il documento della richiesta di tipo Template documentale (REQUEST.md, Documenti); senza template, la struttura standard NOVA (copertina, tabella delle versioni, indice, capitoli) con il brand del profilo: logo e pattern in copertina, logo e ragione sociale in intestazione e piede, da docs/brand/brand.json come le guide (con BRAND neutro, senza logo).
-- DF, documento funzionale: da docs/specification.md e docs/functional.md, con la tracciabilità requisito → funzione → test;
-- DT, documento tecnico: da docs/architecture.md, docs/technical.md e docs/api/ o docs/api.md, con i diagrammi esportati come immagini;
-- in entrambi: tabella delle versioni (versione, data, autore, modifiche, approvato da), riferimento al commit o al tag del repository, nessun segreto.
-Salva in docs/deliverables/DF_<sviluppo>_v<versione>.docx e DT_<sviluppo>_v<versione>.docx; i Markdown di docs/ restano la fonte: un documento si rigenera da loro, non si corregge a mano.
-I documenti vanno anche nel progetto SAP Cloud ALM: CALM_DOCUMENTS.
-
-**Check:** DF e DT generati da docs/, con la tabella delle versioni e il riferimento al commit
-
-**Output:** docs/deliverables/DF_*.docx, docs/deliverables/DT_*.docx
-
-### CALM_DOCUMENTS · Documenti nel progetto SAP Cloud ALM
-
-action · category Documentazione & deliverable · skill `nova-calm-write` · applies because: SAP Cloud ALM: Sì
-
-Con nova-calm-write (§8, Document API) porta specifica, DF e DT nel progetto SAP Cloud ALM dello sviluppo:
-- un documento per file, con il tipo di documento del tenant scelto con l'utente e l'external reference uguale al percorso nel repository: un documento già creato non si crea di nuovo;
-- il file docx o pdf caricato nel documento, e ricaricato a ogni nuova versione (Cloud ALM ne aumenta la versione);
-- il documento legato ai requisiti e alle user story che descrive, e al repository o alla pull request;
-- le evidenze di qualità alla consegna: il rapporto del collaudo (UAT_TEST), il risultato ATC e gli esiti della CI, come documenti legati ai requisiti che provano;
-- ogni scrittura con dry-run, conferma di chi ha il ruolo nel progetto e registro in docs/alm/calm-log.md; lo stato del documento lo cambia chi ha il ruolo, nell'app Documents.
-Riporta i display ID dei documenti nella tabella delle versioni di DF e DT.
-
-**Check:** specifica, DF e DT nel progetto Cloud ALM, con l'ultima versione del file e i task che descrivono
-
-**Output:** docs/alm/calm-log.md
-
-**SAP documentation:** https://help.sap.com/docs/CloudALM/fe419bfabbdc46dfbddbfd78b21483d5/d38462195c64439188714ef656935630.html
-
-### RELEASE_NOTES · Release notes
-
-action · category Documentazione & deliverable · skill `docx` · applies because: Sempre
-
-Scrivi le release notes nel formato del cliente (docx), o con il brand del profilo come DF e DT (docs/brand/brand.json), dalla specifica e dal documento funzionale: cosa c'è di nuovo per chi usa l'app e per chi la amministra, cosa cambia nei ruoli e nella configurazione, i limiti noti della versione. Il modo d'uso, passo per passo, sta nelle guide d'uso per ruolo (USER_GUIDE), non qui.
-
-**Output:** docs/release-notes.docx
-
-### BTP_LANDSCAPE_EXPORT · Landscape SAP BTP esportato in codice Terraform
-
-action · category Documentazione & deliverable · skill `cli-btptf` · applies because: Stack: Cloud Foundry
-
-Alla consegna il landscape dello sviluppo diventa codice, così chi lo cambierà dopo può passare a Terraform senza ricostruirlo a mano.
-Con btptf (voce cli-btptf) esporta il subaccount di sviluppo, e quelli di test e produzione se chi li amministra lo fa con te:
-1. btptf create-json -s <ID del subaccount> -p infra/btp/export/<ambiente>/btpResources.json, e dalla lista togli le istanze create dal deploy (mta.yaml, chart): hanno già il loro proprietario;
-2. btptf export-by-json -s <ID del subaccount> -p infra/btp/export/<ambiente>/btpResources.json -c infra/btp/export/<ambiente>;
-3. rivedi il codice prima del commit: nessun segreto, nessun file di stato, i provider con la versione fissata; terraform plan sul codice esportato non deve proporre modifiche.
-Serve un amministratore del global account (BTP_GLOBALACCOUNT, e le credenziali dall'ambiente o dalla sessione della btp CLI): se non lo sei, prepara i comandi e li lancia lui.
-Scrivi in docs/technical.md dove sta il codice del landscape e come si applica.
-
-**Check:** codice Terraform del landscape di sviluppo nel repository, senza stato né credenziali; terraform plan senza modifiche
-
-**Output:** infra/btp/
-
-**SAP documentation:** https://sap.github.io/terraform-exporter-btp/
-
-### DOCS_COVERAGE · Ogni oggetto consegnato è documentato
-
-gate · category Documentazione & deliverable · skill none: the NOVA toolkit does it (node .claude/nova/install.mjs) · applies because: Interfaccia utente: SAP Fiori elements · Piattaforma: SAP BTP
-
-Controlla che ogni oggetto che il cliente vede dopo l'import sia nella documentazione, con lo script della skill nova-wolf:
-Per un servizio CAP o un'app su SAP BTP: node <skill>/scripts/coverage-check.mjs --cap . --output docs/audit/<data>-coverage.md, che legge role template e role collection (xs-security.json), app e intent del launchpad (manifest.json), servizi CDS e moduli e risorse dell'MTA.
-- oggetti: package, job (catalogo e template), app IAM, oggetti e sottooggetti di log, message class, service binding, oggetti di autorizzazione, oggetti di Business Configuration, descrittori del launchpad, app BSP e gli altri tipi che il cliente incontra in SAINT, PFCG e nelle app di monitoraggio; quello che non sta nei sorgenti abapGit (ruoli PFCG, contenuto del launchpad, app IAM di un sistema on-stack) va elencato in docs/delivered-objects.txt, una riga TIPO NOME (un nome con spazi, come una role collection, tra virgolette: XSRC "ArchiveLink Administrator");
-- documentazione: docs/ e README.md, senza docs/archive/, docs/audit/ e i file interni delle guide (open-points.md, capture-sap.md): un oggetto nominato solo lì non è documentato per il cliente;
-- un oggetto che non va documentato (un oggetto tecnico interno) si esclude in docs/coverage-exclusions.md, una riga | TIPO NOME | motivo |; un'esclusione senza motivo non vale.
-Per ogni oggetto non documentato, e in particolare quando una funzione è uscita dalla documentazione ma è ancora nel codice, chiedi al referente funzionale con le opzioni:
-1. documentarla di nuovo (la funzione resta nel prodotto);
-2. toglierla dal codice (si riapre ABAP_CHANGE o ABAP_IMPLEMENT per gli oggetti della funzione, e i test che la provano);
-3. escluderla con il motivo.
-Registra la scelta, con chi l'ha presa e la data, in docs/technical.md (sezione Copertura della documentazione). Il controllo passa senza oggetti mancanti e senza esclusioni di oggetti non più consegnati.
-
-**Check:** coverage-check.mjs senza oggetti mancanti; ogni esclusione con il motivo; le funzioni tolte dalla documentazione decise con il referente
-
-**Output:** docs/audit/<data>-coverage.md, docs/coverage-exclusions.md
-
-### INSTALL_CONFIG_GUIDE · Guida di installazione e configurazione per il cliente
-
-action · category Documentazione & deliverable · skill none: the NOVA toolkit does it (node .claude/nova/install.mjs) · applies because: Interfaccia utente: SAP Fiori elements · Piattaforma: SAP BTP
-
-Scrivi la guida con cui il cliente (Basis, sicurezza, key user) porta lo sviluppo da consegnato a funzionante, in docs/guides/install-config/:
-- in un progetto presso il cliente è la guida di configurazione e attivazione: trasporti da importare e in che ordine, servizi da pubblicare, ruoli da copiare e assegnare, launchpad (cataloghi, spazi e pagine), configurazione dell'app e dei suoi job, comunicazione con altri sistemi, controlli finali;
-- primo capitolo: cosa si installa, chi fa cosa (ruoli della guida e chi li ricopre di solito), come si legge un passo, checklist prima di iniziare.
-Regole comuni a ogni guida (strumento: <skill>/scripts/guide, README.md accanto agli script; una volta npm ci --prefix <skill>/scripts/guide):
-- una sola sorgente, docs/guides/<guida>/guide.yaml; Word e PowerPoint si generano con node <skill>/scripts/guide/build.mjs --guide docs/guides/<guida> e non si correggono a mano;
-- indice completo e numerato (capitoli e passi), elenco delle figure, numeri di pagina;
-- ogni passo ha gli stessi blocchi: obiettivo, chi lo fa, prerequisiti, transazione o app, percorso nel menu, tabella campo → valore da inserire, risultato atteso, come verificarlo, cosa fare se non riesce, e la schermata;
-- schermate vere: quelle delle app con node <skill>/scripts/guide/capture.mjs --guide docs/guides/<guida> --base-url <url del mock> --start "npm run start-mock", dal mock e dal sandbox del launchpad con dati dimostrativi fittizi; quelle delle transazioni SAP sul sistema di sviluppo o di test (mai di un cliente), con la tabella di capture-sap.md che il build tiene aggiornata. Finché una schermata manca il build disegna un riquadro numerato, e GUIDE_CHECK non passa;
-- solo lo stato finale del prodotto: nessun rischio aperto, nessun «non verificato» o «da verificare», nessun segnaposto, nessuna versione precedente, nessun riferimento interno (decisioni, rilievi, requisiti come NV-…, SR-…); quello che non è ancora certo va in docs/guides/<guida>/open-points.md, che non entra nei documenti e si chiude prima della consegna;
-- brand dell'azienda che sviluppa: docs/brand/brand.json con colori, font e loghi PNG (README di scripts/guide); se manca, chiedi all'utente gli asset del brand invece di inventarli;
-- lingua: quella dei documenti del cliente (meta.language, it o en), con le etichette dei documenti nella stessa lingua.
-
-**Check:** guida generata da docs/guides/install-config/guide.yaml in Word e PowerPoint con il brand del profilo; ogni passo con tutti i blocchi e la sua schermata
-
-**Output:** docs/guides/install-config/ (guide.yaml, screenshots/, .docx, .pptx)
-
-**SAP documentation:** https://help.sap.com/docs/SAP_ADD-ON_ASSEMBLY_KIT/9043aa5d2f834ad385e1cdfdadc06b6f/a582f55473568c77e10000000a174cb4.html
-
-### USER_GUIDE · Guide d'uso per ruolo
-
-action · category Documentazione & deliverable · skill none: the NOVA toolkit does it (node .claude/nova/install.mjs) · applies because: Interfaccia utente: SAP Fiori elements · Piattaforma: SAP BTP
-
-Scrivi una guida d'uso per ogni ruolo che usa l'app (per esempio amministratore, revisore, utente finale), in docs/guides/user-<ruolo>/, con meta.kind user e meta.role:
-- i ruoli sono quelli della matrice delle autorizzazioni (docs/security.md, AUTH_MATRIX) e del disegno UX (docs/ux.md): un capitolo per compito del ruolo, nell'ordine in cui il ruolo lo fa;
-- un passo per ogni operazione (aprire l'app dal launchpad, cercare, creare, modificare, approvare, esportare…), con l'app e il percorso, i campi con il valore d'esempio, il messaggio o lo stato che il ruolo vede alla fine, e cosa fare se un'azione è bloccata (autorizzazione, stato, blocco);
-- le schermate vengono dall'app avviata nel mock con il ruolo giusto (capture.mjs), tutte nello stesso tema e nella stessa lingua della guida;
-Regole comuni a ogni guida (strumento: <skill>/scripts/guide, README.md accanto agli script; una volta npm ci --prefix <skill>/scripts/guide):
-- una sola sorgente, docs/guides/<guida>/guide.yaml; Word e PowerPoint si generano con node <skill>/scripts/guide/build.mjs --guide docs/guides/<guida> e non si correggono a mano;
-- indice completo e numerato (capitoli e passi), elenco delle figure, numeri di pagina;
-- ogni passo ha gli stessi blocchi: obiettivo, chi lo fa, prerequisiti, transazione o app, percorso nel menu, tabella campo → valore da inserire, risultato atteso, come verificarlo, cosa fare se non riesce, e la schermata;
-- schermate vere: quelle delle app con node <skill>/scripts/guide/capture.mjs --guide docs/guides/<guida> --base-url <url del mock> --start "npm run start-mock", dal mock e dal sandbox del launchpad con dati dimostrativi fittizi; quelle delle transazioni SAP sul sistema di sviluppo o di test (mai di un cliente), con la tabella di capture-sap.md che il build tiene aggiornata. Finché una schermata manca il build disegna un riquadro numerato, e GUIDE_CHECK non passa;
-- solo lo stato finale del prodotto: nessun rischio aperto, nessun «non verificato» o «da verificare», nessun segnaposto, nessuna versione precedente, nessun riferimento interno (decisioni, rilievi, requisiti come NV-…, SR-…); quello che non è ancora certo va in docs/guides/<guida>/open-points.md, che non entra nei documenti e si chiude prima della consegna;
-- brand dell'azienda che sviluppa: docs/brand/brand.json con colori, font e loghi PNG (README di scripts/guide); se manca, chiedi all'utente gli asset del brand invece di inventarli;
-- lingua: quella dei documenti del cliente (meta.language, it o en), con le etichette dei documenti nella stessa lingua.
-
-**Check:** una guida per ogni ruolo dell'app, generata in Word e PowerPoint con il brand del profilo; ogni operazione con la sua schermata
-
-**Output:** docs/guides/user-<ruolo>/ (guide.yaml, screenshots/, .docx, .pptx)
-
-### GUIDE_CHECK · Guide per il cliente complete e solo con lo stato finale
-
-gate · category Documentazione & deliverable · skill none: the NOVA toolkit does it (node .claude/nova/install.mjs) · applies because: Interfaccia utente: SAP Fiori elements · Piattaforma: SAP BTP
-
-Prima di HANDOVER_APPROVAL controlla tutte le guide con lo script della skill nova-wolf:
-node <skill>/scripts/guide/check.mjs docs/guides/* --output docs/audit/<data>-guides.md
-Lo script esce con 1 se in una guida:
-- un passo non ha tutti i blocchi (obiettivo, chi, prerequisiti, transazione o app, percorso, risultato atteso, verifica, cosa fare se non riesce) o non ha una schermata;
-- una schermata manca: nei documenti resterebbe il riquadro «da inserire»;
-- Word e PowerPoint non sono stati rigenerati dopo l'ultima modifica di guide.yaml, delle schermate o del brand;
-- con un brand (docs/brand/brand.json) la copertina non ha il logo, o il piede non ha la ragione sociale;
-- nella sorgente o nei documenti resta un marcatore di sviluppo: «not verified», «non verificato», «da verificare», segnaposto, TODO o TBD, rischi o punti aperti, riferimenti interni (NV-…, SR-…, DEC-…), percorsi della documentazione di sviluppo; i marcatori in più dell'azienda sono in docs/brand/brand.json (markers).
-Correggi la sorgente e rigenera; un punto che non si può ancora chiudere resta in open-points.md e blocca la consegna finché non è chiuso o il referente non accetta di consegnare senza quel passo (scritto nel pacchetto di HANDOVER_APPROVAL).
-
-**Check:** check.mjs senza finding su ogni guida; open-points.md di ogni guida chiuso
-
-**Output:** docs/audit/<data>-guides.md
-
-### HANDOVER_APPROVAL · Consegna e chiusura dello sviluppo
-
-approval · category Documentazione & deliverable · skill none: the agent A-03 Independent Verifier of the team decides it, not a person · applies because: Sempre
-
-Consegna a chi decide il passo (A-03 per la squadra, il responsabile funzionale quando decide una persona):
-- documentazione: specifica, documento funzionale e tecnico (DF e DT, docs/deliverables/), release notes;
-- il report di DOCS_COVERAGE: ogni oggetto consegnato documentato o escluso con il motivo;
-- le guide per il cliente (docs/guides/): installazione e configurazione, e una guida d'uso per ruolo, in Word e PowerPoint, con il report di GUIDE_CHECK senza finding;
-- report di audit, se il piano li ha;
-- esiti dei test;
-- stato del playbook con le eventuali deviazioni;
-- le modifiche alla specifica registrate dopo la sua approvazione (install.mjs spec-change), che chi decide il passo riapprova qui in un solo blocco;
-Prima di chiedere l'approvazione prepara il pacchetto di evidenze in un solo documento o nella pull request, con i link; l'approvazione la dà chi decide il passo, esplicitamente: l'agente della squadra con l'autorità quando decide la squadra, altrimenti la persona indicata; tu la registri (chi, data, motivazione, riferimento) senza impostare tu stati che la rappresentano.
-Chiedi l'accettazione esplicita: con questa lo sviluppo è chiuso.
-
-**Check:** accettazione di chi decide il passo (A-03, o il responsabile funzionale)
+**SAP documentation:** https://help.sap.com/doc/9dcbc5e47ba54a5cbb509afaa49dd5a1/2025.000/en-US/CustomCodeMigration_EndtoEnd.pdf

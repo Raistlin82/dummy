@@ -14,7 +14,9 @@
  * as-is     writes or updates docs/program/as-is.md, with its fixed index: summary for who decides; system, release
  *           and landscape; perimeter and register of the objects; real usage and retirement candidates; modifications
  *           of SAP code and their decision; ATC findings by priority and by group; Clean Core levels at the start, by
- *           package; estimate; risks and open points; AS-IS diagrams; what could not be detected, and why. It reads,
+ *           package; estimate; scopes of the program; risks and open points; AS-IS diagrams; what could not be
+ *           detected, and why. The scopes chosen come from the manifest (development.program.scopes), their lists from
+ *           docs/program/scopes/<scope>.json (docs/wolf/27); a scope not chosen is «not in the perimeter». It reads,
  *           under docs/program/: system-info.md, perimeter.md, register.json (else objects.json), usage.md,
  *           retirement.md, modifications.md, the latest worklist/<date>.json ({ variant, variantSource, findings:
  *           [{ object, package, check, message, priority, quickfix, note }] }, or the array of the findings alone),
@@ -47,7 +49,7 @@
  * markers is empty, and it says what the data say now. One line per problem, then "problems: N".
  * Exit 0 when written, or checked with no problem; 1 with problems; 2 on an error.
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, realpathSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
@@ -58,7 +60,7 @@ import { FILES, LEVELS, MODIFICATIONS, NO_PACKAGE, RETIRING, USAGES, firstAndLas
 export const LANGUAGES = ['it', 'en']
 /** The parts of each document a person or the agent writes, by the number of their section. */
 export const AUTHORED = {
-  'as-is': { summary: 1, recommendations: 1, risks: 9, limits: 11 },
+  'as-is': { summary: 1, recommendations: 1, risks: 10, limits: 12 },
   final: { summary: 1, deviations: 5, lessons: 8 }
 }
 const DOCUMENTS = { 'as-is': 'docs/program/as-is.md', final: 'docs/program/final-report.md' }
@@ -82,6 +84,17 @@ const NAMES = {
     en: { QUEUED: 'In a batch', PROPOSED: 'Proposed', NOT_APPLICABLE: 'Does not apply', UNSURE: 'Unsure', FAILED: 'Failed', EXCEPTION: 'Exception',
       OUTDATED: 'Outdated', APPLYING: 'Applying', APPLIED: 'Applied', VERIFIED: 'Verified', REVERTED: 'Reverted' }
   },
+  // the scopes of a program (docs/wolf/27), with the step that writes the list of each one
+  scope: {
+    it: { CODE: 'Codice ABAP', UI5: 'App SAPUI5', PERFORMANCE: 'Prestazioni', SECURITY: 'Sicurezza e autorizzazioni', OUTPUT: 'Moduli e output',
+      INTERFACES: 'Interfacce e integrazione', BUSINESS_PARTNER: 'Clienti e fornitori → Business Partner' },
+    en: { CODE: 'ABAP code', UI5: 'SAPUI5 apps', PERFORMANCE: 'Performance', SECURITY: 'Security and authorizations', OUTPUT: 'Forms and output',
+      INTERFACES: 'Interfaces and integration', BUSINESS_PARTNER: 'Customers and suppliers → Business Partner' }
+  },
+  decision: {
+    it: { ADAPT: 'Da adeguare', NO_CHANGE: 'Nessuna modifica', RETIRE: 'Da ritirare', OUT_OF_SCOPE: 'Fuori ambito' },
+    en: { ADAPT: 'To adapt', NO_CHANGE: 'No change', RETIRE: 'To retire', OUT_OF_SCOPE: 'Out of scope' }
+  },
   view: {
     it: { landscape: 'Landscape del programma', 'custom-code-map': 'Mappa del codice custom', waves: 'Wave del programma', 'clean-core': 'Livelli Clean Core per package' },
     en: { landscape: 'Landscape of the program', 'custom-code-map': 'Custom code map', waves: 'Waves of the program', 'clean-core': 'Clean Core levels by package' }
@@ -91,10 +104,10 @@ const INDEX = {
   'as-is': {
     it: ['Sintesi per chi decide', 'Sistema, release e landscape', 'Perimetro e registro degli oggetti', 'Uso reale e candidati al ritiro',
       'Modifiche al codice SAP e loro decisione', 'Finding ATC per priorità e per gruppo', 'Livelli Clean Core di partenza, per package',
-      'Stima (refactoring Clean Core)', 'Rischi e punti aperti', 'Diagrammi AS-IS', 'Che cosa non è stato possibile rilevare, e perché'],
+      'Stima (refactoring Clean Core)', 'Ambiti del programma', 'Rischi e punti aperti', 'Diagrammi AS-IS', 'Che cosa non è stato possibile rilevare, e perché'],
     en: ['Summary for who decides', 'System, release and landscape', 'Perimeter and register of the objects', 'Real usage and retirement candidates',
       'Modifications of SAP code and their decision', 'ATC findings by priority and by group', 'Clean Core levels at the start, by package',
-      'Estimate (Clean Core refactoring)', 'Risks and open points', 'AS-IS diagrams', 'What could not be detected, and why']
+      'Estimate (Clean Core refactoring)', 'Scopes of the program', 'Risks and open points', 'AS-IS diagrams', 'What could not be detected, and why']
   },
   final: {
     it: ['Sintesi', 'Che cosa è stato fatto, wave per wave', 'KPI prima e dopo', 'Pattern di correzione applicati', 'Deviazioni approvate e ciò che resta',
@@ -232,7 +245,8 @@ export function asIsDocument({ root = '.', lang = 'it', program, existing } = {}
     if (Object.keys(total.status).length) scope.push(`### ${t('Oggetti per stato', 'Objects by status')}`,
       table([t('Stato', 'Status'), t('Oggetti', 'Objects')], Object.keys(NAMES.status[lang]).filter(s => total.status[s]).map(s => [NAMES.status[lang][s], total.status[s]]), [1]))
     const types = new Map()
-    for (const o of perimeter) types.set(o.type, (types.get(o.type) ?? 0) + 1)
+    // by type, the units: a part is not an object of its own (decision of the product owner, 28/11/2026)
+    for (const o of perimeter.filter(o => !o.main)) types.set(o.type, (types.get(o.type) ?? 0) + 1)
     scope.push(`### ${t('Oggetti per tipo', 'Objects by type')}`, table([t('Tipo', 'Type'), t('Oggetti', 'Objects')], [...types].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)), [1]))
     scope.push(`### ${t('Oggetti per package', 'Objects by package')}`, table([t('Package', 'Package'), t('Oggetti', 'Objects'), t('Finding aperti', 'Open findings')],
       [...packages.values()].map(p => [w.packageName(p.package), p.objects, w.number(p.findings)]), [1, 2]))
@@ -254,7 +268,8 @@ export function asIsDocument({ root = '.', lang = 'it', program, existing } = {}
   usage.push(...(usageText ? detail(usageText, 'docs/program/usage.md')
     : [w.miss(t('il periodo osservato e i limiti dei dati di uso', 'the observed period and the limits of the usage data'), 'docs/program/usage.md', 'CC_USAGE')]))
   usage.push(`### ${t('Candidati al ritiro', 'Retirement candidates')}`)
-  const retiring = perimeter.filter(o => RETIRING.has(o.status) || o.status === 'RETIRED')
+  // the units, as «Objects by status» counts them (independent review of 28/11, n. 9)
+  const retiring = perimeter.filter(o => !o.main && (RETIRING.has(o.status) || o.status === 'RETIRED'))
   if (retiring.length) usage.push(table([t('Oggetto', 'Object'), t('Package', 'Package'), t('Classe d\'uso', 'Usage class'), t('Stato', 'Status'), t('Nota', 'Note')],
     retiring.map(o => [`${o.type} ${o.name}`, w.packageName(o.package ?? NO_PACKAGE), NAMES.usage[lang][o.usage ?? 'none'], NAMES.status[lang][o.status] ?? o.status, o.note ?? ''])))
   else if (register) usage.push(t('Nel registro nessun oggetto è candidato al ritiro.', 'No object of the register is a retirement candidate.'))
@@ -333,7 +348,10 @@ export function asIsDocument({ root = '.', lang = 'it', program, existing } = {}
     'A program that adapts to SAP S/4HANA does not estimate the Clean Core refactoring: the estimate belongs to the refactoring program of the same system. ') : '') +
     w.miss(t('la stima a intervalli del refactoring Clean Core', 'the estimate by ranges of the Clean Core refactoring'), 'docs/program/estimate/summary.md', 'CR_ESTIMATE'))
 
-  // 10. diagrams
+  // 9. the scopes of the program (docs/wolf/27): those it chose, the list of each one, the others outside its perimeter
+  const scopes = scopesSection({ root, w, lang, chosen: programOf(root).scopes })
+
+  // 11. diagrams
   const diagrams = []
   for (const view of VIEWS) {
     const images = diagramImages(root, 'as-is', view)
@@ -347,7 +365,7 @@ export function asIsDocument({ root = '.', lang = 'it', program, existing } = {}
   if (diagrams.some(line => line.startsWith('!['))) diagrams.unshift(t('I diagrammi sono generati dai dati del programma e controllati contro di essi.',
     'The diagrams are generated from the data of the program and checked against them.'))
 
-  // 11. what could not be detected: every missing datum of the sections above
+  // 12. what could not be detected: every missing datum of the sections above
   const limits = [w.missing.length ? t('I dati che seguono non sono nel repository del programma. Per ognuno sono indicati il file atteso e il passo che lo scrive.',
     'The data that follow are not in the repository of the program. For each one the expected file and the step that writes it are named.')
     : t('Tutti i dati previsti dall\'indice sono nel repository del programma.', 'All the data the index asks for are in the repository of the program.'),
@@ -361,10 +379,59 @@ export function asIsDocument({ root = '.', lang = 'it', program, existing } = {}
     [[w.part('summary', t('La sintesi per chi decide: lo stato del codice custom in poche frasi, con i numeri che contano.', 'The summary for who decides: the state of the custom code in a few sentences, with the numbers that matter.')),
       `### ${t('Raccomandazioni', 'Recommendations')}`,
       w.part('recommendations', t('Le raccomandazioni: che cosa conviene fare, in quale ordine.', 'The recommendations: what is worth doing, in which order.'))],
-    system, scope, usage, mods, findings, levels, estimate,
+    system, scope, usage, mods, findings, levels, estimate, scopes,
     [w.part('risks', t('I rischi e i punti ancora aperti, ognuno con chi lo deve chiudere.', 'The risks and the points still open, each with who has to close it.'))],
     diagrams, limits], t)
   return { text, missing: w.missing }
+}
+
+// the scopes in their order, and the step that writes the list of each one (CODE has the register of the objects)
+const SCOPES = ['CODE', 'UI5', 'PERFORMANCE', 'SECURITY', 'OUTPUT', 'INTERFACES', 'BUSINESS_PARTNER']
+const SCOPE_STEPS = { UI5: 'CC_UI5_APPS', PERFORMANCE: 'CC_PERFORMANCE', SECURITY: 'CC_SECURITY_SCOPE', OUTPUT: 'CC_OUTPUT_FORMS',
+  INTERFACES: 'CC_INTERFACES', BUSINESS_PARTNER: 'CC_BUSINESS_PARTNER' }
+const SCOPE_ITEMS_SHOWN = 40
+
+/**
+ * The section of the scopes of the AS-IS analysis (docs/wolf/27): a table of every scope, chosen or not («not in the
+ * perimeter of this program»), with the counts of its list in docs/program/scopes/<scope>.json, then the items of each
+ * list. `chosen` comes from the manifest; without it, the code and the scopes that have a list.
+ */
+function scopesSection({ root, w, lang, chosen }) {
+  const { t } = w
+  const lists = new Map()
+  for (const scope of SCOPES.slice(1)) {
+    const list = readJson(resolve(root, `docs/program/scopes/${scope}.json`))
+    if (list !== undefined) lists.set(scope, Array.isArray(list?.items) ? list.items : [])
+  }
+  const picked = new Set(['CODE', ...(chosen ?? [...lists.keys()])])
+  const decisionOf = item => String(item?.decision ?? 'ADAPT').toUpperCase()
+  const out = [chosen ? t('Gli ambiti scelti alla creazione del programma; il codice ABAP c\'è sempre. Ogni ambito scelto ha il suo elenco, che il piano delle wave legge; un ambito non scelto resta fuori dal piano.',
+    'The scopes chosen when the program was created; the ABAP code is always there. Every chosen scope has its list, which the plan of the waves reads; a scope not chosen stays out of the plan.')
+    : t('Il manifest non dice gli ambiti scelti: sono quelli che hanno un elenco in `docs/program/scopes/`, oltre al codice ABAP.',
+      'The manifest does not say the chosen scopes: they are those with a list in `docs/program/scopes/`, besides the ABAP code.')]
+  const rows = [], details = []
+  for (const scope of SCOPES) {
+    const name = NAMES.scope[lang][scope]
+    if (!picked.has(scope)) { rows.push([name, t('no: non nel perimetro di questo programma', 'no: not in the perimeter of this program'), '', '', '', '']); continue }
+    if (scope === 'CODE') { rows.push([name, t('sì', 'yes'), t('il registro degli oggetti (sezione 3)', 'the register of the objects (section 3)'), '', '', '']); continue }
+    const items = lists.get(scope)
+    if (!items) {
+      rows.push([name, t('sì', 'yes'), t('manca', 'missing'), '', '', ''])
+      details.push(`### ${name}`, w.miss(t(`l'elenco dell'ambito «${name}»`, `the list of the scope "${name}"`), `docs/program/scopes/${scope}.json`, SCOPE_STEPS[scope]))
+      continue
+    }
+    const adapt = items.filter(i => decisionOf(i) === 'ADAPT').length
+    rows.push([name, t('sì', 'yes'), `\`docs/program/scopes/${scope}.json\``, items.length, adapt, items.length - adapt])
+    const shown = items.slice(0, SCOPE_ITEMS_SHOWN)
+    details.push(`### ${name}`, items.length ? table([t('Voce', 'Item'), t('Gruppo', 'Group'), t('Oggetti', 'Objects'), t('Decisione', 'Decision'), t('Motivo', 'Reason'),
+      t('Responsabile', 'Owner')], [...shown.map(i => [[i.id, i.title].filter(Boolean).join(' '), i.group ?? '', [i.objects ?? []].flat().join(', '),
+      NAMES.decision[lang][decisionOf(i)] ?? decisionOf(i), i.reason ?? '', i.owner ?? '']),
+    ...(items.length > shown.length ? [[t(`Altre ${items.length - shown.length} voci`, `${items.length - shown.length} more items`), '', '', '', '', '']] : [])])
+      : t('L\'elenco non ha voci.', 'The list has no items.'))
+  }
+  out.push(table([t('Ambito', 'Scope'), t('Nel programma', 'In the program'), t('Elenco', 'List'), t('Voci', 'Items'), t('Da adeguare', 'To adapt'),
+    t('Con deviazione', 'With a deviation')], rows, [3, 4, 5]), ...details)
+  return out
 }
 
 // ---- the correction patterns
@@ -501,7 +568,7 @@ export function kpisOf({ volumes, start, now }) {
     const m = measure(name)
     if (m || key === 'technicalDebt') rows.push({ key, before: m?.first.value ?? null, after: m?.last?.value ?? null, unit, source: ['volumes', 'volumes'] })
   }
-  const retired = register => perimeter(register)?.filter(o => o.status === 'RETIRED').length ?? null
+  const retired = register => perimeter(register)?.filter(o => !o.main && o.status === 'RETIRED').length ?? null
   rows.push({ key: 'retired', before: retired(start), after: retired(now), source: ['register', 'register'] })
   const found = measure('MODIFICATIONS_FOUND'), reset = measure('MODIFICATIONS_RESET')
   const entries = register => register ? register.objects.filter(o => o.type === 'MOD').length : null
@@ -550,8 +617,8 @@ export function finalDocument({ root = '.', lang = 'it', program, existing } = {
   const value = (row, v) => v === null ? nr : `${w.number(v)}${row.unit ?? ''}`
   const change = row => row.before === null || row.after === null ? '' : `${row.after - row.before > 0 ? '+' : ''}${w.number(Number((row.after - row.before).toFixed(1)))}${row.unit ? t(' punti', ' points') : ''}`
   const kpis = kpisOf({ volumes, start, now })
-  const kpi = [t('La tabella confronta la partenza e l\'arrivo del programma. I valori vengono dai volumi del programma nel configuratore e, dove i volumi non li hanno, dal registro degli oggetti. I livelli Clean Core dei volumi contano unità logiche, quelli del registro oggetti.',
-    'The table compares the start and the arrival of the program. The values come from the volumes of the program in the configurator and, where the volumes do not have them, from the register of the objects. The Clean Core levels of the volumes count logical units, those of the register objects.'),
+  const kpi = [t('La tabella confronta la partenza e l\'arrivo del programma. I valori vengono dai volumi del programma nel configuratore e, dove i volumi non li hanno, dal registro degli oggetti. I livelli Clean Core contano unità: un oggetto con le sue parti vale uno, nei volumi come nel registro.',
+    'The table compares the start and the arrival of the program. The values come from the volumes of the program in the configurator and, where the volumes do not have them, from the register of the objects. The Clean Core levels count units: an object with its parts counts once, in the volumes as in the register.'),
   table(['KPI', t('Prima', 'Before'), t('Dopo', 'After'), t('Variazione', 'Change'), t('Fonte', 'Source')],
     kpis.map(row => [labels[row.key], value(row, row.before), value(row, row.after), change(row), [...new Set(row.source.filter((_, n) => [row.before, row.after][n] !== null))].map(s => sourceName[s]).join(', ')]), [1, 2, 3])]
   if (!volumes) kpi.push(w.miss(t('i volumi del programma, con il loro storico', 'the volumes of the program, with their history'), FILES.volumes, 'CC_FINAL_REPORT'))
@@ -574,7 +641,14 @@ export function finalDocument({ root = '.', lang = 'it', program, existing } = {
   if (now) {
     const perimeter = perimeterOf(now.objects)
     const stats = statsOf(perimeter)
-    const open = perimeter.filter(o => !['ADAPTED', 'NO_CHANGE', 'EXEMPT', 'RETIRED'].includes(o.status))
+    // the units still to do, each with the open findings of its parts too (one unit of count, as statsOf)
+    const unitFindings = new Map()
+    for (const o of perimeter) if (o.findings !== null && o.findings !== undefined) {
+      const unit = o.main ?? `${o.type} ${o.name}`
+      unitFindings.set(unit, (unitFindings.get(unit) ?? 0) + Number(o.findings))
+    }
+    const open = perimeter.filter(o => !o.main && !['ADAPTED', 'NO_CHANGE', 'EXEMPT', 'RETIRED'].includes(o.status))
+      .map(o => ({ ...o, findings: unitFindings.has(`${o.type} ${o.name}`) ? unitFindings.get(`${o.type} ${o.name}`) : o.findings }))
     remains.push(t(`A fine programma il registro conta ${stats.objects} oggetti: ${stats.done} sono fatti, cioè adeguati, senza modifiche, esenti o ritirati, e ${open.length} restano da fare.`,
       `At the end of the program the register counts ${stats.objects} objects: ${stats.done} are done, that is adapted, with no change, exempt or retired, and ${open.length} remain to do.`))
     const shown = open.slice(0, 100)
@@ -582,9 +656,10 @@ export function finalDocument({ root = '.', lang = 'it', program, existing } = {
       table([t('Oggetto', 'Object'), t('Package', 'Package'), t('Stato', 'Status'), t('Finding aperti', 'Open findings'), t('Nota', 'Note')],
         shown.map(o => [`${o.type} ${o.name}`, w.packageName(o.package ?? NO_PACKAGE), NAMES.status[lang][o.status] ?? o.status ?? nr, o.findings ?? nr, o.note ?? '']), [3]),
       ...(open.length > shown.length ? [t(`Gli altri ${open.length - shown.length} oggetti sono nel registro del programma, nel configuratore.`, `The other ${open.length - shown.length} objects are in the register of the program, in the configurator.`)] : []))
-    const exempt = perimeter.filter(o => o.status === 'EXEMPT')
+    const exempt = perimeter.filter(o => !o.main && o.status === 'EXEMPT')
+    const unitOpen = o => unitFindings.has(`${o.type} ${o.name}`) ? unitFindings.get(`${o.type} ${o.name}`) : o.findings
     if (exempt.length) remains.push(`### ${t('Oggetti esenti', 'Exempt objects')}`, table([t('Oggetto', 'Object'), t('Package', 'Package'), t('Finding aperti', 'Open findings'), t('Motivo', 'Reason')],
-      exempt.map(o => [`${o.type} ${o.name}`, w.packageName(o.package ?? NO_PACKAGE), o.findings ?? nr, o.note ?? nr]), [2]))
+      exempt.map(o => [`${o.type} ${o.name}`, w.packageName(o.package ?? NO_PACKAGE), unitOpen(o) ?? nr, o.note ?? nr]), [2]))
   } else remains.push(w.miss(t('il registro degli oggetti a fine programma, con ciò che resta', 'the register of the objects at the end of the program, with what remains'), FILES.registerNow, 'CC_FINAL_REPORT'))
   const backlog = readText(at('docs/program/backlog-clean-core.md'))
   if (backlog) remains.push(`### ${t('Backlog Clean Core', 'Clean Core backlog')}`, ...detail(backlog, 'docs/program/backlog-clean-core.md', 4))
@@ -661,6 +736,20 @@ export function checkDocument(text, kind, lang, expected) {
   return problems
 }
 
+/** Where an adaptation writes the candidates of the Clean Core refactoring (CC_TRIAGE, CCW_MINIMAL, CC_MOD_DECISION). */
+export const BACKLOG = 'docs/program/backlog-clean-core.md'
+
+/**
+ * What the final report of a program still lacks outside its own text: an adaptation delivers the backlog of the
+ * refactoring with it (CC_PROGRAM_CLOSE, decision of the product owner of 29/11/2026), also when it has no candidate.
+ */
+export function backlogProblems(root = '.') {
+  const volumes = existsSync(resolve(root, FILES.volumes)) ? normalizeVolumes(readJson(resolve(root, FILES.volumes)), FILES.volumes) : null
+  const type = programOf(root).type ?? volumes?.program?.type ?? null
+  if (type !== 'CC_S4_PROGRAM' || readText(resolve(root, BACKLOG))?.trim()) return []
+  return ['the backlog of the Clean Core refactoring is not written: an adaptation delivers it with the final report (write it, also to say that there is no candidate)']
+}
+
 // ---- the command line
 
 export const USAGE = `node program-docs.mjs as-is    [--root <repository>] [--lang it|en] [--program <title>] [--check]
@@ -690,8 +779,9 @@ export async function main(argv, { log = console.log, env = process.env } = {}) 
     const lang = language(existing)
     if (!LANGUAGES.includes(lang)) throw new Error(`the language is ${LANGUAGES.join(' or ')}, not ${lang}`)
     const { text, missing } = (command === 'as-is' ? asIsDocument : finalDocument)({ root, lang, program: values.program, existing })
-    if (values.check) return report(existing === undefined ? [`${shown(file)}: not written: run program-docs.mjs ${command}`]
-      : checkDocument(existing, command, lang, text).map(problem => `${shown(file)}: ${problem}`))
+    if (values.check) return report([...existing === undefined ? [`${shown(file)}: not written: run program-docs.mjs ${command}`]
+      : checkDocument(existing, command, lang, text).map(problem => `${shown(file)}: ${problem}`),
+      ...command === 'final' ? backlogProblems(root).map(problem => `${shown(resolve(root, BACKLOG))}: ${problem}`) : []])
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, text)
     log(`wrote ${shown(file)} · ${INDEX[command][lang].length} sections, ${missing.length} data missing`)
@@ -735,5 +825,14 @@ export async function main(argv, { log = console.log, env = process.env } = {}) 
     date: values.date, lang: values.lang, pdf: !values['no-pdf'], check: values.check, log, env, shown })
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href)
+// Node runs the real path of the entry script: compare with it, the copy in .claude/skills may be a link. Imported by
+// another program, process.argv[1] may name no file: then this script is not the entry point.
+const invoked = (() => {
+  try {
+    return Boolean(process.argv[1]) && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+  } catch {
+    return false
+  }
+})()
+if (invoked)
   main(process.argv.slice(2)).then(code => process.exit(code), error => { console.error(error.message); process.exit(2) })

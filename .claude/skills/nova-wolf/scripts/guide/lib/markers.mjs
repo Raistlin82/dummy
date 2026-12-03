@@ -1,7 +1,10 @@
 // The development markers that must never reach a customer document: the guide describes the final state of the
 // product only, so open risks, unverified facts, placeholders and internal references stay in open-points.md.
 export const MARKERS = [
-  { id: 'unverified', re: /\bnot\s+verified\b|\bunverified\b|\bnon\s+verificat[oaie]\b|\bda\s+verificare\b|\bto\s+be\s+verified\b/i },
+  // «Da verificare altrove», as written, is a state of the page Stato dell'installazione (STATUS_VIEW_ELSEWHERE), not a
+  // marker: only that label, with its capital, is left out; «da verificare altrove» in a sentence stays a marker
+  { id: 'unverified', re: /\bnot\s+verified\b|\bunverified\b|\bnon\s+verificat[oaie]\b|\bda\s+verificare\b|\bto\s+be\s+verified\b/i,
+    except: /\bDa verificare altrove\b/g },
   { id: 'placeholder', re: /\bplaceholder\b|\bsegnaposto\b|\bscreenshot\s+to\s+be\s+inserted\b|\bschermata\s+da\s+inserire\b|\blorem\s+ipsum\b/i },
   { id: 'todo', re: /\bTODO\b|\bTBD\b|\bFIXME\b|\bXXX\b|\bda\s+definire\b|\bto\s+be\s+defined\b/ },
   { id: 'open-risk', re: /\bopen\s+(risk|point|issue)s?\b|\brisch(?:io|i)\s+apert[oi]\b|\bpunt[oi]\s+apert[oi]\b/i },
@@ -17,7 +20,7 @@ export function findMarkers(text, { where = '', extra = [] } = {}) {
   const hits = [];
   String(text ?? '').split(/\r?\n/).forEach((line, i) => {
     for (const r of rules) {
-      const m = line.match(r.re);
+      const m = (r.except ? line.replace(r.except, s => ' '.repeat(s.length)) : line).match(r.re);
       if (m) {
         const at = Math.max(0, m.index - 30);
         hits.push({ marker: r.id, where: `${where}:${i + 1}`, text: line.slice(at, m.index + m[0].length + 30).trim() });
