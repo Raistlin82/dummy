@@ -174,3 +174,24 @@ node .claude/nova/install.mjs done CC_USAGE_SETUP --by "c.ferraro@key2.it" --evi
 git add .claude/nova && git commit -m "nova(CC_USAGE_SETUP): closed by c.ferraro@key2.it" && git push origin feature/test
 ```
 Then check that `node .claude/nova/install.mjs status` names CC_MOD_INVENTORY as next. The run picks up from there. The start check (cli-sap-odata) is still for the environment administrator.
+
+## Decision (c.ferraro@key2.it, answer to the HANDOFF of run 61e4f290-3060-45b9-b877-b62e3bdab7d7)
+
+> step ignorato
+
+Decided by: c.ferraro@key2.it (person), recorded by A-01 (Lead). Their decision is that CC_USAGE_SETUP is skipped (ignored). The state it leaves is in docs/program/usage.md.
+
+### Sixth stop at CC_USAGE_SETUP — the run cannot apply this decision
+- `git pull origin feature/test`: already up to date (last commit ffe10e0). `progress.json`: CC_USAGE_SETUP is only `started`. `status`: 7/32, next CC_USAGE_SETUP.
+- `install.mjs skip CC_USAGE_SETUP --by "c.ferraro@key2.it" --reason "Step ignored by decision of c.ferraro@key2.it ..."` → refused by the run's guard: «step CC_USAGE_SETUP is decided by a person, in Claude Code. Write docs/handoff.md and stop.»
+
+**An answer to a HANDOFF, whatever it says, does not move this step**: the managed run is configured to refuse `done`, `skip` and `wait` on CC_USAGE_SETUP. The decision has been given five times. What is missing is the **command run by a person**, not the decision. One of these is needed:
+1. c.ferraro@key2.it (or the developer) opens the repository in **Claude Code** (not by answering the HANDOFF) and runs:
+   ```
+   git pull origin feature/test
+   node .claude/nova/install.mjs skip CC_USAGE_SETUP --by "c.ferraro@key2.it" --reason "Step ignored: usage collection not active on the test system (docs/program/usage.md)"
+   git add .claude/nova && git commit -m "nova(CC_USAGE_SETUP): skipped by c.ferraro@key2.it" && git push origin feature/test
+   ```
+2. Or the person who prepares the run removes CC_USAGE_SETUP from the steps «always run by a person in Claude Code» in «Prepare the run» (and in the run's guard), so the team can record the skip.
+
+The next run then continues from CC_MOD_INVENTORY. The start check (cli-sap-odata) is still for the environment administrator.
