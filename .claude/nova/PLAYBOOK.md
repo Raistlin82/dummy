@@ -32,7 +32,7 @@ Existing development: ZNOVA
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 5/32 steps closed, 1 deviation. Next: SOURCES_CHECK · Fonti SAP raggiungibili (gate, skill mcp-sap-docs). Run: node .claude/nova/install.mjs next
+Playbook: 6/32 steps closed, 1 deviation. Next: CC_USAGE_SETUP · Raccolta dell'uso in produzione attiva (gate). Run: node .claude/nova/install.mjs next
 
 ## A · Fondamenta
 
@@ -40,7 +40,7 @@ Playbook: 5/32 steps closed, 1 deviation. Next: SOURCES_CHECK · Fonti SAP raggi
 - [x] **SKILLS_DISCOVERY** · Skill per le funzioni ancora da coprire · _action_ · `find-skills` · optional — done 2026-12-03 in 2 min: One uncovered function (IMPORT_QA_PROD). Ecosystem search by nova-researcher 2026-12-03: 0 candidates meeting the rule (5 non-official, installs unverified, rejected); npx not run (no downloads in sandbox). Gap text written in docs/steps/SKILLS_DISCOVERY.md; registration in the configurator left to a person (configurator unreachable: ECONNREFUSED), recorded as ask. IMPORT_QA_PROD stays by hand.
 - [x] **PROJECT_CONVENTIONS** · Convenzioni del progetto in CLAUDE.md · _action_ · `init` · optional — done 2026-12-03 in 1 min: CLAUDE.md written (40 lines): purpose/type/target/release from the profile, layout, commands (npm install, npx abaplint, ARC-1 for activation/ABAP Unit/ATC, install.mjs next), working rule (one step at a time, no gate without evidence, no secrets, nova(<STEP>) commits), AskUserQuestion rule, guardrails.
 - [x] **BRANCH_AND_PR** · Branch di sviluppo e pull request · _action_ · `cli-git` · optional — done 2026-12-03 in 0 min: Branch feature/test on origin https://github.com/Raistlin82/dummy (= development.repository), commits nova(<STEP>) per step; the draft pull request feature/test -> main is opened by the Managed Agents executor at the end of the session (no gh in the sandbox), as the run instructions state.
-- [ ] **SOURCES_CHECK** · Fonti SAP raggiungibili · _gate_ · `mcp-sap-docs` · optional
+- [x] **SOURCES_CHECK** · Fonti SAP raggiungibili · _gate_ · `mcp-sap-docs` · optional — done 2026-12-03 in 3 min: sap-docs: test search answered (5 results, nova-researcher 2026-12-03); sap-developers: SearchService describe answered (search reserved to nova-researcher, which lacks the server); nova-arc-1: SAPRead SYSTEM answered (user KEY2_DEV, onprem), SAPManage features and ZNOVA* package search OK. adt, btp-administration, lisa, exa unused by any step, flagged for admins. Open: transport access HTTP 400, release/client not confirmed by system. Report docs/steps/SOURCES_CHECK.md
 - [ ] **CC_USAGE_SETUP** · Raccolta dell'uso in produzione attiva · _gate_ · a person's · optional
 - [ ] **CC_MOD_INVENTORY** · Inventario delle modifiche al codice SAP e delle note · _action_ · `mcp-nova-arc-1` · delegated to A-04 · optional
 - [ ] **CC_MOD_DECISION** · Decisione su ogni modifica e su ogni nota · _approval_ · `mcp-nova-arc-1` · optional
