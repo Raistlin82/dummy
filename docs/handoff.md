@@ -53,3 +53,18 @@ Closed in this run: TOOLKIT_VERIFY (recorded deviation, by the decision above), 
 - The system did not confirm the release and client (SAPRead COMPONENTS returned an empty list). CC_SYSTEM_READY should confirm them.
 - For the catalog admins: register the SKILLS_DISCOVERY gap for IMPORT_QA_PROD (text in docs/steps/SKILLS_DISCOVERY.md; the configurator could not be reached). Required plan servers that no step uses: mcp-adt-sap and mcp-btp-admin (docs/steps/SOURCES_CHECK.md §5).
 - sap-developers can be searched only by the Lead and its copies, while all documentation lookups go to nova-researcher, which does not have that server. Give nova-researcher the server, or accept the describe call as its test.
+
+## Decision (c.ferraro@key2.it, answer to the HANDOFF of run 6497090a-1f9d-4d2e-9fde-3b509ea63c9c)
+
+> CC_USAGE_SETUP non possiamo farlo e va saltato
+
+Decided by: c.ferraro@key2.it (person), recorded by A-01 (Lead). Effect: CC_USAGE_SETUP is skipped. There is no production usage collection (SCMON/SUSG) for this program, so the usage steps (CC_USAGE, CC_RETIRE_CANDIDATES and the retirement steps after them) have no production usage data. They must not propose retirements on usage evidence. They say so in their reports.
+
+### Why the run stops again at CC_USAGE_SETUP
+The decision is recorded above as c.ferraro@key2.it's. The run's guard refused to apply it from this sandbox: `install.mjs skip CC_USAGE_SETUP` was refused with «step CC_USAGE_SETUP is decided by a person, in Claude Code». The skip therefore has to be recorded by a person in Claude Code. The next run then continues from CC_MOD_INVENTORY:
+
+```
+node .claude/nova/install.mjs skip CC_USAGE_SETUP --by "c.ferraro@key2.it" --reason "CC_USAGE_SETUP cannot be done (no SCMON/SUSG production usage collection): skipped by decision of c.ferraro@key2.it"
+```
+
+Needed from: c.ferraro@key2.it, or the developer of the program, in Claude Code.
