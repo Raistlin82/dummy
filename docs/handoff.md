@@ -220,3 +220,13 @@ Decided by: c.ferraro@key2.it (person), recorded by A-01 (Lead). The step is opt
 I retried as asked. `git pull` returned already up to date (9b8a694), and `status` still reports 7/32 with CC_USAGE_SETUP next. `install.mjs skip CC_USAGE_SETUP --by "c.ferraro@key2.it" --reason "Optional step, skipped by decision of c.ferraro@key2.it ..."` was **refused again** by the run's guard: «step CC_USAGE_SETUP is decided by a person, in Claude Code. Write docs/handoff.md and stop.» The guard refuses it even though the step is optional, because the run's configuration lists CC_USAGE_SETUP among the steps «always run by a person in Claude Code».
 
 **What is needed is unchanged:** either c.ferraro@key2.it types the `skip` in Claude Code and pushes it (see the sections above), or whoever configures the run takes CC_USAGE_SETUP off that list. Also, cli-sap-odata, for the environment administrator.
+
+## Decision (c.ferraro@key2.it, answer to the HANDOFF of run cab836e3-5fb1-49f5-bc3f-30005e380b68)
+
+> riprova lo step è opzionale
+
+Decided by: c.ferraro@key2.it (person), recorded by A-01 (Lead).
+
+**Resolved.** The branch now has the person's commit 81d60ef «Clean Core: dati d'uso facoltativi, sap-odata non necessaria» (Gabriele Rendina, 2026-12-03 17:19 +0100). It records in progress.json that CC_USAGE_SETUP, CC_USAGE, CC_RETIRE_CANDIDATES, CC_RETIRE_CONFIRM, CC_RETIRE_QUARANTINE, CC_RETIRE_USAGE, CC_RETIRE_DELETE and CC_RETIRE_RELEASED are skipped, decided by c.ferraro@key2.it («Dati d'uso facoltativi: non disponibili»). It also updates the manifest so that sap-odata is no longer needed. The run's own `skip` of CC_USAGE_SETUP was refused again, as expected, but it is no longer needed.
+
+The start check, re-run: **«Ambiente pronto (MANAGED)»**, exit 0, 104 entries checked; preflight.json committed. Playbook: 15/32 steps closed. The run continues from **CC_MOD_INVENTORY**.
