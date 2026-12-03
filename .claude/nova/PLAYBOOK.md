@@ -32,7 +32,7 @@ Existing development: ZNOVA
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 1/32 steps closed. Next: TOOLKIT_VERIFY · Verifica degli strumenti del piano (gate, skill nova-wolf). Run: node .claude/nova/install.mjs next
+Playbook: 2/32 steps closed. Next: TOOLKIT_VERIFY · Verifica degli strumenti del piano (gate, skill nova-wolf). Run: node .claude/nova/install.mjs next
 
 ## A · Fondamenta
 
@@ -41,7 +41,7 @@ Playbook: 1/32 steps closed. Next: TOOLKIT_VERIFY · Verifica degli strumenti de
 - [ ] **PROJECT_CONVENTIONS** · Convenzioni del progetto in CLAUDE.md · _action_ · `init` · optional
 - [ ] **BRANCH_AND_PR** · Branch di sviluppo e pull request · _action_ · `cli-git` · optional
 - [ ] **SOURCES_CHECK** · Fonti SAP raggiungibili · _gate_ · `mcp-sap-docs` · optional
-- [ ] **CC_USAGE_SETUP** · Raccolta dell'uso in produzione attiva · _gate_ · a person's · optional
+- [x] **CC_USAGE_SETUP** · Raccolta dell'uso in produzione attiva · _gate_ · a person's · optional — done 2026-12-03, decided by c.ferraro: Test: SCMON/SUSG non attivi, scritto in docs/program/usage.md
 - [ ] **CC_MOD_INVENTORY** · Inventario delle modifiche al codice SAP e delle note · _action_ · `mcp-nova-arc-1` · delegated to A-04 · optional
 - [ ] **CC_MOD_DECISION** · Decisione su ogni modifica e su ogni nota · _approval_ · `mcp-nova-arc-1` · optional
 - [ ] **CC_MOD_CLEANUP** · Pulizia delle modifiche e delle note nel sistema di sviluppo · _gate_ · `mcp-nova-arc-1` · optional
