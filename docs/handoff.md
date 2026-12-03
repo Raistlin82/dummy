@@ -195,3 +195,18 @@ Decided by: c.ferraro@key2.it (person), recorded by A-01 (Lead). Their decision 
 2. Or the person who prepares the run removes CC_USAGE_SETUP from the steps «always run by a person in Claude Code» in «Prepare the run» (and in the run's guard), so the team can record the skip.
 
 The next run then continues from CC_MOD_INVENTORY. The start check (cli-sap-odata) is still for the environment administrator.
+
+## Decision (c.ferraro@key2.it, answer to the HANDOFF of run 814af4c1-aa60-478d-87df-262cd2e49daf)
+
+> step salatato riparti!
+
+Decided by: c.ferraro@key2.it (person), recorded by A-01 (Lead). They state that CC_USAGE_SETUP was skipped and the run should restart.
+
+**The skip is not in the repository.** After `git pull origin feature/test` the branch was already up to date (last commit d5d9027). `progress.json` still shows CC_USAGE_SETUP as only `started`, and `status` reports 7/32 with CC_USAGE_SETUP next. The skip may have been made in the configurator, which this sandbox cannot reach, or in a local clone that was not pushed. The run cannot record it itself: the guard refuses `done`, `skip` and `wait` on this step. That has been tried five times and was not retried, since the block is deliberate.
+
+Start check re-run in this run: EXIT=1 / Ambiente non pronto (MANAGED): 1 missing, nothing runs until it is there: cli-sap-odata (sap-odata is not installed: CLI sap-odata 0.2.0 da kts982/sap-odata-explorer: cargo install sap-odata-cli (Rust 1.88+), scoop install sap-odata o sap-odata.exe dalla release su Windows. Profili con sap-.
+
+**Needed:**
+- **c.ferraro@key2.it:** open the repository in **Claude Code**, then `git pull origin feature/test`, `node .claude/nova/install.mjs skip CC_USAGE_SETUP --by "c.ferraro@key2.it" --reason "..."`, commit `.claude/nova` and `git push origin feature/test`. Check that `status` names CC_MOD_INVENTORY.
+- **Whoever configures the run or the executor:** an answer to a HANDOFF cannot close this step. Either remove CC_USAGE_SETUP from the steps «always run by a person in Claude Code», or tell the person that it must be typed in Claude Code. Otherwise every run loops here.
+- **Environment administrator:** cli-sap-odata still fails the start check. The next run stops before any step until it is available, or until its steps are declared a person's in «Prepare the run».
