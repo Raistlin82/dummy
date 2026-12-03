@@ -210,3 +210,13 @@ Start check re-run in this run: EXIT=1 / Ambiente non pronto (MANAGED): 1 missin
 - **c.ferraro@key2.it:** open the repository in **Claude Code**, then `git pull origin feature/test`, `node .claude/nova/install.mjs skip CC_USAGE_SETUP --by "c.ferraro@key2.it" --reason "..."`, commit `.claude/nova` and `git push origin feature/test`. Check that `status` names CC_MOD_INVENTORY.
 - **Whoever configures the run or the executor:** an answer to a HANDOFF cannot close this step. Either remove CC_USAGE_SETUP from the steps «always run by a person in Claude Code», or tell the person that it must be typed in Claude Code. Otherwise every run loops here.
 - **Environment administrator:** cli-sap-odata still fails the start check. The next run stops before any step until it is available, or until its steps are declared a person's in «Prepare the run».
+
+## Decision (c.ferraro@key2.it, answer to the HANDOFF of run 4fdbc441-3d2b-407a-be25-b78cf6cb4a06)
+
+> riprova a ripartire il passo è opzionale!
+
+Decided by: c.ferraro@key2.it (person), recorded by A-01 (Lead). The step is optional and is to be skipped.
+
+I retried as asked. `git pull` returned already up to date (9b8a694), and `status` still reports 7/32 with CC_USAGE_SETUP next. `install.mjs skip CC_USAGE_SETUP --by "c.ferraro@key2.it" --reason "Optional step, skipped by decision of c.ferraro@key2.it ..."` was **refused again** by the run's guard: «step CC_USAGE_SETUP is decided by a person, in Claude Code. Write docs/handoff.md and stop.» The guard refuses it even though the step is optional, because the run's configuration lists CC_USAGE_SETUP among the steps «always run by a person in Claude Code».
+
+**What is needed is unchanged:** either c.ferraro@key2.it types the `skip` in Claude Code and pushes it (see the sections above), or whoever configures the run takes CC_USAGE_SETUP off that list. Also, cli-sap-odata, for the environment administrator.
