@@ -13,6 +13,21 @@
       "started": "2026-12-04T15:38:14.305Z",
       "at": "2026-12-04T16:03:03.675Z",
       "evidence": "docs/program/perimeter.md (8 ZNOVA* packages incl. ZNOVA_CLEAN empty-not-proven, namespaces, no customer routines found, 5 exclusion groups with reasons); docs/program/objects.json 76 objects with parts; raw SAP reads docs/program/perimeter-raw (2026-12-04, read-only); mirror .nova-work/abap-mirror 90 files not committed; configurator registration pending (no program ID, configurator unreachable); table data not readable in this run"
+    },
+    "CR_DISCOVER": {
+      "status": "DONE",
+      "started": "2026-12-04T16:03:05.649Z",
+      "at": "2026-12-04T16:51:06.968Z",
+      "evidence": "docs/program/estimate/ (8 package files + SUMMARY.md), objects.json 76 objects/54 units with levelStart, levelReachable (A17/B15/Unknown22), route, alternatives; ATC Z_CLEAN_CORE on 76/76 objects (276 findings) docs/program/discover-raw; release states docs/program/research/CR_DISCOVER-answers.md; challenge explain-abap-code 13 accepted",
+      "challenges": {
+        "explain-abap-code": {
+          "at": "2026-12-04T16:51:02.006Z",
+          "report": "docs/program/challenges/CR_DISCOVER-explain-abap-code.md",
+          "accepted": 13,
+          "rejected": 0,
+          "escalated": 0
+        }
+      }
     }
   },
   "asks": [
@@ -22,5 +37,32 @@
       "what": "Confirm the perimeter (ZNOVA* packages, ZNOVA_TOOLS in, TMP HR code out) and supply the table data this run could not read: TRNSPACE (owner/vendor/version of the /XXX/ namespaces), GB03, PDWS/PDTS/SWE2 workflows, T77S0/HRP1000 (HR active)",
       "at": "2026-12-04T16:02:59.169Z"
     }
-  ]
+  ],
+  "volumes": {
+    "CC_LEVEL_A": {
+      "value": 6,
+      "step": "CR_DISCOVER",
+      "at": "2026-12-04T16:51:06.968Z"
+    },
+    "CC_LEVEL_B": {
+      "value": 2,
+      "step": "CR_DISCOVER",
+      "at": "2026-12-04T16:51:06.968Z"
+    },
+    "CC_LEVEL_C": {
+      "value": 41,
+      "step": "CR_DISCOVER",
+      "at": "2026-12-04T16:51:06.968Z"
+    },
+    "CC_LEVEL_D": {
+      "value": 4,
+      "step": "CR_DISCOVER",
+      "at": "2026-12-04T16:51:06.968Z"
+    },
+    "CC_LEVEL_UNKNOWN": {
+      "value": 1,
+      "step": "CR_DISCOVER",
+      "at": "2026-12-04T16:51:06.968Z"
+    }
+  }
 }

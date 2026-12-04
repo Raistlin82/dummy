@@ -1,0 +1,219 @@
+{
+ "readAt": "2026-12-04T16:34:26Z .. 2026-12-04T16:35:30Z",
+ "system": "S4H",
+ "by": "copy of Lead A-01 via Nova ARC-1",
+ "point1_zcl_nova_cc_classes": {
+  "exist": false,
+  "evidence": [
+   "SAPSearch ZCL_NOVA_CC* and *NOVA_CC*: no objects",
+   "SAPSearch tadir_lookup (ADT) for the 7 names: all found=false",
+   "SAPRead CLAS ZCL_NOVA_CC_PRICE_CALC: ADT 404",
+   "SAPSearch ZCL_NOVA* (CLAS): 19 classes, all already in the perimeter (ZNOVA, ZNOVA_FI, ZNOVA_MM, ZNOVA_OBSOLETE, ZNOVA_SD, ZNOVA_TOOLS); none ZCL_NOVA_CC_*"
+  ],
+  "notRun": [
+   "tadir_lookup source=db: scope 'sql' not granted (tool error)",
+   "SAPRead TABLE_QUERY TADIR (DEVCLASS=ZNOVA_CLEAN; OBJ_NAME LIKE ZCL_NOVA_CC%): refused by step check — table data only in CC_PERIMETER"
+  ],
+  "atc": "not run (no objects)",
+  "relations": "not run (no objects)",
+  "mirror": "nothing added"
+ },
+ "point1_znova_clean": {
+  "description": "Clean Test",
+  "softwareComponent": "ZCUSTOM_DEVELOPMENT (from earlier packages.md)",
+  "adtSearchListing": "only the package itself (DEVC/K ZNOVA_CLEAN); coverage adt-search, completeness unknown",
+  "directListing": "SAP returned no package-tree evidence (ARC-1: 'may be empty, missing or inaccessible; cannot establish an empty package'); same call on ZNOVA_TOOLS returns its 4 objects",
+  "verdict": "empty by every read available (no objects in search, tree empty, the 7 named classes absent anywhere); formal TADIR proof not obtained (table read refused in this step)"
+ },
+ "point2_api_state": {
+  "LGORT_D": {
+   "objectType": "DTEL/DE",
+   "isAnyContractReleased": true,
+   "contracts": [
+    {
+     "contract": "C1",
+     "state": "RELEASED",
+     "useInSAPCloudPlatform": true,
+     "useInKeyUserApps": true,
+     "successors": []
+    }
+   ],
+   "readAt": "2026-12-04T16:35:19Z"
+  },
+  "WERKS_D": {
+   "objectType": "DTEL/DE",
+   "isAnyContractReleased": true,
+   "contracts": [
+    {
+     "contract": "C1",
+     "state": "RELEASED",
+     "useInSAPCloudPlatform": true,
+     "useInKeyUserApps": true,
+     "successors": []
+    }
+   ],
+   "readAt": "2026-12-04T16:35:19Z"
+  },
+  "MANDT": {
+   "objectType": "DTEL/DE",
+   "isAnyContractReleased": true,
+   "contracts": [
+    {
+     "contract": "C1",
+     "state": "RELEASED",
+     "useInSAPCloudPlatform": true,
+     "useInKeyUserApps": false,
+     "successors": []
+    }
+   ],
+   "readAt": "2026-12-04T16:35:21Z"
+  },
+  "TIMESTAMPL": {
+   "objectType": "DTEL/DE",
+   "isAnyContractReleased": true,
+   "contracts": [
+    {
+     "contract": "C1",
+     "state": "RELEASED",
+     "useInSAPCloudPlatform": true,
+     "useInKeyUserApps": true,
+     "successors": []
+    }
+   ],
+   "readAt": "2026-12-04T16:35:21Z"
+  },
+  "KSCHA": {
+   "objectType": "DTEL/DE",
+   "isAnyContractReleased": true,
+   "contracts": [
+    {
+     "contract": "C1",
+     "state": "RELEASED",
+     "useInSAPCloudPlatform": true,
+     "useInKeyUserApps": false,
+     "successors": []
+    }
+   ],
+   "readAt": "2026-12-04T16:35:22Z"
+  },
+  "VKORG": {
+   "objectType": "DTEL/DE",
+   "isAnyContractReleased": true,
+   "contracts": [
+    {
+     "contract": "C1",
+     "state": "RELEASED",
+     "useInSAPCloudPlatform": true,
+     "useInKeyUserApps": true,
+     "successors": []
+    }
+   ],
+   "readAt": "2026-12-04T16:35:23Z"
+  },
+  "KPOSN": {
+   "objectType": "DTEL/DE",
+   "isAnyContractReleased": true,
+   "contracts": [
+    {
+     "contract": "C1",
+     "state": "RELEASED",
+     "useInSAPCloudPlatform": true,
+     "useInKeyUserApps": false,
+     "successors": []
+    }
+   ],
+   "readAt": "2026-12-04T16:35:23Z"
+  },
+  "KWERT": {
+   "objectType": "DTEL/DE",
+   "isAnyContractReleased": true,
+   "contracts": [
+    {
+     "contract": "C1",
+     "state": "RELEASED",
+     "useInSAPCloudPlatform": true,
+     "useInKeyUserApps": false,
+     "successors": []
+    }
+   ],
+   "readAt": "2026-12-04T16:35:24Z"
+  },
+  "WAERK": {
+   "objectType": "DTEL/DE",
+   "isAnyContractReleased": true,
+   "contracts": [
+    {
+     "contract": "C1",
+     "state": "RELEASED",
+     "useInSAPCloudPlatform": true,
+     "useInKeyUserApps": true,
+     "successors": []
+    }
+   ],
+   "readAt": "2026-12-04T16:35:25Z"
+  },
+  "BAPIACCR09": {
+   "objectType": "TABL/DT",
+   "isAnyContractReleased": false,
+   "contracts": [
+    {
+     "contract": "C0",
+     "state": "NOT_RELEASED",
+     "useInSAPCloudPlatform": false,
+     "useInKeyUserApps": false,
+     "successors": []
+    },
+    {
+     "contract": "C1",
+     "state": "NOT_RELEASED",
+     "useInSAPCloudPlatform": false,
+     "useInKeyUserApps": false,
+     "successors": []
+    }
+   ],
+   "readAt": "2026-12-04T16:35:26Z"
+  },
+  "BAPIACGL09": {
+   "objectType": "TABL/DT",
+   "isAnyContractReleased": false,
+   "contracts": [
+    {
+     "contract": "C0",
+     "state": "NOT_RELEASED",
+     "useInSAPCloudPlatform": false,
+     "useInKeyUserApps": false,
+     "successors": []
+    },
+    {
+     "contract": "C1",
+     "state": "NOT_RELEASED",
+     "useInSAPCloudPlatform": false,
+     "useInKeyUserApps": false,
+     "successors": []
+    }
+   ],
+   "readAt": "2026-12-04T16:35:26Z"
+  }
+ },
+ "point2_matnr": "not read: ZNOVA_MATKEY_DDIC does not use MATNR — ZNOVA_S_MATKEY fields are matnr18 TYPE ZNOVA_MATNR18 (customer DTEL, domain CHAR 18), werks TYPE WERKS_D, lgort TYPE LGORT_D (mirror znova_s_matkey.tabl.xml; touchpoints.json objects[TABL ZNOVA_S_MATKEY])",
+ "point3_usage_driver": {
+  "syntaxActive": {
+   "hasErrors": true,
+   "line": 221,
+   "column": 24,
+   "text": "\"OBJECT\" must be a character-like field (data type C, N, D, or T).",
+   "code": "MESSAGE(G@E)",
+   "statement": "SUBMIT (is_step-object) WITH SELECTION-TABLE lt_selection EXPORTING LIST TO MEMORY AND RETURN."
+  },
+  "syntaxInactiveRequest": "same single error (SAP returns active when no draft exists)",
+  "objectState": {
+   "hasInactiveDivergence": false,
+   "sections": "main/definitions/implementations/macros: active == inactive (same etag and sha256); testclasses: 404 (none)",
+   "mainSha256": "6848aafe7c6069794a857ab3e7cf51ddd5c9e99c1fa8446733adbf14cf019f27",
+   "mainEtag": "20261120132149001000081"
+  },
+  "inactiveObjectsOfUser": "SAPRead INACTIVE_OBJECTS: count 0",
+  "mirror": "mirror znova_tools/zcl_nova_usage_driver.clas.abap sha256 equals active source/main (byte-identical, 14699 bytes)",
+  "verdict": "no inactive version exists; the active version has the syntax error at L221"
+ }
+}

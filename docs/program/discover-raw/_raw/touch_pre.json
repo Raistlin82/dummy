@@ -1,0 +1,2617 @@
+{
+ "per": {
+  "TTYP ZNOVA_TT_MATKEY": {
+   "relations": [
+    "TABL/DS ZNOVA_S_MATKEY @ZNOVA"
+   ],
+   "static": []
+  },
+  "DOMA ZNOVA_DOC_KEY": {
+   "relations": [],
+   "static": []
+  },
+  "DOMA ZNOVA_MATNR18": {
+   "relations": [],
+   "static": []
+  },
+  "DOMA ZNOVA_RUN_STATUS": {
+   "relations": [],
+   "static": []
+  },
+  "DTEL ZNOVA_DOC_KEY": {
+   "relations": [
+    "DOMA/DD ZNOVA_DOC_KEY @ZNOVA"
+   ],
+   "static": []
+  },
+  "DTEL ZNOVA_MATNR18": {
+   "relations": [
+    "DOMA/DD ZNOVA_MATNR18 @ZNOVA"
+   ],
+   "static": []
+  },
+  "DTEL ZNOVA_RUN_ID": {
+   "relations": [],
+   "static": []
+  },
+  "DTEL ZNOVA_RUN_STATUS": {
+   "relations": [
+    "DOMA/DD ZNOVA_RUN_STATUS @ZNOVA"
+   ],
+   "static": []
+  },
+  "TABL ZNOVA_S_MATKEY": {
+   "relations": [
+    "DTEL/DE ZNOVA_MATNR18 @ZNOVA",
+    "DTEL/DE LGORT_D @BM",
+    "DTEL/DE WERKS_D @BM"
+   ],
+   "static": []
+  },
+  "TABL ZNOVA_PRCACHE": {
+   "relations": [
+    "DTEL/DE ZNOVA_MATNR18 @ZNOVA",
+    "DTEL/DE KSCHA @BV",
+    "DTEL/DE MANDT @SZS",
+    "DTEL/DE VKORG @BV"
+   ],
+   "static": []
+  },
+  "TABL ZNOVA_RUNLOG": {
+   "relations": [
+    "DTEL/DE ZNOVA_RUN_ID @ZNOVA",
+    "DTEL/DE ZNOVA_RUN_STATUS @ZNOVA",
+    "DTEL/DE MANDT @SZS",
+    "DTEL/DE TIMESTAMPL @SZTZ"
+   ],
+   "static": []
+  },
+  "CLAS ZCL_NOVA_LOGGER": {
+   "relations": [
+    "DTEL/DE ZNOVA_RUN_ID @ZNOVA",
+    "TABL/DT ZNOVA_RUNLOG @ZNOVA",
+    "INTF/OI ZIF_NOVA_LOGGER @ZNOVA",
+    "CLAS/OC CL_SYSTEM_UUID @SUUID",
+    "CLAS/OC CX_UUID_ERROR @SUUID"
+   ],
+   "static": [
+    "CLAS CL_SYSTEM_UUID",
+    "CLAS CX_UUID_ERROR",
+    "TABL-WRITE ZNOVA_RUNLOG"
+   ]
+  },
+  "INTF ZIF_NOVA_LOGGER": {
+   "relations": [],
+   "static": [
+    "DDLS? C_STATUS"
+   ]
+  },
+  "TTYP ZNOVA_TT_ACCCR": {
+   "relations": [
+    "TABL/DS BAPIACCR09 @ACID_PI"
+   ],
+   "static": []
+  },
+  "TTYP ZNOVA_TT_ACCGL": {
+   "relations": [
+    "TABL/DS BAPIACGL09 @ACID_PI"
+   ],
+   "static": []
+  },
+  "FUGR ZNOVA_FI_POSTING": {
+   "relations": [
+    "TTYP/DA ZNOVA_TT_ACCCR @ZNOVA_FI",
+    "TTYP/DA ZNOVA_TT_ACCGL @ZNOVA_FI",
+    "FUGR/FF Z_NOVA_FI_POST_DOCUMENT @ZNOVA_FI",
+    "FUGR/I LZNOVA_FI_POSTINGTOP @ZNOVA_FI",
+    "DTEL/DE AWKEY @BF",
+    "TABL/DS BAPIACCR09 @ACID_PI",
+    "TABL/DS BAPIACGL09 @ACID_PI",
+    "TABL/DS BAPIACHE09 @ACID_PI",
+    "TABL/DS BAPIRET2 @SBF_BAPI",
+    "TTYP/DA BAPIRET2_T @SDFM",
+    "TYPE/DG ABAP @SABP_TYPES",
+    "FUGR/FF BAPI_ACC_DOCUMENT_CHECK @ACID_PI",
+    "FUGR/FF BAPI_ACC_DOCUMENT_POST @ACID_PI",
+    "FUGR/FF BAPI_TRANSACTION_COMMIT @SBAPI",
+    "FUGR/I LZNOVA_FI_POSTINGT99 @"
+   ],
+   "static": [
+    "FUNC BAPI_ACC_DOCUMENT_CHECK",
+    "FUNC BAPI_ACC_DOCUMENT_POST",
+    "FUNC BAPI_TRANSACTION_COMMIT"
+   ]
+  },
+  "CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE": {
+   "relations": [
+    "DTEL/DE KKBER @BV",
+    "DTEL/DE KUNNR @BV",
+    "TABL/DT KNKK @FBD"
+   ],
+   "static": [
+    "TABL KNKK"
+   ]
+  },
+  "CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS": {
+   "relations": [
+    "INTF/OI ZIF_NOVA_FI_ITEMS @ZNOVA_FI",
+    "DTEL/DE GJAHR @SFBX",
+    "DDLS/DF BSAD_DDL @FBAS",
+    "DDLS/DF BSID_DDL @FBAS",
+    "TYPE/DG ABAP @SABP_TYPES",
+    "VIEW/DV BSAD @FBAS",
+    "VIEW/DV BSID @FBAS"
+   ],
+   "static": [
+    "TABL BSID",
+    "TABL BSAD"
+   ]
+  },
+  "CLAS ZCL_NOVA_FI_GL_ACCOUNTS": {
+   "relations": [
+    "DTEL/DE BUKRS @BF",
+    "DTEL/DE KTOPL @BF",
+    "DTEL/DE SAKNR @BF",
+    "DTEL/DE TXT50_SKAT @BF",
+    "TABL/DT SKAT @FBASCORE",
+    "TABL/DT SKB1 @FBS",
+    "TYPE/DG ABAP @SABP_TYPES"
+   ],
+   "static": [
+    "TABL SKB1",
+    "TABL SKAT"
+   ]
+  },
+  "CLAS ZCL_NOVA_FI_JOURNAL_READER": {
+   "relations": [
+    "DTEL/DE BELNR_D @BF",
+    "DTEL/DE BLART @BF",
+    "DTEL/DE BUDAT @BF",
+    "DTEL/DE BUKRS @BF",
+    "DTEL/DE GJAHR @SFBX",
+    "DDLS/DF I_JOURNALENTRY @FINS_FIS_FICO"
+   ],
+   "static": [
+    "TABL I_JOURNALENTRY",
+    "DDLS? I_JOURNALENTRY"
+   ]
+  },
+  "INTF ZIF_NOVA_FI_ITEMS": {
+   "relations": [
+    "DTEL/DE BELNR_D @BF",
+    "DTEL/DE BUKRS @BF",
+    "DTEL/DE BUZEI @BF",
+    "DTEL/DE DMBTR @BF",
+    "DTEL/DE GJAHR @SFBX",
+    "DTEL/DE KUNNR @BV",
+    "TYPE/DG ABAP @SABP_TYPES"
+   ],
+   "static": []
+  },
+  "PROG ZNOVA_FI_DOC_REPORT": {
+   "relations": [
+    "DTEL/DE BELNR_D @BF",
+    "DTEL/DE BUKRS @BF",
+    "DTEL/DE GJAHR @SFBX",
+    "TABL/DT BKPF @FBAS",
+    "TABL/DT BSEG @FBAS"
+   ],
+   "static": [
+    "TABL BKPF",
+    "TABL BSEG"
+   ]
+  },
+  "PROG ZNOVA_FI_DUNNING_NOTES": {
+   "relations": [
+    "PROG/I ZNOVA_FI_DUNNING_NOTES_TOP @ZNOVA_FI",
+    "DTEL/DE BELNR_D @BF",
+    "DTEL/DE BUKRS @BF",
+    "DTEL/DE GJAHR @SFBX",
+    "DTEL/DE LAUFD @BF",
+    "DTEL/DE MADAT @FBMCORE",
+    "DTEL/DE XBLNR1 @FMBSCORE",
+    "DDLS/DF BSID_DDL @FBAS",
+    "TABL/DT BKPF @FBAS",
+    "VIEW/DV BSID @FBAS"
+   ],
+   "static": [
+    "TABL BSID",
+    "TABL-WRITE BKPF"
+   ]
+  },
+  "PROG ZNOVA_FI_OPEN_ITEMS": {
+   "relations": [
+    "DTEL/DE BUKRS @BF",
+    "DTEL/DE DMBTR @BF",
+    "DTEL/DE HKONT @BF",
+    "DDLS/DF BSIS_DDL @FBAS",
+    "VIEW/DV BSIS @FBAS"
+   ],
+   "static": [
+    "TABL BSIS"
+   ]
+  },
+  "PROG ZNOVA_FI_PAYMENT_LIST": {
+   "relations": [
+    "DTEL/DE BLART @BF",
+    "DTEL/DE BUDAT @BF",
+    "DTEL/DE BUKRS @BF"
+   ],
+   "static": [
+    "TABL BKPF",
+    "DDLS? C_DAYS",
+    "NATIVE_SQL EXEC SQL"
+   ]
+  },
+  "PROG ZNOVA_FI_VENDOR_AGING": {
+   "relations": [
+    "DTEL/DE BUKRS @BF",
+    "DTEL/DE DMBTR @BF",
+    "DTEL/DE LIFNR @BM",
+    "DDLS/DF BSAK_DDL @FBAS",
+    "DDLS/DF BSIK_DDL @FBAS",
+    "VIEW/DV BSAK @FBAS",
+    "VIEW/DV BSIK @FBAS"
+   ],
+   "static": [
+    "TABL BSIK",
+    "TABL BSAK"
+   ]
+  },
+  "PROG ZNOVA_FI_YEAR_END_CLOSE": {
+   "relations": [
+    "DTEL/DE BUKRS @BF",
+    "DTEL/DE GJAHR @SFBX",
+    "TABL/DT BKPF @FBAS"
+   ],
+   "static": [
+    "TABL BKPF"
+   ]
+  },
+  "FUGR ZNOVA_MM_UTIL": {
+   "relations": [
+    "FUGR/FF Z_NOVA_MM_MATNR_INPUT @ZNOVA_MM",
+    "FUGR/FF Z_NOVA_MM_PLANT_STOCK @ZNOVA_MM",
+    "FUGR/I LZNOVA_MM_UTILTOP @ZNOVA_MM",
+    "DTEL/DE INSME @MG",
+    "DTEL/DE LABST @MG",
+    "DTEL/DE MATNR @BMG",
+    "DTEL/DE WERKS_D @BM",
+    "DTEL/DE ZNOVA_MATNR18 @ZNOVA",
+    "TABL/DS EMARD @MG",
+    "TABL/DT MARA @MG",
+    "TABL/DT MARD @MG",
+    "FUGR/FF CONVERSION_EXIT_MATN1_INPUT @BMG",
+    "FUGR/I LZNOVA_MM_UTILT99 @"
+   ],
+   "static": [
+    "FUNC CONVERSION_EXIT_MATN1_INPUT",
+    "TABL MARA",
+    "TABL MARD"
+   ]
+  },
+  "CLAS ZCL_NOVA_MM_MATERIAL": {
+   "relations": [
+    "DTEL/DE MATNR @BMG",
+    "DTEL/DE MTART @BMG",
+    "DTEL/DE WERKS_D @BM",
+    "DTEL/DE ZNOVA_DOC_KEY @ZNOVA",
+    "DTEL/DE ZNOVA_MATNR18 @ZNOVA",
+    "TABL/DS EMARA @MG",
+    "TABL/DT MARA @MG"
+   ],
+   "static": [
+    "TABL MARA"
+   ]
+  },
+  "CLAS ZCL_NOVA_MM_PURCHASING": {
+   "relations": [
+    "DTEL/DE EBDAT @ME",
+    "DTEL/DE EBELN @BM",
+    "DTEL/DE LIFNR @BM",
+    "TABL/DS EKKODATA @ME",
+    "TABL/DT EKKO @ME"
+   ],
+   "static": [
+    "TABL EKKO"
+   ]
+  },
+  "CLAS ZCL_NOVA_MM_STOCK": {
+   "relations": [
+    "INTF/OI ZIF_NOVA_MM_STOCK @ZNOVA_MM"
+   ],
+   "static": [
+    "TABL MARD",
+    "NATIVE_SQL EXEC SQL"
+   ]
+  },
+  "CLAS ZCL_NOVA_MM_VALUATION": {
+   "relations": [
+    "DTEL/DE BWKEY @BMG",
+    "DTEL/DE LBKUM @MG",
+    "DTEL/DE MATNR @BMG",
+    "DTEL/DE SALK3 @MG",
+    "TABL/DS EMBEW @MG",
+    "TABL/DS EMBEW1 @MGA",
+    "TABL/DT MBEW @MG"
+   ],
+   "static": [
+    "TABL MBEW"
+   ]
+  },
+  "INTF ZIF_NOVA_MM_STOCK": {
+   "relations": [
+    "DTEL/DE WERKS_D @BM"
+   ],
+   "static": []
+  },
+  "PROG ZNOVA_MM_GOODS_MVT_LIST": {
+   "relations": [
+    "DTEL/DE BUDAT @BF",
+    "DTEL/DE BWART @BM",
+    "DTEL/DE WERKS_D @BM",
+    "TABL/DT MKPF @MB",
+    "TABL/DT MSEG @MB"
+   ],
+   "static": [
+    "TABL MKPF",
+    "TABL MSEG"
+   ]
+  },
+  "PROG ZNOVA_MM_INVENTORY_LIST": {
+   "relations": [
+    "DTEL/DE MATKL @BMG",
+    "DTEL/DE MATNR @BMG",
+    "DTEL/DE MTART @BMG",
+    "TABL/DS EMARA @MG",
+    "TABL/DT MARA @MG"
+   ],
+   "static": [
+    "TABL MARA"
+   ]
+  },
+  "PROG ZNOVA_MM_MASS_CHANGE": {
+   "relations": [
+    "PROG/I ZNOVA_MM_MASS_CHANGE_TOP @ZNOVA_MM",
+    "DTEL/DE MATKL @BMG",
+    "DTEL/DE MATNR @BMG",
+    "TABL/DS BDCDATA @SBDC",
+    "TABL/DS BDCMSGCOLL @SBDC",
+    "TRAN/T MM02 @MG"
+   ],
+   "static": [
+    "TRAN MM02"
+   ]
+  },
+  "PROG ZNOVA_MM_MATERIAL_LABELS": {
+   "relations": [
+    "DTEL/DE LGORT_D @BM",
+    "DTEL/DE WERKS_D @BM",
+    "TABL/DT MAKT @MG",
+    "TABL/DT MARD @MG"
+   ],
+   "static": [
+    "TABL MARD",
+    "TABL MAKT"
+   ]
+  },
+  "PROG ZNOVA_MM_MVT_TEXT_FIX": {
+   "relations": [
+    "DTEL/DE MBLNR @MBCORE",
+    "DTEL/DE MJAHR @MB",
+    "DTEL/DE SGTXT @BF",
+    "TABL/DT MSEG @MB",
+    "TYPE/DG ABAP @SABP_TYPES"
+   ],
+   "static": [
+    "TABL MSEG",
+    "TABL-WRITE MSEG"
+   ]
+  },
+  "PROG ZNOVA_MM_PO_UPLOAD": {
+   "relations": [
+    "DTEL/DE EBELN @BM",
+    "DTEL/DE EBELP @BM",
+    "TABL/DS BAPIMEPOSCHEDULE @ME",
+    "TABL/DS BAPIMEPOSCHEDULX @ME",
+    "TABL/DS BAPIRET2 @SBF_BAPI",
+    "TABL/DS RLGRAP @SGRP",
+    "TYPE/DG ABAP @SABP_TYPES",
+    "FUGR/FF BAPI_PO_CHANGE @ME_PO",
+    "FUGR/FF BAPI_TRANSACTION_COMMIT @SBAPI",
+    "FUGR/FF GUI_UPLOAD @SCET"
+   ],
+   "static": [
+    "FUNC GUI_UPLOAD",
+    "FUNC BAPI_PO_CHANGE",
+    "FUNC BAPI_TRANSACTION_COMMIT"
+   ]
+  },
+  "TABL ZNOVA_OBEDILOG": {
+   "relations": [
+    "DTEL/DE MANDT @SZS"
+   ],
+   "static": []
+  },
+  "FUGR ZNOVA_OB_EDI": {
+   "relations": [
+    "TABL/DT ZNOVA_OBEDILOG @ZNOVA_OBSOLETE",
+    "FUGR/FF Z_NOVA_OB_EDI_BUILD @ZNOVA_OBSOLETE",
+    "FUGR/FF Z_NOVA_OB_EDI_SEND @ZNOVA_OBSOLETE",
+    "FUGR/I LZNOVA_OB_EDITOP @ZNOVA_OBSOLETE",
+    "FUGR/I LZNOVA_OB_EDIUXX @ZNOVA_OBSOLETE",
+    "CLAS/OC ZCL_NOVA_OB_EDI_MAPPER @ZNOVA_OBSOLETE",
+    "INTF/OI ZIF_NOVA_OB_EDI_FORMAT @ZNOVA_OBSOLETE",
+    "DTEL/DE KSCHA @BV",
+    "TABL/DT A004 @VKON",
+    "TABL/DT KONP @VKON",
+    "FUGR/FF GUI_DOWNLOAD @SCET",
+    "FUGR/I LZNOVA_OB_EDIT99 @"
+   ],
+   "static": [
+    "FUNC GUI_DOWNLOAD",
+    "TABL A004",
+    "TABL KONP"
+   ]
+  },
+  "FUGR ZNOVA_OB_UNUSED_RFC": {
+   "relations": [
+    "FUGR/FF Z_NOVA_OB_GET_STOCK_OLD @ZNOVA_OBSOLETE",
+    "FUGR/I LZNOVA_OB_UNUSED_RFCTOP @ZNOVA_OBSOLETE",
+    "DTEL/DE LABST @MG",
+    "DTEL/DE MATNR @BMG",
+    "DTEL/DE WERKS_D @BM",
+    "DTEL/DE ZNOVA_MATNR18 @ZNOVA",
+    "TABL/DS EMARD @MG",
+    "TABL/DT MARD @MG",
+    "FUGR/I LZNOVA_OB_UNUSED_RFCT99 @"
+   ],
+   "static": [
+    "TABL MARD"
+   ]
+  },
+  "CLAS ZCL_NOVA_OB_EDI_MAPPER": {
+   "relations": [
+    "INTF/OI ZIF_NOVA_OB_EDI_FORMAT @ZNOVA_OBSOLETE"
+   ],
+   "static": []
+  },
+  "CLAS ZCL_NOVA_OB_OLD_PRICING": {
+   "relations": [
+    "DTEL/DE KNUMV @VF_PRC_CORE",
+    "DTEL/DE KWERT @VF_PRC_CORE",
+    "TABL/DT KONV @VF_PRC_CORE"
+   ],
+   "static": [
+    "TABL KONV"
+   ]
+  },
+  "INTF ZIF_NOVA_OB_EDI_FORMAT": {
+   "relations": [
+    "DTEL/DE KBETR @VKON",
+    "DTEL/DE MATNR @BMG"
+   ],
+   "static": []
+  },
+  "PROG ZNOVA_OB_EDI_EXPORT": {
+   "relations": [
+    "FUGR/FF Z_NOVA_OB_EDI_BUILD @ZNOVA_OBSOLETE",
+    "FUGR/FF Z_NOVA_OB_EDI_SEND @ZNOVA_OBSOLETE",
+    "INTF/OI ZIF_NOVA_OB_EDI_FORMAT @ZNOVA_OBSOLETE",
+    "DTEL/DE KSCHA @BV",
+    "TABL/DS RLGRAP @SGRP",
+    "TABL/DT KONV @VF_PRC_CORE"
+   ],
+   "static": [
+    "FUNC Z_NOVA_OB_EDI_BUILD",
+    "FUNC Z_NOVA_OB_EDI_SEND",
+    "TABL KONV"
+   ]
+  },
+  "PROG ZNOVA_OB_KONV_FIX_2014": {
+   "relations": [
+    "DTEL/DE KBETR @VKON",
+    "DTEL/DE KNUMV @VF_PRC_CORE",
+    "DTEL/DE KSCHA @BV",
+    "TABL/DT KONV @VF_PRC_CORE",
+    "TYPE/DG ABAP @SABP_TYPES"
+   ],
+   "static": [
+    "TABL-WRITE KONV"
+   ]
+  },
+  "PROG ZNOVA_OB_MATNR_CONVERT": {
+   "relations": [
+    "TABL/DS EMARA @MG",
+    "TABL/DT MARA @MG"
+   ],
+   "static": [
+    "TABL MARA"
+   ]
+  },
+  "PROG ZNOVA_OB_MIGRATION_1999": {
+   "relations": [
+    "DTEL/DE KUNNR @BV",
+    "DTEL/DE NAME1_GP @BF",
+    "TABL/DT KNA1 @VSCORE"
+   ],
+   "static": [
+    "TABL KNA1",
+    "NATIVE_SQL EXEC SQL"
+   ]
+  },
+  "PROG ZNOVA_OB_STATUS_REPAIR": {
+   "relations": [
+    "DTEL/DE ERDAT @BGL",
+    "TABL/DT VBAK @VA",
+    "TABL/DT VBUK @VZ"
+   ],
+   "static": [
+    "TABL VBAK",
+    "TABL VBUK"
+   ]
+  },
+  "PROG ZNOVA_OB_TEST_JSB": {
+   "relations": [],
+   "static": []
+  },
+  "TABL ZNOVA_S_COND": {
+   "relations": [
+    "DTEL/DE KPOSN @VF_PRC_CORE",
+    "DTEL/DE KSCHA @BV",
+    "DTEL/DE KWERT @VF_PRC_CORE",
+    "DTEL/DE WAERK @BV"
+   ],
+   "static": []
+  },
+  "FUGR ZNOVA_SD_EXIT": {
+   "relations": [
+    "FUGR/FF Z_NOVA_SD_CHECK_ORDER @ZNOVA_SD",
+    "FUGR/I LZNOVA_SD_EXITTOP @ZNOVA_SD",
+    "TABL/DS SI_KNA1 @VS",
+    "TABL/DT KNA1 @VSCORE",
+    "TABL/DT VBAK @VA",
+    "TABL/DT VBAP @VA",
+    "TYPE/DG ABAP @SABP_TYPES",
+    "FUGR/I LZNOVA_SD_EXITT99 @",
+    "CLAS/OC ZCL_NOVA_LOGGER @ZNOVA",
+    "INTF/OI ZIF_NOVA_LOGGER @ZNOVA"
+   ],
+   "static": [
+    "TABL KNA1",
+    "DDLS? C_STATUS"
+   ]
+  },
+  "FUGR ZNOVA_SD_RFC": {
+   "relations": [
+    "TABL/DS ZNOVA_S_COND @ZNOVA_SD",
+    "FUGR/FF Z_NOVA_SD_GET_ORDER_PRICE @ZNOVA_SD",
+    "FUGR/I LZNOVA_SD_RFCTOP @ZNOVA_SD",
+    "DTEL/DE KNUMV @VF_PRC_CORE",
+    "DTEL/DE NETWR_AK @VA",
+    "DTEL/DE VBELN_VA @BV",
+    "DTEL/DE WAERK @BV",
+    "TABL/DT KONV @VF_PRC_CORE",
+    "TABL/DT VBAK @VA",
+    "FUGR/I LZNOVA_SD_RFCT99 @"
+   ],
+   "static": [
+    "TABL VBAK",
+    "TABL KONV"
+   ]
+  },
+  "CLAS ZCL_NOVA_SD_CUSTOMER": {
+   "relations": [
+    "DTEL/DE KUNNR @BV",
+    "DTEL/DE LAND1_GP @BF",
+    "DTEL/DE NAME1_GP @BF",
+    "DTEL/DE ORT01_GP @SZS",
+    "TABL/DS SI_KNA1 @VS",
+    "TABL/DT KNA1 @VSCORE",
+    "TYPE/DG ABAP @SABP_TYPES"
+   ],
+   "static": [
+    "TABL KNA1"
+   ]
+  },
+  "CLAS ZCL_NOVA_SD_DOC_FLOW": {
+   "relations": [
+    "DTEL/DE POSNR @BV",
+    "DTEL/DE VBELN @BV",
+    "DTEL/DE VBELN_VA @BV",
+    "TABL/DT VBFA @VX_DOCUMENT_FLOW",
+    "TYPE/DG ABAP @SABP_TYPES"
+   ],
+   "static": [
+    "TABL VBFA"
+   ]
+  },
+  "CLAS ZCL_NOVA_SD_ORDER_API": {
+   "relations": [
+    "DTEL/DE BSTKD @BV",
+    "DTEL/DE TDOBNAME @STXD",
+    "DTEL/DE VBELN_VA @BV",
+    "TABL/DS BAPIRET2 @SBF_BAPI",
+    "TABL/DS BAPISDH1 @VACR",
+    "TABL/DS BAPISDH1X @VACR",
+    "TABL/DS TLINE @STXD",
+    "TTYP/DA BAPIRET2_T @SDFM",
+    "TYPE/DG ABAP @SABP_TYPES",
+    "FUGR/FF BAPI_SALESORDER_CHANGE @VAW",
+    "FUGR/FF BAPI_TRANSACTION_COMMIT @SBAPI",
+    "FUGR/FF READ_TEXT @STXD"
+   ],
+   "static": [
+    "FUNC BAPI_SALESORDER_CHANGE",
+    "FUNC BAPI_TRANSACTION_COMMIT",
+    "FUNC READ_TEXT"
+   ]
+  },
+  "CLAS ZCL_NOVA_SD_ORDER_DAO": {
+   "relations": [
+    "DTEL/DE VBELN_VA @BV",
+    "TABL/DT VBAK @VA",
+    "TABL/DT VBAP @VA"
+   ],
+   "static": [
+    "TABL VBAK",
+    "TABL VBAP"
+   ]
+  },
+  "CLAS ZCL_NOVA_SD_ORDER_READER": {
+   "relations": [
+    "DTEL/DE MATNR @BMG",
+    "DTEL/DE POSNR_VA @BV",
+    "DTEL/DE VBELN_VA @BV",
+    "DDLS/DF I_SALESDOCUMENTITEM @VDM_SD_SLS"
+   ],
+   "static": [
+    "TABL I_SALESDOCUMENTITEM",
+    "DDLS? I_SALESDOCUMENTITEM"
+   ]
+  },
+  "CLAS ZCL_NOVA_SD_PRICING": {
+   "relations": [
+    "INTF/OI ZIF_NOVA_SD_PRICING @ZNOVA_SD",
+    "TABL/DT KONV @VF_PRC_CORE",
+    "TABL/DT VBAK @VA"
+   ],
+   "static": [
+    "TABL VBAK",
+    "TABL KONV"
+   ]
+  },
+  "CLAS ZCL_NOVA_SD_TOP_CUSTOMERS": {
+   "relations": [
+    "DTEL/DE ERDAT @BGL",
+    "DTEL/DE KUNNR @BV",
+    "DTEL/DE NETWR_AK @VA",
+    "DTEL/DE VKORG @BV",
+    "TABL/DT VBAK @VA"
+   ],
+   "static": [
+    "TABL VBAK"
+   ]
+  },
+  "INTF ZIF_NOVA_SD_PRICING": {
+   "relations": [
+    "DTEL/DE KPOSN @VF_PRC_CORE",
+    "DTEL/DE KSCHA @BV",
+    "DTEL/DE KWERT @VF_PRC_CORE",
+    "DTEL/DE VBELN_VA @BV"
+   ],
+   "static": []
+  },
+  "PROG ZNOVA_SD_BILLING_RUN": {
+   "relations": [
+    "PROG/I ZNOVA_SD_BILLING_RUN_F01 @ZNOVA_SD",
+    "DTEL/DE FKDAT @BV",
+    "DTEL/DE ORDNR_V @VF",
+    "DTEL/DE VKORG @BV",
+    "TABL/DT VBRK @VF"
+   ],
+   "static": [
+    "TABL VBRK",
+    "TABL-WRITE VBRK",
+    "TABL-WRITE GT_VBRK"
+   ]
+  },
+  "PROG ZNOVA_SD_CREDIT_CHECK": {
+   "relations": [
+    "DTEL/DE KKBER @BV",
+    "TABL/DT KNKK @FBD"
+   ],
+   "static": [
+    "TABL KNKK"
+   ]
+  },
+  "PROG ZNOVA_SD_DELIVERY_DUE": {
+   "relations": [
+    "DTEL/DE WERKS_D @BM",
+    "TABL/DT VBAP @VA",
+    "TABL/DT VBUP @VZ"
+   ],
+   "static": [
+    "TABL VBAP",
+    "TABL VBUP"
+   ]
+  },
+  "PROG ZNOVA_SD_ORDER_ENTRY": {
+   "relations": [
+    "DTEL/DE KUNNR @BV",
+    "DTEL/DE NETWR_AK @VA",
+    "DTEL/DE VBELN_VA @BV",
+    "DTEL/DE WAERK @BV",
+    "TABL/DT VBAK @VA"
+   ],
+   "static": [
+    "TABL VBAK"
+   ]
+  },
+  "PROG ZNOVA_SD_ORDER_MONITOR": {
+   "relations": [
+    "DTEL/DE KUNNR @BV",
+    "DTEL/DE NAME1_GP @BF",
+    "DTEL/DE NETWR_AK @VA",
+    "DTEL/DE VKORG @BV",
+    "DTEL/DE WAERK @BV",
+    "TABL/DS SI_KNA1 @VS",
+    "TABL/DT KNA1 @VSCORE",
+    "TABL/DT VBAK @VA",
+    "TYPE/DG ABAP @SABP_TYPES",
+    "CLAS/OC CL_SALV_FUNCTIONS @SALV_OM_FUNCTIONS",
+    "CLAS/OC CL_SALV_FUNCTIONS_LIST @SALV_OM_FUNCTIONS",
+    "CLAS/OC CL_SALV_TABLE @SALV_OM_OBJECTS",
+    "CLAS/OC CX_SALV_MSG @SALV_OM_EXCEPTION"
+   ],
+   "static": [
+    "CLAS CL_SALV_TABLE",
+    "CLAS CX_SALV_MSG",
+    "TABL KNA1",
+    "TABL VBAK"
+   ]
+  },
+  "PROG ZNOVA_SD_ORDER_STATUS": {
+   "relations": [
+    "DTEL/DE VKORG @BV",
+    "TABL/DT VBAK @VA",
+    "TABL/DT VBUK @VZ",
+    "TABL/DT VBUP @VZ"
+   ],
+   "static": [
+    "TABL VBAK",
+    "TABL VBUK",
+    "TABL VBUP"
+   ]
+  },
+  "PROG ZNOVA_SD_ORDER_UPLOAD": {
+   "relations": [
+    "DTEL/DE AUART @BV",
+    "DTEL/DE SPART @BV",
+    "DTEL/DE VBELN_VA @BV",
+    "DTEL/DE VKORG @BV",
+    "DTEL/DE VTWEG @BV",
+    "TABL/DS BAPIPARNR @VACR",
+    "TABL/DS BAPIRET2 @SBF_BAPI",
+    "TABL/DS BAPISCHDL @VACR",
+    "TABL/DS BAPISDHD1 @VACR",
+    "TABL/DS BAPISDITM @VACR",
+    "TABL/DS RLGRAP @SGRP",
+    "TYPE/DG ABAP @SABP_TYPES",
+    "FUGR/FF BAPI_SALESORDER_CREATEFROMDAT2 @VAW",
+    "FUGR/FF BAPI_TRANSACTION_COMMIT @SBAPI",
+    "FUGR/FF GUI_UPLOAD @SCET"
+   ],
+   "static": [
+    "FUNC GUI_UPLOAD",
+    "FUNC BAPI_SALESORDER_CREATEFROMDAT2",
+    "FUNC BAPI_TRANSACTION_COMMIT"
+   ]
+  },
+  "PROG ZNOVA_SD_OUTPUT_MONITOR": {
+   "relations": [
+    "TABL/DT NAST @SVN"
+   ],
+   "static": [
+    "TABL NAST"
+   ]
+  },
+  "PROG ZNOVA_SD_PRICE_LIST": {
+   "relations": [
+    "DTEL/DE VKORG @BV",
+    "TABL/DS EMARA @MG",
+    "TABL/DT MARA @MG",
+    "TABL/DT ZNOVA_PRCACHE @ZNOVA"
+   ],
+   "static": [
+    "TABL ZNOVA_PRCACHE",
+    "TABL MARA"
+   ]
+  },
+  "PROG ZNOVA_SD_PRICING_REPORT": {
+   "relations": [
+    "DTEL/DE KBETR @VKON",
+    "DTEL/DE KPOSN @VF_PRC_CORE",
+    "DTEL/DE KSCHA @BV",
+    "DTEL/DE KWERT @VF_PRC_CORE",
+    "DTEL/DE WAERK @BV",
+    "TABL/DT KONV @VF_PRC_CORE",
+    "TABL/DT VBAK @VA"
+   ],
+   "static": [
+    "TABL VBAK",
+    "TABL KONV"
+   ]
+  },
+  "CLAS ZCL_NOVA_USAGE_DRIVER": {
+   "relations": [],
+   "static": [
+    "FUNC LIST_FREE_MEMORY",
+    "CLAS CX_ROOT",
+    "CLAS CL_ABAP_CLASSDESCR",
+    "CLAS CL_ABAP_OBJECTDESCR",
+    "PROG (IS_STEP-OBJECT)",
+    "DDLS? I_PRODUCT",
+    "STATEMENT DYNAMIC CALL"
+   ]
+  },
+  "PROG ZNOVA_PILOT_PREFLIGHT": {
+   "relations": [
+    "TABL/DT DD02L @SDIC",
+    "TABL/DT TADIR @SCTS_CAT",
+    "TABL/DT TFDIR @SABP_TYPES"
+   ],
+   "static": [
+    "TABL DD02L",
+    "TABL TFDIR",
+    "TABL TADIR",
+    "DDLS? I_PRODUCT",
+    "DDLS? I_SALESDOCUMENT",
+    "DDLS? I_SALESDOCUMENTITEM",
+    "DDLS? I_JOURNALENTRY"
+   ]
+  },
+  "PROG ZNOVA_USAGE_DRIVER": {
+   "relations": [
+    "CLAS/OC ZCL_NOVA_USAGE_DRIVER @ZNOVA_TOOLS"
+   ],
+   "static": []
+  },
+  "PROG ZNOVA_USAGE_JOB": {
+   "relations": [
+    "PROG/I ZNOVA_USAGE_DRIVER @ZNOVA_TOOLS",
+    "DTEL/DE BTCJOB @SBTI",
+    "DTEL/DE BTCJOBCNT @SBTI",
+    "DTEL/DE CHAR10 @SZS",
+    "TYPE/DG ABAP @SABP_TYPES",
+    "FUGR/FF JOB_CLOSE @SBTI",
+    "FUGR/FF JOB_OPEN @SBTI"
+   ],
+   "static": [
+    "FUNC JOB_OPEN",
+    "FUNC JOB_CLOSE",
+    "PROG ZNOVA_USAGE_DRIVER"
+   ]
+  }
+ },
+ "list": [
+  {
+   "k": "DTEL/DE LGORT_D",
+   "pkg": "BM",
+   "users": [
+    "ZNOVA_S_MATKEY",
+    "ZNOVA_MM_MATERIAL_LABELS"
+   ]
+  },
+  {
+   "k": "DTEL/DE WERKS_D",
+   "pkg": "BM",
+   "users": [
+    "ZNOVA_S_MATKEY",
+    "ZNOVA_MM_UTIL",
+    "ZCL_NOVA_MM_MATERIAL",
+    "ZIF_NOVA_MM_STOCK",
+    "ZNOVA_MM_GOODS_MVT_LIST",
+    "ZNOVA_MM_MATERIAL_LABELS",
+    "ZNOVA_OB_UNUSED_RFC",
+    "ZNOVA_SD_DELIVERY_DUE"
+   ]
+  },
+  {
+   "k": "DTEL/DE KSCHA",
+   "pkg": "BV",
+   "users": [
+    "ZNOVA_PRCACHE",
+    "ZNOVA_OB_EDI",
+    "ZNOVA_OB_EDI_EXPORT",
+    "ZNOVA_OB_KONV_FIX_2014",
+    "ZNOVA_S_COND",
+    "ZIF_NOVA_SD_PRICING",
+    "ZNOVA_SD_PRICING_REPORT"
+   ]
+  },
+  {
+   "k": "DTEL/DE MANDT",
+   "pkg": "SZS",
+   "users": [
+    "ZNOVA_PRCACHE",
+    "ZNOVA_RUNLOG",
+    "ZNOVA_OBEDILOG"
+   ]
+  },
+  {
+   "k": "DTEL/DE VKORG",
+   "pkg": "BV",
+   "users": [
+    "ZNOVA_PRCACHE",
+    "ZCL_NOVA_SD_TOP_CUSTOMERS",
+    "ZNOVA_SD_BILLING_RUN",
+    "ZNOVA_SD_ORDER_MONITOR",
+    "ZNOVA_SD_ORDER_STATUS",
+    "ZNOVA_SD_ORDER_UPLOAD",
+    "ZNOVA_SD_PRICE_LIST"
+   ]
+  },
+  {
+   "k": "DTEL/DE TIMESTAMPL",
+   "pkg": "SZTZ",
+   "users": [
+    "ZNOVA_RUNLOG"
+   ]
+  },
+  {
+   "k": "CLAS/OC CL_SYSTEM_UUID",
+   "pkg": "SUUID",
+   "users": [
+    "ZCL_NOVA_LOGGER"
+   ]
+  },
+  {
+   "k": "CLAS/OC CX_UUID_ERROR",
+   "pkg": "SUUID",
+   "users": [
+    "ZCL_NOVA_LOGGER"
+   ]
+  },
+  {
+   "k": "SRC:CLAS CL_SYSTEM_UUID",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_LOGGER"
+   ]
+  },
+  {
+   "k": "SRC:CLAS CX_UUID_ERROR",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_LOGGER"
+   ]
+  },
+  {
+   "k": "SRC:DDLS? C_STATUS",
+   "pkg": "?",
+   "users": [
+    "ZIF_NOVA_LOGGER",
+    "ZNOVA_SD_EXIT"
+   ]
+  },
+  {
+   "k": "TABL/DS BAPIACCR09",
+   "pkg": "ACID_PI",
+   "users": [
+    "ZNOVA_TT_ACCCR",
+    "ZNOVA_FI_POSTING"
+   ]
+  },
+  {
+   "k": "TABL/DS BAPIACGL09",
+   "pkg": "ACID_PI",
+   "users": [
+    "ZNOVA_TT_ACCGL",
+    "ZNOVA_FI_POSTING"
+   ]
+  },
+  {
+   "k": "DTEL/DE AWKEY",
+   "pkg": "BF",
+   "users": [
+    "ZNOVA_FI_POSTING"
+   ]
+  },
+  {
+   "k": "TABL/DS BAPIACHE09",
+   "pkg": "ACID_PI",
+   "users": [
+    "ZNOVA_FI_POSTING"
+   ]
+  },
+  {
+   "k": "TABL/DS BAPIRET2",
+   "pkg": "SBF_BAPI",
+   "users": [
+    "ZNOVA_FI_POSTING",
+    "ZNOVA_MM_PO_UPLOAD",
+    "ZCL_NOVA_SD_ORDER_API",
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  {
+   "k": "TTYP/DA BAPIRET2_T",
+   "pkg": "SDFM",
+   "users": [
+    "ZNOVA_FI_POSTING",
+    "ZCL_NOVA_SD_ORDER_API"
+   ]
+  },
+  {
+   "k": "TYPE/DG ABAP",
+   "pkg": "SABP_TYPES",
+   "users": [
+    "ZNOVA_FI_POSTING",
+    "ZCL_NOVA_FI_CUSTOMER_ITEMS",
+    "ZCL_NOVA_FI_GL_ACCOUNTS",
+    "ZIF_NOVA_FI_ITEMS",
+    "ZNOVA_MM_MVT_TEXT_FIX",
+    "ZNOVA_MM_PO_UPLOAD",
+    "ZNOVA_OB_KONV_FIX_2014",
+    "ZNOVA_SD_EXIT",
+    "ZCL_NOVA_SD_CUSTOMER",
+    "ZCL_NOVA_SD_DOC_FLOW",
+    "ZCL_NOVA_SD_ORDER_API",
+    "ZNOVA_SD_ORDER_MONITOR",
+    "ZNOVA_SD_ORDER_UPLOAD",
+    "ZNOVA_USAGE_JOB"
+   ]
+  },
+  {
+   "k": "FUGR/FF BAPI_ACC_DOCUMENT_CHECK",
+   "pkg": "ACID_PI",
+   "users": [
+    "ZNOVA_FI_POSTING"
+   ]
+  },
+  {
+   "k": "FUGR/FF BAPI_ACC_DOCUMENT_POST",
+   "pkg": "ACID_PI",
+   "users": [
+    "ZNOVA_FI_POSTING"
+   ]
+  },
+  {
+   "k": "FUGR/FF BAPI_TRANSACTION_COMMIT",
+   "pkg": "SBAPI",
+   "users": [
+    "ZNOVA_FI_POSTING",
+    "ZNOVA_MM_PO_UPLOAD",
+    "ZCL_NOVA_SD_ORDER_API",
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  {
+   "k": "FUGR/I LZNOVA_FI_POSTINGT99",
+   "pkg": "",
+   "users": [
+    "ZNOVA_FI_POSTING"
+   ]
+  },
+  {
+   "k": "SRC:FUNC BAPI_ACC_DOCUMENT_CHECK",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_FI_POSTING"
+   ]
+  },
+  {
+   "k": "SRC:FUNC BAPI_ACC_DOCUMENT_POST",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_FI_POSTING"
+   ]
+  },
+  {
+   "k": "SRC:FUNC BAPI_TRANSACTION_COMMIT",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_FI_POSTING",
+    "ZNOVA_MM_PO_UPLOAD",
+    "ZCL_NOVA_SD_ORDER_API",
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  {
+   "k": "DTEL/DE KKBER",
+   "pkg": "BV",
+   "users": [
+    "ZCL_NOVA_FI_CREDIT_EXPOSURE",
+    "ZNOVA_SD_CREDIT_CHECK"
+   ]
+  },
+  {
+   "k": "DTEL/DE KUNNR",
+   "pkg": "BV",
+   "users": [
+    "ZCL_NOVA_FI_CREDIT_EXPOSURE",
+    "ZIF_NOVA_FI_ITEMS",
+    "ZNOVA_OB_MIGRATION_1999",
+    "ZCL_NOVA_SD_CUSTOMER",
+    "ZCL_NOVA_SD_TOP_CUSTOMERS",
+    "ZNOVA_SD_ORDER_ENTRY",
+    "ZNOVA_SD_ORDER_MONITOR"
+   ]
+  },
+  {
+   "k": "TABL/DT KNKK",
+   "pkg": "FBD",
+   "users": [
+    "ZCL_NOVA_FI_CREDIT_EXPOSURE",
+    "ZNOVA_SD_CREDIT_CHECK"
+   ]
+  },
+  {
+   "k": "SRC:TABL KNKK",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_FI_CREDIT_EXPOSURE",
+    "ZNOVA_SD_CREDIT_CHECK"
+   ]
+  },
+  {
+   "k": "DTEL/DE GJAHR",
+   "pkg": "SFBX",
+   "users": [
+    "ZCL_NOVA_FI_CUSTOMER_ITEMS",
+    "ZCL_NOVA_FI_JOURNAL_READER",
+    "ZIF_NOVA_FI_ITEMS",
+    "ZNOVA_FI_DOC_REPORT",
+    "ZNOVA_FI_DUNNING_NOTES",
+    "ZNOVA_FI_YEAR_END_CLOSE"
+   ]
+  },
+  {
+   "k": "DDLS/DF BSAD_DDL",
+   "pkg": "FBAS",
+   "users": [
+    "ZCL_NOVA_FI_CUSTOMER_ITEMS"
+   ]
+  },
+  {
+   "k": "DDLS/DF BSID_DDL",
+   "pkg": "FBAS",
+   "users": [
+    "ZCL_NOVA_FI_CUSTOMER_ITEMS",
+    "ZNOVA_FI_DUNNING_NOTES"
+   ]
+  },
+  {
+   "k": "VIEW/DV BSAD",
+   "pkg": "FBAS",
+   "users": [
+    "ZCL_NOVA_FI_CUSTOMER_ITEMS"
+   ]
+  },
+  {
+   "k": "VIEW/DV BSID",
+   "pkg": "FBAS",
+   "users": [
+    "ZCL_NOVA_FI_CUSTOMER_ITEMS",
+    "ZNOVA_FI_DUNNING_NOTES"
+   ]
+  },
+  {
+   "k": "SRC:TABL BSID",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_FI_CUSTOMER_ITEMS",
+    "ZNOVA_FI_DUNNING_NOTES"
+   ]
+  },
+  {
+   "k": "SRC:TABL BSAD",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_FI_CUSTOMER_ITEMS"
+   ]
+  },
+  {
+   "k": "DTEL/DE BUKRS",
+   "pkg": "BF",
+   "users": [
+    "ZCL_NOVA_FI_GL_ACCOUNTS",
+    "ZCL_NOVA_FI_JOURNAL_READER",
+    "ZIF_NOVA_FI_ITEMS",
+    "ZNOVA_FI_DOC_REPORT",
+    "ZNOVA_FI_DUNNING_NOTES",
+    "ZNOVA_FI_OPEN_ITEMS",
+    "ZNOVA_FI_PAYMENT_LIST",
+    "ZNOVA_FI_VENDOR_AGING",
+    "ZNOVA_FI_YEAR_END_CLOSE"
+   ]
+  },
+  {
+   "k": "DTEL/DE KTOPL",
+   "pkg": "BF",
+   "users": [
+    "ZCL_NOVA_FI_GL_ACCOUNTS"
+   ]
+  },
+  {
+   "k": "DTEL/DE SAKNR",
+   "pkg": "BF",
+   "users": [
+    "ZCL_NOVA_FI_GL_ACCOUNTS"
+   ]
+  },
+  {
+   "k": "DTEL/DE TXT50_SKAT",
+   "pkg": "BF",
+   "users": [
+    "ZCL_NOVA_FI_GL_ACCOUNTS"
+   ]
+  },
+  {
+   "k": "TABL/DT SKAT",
+   "pkg": "FBASCORE",
+   "users": [
+    "ZCL_NOVA_FI_GL_ACCOUNTS"
+   ]
+  },
+  {
+   "k": "TABL/DT SKB1",
+   "pkg": "FBS",
+   "users": [
+    "ZCL_NOVA_FI_GL_ACCOUNTS"
+   ]
+  },
+  {
+   "k": "SRC:TABL SKB1",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_FI_GL_ACCOUNTS"
+   ]
+  },
+  {
+   "k": "SRC:TABL SKAT",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_FI_GL_ACCOUNTS"
+   ]
+  },
+  {
+   "k": "DTEL/DE BELNR_D",
+   "pkg": "BF",
+   "users": [
+    "ZCL_NOVA_FI_JOURNAL_READER",
+    "ZIF_NOVA_FI_ITEMS",
+    "ZNOVA_FI_DOC_REPORT",
+    "ZNOVA_FI_DUNNING_NOTES"
+   ]
+  },
+  {
+   "k": "DTEL/DE BLART",
+   "pkg": "BF",
+   "users": [
+    "ZCL_NOVA_FI_JOURNAL_READER",
+    "ZNOVA_FI_PAYMENT_LIST"
+   ]
+  },
+  {
+   "k": "DTEL/DE BUDAT",
+   "pkg": "BF",
+   "users": [
+    "ZCL_NOVA_FI_JOURNAL_READER",
+    "ZNOVA_FI_PAYMENT_LIST",
+    "ZNOVA_MM_GOODS_MVT_LIST"
+   ]
+  },
+  {
+   "k": "DDLS/DF I_JOURNALENTRY",
+   "pkg": "FINS_FIS_FICO",
+   "users": [
+    "ZCL_NOVA_FI_JOURNAL_READER"
+   ]
+  },
+  {
+   "k": "SRC:TABL I_JOURNALENTRY",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_FI_JOURNAL_READER"
+   ]
+  },
+  {
+   "k": "SRC:DDLS? I_JOURNALENTRY",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_FI_JOURNAL_READER",
+    "ZNOVA_PILOT_PREFLIGHT"
+   ]
+  },
+  {
+   "k": "DTEL/DE BUZEI",
+   "pkg": "BF",
+   "users": [
+    "ZIF_NOVA_FI_ITEMS"
+   ]
+  },
+  {
+   "k": "DTEL/DE DMBTR",
+   "pkg": "BF",
+   "users": [
+    "ZIF_NOVA_FI_ITEMS",
+    "ZNOVA_FI_OPEN_ITEMS",
+    "ZNOVA_FI_VENDOR_AGING"
+   ]
+  },
+  {
+   "k": "TABL/DT BKPF",
+   "pkg": "FBAS",
+   "users": [
+    "ZNOVA_FI_DOC_REPORT",
+    "ZNOVA_FI_DUNNING_NOTES",
+    "ZNOVA_FI_YEAR_END_CLOSE"
+   ]
+  },
+  {
+   "k": "TABL/DT BSEG",
+   "pkg": "FBAS",
+   "users": [
+    "ZNOVA_FI_DOC_REPORT"
+   ]
+  },
+  {
+   "k": "SRC:TABL BKPF",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_FI_DOC_REPORT",
+    "ZNOVA_FI_PAYMENT_LIST",
+    "ZNOVA_FI_YEAR_END_CLOSE"
+   ]
+  },
+  {
+   "k": "SRC:TABL BSEG",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_FI_DOC_REPORT"
+   ]
+  },
+  {
+   "k": "DTEL/DE LAUFD",
+   "pkg": "BF",
+   "users": [
+    "ZNOVA_FI_DUNNING_NOTES"
+   ]
+  },
+  {
+   "k": "DTEL/DE MADAT",
+   "pkg": "FBMCORE",
+   "users": [
+    "ZNOVA_FI_DUNNING_NOTES"
+   ]
+  },
+  {
+   "k": "DTEL/DE XBLNR1",
+   "pkg": "FMBSCORE",
+   "users": [
+    "ZNOVA_FI_DUNNING_NOTES"
+   ]
+  },
+  {
+   "k": "SRC:TABL-WRITE BKPF",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_FI_DUNNING_NOTES"
+   ]
+  },
+  {
+   "k": "DTEL/DE HKONT",
+   "pkg": "BF",
+   "users": [
+    "ZNOVA_FI_OPEN_ITEMS"
+   ]
+  },
+  {
+   "k": "DDLS/DF BSIS_DDL",
+   "pkg": "FBAS",
+   "users": [
+    "ZNOVA_FI_OPEN_ITEMS"
+   ]
+  },
+  {
+   "k": "VIEW/DV BSIS",
+   "pkg": "FBAS",
+   "users": [
+    "ZNOVA_FI_OPEN_ITEMS"
+   ]
+  },
+  {
+   "k": "SRC:TABL BSIS",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_FI_OPEN_ITEMS"
+   ]
+  },
+  {
+   "k": "SRC:DDLS? C_DAYS",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_FI_PAYMENT_LIST"
+   ]
+  },
+  {
+   "k": "SRC:NATIVE_SQL EXEC SQL",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_FI_PAYMENT_LIST",
+    "ZCL_NOVA_MM_STOCK",
+    "ZNOVA_OB_MIGRATION_1999"
+   ]
+  },
+  {
+   "k": "DTEL/DE LIFNR",
+   "pkg": "BM",
+   "users": [
+    "ZNOVA_FI_VENDOR_AGING",
+    "ZCL_NOVA_MM_PURCHASING"
+   ]
+  },
+  {
+   "k": "DDLS/DF BSAK_DDL",
+   "pkg": "FBAS",
+   "users": [
+    "ZNOVA_FI_VENDOR_AGING"
+   ]
+  },
+  {
+   "k": "DDLS/DF BSIK_DDL",
+   "pkg": "FBAS",
+   "users": [
+    "ZNOVA_FI_VENDOR_AGING"
+   ]
+  },
+  {
+   "k": "VIEW/DV BSAK",
+   "pkg": "FBAS",
+   "users": [
+    "ZNOVA_FI_VENDOR_AGING"
+   ]
+  },
+  {
+   "k": "VIEW/DV BSIK",
+   "pkg": "FBAS",
+   "users": [
+    "ZNOVA_FI_VENDOR_AGING"
+   ]
+  },
+  {
+   "k": "SRC:TABL BSIK",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_FI_VENDOR_AGING"
+   ]
+  },
+  {
+   "k": "SRC:TABL BSAK",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_FI_VENDOR_AGING"
+   ]
+  },
+  {
+   "k": "DTEL/DE INSME",
+   "pkg": "MG",
+   "users": [
+    "ZNOVA_MM_UTIL"
+   ]
+  },
+  {
+   "k": "DTEL/DE LABST",
+   "pkg": "MG",
+   "users": [
+    "ZNOVA_MM_UTIL",
+    "ZNOVA_OB_UNUSED_RFC"
+   ]
+  },
+  {
+   "k": "DTEL/DE MATNR",
+   "pkg": "BMG",
+   "users": [
+    "ZNOVA_MM_UTIL",
+    "ZCL_NOVA_MM_MATERIAL",
+    "ZCL_NOVA_MM_VALUATION",
+    "ZNOVA_MM_INVENTORY_LIST",
+    "ZNOVA_MM_MASS_CHANGE",
+    "ZNOVA_OB_UNUSED_RFC",
+    "ZIF_NOVA_OB_EDI_FORMAT",
+    "ZCL_NOVA_SD_ORDER_READER"
+   ]
+  },
+  {
+   "k": "TABL/DS EMARD",
+   "pkg": "MG",
+   "users": [
+    "ZNOVA_MM_UTIL",
+    "ZNOVA_OB_UNUSED_RFC"
+   ]
+  },
+  {
+   "k": "TABL/DT MARA",
+   "pkg": "MG",
+   "users": [
+    "ZNOVA_MM_UTIL",
+    "ZCL_NOVA_MM_MATERIAL",
+    "ZNOVA_MM_INVENTORY_LIST",
+    "ZNOVA_OB_MATNR_CONVERT",
+    "ZNOVA_SD_PRICE_LIST"
+   ]
+  },
+  {
+   "k": "TABL/DT MARD",
+   "pkg": "MG",
+   "users": [
+    "ZNOVA_MM_UTIL",
+    "ZNOVA_MM_MATERIAL_LABELS",
+    "ZNOVA_OB_UNUSED_RFC"
+   ]
+  },
+  {
+   "k": "FUGR/FF CONVERSION_EXIT_MATN1_INPUT",
+   "pkg": "BMG",
+   "users": [
+    "ZNOVA_MM_UTIL"
+   ]
+  },
+  {
+   "k": "FUGR/I LZNOVA_MM_UTILT99",
+   "pkg": "",
+   "users": [
+    "ZNOVA_MM_UTIL"
+   ]
+  },
+  {
+   "k": "SRC:FUNC CONVERSION_EXIT_MATN1_INPUT",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_MM_UTIL"
+   ]
+  },
+  {
+   "k": "SRC:TABL MARA",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_MM_UTIL",
+    "ZCL_NOVA_MM_MATERIAL",
+    "ZNOVA_MM_INVENTORY_LIST",
+    "ZNOVA_OB_MATNR_CONVERT",
+    "ZNOVA_SD_PRICE_LIST"
+   ]
+  },
+  {
+   "k": "SRC:TABL MARD",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_MM_UTIL",
+    "ZCL_NOVA_MM_STOCK",
+    "ZNOVA_MM_MATERIAL_LABELS",
+    "ZNOVA_OB_UNUSED_RFC"
+   ]
+  },
+  {
+   "k": "DTEL/DE MTART",
+   "pkg": "BMG",
+   "users": [
+    "ZCL_NOVA_MM_MATERIAL",
+    "ZNOVA_MM_INVENTORY_LIST"
+   ]
+  },
+  {
+   "k": "TABL/DS EMARA",
+   "pkg": "MG",
+   "users": [
+    "ZCL_NOVA_MM_MATERIAL",
+    "ZNOVA_MM_INVENTORY_LIST",
+    "ZNOVA_OB_MATNR_CONVERT",
+    "ZNOVA_SD_PRICE_LIST"
+   ]
+  },
+  {
+   "k": "DTEL/DE EBDAT",
+   "pkg": "ME",
+   "users": [
+    "ZCL_NOVA_MM_PURCHASING"
+   ]
+  },
+  {
+   "k": "DTEL/DE EBELN",
+   "pkg": "BM",
+   "users": [
+    "ZCL_NOVA_MM_PURCHASING",
+    "ZNOVA_MM_PO_UPLOAD"
+   ]
+  },
+  {
+   "k": "TABL/DS EKKODATA",
+   "pkg": "ME",
+   "users": [
+    "ZCL_NOVA_MM_PURCHASING"
+   ]
+  },
+  {
+   "k": "TABL/DT EKKO",
+   "pkg": "ME",
+   "users": [
+    "ZCL_NOVA_MM_PURCHASING"
+   ]
+  },
+  {
+   "k": "SRC:TABL EKKO",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_MM_PURCHASING"
+   ]
+  },
+  {
+   "k": "DTEL/DE BWKEY",
+   "pkg": "BMG",
+   "users": [
+    "ZCL_NOVA_MM_VALUATION"
+   ]
+  },
+  {
+   "k": "DTEL/DE LBKUM",
+   "pkg": "MG",
+   "users": [
+    "ZCL_NOVA_MM_VALUATION"
+   ]
+  },
+  {
+   "k": "DTEL/DE SALK3",
+   "pkg": "MG",
+   "users": [
+    "ZCL_NOVA_MM_VALUATION"
+   ]
+  },
+  {
+   "k": "TABL/DS EMBEW",
+   "pkg": "MG",
+   "users": [
+    "ZCL_NOVA_MM_VALUATION"
+   ]
+  },
+  {
+   "k": "TABL/DS EMBEW1",
+   "pkg": "MGA",
+   "users": [
+    "ZCL_NOVA_MM_VALUATION"
+   ]
+  },
+  {
+   "k": "TABL/DT MBEW",
+   "pkg": "MG",
+   "users": [
+    "ZCL_NOVA_MM_VALUATION"
+   ]
+  },
+  {
+   "k": "SRC:TABL MBEW",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_MM_VALUATION"
+   ]
+  },
+  {
+   "k": "DTEL/DE BWART",
+   "pkg": "BM",
+   "users": [
+    "ZNOVA_MM_GOODS_MVT_LIST"
+   ]
+  },
+  {
+   "k": "TABL/DT MKPF",
+   "pkg": "MB",
+   "users": [
+    "ZNOVA_MM_GOODS_MVT_LIST"
+   ]
+  },
+  {
+   "k": "TABL/DT MSEG",
+   "pkg": "MB",
+   "users": [
+    "ZNOVA_MM_GOODS_MVT_LIST",
+    "ZNOVA_MM_MVT_TEXT_FIX"
+   ]
+  },
+  {
+   "k": "SRC:TABL MKPF",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_MM_GOODS_MVT_LIST"
+   ]
+  },
+  {
+   "k": "SRC:TABL MSEG",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_MM_GOODS_MVT_LIST",
+    "ZNOVA_MM_MVT_TEXT_FIX"
+   ]
+  },
+  {
+   "k": "DTEL/DE MATKL",
+   "pkg": "BMG",
+   "users": [
+    "ZNOVA_MM_INVENTORY_LIST",
+    "ZNOVA_MM_MASS_CHANGE"
+   ]
+  },
+  {
+   "k": "TABL/DS BDCDATA",
+   "pkg": "SBDC",
+   "users": [
+    "ZNOVA_MM_MASS_CHANGE"
+   ]
+  },
+  {
+   "k": "TABL/DS BDCMSGCOLL",
+   "pkg": "SBDC",
+   "users": [
+    "ZNOVA_MM_MASS_CHANGE"
+   ]
+  },
+  {
+   "k": "TRAN/T MM02",
+   "pkg": "MG",
+   "users": [
+    "ZNOVA_MM_MASS_CHANGE"
+   ]
+  },
+  {
+   "k": "SRC:TRAN MM02",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_MM_MASS_CHANGE"
+   ]
+  },
+  {
+   "k": "TABL/DT MAKT",
+   "pkg": "MG",
+   "users": [
+    "ZNOVA_MM_MATERIAL_LABELS"
+   ]
+  },
+  {
+   "k": "SRC:TABL MAKT",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_MM_MATERIAL_LABELS"
+   ]
+  },
+  {
+   "k": "DTEL/DE MBLNR",
+   "pkg": "MBCORE",
+   "users": [
+    "ZNOVA_MM_MVT_TEXT_FIX"
+   ]
+  },
+  {
+   "k": "DTEL/DE MJAHR",
+   "pkg": "MB",
+   "users": [
+    "ZNOVA_MM_MVT_TEXT_FIX"
+   ]
+  },
+  {
+   "k": "DTEL/DE SGTXT",
+   "pkg": "BF",
+   "users": [
+    "ZNOVA_MM_MVT_TEXT_FIX"
+   ]
+  },
+  {
+   "k": "SRC:TABL-WRITE MSEG",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_MM_MVT_TEXT_FIX"
+   ]
+  },
+  {
+   "k": "DTEL/DE EBELP",
+   "pkg": "BM",
+   "users": [
+    "ZNOVA_MM_PO_UPLOAD"
+   ]
+  },
+  {
+   "k": "TABL/DS BAPIMEPOSCHEDULE",
+   "pkg": "ME",
+   "users": [
+    "ZNOVA_MM_PO_UPLOAD"
+   ]
+  },
+  {
+   "k": "TABL/DS BAPIMEPOSCHEDULX",
+   "pkg": "ME",
+   "users": [
+    "ZNOVA_MM_PO_UPLOAD"
+   ]
+  },
+  {
+   "k": "TABL/DS RLGRAP",
+   "pkg": "SGRP",
+   "users": [
+    "ZNOVA_MM_PO_UPLOAD",
+    "ZNOVA_OB_EDI_EXPORT",
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  {
+   "k": "FUGR/FF BAPI_PO_CHANGE",
+   "pkg": "ME_PO",
+   "users": [
+    "ZNOVA_MM_PO_UPLOAD"
+   ]
+  },
+  {
+   "k": "FUGR/FF GUI_UPLOAD",
+   "pkg": "SCET",
+   "users": [
+    "ZNOVA_MM_PO_UPLOAD",
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  {
+   "k": "SRC:FUNC GUI_UPLOAD",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_MM_PO_UPLOAD",
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  {
+   "k": "SRC:FUNC BAPI_PO_CHANGE",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_MM_PO_UPLOAD"
+   ]
+  },
+  {
+   "k": "TABL/DT A004",
+   "pkg": "VKON",
+   "users": [
+    "ZNOVA_OB_EDI"
+   ]
+  },
+  {
+   "k": "TABL/DT KONP",
+   "pkg": "VKON",
+   "users": [
+    "ZNOVA_OB_EDI"
+   ]
+  },
+  {
+   "k": "FUGR/FF GUI_DOWNLOAD",
+   "pkg": "SCET",
+   "users": [
+    "ZNOVA_OB_EDI"
+   ]
+  },
+  {
+   "k": "FUGR/I LZNOVA_OB_EDIT99",
+   "pkg": "",
+   "users": [
+    "ZNOVA_OB_EDI"
+   ]
+  },
+  {
+   "k": "SRC:FUNC GUI_DOWNLOAD",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_OB_EDI"
+   ]
+  },
+  {
+   "k": "SRC:TABL A004",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_OB_EDI"
+   ]
+  },
+  {
+   "k": "SRC:TABL KONP",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_OB_EDI"
+   ]
+  },
+  {
+   "k": "FUGR/I LZNOVA_OB_UNUSED_RFCT99",
+   "pkg": "",
+   "users": [
+    "ZNOVA_OB_UNUSED_RFC"
+   ]
+  },
+  {
+   "k": "DTEL/DE KNUMV",
+   "pkg": "VF_PRC_CORE",
+   "users": [
+    "ZCL_NOVA_OB_OLD_PRICING",
+    "ZNOVA_OB_KONV_FIX_2014",
+    "ZNOVA_SD_RFC"
+   ]
+  },
+  {
+   "k": "DTEL/DE KWERT",
+   "pkg": "VF_PRC_CORE",
+   "users": [
+    "ZCL_NOVA_OB_OLD_PRICING",
+    "ZNOVA_S_COND",
+    "ZIF_NOVA_SD_PRICING",
+    "ZNOVA_SD_PRICING_REPORT"
+   ]
+  },
+  {
+   "k": "TABL/DT KONV",
+   "pkg": "VF_PRC_CORE",
+   "users": [
+    "ZCL_NOVA_OB_OLD_PRICING",
+    "ZNOVA_OB_EDI_EXPORT",
+    "ZNOVA_OB_KONV_FIX_2014",
+    "ZNOVA_SD_RFC",
+    "ZCL_NOVA_SD_PRICING",
+    "ZNOVA_SD_PRICING_REPORT"
+   ]
+  },
+  {
+   "k": "SRC:TABL KONV",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_OB_OLD_PRICING",
+    "ZNOVA_OB_EDI_EXPORT",
+    "ZNOVA_SD_RFC",
+    "ZCL_NOVA_SD_PRICING",
+    "ZNOVA_SD_PRICING_REPORT"
+   ]
+  },
+  {
+   "k": "DTEL/DE KBETR",
+   "pkg": "VKON",
+   "users": [
+    "ZIF_NOVA_OB_EDI_FORMAT",
+    "ZNOVA_OB_KONV_FIX_2014",
+    "ZNOVA_SD_PRICING_REPORT"
+   ]
+  },
+  {
+   "k": "SRC:TABL-WRITE KONV",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_OB_KONV_FIX_2014"
+   ]
+  },
+  {
+   "k": "DTEL/DE NAME1_GP",
+   "pkg": "BF",
+   "users": [
+    "ZNOVA_OB_MIGRATION_1999",
+    "ZCL_NOVA_SD_CUSTOMER",
+    "ZNOVA_SD_ORDER_MONITOR"
+   ]
+  },
+  {
+   "k": "TABL/DT KNA1",
+   "pkg": "VSCORE",
+   "users": [
+    "ZNOVA_OB_MIGRATION_1999",
+    "ZNOVA_SD_EXIT",
+    "ZCL_NOVA_SD_CUSTOMER",
+    "ZNOVA_SD_ORDER_MONITOR"
+   ]
+  },
+  {
+   "k": "SRC:TABL KNA1",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_OB_MIGRATION_1999",
+    "ZNOVA_SD_EXIT",
+    "ZCL_NOVA_SD_CUSTOMER",
+    "ZNOVA_SD_ORDER_MONITOR"
+   ]
+  },
+  {
+   "k": "DTEL/DE ERDAT",
+   "pkg": "BGL",
+   "users": [
+    "ZNOVA_OB_STATUS_REPAIR",
+    "ZCL_NOVA_SD_TOP_CUSTOMERS"
+   ]
+  },
+  {
+   "k": "TABL/DT VBAK",
+   "pkg": "VA",
+   "users": [
+    "ZNOVA_OB_STATUS_REPAIR",
+    "ZNOVA_SD_EXIT",
+    "ZNOVA_SD_RFC",
+    "ZCL_NOVA_SD_ORDER_DAO",
+    "ZCL_NOVA_SD_PRICING",
+    "ZCL_NOVA_SD_TOP_CUSTOMERS",
+    "ZNOVA_SD_ORDER_ENTRY",
+    "ZNOVA_SD_ORDER_MONITOR",
+    "ZNOVA_SD_ORDER_STATUS",
+    "ZNOVA_SD_PRICING_REPORT"
+   ]
+  },
+  {
+   "k": "TABL/DT VBUK",
+   "pkg": "VZ",
+   "users": [
+    "ZNOVA_OB_STATUS_REPAIR",
+    "ZNOVA_SD_ORDER_STATUS"
+   ]
+  },
+  {
+   "k": "SRC:TABL VBAK",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_OB_STATUS_REPAIR",
+    "ZNOVA_SD_RFC",
+    "ZCL_NOVA_SD_ORDER_DAO",
+    "ZCL_NOVA_SD_PRICING",
+    "ZCL_NOVA_SD_TOP_CUSTOMERS",
+    "ZNOVA_SD_ORDER_ENTRY",
+    "ZNOVA_SD_ORDER_MONITOR",
+    "ZNOVA_SD_ORDER_STATUS",
+    "ZNOVA_SD_PRICING_REPORT"
+   ]
+  },
+  {
+   "k": "SRC:TABL VBUK",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_OB_STATUS_REPAIR",
+    "ZNOVA_SD_ORDER_STATUS"
+   ]
+  },
+  {
+   "k": "DTEL/DE KPOSN",
+   "pkg": "VF_PRC_CORE",
+   "users": [
+    "ZNOVA_S_COND",
+    "ZIF_NOVA_SD_PRICING",
+    "ZNOVA_SD_PRICING_REPORT"
+   ]
+  },
+  {
+   "k": "DTEL/DE WAERK",
+   "pkg": "BV",
+   "users": [
+    "ZNOVA_S_COND",
+    "ZNOVA_SD_RFC",
+    "ZNOVA_SD_ORDER_ENTRY",
+    "ZNOVA_SD_ORDER_MONITOR",
+    "ZNOVA_SD_PRICING_REPORT"
+   ]
+  },
+  {
+   "k": "TABL/DS SI_KNA1",
+   "pkg": "VS",
+   "users": [
+    "ZNOVA_SD_EXIT",
+    "ZCL_NOVA_SD_CUSTOMER",
+    "ZNOVA_SD_ORDER_MONITOR"
+   ]
+  },
+  {
+   "k": "TABL/DT VBAP",
+   "pkg": "VA",
+   "users": [
+    "ZNOVA_SD_EXIT",
+    "ZCL_NOVA_SD_ORDER_DAO",
+    "ZNOVA_SD_DELIVERY_DUE"
+   ]
+  },
+  {
+   "k": "FUGR/I LZNOVA_SD_EXITT99",
+   "pkg": "",
+   "users": [
+    "ZNOVA_SD_EXIT"
+   ]
+  },
+  {
+   "k": "DTEL/DE NETWR_AK",
+   "pkg": "VA",
+   "users": [
+    "ZNOVA_SD_RFC",
+    "ZCL_NOVA_SD_TOP_CUSTOMERS",
+    "ZNOVA_SD_ORDER_ENTRY",
+    "ZNOVA_SD_ORDER_MONITOR"
+   ]
+  },
+  {
+   "k": "DTEL/DE VBELN_VA",
+   "pkg": "BV",
+   "users": [
+    "ZNOVA_SD_RFC",
+    "ZCL_NOVA_SD_DOC_FLOW",
+    "ZCL_NOVA_SD_ORDER_API",
+    "ZCL_NOVA_SD_ORDER_DAO",
+    "ZCL_NOVA_SD_ORDER_READER",
+    "ZIF_NOVA_SD_PRICING",
+    "ZNOVA_SD_ORDER_ENTRY",
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  {
+   "k": "FUGR/I LZNOVA_SD_RFCT99",
+   "pkg": "",
+   "users": [
+    "ZNOVA_SD_RFC"
+   ]
+  },
+  {
+   "k": "DTEL/DE LAND1_GP",
+   "pkg": "BF",
+   "users": [
+    "ZCL_NOVA_SD_CUSTOMER"
+   ]
+  },
+  {
+   "k": "DTEL/DE ORT01_GP",
+   "pkg": "SZS",
+   "users": [
+    "ZCL_NOVA_SD_CUSTOMER"
+   ]
+  },
+  {
+   "k": "DTEL/DE POSNR",
+   "pkg": "BV",
+   "users": [
+    "ZCL_NOVA_SD_DOC_FLOW"
+   ]
+  },
+  {
+   "k": "DTEL/DE VBELN",
+   "pkg": "BV",
+   "users": [
+    "ZCL_NOVA_SD_DOC_FLOW"
+   ]
+  },
+  {
+   "k": "TABL/DT VBFA",
+   "pkg": "VX_DOCUMENT_FLOW",
+   "users": [
+    "ZCL_NOVA_SD_DOC_FLOW"
+   ]
+  },
+  {
+   "k": "SRC:TABL VBFA",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_SD_DOC_FLOW"
+   ]
+  },
+  {
+   "k": "DTEL/DE BSTKD",
+   "pkg": "BV",
+   "users": [
+    "ZCL_NOVA_SD_ORDER_API"
+   ]
+  },
+  {
+   "k": "DTEL/DE TDOBNAME",
+   "pkg": "STXD",
+   "users": [
+    "ZCL_NOVA_SD_ORDER_API"
+   ]
+  },
+  {
+   "k": "TABL/DS BAPISDH1",
+   "pkg": "VACR",
+   "users": [
+    "ZCL_NOVA_SD_ORDER_API"
+   ]
+  },
+  {
+   "k": "TABL/DS BAPISDH1X",
+   "pkg": "VACR",
+   "users": [
+    "ZCL_NOVA_SD_ORDER_API"
+   ]
+  },
+  {
+   "k": "TABL/DS TLINE",
+   "pkg": "STXD",
+   "users": [
+    "ZCL_NOVA_SD_ORDER_API"
+   ]
+  },
+  {
+   "k": "FUGR/FF BAPI_SALESORDER_CHANGE",
+   "pkg": "VAW",
+   "users": [
+    "ZCL_NOVA_SD_ORDER_API"
+   ]
+  },
+  {
+   "k": "FUGR/FF READ_TEXT",
+   "pkg": "STXD",
+   "users": [
+    "ZCL_NOVA_SD_ORDER_API"
+   ]
+  },
+  {
+   "k": "SRC:FUNC BAPI_SALESORDER_CHANGE",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_SD_ORDER_API"
+   ]
+  },
+  {
+   "k": "SRC:FUNC READ_TEXT",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_SD_ORDER_API"
+   ]
+  },
+  {
+   "k": "SRC:TABL VBAP",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_SD_ORDER_DAO",
+    "ZNOVA_SD_DELIVERY_DUE"
+   ]
+  },
+  {
+   "k": "DTEL/DE POSNR_VA",
+   "pkg": "BV",
+   "users": [
+    "ZCL_NOVA_SD_ORDER_READER"
+   ]
+  },
+  {
+   "k": "DDLS/DF I_SALESDOCUMENTITEM",
+   "pkg": "VDM_SD_SLS",
+   "users": [
+    "ZCL_NOVA_SD_ORDER_READER"
+   ]
+  },
+  {
+   "k": "SRC:TABL I_SALESDOCUMENTITEM",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_SD_ORDER_READER"
+   ]
+  },
+  {
+   "k": "SRC:DDLS? I_SALESDOCUMENTITEM",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_SD_ORDER_READER",
+    "ZNOVA_PILOT_PREFLIGHT"
+   ]
+  },
+  {
+   "k": "DTEL/DE FKDAT",
+   "pkg": "BV",
+   "users": [
+    "ZNOVA_SD_BILLING_RUN"
+   ]
+  },
+  {
+   "k": "DTEL/DE ORDNR_V",
+   "pkg": "VF",
+   "users": [
+    "ZNOVA_SD_BILLING_RUN"
+   ]
+  },
+  {
+   "k": "TABL/DT VBRK",
+   "pkg": "VF",
+   "users": [
+    "ZNOVA_SD_BILLING_RUN"
+   ]
+  },
+  {
+   "k": "SRC:TABL VBRK",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_SD_BILLING_RUN"
+   ]
+  },
+  {
+   "k": "SRC:TABL-WRITE VBRK",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_SD_BILLING_RUN"
+   ]
+  },
+  {
+   "k": "SRC:TABL-WRITE GT_VBRK",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_SD_BILLING_RUN"
+   ]
+  },
+  {
+   "k": "TABL/DT VBUP",
+   "pkg": "VZ",
+   "users": [
+    "ZNOVA_SD_DELIVERY_DUE",
+    "ZNOVA_SD_ORDER_STATUS"
+   ]
+  },
+  {
+   "k": "SRC:TABL VBUP",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_SD_DELIVERY_DUE",
+    "ZNOVA_SD_ORDER_STATUS"
+   ]
+  },
+  {
+   "k": "CLAS/OC CL_SALV_FUNCTIONS",
+   "pkg": "SALV_OM_FUNCTIONS",
+   "users": [
+    "ZNOVA_SD_ORDER_MONITOR"
+   ]
+  },
+  {
+   "k": "CLAS/OC CL_SALV_FUNCTIONS_LIST",
+   "pkg": "SALV_OM_FUNCTIONS",
+   "users": [
+    "ZNOVA_SD_ORDER_MONITOR"
+   ]
+  },
+  {
+   "k": "CLAS/OC CL_SALV_TABLE",
+   "pkg": "SALV_OM_OBJECTS",
+   "users": [
+    "ZNOVA_SD_ORDER_MONITOR"
+   ]
+  },
+  {
+   "k": "CLAS/OC CX_SALV_MSG",
+   "pkg": "SALV_OM_EXCEPTION",
+   "users": [
+    "ZNOVA_SD_ORDER_MONITOR"
+   ]
+  },
+  {
+   "k": "SRC:CLAS CL_SALV_TABLE",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_SD_ORDER_MONITOR"
+   ]
+  },
+  {
+   "k": "SRC:CLAS CX_SALV_MSG",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_SD_ORDER_MONITOR"
+   ]
+  },
+  {
+   "k": "DTEL/DE AUART",
+   "pkg": "BV",
+   "users": [
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  {
+   "k": "DTEL/DE SPART",
+   "pkg": "BV",
+   "users": [
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  {
+   "k": "DTEL/DE VTWEG",
+   "pkg": "BV",
+   "users": [
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  {
+   "k": "TABL/DS BAPIPARNR",
+   "pkg": "VACR",
+   "users": [
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  {
+   "k": "TABL/DS BAPISCHDL",
+   "pkg": "VACR",
+   "users": [
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  {
+   "k": "TABL/DS BAPISDHD1",
+   "pkg": "VACR",
+   "users": [
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  {
+   "k": "TABL/DS BAPISDITM",
+   "pkg": "VACR",
+   "users": [
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  {
+   "k": "FUGR/FF BAPI_SALESORDER_CREATEFROMDAT2",
+   "pkg": "VAW",
+   "users": [
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  {
+   "k": "SRC:FUNC BAPI_SALESORDER_CREATEFROMDAT2",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  {
+   "k": "TABL/DT NAST",
+   "pkg": "SVN",
+   "users": [
+    "ZNOVA_SD_OUTPUT_MONITOR"
+   ]
+  },
+  {
+   "k": "SRC:TABL NAST",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_SD_OUTPUT_MONITOR"
+   ]
+  },
+  {
+   "k": "SRC:FUNC LIST_FREE_MEMORY",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_USAGE_DRIVER"
+   ]
+  },
+  {
+   "k": "SRC:CLAS CX_ROOT",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_USAGE_DRIVER"
+   ]
+  },
+  {
+   "k": "SRC:CLAS CL_ABAP_CLASSDESCR",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_USAGE_DRIVER"
+   ]
+  },
+  {
+   "k": "SRC:CLAS CL_ABAP_OBJECTDESCR",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_USAGE_DRIVER"
+   ]
+  },
+  {
+   "k": "SRC:PROG (IS_STEP-OBJECT)",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_USAGE_DRIVER"
+   ]
+  },
+  {
+   "k": "SRC:DDLS? I_PRODUCT",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_USAGE_DRIVER",
+    "ZNOVA_PILOT_PREFLIGHT"
+   ]
+  },
+  {
+   "k": "SRC:STATEMENT DYNAMIC CALL",
+   "pkg": "?",
+   "users": [
+    "ZCL_NOVA_USAGE_DRIVER"
+   ]
+  },
+  {
+   "k": "TABL/DT DD02L",
+   "pkg": "SDIC",
+   "users": [
+    "ZNOVA_PILOT_PREFLIGHT"
+   ]
+  },
+  {
+   "k": "TABL/DT TADIR",
+   "pkg": "SCTS_CAT",
+   "users": [
+    "ZNOVA_PILOT_PREFLIGHT"
+   ]
+  },
+  {
+   "k": "TABL/DT TFDIR",
+   "pkg": "SABP_TYPES",
+   "users": [
+    "ZNOVA_PILOT_PREFLIGHT"
+   ]
+  },
+  {
+   "k": "SRC:TABL DD02L",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_PILOT_PREFLIGHT"
+   ]
+  },
+  {
+   "k": "SRC:TABL TFDIR",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_PILOT_PREFLIGHT"
+   ]
+  },
+  {
+   "k": "SRC:TABL TADIR",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_PILOT_PREFLIGHT"
+   ]
+  },
+  {
+   "k": "SRC:DDLS? I_SALESDOCUMENT",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_PILOT_PREFLIGHT"
+   ]
+  },
+  {
+   "k": "DTEL/DE BTCJOB",
+   "pkg": "SBTI",
+   "users": [
+    "ZNOVA_USAGE_JOB"
+   ]
+  },
+  {
+   "k": "DTEL/DE BTCJOBCNT",
+   "pkg": "SBTI",
+   "users": [
+    "ZNOVA_USAGE_JOB"
+   ]
+  },
+  {
+   "k": "DTEL/DE CHAR10",
+   "pkg": "SZS",
+   "users": [
+    "ZNOVA_USAGE_JOB"
+   ]
+  },
+  {
+   "k": "FUGR/FF JOB_CLOSE",
+   "pkg": "SBTI",
+   "users": [
+    "ZNOVA_USAGE_JOB"
+   ]
+  },
+  {
+   "k": "FUGR/FF JOB_OPEN",
+   "pkg": "SBTI",
+   "users": [
+    "ZNOVA_USAGE_JOB"
+   ]
+  },
+  {
+   "k": "SRC:FUNC JOB_OPEN",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_USAGE_JOB"
+   ]
+  },
+  {
+   "k": "SRC:FUNC JOB_CLOSE",
+   "pkg": "?",
+   "users": [
+    "ZNOVA_USAGE_JOB"
+   ]
+  }
+ ]
+}

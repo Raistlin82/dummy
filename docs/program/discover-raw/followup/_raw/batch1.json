@@ -1,0 +1,78 @@
+[
+ {
+  "t": "2026-12-04T16:34:26Z",
+  "tool": "SAPSearch",
+  "args": {
+   "query": "ZCL_NOVA_CC*",
+   "maxResults": 100
+  },
+  "ok": true,
+  "len": 221,
+  "r": "[]\n\nNo objects found. If searching for custom objects, try Z* or Y* prefixes (e.g., \"Z*ESTIM*\"). If you already found objects in a package, use SAPRead with type=DEVC to list all package contents instead of more searches."
+ },
+ {
+  "t": "2026-12-04T16:34:27Z",
+  "tool": "SAPSearch",
+  "args": {
+   "searchType": "tadir_lookup",
+   "names": [
+    "ZCL_NOVA_CC_PRICE_CALC",
+    "ZCL_NOVA_CC_PRODUCT_READER",
+    "ZCL_NOVA_CC_SALES_SUMMARY",
+    "ZCL_NOVA_CC_ORDER_ITEMS",
+    "ZCL_NOVA_CC_RANDOM_PICKER",
+    "ZCL_NOVA_CC_DATE_UTIL",
+    "ZCL_NOVA_CC_TEXT_UTIL"
+   ]
+  },
+  "ok": true,
+  "len": 655,
+  "r": "{\"count\":0,\"lookups\":[{\"name\":\"ZCL_NOVA_CC_PRICE_CALC\",\"found\":false,\"matches\":[]},{\"name\":\"ZCL_NOVA_CC_PRODUCT_READER\",\"found\":false,\"matches\":[]},{\"name\":\"ZCL_NOVA_CC_SALES_SUMMARY\",\"found\":false,\"matches\":[]},{\"name\":\"ZCL_NOVA_CC_ORDER_ITEMS\",\"found\":false,\"matches\":[]},{\"name\":\"ZCL_NOVA_CC_RANDOM_PICKER\",\"found\":false,\"matches\":[]},{\"name\":\"ZCL_NOVA_CC_DATE_UTIL\",\"found\":false,\"matches\":[]},{\"name\":\"ZCL_NOVA_CC_TEXT_UTIL\",\"found\":false,\"matches\":[]}],\"missing\":[\"ZCL_NOVA_CC_PRICE_CALC\",\"ZCL_NOVA_CC_PRODUCT_READER\",\"ZCL_NOVA_CC_SALES_SUMMARY\",\"ZCL_NOVA_CC_ORDER_ITEMS\",\"ZCL_NOVA_CC_RANDOM_PICKER\",\"ZCL_NOVA_CC_DATE_UTIL\",\"ZCL_NOVA_CC_TEXT_UTIL\"]}"
+ },
+ {
+  "t": "2026-12-04T16:34:27Z",
+  "tool": "SAPSearch",
+  "args": {
+   "query": "ZNOVA_CLEAN*",
+   "maxResults": 100
+  },
+  "ok": true,
+  "len": 148,
+  "r": "[{\"objectType\":\"DEVC/K\",\"objectName\":\"ZNOVA_CLEAN\",\"description\":\"Clean Test\",\"packageName\":\"ZNOVA_CLEAN\",\"uri\":\"/sap/bc/adt/packages/znova_clean\"}]"
+ },
+ {
+  "t": "2026-12-04T16:34:28Z",
+  "tool": "SAPRead",
+  "args": {
+   "type": "DEVC",
+   "name": "ZNOVA_CLEAN"
+  },
+  "ok": true,
+  "len": 363,
+  "r": "[{\"type\":\"DEVC/K\",\"name\":\"ZNOVA_CLEAN\",\"description\":\"Clean Test\",\"uri\":\"/sap/bc/adt/packages/znova_clean\"}]\n{\"listing\":{\"returned\":1,\"effectiveLimit\":200,\"limitReached\":false,\"possiblyTruncated\":false,\"completeness\":\"unknown\",\"total\":null,\"coverage\":\"adt-search\",\"note\":\"ADT search omits many repository object types; this is not a complete package inventory.\"}}"
+ },
+ {
+  "t": "2026-12-04T16:34:29Z",
+  "tool": "SAPRead",
+  "args": {
+   "type": "DEVC",
+   "name": "ZNOVA_CLEAN",
+   "packageScope": "direct"
+  },
+  "ok": false,
+  "len": 180,
+  "r": "SAP returned no package-tree evidence. The package may be empty, missing or inaccessible. Verify the exact package name in SAP ADT; this response cannot establish an empty package."
+ },
+ {
+  "t": "2026-12-04T16:34:30Z",
+  "tool": "SAPRead",
+  "args": {
+   "type": "DEVC",
+   "name": "ZNOVA_CLEAN",
+   "format": "structured"
+  },
+  "ok": true,
+  "len": 373,
+  "r": "{\"objects\":[{\"type\":\"DEVC/K\",\"name\":\"ZNOVA_CLEAN\",\"description\":\"Clean Test\",\"uri\":\"/sap/bc/adt/packages/znova_clean\"}],\"listing\":{\"returned\":1,\"effectiveLimit\":200,\"limitReached\":false,\"possiblyTruncated\":false,\"completeness\":\"unknown\",\"total\":null,\"coverage\":\"adt-search\",\"note\":\"ADT search omits many repository object types; this is not a complete package inventory.\"}}"
+ }
+]

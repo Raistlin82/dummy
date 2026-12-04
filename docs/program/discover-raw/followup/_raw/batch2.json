@@ -1,0 +1,122 @@
+[
+ {
+  "t": "2026-12-04T16:34:51Z",
+  "tool": "SAPSearch",
+  "args": {
+   "query": "*NOVA_CC*",
+   "maxResults": 100
+  },
+  "ok": true,
+  "len": 221,
+  "r": "[]\n\nNo objects found. If searching for custom objects, try Z* or Y* prefixes (e.g., \"Z*ESTIM*\"). If you already found objects in a package, use SAPRead with type=DEVC to list all package contents instead of more searches."
+ },
+ {
+  "t": "2026-12-04T16:34:52Z",
+  "tool": "SAPSearch",
+  "args": {
+   "query": "ZCL_NOVA*",
+   "maxResults": 100,
+   "objectType": "CLAS"
+  },
+  "ok": true,
+  "len": 3619,
+  "r": "[{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_FI_CREDIT_EXPOSURE\",\"description\":\"Free credit of a customer\",\"packageName\":\"ZNOVA_FI\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_fi_credit_exposure\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_FI_CUSTOMER_ITEMS\",\"description\":\"Open and cleared items of a customer\",\"packageName\":\"ZNOVA_FI\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_fi_customer_items\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_FI_GL_ACCOUNTS\",\"description\":\"GL account master data\",\"packageName\":\"ZNOVA_FI\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_fi_gl_accounts\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_FI_JOURNAL_READER\",\"description\":\"Journal entries (released view)\",\"packageName\":\"ZNOVA_FI\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_fi_journal_reader\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_LOGGER\",\"description\":\"Run log of the Acme custom code\",\"packageName\":\"ZNOVA\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_logger\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_MM_MATERIAL\",\"description\":\"Material keys of the old warehouse system\",\"packageName\":\"ZNOVA_MM\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_mm_material\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_MM_PURCHASING\",\"description\":\"Open purchase orders of vendors\",\"packageName\":\"ZNOVA_MM\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_mm_purchasing\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_MM_STOCK\",\"description\":\"Stock of a plant (native SQL)\",\"packageName\":\"ZNOVA_MM\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_mm_stock\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_MM_VALUATION\",\"description\":\"Material valuation of a valuation area\",\"packageName\":\"ZNOVA_MM\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_mm_valuation\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_OB_EDI_MAPPER\",\"description\":\"EDI price record mapping\",\"packageName\":\"ZNOVA_OBSOLETE\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_ob_edi_mapper\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_OB_OLD_PRICING\",\"description\":\"Freight surcharge (replaced 2017)\",\"packageName\":\"ZNOVA_OBSOLETE\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_ob_old_pricing\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_SD_CUSTOMER\",\"description\":\"Customer master data for sales\",\"packageName\":\"ZNOVA_SD\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_sd_customer\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_SD_DOC_FLOW\",\"description\":\"Document flow of a sales order\",\"packageName\":\"ZNOVA_SD\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_sd_doc_flow\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_SD_ORDER_API\",\"description\":\"Changes and texts of sales orders\",\"packageName\":\"ZNOVA_SD\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_sd_order_api\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_SD_ORDER_DAO\",\"description\":\"Sales order header and items\",\"packageName\":\"ZNOVA_SD\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_sd_order_dao\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_SD_ORDER_READER\",\"description\":\"Sales order items (released view)\",\"packageName\":\"ZNOVA_SD\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_sd_order_reader\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_SD_PRICING\",\"description\":\"Pricing of a sales order\",\"packageName\":\"ZNOVA_SD\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_sd_pricing\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_SD_TOP_CUSTOMERS\",\"description\":\"Top customers of a sales organization\",\"packageName\":\"ZNOVA_SD\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_sd_top_customers\"},{\"objectType\":\"CLAS/OC\",\"objectName\":\"ZCL_NOVA_USAGE_DRIVER\",\"description\":\"Nova pilot: usage driver for SCMON/SUSG\",\"packageName\":\"ZNOVA_TOOLS\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_usage_driver\"}]"
+ },
+ {
+  "t": "2026-12-04T16:34:53Z",
+  "tool": "SAPSearch",
+  "args": {
+   "searchType": "tadir_lookup",
+   "names": [
+    "ZCL_NOVA_CC_PRICE_CALC",
+    "ZCL_NOVA_CC_PRODUCT_READER",
+    "ZCL_NOVA_CC_SALES_SUMMARY",
+    "ZCL_NOVA_CC_ORDER_ITEMS",
+    "ZCL_NOVA_CC_RANDOM_PICKER",
+    "ZCL_NOVA_CC_DATE_UTIL",
+    "ZCL_NOVA_CC_TEXT_UTIL"
+   ],
+   "source": "db"
+  },
+  "ok": false,
+  "len": 119,
+  "r": "Insufficient scope: 'sql' required for SAPSearch(action=\"tadir_lookup_db\"). Your scopes: [git, read, transports, write]"
+ },
+ {
+  "t": "2026-12-04T16:34:53Z",
+  "tool": "SAPRead",
+  "args": {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_CC_PRICE_CALC"
+  },
+  "ok": false,
+  "len": 172,
+  "r": "ADT API error: status 404.\n\nHint: Detailed SAP error text is hidden because ARC1_MINIMAL_ERRORS=true. Use the request ID to correlate server-side audit and SAP-native logs."
+ },
+ {
+  "t": "2026-12-04T16:34:54Z",
+  "tool": "SAPRead",
+  "args": {
+   "type": "TABLE_QUERY",
+   "name": "TADIR",
+   "columns": [
+    "PGMID",
+    "OBJECT",
+    "OBJ_NAME",
+    "DEVCLASS",
+    "AUTHOR",
+    "DELFLAG"
+   ],
+   "where": [
+    {
+     "field": "DEVCLASS",
+     "op": "=",
+     "value": "ZNOVA_CLEAN"
+    }
+   ],
+   "maxRows": 200
+  },
+  "ok": false,
+  "len": 199,
+  "r": "Permission to use mcp__nova-arc-1__SAPRead has been rejected. Rejection message: mcp__nova-arc-1__SAPRead: table data is read only in the steps that declare it (CC_PERIMETER), not in a step not known"
+ },
+ {
+  "t": "2026-12-04T16:34:55Z",
+  "tool": "SAPRead",
+  "args": {
+   "type": "TABLE_QUERY",
+   "name": "TADIR",
+   "columns": [
+    "PGMID",
+    "OBJECT",
+    "OBJ_NAME",
+    "DEVCLASS",
+    "AUTHOR",
+    "DELFLAG"
+   ],
+   "where": [
+    {
+     "field": "OBJ_NAME",
+     "op": "LIKE",
+     "value": "ZCL_NOVA_CC%"
+    }
+   ],
+   "maxRows": 200
+  },
+  "ok": false,
+  "len": 199,
+  "r": "Permission to use mcp__nova-arc-1__SAPRead has been rejected. Rejection message: mcp__nova-arc-1__SAPRead: table data is read only in the steps that declare it (CC_PERIMETER), not in a step not known"
+ },
+ {
+  "t": "2026-12-04T16:34:55Z",
+  "tool": "SAPRead",
+  "args": {
+   "type": "DEVC",
+   "name": "ZNOVA_TOOLS",
+   "packageScope": "direct"
+  },
+  "ok": true,
+  "len": 832,
+  "r": "[{\"type\":\"CLAS/OC\",\"name\":\"ZCL_NOVA_USAGE_DRIVER\",\"uri\":\"/sap/bc/adt/oo/classes/zcl_nova_usage_driver\"},{\"type\":\"PROG/P\",\"name\":\"ZNOVA_PILOT_PREFLIGHT\",\"uri\":\"/sap/bc/adt/programs/programs/znova_pilot_preflight\"},{\"type\":\"PROG/P\",\"name\":\"ZNOVA_USAGE_DRIVER\",\"uri\":\"/sap/bc/adt/programs/programs/znova_usage_driver\"},{\"type\":\"PROG/P\",\"name\":\"ZNOVA_USAGE_JOB\",\"uri\":\"/sap/bc/adt/programs/programs/znova_usage_job\"}]\n{\"listing\":{\"scope\":\"direct\",\"coverage\":\"adt-nodestructure\",\"completeness\":\"unknown\",\"total\":null,\"returned\":4,\"effectiveLimit\":200,\"limitReached\":false,\"possiblyTruncated\":false,\"unexpandedTypes\":[],\"note\":\"Direct package contents only; subpackages are not visited. Descriptions are omitted. This is not a complete inventory or snapshot. Narrow with an advertised objectType; maxResults only caps returned entries.\"}}"
+ }
+]

@@ -1,0 +1,4482 @@
+{
+ "generatedAt": "2026-12-04T16:18:02.081Z",
+ "sources": [
+  "SAPNavigate relations outgoing depth=1 (SAP relation explorer, active version) per object",
+  "static scan of the mirror sources (FROM/JOIN/UPDATE/MODIFY/INSERT/DELETE, CALL FUNCTION, CL_/CX_/IF_ classes, SUBMIT, CALL TRANSACTION, EXEC SQL)",
+  "ATC Z_CLEAN_CORE findings mapped to source line",
+  "SAPRead API_STATE on this system for the material SAP objects (C0 = extend, C1 = use in Cloud Development/key user, C3 = classic view use, C4 = use in Key User/system)"
+ ],
+ "note": "API_STATE answers the release contracts on S4H; it does NOT answer the classic-API (Level B) status of the Clean Core dataset — that is a documentation lookup (nova-researcher). SAPContext deps was tried (2 objects) and only resolves class/interface candidates (DDIC deps failed 404), so the relation explorer was used instead.",
+ "sapObjects": {
+  "TABL A004": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_OB_EDI"
+   ]
+  },
+  "TABL BKPF": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": [
+       "DDLS/DF I_JOURNALENTRY"
+      ]
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_FI_DOC_REPORT",
+    "ZNOVA_FI_DUNNING_NOTES",
+    "ZNOVA_FI_PAYMENT_LIST",
+    "ZNOVA_FI_YEAR_END_CLOSE"
+   ]
+  },
+  "TABL BSEG": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": [
+       "DDLS/DF I_OPERATIONALACCTGDOCITEM"
+      ]
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_FI_DOC_REPORT"
+   ]
+  },
+  "TABL DD02L": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_PILOT_PREFLIGHT"
+   ]
+  },
+  "TABL EKKO": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": [
+       "DDLS/DF I_PURCHASEORDERAPI01"
+      ]
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_MM_PURCHASING"
+   ]
+  },
+  "TABL KNA1": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": [
+       "DDLS/DF I_CUSTOMER"
+      ]
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_OB_MIGRATION_1999",
+    "ZNOVA_SD_EXIT",
+    "ZCL_NOVA_SD_CUSTOMER",
+    "ZNOVA_SD_ORDER_MONITOR"
+   ]
+  },
+  "TABL KNKK": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_FI_CREDIT_EXPOSURE",
+    "ZNOVA_SD_CREDIT_CHECK"
+   ]
+  },
+  "TABL KONP": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": [
+       "DDLS/DF I_SLSPRCGCONDITIONRECORD"
+      ]
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_OB_EDI"
+   ]
+  },
+  "TABL KONV": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": [
+       "DDLS/DF I_SLSPRCGCONDITIONRECORD"
+      ]
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_OB_OLD_PRICING",
+    "ZNOVA_OB_EDI_EXPORT",
+    "ZNOVA_OB_KONV_FIX_2014",
+    "ZNOVA_SD_RFC",
+    "ZCL_NOVA_SD_PRICING",
+    "ZNOVA_SD_PRICING_REPORT"
+   ]
+  },
+  "TABL MAKT": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_MM_MATERIAL_LABELS"
+   ]
+  },
+  "TABL MARA": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": false,
+      "successors": [
+       "DDLS/DF I_PRODUCT",
+       "DDLS/DF I_PRODUCTPROCUREMENT",
+       "DDLS/DF I_PRODUCTQM",
+       "DDLS/DF I_PRODUCTSALES",
+       "DDLS/DF I_PRODUCTSTORAGE_2"
+      ]
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_MM_UTIL",
+    "ZCL_NOVA_MM_MATERIAL",
+    "ZNOVA_MM_INVENTORY_LIST",
+    "ZNOVA_OB_MATNR_CONVERT",
+    "ZNOVA_SD_PRICE_LIST"
+   ]
+  },
+  "TABL MARD": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": false,
+      "successors": [
+       "DDLS/DF I_PRODUCTSTORAGELOCATIONBASIC"
+      ]
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_MM_UTIL",
+    "ZCL_NOVA_MM_STOCK",
+    "ZNOVA_MM_MATERIAL_LABELS",
+    "ZNOVA_OB_UNUSED_RFC"
+   ]
+  },
+  "TABL MBEW": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_MM_VALUATION"
+   ]
+  },
+  "TABL MKPF": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": [
+       "DDLS/DF I_MATERIALDOCUMENTHEADER_2"
+      ]
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_MM_GOODS_MVT_LIST"
+   ]
+  },
+  "TABL MSEG": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": [
+       "DDLS/DF I_MATERIALDOCUMENTITEM_2"
+      ]
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_MM_GOODS_MVT_LIST",
+    "ZNOVA_MM_MVT_TEXT_FIX"
+   ]
+  },
+  "TABL NAST": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_SD_OUTPUT_MONITOR"
+   ]
+  },
+  "TABL SKAT": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": [
+       "DDLS/DF I_GLACCOUNTTEXT"
+      ]
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_FI_GL_ACCOUNTS"
+   ]
+  },
+  "TABL SKB1": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": [
+       "DDLS/DF I_GLACCOUNTINCOMPANYCODE"
+      ]
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_FI_GL_ACCOUNTS"
+   ]
+  },
+  "TABL TADIR": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": false,
+      "successors": [
+       "DDLS/DF I_CUSTABAPOBJDIRECTORYENTRY"
+      ]
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_PILOT_PREFLIGHT"
+   ]
+  },
+  "TABL TFDIR": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_PILOT_PREFLIGHT"
+   ]
+  },
+  "TABL VBAK": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": [
+       "DDLS/DF I_SALESDOCUMENT"
+      ]
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_OB_STATUS_REPAIR",
+    "ZNOVA_SD_EXIT",
+    "ZNOVA_SD_RFC",
+    "ZCL_NOVA_SD_ORDER_DAO",
+    "ZCL_NOVA_SD_PRICING",
+    "ZCL_NOVA_SD_TOP_CUSTOMERS",
+    "ZNOVA_SD_ORDER_ENTRY",
+    "ZNOVA_SD_ORDER_MONITOR",
+    "ZNOVA_SD_ORDER_STATUS",
+    "ZNOVA_SD_PRICING_REPORT"
+   ]
+  },
+  "TABL VBAP": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": [
+       "DDLS/DF I_SALESDOCUMENTITEM"
+      ]
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_SD_EXIT",
+    "ZCL_NOVA_SD_ORDER_DAO",
+    "ZNOVA_SD_DELIVERY_DUE"
+   ]
+  },
+  "TABL VBFA": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": [
+       "DDLS/DF I_SDDOCUMENTMULTILEVELPROCFLOW"
+      ]
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_SD_DOC_FLOW"
+   ]
+  },
+  "TABL VBRK": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": false,
+      "successors": [
+       "DDLS/DF I_BILLINGDOCUMENTBASIC"
+      ]
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_SD_BILLING_RUN"
+   ]
+  },
+  "TABL VBUK": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_OB_STATUS_REPAIR",
+    "ZNOVA_SD_ORDER_STATUS"
+   ]
+  },
+  "TABL VBUP": {
+   "apiState": {
+    "objectType": "TABL/DT",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_SD_DELIVERY_DUE",
+    "ZNOVA_SD_ORDER_STATUS"
+   ]
+  },
+  "VIEW BSAD": {
+   "apiState": {
+    "objectType": "VIEW/DV",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_FI_CUSTOMER_ITEMS"
+   ]
+  },
+  "VIEW BSAK": {
+   "apiState": {
+    "objectType": "VIEW/DV",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_FI_VENDOR_AGING"
+   ]
+  },
+  "VIEW BSID": {
+   "apiState": {
+    "objectType": "VIEW/DV",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_FI_CUSTOMER_ITEMS",
+    "ZNOVA_FI_DUNNING_NOTES"
+   ]
+  },
+  "VIEW BSIK": {
+   "apiState": {
+    "objectType": "VIEW/DV",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_FI_VENDOR_AGING"
+   ]
+  },
+  "VIEW BSIS": {
+   "apiState": {
+    "objectType": "VIEW/DV",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C3",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_FI_OPEN_ITEMS"
+   ]
+  },
+  "FUNC BAPI_ACC_DOCUMENT_CHECK": {
+   "apiState": {
+    "objectType": "FUGR/FF",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_FI_POSTING"
+   ]
+  },
+  "FUNC BAPI_ACC_DOCUMENT_POST": {
+   "apiState": {
+    "objectType": "FUGR/FF",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_FI_POSTING"
+   ]
+  },
+  "FUNC BAPI_PO_CHANGE": {
+   "apiState": {
+    "objectType": "FUGR/FF",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_MM_PO_UPLOAD"
+   ]
+  },
+  "FUNC BAPI_SALESORDER_CHANGE": {
+   "apiState": {
+    "objectType": "FUGR/FF",
+    "released": true,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": true,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_SD_ORDER_API"
+   ]
+  },
+  "FUNC BAPI_SALESORDER_CREATEFROMDAT2": {
+   "apiState": {
+    "objectType": "FUGR/FF",
+    "released": true,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": true,
+      "successors": [
+       "BDEF/BDO I_SALESORDERTP"
+      ]
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": false,
+      "successors": [
+       "BDEF/BDO I_SALESORDERTP"
+      ]
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  "FUNC BAPI_TRANSACTION_COMMIT": {
+   "apiState": {
+    "objectType": "FUGR/FF",
+    "released": true,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_FI_POSTING",
+    "ZNOVA_MM_PO_UPLOAD",
+    "ZCL_NOVA_SD_ORDER_API",
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  "FUNC CONVERSION_EXIT_MATN1_INPUT": {
+   "apiState": {
+    "objectType": "FUGR/FF",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_MM_UTIL"
+   ]
+  },
+  "FUNC GUI_DOWNLOAD": {
+   "apiState": {
+    "objectType": "FUGR/FF",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_OB_EDI"
+   ]
+  },
+  "FUNC GUI_UPLOAD": {
+   "apiState": {
+    "objectType": "FUGR/FF",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_MM_PO_UPLOAD",
+    "ZNOVA_SD_ORDER_UPLOAD"
+   ]
+  },
+  "FUNC JOB_CLOSE": {
+   "apiState": {
+    "objectType": "FUGR/FF",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": false,
+      "successors": [
+       "CLAS/OC CL_APJ_RT_API"
+      ]
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_USAGE_JOB"
+   ]
+  },
+  "FUNC JOB_OPEN": {
+   "apiState": {
+    "objectType": "FUGR/FF",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_TO_BE_RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": false,
+      "successors": [
+       "CLAS/OC CL_APJ_RT_API"
+      ]
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_USAGE_JOB"
+   ]
+  },
+  "FUNC READ_TEXT": {
+   "apiState": {
+    "objectType": "FUGR/FF",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_SD_ORDER_API"
+   ]
+  },
+  "FUNC LIST_FREE_MEMORY": {
+   "apiState": {
+    "objectType": "FUGR/FF",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_USAGE_DRIVER"
+   ]
+  },
+  "CLAS CL_SALV_TABLE": {
+   "apiState": {
+    "objectType": "CLAS/OC",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C4",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_SD_ORDER_MONITOR"
+   ]
+  },
+  "CLAS CL_SALV_FUNCTIONS": {
+   "apiState": {
+    "objectType": "CLAS/OC",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C4",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_SD_ORDER_MONITOR"
+   ]
+  },
+  "CLAS CL_SALV_FUNCTIONS_LIST": {
+   "apiState": {
+    "objectType": "CLAS/OC",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C4",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_SD_ORDER_MONITOR"
+   ]
+  },
+  "CLAS CX_SALV_MSG": {
+   "apiState": {
+    "objectType": "CLAS/OC",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C4",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_SD_ORDER_MONITOR"
+   ]
+  },
+  "CLAS CL_SYSTEM_UUID": {
+   "apiState": {
+    "objectType": "CLAS/OC",
+    "released": true,
+    "contracts": [
+     {
+      "contract": "C1",
+      "state": "RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": []
+     },
+     {
+      "contract": "C4",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_LOGGER"
+   ]
+  },
+  "CLAS CX_UUID_ERROR": {
+   "apiState": {
+    "objectType": "CLAS/OC",
+    "released": true,
+    "contracts": [
+     {
+      "contract": "C1",
+      "state": "RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": []
+     },
+     {
+      "contract": "C4",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_LOGGER"
+   ]
+  },
+  "CLAS CL_ABAP_CLASSDESCR": {
+   "apiState": {
+    "objectType": "CLAS/OC",
+    "released": true,
+    "contracts": [
+     {
+      "contract": "C1",
+      "state": "RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C4",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_USAGE_DRIVER"
+   ]
+  },
+  "CLAS CL_ABAP_OBJECTDESCR": {
+   "apiState": {
+    "objectType": "CLAS/OC",
+    "released": true,
+    "contracts": [
+     {
+      "contract": "C1",
+      "state": "RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C4",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_USAGE_DRIVER"
+   ]
+  },
+  "CLAS CX_ROOT": {
+   "apiState": {
+    "objectType": "CLAS/OC",
+    "released": true,
+    "contracts": [
+     {
+      "contract": "C1",
+      "state": "RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": []
+     },
+     {
+      "contract": "C4",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_USAGE_DRIVER"
+   ]
+  },
+  "DDLS I_JOURNALENTRY": {
+   "apiState": {
+    "objectType": "DDLS/DF",
+    "released": true,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": []
+     },
+     {
+      "contract": "C2",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_FI_JOURNAL_READER",
+    "ZNOVA_PILOT_PREFLIGHT"
+   ]
+  },
+  "DDLS I_SALESDOCUMENTITEM": {
+   "apiState": {
+    "objectType": "DDLS/DF",
+    "released": true,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": true,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": []
+     },
+     {
+      "contract": "C2",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_SD_ORDER_READER",
+    "ZNOVA_PILOT_PREFLIGHT"
+   ]
+  },
+  "DDLS I_SALESDOCUMENT": {
+   "apiState": {
+    "objectType": "DDLS/DF",
+    "released": true,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": true,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": []
+     },
+     {
+      "contract": "C2",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_PILOT_PREFLIGHT"
+   ]
+  },
+  "DDLS I_PRODUCT": {
+   "apiState": {
+    "objectType": "DDLS/DF",
+    "released": true,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": true,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "RELEASED",
+      "useInSAPCloudPlatform": true,
+      "useInKeyUserApps": true,
+      "successors": []
+     },
+     {
+      "contract": "C2",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_USAGE_DRIVER",
+    "ZNOVA_PILOT_PREFLIGHT"
+   ]
+  },
+  "DDLS BSID_DDL": {
+   "apiState": {
+    "objectType": "DDLS/DF",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C2",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_FI_CUSTOMER_ITEMS",
+    "ZNOVA_FI_DUNNING_NOTES"
+   ]
+  },
+  "DDLS BSAD_DDL": {
+   "apiState": {
+    "objectType": "DDLS/DF",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C2",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZCL_NOVA_FI_CUSTOMER_ITEMS"
+   ]
+  },
+  "DDLS BSIK_DDL": {
+   "apiState": {
+    "objectType": "DDLS/DF",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C2",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_FI_VENDOR_AGING"
+   ]
+  },
+  "DDLS BSAK_DDL": {
+   "apiState": {
+    "objectType": "DDLS/DF",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C2",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_FI_VENDOR_AGING"
+   ]
+  },
+  "DDLS BSIS_DDL": {
+   "apiState": {
+    "objectType": "DDLS/DF",
+    "released": false,
+    "contracts": [
+     {
+      "contract": "C0",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C1",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     },
+     {
+      "contract": "C2",
+      "state": "NOT_RELEASED",
+      "useInSAPCloudPlatform": false,
+      "useInKeyUserApps": false,
+      "successors": []
+     }
+    ]
+   },
+   "usedBy": [
+    "ZNOVA_FI_OPEN_ITEMS"
+   ]
+  },
+  "TRAN MM02": {
+   "apiState": {
+    "readError": "ERROR: ADT API error: status 400.\n\nHint: Detailed SAP error text is hidden because ARC1_MINIMAL_ERRORS=true. Use the request ID to correlate server-side audit a"
+   },
+   "usedBy": [
+    "ZNOVA_MM_MASS_CHANGE"
+   ]
+  }
+ },
+ "objects": [
+  {
+   "type": "TTYP",
+   "name": "ZNOVA_TT_MATKEY",
+   "package": "ZNOVA",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": [
+    {
+     "type": "TABL/DS",
+     "name": "ZNOVA_S_MATKEY",
+     "package": "ZNOVA",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "DOMA",
+   "name": "ZNOVA_DOC_KEY",
+   "package": "ZNOVA",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": []
+  },
+  {
+   "type": "DOMA",
+   "name": "ZNOVA_MATNR18",
+   "package": "ZNOVA",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": []
+  },
+  {
+   "type": "DOMA",
+   "name": "ZNOVA_RUN_STATUS",
+   "package": "ZNOVA",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": []
+  },
+  {
+   "type": "DTEL",
+   "name": "ZNOVA_DOC_KEY",
+   "package": "ZNOVA",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": [
+    {
+     "type": "DOMA/DD",
+     "name": "ZNOVA_DOC_KEY",
+     "package": "ZNOVA",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "DTEL",
+   "name": "ZNOVA_MATNR18",
+   "package": "ZNOVA",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": [
+    {
+     "type": "DOMA/DD",
+     "name": "ZNOVA_MATNR18",
+     "package": "ZNOVA",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "DTEL",
+   "name": "ZNOVA_RUN_ID",
+   "package": "ZNOVA",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": []
+  },
+  {
+   "type": "DTEL",
+   "name": "ZNOVA_RUN_STATUS",
+   "package": "ZNOVA",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": [
+    {
+     "type": "DOMA/DD",
+     "name": "ZNOVA_RUN_STATUS",
+     "package": "ZNOVA",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "TABL",
+   "name": "ZNOVA_S_MATKEY",
+   "package": "ZNOVA",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [
+    "LGORT_D",
+    "WERKS_D"
+   ],
+   "customerDependencies": [
+    {
+     "type": "DTEL/DE",
+     "name": "ZNOVA_MATNR18",
+     "package": "ZNOVA",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "TABL",
+   "name": "ZNOVA_PRCACHE",
+   "package": "ZNOVA",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [
+    "KSCHA",
+    "MANDT",
+    "VKORG"
+   ],
+   "customerDependencies": [
+    {
+     "type": "DTEL/DE",
+     "name": "ZNOVA_MATNR18",
+     "package": "ZNOVA",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "TABL",
+   "name": "ZNOVA_RUNLOG",
+   "package": "ZNOVA",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [
+    "MANDT",
+    "TIMESTAMPL"
+   ],
+   "customerDependencies": [
+    {
+     "type": "DTEL/DE",
+     "name": "ZNOVA_RUN_ID",
+     "package": "ZNOVA",
+     "source": "relations"
+    },
+    {
+     "type": "DTEL/DE",
+     "name": "ZNOVA_RUN_STATUS",
+     "package": "ZNOVA",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_LOGGER",
+   "package": "ZNOVA",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "CLAS/OC",
+     "name": "CL_SYSTEM_UUID",
+     "package": "SUUID",
+     "source": "relations+mirror",
+     "apiStateKey": "CLAS CL_SYSTEM_UUID"
+    },
+    {
+     "type": "CLAS/OC",
+     "name": "CX_UUID_ERROR",
+     "package": "SUUID",
+     "source": "relations+mirror",
+     "apiStateKey": "CLAS CX_UUID_ERROR"
+    }
+   ],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": [
+    {
+     "type": "DTEL/DE",
+     "name": "ZNOVA_RUN_ID",
+     "package": "ZNOVA",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "ZNOVA_RUNLOG",
+     "package": "ZNOVA",
+     "source": "relations"
+    },
+    {
+     "type": "INTF/OI",
+     "name": "ZIF_NOVA_LOGGER",
+     "package": "ZNOVA",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "INTF",
+   "name": "ZIF_NOVA_LOGGER",
+   "package": "ZNOVA",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "LITERAL",
+     "name": "C_STATUS",
+     "source": "mirror",
+     "note": "name appears in the source as text/constant, not as a data access"
+    }
+   ],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": []
+  },
+  {
+   "type": "TTYP",
+   "name": "ZNOVA_TT_ACCCR",
+   "package": "ZNOVA_FI",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "BAPIACCR09",
+     "package": "ACID_PI",
+     "source": "relations"
+    }
+   ],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": []
+  },
+  {
+   "type": "TTYP",
+   "name": "ZNOVA_TT_ACCGL",
+   "package": "ZNOVA_FI",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "BAPIACGL09",
+     "package": "ACID_PI",
+     "source": "relations"
+    }
+   ],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": []
+  },
+  {
+   "type": "FUGR",
+   "name": "ZNOVA_FI_POSTING",
+   "package": "ZNOVA_FI",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "BAPIACCR09",
+     "package": "ACID_PI",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DS",
+     "name": "BAPIACGL09",
+     "package": "ACID_PI",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DS",
+     "name": "BAPIACHE09",
+     "package": "ACID_PI",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DS",
+     "name": "BAPIRET2",
+     "package": "SBF_BAPI",
+     "source": "relations"
+    },
+    {
+     "type": "TTYP/DA",
+     "name": "BAPIRET2_T",
+     "package": "SDFM",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "BAPI_ACC_DOCUMENT_CHECK",
+     "package": "ACID_PI",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of classic API (L22)"
+     ],
+     "apiStateKey": "FUNC BAPI_ACC_DOCUMENT_CHECK"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "BAPI_ACC_DOCUMENT_POST",
+     "package": "ACID_PI",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of classic API (L32)"
+     ],
+     "apiStateKey": "FUNC BAPI_ACC_DOCUMENT_POST"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "BAPI_TRANSACTION_COMMIT",
+     "package": "SBAPI",
+     "source": "relations+mirror",
+     "apiStateKey": "FUNC BAPI_TRANSACTION_COMMIT"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "AWKEY",
+    "ABAP"
+   ],
+   "customerDependencies": [
+    {
+     "type": "TTYP/DA",
+     "name": "ZNOVA_TT_ACCCR",
+     "package": "ZNOVA_FI",
+     "source": "relations"
+    },
+    {
+     "type": "TTYP/DA",
+     "name": "ZNOVA_TT_ACCGL",
+     "package": "ZNOVA_FI",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "Z_NOVA_FI_POST_DOCUMENT",
+     "package": "ZNOVA_FI",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/I",
+     "name": "LZNOVA_FI_POSTINGTOP",
+     "package": "ZNOVA_FI",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/I",
+     "name": "LZNOVA_FI_POSTINGT99",
+     "package": "",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_FI_CREDIT_EXPOSURE",
+   "package": "ZNOVA_FI",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "KNKK",
+     "package": "FBD",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (L17)"
+     ],
+     "apiStateKey": "TABL KNKK"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "KKBER",
+    "KUNNR"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_FI_CUSTOMER_ITEMS",
+   "package": "ZNOVA_FI",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "DDLS/DF",
+     "name": "BSAD_DDL",
+     "package": "FBAS",
+     "source": "relations",
+     "apiStateKey": "DDLS BSAD_DDL"
+    },
+    {
+     "type": "DDLS/DF",
+     "name": "BSID_DDL",
+     "package": "FBAS",
+     "source": "relations",
+     "apiStateKey": "DDLS BSID_DDL"
+    },
+    {
+     "type": "VIEW/DV",
+     "name": "BSAD",
+     "package": "FBAS",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of internal API (L20)",
+      "Extended Program Check (SLIN): Syntax check warning. Use the associated entity \"BSAD_VIEW\". Internal message code: SELECT 533 (L20)"
+     ],
+     "apiStateKey": "VIEW BSAD"
+    },
+    {
+     "type": "VIEW/DV",
+     "name": "BSID",
+     "package": "FBAS",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of internal API (L12)",
+      "Extended Program Check (SLIN): Syntax check warning. Use the associated entity \"BSID_VIEW\". Internal message code: SELECT 533 (L12)"
+     ],
+     "apiStateKey": "VIEW BSID"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "GJAHR",
+    "ABAP"
+   ],
+   "customerDependencies": [
+    {
+     "type": "INTF/OI",
+     "name": "ZIF_NOVA_FI_ITEMS",
+     "package": "ZNOVA_FI",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_FI_GL_ACCOUNTS",
+   "package": "ZNOVA_FI",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "SKAT",
+     "package": "FBASCORE",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L27)"
+     ],
+     "apiStateKey": "TABL SKAT"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "SKB1",
+     "package": "FBS",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L19)"
+     ],
+     "apiStateKey": "TABL SKB1"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "BUKRS",
+    "KTOPL",
+    "SAKNR",
+    "TXT50_SKAT",
+    "ABAP"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_FI_JOURNAL_READER",
+   "package": "ZNOVA_FI",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "DDLS/DF",
+     "name": "I_JOURNALENTRY",
+     "package": "FINS_FIS_FICO",
+     "source": "relations+mirror+mirror",
+     "apiStateKey": "DDLS I_JOURNALENTRY"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "BELNR_D",
+    "BLART",
+    "BUDAT",
+    "BUKRS",
+    "GJAHR"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "INTF",
+   "name": "ZIF_NOVA_FI_ITEMS",
+   "package": "ZNOVA_FI",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [
+    "BELNR_D",
+    "BUKRS",
+    "BUZEI",
+    "DMBTR",
+    "GJAHR",
+    "KUNNR",
+    "ABAP"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_FI_DOC_REPORT",
+   "package": "ZNOVA_FI",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "BKPF",
+     "package": "FBAS",
+     "source": "relations+mirror",
+     "atc": [
+      "Search problematic SELECT * statements: Select-Statement can be transformed. 2.2% of fields used (L19)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L19)"
+     ],
+     "apiStateKey": "TABL BKPF"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "BSEG",
+     "package": "FBAS",
+     "source": "relations+mirror",
+     "atc": [
+      "Search problematic SELECT * statements: Select-Statement can be transformed. 1.2% of fields used (L28)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L28)"
+     ],
+     "apiStateKey": "TABL BSEG"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "BELNR_D",
+    "BUKRS",
+    "GJAHR"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_FI_DUNNING_NOTES",
+   "package": "ZNOVA_FI",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "DDLS/DF",
+     "name": "BSID_DDL",
+     "package": "FBAS",
+     "source": "relations",
+     "apiStateKey": "DDLS BSID_DDL"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "BKPF",
+     "package": "FBAS",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Updating DDIC database tables or DDIC table views is not allowed (L30)"
+     ],
+     "apiStateKey": "TABL BKPF"
+    },
+    {
+     "type": "VIEW/DV",
+     "name": "BSID",
+     "package": "FBAS",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of internal API (L20)",
+      "Extended Program Check (SLIN): Syntax check warning. Use the associated entity \"BSID_VIEW\". Internal message code: SELECT 533 (L20)"
+     ],
+     "apiStateKey": "VIEW BSID"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "BELNR_D",
+    "BUKRS",
+    "GJAHR",
+    "LAUFD",
+    "MADAT",
+    "XBLNR1"
+   ],
+   "customerDependencies": [
+    {
+     "type": "PROG/I",
+     "name": "ZNOVA_FI_DUNNING_NOTES_TOP",
+     "package": "ZNOVA_FI",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_FI_OPEN_ITEMS",
+   "package": "ZNOVA_FI",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "DDLS/DF",
+     "name": "BSIS_DDL",
+     "package": "FBAS",
+     "source": "relations",
+     "apiStateKey": "DDLS BSIS_DDL"
+    },
+    {
+     "type": "VIEW/DV",
+     "name": "BSIS",
+     "package": "FBAS",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of internal API (L15)",
+      "Extended Program Check (SLIN): Syntax check warning. Use the associated entity \"BSIS_VIEW\". Internal message code: SELECT 533 (L15)"
+     ],
+     "apiStateKey": "VIEW BSIS"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "BUKRS",
+    "DMBTR",
+    "HKONT"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_FI_PAYMENT_LIST",
+   "package": "ZNOVA_FI",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL",
+     "name": "BKPF",
+     "source": "mirror",
+     "atc": [
+      "Critical Statements: Use of Native SQL (L18)"
+     ],
+     "apiStateKey": "TABL BKPF"
+    },
+    {
+     "type": "LITERAL",
+     "name": "C_DAYS",
+     "source": "mirror",
+     "note": "name appears in the source as text/constant, not as a data access"
+    },
+    {
+     "type": "NATIVE_SQL",
+     "name": "EXEC SQL",
+     "source": "mirror"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "BLART",
+    "BUDAT",
+    "BUKRS"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_FI_VENDOR_AGING",
+   "package": "ZNOVA_FI",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "DDLS/DF",
+     "name": "BSAK_DDL",
+     "package": "FBAS",
+     "source": "relations",
+     "apiStateKey": "DDLS BSAK_DDL"
+    },
+    {
+     "type": "DDLS/DF",
+     "name": "BSIK_DDL",
+     "package": "FBAS",
+     "source": "relations",
+     "apiStateKey": "DDLS BSIK_DDL"
+    },
+    {
+     "type": "VIEW/DV",
+     "name": "BSAK",
+     "package": "FBAS",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of internal API (L44)",
+      "Extended Program Check (SLIN): Syntax check warning. Use the associated entity \"BSAK_VIEW\". Internal message code: SELECT 533 (L44)"
+     ],
+     "apiStateKey": "VIEW BSAK"
+    },
+    {
+     "type": "VIEW/DV",
+     "name": "BSIK",
+     "package": "FBAS",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of internal API (L23)",
+      "Extended Program Check (SLIN): Syntax check warning. Use the associated entity \"BSIK_VIEW\". Internal message code: SELECT 533 (L23)"
+     ],
+     "apiStateKey": "VIEW BSIK"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "BUKRS",
+    "DMBTR",
+    "LIFNR"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_FI_YEAR_END_CLOSE",
+   "package": "ZNOVA_FI",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "BKPF",
+     "package": "FBAS",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L18)"
+     ],
+     "apiStateKey": "TABL BKPF"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "BUKRS",
+    "GJAHR"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "FUGR",
+   "name": "ZNOVA_MM_UTIL",
+   "package": "ZNOVA_MM",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "EMARD",
+     "package": "MG",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "MARA",
+     "package": "MG",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L27)"
+     ],
+     "apiStateKey": "TABL MARA"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "MARD",
+     "package": "MG",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L14)",
+      "Extended Program Check (SLIN): Syntax check warning. The table MARD has a replacement object and hence should no longer be used. Internal me (L14)"
+     ],
+     "apiStateKey": "TABL MARD"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "CONVERSION_EXIT_MATN1_INPUT",
+     "package": "BMG",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of transactional-consistent classic API (L15)"
+     ],
+     "apiStateKey": "FUNC CONVERSION_EXIT_MATN1_INPUT"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "INSME",
+    "LABST",
+    "MATNR",
+    "WERKS_D"
+   ],
+   "customerDependencies": [
+    {
+     "type": "FUGR/FF",
+     "name": "Z_NOVA_MM_MATNR_INPUT",
+     "package": "ZNOVA_MM",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "Z_NOVA_MM_PLANT_STOCK",
+     "package": "ZNOVA_MM",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/I",
+     "name": "LZNOVA_MM_UTILTOP",
+     "package": "ZNOVA_MM",
+     "source": "relations"
+    },
+    {
+     "type": "DTEL/DE",
+     "name": "ZNOVA_MATNR18",
+     "package": "ZNOVA",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/I",
+     "name": "LZNOVA_MM_UTILT99",
+     "package": "",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_MM_MATERIAL",
+   "package": "ZNOVA_MM",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "EMARA",
+     "package": "MG",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "MARA",
+     "package": "MG",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L36)"
+     ],
+     "apiStateKey": "TABL MARA"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "MATNR",
+    "MTART",
+    "WERKS_D"
+   ],
+   "customerDependencies": [
+    {
+     "type": "DTEL/DE",
+     "name": "ZNOVA_DOC_KEY",
+     "package": "ZNOVA",
+     "source": "relations"
+    },
+    {
+     "type": "DTEL/DE",
+     "name": "ZNOVA_MATNR18",
+     "package": "ZNOVA",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_MM_PURCHASING",
+   "package": "ZNOVA_MM",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "EKKODATA",
+     "package": "ME",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "EKKO",
+     "package": "ME",
+     "source": "relations+mirror",
+     "atc": [
+      "Tenuous use of FOR ALL ENTRIES: Possible use of IT_VENDORS without prior content validation within procedure (L22)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L23)"
+     ],
+     "apiStateKey": "TABL EKKO"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "EBDAT",
+    "EBELN",
+    "LIFNR"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_MM_STOCK",
+   "package": "ZNOVA_MM",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL",
+     "name": "MARD",
+     "source": "mirror",
+     "atc": [
+      "Critical Statements: Use of Native SQL (L14)"
+     ],
+     "apiStateKey": "TABL MARD"
+    },
+    {
+     "type": "NATIVE_SQL",
+     "name": "EXEC SQL",
+     "source": "mirror"
+    }
+   ],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": [
+    {
+     "type": "INTF/OI",
+     "name": "ZIF_NOVA_MM_STOCK",
+     "package": "ZNOVA_MM",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_MM_VALUATION",
+   "package": "ZNOVA_MM",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "EMBEW",
+     "package": "MG",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DS",
+     "name": "EMBEW1",
+     "package": "MGA",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "MBEW",
+     "package": "MG",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (L23)",
+      "Extended Program Check (SLIN): Syntax check warning. The table MBEW has a replacement object and hence should no longer be used. Internal me (L23)"
+     ],
+     "apiStateKey": "TABL MBEW"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "BWKEY",
+    "LBKUM",
+    "MATNR",
+    "SALK3"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "INTF",
+   "name": "ZIF_NOVA_MM_STOCK",
+   "package": "ZNOVA_MM",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [
+    "WERKS_D"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_MM_GOODS_MVT_LIST",
+   "package": "ZNOVA_MM",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "MKPF",
+     "package": "MB",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L19)",
+      "Extended Program Check (SLIN): Syntax check warning. The table MKPF has a replacement object and hence should no longer be used. Internal me (L19)"
+     ],
+     "apiStateKey": "TABL MKPF"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "MSEG",
+     "package": "MB",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L20)",
+      "Extended Program Check (SLIN): Syntax check warning. The table MSEG has a replacement object and hence should no longer be used. Internal me (L20)"
+     ],
+     "apiStateKey": "TABL MSEG"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "BUDAT",
+    "BWART",
+    "WERKS_D"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_MM_INVENTORY_LIST",
+   "package": "ZNOVA_MM",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "EMARA",
+     "package": "MG",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "MARA",
+     "package": "MG",
+     "source": "relations+mirror",
+     "atc": [
+      "Analysis of WHERE Condition for SELECT: S/4HANA - Large table MARA: No field of a HDB table index in WHERE condition (L20)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L20)"
+     ],
+     "apiStateKey": "TABL MARA"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "MATKL",
+    "MATNR",
+    "MTART"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_MM_MASS_CHANGE",
+   "package": "ZNOVA_MM",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "BDCDATA",
+     "package": "SBDC",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DS",
+     "name": "BDCMSGCOLL",
+     "package": "SBDC",
+     "source": "relations"
+    },
+    {
+     "type": "TRAN/T",
+     "name": "MM02",
+     "package": "MG",
+     "source": "relations+mirror",
+     "atc": [
+      "Critical Statements: Call Transaction 'MM02' (L31)"
+     ],
+     "apiStateKey": "TRAN MM02"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "MATKL",
+    "MATNR"
+   ],
+   "customerDependencies": [
+    {
+     "type": "PROG/I",
+     "name": "ZNOVA_MM_MASS_CHANGE_TOP",
+     "package": "ZNOVA_MM",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_MM_MATERIAL_LABELS",
+   "package": "ZNOVA_MM",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "MAKT",
+     "package": "MG",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (L16)"
+     ],
+     "apiStateKey": "TABL MAKT"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "MARD",
+     "package": "MG",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L15)",
+      "Extended Program Check (SLIN): Syntax check warning. The table MARD has a replacement object and hence should no longer be used. Internal me (L15)"
+     ],
+     "apiStateKey": "TABL MARD"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "LGORT_D",
+    "WERKS_D"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_MM_MVT_TEXT_FIX",
+   "package": "ZNOVA_MM",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "MSEG",
+     "package": "MB",
+     "source": "relations+mirror+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L16)",
+      "Extended Program Check (SLIN): Syntax check warning. The table MSEG has a replacement object and hence should no longer be used. Internal me (L16)",
+      "Usage of APIs: Updating DDIC database tables or DDIC table views is not allowed (L22)",
+      "Extended Program Check (SLIN): Syntax check warning. The table MSEG has a replacement object and hence should no longer be used. Internal me (L22)"
+     ],
+     "apiStateKey": "TABL MSEG"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "MBLNR",
+    "MJAHR",
+    "SGTXT",
+    "ABAP"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_MM_PO_UPLOAD",
+   "package": "ZNOVA_MM",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "BAPIMEPOSCHEDULE",
+     "package": "ME",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DS",
+     "name": "BAPIMEPOSCHEDULX",
+     "package": "ME",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DS",
+     "name": "BAPIRET2",
+     "package": "SBF_BAPI",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DS",
+     "name": "RLGRAP",
+     "package": "SGRP",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "BAPI_PO_CHANGE",
+     "package": "ME_PO",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of transactional-consistent classic API (L58)"
+     ],
+     "apiStateKey": "FUNC BAPI_PO_CHANGE"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "BAPI_TRANSACTION_COMMIT",
+     "package": "SBAPI",
+     "source": "relations+mirror",
+     "apiStateKey": "FUNC BAPI_TRANSACTION_COMMIT"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "GUI_UPLOAD",
+     "package": "SCET",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of classic API (L30)"
+     ],
+     "apiStateKey": "FUNC GUI_UPLOAD"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "EBELN",
+    "EBELP",
+    "ABAP"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "TABL",
+   "name": "ZNOVA_OBEDILOG",
+   "package": "ZNOVA_OBSOLETE",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [
+    "MANDT"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "FUGR",
+   "name": "ZNOVA_OB_EDI",
+   "package": "ZNOVA_OBSOLETE",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "A004",
+     "package": "VKON",
+     "source": "relations+mirror",
+     "atc": [
+      "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY: SELECT ... for (former) pool table A004 without ORDER BY fo (L15)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (L16)"
+     ],
+     "apiStateKey": "TABL A004"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "KONP",
+     "package": "VKON",
+     "source": "relations+mirror",
+     "atc": [
+      "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY: SELECT ... for (former) pool table A004 without ORDER BY fo (L15)",
+      "SELECT statements that bypass the table buffer: Buffered table A004 in a JOIN (L17)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L17)"
+     ],
+     "apiStateKey": "TABL KONP"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "GUI_DOWNLOAD",
+     "package": "SCET",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of classic API (L14)"
+     ],
+     "apiStateKey": "FUNC GUI_DOWNLOAD"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "KSCHA"
+   ],
+   "customerDependencies": [
+    {
+     "type": "TABL/DT",
+     "name": "ZNOVA_OBEDILOG",
+     "package": "ZNOVA_OBSOLETE",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "Z_NOVA_OB_EDI_BUILD",
+     "package": "ZNOVA_OBSOLETE",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "Z_NOVA_OB_EDI_SEND",
+     "package": "ZNOVA_OBSOLETE",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/I",
+     "name": "LZNOVA_OB_EDITOP",
+     "package": "ZNOVA_OBSOLETE",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/I",
+     "name": "LZNOVA_OB_EDIUXX",
+     "package": "ZNOVA_OBSOLETE",
+     "source": "relations"
+    },
+    {
+     "type": "CLAS/OC",
+     "name": "ZCL_NOVA_OB_EDI_MAPPER",
+     "package": "ZNOVA_OBSOLETE",
+     "source": "relations"
+    },
+    {
+     "type": "INTF/OI",
+     "name": "ZIF_NOVA_OB_EDI_FORMAT",
+     "package": "ZNOVA_OBSOLETE",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/I",
+     "name": "LZNOVA_OB_EDIT99",
+     "package": "",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "FUGR",
+   "name": "ZNOVA_OB_UNUSED_RFC",
+   "package": "ZNOVA_OBSOLETE",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "EMARD",
+     "package": "MG",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "MARD",
+     "package": "MG",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L15)",
+      "Extended Program Check (SLIN): Syntax check warning. The table MARD has a replacement object and hence should no longer be used. Internal me (L15)"
+     ],
+     "apiStateKey": "TABL MARD"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "LABST",
+    "MATNR",
+    "WERKS_D"
+   ],
+   "customerDependencies": [
+    {
+     "type": "FUGR/FF",
+     "name": "Z_NOVA_OB_GET_STOCK_OLD",
+     "package": "ZNOVA_OBSOLETE",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/I",
+     "name": "LZNOVA_OB_UNUSED_RFCTOP",
+     "package": "ZNOVA_OBSOLETE",
+     "source": "relations"
+    },
+    {
+     "type": "DTEL/DE",
+     "name": "ZNOVA_MATNR18",
+     "package": "ZNOVA",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/I",
+     "name": "LZNOVA_OB_UNUSED_RFCT99",
+     "package": "",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_OB_EDI_MAPPER",
+   "package": "ZNOVA_OBSOLETE",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": [
+    {
+     "type": "INTF/OI",
+     "name": "ZIF_NOVA_OB_EDI_FORMAT",
+     "package": "ZNOVA_OBSOLETE",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_OB_OLD_PRICING",
+   "package": "ZNOVA_OBSOLETE",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "KONV",
+     "package": "VF_PRC_CORE",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L13)"
+     ],
+     "apiStateKey": "TABL KONV"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "KNUMV",
+    "KWERT"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "INTF",
+   "name": "ZIF_NOVA_OB_EDI_FORMAT",
+   "package": "ZNOVA_OBSOLETE",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [
+    "KBETR",
+    "MATNR"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_OB_EDI_EXPORT",
+   "package": "ZNOVA_OBSOLETE",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "RLGRAP",
+     "package": "SGRP",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "KONV",
+     "package": "VF_PRC_CORE",
+     "source": "relations+mirror",
+     "atc": [
+      "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY: SELECT ... for (former) cluster table KONV without ORDER BY (L26)",
+      "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY: SELECT .. UP TO .. ROWS without ORDER BY found (L26)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L27)"
+     ],
+     "apiStateKey": "TABL KONV"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "KSCHA"
+   ],
+   "customerDependencies": [
+    {
+     "type": "FUGR/FF",
+     "name": "Z_NOVA_OB_EDI_BUILD",
+     "package": "ZNOVA_OBSOLETE",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "Z_NOVA_OB_EDI_SEND",
+     "package": "ZNOVA_OBSOLETE",
+     "source": "relations"
+    },
+    {
+     "type": "INTF/OI",
+     "name": "ZIF_NOVA_OB_EDI_FORMAT",
+     "package": "ZNOVA_OBSOLETE",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_OB_KONV_FIX_2014",
+   "package": "ZNOVA_OBSOLETE",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "KONV",
+     "package": "VF_PRC_CORE",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Updating DDIC database tables or DDIC table views is not allowed (L16)"
+     ],
+     "apiStateKey": "TABL KONV"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "KBETR",
+    "KNUMV",
+    "KSCHA",
+    "ABAP"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_OB_MATNR_CONVERT",
+   "package": "ZNOVA_OBSOLETE",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "EMARA",
+     "package": "MG",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "MARA",
+     "package": "MG",
+     "source": "relations+mirror",
+     "atc": [
+      "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY: SELECT .. UP TO .. ROWS without ORDER BY found (L16)",
+      "Analysis of WHERE Condition for SELECT: S/4HANA - Large table MARA: No field of a HDB table index in WHERE condition (L16)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L16)"
+     ],
+     "apiStateKey": "TABL MARA"
+    }
+   ],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_OB_MIGRATION_1999",
+   "package": "ZNOVA_OBSOLETE",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "KNA1",
+     "package": "VSCORE",
+     "source": "relations+mirror",
+     "atc": [
+      "Critical Statements: Use of Native SQL (L20)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L29)"
+     ],
+     "apiStateKey": "TABL KNA1"
+    },
+    {
+     "type": "NATIVE_SQL",
+     "name": "EXEC SQL",
+     "source": "mirror"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "KUNNR",
+    "NAME1_GP"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_OB_STATUS_REPAIR",
+   "package": "ZNOVA_OBSOLETE",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "VBAK",
+     "package": "VA",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L14)"
+     ],
+     "apiStateKey": "TABL VBAK"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "VBUK",
+     "package": "VZ",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (L15)"
+     ],
+     "apiStateKey": "TABL VBUK"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "ERDAT"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_OB_TEST_JSB",
+   "package": "ZNOVA_OBSOLETE",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": []
+  },
+  {
+   "type": "TABL",
+   "name": "ZNOVA_S_COND",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [
+    "KPOSN",
+    "KSCHA",
+    "KWERT",
+    "WAERK"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "FUGR",
+   "name": "ZNOVA_SD_EXIT",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "SI_KNA1",
+     "package": "VS",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "KNA1",
+     "package": "VSCORE",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L18)"
+     ],
+     "apiStateKey": "TABL KNA1"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "VBAK",
+     "package": "VA",
+     "source": "relations",
+     "apiStateKey": "TABL VBAK"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "VBAP",
+     "package": "VA",
+     "source": "relations",
+     "apiStateKey": "TABL VBAP"
+    },
+    {
+     "type": "LITERAL",
+     "name": "C_STATUS",
+     "source": "mirror",
+     "note": "name appears in the source as text/constant, not as a data access"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "ABAP"
+   ],
+   "customerDependencies": [
+    {
+     "type": "FUGR/FF",
+     "name": "Z_NOVA_SD_CHECK_ORDER",
+     "package": "ZNOVA_SD",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/I",
+     "name": "LZNOVA_SD_EXITTOP",
+     "package": "ZNOVA_SD",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/I",
+     "name": "LZNOVA_SD_EXITT99",
+     "package": "",
+     "source": "relations"
+    },
+    {
+     "type": "CLAS/OC",
+     "name": "ZCL_NOVA_LOGGER",
+     "package": "ZNOVA",
+     "source": "relations"
+    },
+    {
+     "type": "INTF/OI",
+     "name": "ZIF_NOVA_LOGGER",
+     "package": "ZNOVA",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "FUGR",
+   "name": "ZNOVA_SD_RFC",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "KONV",
+     "package": "VF_PRC_CORE",
+     "source": "relations+mirror",
+     "atc": [
+      "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY: SELECT ... for (former) cluster table KONV without ORDER BY (L25)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L26)"
+     ],
+     "apiStateKey": "TABL KONV"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "VBAK",
+     "package": "VA",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L18)"
+     ],
+     "apiStateKey": "TABL VBAK"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "KNUMV",
+    "NETWR_AK",
+    "VBELN_VA",
+    "WAERK"
+   ],
+   "customerDependencies": [
+    {
+     "type": "TABL/DS",
+     "name": "ZNOVA_S_COND",
+     "package": "ZNOVA_SD",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "Z_NOVA_SD_GET_ORDER_PRICE",
+     "package": "ZNOVA_SD",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/I",
+     "name": "LZNOVA_SD_RFCTOP",
+     "package": "ZNOVA_SD",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/I",
+     "name": "LZNOVA_SD_RFCT99",
+     "package": "",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_SD_CUSTOMER",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "SI_KNA1",
+     "package": "VS",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "KNA1",
+     "package": "VSCORE",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L25)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L32)"
+     ],
+     "apiStateKey": "TABL KNA1"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "KUNNR",
+    "LAND1_GP",
+    "NAME1_GP",
+    "ORT01_GP",
+    "ABAP"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_SD_DOC_FLOW",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "VBFA",
+     "package": "VX_DOCUMENT_FLOW",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L28)"
+     ],
+     "apiStateKey": "TABL VBFA"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "POSNR",
+    "VBELN",
+    "VBELN_VA",
+    "ABAP"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_SD_ORDER_API",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "BAPIRET2",
+     "package": "SBF_BAPI",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DS",
+     "name": "BAPISDH1",
+     "package": "VACR",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DS",
+     "name": "BAPISDH1X",
+     "package": "VACR",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DS",
+     "name": "TLINE",
+     "package": "STXD",
+     "source": "relations"
+    },
+    {
+     "type": "TTYP/DA",
+     "name": "BAPIRET2_T",
+     "package": "SDFM",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "BAPI_SALESORDER_CHANGE",
+     "package": "VAW",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of classic API (L27)"
+     ],
+     "apiStateKey": "FUNC BAPI_SALESORDER_CHANGE"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "BAPI_TRANSACTION_COMMIT",
+     "package": "SBAPI",
+     "source": "relations+mirror",
+     "apiStateKey": "FUNC BAPI_TRANSACTION_COMMIT"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "READ_TEXT",
+     "package": "STXD",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of transactional-consistent classic API (L48)"
+     ],
+     "apiStateKey": "FUNC READ_TEXT"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "BSTKD",
+    "TDOBNAME",
+    "VBELN_VA",
+    "ABAP"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_SD_ORDER_DAO",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "VBAK",
+     "package": "VA",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L19)"
+     ],
+     "apiStateKey": "TABL VBAK"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "VBAP",
+     "package": "VA",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L25)"
+     ],
+     "apiStateKey": "TABL VBAP"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "VBELN_VA"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_SD_ORDER_READER",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "DDLS/DF",
+     "name": "I_SALESDOCUMENTITEM",
+     "package": "VDM_SD_SLS",
+     "source": "relations+mirror+mirror",
+     "apiStateKey": "DDLS I_SALESDOCUMENTITEM"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "MATNR",
+    "POSNR_VA",
+    "VBELN_VA"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_SD_PRICING",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "KONV",
+     "package": "VF_PRC_CORE",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L13)"
+     ],
+     "apiStateKey": "TABL KONV"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "VBAK",
+     "package": "VA",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L12)"
+     ],
+     "apiStateKey": "TABL VBAK"
+    }
+   ],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": [
+    {
+     "type": "INTF/OI",
+     "name": "ZIF_NOVA_SD_PRICING",
+     "package": "ZNOVA_SD",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_SD_TOP_CUSTOMERS",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "VBAK",
+     "package": "VA",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L23)",
+      "Critical Statements: Use of Database Hint: %_HINTS ORACLE 'INDEX(\"VBAK\" \"VBAK~VKO\")' (L28)"
+     ],
+     "apiStateKey": "TABL VBAK"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "ERDAT",
+    "KUNNR",
+    "NETWR_AK",
+    "VKORG"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "INTF",
+   "name": "ZIF_NOVA_SD_PRICING",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [
+    "KPOSN",
+    "KSCHA",
+    "KWERT",
+    "VBELN_VA"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_SD_BILLING_RUN",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "VBRK",
+     "package": "VF",
+     "source": "relations+mirror+mirror",
+     "atc": [
+      "Search problematic SELECT * statements: Select-Statement can be transformed. 2.5% of fields used (L6)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L6)",
+      "Usage of APIs: Updating DDIC database tables or DDIC table views is not allowed (L22)"
+     ],
+     "apiStateKey": "TABL VBRK"
+    },
+    {
+     "type": "TABL-WRITE",
+     "name": "GT_VBRK",
+     "source": "mirror",
+     "write": true
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "FKDAT",
+    "ORDNR_V",
+    "VKORG"
+   ],
+   "customerDependencies": [
+    {
+     "type": "PROG/I",
+     "name": "ZNOVA_SD_BILLING_RUN_F01",
+     "package": "ZNOVA_SD",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_SD_CREDIT_CHECK",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "KNKK",
+     "package": "FBD",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (L16)"
+     ],
+     "apiStateKey": "TABL KNKK"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "KKBER"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_SD_DELIVERY_DUE",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "VBAP",
+     "package": "VA",
+     "source": "relations+mirror",
+     "atc": [
+      "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY: SELECT .. UP TO .. ROWS without ORDER BY found (L13)",
+      "Analysis of WHERE Condition for SELECT: S/4HANA - Large table VBAP: No field of a HDB table index in WHERE condition (L13)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L14)"
+     ],
+     "apiStateKey": "TABL VBAP"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "VBUP",
+     "package": "VZ",
+     "source": "relations+mirror",
+     "atc": [
+      "Search SELECT .. FOR ALL ENTRIES-clauses to be transformed: SELECT * FOR ALL statement can be joined with SELECT statement at Include ZNOVA_ (L25)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (L26)"
+     ],
+     "apiStateKey": "TABL VBUP"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "WERKS_D"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_SD_ORDER_ENTRY",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "VBAK",
+     "package": "VA",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L24)"
+     ],
+     "apiStateKey": "TABL VBAK"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "KUNNR",
+    "NETWR_AK",
+    "VBELN_VA",
+    "WAERK"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_SD_ORDER_MONITOR",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "SI_KNA1",
+     "package": "VS",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "KNA1",
+     "package": "VSCORE",
+     "source": "relations+mirror",
+     "atc": [
+      "Search problematic SELECT * statements: Select-Statement can be transformed. 0.7% of fields used (L26)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L26)"
+     ],
+     "apiStateKey": "TABL KNA1"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "VBAK",
+     "package": "VA",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L30)"
+     ],
+     "apiStateKey": "TABL VBAK"
+    },
+    {
+     "type": "CLAS/OC",
+     "name": "CL_SALV_FUNCTIONS",
+     "package": "SALV_OM_FUNCTIONS",
+     "source": "relations",
+     "apiStateKey": "CLAS CL_SALV_FUNCTIONS"
+    },
+    {
+     "type": "CLAS/OC",
+     "name": "CL_SALV_FUNCTIONS_LIST",
+     "package": "SALV_OM_FUNCTIONS",
+     "source": "relations",
+     "apiStateKey": "CLAS CL_SALV_FUNCTIONS_LIST"
+    },
+    {
+     "type": "CLAS/OC",
+     "name": "CL_SALV_TABLE",
+     "package": "SALV_OM_OBJECTS",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of classic API (L52)"
+     ],
+     "apiStateKey": "CLAS CL_SALV_TABLE"
+    },
+    {
+     "type": "CLAS/OC",
+     "name": "CX_SALV_MSG",
+     "package": "SALV_OM_EXCEPTION",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of classic API (L56)"
+     ],
+     "apiStateKey": "CLAS CX_SALV_MSG"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "KUNNR",
+    "NAME1_GP",
+    "NETWR_AK",
+    "VKORG",
+    "WAERK",
+    "ABAP"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_SD_ORDER_STATUS",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "VBAK",
+     "package": "VA",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L19)"
+     ],
+     "apiStateKey": "TABL VBAK"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "VBUK",
+     "package": "VZ",
+     "source": "relations+mirror",
+     "atc": [
+      "Search SELECT .. FOR ALL ENTRIES-clauses to be transformed: SELECT * FOR ALL statement can be joined with SELECT statement at Include ZNOVA_ (L30)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (L31)"
+     ],
+     "apiStateKey": "TABL VBUK"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "VBUP",
+     "package": "VZ",
+     "source": "relations+mirror",
+     "atc": [
+      "Search SELECT .. FOR ALL ENTRIES-clauses to be transformed: SELECT * FOR ALL statement can be joined with SELECT statement at Include ZNOVA_ (L37)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (L38)"
+     ],
+     "apiStateKey": "TABL VBUP"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "VKORG"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_SD_ORDER_UPLOAD",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "BAPIPARNR",
+     "package": "VACR",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DS",
+     "name": "BAPIRET2",
+     "package": "SBF_BAPI",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DS",
+     "name": "BAPISCHDL",
+     "package": "VACR",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DS",
+     "name": "BAPISDHD1",
+     "package": "VACR",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DS",
+     "name": "BAPISDITM",
+     "package": "VACR",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DS",
+     "name": "RLGRAP",
+     "package": "SGRP",
+     "source": "relations"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "BAPI_SALESORDER_CREATEFROMDAT2",
+     "package": "VAW",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of classic API (successor available) (L75)"
+     ],
+     "apiStateKey": "FUNC BAPI_SALESORDER_CREATEFROMDAT2"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "BAPI_TRANSACTION_COMMIT",
+     "package": "SBAPI",
+     "source": "relations+mirror",
+     "apiStateKey": "FUNC BAPI_TRANSACTION_COMMIT"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "GUI_UPLOAD",
+     "package": "SCET",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of classic API (L35)"
+     ],
+     "apiStateKey": "FUNC GUI_UPLOAD"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "AUART",
+    "SPART",
+    "VBELN_VA",
+    "VKORG",
+    "VTWEG",
+    "ABAP"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_SD_OUTPUT_MONITOR",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "NAST",
+     "package": "SVN",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (L19)"
+     ],
+     "apiStateKey": "TABL NAST"
+    }
+   ],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_SD_PRICE_LIST",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DS",
+     "name": "EMARA",
+     "package": "MG",
+     "source": "relations"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "MARA",
+     "package": "MG",
+     "source": "relations+mirror",
+     "atc": [
+      "Analysis of WHERE Condition for SELECT: S/4HANA - Large table MARA: No field of a HDB table index in WHERE condition (L37)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L37)"
+     ],
+     "apiStateKey": "TABL MARA"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "VKORG"
+   ],
+   "customerDependencies": [
+    {
+     "type": "TABL/DT",
+     "name": "ZNOVA_PRCACHE",
+     "package": "ZNOVA",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_SD_PRICING_REPORT",
+   "package": "ZNOVA_SD",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "KONV",
+     "package": "VF_PRC_CORE",
+     "source": "relations+mirror",
+     "atc": [
+      "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY: SELECT ... for (former) cluster table KONV without ORDER BY (L40)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L41)"
+     ],
+     "apiStateKey": "TABL KONV"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "VBAK",
+     "package": "VA",
+     "source": "relations+mirror",
+     "atc": [
+      "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY: SELECT .. UP TO .. ROWS without ORDER BY found (L31)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L32)"
+     ],
+     "apiStateKey": "TABL VBAK"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "KBETR",
+    "KPOSN",
+    "KSCHA",
+    "KWERT",
+    "WAERK"
+   ],
+   "customerDependencies": []
+  },
+  {
+   "type": "CLAS",
+   "name": "ZCL_NOVA_USAGE_DRIVER",
+   "package": "ZNOVA_TOOLS",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "FUNC",
+     "name": "LIST_FREE_MEMORY",
+     "source": "mirror",
+     "apiStateKey": "FUNC LIST_FREE_MEMORY"
+    },
+    {
+     "type": "CLAS",
+     "name": "CX_ROOT",
+     "source": "mirror",
+     "apiStateKey": "CLAS CX_ROOT"
+    },
+    {
+     "type": "CLAS",
+     "name": "CL_ABAP_CLASSDESCR",
+     "source": "mirror",
+     "apiStateKey": "CLAS CL_ABAP_CLASSDESCR"
+    },
+    {
+     "type": "CLAS",
+     "name": "CL_ABAP_OBJECTDESCR",
+     "source": "mirror",
+     "apiStateKey": "CLAS CL_ABAP_OBJECTDESCR"
+    },
+    {
+     "type": "PROG",
+     "name": "(IS_STEP-OBJECT)",
+     "source": "mirror",
+     "atc": [
+      "SAP HANA Cloud readiness check for AMDP Methods: Check is not possible due to ABAP syntax error in the class: \"\"OBJECT\" must be a character- (L221)",
+      "Prerequisites for the extended program check (SLIN): Syntax check error message: \"OBJECT\" must be a character-like field (data type C, N, D, (L221)"
+     ]
+    },
+    {
+     "type": "LITERAL",
+     "name": "I_PRODUCT",
+     "source": "mirror",
+     "note": "name appears in the source as text/constant, not as a data access",
+     "apiStateKey": "DDLS I_PRODUCT"
+    },
+    {
+     "type": "STATEMENT",
+     "name": "DYNAMIC CALL",
+     "source": "mirror"
+    }
+   ],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_PILOT_PREFLIGHT",
+   "package": "ZNOVA_TOOLS",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "TABL/DT",
+     "name": "DD02L",
+     "package": "SDIC",
+     "source": "relations+mirror",
+     "atc": [
+      "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY: SELECT SINGLE is possibly not unique (L47)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (L48)"
+     ],
+     "apiStateKey": "TABL DD02L"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "TADIR",
+     "package": "SCTS_CAT",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L68)",
+      "SELECT statements that bypass the table buffer: Access to table TADIR bypasses table buffer:  GROUP BY (L86)",
+      "SELECT statements that bypass the table buffer: Access to single record buffered table TADIR cannot use buffer (L86)",
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (successor available) (L86)"
+     ],
+     "apiStateKey": "TABL TADIR"
+    },
+    {
+     "type": "TABL/DT",
+     "name": "TFDIR",
+     "package": "SABP_TYPES",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Reading from DDIC database tables or DDIC table views is not recommended (L59)"
+     ],
+     "apiStateKey": "TABL TFDIR"
+    },
+    {
+     "type": "LITERAL",
+     "name": "I_PRODUCT",
+     "source": "mirror",
+     "note": "name appears in the source as text/constant, not as a data access",
+     "apiStateKey": "DDLS I_PRODUCT"
+    },
+    {
+     "type": "LITERAL",
+     "name": "I_SALESDOCUMENT",
+     "source": "mirror",
+     "note": "name appears in the source as text/constant, not as a data access",
+     "apiStateKey": "DDLS I_SALESDOCUMENT"
+    },
+    {
+     "type": "LITERAL",
+     "name": "I_SALESDOCUMENTITEM",
+     "source": "mirror",
+     "note": "name appears in the source as text/constant, not as a data access",
+     "apiStateKey": "DDLS I_SALESDOCUMENTITEM"
+    },
+    {
+     "type": "LITERAL",
+     "name": "I_JOURNALENTRY",
+     "source": "mirror",
+     "note": "name appears in the source as text/constant, not as a data access",
+     "apiStateKey": "DDLS I_JOURNALENTRY"
+    }
+   ],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": []
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_USAGE_DRIVER",
+   "package": "ZNOVA_TOOLS",
+   "relationsError": null,
+   "sapTouchpoints": [],
+   "sapDataElementsAndTypes": [],
+   "customerDependencies": [
+    {
+     "type": "CLAS/OC",
+     "name": "ZCL_NOVA_USAGE_DRIVER",
+     "package": "ZNOVA_TOOLS",
+     "source": "relations"
+    }
+   ]
+  },
+  {
+   "type": "PROG",
+   "name": "ZNOVA_USAGE_JOB",
+   "package": "ZNOVA_TOOLS",
+   "relationsError": null,
+   "sapTouchpoints": [
+    {
+     "type": "FUGR/FF",
+     "name": "JOB_CLOSE",
+     "package": "SBTI",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of classic API (successor available) (L65)",
+      "Extended Program Check (SLIN): In PERFORM or CALL FUNCTION \"JOB_CLOSE\", the actual parameter \"P_DAYS\" is incompatible with the formal parame (L65)"
+     ],
+     "apiStateKey": "FUNC JOB_CLOSE"
+    },
+    {
+     "type": "FUGR/FF",
+     "name": "JOB_OPEN",
+     "package": "SBTI",
+     "source": "relations+mirror",
+     "atc": [
+      "Usage of APIs: Usage of classic API (successor available) (L45)"
+     ],
+     "apiStateKey": "FUNC JOB_OPEN"
+    }
+   ],
+   "sapDataElementsAndTypes": [
+    "BTCJOB",
+    "BTCJOBCNT",
+    "CHAR10",
+    "ABAP"
+   ],
+   "customerDependencies": [
+    {
+     "type": "PROG/I",
+     "name": "ZNOVA_USAGE_DRIVER",
+     "package": "ZNOVA_TOOLS",
+     "source": "relations"
+    }
+   ]
+  }
+ ]
+}
