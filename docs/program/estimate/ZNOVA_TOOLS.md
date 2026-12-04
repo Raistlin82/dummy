@@ -78,3 +78,14 @@ Repository author of every source object: KEY2_ADMIN (loader), 2026-11-20, trans
 
 ## Registration
 docs/program/objects.json is updated in place (unit, status, levelStart, levelReachable, route, alternatives, evidence). The registration in the configurator (nova-config.mjs objects <program ID> --file docs/program/objects.json) is **pending**: there is no program ID and the configurator is not reachable here; not attempted.
+
+## Estimate (CR_ESTIMATE)
+
+A-13, simulation, by hand (method, rates and wave parameters: docs/program/estimate/summary.md §2–3, model estimate-model.json). Effort in person-days (PD), baseline route to the reachable level; optional A = report rewrite, not in totals.
+
+| Unit | Route | Start → reachable | Drivers | Effort PD | Confidence (reason) | Optional A PD |
+|---|---|---|---|---|---|---|
+| ZNOVA_USAGE_TOOLING | ANY_TO_RESEARCH | C → Unknown | SPIKE_C + BASE + 2xMEMBER + SIZE + DYN + APJ: Nova pilot tooling: ZCL_NOVA_USAGE_DRIVER 251 code lines + 2 reports; syntax error L221, dynamic calls; JOB_OPEN/CLOSE -> CL_APJ_RT_API (A) | 6–11.5 | low (a person may exclude it as pilot tooling (then decommissioning 0.5-1 PD); calls ~35 perimeter objects dynamically, so it follows all their signature changes) | – |
+| ZNOVA_PILOT_PREFLIGHT | ANY_TO_RESEARCH | C → Unknown | SPIKE_C + BASE + 3xSWAP + TBV: Nova pilot tooling: DD02L, TFDIR, TADIR -> I_CUSTABAPOBJDIRECTORYENTRY (read A); DD02L/TFDIR no successor read | 3.5–7 | low (pilot tooling, a person may exclude it) | – |
+
+Package sum (units whose main object is here: 2): planned/refactoring 9.5–18.5 PD, decommissioning 0–0 PD, optional A 0–0 PD. Per route: A_RETAIN 0, ON_STACK_LEVEL_A 0, B_KEEP_PRIVATE 0, ANY_TO_RESEARCH 2, ANY_TO_REMOVED 0. Confidence: high 0, medium 0, low 2.

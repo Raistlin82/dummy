@@ -143,3 +143,20 @@ Repository author of every source object: KEY2_ADMIN (loader), 2026-11-20, trans
 
 ## Registration
 docs/program/objects.json is updated in place (unit, status, levelStart, levelReachable, route, alternatives, evidence). The registration in the configurator (nova-config.mjs objects <program ID> --file docs/program/objects.json) is **pending**: there is no program ID and the configurator is not reachable here; not attempted.
+
+## Estimate (CR_ESTIMATE)
+
+A-13, simulation, by hand (method, rates and wave parameters: docs/program/estimate/summary.md §2–3, model estimate-model.json). Effort in person-days (PD), baseline route to the reachable level; optional A = report rewrite, not in totals.
+
+| Unit | Route | Start → reachable | Drivers | Effort PD | Confidence (reason) | Optional A PD |
+|---|---|---|---|---|---|---|
+| ZNOVA_OB_EDI | ANY_TO_REMOVED | C → Unknown | decommissioning: 5 objects (FUGR, CLAS, INTF, PROG, TABL ZNOVA_OBEDILOG with data): 0.5-1 + 4 x 0.25-0.5 + decision on the log data 0.5-1 | 2–4 | medium (decommissioning; retirement decision needs usage data) | – |
+| ZNOVA_OB_UNUSED_RFC | ANY_TO_REMOVED | C → Unknown | decommissioning: 1 FUGR, remote-enabled: 0.5-1 + check of the external consumer (RFC destination ACME_WMS_OLD) 0.5-1 | 1–2 | low (decommissioning; retirement decision needs usage data) | – |
+| ZNOVA_OB_OLD_PRICING | ANY_TO_REMOVED | C → A | decommissioning: 1 CLAS, 'replaced in 2017 by ZCL_NOVA_SD_PRICING' | 0.5–1 | medium (decommissioning; retirement decision needs usage data) | – |
+| ZNOVA_OB_KONV_FIX_2014 | ANY_TO_REMOVED | D → Unknown | decommissioning: 1 PROG, D (UPDATE KONV), one-off repair 2014 | 0.5–1 | medium (decommissioning; retirement decision needs usage data) | – |
+| ZNOVA_OB_MATNR_CONVERT | ANY_TO_REMOVED | C → B | decommissioning: 1 PROG, 2002 marketing catalogue | 0.5–1 | medium (decommissioning; retirement decision needs usage data) | – |
+| ZNOVA_OB_MIGRATION_1999 | ANY_TO_REMOVED | C → B | decommissioning: 1 PROG, 1999 data migration (EXEC SQL) | 0.5–1 | medium (decommissioning; retirement decision needs usage data) | – |
+| ZNOVA_OB_STATUS_REPAIR | ANY_TO_REMOVED | C → Unknown | decommissioning: 1 PROG, 2003 support tool | 0.5–1 | medium (decommissioning; retirement decision needs usage data) | – |
+| ZNOVA_OB_TEST_JSB | ANY_TO_REMOVED | A → A | decommissioning: 1 PROG, 'test program - do not transport', 3 statements | 0.25–0.5 | medium (decommissioning; retirement decision needs usage data) | – |
+
+Package sum (units whose main object is here: 8): planned/refactoring 0–0 PD, decommissioning 5.75–11.5 PD, optional A 0–0 PD. Per route: A_RETAIN 0, ON_STACK_LEVEL_A 0, B_KEEP_PRIVATE 0, ANY_TO_RESEARCH 0, ANY_TO_REMOVED 8. Confidence: high 0, medium 7, low 1.

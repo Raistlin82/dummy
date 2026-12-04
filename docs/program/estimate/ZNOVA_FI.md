@@ -172,3 +172,23 @@ Repository author of every source object: KEY2_ADMIN (loader), 2026-11-20, trans
 
 ## Registration
 docs/program/objects.json is updated in place (unit, status, levelStart, levelReachable, route, alternatives, evidence). The registration in the configurator (nova-config.mjs objects <program ID> --file docs/program/objects.json) is **pending**: there is no program ID and the configurator is not reachable here; not attempted.
+
+## Estimate (CR_ESTIMATE)
+
+A-13, simulation, by hand (method, rates and wave parameters: docs/program/estimate/summary.md §2–3, model estimate-model.json). Effort in person-days (PD), baseline route to the reachable level; optional A = report rewrite, not in totals.
+
+| Unit | Route | Start → reachable | Drivers | Effort PD | Confidence (reason) | Optional A PD |
+|---|---|---|---|---|---|---|
+| ZNOVA_FI_JOURNAL_READER | A_RETAIN | A → A | none (already A) | 0–0 | high (already A) | – |
+| ZNOVA_FI_GL_ACCOUNTS | ON_STACK_LEVEL_A | C → A | BASE + 2xSWAP: SKB1->I_GLACCOUNTINCOMPANYCODE, SKAT->I_GLACCOUNTTEXT (released A, read); 27 code lines | 2–3.5 | medium (successors released A read; field mapping (XOPVW, TXT50) not read) | – |
+| ZNOVA_FI_DOC_REPORT | B_KEEP_PRIVATE | C → B | BASE + 2xSWAP: BKPF, BSEG (SELECT *) -> I_JOURNALENTRY, I_OPERATIONALACCTGDOCITEM, explicit field lists | 2–3.5 | medium (field mapping not read) | 5–8 (low) |
+| ZNOVA_FI_PAYMENT_LIST | B_KEEP_PRIVATE | C → B | BASE + SWAP + NATIVE: EXEC SQL cursor on BKPF -> ABAP SQL GROUP BY on I_JOURNALENTRY | 2–3.5 | medium (native SQL rewrite, field mapping not read) | 5–8 (low) |
+| ZNOVA_FI_YEAR_END_CLOSE | B_KEEP_PRIVATE | C → B | BASE + SWAP + TBV: BKPF parked documents (BSTAT='V') -> I_JOURNALENTRY | 2–4 | low (coverage of parked documents by I_JOURNALENTRY not verified) | 4–7 (low) |
+| ZNOVA_FI_POSTING | ANY_TO_RESEARCH | C → Unknown | SPIKE_N + BASE + EML + 2xMEMBER: BAPI_ACC_DOCUMENT_POST/CHECK (C), BAPIACCR09/GL09 NOT_RELEASED, no successor evidenced; range = a released posting BO found and used by EML, TTYPs re-typed | 4.5–8.5 | low (no successor evidenced: if none exists the unit stays C (governed exception) and only the research part applies) | – |
+| ZNOVA_FI_CREDIT_EXPOSURE | ANY_TO_RESEARCH | C → Unknown | SPIKE_N + BASE + SWAP + TBV: KNKK (classic credit data), successor not evidenced | 3–6 | low (no successor read; data model change possible) | – |
+| ZNOVA_FI_CUSTOMER_ITEMS | ANY_TO_RESEARCH | C → Unknown | SPIKE_C + BASE + MEMBER + 2xSWAP: BSID/BSAD -> I_OPERATIONALACCTGDOCITEM (released A, read) with clearing status; class reaches A if confirmed | 2.75–5 | medium (candidate read; open/cleared semantics TO VERIFY) | – |
+| ZNOVA_FI_DUNNING_NOTES | ANY_TO_RESEARCH | D → Unknown | SPIKE_N + BASE + SWAP + DRED: D: UPDATE BKPF-XBLNR -> released API or standard (none evidenced) + BSID swap | 5.5–12.5 | low (D write-back, no released write path evidenced) | 4–7 (low) |
+| ZNOVA_FI_OPEN_ITEMS | ANY_TO_RESEARCH | C → Unknown | SPIKE_C + BASE + SWAP: BSIS -> I_OPERATIONALACCTGDOCITEM candidate; report reaches B | 2–3.5 | medium (candidate read; GL open-item semantics TO VERIFY) | 4–7 (low) |
+| ZNOVA_FI_VENDOR_AGING | ANY_TO_RESEARCH | C → Unknown | SPIKE_C + BASE + 2xSWAP: BSIK/BSAK -> I_OPERATIONALACCTGDOCITEM candidate; report reaches B | 2.5–4.5 | medium (candidate read; vendor open/cleared semantics TO VERIFY) | 5–8 (low) |
+
+Package sum (units whose main object is here: 11): planned/refactoring 28.25–54.5 PD, decommissioning 0–0 PD, optional A 27–45 PD. Per route: A_RETAIN 1, ON_STACK_LEVEL_A 1, B_KEEP_PRIVATE 3, ANY_TO_RESEARCH 6, ANY_TO_REMOVED 0. Confidence: high 1, medium 6, low 4.

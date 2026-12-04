@@ -252,3 +252,31 @@ Repository author of every source object: KEY2_ADMIN (loader), 2026-11-20, trans
 
 ## Registration
 docs/program/objects.json is updated in place (unit, status, levelStart, levelReachable, route, alternatives, evidence). The registration in the configurator (nova-config.mjs objects <program ID> --file docs/program/objects.json) is **pending**: there is no program ID and the configurator is not reachable here; not attempted.
+
+## Estimate (CR_ESTIMATE)
+
+A-13, simulation, by hand (method, rates and wave parameters: docs/program/estimate/summary.md §2–3, model estimate-model.json). Effort in person-days (PD), baseline route to the reachable level; optional A = report rewrite, not in totals.
+
+| Unit | Route | Start → reachable | Drivers | Effort PD | Confidence (reason) | Optional A PD |
+|---|---|---|---|---|---|---|
+| ZNOVA_SD_ORDER_READER | A_RETAIN | A → A | none (already A) | 0–0 | high (already A) | – |
+| ZNOVA_SD_CUSTOMER | ON_STACK_LEVEL_A | C → A | BASE + SWAP: KNA1 (2 reads)->I_CUSTOMER | 1.5–2.5 | medium (block fields AUFSD/SPERR mapping not read) | – |
+| ZNOVA_SD_DOC_FLOW | ON_STACK_LEVEL_A | C → A | BASE + SWAP: VBFA->I_SDDOCUMENTMULTILEVELPROCFLOW | 1.5–2.5 | medium (document category codes (VBTYP_N 'M') mapping to verify) | – |
+| ZNOVA_SD_ORDER_DAO | ON_STACK_LEVEL_A | C → A | BASE + 2xSWAP + SIG: VBAK, VBAP (SELECT *) -> I_SALESDOCUMENT, I_SALESDOCUMENTITEM; public types TYPE vbak/vbap re-typed (caller: pilot driver) | 2.5–5 | medium (signature change; only the pilot driver is a known caller) | – |
+| ZNOVA_SD_PRICING | ON_STACK_LEVEL_A | C → A | BASE + MEMBER + 2xSWAP + TBV: VBAK+KONV join -> I_SALESDOCUMENT + pricing element view; interface ZIF_NOVA_SD_PRICING | 2.75–5.5 | low (pricing element view fields TO VERIFY (challenge M2)) | – |
+| ZNOVA_SD_TOP_CUSTOMERS | ON_STACK_LEVEL_A | C → A | BASE + SWAP + NATIVE: VBAK->I_SALESDOCUMENT; remove %_HINTS ORACLE | 2–3.5 | high (one touchpoint, successor released A read) | – |
+| ZNOVA_SD_PRICE_LIST (cross-package: ZNOVA + ZNOVA_SD; counted in ZNOVA_SD) | B_KEEP_PRIVATE | C → B | BASE + MEMBER + SWAP: MARA->I_PRODUCT; ZNOVA_PRCACHE (package ZNOVA) moves with it; classic report stays (B) | 1.75–3 | high (one touchpoint, released successor read) | 6–12 (low) |
+| ZNOVA_SD_ORDER_API | B_KEEP_PRIVATE | B → B | VERIFY: already B; read the API_STATE of BAPISDH1/X, TLINE (provisional B) | 0.5–1 | medium (if the types are NOT_RELEASED the unit is C and needs EML (+2-4 PD, contingent, not in the range)) | 3–7 (low) |
+| ZNOVA_SD_ORDER_ENTRY | B_KEEP_PRIVATE | C → B | BASE + SWAP: VBAK->I_SALESDOCUMENT; dynpro 100 stays (B) | 1.5–2.5 | high (one touchpoint, released successor read) | 4–8 (low) |
+| ZNOVA_SD_ORDER_MONITOR | B_KEEP_PRIVATE | C → B | BASE + 2xSWAP: KNA1, VBAK -> I_CUSTOMER, I_SALESDOCUMENT; CL_SALV_TABLE stays (classic, B) | 2–3.5 | medium (field mapping not read; BINARY SEARCH on an unsorted table to keep or fix (equivalence)) | 5–8 (low) |
+| ZNOVA_SD_ORDER_UPLOAD | B_KEEP_PRIVATE | C → B | BASE + EML + VERIFY: BAPI_SALESORDER_CREATEFROMDAT2 (C) -> EML on I_SALESORDERTP (released A) to reach B; GUI_UPLOAD and report stay; BAPI types read | 3.5–6.5 | low (create coverage of I_SALESORDERTP TO VERIFY) | 6–12 (low) |
+| ZNOVA_SD_PRICING_REPORT | B_KEEP_PRIVATE | C → B | BASE + 2xSWAP + TBV: VBAK, KONV -> I_SALESDOCUMENT + pricing element view | 2.5–5 | low (pricing element view fields TO VERIFY (challenge M2)) | 5–8 (low) |
+| ZNOVA_SD_RFC | ANY_TO_RESEARCH | C → Unknown | SPIKE_N + BASE + MEMBER + 2xSWAP + TBV + EXPO: VBAK, KONV swap + exposure for the e-shop middleware: custom RAP/OData service on stack (TO VERIFY) or side-by-side on SAP BTP (not verified) | 6.75–15.5 | low (consumer and exposure path open; pricing element fields TO VERIFY; may reach A only with an SAP BTP extension (not verified)) | – |
+| ZNOVA_SD_EXIT | ANY_TO_RESEARCH | C → A | SPIKE_C + BASE + SWAP + BADI: released BAdI SD_SLS_CHECK_BEFORE_SAVE (A, read) + KNA1->I_CUSTOMER; uses ZNOVA_LOGGER (A) | 3–5.5 | medium (caller not established: with no caller it becomes a retirement candidate) | – |
+| ZNOVA_SD_BILLING_RUN | ANY_TO_RESEARCH | D → Unknown | SPIKE_N + BASE + SWAP + DRED: D: UPDATE VBRK-ZUONR -> released API or standard copy control (none evidenced) + VBRK->I_BILLINGDOCUMENTBASIC | 5.5–12.5 | low (D write-back, no released write path evidenced) | 4–7 (low) |
+| ZNOVA_SD_CREDIT_CHECK | ANY_TO_RESEARCH | C → Unknown | SPIKE_N + BASE + SWAP + TBV: KNKK, successor not evidenced | 3–6 | low (no successor read) | 4–7 (low) |
+| ZNOVA_SD_DELIVERY_DUE | ANY_TO_RESEARCH | C → Unknown | SPIKE_C + BASE + 2xSWAP: VBAP, VBUP -> I_SALESDOCUMENTITEM (released A, read) | 2.5–4.5 | medium (status field coverage TO VERIFY) | 4–7 (low) |
+| ZNOVA_SD_ORDER_STATUS | ANY_TO_RESEARCH | C → Unknown | SPIKE_C + BASE + 3xSWAP: VBAK, VBUK, VBUP -> I_SALESDOCUMENT/_ITEM status fields | 3–5.5 | medium (status field coverage TO VERIFY) | 4–7 (low) |
+| ZNOVA_SD_OUTPUT_MONITOR | ANY_TO_RESEARCH | C → Unknown | SPIKE_N + BASE + SWAP + TBV: NAST, successor not evidenced (output management model TO VERIFY) | 3–6 | low (no successor read) | 4–7 (low) |
+
+Package sum (units whose main object is here: 19): planned/refactoring 48.75–96 PD, decommissioning 0–0 PD, optional A 49–90 PD. Per route: A_RETAIN 1, ON_STACK_LEVEL_A 5, B_KEEP_PRIVATE 6, ANY_TO_RESEARCH 7, ANY_TO_REMOVED 0. Confidence: high 4, medium 8, low 7.

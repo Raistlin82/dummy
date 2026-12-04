@@ -95,3 +95,16 @@ Repository author of every source object: KEY2_ADMIN (loader), 2026-11-20, trans
 
 ## Registration
 docs/program/objects.json is updated in place (unit, status, levelStart, levelReachable, route, alternatives, evidence). The registration in the configurator (nova-config.mjs objects <program ID> --file docs/program/objects.json) is **pending**: there is no program ID and the configurator is not reachable here; not attempted.
+
+## Estimate (CR_ESTIMATE)
+
+A-13, simulation, by hand (method, rates and wave parameters: docs/program/estimate/summary.md §2–3, model estimate-model.json). Effort in person-days (PD), baseline route to the reachable level; optional A = report rewrite, not in totals.
+
+| Unit | Route | Start → reachable | Drivers | Effort PD | Confidence (reason) | Optional A PD |
+|---|---|---|---|---|---|---|
+| ZNOVA_KEYS_DDIC | A_RETAIN | A → A | none (already A) | 0–0 | high (already A) | – |
+| ZNOVA_MATKEY_DDIC | A_RETAIN | A → A | none (already A) | 0–0 | high (already A) | – |
+| ZNOVA_LOGGER | A_RETAIN | A → A | none (already A) | 0–0 | high (already A) | – |
+| ZNOVA_SD_PRICE_LIST (cross-package: ZNOVA + ZNOVA_SD; counted in ZNOVA_SD) | B_KEEP_PRIVATE | C → B | BASE + MEMBER + SWAP: MARA->I_PRODUCT; ZNOVA_PRCACHE (package ZNOVA) moves with it; classic report stays (B) | 1.75–3 | high (one touchpoint, released successor read) | 6–12 (low) |
+
+Package sum (units whose main object is here: 3): planned/refactoring 0–0 PD, decommissioning 0–0 PD, optional A 0–0 PD. Per route: A_RETAIN 3, ON_STACK_LEVEL_A 0, B_KEEP_PRIVATE 0, ANY_TO_RESEARCH 0, ANY_TO_REMOVED 0. Confidence: high 3, medium 0, low 0.

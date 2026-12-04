@@ -28,6 +28,12 @@
           "escalated": 0
         }
       }
+    },
+    "CR_ESTIMATE": {
+      "status": "DONE",
+      "started": "2026-12-04T16:51:09.001Z",
+      "at": "2026-12-04T17:20:49.634Z",
+      "evidence": "docs/program/estimate/summary.md (54 units, effort ranges with confidence, sums per cluster/level/route, cost and time per route on ASSUMPTION wave parameters), estimate-model.json, Estimate section in the 8 package files, effort fields in objects.json; planned 40 units 109-211 PD, program total 130.25-248.5 PD, optional A rewrite of reports 103-185 PD"
     }
   },
   "asks": [
@@ -36,6 +42,12 @@
       "for": "Basis / owner of the perimeter",
       "what": "Confirm the perimeter (ZNOVA* packages, ZNOVA_TOOLS in, TMP HR code out) and supply the table data this run could not read: TRNSPACE (owner/vendor/version of the /XXX/ namespaces), GB03, PDWS/PDTS/SWE2 workflows, T77S0/HRP1000 (HR active)",
       "at": "2026-12-04T16:02:59.169Z"
+    },
+    {
+      "step": "CR_ESTIMATE",
+      "for": "Program owner",
+      "what": "Confirm or replace the assumed wave parameters (5 units per wave, 2-3 PD overhead, 2 waves in parallel) and set DAY_RATE in docs/program/estimate/summary.md; decide whether the Nova pilot tooling (ZNOVA_USAGE_TOOLING, ZNOVA_PILOT_PREFLIGHT) stays in scope",
+      "at": "2026-12-04T17:20:48.536Z"
     }
   ],
   "volumes": {
@@ -63,6 +75,21 @@
       "value": 1,
       "step": "CR_DISCOVER",
       "at": "2026-12-04T16:51:06.968Z"
+    },
+    "UNITS_PLANNED": {
+      "value": 40,
+      "step": "CR_ESTIMATE",
+      "at": "2026-12-04T17:20:49.634Z"
+    },
+    "EFFORT_LOW_PD": {
+      "value": 109,
+      "step": "CR_ESTIMATE",
+      "at": "2026-12-04T17:20:49.634Z"
+    },
+    "EFFORT_HIGH_PD": {
+      "value": 211,
+      "step": "CR_ESTIMATE",
+      "at": "2026-12-04T17:20:49.634Z"
     }
   }
 }

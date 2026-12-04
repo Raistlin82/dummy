@@ -169,3 +169,23 @@ Repository author of every source object: KEY2_ADMIN (loader), 2026-11-20, trans
 
 ## Registration
 docs/program/objects.json is updated in place (unit, status, levelStart, levelReachable, route, alternatives, evidence). The registration in the configurator (nova-config.mjs objects <program ID> --file docs/program/objects.json) is **pending**: there is no program ID and the configurator is not reachable here; not attempted.
+
+## Estimate (CR_ESTIMATE)
+
+A-13, simulation, by hand (method, rates and wave parameters: docs/program/estimate/summary.md §2–3, model estimate-model.json). Effort in person-days (PD), baseline route to the reachable level; optional A = report rewrite, not in totals.
+
+| Unit | Route | Start → reachable | Drivers | Effort PD | Confidence (reason) | Optional A PD |
+|---|---|---|---|---|---|---|
+| ZNOVA_MM_MATERIAL | ON_STACK_LEVEL_A | C → A | BASE + SWAP: MARA->I_PRODUCT (released A); uses ZNOVA_DOC_KEY/ZNOVA_MATNR18 (unit ZNOVA_KEYS_DDIC, dependency); 31 code lines | 1.5–2.5 | high (one touchpoint, successor released A read, small source) | – |
+| ZNOVA_MM_PURCHASING | ON_STACK_LEVEL_A | C → A | BASE + SWAP: EKKO->I_PURCHASEORDERAPI01; FOR ALL ENTRIES on a possibly empty table (reads all orders) | 1.5–2.5 | medium (behaviour with empty input must be decided for semantic equivalence) | – |
+| ZNOVA_MM_STOCK | ON_STACK_LEVEL_A | C → A | BASE + MEMBER + SWAP + NATIVE + TBV: EXEC SQL on MARD -> ABAP SQL on I_PRODUCTSTORAGELOCATIONBASIC; interface ZIF_NOVA_MM_STOCK | 2.75–5.5 | low (stock quantity (LABST) on the successor view not verified; another released stock view may be needed) | – |
+| ZNOVA_MM_UTIL | B_KEEP_PRIVATE | C → B | BASE + MEMBER + 2xSWAP + TBV: MARA->I_PRODUCT, MARD->stock view; CONVERSION_EXIT_MATN1_INPUT stays (classic API, caps at B); 2 FMs; uses ZNOVA_MATNR18 | 2.75–5.5 | low (stock quantity field coverage TO VERIFY; optional A not estimable (no released successor of the conversion exit evidenced)) | n/a (no A path evidenced) |
+| ZNOVA_MM_GOODS_MVT_LIST | B_KEEP_PRIVATE | C → B | BASE + 2xSWAP: MKPF/MSEG join -> I_MATERIALDOCUMENTHEADER_2/_ITEM_2 | 2–3.5 | medium (field mapping not read) | 5–8 (low) |
+| ZNOVA_MM_INVENTORY_LIST | B_KEEP_PRIVATE | C → B | BASE + SWAP: MARA->I_PRODUCT; ATC P1 performance finding fixed with the swap | 1.5–2.5 | high (one touchpoint, released successor read, 16 code lines) | 4–7 (low) |
+| ZNOVA_MM_PO_UPLOAD | B_KEEP_PRIVATE | B → B | VERIFY: already B; read the API_STATE of BAPIMEPOSCHEDULE/X (provisional B, challenge M5) | 0.5–1 | medium (if the types are NOT_RELEASED the unit is C and needs EML (+2-4 PD, contingent, not in the range)) | 8–16 (low) |
+| ZNOVA_MM_VALUATION | ANY_TO_RESEARCH | C → Unknown | SPIKE_N + BASE + SWAP + TBV: MBEW, no successor read | 3–6 | low (no successor read) | – |
+| ZNOVA_MM_MASS_CHANGE | ANY_TO_RESEARCH | Unknown → Unknown | SPIKE_N + BASE + EML: BDC on MM02 screens (SAPLMGMM 0060/0070/4004) -> EML on a released product BO (not searched) or standard mass maintenance (then retirement) | 4–7.5 | low (Unknown start level; product BO not searched) | 4–7 (low) |
+| ZNOVA_MM_MATERIAL_LABELS | ANY_TO_RESEARCH | C → Unknown | SPIKE_N + BASE + 2xSWAP: MARD, MAKT -> released views (MAKT successor not read); print list stays B | 3–5.5 | low (MAKT successor not read) | 6–12 (low) |
+| ZNOVA_MM_MVT_TEXT_FIX | ANY_TO_REMOVED | D → Unknown | decommissioning: 1 PROG, D (UPDATE MSEG); header 'one-off correction after the inventory 2010' | 0.5–1 | medium (decommissioning; retirement decision needs usage data) | – |
+
+Package sum (units whose main object is here: 11): planned/refactoring 22.5–42 PD, decommissioning 0.5–1 PD, optional A 27–50 PD. Per route: A_RETAIN 0, ON_STACK_LEVEL_A 3, B_KEEP_PRIVATE 4, ANY_TO_RESEARCH 3, ANY_TO_REMOVED 1. Confidence: high 2, medium 4, low 5.

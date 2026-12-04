@@ -1,0 +1,1235 @@
+{
+  "step": "CR_ESTIMATE",
+  "note": "ASSUMPTION rates and wave parameters, by hand (no skill). Unit effort = sum(rate x count).",
+  "rates": {
+    "BASE": [
+      1,
+      1.5,
+      "base per unit: analysis, own transport, ATC re-run (Z_CLEAN_CORE + ABAP_CLOUD_READINESS), before/after test for semantic equivalence (no ABAP Unit test exists in the mirror), documentation"
+    ],
+    "SWAP": [
+      0.5,
+      1,
+      "per SAP table/view replaced by a released CDS view (field mapping included)"
+    ],
+    "NATIVE": [
+      0.5,
+      1,
+      "per object with EXEC SQL or a DB hint rewritten in ABAP SQL"
+    ],
+    "SIG": [
+      0.5,
+      1.5,
+      "public signature typed on SAP tables re-typed (callers adapted)"
+    ],
+    "MEMBER": [
+      0.25,
+      0.5,
+      "per extra source/DDIC member of the unit"
+    ],
+    "VERIFY": [
+      0.5,
+      1,
+      "read the release state of unchecked BAPI types (provisional B) and record it"
+    ],
+    "EML": [
+      2,
+      4,
+      "classic BAPI replaced by EML on a released RAP BO"
+    ],
+    "TBV": [
+      0.5,
+      1.5,
+      "field coverage of the successor TO VERIFY (also lowers confidence)"
+    ],
+    "SPIKE_C": [
+      0.5,
+      1,
+      "single case: research/decision file, a released candidate is already read"
+    ],
+    "SPIKE_N": [
+      1,
+      2,
+      "single case: research/decision file, no candidate read"
+    ],
+    "DRED": [
+      3,
+      8,
+      "D write-back to an SAP table redesigned (released API or standard)"
+    ],
+    "EXPO": [
+      3,
+      8,
+      "exposure for an external consumer redesigned (service + consumer switch)"
+    ],
+    "BADI": [
+      1,
+      2,
+      "user-exit logic moved to a released BAdI implementation"
+    ],
+    "SIZE": [
+      1,
+      2,
+      "per 100 code lines above 100 in the unit (mirror)"
+    ],
+    "DYN": [
+      2,
+      4,
+      "dynamic calls / syntax error redesign"
+    ],
+    "APJ": [
+      1,
+      2,
+      "JOB_OPEN/JOB_CLOSE replaced by CL_APJ_RT_API"
+    ]
+  },
+  "params": {
+    "UNITS_PER_WAVE": 5,
+    "WAVE_OVERHEAD": [
+      2,
+      3
+    ],
+    "PARALLEL_WAVES": 2,
+    "DEVS_PER_WAVE": 2,
+    "SINGLE_CASE_DEVS": 2,
+    "RETIRE_DEVS": 1,
+    "RETIRE_WAVE_OVERHEAD": [
+      1,
+      2
+    ],
+    "SETUP": [
+      3,
+      6
+    ],
+    "USAGE_ANALYSIS": [
+      1,
+      2
+    ]
+  },
+  "units": [
+    {
+      "unit": "ZNOVA_FI_GL_ACCOUNTS",
+      "cluster": "FI",
+      "route": "ON_STACK_LEVEL_A",
+      "levelStart": "C",
+      "levelReachable": "A",
+      "components": {
+        "BASE": 1,
+        "SWAP": 2
+      },
+      "effortLowPD": 2,
+      "effortHighPD": 3.5,
+      "confidence": "medium",
+      "optionalA": null,
+      "drivers": "SKB1->I_GLACCOUNTINCOMPANYCODE, SKAT->I_GLACCOUNTTEXT (released A, read); 27 code lines",
+      "confidenceReason": "successors released A read; field mapping (XOPVW, TXT50) not read"
+    },
+    {
+      "unit": "ZNOVA_MM_MATERIAL",
+      "cluster": "MM",
+      "route": "ON_STACK_LEVEL_A",
+      "levelStart": "C",
+      "levelReachable": "A",
+      "components": {
+        "BASE": 1,
+        "SWAP": 1
+      },
+      "effortLowPD": 1.5,
+      "effortHighPD": 2.5,
+      "confidence": "high",
+      "optionalA": null,
+      "drivers": "MARA->I_PRODUCT (released A); uses ZNOVA_DOC_KEY/ZNOVA_MATNR18 (unit ZNOVA_KEYS_DDIC, dependency); 31 code lines",
+      "confidenceReason": "one touchpoint, successor released A read, small source"
+    },
+    {
+      "unit": "ZNOVA_MM_PURCHASING",
+      "cluster": "MM",
+      "route": "ON_STACK_LEVEL_A",
+      "levelStart": "C",
+      "levelReachable": "A",
+      "components": {
+        "BASE": 1,
+        "SWAP": 1
+      },
+      "effortLowPD": 1.5,
+      "effortHighPD": 2.5,
+      "confidence": "medium",
+      "optionalA": null,
+      "drivers": "EKKO->I_PURCHASEORDERAPI01; FOR ALL ENTRIES on a possibly empty table (reads all orders)",
+      "confidenceReason": "behaviour with empty input must be decided for semantic equivalence"
+    },
+    {
+      "unit": "ZNOVA_MM_STOCK",
+      "cluster": "MM",
+      "route": "ON_STACK_LEVEL_A",
+      "levelStart": "C",
+      "levelReachable": "A",
+      "components": {
+        "BASE": 1,
+        "MEMBER": 1,
+        "SWAP": 1,
+        "NATIVE": 1,
+        "TBV": 1
+      },
+      "effortLowPD": 2.75,
+      "effortHighPD": 5.5,
+      "confidence": "low",
+      "optionalA": null,
+      "drivers": "EXEC SQL on MARD -> ABAP SQL on I_PRODUCTSTORAGELOCATIONBASIC; interface ZIF_NOVA_MM_STOCK",
+      "confidenceReason": "stock quantity (LABST) on the successor view not verified; another released stock view may be needed"
+    },
+    {
+      "unit": "ZNOVA_SD_CUSTOMER",
+      "cluster": "SD",
+      "route": "ON_STACK_LEVEL_A",
+      "levelStart": "C",
+      "levelReachable": "A",
+      "components": {
+        "BASE": 1,
+        "SWAP": 1
+      },
+      "effortLowPD": 1.5,
+      "effortHighPD": 2.5,
+      "confidence": "medium",
+      "optionalA": null,
+      "drivers": "KNA1 (2 reads)->I_CUSTOMER",
+      "confidenceReason": "block fields AUFSD/SPERR mapping not read"
+    },
+    {
+      "unit": "ZNOVA_SD_DOC_FLOW",
+      "cluster": "SD",
+      "route": "ON_STACK_LEVEL_A",
+      "levelStart": "C",
+      "levelReachable": "A",
+      "components": {
+        "BASE": 1,
+        "SWAP": 1
+      },
+      "effortLowPD": 1.5,
+      "effortHighPD": 2.5,
+      "confidence": "medium",
+      "optionalA": null,
+      "drivers": "VBFA->I_SDDOCUMENTMULTILEVELPROCFLOW",
+      "confidenceReason": "document category codes (VBTYP_N 'M') mapping to verify"
+    },
+    {
+      "unit": "ZNOVA_SD_ORDER_DAO",
+      "cluster": "SD",
+      "route": "ON_STACK_LEVEL_A",
+      "levelStart": "C",
+      "levelReachable": "A",
+      "components": {
+        "BASE": 1,
+        "SWAP": 2,
+        "SIG": 1
+      },
+      "effortLowPD": 2.5,
+      "effortHighPD": 5,
+      "confidence": "medium",
+      "optionalA": null,
+      "drivers": "VBAK, VBAP (SELECT *) -> I_SALESDOCUMENT, I_SALESDOCUMENTITEM; public types TYPE vbak/vbap re-typed (caller: pilot driver)",
+      "confidenceReason": "signature change; only the pilot driver is a known caller"
+    },
+    {
+      "unit": "ZNOVA_SD_PRICING",
+      "cluster": "SD",
+      "route": "ON_STACK_LEVEL_A",
+      "levelStart": "C",
+      "levelReachable": "A",
+      "components": {
+        "BASE": 1,
+        "MEMBER": 1,
+        "SWAP": 2,
+        "TBV": 1
+      },
+      "effortLowPD": 2.75,
+      "effortHighPD": 5.5,
+      "confidence": "low",
+      "optionalA": null,
+      "drivers": "VBAK+KONV join -> I_SALESDOCUMENT + pricing element view; interface ZIF_NOVA_SD_PRICING",
+      "confidenceReason": "pricing element view fields TO VERIFY (challenge M2)"
+    },
+    {
+      "unit": "ZNOVA_SD_TOP_CUSTOMERS",
+      "cluster": "SD",
+      "route": "ON_STACK_LEVEL_A",
+      "levelStart": "C",
+      "levelReachable": "A",
+      "components": {
+        "BASE": 1,
+        "SWAP": 1,
+        "NATIVE": 1
+      },
+      "effortLowPD": 2,
+      "effortHighPD": 3.5,
+      "confidence": "high",
+      "optionalA": null,
+      "drivers": "VBAK->I_SALESDOCUMENT; remove %_HINTS ORACLE",
+      "confidenceReason": "one touchpoint, successor released A read"
+    },
+    {
+      "unit": "ZNOVA_SD_PRICE_LIST",
+      "cluster": "SD",
+      "route": "B_KEEP_PRIVATE",
+      "levelStart": "C",
+      "levelReachable": "B",
+      "components": {
+        "BASE": 1,
+        "MEMBER": 1,
+        "SWAP": 1
+      },
+      "effortLowPD": 1.75,
+      "effortHighPD": 3,
+      "confidence": "high",
+      "optionalA": {
+        "lowPD": 6,
+        "highPD": 12,
+        "confidence": "low",
+        "what": "application job + output channel for the agents' fixed-format file; file output in ABAP Cloud not verified (possible SAP BTP/document service)"
+      },
+      "drivers": "MARA->I_PRODUCT; ZNOVA_PRCACHE (package ZNOVA) moves with it; classic report stays (B)",
+      "confidenceReason": "one touchpoint, released successor read"
+    },
+    {
+      "unit": "ZNOVA_FI_DOC_REPORT",
+      "cluster": "FI",
+      "route": "B_KEEP_PRIVATE",
+      "levelStart": "C",
+      "levelReachable": "B",
+      "components": {
+        "BASE": 1,
+        "SWAP": 2
+      },
+      "effortLowPD": 2,
+      "effortHighPD": 3.5,
+      "confidence": "medium",
+      "optionalA": {
+        "lowPD": 5,
+        "highPD": 8,
+        "confidence": "low",
+        "what": "RAP + Fiori elements object page (header + items)"
+      },
+      "drivers": "BKPF, BSEG (SELECT *) -> I_JOURNALENTRY, I_OPERATIONALACCTGDOCITEM, explicit field lists",
+      "confidenceReason": "field mapping not read"
+    },
+    {
+      "unit": "ZNOVA_FI_PAYMENT_LIST",
+      "cluster": "FI",
+      "route": "B_KEEP_PRIVATE",
+      "levelStart": "C",
+      "levelReachable": "B",
+      "components": {
+        "BASE": 1,
+        "SWAP": 1,
+        "NATIVE": 1
+      },
+      "effortLowPD": 2,
+      "effortHighPD": 3.5,
+      "confidence": "medium",
+      "optionalA": {
+        "lowPD": 5,
+        "highPD": 8,
+        "confidence": "low",
+        "what": "RAP query + Fiori elements list with aggregation"
+      },
+      "drivers": "EXEC SQL cursor on BKPF -> ABAP SQL GROUP BY on I_JOURNALENTRY",
+      "confidenceReason": "native SQL rewrite, field mapping not read"
+    },
+    {
+      "unit": "ZNOVA_FI_YEAR_END_CLOSE",
+      "cluster": "FI",
+      "route": "B_KEEP_PRIVATE",
+      "levelStart": "C",
+      "levelReachable": "B",
+      "components": {
+        "BASE": 1,
+        "SWAP": 1,
+        "TBV": 1
+      },
+      "effortLowPD": 2,
+      "effortHighPD": 4,
+      "confidence": "low",
+      "optionalA": {
+        "lowPD": 4,
+        "highPD": 7,
+        "confidence": "low",
+        "what": "Fiori elements list or application job"
+      },
+      "drivers": "BKPF parked documents (BSTAT='V') -> I_JOURNALENTRY",
+      "confidenceReason": "coverage of parked documents by I_JOURNALENTRY not verified"
+    },
+    {
+      "unit": "ZNOVA_MM_UTIL",
+      "cluster": "MM",
+      "route": "B_KEEP_PRIVATE",
+      "levelStart": "C",
+      "levelReachable": "B",
+      "components": {
+        "BASE": 1,
+        "MEMBER": 1,
+        "SWAP": 2,
+        "TBV": 1
+      },
+      "effortLowPD": 2.75,
+      "effortHighPD": 5.5,
+      "confidence": "low",
+      "optionalA": "n/a",
+      "drivers": "MARA->I_PRODUCT, MARD->stock view; CONVERSION_EXIT_MATN1_INPUT stays (classic API, caps at B); 2 FMs; uses ZNOVA_MATNR18",
+      "confidenceReason": "stock quantity field coverage TO VERIFY; optional A not estimable (no released successor of the conversion exit evidenced)"
+    },
+    {
+      "unit": "ZNOVA_MM_GOODS_MVT_LIST",
+      "cluster": "MM",
+      "route": "B_KEEP_PRIVATE",
+      "levelStart": "C",
+      "levelReachable": "B",
+      "components": {
+        "BASE": 1,
+        "SWAP": 2
+      },
+      "effortLowPD": 2,
+      "effortHighPD": 3.5,
+      "confidence": "medium",
+      "optionalA": {
+        "lowPD": 5,
+        "highPD": 8,
+        "confidence": "low",
+        "what": "RAP + Fiori elements list report"
+      },
+      "drivers": "MKPF/MSEG join -> I_MATERIALDOCUMENTHEADER_2/_ITEM_2",
+      "confidenceReason": "field mapping not read"
+    },
+    {
+      "unit": "ZNOVA_MM_INVENTORY_LIST",
+      "cluster": "MM",
+      "route": "B_KEEP_PRIVATE",
+      "levelStart": "C",
+      "levelReachable": "B",
+      "components": {
+        "BASE": 1,
+        "SWAP": 1
+      },
+      "effortLowPD": 1.5,
+      "effortHighPD": 2.5,
+      "confidence": "high",
+      "optionalA": {
+        "lowPD": 4,
+        "highPD": 7,
+        "confidence": "low",
+        "what": "Fiori elements list report"
+      },
+      "drivers": "MARA->I_PRODUCT; ATC P1 performance finding fixed with the swap",
+      "confidenceReason": "one touchpoint, released successor read, 16 code lines"
+    },
+    {
+      "unit": "ZNOVA_MM_PO_UPLOAD",
+      "cluster": "MM",
+      "route": "B_KEEP_PRIVATE",
+      "levelStart": "B",
+      "levelReachable": "B",
+      "components": {
+        "VERIFY": 1
+      },
+      "effortLowPD": 0.5,
+      "effortHighPD": 1,
+      "confidence": "medium",
+      "optionalA": {
+        "lowPD": 8,
+        "highPD": 16,
+        "confidence": "low",
+        "what": "EML on I_PURCHASEORDERTP_2 (schedule lines TO VERIFY) + replacement of GUI_UPLOAD (none released found: RAP/Fiori upload or SAP BTP, TO VERIFY) + report rewrite"
+      },
+      "drivers": "already B; read the API_STATE of BAPIMEPOSCHEDULE/X (provisional B, challenge M5)",
+      "confidenceReason": "if the types are NOT_RELEASED the unit is C and needs EML (+2-4 PD, contingent, not in the range)"
+    },
+    {
+      "unit": "ZNOVA_SD_ORDER_API",
+      "cluster": "SD",
+      "route": "B_KEEP_PRIVATE",
+      "levelStart": "B",
+      "levelReachable": "B",
+      "components": {
+        "VERIFY": 1
+      },
+      "effortLowPD": 0.5,
+      "effortHighPD": 1,
+      "confidence": "medium",
+      "optionalA": {
+        "lowPD": 3,
+        "highPD": 7,
+        "confidence": "low",
+        "what": "EML on I_SALESORDERTP for the header change + replacement of READ_TEXT (none released found)"
+      },
+      "drivers": "already B; read the API_STATE of BAPISDH1/X, TLINE (provisional B)",
+      "confidenceReason": "if the types are NOT_RELEASED the unit is C and needs EML (+2-4 PD, contingent, not in the range)"
+    },
+    {
+      "unit": "ZNOVA_SD_ORDER_ENTRY",
+      "cluster": "SD",
+      "route": "B_KEEP_PRIVATE",
+      "levelStart": "C",
+      "levelReachable": "B",
+      "components": {
+        "BASE": 1,
+        "SWAP": 1
+      },
+      "effortLowPD": 1.5,
+      "effortHighPD": 2.5,
+      "confidence": "high",
+      "optionalA": {
+        "lowPD": 4,
+        "highPD": 8,
+        "confidence": "low",
+        "what": "new UI (Fiori elements object page) or a standard app (standard first not evidenced)"
+      },
+      "drivers": "VBAK->I_SALESDOCUMENT; dynpro 100 stays (B)",
+      "confidenceReason": "one touchpoint, released successor read"
+    },
+    {
+      "unit": "ZNOVA_SD_ORDER_MONITOR",
+      "cluster": "SD",
+      "route": "B_KEEP_PRIVATE",
+      "levelStart": "C",
+      "levelReachable": "B",
+      "components": {
+        "BASE": 1,
+        "SWAP": 2
+      },
+      "effortLowPD": 2,
+      "effortHighPD": 3.5,
+      "confidence": "medium",
+      "optionalA": {
+        "lowPD": 5,
+        "highPD": 8,
+        "confidence": "low",
+        "what": "Fiori elements list/analytical list"
+      },
+      "drivers": "KNA1, VBAK -> I_CUSTOMER, I_SALESDOCUMENT; CL_SALV_TABLE stays (classic, B)",
+      "confidenceReason": "field mapping not read; BINARY SEARCH on an unsorted table to keep or fix (equivalence)"
+    },
+    {
+      "unit": "ZNOVA_SD_ORDER_UPLOAD",
+      "cluster": "SD",
+      "route": "B_KEEP_PRIVATE",
+      "levelStart": "C",
+      "levelReachable": "B",
+      "components": {
+        "BASE": 1,
+        "EML": 1,
+        "VERIFY": 1
+      },
+      "effortLowPD": 3.5,
+      "effortHighPD": 6.5,
+      "confidence": "low",
+      "optionalA": {
+        "lowPD": 6,
+        "highPD": 12,
+        "confidence": "low",
+        "what": "upload through RAP/Fiori or job with a file source (TO VERIFY; possible SAP BTP)"
+      },
+      "drivers": "BAPI_SALESORDER_CREATEFROMDAT2 (C) -> EML on I_SALESORDERTP (released A) to reach B; GUI_UPLOAD and report stay; BAPI types read",
+      "confidenceReason": "create coverage of I_SALESORDERTP TO VERIFY"
+    },
+    {
+      "unit": "ZNOVA_SD_PRICING_REPORT",
+      "cluster": "SD",
+      "route": "B_KEEP_PRIVATE",
+      "levelStart": "C",
+      "levelReachable": "B",
+      "components": {
+        "BASE": 1,
+        "SWAP": 2,
+        "TBV": 1
+      },
+      "effortLowPD": 2.5,
+      "effortHighPD": 5,
+      "confidence": "low",
+      "optionalA": {
+        "lowPD": 5,
+        "highPD": 8,
+        "confidence": "low",
+        "what": "RAP + Fiori elements list report"
+      },
+      "drivers": "VBAK, KONV -> I_SALESDOCUMENT + pricing element view",
+      "confidenceReason": "pricing element view fields TO VERIFY (challenge M2)"
+    },
+    {
+      "unit": "ZNOVA_FI_POSTING",
+      "cluster": "FI",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "C",
+      "levelReachable": "Unknown",
+      "components": {
+        "SPIKE_N": 1,
+        "BASE": 1,
+        "EML": 1,
+        "MEMBER": 2
+      },
+      "effortLowPD": 4.5,
+      "effortHighPD": 8.5,
+      "confidence": "low",
+      "optionalA": null,
+      "drivers": "BAPI_ACC_DOCUMENT_POST/CHECK (C), BAPIACCR09/GL09 NOT_RELEASED, no successor evidenced; range = a released posting BO found and used by EML, TTYPs re-typed",
+      "confidenceReason": "no successor evidenced: if none exists the unit stays C (governed exception) and only the research part applies"
+    },
+    {
+      "unit": "ZNOVA_FI_CREDIT_EXPOSURE",
+      "cluster": "FI",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "C",
+      "levelReachable": "Unknown",
+      "components": {
+        "SPIKE_N": 1,
+        "BASE": 1,
+        "SWAP": 1,
+        "TBV": 1
+      },
+      "effortLowPD": 3,
+      "effortHighPD": 6,
+      "confidence": "low",
+      "optionalA": null,
+      "drivers": "KNKK (classic credit data), successor not evidenced",
+      "confidenceReason": "no successor read; data model change possible"
+    },
+    {
+      "unit": "ZNOVA_FI_CUSTOMER_ITEMS",
+      "cluster": "FI",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "C",
+      "levelReachable": "Unknown",
+      "components": {
+        "SPIKE_C": 1,
+        "BASE": 1,
+        "MEMBER": 1,
+        "SWAP": 2
+      },
+      "effortLowPD": 2.75,
+      "effortHighPD": 5,
+      "confidence": "medium",
+      "optionalA": null,
+      "drivers": "BSID/BSAD -> I_OPERATIONALACCTGDOCITEM (released A, read) with clearing status; class reaches A if confirmed",
+      "confidenceReason": "candidate read; open/cleared semantics TO VERIFY"
+    },
+    {
+      "unit": "ZNOVA_FI_DUNNING_NOTES",
+      "cluster": "FI",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "D",
+      "levelReachable": "Unknown",
+      "components": {
+        "SPIKE_N": 1,
+        "BASE": 1,
+        "SWAP": 1,
+        "DRED": 1
+      },
+      "effortLowPD": 5.5,
+      "effortHighPD": 12.5,
+      "confidence": "low",
+      "optionalA": {
+        "lowPD": 4,
+        "highPD": 7,
+        "confidence": "low",
+        "what": "report rewrite (Fiori elements or job)"
+      },
+      "drivers": "D: UPDATE BKPF-XBLNR -> released API or standard (none evidenced) + BSID swap",
+      "confidenceReason": "D write-back, no released write path evidenced"
+    },
+    {
+      "unit": "ZNOVA_FI_OPEN_ITEMS",
+      "cluster": "FI",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "C",
+      "levelReachable": "Unknown",
+      "components": {
+        "SPIKE_C": 1,
+        "BASE": 1,
+        "SWAP": 1
+      },
+      "effortLowPD": 2,
+      "effortHighPD": 3.5,
+      "confidence": "medium",
+      "optionalA": {
+        "lowPD": 4,
+        "highPD": 7,
+        "confidence": "low",
+        "what": "Fiori elements list report"
+      },
+      "drivers": "BSIS -> I_OPERATIONALACCTGDOCITEM candidate; report reaches B",
+      "confidenceReason": "candidate read; GL open-item semantics TO VERIFY"
+    },
+    {
+      "unit": "ZNOVA_FI_VENDOR_AGING",
+      "cluster": "FI",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "C",
+      "levelReachable": "Unknown",
+      "components": {
+        "SPIKE_C": 1,
+        "BASE": 1,
+        "SWAP": 2
+      },
+      "effortLowPD": 2.5,
+      "effortHighPD": 4.5,
+      "confidence": "medium",
+      "optionalA": {
+        "lowPD": 5,
+        "highPD": 8,
+        "confidence": "low",
+        "what": "Fiori elements analytical list (standard aging app not evidenced)"
+      },
+      "drivers": "BSIK/BSAK -> I_OPERATIONALACCTGDOCITEM candidate; report reaches B",
+      "confidenceReason": "candidate read; vendor open/cleared semantics TO VERIFY"
+    },
+    {
+      "unit": "ZNOVA_MM_VALUATION",
+      "cluster": "MM",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "C",
+      "levelReachable": "Unknown",
+      "components": {
+        "SPIKE_N": 1,
+        "BASE": 1,
+        "SWAP": 1,
+        "TBV": 1
+      },
+      "effortLowPD": 3,
+      "effortHighPD": 6,
+      "confidence": "low",
+      "optionalA": null,
+      "drivers": "MBEW, no successor read",
+      "confidenceReason": "no successor read"
+    },
+    {
+      "unit": "ZNOVA_MM_MASS_CHANGE",
+      "cluster": "MM",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "Unknown",
+      "levelReachable": "Unknown",
+      "components": {
+        "SPIKE_N": 1,
+        "BASE": 1,
+        "EML": 1
+      },
+      "effortLowPD": 4,
+      "effortHighPD": 7.5,
+      "confidence": "low",
+      "optionalA": {
+        "lowPD": 4,
+        "highPD": 7,
+        "confidence": "low",
+        "what": "report rewrite (Fiori elements action or job)"
+      },
+      "drivers": "BDC on MM02 screens (SAPLMGMM 0060/0070/4004) -> EML on a released product BO (not searched) or standard mass maintenance (then retirement)",
+      "confidenceReason": "Unknown start level; product BO not searched"
+    },
+    {
+      "unit": "ZNOVA_MM_MATERIAL_LABELS",
+      "cluster": "MM",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "C",
+      "levelReachable": "Unknown",
+      "components": {
+        "SPIKE_N": 1,
+        "BASE": 1,
+        "SWAP": 2
+      },
+      "effortLowPD": 3,
+      "effortHighPD": 5.5,
+      "confidence": "low",
+      "optionalA": {
+        "lowPD": 6,
+        "highPD": 12,
+        "confidence": "low",
+        "what": "label output through output management/form"
+      },
+      "drivers": "MARD, MAKT -> released views (MAKT successor not read); print list stays B",
+      "confidenceReason": "MAKT successor not read"
+    },
+    {
+      "unit": "ZNOVA_SD_RFC",
+      "cluster": "SD",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "C",
+      "levelReachable": "Unknown",
+      "components": {
+        "SPIKE_N": 1,
+        "BASE": 1,
+        "MEMBER": 1,
+        "SWAP": 2,
+        "TBV": 1,
+        "EXPO": 1
+      },
+      "effortLowPD": 6.75,
+      "effortHighPD": 15.5,
+      "confidence": "low",
+      "optionalA": null,
+      "drivers": "VBAK, KONV swap + exposure for the e-shop middleware: custom RAP/OData service on stack (TO VERIFY) or side-by-side on SAP BTP (not verified)",
+      "confidenceReason": "consumer and exposure path open; pricing element fields TO VERIFY; may reach A only with an SAP BTP extension (not verified)"
+    },
+    {
+      "unit": "ZNOVA_SD_EXIT",
+      "cluster": "SD",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "C",
+      "levelReachable": "A",
+      "components": {
+        "SPIKE_C": 1,
+        "BASE": 1,
+        "SWAP": 1,
+        "BADI": 1
+      },
+      "effortLowPD": 3,
+      "effortHighPD": 5.5,
+      "confidence": "medium",
+      "optionalA": null,
+      "drivers": "released BAdI SD_SLS_CHECK_BEFORE_SAVE (A, read) + KNA1->I_CUSTOMER; uses ZNOVA_LOGGER (A)",
+      "confidenceReason": "caller not established: with no caller it becomes a retirement candidate"
+    },
+    {
+      "unit": "ZNOVA_SD_BILLING_RUN",
+      "cluster": "SD",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "D",
+      "levelReachable": "Unknown",
+      "components": {
+        "SPIKE_N": 1,
+        "BASE": 1,
+        "SWAP": 1,
+        "DRED": 1
+      },
+      "effortLowPD": 5.5,
+      "effortHighPD": 12.5,
+      "confidence": "low",
+      "optionalA": {
+        "lowPD": 4,
+        "highPD": 7,
+        "confidence": "low",
+        "what": "report rewrite (job)"
+      },
+      "drivers": "D: UPDATE VBRK-ZUONR -> released API or standard copy control (none evidenced) + VBRK->I_BILLINGDOCUMENTBASIC",
+      "confidenceReason": "D write-back, no released write path evidenced"
+    },
+    {
+      "unit": "ZNOVA_SD_CREDIT_CHECK",
+      "cluster": "SD",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "C",
+      "levelReachable": "Unknown",
+      "components": {
+        "SPIKE_N": 1,
+        "BASE": 1,
+        "SWAP": 1,
+        "TBV": 1
+      },
+      "effortLowPD": 3,
+      "effortHighPD": 6,
+      "confidence": "low",
+      "optionalA": {
+        "lowPD": 4,
+        "highPD": 7,
+        "confidence": "low",
+        "what": "Fiori elements list or job"
+      },
+      "drivers": "KNKK, successor not evidenced",
+      "confidenceReason": "no successor read"
+    },
+    {
+      "unit": "ZNOVA_SD_DELIVERY_DUE",
+      "cluster": "SD",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "C",
+      "levelReachable": "Unknown",
+      "components": {
+        "SPIKE_C": 1,
+        "BASE": 1,
+        "SWAP": 2
+      },
+      "effortLowPD": 2.5,
+      "effortHighPD": 4.5,
+      "confidence": "medium",
+      "optionalA": {
+        "lowPD": 4,
+        "highPD": 7,
+        "confidence": "low",
+        "what": "Fiori elements list report"
+      },
+      "drivers": "VBAP, VBUP -> I_SALESDOCUMENTITEM (released A, read)",
+      "confidenceReason": "status field coverage TO VERIFY"
+    },
+    {
+      "unit": "ZNOVA_SD_ORDER_STATUS",
+      "cluster": "SD",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "C",
+      "levelReachable": "Unknown",
+      "components": {
+        "SPIKE_C": 1,
+        "BASE": 1,
+        "SWAP": 3
+      },
+      "effortLowPD": 3,
+      "effortHighPD": 5.5,
+      "confidence": "medium",
+      "optionalA": {
+        "lowPD": 4,
+        "highPD": 7,
+        "confidence": "low",
+        "what": "Fiori elements list report"
+      },
+      "drivers": "VBAK, VBUK, VBUP -> I_SALESDOCUMENT/_ITEM status fields",
+      "confidenceReason": "status field coverage TO VERIFY"
+    },
+    {
+      "unit": "ZNOVA_SD_OUTPUT_MONITOR",
+      "cluster": "SD",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "C",
+      "levelReachable": "Unknown",
+      "components": {
+        "SPIKE_N": 1,
+        "BASE": 1,
+        "SWAP": 1,
+        "TBV": 1
+      },
+      "effortLowPD": 3,
+      "effortHighPD": 6,
+      "confidence": "low",
+      "optionalA": {
+        "lowPD": 4,
+        "highPD": 7,
+        "confidence": "low",
+        "what": "Fiori elements list report"
+      },
+      "drivers": "NAST, successor not evidenced (output management model TO VERIFY)",
+      "confidenceReason": "no successor read"
+    },
+    {
+      "unit": "ZNOVA_USAGE_TOOLING",
+      "cluster": "TOOLS",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "C",
+      "levelReachable": "Unknown",
+      "components": {
+        "SPIKE_C": 1,
+        "BASE": 1,
+        "MEMBER": 2,
+        "SIZE": 1,
+        "DYN": 1,
+        "APJ": 1
+      },
+      "effortLowPD": 6,
+      "effortHighPD": 11.5,
+      "confidence": "low",
+      "optionalA": null,
+      "drivers": "Nova pilot tooling: ZCL_NOVA_USAGE_DRIVER 251 code lines + 2 reports; syntax error L221, dynamic calls; JOB_OPEN/CLOSE -> CL_APJ_RT_API (A)",
+      "confidenceReason": "a person may exclude it as pilot tooling (then decommissioning 0.5-1 PD); calls ~35 perimeter objects dynamically, so it follows all their signature changes"
+    },
+    {
+      "unit": "ZNOVA_PILOT_PREFLIGHT",
+      "cluster": "TOOLS",
+      "route": "ANY_TO_RESEARCH",
+      "levelStart": "C",
+      "levelReachable": "Unknown",
+      "components": {
+        "SPIKE_C": 1,
+        "BASE": 1,
+        "SWAP": 3,
+        "TBV": 1
+      },
+      "effortLowPD": 3.5,
+      "effortHighPD": 7,
+      "confidence": "low",
+      "optionalA": null,
+      "drivers": "Nova pilot tooling: DD02L, TFDIR, TADIR -> I_CUSTABAPOBJDIRECTORYENTRY (read A); DD02L/TFDIR no successor read",
+      "confidenceReason": "pilot tooling, a person may exclude it"
+    }
+  ],
+  "retirement": [
+    {
+      "unit": "ZNOVA_MM_MVT_TEXT_FIX",
+      "cluster": "MM",
+      "levelStart": "D",
+      "levelReachableIfKept": "Unknown",
+      "effortLowPD": 0.5,
+      "effortHighPD": 1,
+      "confidence": "medium",
+      "drivers": "1 PROG, D (UPDATE MSEG); header 'one-off correction after the inventory 2010'",
+      "note": "if kept: D redesign ~4-9 PD (contingent, not in totals)"
+    },
+    {
+      "unit": "ZNOVA_OB_EDI",
+      "cluster": "OBSOLETE",
+      "levelStart": "C",
+      "levelReachableIfKept": "Unknown",
+      "effortLowPD": 2,
+      "effortHighPD": 4,
+      "confidence": "medium",
+      "drivers": "5 objects (FUGR, CLAS, INTF, PROG, TABL ZNOVA_OBEDILOG with data): 0.5-1 + 4 x 0.25-0.5 + decision on the log data 0.5-1",
+      "note": "portal switched off 2019 (header)"
+    },
+    {
+      "unit": "ZNOVA_OB_UNUSED_RFC",
+      "cluster": "OBSOLETE",
+      "levelStart": "C",
+      "levelReachableIfKept": "Unknown",
+      "effortLowPD": 1,
+      "effortHighPD": 2,
+      "confidence": "low",
+      "drivers": "1 FUGR, remote-enabled: 0.5-1 + check of the external consumer (RFC destination ACME_WMS_OLD) 0.5-1",
+      "note": "possible external consumer"
+    },
+    {
+      "unit": "ZNOVA_OB_OLD_PRICING",
+      "cluster": "OBSOLETE",
+      "levelStart": "C",
+      "levelReachableIfKept": "A",
+      "effortLowPD": 0.5,
+      "effortHighPD": 1,
+      "confidence": "medium",
+      "drivers": "1 CLAS, 'replaced in 2017 by ZCL_NOVA_SD_PRICING'",
+      "note": "no caller in the perimeter"
+    },
+    {
+      "unit": "ZNOVA_OB_KONV_FIX_2014",
+      "cluster": "OBSOLETE",
+      "levelStart": "D",
+      "levelReachableIfKept": "Unknown",
+      "effortLowPD": 0.5,
+      "effortHighPD": 1,
+      "confidence": "medium",
+      "drivers": "1 PROG, D (UPDATE KONV), one-off repair 2014",
+      "note": "if kept: D redesign ~4-9 PD (contingent, not in totals)"
+    },
+    {
+      "unit": "ZNOVA_OB_MATNR_CONVERT",
+      "cluster": "OBSOLETE",
+      "levelStart": "C",
+      "levelReachableIfKept": "B",
+      "effortLowPD": 0.5,
+      "effortHighPD": 1,
+      "confidence": "medium",
+      "drivers": "1 PROG, 2002 marketing catalogue",
+      "note": ""
+    },
+    {
+      "unit": "ZNOVA_OB_MIGRATION_1999",
+      "cluster": "OBSOLETE",
+      "levelStart": "C",
+      "levelReachableIfKept": "B",
+      "effortLowPD": 0.5,
+      "effortHighPD": 1,
+      "confidence": "medium",
+      "drivers": "1 PROG, 1999 data migration (EXEC SQL)",
+      "note": ""
+    },
+    {
+      "unit": "ZNOVA_OB_STATUS_REPAIR",
+      "cluster": "OBSOLETE",
+      "levelStart": "C",
+      "levelReachableIfKept": "Unknown",
+      "effortLowPD": 0.5,
+      "effortHighPD": 1,
+      "confidence": "medium",
+      "drivers": "1 PROG, 2003 support tool",
+      "note": ""
+    },
+    {
+      "unit": "ZNOVA_OB_TEST_JSB",
+      "cluster": "OBSOLETE",
+      "levelStart": "A",
+      "levelReachableIfKept": "A",
+      "effortLowPD": 0.25,
+      "effortHighPD": 0.5,
+      "confidence": "medium",
+      "drivers": "1 PROG, 'test program - do not transport', 3 statements",
+      "note": ""
+    }
+  ],
+  "aRetain": [
+    {
+      "unit": "ZNOVA_KEYS_DDIC",
+      "cluster": "CORE",
+      "note": "used by ZNOVA_MM_MATERIAL (W2), ZNOVA_MM_UTIL and ZNOVA_PRCACHE (W4), ZNOVA_OB_UNUSED_RFC"
+    },
+    {
+      "unit": "ZNOVA_MATKEY_DDIC",
+      "cluster": "CORE",
+      "note": "no caller in the perimeter (signal only)"
+    },
+    {
+      "unit": "ZNOVA_LOGGER",
+      "cluster": "CORE",
+      "note": "used by ZNOVA_SD_EXIT (single case)"
+    },
+    {
+      "unit": "ZNOVA_FI_JOURNAL_READER",
+      "cluster": "FI",
+      "note": "reads I_JOURNALENTRY"
+    },
+    {
+      "unit": "ZNOVA_SD_ORDER_READER",
+      "cluster": "SD",
+      "note": "reads I_SALESDOCUMENTITEM"
+    }
+  ],
+  "waves": [
+    {
+      "id": "W1",
+      "route": "ON_STACK_LEVEL_A",
+      "units": [
+        "ZNOVA_SD_CUSTOMER",
+        "ZNOVA_SD_DOC_FLOW",
+        "ZNOVA_SD_ORDER_DAO",
+        "ZNOVA_SD_TOP_CUSTOMERS",
+        "ZNOVA_SD_PRICING"
+      ],
+      "after": "W0 (setup)",
+      "effortPD": [
+        10.25,
+        19
+      ],
+      "costPD": [
+        12.25,
+        22
+      ],
+      "durationWD": [
+        6.125,
+        11
+      ]
+    },
+    {
+      "id": "W2",
+      "route": "ON_STACK_LEVEL_A",
+      "units": [
+        "ZNOVA_FI_GL_ACCOUNTS",
+        "ZNOVA_MM_MATERIAL",
+        "ZNOVA_MM_PURCHASING",
+        "ZNOVA_MM_STOCK"
+      ],
+      "after": "W0 (setup; ZNOVA_KEYS_DDIC usable from ABAP Cloud)",
+      "effortPD": [
+        7.75,
+        14
+      ],
+      "costPD": [
+        9.75,
+        17
+      ],
+      "durationWD": [
+        4.875,
+        8.5
+      ]
+    },
+    {
+      "id": "W3",
+      "route": "B_KEEP_PRIVATE",
+      "units": [
+        "ZNOVA_FI_DOC_REPORT",
+        "ZNOVA_FI_PAYMENT_LIST",
+        "ZNOVA_FI_YEAR_END_CLOSE",
+        "ZNOVA_MM_GOODS_MVT_LIST",
+        "ZNOVA_MM_INVENTORY_LIST"
+      ],
+      "after": "W1",
+      "effortPD": [
+        9.5,
+        17
+      ],
+      "costPD": [
+        11.5,
+        20
+      ],
+      "durationWD": [
+        5.75,
+        10
+      ]
+    },
+    {
+      "id": "W4",
+      "route": "B_KEEP_PRIVATE",
+      "units": [
+        "ZNOVA_MM_UTIL",
+        "ZNOVA_MM_PO_UPLOAD",
+        "ZNOVA_SD_PRICE_LIST",
+        "ZNOVA_SD_ORDER_ENTRY",
+        "ZNOVA_SD_ORDER_MONITOR"
+      ],
+      "after": "W2 (stock mapping)",
+      "effortPD": [
+        8.5,
+        15.5
+      ],
+      "costPD": [
+        10.5,
+        18.5
+      ],
+      "durationWD": [
+        5.25,
+        9.25
+      ]
+    },
+    {
+      "id": "W5",
+      "route": "B_KEEP_PRIVATE",
+      "units": [
+        "ZNOVA_SD_ORDER_API",
+        "ZNOVA_SD_ORDER_UPLOAD",
+        "ZNOVA_SD_PRICING_REPORT"
+      ],
+      "after": "W4 and W1 (pricing element mapping)",
+      "effortPD": [
+        6.5,
+        12.5
+      ],
+      "costPD": [
+        8.5,
+        15.5
+      ],
+      "durationWD": [
+        4.25,
+        7.75
+      ]
+    }
+  ],
+  "totals": {
+    "UNITS_PLANNED": 40,
+    "EFFORT_LOW_PD": 109,
+    "EFFORT_HIGH_PD": 211,
+    "onStack": [
+      18,
+      33
+    ],
+    "bKeep": [
+      24.5,
+      45
+    ],
+    "single": [
+      66.5,
+      133
+    ],
+    "retirement": [
+      6.25,
+      12.5
+    ],
+    "retirementWithOverhead": [
+      7.25,
+      14.5
+    ],
+    "waveOverhead": [
+      10,
+      15
+    ],
+    "oneOff": [
+      4,
+      8
+    ],
+    "programTotal": [
+      130.25,
+      248.5
+    ],
+    "optionalA": [
+      103,
+      185
+    ]
+  }
+}
