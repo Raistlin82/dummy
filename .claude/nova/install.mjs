@@ -998,9 +998,16 @@ export async function runPackageManager(pm, args, cwd, registries = {}) {
 }
 
 /** After package.json changed: the lockfile of the project brought in line, or why it was not. */
-async function updateLockfile(root, pkg, { log = console.log, runLockfile = runPackageManager, registries = {} } = {}) {
+async function updateLockfile(root, pkg, { log = console.log, runLockfile = runPackageManager, registries = {}, env = process.env } = {}) {
   const lock = await packageManager(root, pkg)
   if (!lock) return null
+  // NOVA_SKIP_LOCKFILE: the executor of Claude Managed Agents installs the plan on a branch the sessions wrote (decision
+  // of the product owner, 3/12/2026), so it never runs a package manager there, which would read the .npmrc or the
+  // .yarnrc.yml of the repository (independent review of 3/12/2026, B1): the lockfile is said, not updated
+  if (env.NOVA_SKIP_LOCKFILE) {
+    log(`Lockfile: ${lock.file} not updated here (NOVA_SKIP_LOCKFILE): run ${lock.command}, and commit both`)
+    return { ...lock, skipped: true }
+  }
   if (!lock.args) return { ...lock, error: `package.json changed: run ${lock.command} to update ${lock.file}, and commit both` }
   try {
     await runLockfile(lock.pm, lock.args, root, registries)
@@ -1419,7 +1426,7 @@ export async function verify(manifest, root, { env = process.env } = {}) {
     if (holder && holder !== entry.id)
       Object.assign(found, { detail: clashText(manifest, entry, holder), clash: targetClashes(manifest).get(entry.target) })
     // a challenger not available here blocks only when no other challenger of that step is (decision of the product
-    // owner, 19/11/2026: exa missing never blocks SCENARIO_RESEARCH, SAP Docs and the other challengers review it)
+    // owner, 19/11/2026: a web search server missing never blocks SCENARIO_RESEARCH, the other challengers review it)
     const steps = awaited.get(entry.id)?.filter(stepId => !(manifest.playbook ?? []).find(step => step.id === stepId)?.challengers
       ?.some(c => c.id !== entry.id && c.method && !c.excluded && !c.team && inspected.has(c.id) &&
         !blocks({ ...c, required: true, method: c.method }, inspected.get(c.id).status)))
@@ -4196,20 +4203,22 @@ export function heldNote(state) {
 }
 
 /**
- * Marks a parkable step as waiting for a person (`who`, `reason`), or (`clear`) takes every mark away. Returns the
- * steps that wait now.
+ * Marks a parkable step as waiting for a person (`who`, `reason`; `by`, the person who decided to postpone it), or
+ * (`clear`) takes away every mark an agent put. Returns the steps that wait now.
  */
-export async function waitStep(manifest, root, id, { who, reason, clear = false, now = new Date() } = {}) {
+export async function waitStep(manifest, root, id, { who, reason, by = null, clear = false, now = new Date() } = {}) {
   const progress = await readProgress(root)
   if (clear) {
-    for (const key of Object.keys(progress.steps)) if (progress.steps[key]?.waiting) delete progress.steps[key].waiting
+    // a postponement a person decided («Rimanda» in the configurator, --by) stays until the person closes or skips the step
+    for (const key of Object.keys(progress.steps)) if (progress.steps[key]?.waiting && !progress.steps[key].waiting.by) delete progress.steps[key].waiting
   } else {
     const step = (manifest.playbook ?? []).find(s => s.id === id)
     if (!step) throw new Error(`there is no step ${id} in the playbook`)
     if (!step.parkable) throw new Error(`${id} cannot wait while the others go on: when it needs a person, stop with HANDOFF`)
     if (['DONE', 'SKIPPED'].includes(progress.steps[id]?.status)) throw new Error(`${id} is closed`)
     if (!who || !reason) throw new Error(`say who ${id} waits for with --for and what with --reason`)
-    progress.steps[id] = { ...progress.steps[id], waiting: { for: String(who).slice(0, 200), reason: String(reason).slice(0, 500), at: now.toISOString() } }
+    progress.steps[id] = { ...progress.steps[id], waiting: { for: String(who).slice(0, 200), reason: String(reason).slice(0, 500), at: now.toISOString(),
+      ...(by ? { by: String(by).slice(0, 200) } : {}) } }
   }
   await writeProgress(root, progress, manifest)
   await writeText(root, FILES.playbook, playbookMarkdown(manifest, progress))
@@ -6187,7 +6196,7 @@ export function workerAgent() {
 
 /**
  * The tools of the documentation servers the researcher may use: only those that read the documentation, never Nova ARC-1 or
- * another server on a system (track W12). Exa's tools as its server lists them.
+ * another server on a system (track W12).
  */
 export const RESEARCH_TOOLS = {
   'sap-docs': READ_ONLY_TOOLS['sap-docs'],
@@ -6195,8 +6204,7 @@ export const RESEARCH_TOOLS = {
   'cap-js': ['search_docs'],
   'ui5-mcp-server': ['get_api_reference', 'get_guidelines', 'get_version_info'],
   'fiori-mcp': ['search_docs'],
-  'ui5-webcomponents': ['get_component_api', 'get_doc', 'get_guidelines', 'list_docs'],
-  exa: ['web_search_exa', 'web_fetch_exa']
+  'ui5-webcomponents': ['get_component_api', 'get_doc', 'get_guidelines', 'list_docs']
 }
 
 /** The version the alias of a family resolves to today, as the configurator had it: "Haiku 5.5 (claude-haiku-5-5)". */
@@ -6770,10 +6778,11 @@ The playbook, the standard procedure of the development:
                                                   arguments, what is staged now. A folder another session of the
                                                   runtime holds (--owner, --holder) is refused; --force takes it
   node install.mjs done    <step> [--evidence <text>] [--by <who>] [--fallback <skill>] [--force]
-  node install.mjs skip    <step> --reason <text> [--force]
-  node install.mjs wait    <step> --for <who> --reason <text>   a step that may wait for a person while the steps after
-                                                  it that do not need it go on (a release); wait --clear takes
-                                                  every mark away (a run starts: the steps are tried again)
+  node install.mjs skip    <step> --reason <text> [--by <who>] [--force]
+  node install.mjs wait    <step> --for <who> --reason <text> [--by <who decided>]   a step that may wait for a person
+                                                  while the steps after it that do not need it go on (a release);
+                                                  wait --clear takes away the marks of the agents (a run starts: the
+                                                  steps are tried again); a person's (--by) stays until they decide
   node install.mjs ask     <step> --for <who> --what <text>     a task for a person that stops nothing (business tests,
                                                   a quality gate): the run reports it to «Da decidere»
   node install.mjs reopen  <step>
@@ -7152,7 +7161,7 @@ async function playbookCommand(manifest, root, options, log) {
   if (!changes) await pendingReport(root, { log, resend: report }).catch(() => {})
   // a step that waits outside the run, and a task for a person that stops nothing (docs/wolf/23)
   if (options.command === 'wait') {
-    const waiting = await waitStep(manifest, root, options.step, { who: options.for, reason: options.reason, clear: options.clear })
+    const waiting = await waitStep(manifest, root, options.step, { who: options.for, reason: options.reason, by: options.by, clear: options.clear })
     const next = nextStep(playbookState(manifest, await readProgress(root)))
     log((options.clear ? 'No step waits outside the run now.' : `${options.step} waits for ${options.for}: ${options.reason}.`) +
       (next ? ` Next: ${next.step.id} · ${next.step.title}.`

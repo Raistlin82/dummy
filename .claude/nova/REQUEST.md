@@ -1,54 +1,43 @@
-# Request · Test
+# Request · Analisi Interna
 
 What the application must do, from the NOVA configurator. Written by the NOVA installer from the manifest:
 change it in the configurator (section "What to build", Request), then apply the new manifest.
 
-Change of the existing development: ZNOVA
+Change of the existing development: ZNOVA*
 
 ## What the application must do
 
 ## Obiettivo
-Portare il codice custom del sistema al livello Clean Core più alto che il sistema permette, secondo il *clean core level concept* di SAP (white paper *Clean core extensibility*, agosto 2025), perché gli aggiornamenti di release non lo rompano. Il comportamento resta invariato: si cambia come il codice usa SAP, non cosa fa.
+Misurare il potenziale Clean Core del codice custom del sistema, **come simulazione**: per ogni oggetto il livello di oggi e il livello che può raggiungere, le unità logiche e l'effort per arrivarci, secondo il *clean core level concept* di SAP (white paper *Clean core extensibility*, agosto 2025). Serve a decidere se e come aprire un programma di refactoring Clean Core; l'analisi non cambia niente.
 
 ## Perimetro
-- il codice custom del sistema (oggetti Z, Y e dei namespace del cliente), tutto o i package scelti alla creazione, più i candidati che il backlog di un programma di adeguamento ha passato al refactoring;
-- dove sta il sistema, chiesto alla creazione: ancora SAP ERP (il programma comprende anche l'adeguamento alla conversione), già SAP S/4HANA, o un upgrade di release (dopo l'upgrade, le «nuove opportunità» della release di arrivo);
-- fuori: gli oggetti SAP e le modifiche che non si possono togliere, che restano sotto il livello con una deroga.
+- il codice custom del sistema (oggetti Z, Y e dei namespace del cliente), tutto o i package scelti; collegata a un programma di adeguamento («Analizza il potenziale»), il suo perimetro o gli oggetti di una sua wave aperta;
+- dove sta il sistema, chiesto alla creazione: ancora SAP ERP (i livelli sono quelli dopo la conversione, sulla release SAP S/4HANA di arrivo), già SAP S/4HANA, o un upgrade di release (i livelli sulla release di arrivo).
 
 ## Regole del programma
-- **Livello obiettivo**: non si sceglie. È **A** (ABAP Cloud) se la release del sistema ha ABAP Cloud, altrimenti **B** (le API classiche consigliate da SAP, nota 3578329 e Cloudification Repository). Le wave ereditano il livello del programma. Un programma aperto a B su un sistema che ora permette A riceve la proposta di salire, che decide una persona.
+- **Livello raggiungibile**: mai sopra il più alto che il sistema permette sulla release dell'analisi: **A** (ABAP Cloud) solo se la release ha ABAP Cloud, altrimenti **B** (le API classiche consigliate da SAP, nota 3578329 e Cloudification Repository). Il configuratore lo limita da sé.
 - **Livelli**: A, B, C (oggetti interni SAP non rilasciati), D (oggetti che SAP indica da non usare, modifiche), Unknown. Unknown è un'evidenza mancante, mai un D.
-- **Deroghe**: un oggetto che resta sotto l'obiettivo si chiude solo con una deroga approvata da una persona, con il motivo, un **responsabile** e una **scadenza** (al massimo `cleancore.levelWaiverMaxDays` giorni, 365 di base). Una deroga scaduta non vale più: l'oggetto ferma di nuovo la chiusura finché è rinnovata o l'oggetto arriva all'obiettivo.
-- **Cosa non si fa**: nessuna modifica a oggetti SAP né scrittura diretta su tabelle SAP; il codice non usato si ritira, non si rifattorizza; nessun oggetto di un'unità non approvata si tocca; nessun rilascio senza la revisione di una persona; due programmi aperti sullo stesso sistema non cambiano gli stessi oggetti nello stesso momento.
+- **Solo lettura**: Nova ARC-1 legge e basta; nessuna scrittura in SAP, nessuna change request, nessun cambio al registro degli oggetti di un programma, nessuna deroga (le deroghe, con responsabile e scadenza, sono del programma di refactoring che nascerà).
+- **Cosa non si fa**: nessun refactoring, nessun ritiro; il codice non usato si segnala come candidato al ritiro, non si stima come refactoring; un oggetto che arriva ad A solo con un'estensione su SAP BTP lo dice nell'evidenza.
 
 ## Fasi e cosa produce ciascuna
-1. **Sistema e perimetro** (`CC_SYSTEM_READY`, `CC_ATC_CLEAN_CORE_SETUP`, `CC_PERIMETER`, `CC_INVENTORY_DOCS`): Nova ARC-1 raggiungibile, la variante ATC Clean Core registrata per il sistema (di solito una copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT estesa con i controlli Clean Core; senza, l'ATC Clean Core non parte); perimetro e inventario documentato.
-2. **Uso a runtime** (`CC_USAGE_SETUP`, `CC_USAGE`, `CC_RETIRE_CANDIDATES`; SCMON, SUSG, almeno 12 mesi): la lista del codice non usato, che va al ritiro.
-3. **Scoperta e stima** (`CR_DISCOVER`, `CR_ESTIMATE`) in sola lettura: livello di partenza e livello raggiungibile di ogni oggetto, unità logiche, dipendenze, effort a intervalli con la confidenza.
-4. **Piano delle wave** (`CC_AS_IS_REPORT`, `CC_WAVE_PLAN`, `CC_ATC_GOVERNANCE`) per cluster o per dominio, con le unità, l'effort e le dipendenze; baseline ATC del debito di partenza.
-5. **Wave di refactoring** (`CC_WAVES_RUN`), un'unità alla volta con il piano approvato: API rilasciate al posto degli oggetti interni (i successori del Cloudification Repository), estensibilità key user o developer al posto di modifiche ed enhancement impliciti, side-by-side su SAP BTP dove l'estensione nel sistema non basta; a livello B le API classiche consigliate dove un'API rilasciata non c'è. Ogni wave produce test, delta ATC, documentazione e il change request.
-6. **Ritiro** del codice non usato (`CC_RETIRE_CONFIRM`, `CC_RETIRE_QUARANTINE`, `CC_RETIRE_USAGE`, `CC_RETIRE_DELETE`): quarantena, uso controllato, cancellazione.
-7. **Governo e chiusura** (`CR_GOVERN`, `CC_FINAL_REPORT`, `CC_PROGRAM_CLOSE`): registro Clean Core con i KPI, rapporto finale.
+1. **Perimetro** (`CC_PERIMETER`): copia locale e inventario documentato degli oggetti.
+2. **Scoperta** (`CR_DISCOVER`) in sola lettura: landscape, release, varianti ATC Clean Core, unità logiche, touchpoint, livello di oggi di ogni oggetto con le evidenze.
+3. **Stima** (`CR_ESTIMATE`): livello raggiungibile per oggetto, cluster, candidati al ritiro, effort a intervalli con la confidenza.
+4. **Revisione dell'architetto** (`CC_POTENTIAL_REVIEW`): A-02 conferma o abbassa il livello raggiungibile di ogni unità logica con il motivo; un caso dubbio resta al livello di oggi e lo decide una persona nel programma di refactoring.
+5. **Potenziale registrato** (`CC_POTENTIAL_REPORT`): il risultato mandato al configuratore, che tiene ogni analisi e prepara il rapporto per il cliente.
 
 ## Decisioni che spettano a una persona
-- la proposta di salire ad A di un programma aperto a B;
-- ogni deroga al livello, con il responsabile e la scadenza, e il suo rinnovo;
-- l'approvazione del piano per unità logica: la squadra (A-02) approva quelle che le evidenze sostengono; effort oltre la soglia, dati, casi sensibili e unità che parte dal livello D vanno a una persona;
-- le conversioni del database, all'amministratore SAP;
-- le due conferme del ritiro di un oggetto;
-- la revisione prima del rilascio e il rilascio della change request;
-- l'accettazione delle wave da parte del referente funzionale.
+- il perimetro e dove sta il sistema;
+- l'avvio dell'esecuzione (budget e approvazione, con le regole di Run);
+- se aprire il programma di refactoring Clean Core: «Crea programma Clean Core» prepara una bozza con il sistema, il perimetro e la stima; una persona la completa e la salva.
 
 ## Criteri di fine
-- ogni oggetto del perimetro al livello obiettivo, o con una deroga valida (non scaduta);
-- comportamento invariato, provato dai test di caratterizzazione e di regressione, nessun dump nuovo;
-- delta ATC Clean Core senza violazioni nuove;
-- wave chiuse e accettate, nessun oggetto in ritiro;
-- il configuratore rifiuta la chiusura se uno di questi manca.
+- ogni oggetto del perimetro con il livello di oggi e il livello raggiungibile, o Unknown con l'evidenza che manca;
+- effort a intervalli con la confidenza, per unità logica;
+- il potenziale registrato nel configuratore e il rapporto prodotto.
 
 ## Evidenze e rapporti
-- inventario del perimetro e rapporto della situazione di partenza (as-is), con i diagrammi di architettura;
-- per ogni oggetto il livello di partenza, di arrivo e le evidenze (finding ATC, API usate);
-- stima a intervalli e, durante il lavoro, effort reale per unità;
-- per ogni wave test, delta ATC, documentazione tecnica e funzionale, diagrammi prima e dopo;
-- registro Clean Core con i KPI e le deroghe (responsabile, scadenza), rapporto finale.
+- il rapporto del potenziale per il cliente in Word e in PDF, segnato come simulazione: oggetti, livelli di oggi e raggiungibili, effort, note (dopo la conversione, senza ABAP Cloud, estensioni su SAP BTP);
+- il dettaglio per oggetto (tipo, package, livello di oggi e raggiungibile, unità, effort, evidenza);
+- ogni analisi resta: la storia del potenziale del sistema o del programma di adeguamento.
