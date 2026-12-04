@@ -1,0 +1,1196 @@
+{
+  "generatedAt": "2026-12-04T15:56:56Z",
+  "system": {
+    "sidFromWhereUsedHeader": "S4H",
+    "release": "S/4HANA 2025 FPS01 family (S4CORE 109 SP01), SAP_BASIS 816, on-premise",
+    "user": "KEY2_DEV"
+  },
+  "source": "Nova ARC-1 read-only (SAPSearch, SAPRead DEVC packageScope=direct + indexed, SAPRead per object, SAPNavigate references). Run by a copy of the Lead (A-01) for step CC_PERIMETER.",
+  "perimeterRule": "Lead default: packages ZNOVA* with all subpackages",
+  "packages": [
+    {
+      "name": "ZNOVA_STR",
+      "description": "NOVA - Struttura package",
+      "parent": null,
+      "subpackages": [
+        "ZNOVA"
+      ],
+      "objectCount": 0,
+      "status": "no objects of its own (only subpackages)"
+    },
+    {
+      "name": "ZNOVA",
+      "description": "NOVA - Sviluppi ABAP legacy",
+      "parent": "ZNOVA_STR",
+      "subpackages": [
+        "ZNOVA_FI",
+        "ZNOVA_MM",
+        "ZNOVA_OBSOLETE",
+        "ZNOVA_SD",
+        "ZNOVA_TOOLS"
+      ],
+      "objectCount": 14,
+      "status": "has objects"
+    },
+    {
+      "name": "ZNOVA_FI",
+      "description": "Acme - finance",
+      "parent": "ZNOVA",
+      "subpackages": [],
+      "objectCount": 15,
+      "status": "has objects"
+    },
+    {
+      "name": "ZNOVA_MM",
+      "description": "Acme - materials management",
+      "parent": "ZNOVA",
+      "subpackages": [],
+      "objectCount": 13,
+      "status": "has objects"
+    },
+    {
+      "name": "ZNOVA_OBSOLETE",
+      "description": "Acme - old programs, never executed",
+      "parent": "ZNOVA",
+      "subpackages": [],
+      "objectCount": 12,
+      "status": "has objects"
+    },
+    {
+      "name": "ZNOVA_SD",
+      "description": "Acme - sales and distribution",
+      "parent": "ZNOVA",
+      "subpackages": [],
+      "objectCount": 22,
+      "status": "has objects"
+    },
+    {
+      "name": "ZNOVA_TOOLS",
+      "description": "Nova pilot - usage driver and checks",
+      "parent": "ZNOVA",
+      "subpackages": [],
+      "objectCount": 4,
+      "status": "has objects"
+    },
+    {
+      "name": "ZNOVA_CLEAN",
+      "description": "Clean Test",
+      "parent": "not established (not a subpackage of ZNOVA_STR/ZNOVA; parent not returned by the read tools)",
+      "subpackages": [],
+      "objectCount": 0,
+      "status": "empty (no objects): SAPRead DEVC packageScope=direct returned no package-tree evidence and the indexed listing returns only the package itself; the tool warns it cannot by itself prove the package is empty"
+    }
+  ],
+  "counts": {
+    "packages": 8,
+    "emptyPackages": [
+      "ZNOVA_CLEAN"
+    ],
+    "packagesWithoutOwnObjects": [
+      "ZNOVA_STR"
+    ],
+    "objects": 80,
+    "objectsByType": {
+      "TTYP": 3,
+      "DOMA": 3,
+      "DTEL": 4,
+      "TABL": 5,
+      "CLAS": 19,
+      "INTF": 5,
+      "CHKV": 1,
+      "FUGR": 6,
+      "PROG (include)": 3,
+      "PROG": 31
+    },
+    "functionModules": 8
+  },
+  "notFound": {
+    "transactions": "no TRAN for ZNOVA* (SAPSearch ZNOVA* objectType TRAN → none; where-used of every program lists no TRAN)",
+    "enhancements": "no ENHO extending ZNOVA* programs (where-used of every program lists none)",
+    "objectsNamedNovaOutsidePerimeter": "none (SAPSearch Z*NOVA* and Y*NOVA*: every hit is in a ZNOVA* package)"
+  },
+  "notes": [
+    "Z_NOVA_SD_CHECK_ORDER: source comment says 'Called from the user exit USEREXIT_SAVE_DOCUMENT_PREPARE (MV45AFZZ)', but where-used of the FM is empty and grep of MV45AFZZ/MV45AFZB/RV60AFZZ/MV50AFZ1 finds no ZNOVA reference; MV45AFZZ has only the SAP version (author SAP, 2015-06-06) and contains no code outside comments and FORM/ENDFORM. The caller is not established.",
+    "Z_NOVA_SD_GET_ORDER_PRICE: source comment says remote-enabled, called by the e-shop middleware (external caller, not visible in where-used).",
+    "ZNOVA_USAGE_DRIVER is submitted by ZNOVA_USAGE_JOB; package ZNOVA_TOOLS is the Nova pilot tooling (usage driver and preflight), not Acme business code: whether it stays in the perimeter is for A-04/the Lead.",
+    "ZNOVA_OBSOLETE: package description says 'old programs, never executed'; no usage data (docs/program/usage.md).",
+    "CHKV Z_CLEAN_CORE in ZNOVA: ATC check variant 'Default ATC variant for ABAP Cloud Development' — configuration, not code."
+  ],
+  "objects": [
+    {
+      "type": "TTYP",
+      "adtType": "TTYP/DA",
+      "name": "ZNOVA_TT_MATKEY",
+      "package": "ZNOVA",
+      "description": "Material keys of the old WMS",
+      "parts": [],
+      "usedBy": [],
+      "mirrored": true
+    },
+    {
+      "type": "DOMA",
+      "adtType": "DOMA/DD",
+      "name": "ZNOVA_DOC_KEY",
+      "package": "ZNOVA",
+      "description": "Legacy document key (plant + material)",
+      "parts": [],
+      "usedBy": [
+        "CLAS/OC ZCL_NOVA_MM_MATERIAL@ZNOVA_MM"
+      ],
+      "mirrored": true
+    },
+    {
+      "type": "DOMA",
+      "adtType": "DOMA/DD",
+      "name": "ZNOVA_MATNR18",
+      "package": "ZNOVA",
+      "description": "Legacy material number (18 characters)",
+      "parts": [],
+      "usedBy": [
+        "TABL/DS ZNOVA_S_MATKEY@ZNOVA",
+        "TABL/DT ZNOVA_PRCACHE@ZNOVA",
+        "FUGR/F ZNOVA_MM_UTIL@ZNOVA_MM",
+        "FUGR/FF Z_NOVA_MM_MATNR_INPUT@ZNOVA_MM",
+        "FUGR/F ZNOVA_OB_UNUSED_RFC@ZNOVA_OBSOLETE",
+        "FUGR/FF Z_NOVA_OB_GET_STOCK_OLD@ZNOVA_OBSOLETE",
+        "CLAS/OC ZCL_NOVA_MM_MATERIAL@ZNOVA_MM"
+      ],
+      "mirrored": true
+    },
+    {
+      "type": "DOMA",
+      "adtType": "DOMA/DD",
+      "name": "ZNOVA_RUN_STATUS",
+      "package": "ZNOVA",
+      "description": "Run status of the Acme jobs",
+      "parts": [],
+      "usedBy": [
+        "TABL/DT ZNOVA_RUNLOG@ZNOVA"
+      ],
+      "mirrored": true
+    },
+    {
+      "type": "DTEL",
+      "adtType": "DTEL/DE",
+      "name": "ZNOVA_DOC_KEY",
+      "package": "ZNOVA",
+      "description": "Legacy document key (plant + material)",
+      "parts": [],
+      "usedBy": [
+        "CLAS/OC ZCL_NOVA_MM_MATERIAL@ZNOVA_MM"
+      ],
+      "mirrored": true
+    },
+    {
+      "type": "DTEL",
+      "adtType": "DTEL/DE",
+      "name": "ZNOVA_MATNR18",
+      "package": "ZNOVA",
+      "description": "Legacy material number (18 characters)",
+      "parts": [],
+      "usedBy": [
+        "TABL/DS ZNOVA_S_MATKEY@ZNOVA",
+        "TABL/DT ZNOVA_PRCACHE@ZNOVA",
+        "FUGR/F ZNOVA_MM_UTIL@ZNOVA_MM",
+        "FUGR/FF Z_NOVA_MM_MATNR_INPUT@ZNOVA_MM",
+        "FUGR/F ZNOVA_OB_UNUSED_RFC@ZNOVA_OBSOLETE",
+        "FUGR/FF Z_NOVA_OB_GET_STOCK_OLD@ZNOVA_OBSOLETE",
+        "CLAS/OC ZCL_NOVA_MM_MATERIAL@ZNOVA_MM"
+      ],
+      "mirrored": true
+    },
+    {
+      "type": "DTEL",
+      "adtType": "DTEL/DE",
+      "name": "ZNOVA_RUN_ID",
+      "package": "ZNOVA",
+      "description": "Run identifier of the Acme jobs",
+      "parts": [],
+      "usedBy": [
+        "TABL/DT ZNOVA_RUNLOG@ZNOVA",
+        "CLAS/OC ZCL_NOVA_LOGGER@ZNOVA"
+      ],
+      "mirrored": true
+    },
+    {
+      "type": "DTEL",
+      "adtType": "DTEL/DE",
+      "name": "ZNOVA_RUN_STATUS",
+      "package": "ZNOVA",
+      "description": "Run status of the Acme jobs",
+      "parts": [],
+      "usedBy": [
+        "TABL/DT ZNOVA_RUNLOG@ZNOVA"
+      ],
+      "mirrored": true
+    },
+    {
+      "type": "TABL",
+      "adtType": "TABL/DS",
+      "name": "ZNOVA_S_MATKEY",
+      "package": "ZNOVA",
+      "description": "Material key of the old WMS (structure)",
+      "parts": [],
+      "usedBy": [
+        "TTYP/DA ZNOVA_TT_MATKEY@ZNOVA"
+      ],
+      "subtype": "structure",
+      "mirrored": true
+    },
+    {
+      "type": "TABL",
+      "adtType": "TABL/DT",
+      "name": "ZNOVA_PRCACHE",
+      "package": "ZNOVA",
+      "description": "Price cache for the agents price list",
+      "parts": [],
+      "usedBy": [
+        "PROG/P ZNOVA_SD_PRICE_LIST@ZNOVA_SD"
+      ],
+      "subtype": "transparent table",
+      "mirrored": true
+    },
+    {
+      "type": "TABL",
+      "adtType": "TABL/DT",
+      "name": "ZNOVA_RUNLOG",
+      "package": "ZNOVA",
+      "description": "Run log of the Acme custom code",
+      "parts": [],
+      "usedBy": [
+        "CLAS/OC ZCL_NOVA_LOGGER@ZNOVA"
+      ],
+      "subtype": "transparent table",
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_LOGGER",
+      "package": "ZNOVA",
+      "description": "Run log of the Acme custom code",
+      "parts": [],
+      "usedBy": [
+        "FUGR/F ZNOVA_SD_EXIT@ZNOVA_SD",
+        "FUGR/FF Z_NOVA_SD_CHECK_ORDER@ZNOVA_SD"
+      ],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "INTF",
+      "adtType": "INTF/OI",
+      "name": "ZIF_NOVA_LOGGER",
+      "package": "ZNOVA",
+      "description": "Run log of the Acme custom code",
+      "parts": [],
+      "usedBy": [
+        "FUGR/F ZNOVA_SD_EXIT@ZNOVA_SD",
+        "FUGR/FF Z_NOVA_SD_CHECK_ORDER@ZNOVA_SD",
+        "CLAS/OC ZCL_NOVA_LOGGER@ZNOVA"
+      ],
+      "mirrored": true
+    },
+    {
+      "type": "CHKV",
+      "adtType": "CHKV/TYP",
+      "name": "Z_CLEAN_CORE",
+      "package": "ZNOVA",
+      "description": "Default ATC variant for ABAP Cloud Development",
+      "parts": [],
+      "usedBy": [],
+      "note": "ATC check variant (object of the ATC configuration, not code); not mirrored: no SAPRead type for CHKV",
+      "mirrored": false
+    },
+    {
+      "type": "TTYP",
+      "adtType": "TTYP/DA",
+      "name": "ZNOVA_TT_ACCCR",
+      "package": "ZNOVA_FI",
+      "description": "Amounts of an accrual posting",
+      "parts": [],
+      "usedBy": [
+        "FUGR/F ZNOVA_FI_POSTING@ZNOVA_FI",
+        "FUGR/FF Z_NOVA_FI_POST_DOCUMENT@ZNOVA_FI"
+      ],
+      "mirrored": true
+    },
+    {
+      "type": "TTYP",
+      "adtType": "TTYP/DA",
+      "name": "ZNOVA_TT_ACCGL",
+      "package": "ZNOVA_FI",
+      "description": "GL account items of an accrual posting",
+      "parts": [],
+      "usedBy": [
+        "FUGR/F ZNOVA_FI_POSTING@ZNOVA_FI",
+        "FUGR/FF Z_NOVA_FI_POST_DOCUMENT@ZNOVA_FI"
+      ],
+      "mirrored": true
+    },
+    {
+      "type": "FUGR",
+      "adtType": "FUGR/F",
+      "name": "ZNOVA_FI_POSTING",
+      "package": "ZNOVA_FI",
+      "description": "Postings of the monthly accruals",
+      "parts": [
+        "FUNC Z_NOVA_FI_POST_DOCUMENT",
+        "PROG LZNOVA_FI_POSTINGTOP",
+        "PROG LZNOVA_FI_POSTINGUXX"
+      ],
+      "usedBy": [],
+      "functionModules": {
+        "Z_NOVA_FI_POST_DOCUMENT": {
+          "description": "Posts the monthly accruals coming from the budgeting spreadsheet.",
+          "usedBy": []
+        }
+      },
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/I",
+      "name": "ZNOVA_FI_DUNNING_NOTES_TOP",
+      "package": "ZNOVA_FI",
+      "description": "",
+      "parts": [],
+      "usedBy": [
+        "PROG/P ZNOVA_FI_DUNNING_NOTES@ZNOVA_FI"
+      ],
+      "subtype": "include",
+      "partOf": [
+        "PROG ZNOVA_FI_DUNNING_NOTES"
+      ],
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_FI_CREDIT_EXPOSURE",
+      "package": "ZNOVA_FI",
+      "description": "Free credit of a customer",
+      "parts": [],
+      "usedBy": [],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_FI_CUSTOMER_ITEMS",
+      "package": "ZNOVA_FI",
+      "description": "Open and cleared items of a customer",
+      "parts": [],
+      "usedBy": [],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_FI_GL_ACCOUNTS",
+      "package": "ZNOVA_FI",
+      "description": "GL account master data",
+      "parts": [],
+      "usedBy": [],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_FI_JOURNAL_READER",
+      "package": "ZNOVA_FI",
+      "description": "Journal entries (released view)",
+      "parts": [],
+      "usedBy": [],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "INTF",
+      "adtType": "INTF/OI",
+      "name": "ZIF_NOVA_FI_ITEMS",
+      "package": "ZNOVA_FI",
+      "description": "Items of an account",
+      "parts": [],
+      "usedBy": [
+        "CLAS/OC ZCL_NOVA_FI_CUSTOMER_ITEMS@ZNOVA_FI"
+      ],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_FI_DOC_REPORT",
+      "package": "ZNOVA_FI",
+      "description": "Accounting document with its line items",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_FI_DUNNING_NOTES",
+      "package": "ZNOVA_FI",
+      "description": "Reference of the dunning letter on the document",
+      "parts": [
+        "PROG ZNOVA_FI_DUNNING_NOTES_TOP"
+      ],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_FI_OPEN_ITEMS",
+      "package": "ZNOVA_FI",
+      "description": "Open items of the GL clearing accounts",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_FI_PAYMENT_LIST",
+      "package": "ZNOVA_FI",
+      "description": "Number of payment documents per day",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_FI_VENDOR_AGING",
+      "package": "ZNOVA_FI",
+      "description": "Vendor open items by due date bucket",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_FI_YEAR_END_CLOSE",
+      "package": "ZNOVA_FI",
+      "description": "Year-end check of parked documents",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "FUGR",
+      "adtType": "FUGR/F",
+      "name": "ZNOVA_MM_UTIL",
+      "package": "ZNOVA_MM",
+      "description": "Material utilities",
+      "parts": [
+        "FUNC Z_NOVA_MM_MATNR_INPUT",
+        "FUNC Z_NOVA_MM_PLANT_STOCK",
+        "PROG LZNOVA_MM_UTILTOP",
+        "PROG LZNOVA_MM_UTILUXX"
+      ],
+      "usedBy": [],
+      "functionModules": {
+        "Z_NOVA_MM_MATNR_INPUT": {
+          "description": "Material number from the external format of the scanners (18 digits).",
+          "usedBy": []
+        },
+        "Z_NOVA_MM_PLANT_STOCK": {
+          "description": "Unrestricted and quality inspection stock of a material in a plant.",
+          "usedBy": []
+        }
+      },
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/I",
+      "name": "ZNOVA_MM_MASS_CHANGE_TOP",
+      "package": "ZNOVA_MM",
+      "description": "",
+      "parts": [],
+      "usedBy": [
+        "PROG/P ZNOVA_MM_MASS_CHANGE@ZNOVA_MM"
+      ],
+      "subtype": "include",
+      "partOf": [
+        "PROG ZNOVA_MM_MASS_CHANGE"
+      ],
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_MM_MATERIAL",
+      "package": "ZNOVA_MM",
+      "description": "Material keys of the old warehouse system",
+      "parts": [],
+      "usedBy": [],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_MM_PURCHASING",
+      "package": "ZNOVA_MM",
+      "description": "Open purchase orders of vendors",
+      "parts": [],
+      "usedBy": [],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_MM_STOCK",
+      "package": "ZNOVA_MM",
+      "description": "Stock of a plant (native SQL)",
+      "parts": [],
+      "usedBy": [],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_MM_VALUATION",
+      "package": "ZNOVA_MM",
+      "description": "Material valuation of a valuation area",
+      "parts": [],
+      "usedBy": [],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "INTF",
+      "adtType": "INTF/OI",
+      "name": "ZIF_NOVA_MM_STOCK",
+      "package": "ZNOVA_MM",
+      "description": "Stock of a plant",
+      "parts": [],
+      "usedBy": [
+        "CLAS/OC ZCL_NOVA_MM_STOCK@ZNOVA_MM"
+      ],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_MM_GOODS_MVT_LIST",
+      "package": "ZNOVA_MM",
+      "description": "Goods movements of a plant",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_MM_INVENTORY_LIST",
+      "package": "ZNOVA_MM",
+      "description": "Material groups with stock",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_MM_MASS_CHANGE",
+      "package": "ZNOVA_MM",
+      "description": "Material group change with batch input",
+      "parts": [
+        "PROG ZNOVA_MM_MASS_CHANGE_TOP"
+      ],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_MM_MATERIAL_LABELS",
+      "package": "ZNOVA_MM",
+      "description": "Shelf labels (fixed columns)",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_MM_MVT_TEXT_FIX",
+      "package": "ZNOVA_MM",
+      "description": "Correct the item text of a material document",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_MM_PO_UPLOAD",
+      "package": "ZNOVA_MM",
+      "description": "New delivery dates on purchase order items",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "TABL",
+      "adtType": "TABL/DT",
+      "name": "ZNOVA_OBEDILOG",
+      "package": "ZNOVA_OBSOLETE",
+      "description": "Log of the EDI catalogue runs",
+      "parts": [],
+      "usedBy": [
+        "FUGR/F ZNOVA_OB_EDI@ZNOVA_OBSOLETE",
+        "FUGR/FF Z_NOVA_OB_EDI_SEND@ZNOVA_OBSOLETE"
+      ],
+      "subtype": "transparent table",
+      "mirrored": true
+    },
+    {
+      "type": "FUGR",
+      "adtType": "FUGR/F",
+      "name": "ZNOVA_OB_EDI",
+      "package": "ZNOVA_OBSOLETE",
+      "description": "EDI price catalogue (switched off 2019)",
+      "parts": [
+        "FUNC Z_NOVA_OB_EDI_BUILD",
+        "FUNC Z_NOVA_OB_EDI_SEND",
+        "PROG LZNOVA_OB_EDITOP",
+        "PROG LZNOVA_OB_EDIUXX"
+      ],
+      "usedBy": [],
+      "functionModules": {
+        "Z_NOVA_OB_EDI_BUILD": {
+          "description": "Price catalogue for the buying group portal (switched off in 2019).",
+          "usedBy": [
+            "PROG/P ZNOVA_OB_EDI_EXPORT@ZNOVA_OBSOLETE"
+          ]
+        },
+        "Z_NOVA_OB_EDI_SEND": {
+          "description": "Writes the catalogue file for the portal upload and logs the run.",
+          "usedBy": [
+            "PROG/P ZNOVA_OB_EDI_EXPORT@ZNOVA_OBSOLETE"
+          ]
+        }
+      },
+      "mirrored": true
+    },
+    {
+      "type": "FUGR",
+      "adtType": "FUGR/F",
+      "name": "ZNOVA_OB_UNUSED_RFC",
+      "package": "ZNOVA_OBSOLETE",
+      "description": "Stock for the old WMS interface (RFC)",
+      "parts": [
+        "FUNC Z_NOVA_OB_GET_STOCK_OLD",
+        "PROG LZNOVA_OB_UNUSED_RFCTOP",
+        "PROG LZNOVA_OB_UNUSED_RFCUXX"
+      ],
+      "usedBy": [],
+      "functionModules": {
+        "Z_NOVA_OB_GET_STOCK_OLD": {
+          "description": "Stock for the old WMS interface (RFC destination ACME_WMS_OLD).",
+          "usedBy": []
+        }
+      },
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_OB_EDI_MAPPER",
+      "package": "ZNOVA_OBSOLETE",
+      "description": "EDI price record mapping",
+      "parts": [],
+      "usedBy": [
+        "FUGR/F ZNOVA_OB_EDI@ZNOVA_OBSOLETE",
+        "FUGR/FF Z_NOVA_OB_EDI_BUILD@ZNOVA_OBSOLETE"
+      ],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_OB_OLD_PRICING",
+      "package": "ZNOVA_OBSOLETE",
+      "description": "Freight surcharge (replaced 2017)",
+      "parts": [],
+      "usedBy": [],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "INTF",
+      "adtType": "INTF/OI",
+      "name": "ZIF_NOVA_OB_EDI_FORMAT",
+      "package": "ZNOVA_OBSOLETE",
+      "description": "EDI price record format",
+      "parts": [],
+      "usedBy": [
+        "FUGR/F ZNOVA_OB_EDI@ZNOVA_OBSOLETE",
+        "FUGR/FF Z_NOVA_OB_EDI_BUILD@ZNOVA_OBSOLETE",
+        "FUGR/FF Z_NOVA_OB_EDI_SEND@ZNOVA_OBSOLETE",
+        "CLAS/OC ZCL_NOVA_OB_EDI_MAPPER@ZNOVA_OBSOLETE",
+        "PROG/P ZNOVA_OB_EDI_EXPORT@ZNOVA_OBSOLETE"
+      ],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_OB_EDI_EXPORT",
+      "package": "ZNOVA_OBSOLETE",
+      "description": "Price catalogue for the buying group portal",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_OB_KONV_FIX_2014",
+      "package": "ZNOVA_OBSOLETE",
+      "description": "One-off repair of the freight condition (2014)",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_OB_MATNR_CONVERT",
+      "package": "ZNOVA_OBSOLETE",
+      "description": "Old material numbers for the 2002 catalogue",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_OB_MIGRATION_1999",
+      "package": "ZNOVA_OBSOLETE",
+      "description": "Customer number mapping from the AS/400",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_OB_STATUS_REPAIR",
+      "package": "ZNOVA_OBSOLETE",
+      "description": "Orders with inconsistent status",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_OB_TEST_JSB",
+      "package": "ZNOVA_OBSOLETE",
+      "description": "test program - do not transport",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "TABL",
+      "adtType": "TABL/DS",
+      "name": "ZNOVA_S_COND",
+      "package": "ZNOVA_SD",
+      "description": "Pricing condition of an order (RFC)",
+      "parts": [],
+      "usedBy": [
+        "FUGR/F ZNOVA_SD_RFC@ZNOVA_SD",
+        "FUGR/FF Z_NOVA_SD_GET_ORDER_PRICE@ZNOVA_SD"
+      ],
+      "subtype": "structure",
+      "mirrored": true
+    },
+    {
+      "type": "FUGR",
+      "adtType": "FUGR/F",
+      "name": "ZNOVA_SD_EXIT",
+      "package": "ZNOVA_SD",
+      "description": "Sales order checks called from user exit",
+      "parts": [
+        "FUNC Z_NOVA_SD_CHECK_ORDER",
+        "PROG LZNOVA_SD_EXITTOP",
+        "PROG LZNOVA_SD_EXITUXX"
+      ],
+      "usedBy": [],
+      "functionModules": {
+        "Z_NOVA_SD_CHECK_ORDER": {
+          "description": "Called from the user exit USEREXIT_SAVE_DOCUMENT_PREPARE (MV45AFZZ):",
+          "usedBy": []
+        }
+      },
+      "mirrored": true
+    },
+    {
+      "type": "FUGR",
+      "adtType": "FUGR/F",
+      "name": "ZNOVA_SD_RFC",
+      "package": "ZNOVA_SD",
+      "description": "Remote functions for the e-shop",
+      "parts": [
+        "FUNC Z_NOVA_SD_GET_ORDER_PRICE",
+        "PROG LZNOVA_SD_RFCTOP",
+        "PROG LZNOVA_SD_RFCUXX"
+      ],
+      "usedBy": [],
+      "functionModules": {
+        "Z_NOVA_SD_GET_ORDER_PRICE": {
+          "description": "Remote-enabled: called by the e-shop middleware for order prices.",
+          "usedBy": []
+        }
+      },
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/I",
+      "name": "ZNOVA_SD_BILLING_RUN_F01",
+      "package": "ZNOVA_SD",
+      "description": "",
+      "parts": [],
+      "usedBy": [
+        "PROG/P ZNOVA_SD_BILLING_RUN@ZNOVA_SD"
+      ],
+      "subtype": "include",
+      "partOf": [
+        "PROG ZNOVA_SD_BILLING_RUN"
+      ],
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_SD_CUSTOMER",
+      "package": "ZNOVA_SD",
+      "description": "Customer master data for sales",
+      "parts": [],
+      "usedBy": [],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_SD_DOC_FLOW",
+      "package": "ZNOVA_SD",
+      "description": "Document flow of a sales order",
+      "parts": [],
+      "usedBy": [],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_SD_ORDER_API",
+      "package": "ZNOVA_SD",
+      "description": "Changes and texts of sales orders",
+      "parts": [],
+      "usedBy": [],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_SD_ORDER_DAO",
+      "package": "ZNOVA_SD",
+      "description": "Sales order header and items",
+      "parts": [],
+      "usedBy": [],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_SD_ORDER_READER",
+      "package": "ZNOVA_SD",
+      "description": "Sales order items (released view)",
+      "parts": [],
+      "usedBy": [],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_SD_PRICING",
+      "package": "ZNOVA_SD",
+      "description": "Pricing of a sales order",
+      "parts": [],
+      "usedBy": [],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_SD_TOP_CUSTOMERS",
+      "package": "ZNOVA_SD",
+      "description": "Top customers of a sales organization",
+      "parts": [],
+      "usedBy": [],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "INTF",
+      "adtType": "INTF/OI",
+      "name": "ZIF_NOVA_SD_PRICING",
+      "package": "ZNOVA_SD",
+      "description": "Pricing of a sales order",
+      "parts": [],
+      "usedBy": [
+        "CLAS/OC ZCL_NOVA_SD_PRICING@ZNOVA_SD"
+      ],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_SD_BILLING_RUN",
+      "package": "ZNOVA_SD",
+      "description": "Assignment number on invoices of the day",
+      "parts": [
+        "PROG ZNOVA_SD_BILLING_RUN_F01"
+      ],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_SD_CREDIT_CHECK",
+      "package": "ZNOVA_SD",
+      "description": "Customers over their credit limit",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_SD_DELIVERY_DUE",
+      "package": "ZNOVA_SD",
+      "description": "Order items not yet delivered",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_SD_ORDER_ENTRY",
+      "package": "ZNOVA_SD",
+      "description": "Quick display of a sales order",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_SD_ORDER_MONITOR",
+      "package": "ZNOVA_SD",
+      "description": "Order intake per customer (ALV)",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_SD_ORDER_STATUS",
+      "package": "ZNOVA_SD",
+      "description": "Open sales orders by overall status",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_SD_ORDER_UPLOAD",
+      "package": "ZNOVA_SD",
+      "description": "Sales orders from the e-shop CSV file",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_SD_OUTPUT_MONITOR",
+      "package": "ZNOVA_SD",
+      "description": "Failed order confirmations and invoices",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_SD_PRICE_LIST",
+      "package": "ZNOVA_SD",
+      "description": "Price list for the agents (fixed format)",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_SD_PRICING_REPORT",
+      "package": "ZNOVA_SD",
+      "description": "Condition values per sales order",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "CLAS",
+      "adtType": "CLAS/OC",
+      "name": "ZCL_NOVA_USAGE_DRIVER",
+      "package": "ZNOVA_TOOLS",
+      "description": "Nova pilot: usage driver for SCMON/SUSG",
+      "parts": [],
+      "usedBy": [
+        "PROG/P ZNOVA_USAGE_DRIVER@ZNOVA_TOOLS"
+      ],
+      "localIncludes": "definitions/implementations/macros contain only the SAP template comment; no test classes",
+      "abapLanguageVersion": "standard",
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_PILOT_PREFLIGHT",
+      "package": "ZNOVA_TOOLS",
+      "description": "Nova pilot: SAP objects the pilot needs",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_USAGE_DRIVER",
+      "package": "ZNOVA_TOOLS",
+      "description": "Nova pilot: usage driver for SCMON/SUSG",
+      "parts": [],
+      "usedBy": [
+        "PROG/P ZNOVA_USAGE_JOB@ZNOVA_TOOLS"
+      ],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    },
+    {
+      "type": "PROG",
+      "adtType": "PROG/P",
+      "name": "ZNOVA_USAGE_JOB",
+      "package": "ZNOVA_TOOLS",
+      "description": "Nova pilot: schedule the usage driver jobs",
+      "parts": [],
+      "usedBy": [],
+      "transactions": [],
+      "enhancements": [],
+      "mirrored": true
+    }
+  ]
+}

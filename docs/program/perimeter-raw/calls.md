@@ -1,0 +1,215 @@
+# SAP calls of CC_PERIMETER (read part)
+
+Run: start 2026-12-04T15:39:05Z, end 2026-12-04T15:57Z (sandbox `date -u`). By a copy of the Lead (A-01), Nova ARC-1, user KEY2_DEV, system S4H. Only SAPSearch, SAPRead, SAPNavigate, SAPManage "features". No write, no ATC, no trace.
+
+## Refused calls (not worked around)
+- `sandbox.write /workspace/work/cc_perimeter/…` → refused "Write outside the folder of the development"; the Lead moved the outputs to docs/program/perimeter-raw/ and .nova-work/abap-mirror/.
+- `SAPRead type=TABLE_QUERY name=TRNSPACE columns NAMESPACE,OWNER,ROLE` → refused "table data is read only in the steps that declare it (CC_PERIMETER), not in a step not known".
+
+## Packages and inventory
+- `SAPManage features` (cached) → abapRelease 816, onprem, RAP/CDS yes, abapGit not available, source text search unsupported.
+- `SAPSearch ZNOVA* objectType=DEVC` → 8 packages: ZNOVA, ZNOVA_CLEAN, ZNOVA_FI, ZNOVA_MM, ZNOVA_OBSOLETE, ZNOVA_SD, ZNOVA_STR, ZNOVA_TOOLS.
+- `SAPSearch ZNOVA*` (all types) → 63 hits; `Z*NOVA*` → 95 hits, all in ZNOVA* packages; `Y*NOVA*` → none; `ZCL_NOVA*` → 19; `ZIF_NOVA*` → 5; `Z_NOVA*` → 8 (function modules); `Z_CLEAN_CORE*` → CHKV Z_CLEAN_CORE in ZNOVA.
+- `SAPSearch ZNOVA* objectType=TRAN` → none; `Z* objectType=TRAN` → 20 transactions, none in a ZNOVA* package.
+- `SAPRead DEVC ZNOVA packageScope=direct` → 19 entries (5 subpackages + 14 objects); `SAPRead DEVC ZNOVA` (indexed, structured) → 94 entries (with subpackages; used for descriptions)
+- `SAPRead DEVC ZNOVA_CLEAN packageScope=direct` → ERROR "SAP returned no package-tree evidence. The package may be empty, missing or inaccessible…"; `SAPRead DEVC ZNOVA_CLEAN` (indexed, structured) → 1 (the package itself) entries (with subpackages; used for descriptions)
+- `SAPRead DEVC ZNOVA_FI packageScope=direct` → 15 objects; `SAPRead DEVC ZNOVA_FI` (indexed, structured) → 17 entries (with subpackages; used for descriptions)
+- `SAPRead DEVC ZNOVA_MM packageScope=direct` → 13 objects; `SAPRead DEVC ZNOVA_MM` (indexed, structured) → 16 entries (with subpackages; used for descriptions)
+- `SAPRead DEVC ZNOVA_OBSOLETE packageScope=direct` → 12 objects; `SAPRead DEVC ZNOVA_OBSOLETE` (indexed, structured) → 16 entries (with subpackages; used for descriptions)
+- `SAPRead DEVC ZNOVA_SD packageScope=direct` → 22 objects; `SAPRead DEVC ZNOVA_SD` (indexed, structured) → 25 entries (with subpackages; used for descriptions)
+- `SAPRead DEVC ZNOVA_STR packageScope=direct` → 1 entry (subpackage ZNOVA); `SAPRead DEVC ZNOVA_STR` (indexed, structured) → 95 entries (with subpackages; used for descriptions)
+- `SAPRead DEVC ZNOVA_TOOLS packageScope=direct` → 4 objects; `SAPRead DEVC ZNOVA_TOOLS` (indexed, structured) → 5 entries (with subpackages; used for descriptions)
+- `SAPRead COMPONENTS` → 90 software components (see namespaces.md).
+
+## Per object
+- SAPRead INCL ZNOVA_FI_DUNNING_NOTES_TOP → source 13 lines
+- SAPRead PROG ZNOVA_FI_DOC_REPORT → source 38 lines
+- SAPRead PROG ZNOVA_FI_DUNNING_NOTES → source 37 lines
+- SAPRead PROG ZNOVA_FI_OPEN_ITEMS → source 29 lines
+- SAPNavigate references INCL ZNOVA_FI_DUNNING_NOTES_TOP → 1 non-package refs: PROG/P ZNOVA_FI_DUNNING_NOTES@ZNOVA_FI
+- SAPNavigate references PROG ZNOVA_FI_DOC_REPORT → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_FI_DUNNING_NOTES → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_FI_OPEN_ITEMS → 0 non-package refs
+- SAPRead PROG ZNOVA_FI_PAYMENT_LIST → source 51 lines
+- SAPRead PROG ZNOVA_FI_VENDOR_AGING → source 51 lines
+- SAPRead PROG ZNOVA_FI_YEAR_END_CLOSE → source 32 lines
+- SAPRead INCL ZNOVA_MM_MASS_CHANGE_TOP → source 6 lines
+- SAPNavigate references PROG ZNOVA_FI_PAYMENT_LIST → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_FI_VENDOR_AGING → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_FI_YEAR_END_CLOSE → 0 non-package refs
+- SAPNavigate references INCL ZNOVA_MM_MASS_CHANGE_TOP → 1 non-package refs: PROG/P ZNOVA_MM_MASS_CHANGE@ZNOVA_MM
+- SAPRead PROG ZNOVA_MM_GOODS_MVT_LIST → source 29 lines
+- SAPRead PROG ZNOVA_MM_INVENTORY_LIST → source 30 lines
+- SAPRead PROG ZNOVA_MM_MASS_CHANGE → source 51 lines
+- SAPRead PROG ZNOVA_MM_MATERIAL_LABELS → source 28 lines
+- SAPNavigate references PROG ZNOVA_MM_GOODS_MVT_LIST → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_MM_INVENTORY_LIST → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_MM_MASS_CHANGE → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_MM_MATERIAL_LABELS → 0 non-package refs
+- SAPRead PROG ZNOVA_MM_MVT_TEXT_FIX → source 27 lines
+- SAPRead PROG ZNOVA_MM_PO_UPLOAD → source 73 lines
+- SAPRead PROG ZNOVA_OB_EDI_EXPORT → source 38 lines
+- SAPRead PROG ZNOVA_OB_KONV_FIX_2014 → source 21 lines
+- SAPNavigate references PROG ZNOVA_MM_MVT_TEXT_FIX → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_MM_PO_UPLOAD → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_OB_EDI_EXPORT → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_OB_KONV_FIX_2014 → 0 non-package refs
+- SAPRead PROG ZNOVA_OB_MATNR_CONVERT → source 27 lines
+- SAPRead PROG ZNOVA_OB_MIGRATION_1999 → source 32 lines
+- SAPRead PROG ZNOVA_OB_STATUS_REPAIR → source 22 lines
+- SAPRead PROG ZNOVA_OB_TEST_JSB → source 12 lines
+- SAPNavigate references PROG ZNOVA_OB_MATNR_CONVERT → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_OB_MIGRATION_1999 → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_OB_STATUS_REPAIR → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_OB_TEST_JSB → 0 non-package refs
+- SAPRead INCL ZNOVA_SD_BILLING_RUN_F01 → source 37 lines
+- SAPRead PROG ZNOVA_SD_BILLING_RUN → source 22 lines
+- SAPRead PROG ZNOVA_SD_CREDIT_CHECK → source 27 lines
+- SAPRead PROG ZNOVA_SD_DELIVERY_DUE → source 38 lines
+- SAPNavigate references INCL ZNOVA_SD_BILLING_RUN_F01 → 1 non-package refs: PROG/P ZNOVA_SD_BILLING_RUN@ZNOVA_SD
+- SAPNavigate references PROG ZNOVA_SD_BILLING_RUN → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_SD_CREDIT_CHECK → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_SD_DELIVERY_DUE → 0 non-package refs
+- SAPRead PROG ZNOVA_SD_ORDER_ENTRY → source 39 lines
+- SAPRead PROG ZNOVA_SD_ORDER_MONITOR → source 58 lines
+- SAPRead PROG ZNOVA_SD_ORDER_STATUS → source 52 lines
+- SAPRead PROG ZNOVA_SD_ORDER_UPLOAD → source 93 lines
+- SAPNavigate references PROG ZNOVA_SD_ORDER_ENTRY → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_SD_ORDER_MONITOR → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_SD_ORDER_STATUS → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_SD_ORDER_UPLOAD → 0 non-package refs
+- SAPRead PROG ZNOVA_SD_OUTPUT_MONITOR → source 31 lines
+- SAPRead PROG ZNOVA_SD_PRICE_LIST → source 49 lines
+- SAPRead PROG ZNOVA_SD_PRICING_REPORT → source 64 lines
+- SAPRead PROG ZNOVA_PILOT_PREFLIGHT → source 94 lines
+- SAPNavigate references PROG ZNOVA_SD_OUTPUT_MONITOR → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_SD_PRICE_LIST → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_SD_PRICING_REPORT → 0 non-package refs
+- SAPNavigate references PROG ZNOVA_PILOT_PREFLIGHT → 0 non-package refs
+- SAPRead PROG ZNOVA_USAGE_DRIVER → source 29 lines
+- SAPRead PROG ZNOVA_USAGE_JOB → source 78 lines
+- SAPNavigate references PROG ZNOVA_USAGE_DRIVER → 1 non-package refs: PROG/P ZNOVA_USAGE_JOB@ZNOVA_TOOLS
+- SAPNavigate references PROG ZNOVA_USAGE_JOB → 0 non-package refs
+- SAPRead FUGR ZNOVA_FI_POSTING → {"name":"ZNOVA_FI_POSTING","functions":["Z_NOVA_FI_POST_DOCUMENT"],"includes":["LZNOVA_FI_POSTINGTOP","LZNOVA_FI_POSTINGUXX"]}
+- SAPRead FUGR ZNOVA_FI_POSTING expand_includes → 78 lines
+- SAPRead FUNC Z_NOVA_FI_POST_DOCUMENT (group ZNOVA_FI_POSTING) → 47 lines
+- SAPNavigate references FUNC Z_NOVA_FI_POST_DOCUMENT → 0 non-package refs
+- SAPNavigate references FUGR ZNOVA_FI_POSTING → 0 non-package refs
+- SAPRead FUGR ZNOVA_MM_UTIL → {"name":"ZNOVA_MM_UTIL","functions":["Z_NOVA_MM_MATNR_INPUT","Z_NOVA_MM_PLANT_STOCK"],"includes":["LZNOVA_MM_UTILTOP","LZNOVA_MM_UTILUXX"]}
+- SAPRead FUGR ZNOVA_MM_UTIL expand_includes → 87 lines
+- SAPRead FUNC Z_NOVA_MM_MATNR_INPUT (group ZNOVA_MM_UTIL) → 34 lines
+- SAPNavigate references FUNC Z_NOVA_MM_MATNR_INPUT → 0 non-package refs
+- SAPRead FUNC Z_NOVA_MM_PLANT_STOCK (group ZNOVA_MM_UTIL) → 18 lines
+- SAPNavigate references FUNC Z_NOVA_MM_PLANT_STOCK → 0 non-package refs
+- SAPNavigate references FUGR ZNOVA_MM_UTIL → 0 non-package refs
+- SAPRead FUGR ZNOVA_OB_EDI → {"name":"ZNOVA_OB_EDI","functions":["Z_NOVA_OB_EDI_BUILD","Z_NOVA_OB_EDI_SEND"],"includes":["LZNOVA_OB_EDITOP","LZNOVA_OB_EDIUXX"]}
+- SAPRead FUGR ZNOVA_OB_EDI expand_includes → 89 lines
+- SAPRead FUNC Z_NOVA_OB_EDI_BUILD (group ZNOVA_OB_EDI) → 26 lines
+- SAPNavigate references FUNC Z_NOVA_OB_EDI_BUILD → 1 non-package refs: PROG/P ZNOVA_OB_EDI_EXPORT@ZNOVA_OBSOLETE
+- SAPRead FUNC Z_NOVA_OB_EDI_SEND (group ZNOVA_OB_EDI) → 28 lines
+- SAPNavigate references FUNC Z_NOVA_OB_EDI_SEND → 1 non-package refs: PROG/P ZNOVA_OB_EDI_EXPORT@ZNOVA_OBSOLETE
+- SAPNavigate references FUGR ZNOVA_OB_EDI → 0 non-package refs
+- SAPRead FUGR ZNOVA_OB_UNUSED_RFC → {"name":"ZNOVA_OB_UNUSED_RFC","functions":["Z_NOVA_OB_GET_STOCK_OLD"],"includes":["LZNOVA_OB_UNUSED_RFCTOP","LZNOVA_OB_UNUSED_RFCUXX"]}
+- SAPRead FUGR ZNOVA_OB_UNUSED_RFC expand_includes → 50 lines
+- SAPRead FUNC Z_NOVA_OB_GET_STOCK_OLD (group ZNOVA_OB_UNUSED_RFC) → 19 lines
+- SAPNavigate references FUNC Z_NOVA_OB_GET_STOCK_OLD → 0 non-package refs
+- SAPNavigate references FUGR ZNOVA_OB_UNUSED_RFC → 0 non-package refs
+- SAPRead FUGR ZNOVA_SD_EXIT → {"name":"ZNOVA_SD_EXIT","functions":["Z_NOVA_SD_CHECK_ORDER"],"includes":["LZNOVA_SD_EXITTOP","LZNOVA_SD_EXITUXX"]}
+- SAPRead FUGR ZNOVA_SD_EXIT expand_includes → 66 lines
+- SAPRead FUNC Z_NOVA_SD_CHECK_ORDER (group ZNOVA_SD_EXIT) → 35 lines
+- SAPNavigate references FUNC Z_NOVA_SD_CHECK_ORDER → 0 non-package refs
+- SAPNavigate references FUGR ZNOVA_SD_EXIT → 0 non-package refs
+- SAPRead FUGR ZNOVA_SD_RFC → {"name":"ZNOVA_SD_RFC","functions":["Z_NOVA_SD_GET_ORDER_PRICE"],"includes":["LZNOVA_SD_RFCTOP","LZNOVA_SD_RFCUXX"]}
+- SAPRead FUGR ZNOVA_SD_RFC expand_includes → 62 lines
+- SAPRead FUNC Z_NOVA_SD_GET_ORDER_PRICE (group ZNOVA_SD_RFC) → 31 lines
+- SAPNavigate references FUNC Z_NOVA_SD_GET_ORDER_PRICE → 0 non-package refs
+- SAPNavigate references FUGR ZNOVA_SD_RFC → 0 non-package refs
+- SAPRead CLAS ZCL_NOVA_LOGGER format=structured → main 49 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPRead INTF ZIF_NOVA_LOGGER → 19 lines
+- SAPRead CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE format=structured → main 26 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPRead CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS format=structured → main 27 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPNavigate references CLAS ZCL_NOVA_LOGGER → 8 non-package refs: FUGR/F ZNOVA_SD_EXIT@ZNOVA_SD, FUGR/FF Z_NOVA_SD_CHECK_ORDER@ZNOVA_SD, CLAS/OC ZCL_NOVA_LOGGER@ZNOVA,  CONSTRUCTOR@ZNOVA,  ZIF_NOVA_LOGGER~LOG@ZNOVA,  ZIF_NOVA_LOGGER~SAVE@ZNOVA,  Private Section@ZNOVA,  Public Section@ZNOVA
+- SAPNavigate references INTF ZIF_NOVA_LOGGER → 8 non-package refs: FUGR/F ZNOVA_SD_EXIT@ZNOVA_SD, FUGR/FF Z_NOVA_SD_CHECK_ORDER@ZNOVA_SD, CLAS/OC ZCL_NOVA_LOGGER@ZNOVA,  ZIF_NOVA_LOGGER~LOG@ZNOVA,  ZIF_NOVA_LOGGER~SAVE@ZNOVA,  Public Section@ZNOVA, INTF/OI ZIF_NOVA_LOGGER@ZNOVA,  Interface Section@ZNOVA
+- SAPNavigate references CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE → 3 non-package refs: CLAS/OC ZCL_NOVA_FI_CREDIT_EXPOSURE@ZNOVA_FI,  GET_FREE_CREDIT@ZNOVA_FI,  Public Section@ZNOVA_FI
+- SAPNavigate references CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS → 2 non-package refs: CLAS/OC ZCL_NOVA_FI_CUSTOMER_ITEMS@ZNOVA_FI,  ZIF_NOVA_FI_ITEMS~GET_ITEMS@ZNOVA_FI
+- SAPRead CLAS ZCL_NOVA_FI_GL_ACCOUNTS format=structured → main 34 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPRead CLAS ZCL_NOVA_FI_JOURNAL_READER format=structured → main 31 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPRead INTF ZIF_NOVA_FI_ITEMS → 16 lines
+- SAPRead CLAS ZCL_NOVA_MM_MATERIAL format=structured → main 41 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPNavigate references CLAS ZCL_NOVA_FI_GL_ACCOUNTS → 4 non-package refs: CLAS/OC ZCL_NOVA_FI_GL_ACCOUNTS@ZNOVA_FI,  GET_TEXT@ZNOVA_FI,  IS_OPEN_ITEM_MANAGED@ZNOVA_FI,  Public Section@ZNOVA_FI
+- SAPNavigate references CLAS ZCL_NOVA_FI_JOURNAL_READER → 3 non-package refs: CLAS/OC ZCL_NOVA_FI_JOURNAL_READER@ZNOVA_FI,  GET_ENTRIES@ZNOVA_FI,  Public Section@ZNOVA_FI
+- SAPNavigate references INTF ZIF_NOVA_FI_ITEMS → 5 non-package refs: CLAS/OC ZCL_NOVA_FI_CUSTOMER_ITEMS@ZNOVA_FI,  ZIF_NOVA_FI_ITEMS~GET_ITEMS@ZNOVA_FI,  Public Section@ZNOVA_FI, INTF/OI ZIF_NOVA_FI_ITEMS@ZNOVA_FI,  Interface Section@ZNOVA_FI
+- SAPNavigate references CLAS ZCL_NOVA_MM_MATERIAL → 5 non-package refs: CLAS/OC ZCL_NOVA_MM_MATERIAL@ZNOVA_MM,  BUILD_WMS_KEY@ZNOVA_MM,  GET_MATERIAL_TYPE@ZNOVA_MM,  SPLIT_WMS_KEY@ZNOVA_MM,  Public Section@ZNOVA_MM
+- SAPRead CLAS ZCL_NOVA_MM_PURCHASING format=structured → main 31 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPRead CLAS ZCL_NOVA_MM_STOCK format=structured → main 24 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPRead CLAS ZCL_NOVA_MM_VALUATION format=structured → main 29 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPRead INTF ZIF_NOVA_MM_STOCK → 7 lines
+- SAPNavigate references CLAS ZCL_NOVA_MM_PURCHASING → 3 non-package refs: CLAS/OC ZCL_NOVA_MM_PURCHASING@ZNOVA_MM,  GET_OPEN_ORDERS@ZNOVA_MM,  Public Section@ZNOVA_MM
+- SAPNavigate references CLAS ZCL_NOVA_MM_STOCK → 2 non-package refs: CLAS/OC ZCL_NOVA_MM_STOCK@ZNOVA_MM,  ZIF_NOVA_MM_STOCK~GET_UNRESTRICTED@ZNOVA_MM
+- SAPNavigate references CLAS ZCL_NOVA_MM_VALUATION → 3 non-package refs: CLAS/OC ZCL_NOVA_MM_VALUATION@ZNOVA_MM,  GET_VALUES@ZNOVA_MM,  Public Section@ZNOVA_MM
+- SAPNavigate references INTF ZIF_NOVA_MM_STOCK → 5 non-package refs: CLAS/OC ZCL_NOVA_MM_STOCK@ZNOVA_MM,  ZIF_NOVA_MM_STOCK~GET_UNRESTRICTED@ZNOVA_MM,  Public Section@ZNOVA_MM, INTF/OI ZIF_NOVA_MM_STOCK@ZNOVA_MM,  Interface Section@ZNOVA_MM
+- SAPRead CLAS ZCL_NOVA_OB_EDI_MAPPER format=structured → main 20 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPRead CLAS ZCL_NOVA_OB_OLD_PRICING format=structured → main 19 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPRead INTF ZIF_NOVA_OB_EDI_FORMAT → 10 lines
+- SAPRead CLAS ZCL_NOVA_SD_CUSTOMER format=structured → main 38 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPNavigate references CLAS ZCL_NOVA_OB_EDI_MAPPER → 4 non-package refs: FUGR/F ZNOVA_OB_EDI@ZNOVA_OBSOLETE, FUGR/FF Z_NOVA_OB_EDI_BUILD@ZNOVA_OBSOLETE, CLAS/OC ZCL_NOVA_OB_EDI_MAPPER@ZNOVA_OBSOLETE,  ZIF_NOVA_OB_EDI_FORMAT~MAP_PRICE@ZNOVA_OBSOLETE
+- SAPNavigate references CLAS ZCL_NOVA_OB_OLD_PRICING → 3 non-package refs: CLAS/OC ZCL_NOVA_OB_OLD_PRICING@ZNOVA_OBSOLETE,  GET_FREIGHT@ZNOVA_OBSOLETE,  Public Section@ZNOVA_OBSOLETE
+- SAPNavigate references INTF ZIF_NOVA_OB_EDI_FORMAT → 9 non-package refs: FUGR/F ZNOVA_OB_EDI@ZNOVA_OBSOLETE, FUGR/FF Z_NOVA_OB_EDI_BUILD@ZNOVA_OBSOLETE, FUGR/FF Z_NOVA_OB_EDI_SEND@ZNOVA_OBSOLETE, CLAS/OC ZCL_NOVA_OB_EDI_MAPPER@ZNOVA_OBSOLETE,  ZIF_NOVA_OB_EDI_FORMAT~MAP_PRICE@ZNOVA_OBSOLETE,  Public Section@ZNOVA_OBSOLETE, INTF/OI ZIF_NOVA_OB_EDI_FORMAT@ZNOVA_OBSOLETE,  Interface Section@ZNOVA_OBSOLETE, PROG/P ZNOVA_OB_EDI_EXPORT@ZNOVA_OBSOLETE
+- SAPNavigate references CLAS ZCL_NOVA_SD_CUSTOMER → 4 non-package refs: CLAS/OC ZCL_NOVA_SD_CUSTOMER@ZNOVA_SD,  GET@ZNOVA_SD,  IS_BLOCKED@ZNOVA_SD,  Public Section@ZNOVA_SD
+- SAPRead CLAS ZCL_NOVA_SD_DOC_FLOW format=structured → main 45 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPRead CLAS ZCL_NOVA_SD_ORDER_API format=structured → main 66 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPRead CLAS ZCL_NOVA_SD_ORDER_DAO format=structured → main 31 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPRead CLAS ZCL_NOVA_SD_ORDER_READER format=structured → main 28 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPNavigate references CLAS ZCL_NOVA_SD_DOC_FLOW → 4 non-package refs: CLAS/OC ZCL_NOVA_SD_DOC_FLOW@ZNOVA_SD,  GET_SUCCESSORS@ZNOVA_SD,  HAS_INVOICE@ZNOVA_SD,  Public Section@ZNOVA_SD
+- SAPNavigate references CLAS ZCL_NOVA_SD_ORDER_API → 4 non-package refs: CLAS/OC ZCL_NOVA_SD_ORDER_API@ZNOVA_SD,  GET_HEADER_NOTE@ZNOVA_SD,  SET_CUSTOMER_REFERENCE@ZNOVA_SD,  Public Section@ZNOVA_SD
+- SAPNavigate references CLAS ZCL_NOVA_SD_ORDER_DAO → 4 non-package refs: CLAS/OC ZCL_NOVA_SD_ORDER_DAO@ZNOVA_SD,  GET_HEADER@ZNOVA_SD,  GET_ITEMS@ZNOVA_SD,  Public Section@ZNOVA_SD
+- SAPNavigate references CLAS ZCL_NOVA_SD_ORDER_READER → 3 non-package refs: CLAS/OC ZCL_NOVA_SD_ORDER_READER@ZNOVA_SD,  GET_ITEMS@ZNOVA_SD,  Public Section@ZNOVA_SD
+- SAPRead CLAS ZCL_NOVA_SD_PRICING format=structured → main 26 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPRead CLAS ZCL_NOVA_SD_TOP_CUSTOMERS format=structured → main 36 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPRead INTF ZIF_NOVA_SD_PRICING → 17 lines
+- SAPRead CLAS ZCL_NOVA_USAGE_DRIVER format=structured → main 286 lines; local includes: definitions=template implementations=template macros=template testclasses=none
+- SAPNavigate references CLAS ZCL_NOVA_SD_PRICING → 3 non-package refs: CLAS/OC ZCL_NOVA_SD_PRICING@ZNOVA_SD,  ZIF_NOVA_SD_PRICING~GET_CONDITIONS@ZNOVA_SD,  ZIF_NOVA_SD_PRICING~GET_NET_VALUE@ZNOVA_SD
+- SAPNavigate references CLAS ZCL_NOVA_SD_TOP_CUSTOMERS → 3 non-package refs: CLAS/OC ZCL_NOVA_SD_TOP_CUSTOMERS@ZNOVA_SD,  GET_TOP@ZNOVA_SD,  Public Section@ZNOVA_SD
+- SAPNavigate references INTF ZIF_NOVA_SD_PRICING → 6 non-package refs: CLAS/OC ZCL_NOVA_SD_PRICING@ZNOVA_SD,  ZIF_NOVA_SD_PRICING~GET_CONDITIONS@ZNOVA_SD,  ZIF_NOVA_SD_PRICING~GET_NET_VALUE@ZNOVA_SD,  Public Section@ZNOVA_SD, INTF/OI ZIF_NOVA_SD_PRICING@ZNOVA_SD,  Interface Section@ZNOVA_SD
+- SAPNavigate references CLAS ZCL_NOVA_USAGE_DRIVER → 1 non-package refs: PROG/P ZNOVA_USAGE_DRIVER@ZNOVA_TOOLS
+- SAPRead TTYP ZNOVA_TT_MATKEY → 271 chars
+- SAPRead DOMA ZNOVA_DOC_KEY → 267 chars
+- SAPRead DOMA ZNOVA_MATNR18 → 267 chars
+- SAPRead DOMA ZNOVA_RUN_STATUS → 394 chars
+- SAPNavigate references TTYP ZNOVA_TT_MATKEY → 0 refs
+- SAPNavigate references DOMA ZNOVA_DOC_KEY → 0 refs
+- SAPNavigate references DOMA ZNOVA_MATNR18 → 0 refs
+- SAPNavigate references DOMA ZNOVA_RUN_STATUS → 0 refs
+- SAPRead DTEL ZNOVA_DOC_KEY → 597 chars
+- SAPRead DTEL ZNOVA_MATNR18 → 593 chars
+- SAPRead DTEL ZNOVA_RUN_ID → 570 chars
+- SAPRead DTEL ZNOVA_RUN_STATUS → 574 chars
+- SAPNavigate references DTEL ZNOVA_DOC_KEY → 1 refs: CLAS/OC ZCL_NOVA_MM_MATERIAL@ZNOVA_MM
+- SAPNavigate references DTEL ZNOVA_MATNR18 → 9 refs: TABL/DS ZNOVA_S_MATKEY@ZNOVA, TABL/DSF MATNR18@ZNOVA, TABL/DT ZNOVA_PRCACHE@ZNOVA, TABL/DTF MATNR18@ZNOVA, FUGR/F ZNOVA_MM_UTIL@ZNOVA_MM, FUGR/FF Z_NOVA_MM_MATNR_INPUT@ZNOVA_MM, FUGR/F ZNOVA_OB_UNUSED_RFC@ZNOVA_OBSOLETE, FUGR/FF Z_NOVA_OB_GET_STOCK_OLD@ZNOVA_OBSOLETE, CLAS/OC ZCL_NOVA_MM_MATERIAL@ZNOVA_MM
+- SAPNavigate references DTEL ZNOVA_RUN_ID → 3 refs: TABL/DT ZNOVA_RUNLOG@ZNOVA, TABL/DTF RUN_ID@ZNOVA, CLAS/OC ZCL_NOVA_LOGGER@ZNOVA
+- SAPNavigate references DTEL ZNOVA_RUN_STATUS → 2 refs: TABL/DT ZNOVA_RUNLOG@ZNOVA, TABL/DTF STATUS@ZNOVA
+- SAPRead TABL ZNOVA_S_MATKEY → 221 chars
+- SAPRead TABL ZNOVA_PRCACHE → 448 chars
+- SAPRead TABL ZNOVA_RUNLOG → 510 chars
+- SAPRead TTYP ZNOVA_TT_ACCCR → 270 chars
+- SAPNavigate references TABL ZNOVA_S_MATKEY → 1 refs: TTYP/DA ZNOVA_TT_MATKEY@ZNOVA
+- SAPNavigate references TABL ZNOVA_PRCACHE → 1 refs: PROG/P ZNOVA_SD_PRICE_LIST@ZNOVA_SD
+- SAPNavigate references TABL ZNOVA_RUNLOG → 1 refs: CLAS/OC ZCL_NOVA_LOGGER@ZNOVA
+- SAPNavigate references TTYP ZNOVA_TT_ACCCR → 2 refs: FUGR/F ZNOVA_FI_POSTING@ZNOVA_FI, FUGR/FF Z_NOVA_FI_POST_DOCUMENT@ZNOVA_FI
+- SAPRead TTYP ZNOVA_TT_ACCGL → 279 chars
+- SAPRead TABL ZNOVA_OBEDILOG → 417 chars
+- SAPRead TABL ZNOVA_S_COND → 270 chars
+- SAPNavigate references TTYP ZNOVA_TT_ACCGL → 2 refs: FUGR/F ZNOVA_FI_POSTING@ZNOVA_FI, FUGR/FF Z_NOVA_FI_POST_DOCUMENT@ZNOVA_FI
+- SAPNavigate references TABL ZNOVA_OBEDILOG → 2 refs: FUGR/F ZNOVA_OB_EDI@ZNOVA_OBSOLETE, FUGR/FF Z_NOVA_OB_EDI_SEND@ZNOVA_OBSOLETE
+- SAPNavigate references TABL ZNOVA_S_COND → 2 refs: FUGR/F ZNOVA_SD_RFC@ZNOVA_SD, FUGR/FF Z_NOVA_SD_GET_ORDER_PRICE@ZNOVA_SD
+- SAPSearch Z_CLEAN_CORE → [{"objectType":"CHKV/TYP","objectName":"Z_CLEAN_CORE","description":"Default ATC variant for ABAP Cloud Development","packageName":"ZNOVA","uri":"/sap/bc/adt/atc/checkvariants/z_clean_core"}]
+
+## Context searches (custom code outside the perimeter, namespaces, routines)
+- `SAPSearch Z* objectType=DEVC` → 30 Z packages (ZNOVA* 8; others: Z001, ZAIF_DEMO, ZAPI_ENABLEMENT, ZCLASSIC_DEVELOPMENT, ZCUSTOM_DEVELOPMENT, ZDATALOAD, ZDPR_* (11), ZLOCAL, ZMDG_CMP_SETUP, ZMLC_DATA_UPLOAD, Z_DBCON, Z_FIORI_FLP); `Y* objectType=DEVC` → none.
+- `SAPSearch Z*` (all types, max 1000) → capped at 1000 (many $TMP objects); `Y*` → capped/generated objects (LRCC/SICF/ADVC); `Z* objectType=MSAG` → 7; `Z* objectType=ENHO` → HCM BAdI implementations in $TMP.
+- `SAPSearch /*` → capped; `/<c>* objectType=DEVC` × 36, `/P<c>*` and `/S<c>*` objectType=DEVC × 74 → 232 namespaces; `* / /* objectType=NSPC` → none.
+- VOFM: 12 probe searches + 45 prefix searches + 152 split searches (see customer-routines.md §1) → 2 hits ≥600 (FV45C899, LV60A888); `SAPRead INCL FV45C899`, `SAPRead INCL LV60A888` → empty FORMs; `SAPRead VERSIONS` of both → author SAP; `SAPNavigate references` of both → 0.
+- GGB0/GGB1: `SAPSearch *GGBR*` → 8, `*GGBS*` → 14, `Z*GGB*` → none; `SAPRead VERSIONS RGGBS000` → SAP 2010-03-10; `RGGBR000` → SAP 2019-11-14.
+- Workflow: `SAPSearch WS9*`, `TS9*`, `WS* objectType=PDWS`, `TS* objectType=PDTS` → none; `WS2000*` → no PDWS type in results (not indexed); `PDWS*` → SVAL/TOBJ only.
+- HR: `SAPSearch ZHR*` → 10, `Z*HCM*` → 141, `ZPY*` → 1 TRUL, `ZPA*` → 28 (not HR: ZPAYMENTS*/ZPA_* predictive accounting, ZPACK_*), `Y*HR*` → 1 LRCC, `ZXPADU*` → none, `ZX*` → TRUL/CACC + FUGR/FF ZXSOPU02 (MCP2), `ZX* objectType=PROG/I` → none, `Z* objectType=CMOD` → none.
+- User exit: `SAPRead INCL MV45AFZZ/MV45AFZB/RV60AFZZ/MV50AFZ1 grep Z_NOVA|ZNOVA|ZCL_NOVA` → no matches; `SAPRead INCL MV45AFZZ` → 264 lines, no statements outside comments/FORM; `SAPRead VERSIONS MV45AFZZ` → SAP 2015-06-06.

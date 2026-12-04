@@ -7,6 +7,20 @@
       "at": "2026-12-04T15:38:14.101Z",
       "evidence": "sap-docs: search via nova-researcher returned results (first /abap-docs-cloud/ABENRESTRICTED_APIS_ATC_CONSI); nova-arc-1: SAPRead SYSTEM answered (user KEY2_DEV), COMPONENTS S4CORE 109 SP01, SAP_BASIS 8.16 onprem; docs/sources-check.md",
       "tree": "b9aa718b61f258cdd1a86526ed2f7ac906d9349c"
+    },
+    "CC_PERIMETER": {
+      "status": "DONE",
+      "started": "2026-12-04T15:38:14.305Z",
+      "at": "2026-12-04T16:03:03.675Z",
+      "evidence": "docs/program/perimeter.md (8 ZNOVA* packages incl. ZNOVA_CLEAN empty-not-proven, namespaces, no customer routines found, 5 exclusion groups with reasons); docs/program/objects.json 76 objects with parts; raw SAP reads docs/program/perimeter-raw (2026-12-04, read-only); mirror .nova-work/abap-mirror 90 files not committed; configurator registration pending (no program ID, configurator unreachable); table data not readable in this run"
     }
-  }
+  },
+  "asks": [
+    {
+      "step": "CC_PERIMETER",
+      "for": "Basis / owner of the perimeter",
+      "what": "Confirm the perimeter (ZNOVA* packages, ZNOVA_TOOLS in, TMP HR code out) and supply the table data this run could not read: TRNSPACE (owner/vendor/version of the /XXX/ namespaces), GB03, PDWS/PDTS/SWE2 workflows, T77S0/HRP1000 (HR active)",
+      "at": "2026-12-04T16:02:59.169Z"
+    }
+  ]
 }
