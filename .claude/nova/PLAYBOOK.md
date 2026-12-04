@@ -32,7 +32,7 @@ Existing development: ZNOVA*
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 4/7 steps closed. Next: CC_POTENTIAL_REVIEW · Revisione dell'architetto del livello raggiungibile (action, delegated to A-02). Run: node .claude/nova/install.mjs next
+Playbook: 5/7 steps closed. Next: CC_POTENTIAL_REPORT · Potenziale Clean Core registrato (action, delegated to A-07). Run: node .claude/nova/install.mjs next
 
 ## A · Fondamenta
 
@@ -42,7 +42,7 @@ Playbook: 4/7 steps closed. Next: CC_POTENTIAL_REVIEW · Revisione dell'architet
 - [x] **CC_PERIMETER** · Perimetro del programma · _action_ · `setup-abap-mirror` · delegated to A-04 · optional — done 2026-12-04 in 25 min: docs/program/perimeter.md (8 ZNOVA* packages incl. ZNOVA_CLEAN empty-not-proven, namespaces, no customer routines found, 5 exclusion groups with reasons); docs/program/objects.json 76 objects with parts; raw SAP reads docs/program/perimeter-raw (2026-12-04, read-only); mirror .nova-work/abap-mirror 90 files not committed; configurator registration pending (no program ID, configurator unreachable); table data not readable in this run
 - [x] **CR_DISCOVER** · Discover su tutto il perimetro · _action_ · by hand · delegated to A-04 · optional — done 2026-12-04 in 48 min: docs/program/estimate/ (8 package files + SUMMARY.md), objects.json 76 objects/54 units with levelStart, levelReachable (A17/B15/Unknown22), route, alternatives; ATC Z_CLEAN_CORE on 76/76 objects (276 findings) docs/program/discover-raw; release states docs/program/research/CR_DISCOVER-answers.md; challenge explain-abap-code 13 accepted · reviewed by explain-abap-code
 - [x] **CR_ESTIMATE** · Stima di tutto il perimetro · _action_ · by hand · delegated to A-13 · optional — done 2026-12-04 in 30 min: docs/program/estimate/summary.md (54 units, effort ranges with confidence, sums per cluster/level/route, cost and time per route on ASSUMPTION wave parameters), estimate-model.json, Estimate section in the 8 package files, effort fields in objects.json; planned 40 units 109-211 PD, program total 130.25-248.5 PD, optional A rewrite of reports 103-185 PD
-- [ ] **CC_POTENTIAL_REVIEW** · Revisione dell'architetto del livello raggiungibile · _action_ · by hand · delegated to A-02 · optional
+- [x] **CC_POTENTIAL_REVIEW** · Revisione dell'architetto del livello raggiungibile · _action_ · by hand · delegated to A-02 · optional — done 2026-12-04 in 20 min, decided by A-02 SAP Technical Architect Agent: confermate 25, abbassate 1, a una persona 28 (54 unita, docs/program/potential-review.md; oggetti dopo la revisione A 23, B 14, C 34, D 4, Unknown 1; i 28 casi restano al livello di oggi per CRW_APPROVE)
 - [ ] **CC_POTENTIAL_REPORT** · Potenziale Clean Core registrato · _action_ · by hand · delegated to A-07 · optional
 ## E · Release & handover
 
