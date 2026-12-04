@@ -43,7 +43,17 @@
       "by": "A-02 SAP Technical Architect Agent"
     },
     "CC_POTENTIAL_REPORT": {
-      "started": "2026-12-04T17:40:42.055Z"
+      "status": "DONE",
+      "started": "2026-12-04T17:40:42.055Z",
+      "at": "2026-12-04T18:17:34.129Z",
+      "evidence": "docs/program/potential.json written by A-07 and checked by the Lead: 76 objects, 54 units, levels now A15/B2/C54/D4/Unknown1, reachable after A-02 review A23/B14/C34/D4/Unknown1, effort 130.25-248.5 PD, confidence bassa, roadmap, SIMULAZIONE. NOT registered in the configurator (no analysis ID, configurator unreachable, nova-config.mjs without potential command): registration left to a person (ask), decided by c.ferraro@key2.it, run 8aee4590, docs/handoff.md",
+      "by": "c.ferraro@key2.it (decision: procedi)"
+    },
+    "IMPORT_QA_PROD": {
+      "status": "SKIPPED",
+      "started": "2026-12-04T18:17:35.094Z",
+      "at": "2026-12-04T18:17:39.842Z",
+      "reason": "Read-only Clean Core simulation: no transport was created, nothing to import into quality or production. Skip decided by c.ferraro@key2.it (run 8aee4590, procedi), as proposed in docs/handoff.md; request S4HK903412 (KEY2_ADMIN setup) predates this development and is not imported or released by it"
     }
   },
   "asks": [
@@ -58,6 +68,12 @@
       "for": "Program owner",
       "what": "Confirm or replace the assumed wave parameters (5 units per wave, 2-3 PD overhead, 2 waves in parallel) and set DAY_RATE in docs/program/estimate/summary.md; decide whether the Nova pilot tooling (ZNOVA_USAGE_TOOLING, ZNOVA_PILOT_PREFLIGHT) stays in scope",
       "at": "2026-12-04T17:20:48.536Z"
+    },
+    {
+      "step": "CC_POTENTIAL_REPORT",
+      "for": "NOVA configurator administrator / analysis owner",
+      "what": "Register docs/program/potential.json with nova-config.mjs potential <analysis ID> (needs the analysis ID, configurator access and a nova-wolf skill version with the potential command); then review and approve the customer report in Word and PDF",
+      "at": "2026-12-04T18:17:28.862Z"
     }
   ],
   "volumes": {

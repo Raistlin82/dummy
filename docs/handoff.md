@@ -56,3 +56,11 @@ The analysis changed nothing in SAP, so there is no transport to import. A perso
 Before any retirement decision:
 - Collect usage data. SCMON/SUSG are not active.
 - Filter out the NOVA_USAGE_* pilot jobs, which call about 35 objects of the perimeter.
+
+
+## Decision of c.ferraro@key2.it (run 8aee4590-1593-40c9-8528-5b0b13d82d0f): «procedi»
+Answer to this handoff, recorded as their decision. It covers:
+- **CC_POTENTIAL_REPORT:** the step closes with `docs/program/potential.json` ready but **not registered** in the configurator. Nothing changed that would allow the registration: no analysis ID, no configurator access, and still no `potential` command in the installed nova-config.mjs. Registration stays a task for a person, recorded with `install.mjs ask`. After it, a person approves the customer report.
+- **IMPORT_QA_PROD:** decided as proposed above. The step is skipped because the read-only simulation created no transport. Request S4HK903412 (setup by KEY2_ADMIN) predates this development and is not its to import or release.
+
+Item 1 is answered and item 2 is decided; the tasks remain in «Da decidere».

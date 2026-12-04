@@ -32,7 +32,7 @@ Existing development: ZNOVA*
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 5/7 steps closed. Next: CC_POTENTIAL_REPORT · Potenziale Clean Core registrato (action, delegated to A-07). Run: node .claude/nova/install.mjs next
+Playbook: 7/7 steps closed. Every step is closed.
 
 ## A · Fondamenta
 
@@ -43,10 +43,10 @@ Playbook: 5/7 steps closed. Next: CC_POTENTIAL_REPORT · Potenziale Clean Core r
 - [x] **CR_DISCOVER** · Discover su tutto il perimetro · _action_ · by hand · delegated to A-04 · optional — done 2026-12-04 in 48 min: docs/program/estimate/ (8 package files + SUMMARY.md), objects.json 76 objects/54 units with levelStart, levelReachable (A17/B15/Unknown22), route, alternatives; ATC Z_CLEAN_CORE on 76/76 objects (276 findings) docs/program/discover-raw; release states docs/program/research/CR_DISCOVER-answers.md; challenge explain-abap-code 13 accepted · reviewed by explain-abap-code
 - [x] **CR_ESTIMATE** · Stima di tutto il perimetro · _action_ · by hand · delegated to A-13 · optional — done 2026-12-04 in 30 min: docs/program/estimate/summary.md (54 units, effort ranges with confidence, sums per cluster/level/route, cost and time per route on ASSUMPTION wave parameters), estimate-model.json, Estimate section in the 8 package files, effort fields in objects.json; planned 40 units 109-211 PD, program total 130.25-248.5 PD, optional A rewrite of reports 103-185 PD
 - [x] **CC_POTENTIAL_REVIEW** · Revisione dell'architetto del livello raggiungibile · _action_ · by hand · delegated to A-02 · optional — done 2026-12-04 in 20 min, decided by A-02 SAP Technical Architect Agent: confermate 25, abbassate 1, a una persona 28 (54 unita, docs/program/potential-review.md; oggetti dopo la revisione A 23, B 14, C 34, D 4, Unknown 1; i 28 casi restano al livello di oggi per CRW_APPROVE)
-- [ ] **CC_POTENTIAL_REPORT** · Potenziale Clean Core registrato · _action_ · by hand · delegated to A-07 · optional
+- [x] **CC_POTENTIAL_REPORT** · Potenziale Clean Core registrato · _action_ · by hand · delegated to A-07 · optional — done 2026-12-04 in 37 min, decided by c.ferraro@key2.it (decision: procedi): docs/program/potential.json written by A-07 and checked by the Lead: 76 objects, 54 units, levels now A15/B2/C54/D4/Unknown1, reachable after A-02 review A23/B14/C34/D4/Unknown1, effort 130.25-248.5 PD, confidence bassa, roadmap, SIMULAZIONE. NOT registered in the configurator (no analysis ID, configurator unreachable, nova-config.mjs without potential command): registration left to a person (ask), decided by c.ferraro@key2.it, run 8aee4590, docs/handoff.md
 ## E · Release & handover
 
-- [ ] **IMPORT_QA_PROD** · Import in qualità e produzione · _gate_ · by hand · optional
+- [-] **IMPORT_QA_PROD** · Import in qualità e produzione · _gate_ · by hand · optional — skipped 2026-12-04: Read-only Clean Core simulation: no transport was created, nothing to import into quality or production. Skip decided by c.ferraro@key2.it (run 8aee4590, procedi), as proposed in docs/handoff.md; request S4HK903412 (KEY2_ADMIN setup) predates this development and is not imported or released by it
 
 ## Steps in full
 
