@@ -32,16 +32,16 @@ Existing development: ZNOVA*
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 0/7 steps closed. Next: SOURCES_CHECK · Fonti SAP raggiungibili (gate, skill mcp-sap-docs). Run: node .claude/nova/install.mjs next
+Playbook: 4/7 steps closed. Next: CC_POTENTIAL_REVIEW · Revisione dell'architetto del livello raggiungibile (action, delegated to A-02). Run: node .claude/nova/install.mjs next
 
 ## A · Fondamenta
 
-- [ ] **SOURCES_CHECK** · Fonti SAP raggiungibili · _gate_ · `mcp-sap-docs` · optional
+- [x] **SOURCES_CHECK** · Fonti SAP raggiungibili · _gate_ · `mcp-sap-docs` · optional — done 2026-12-04 in 1 min: sap-docs: search via nova-researcher returned results (first /abap-docs-cloud/ABENRESTRICTED_APIS_ATC_CONSI); nova-arc-1: SAPRead SYSTEM answered (user KEY2_DEV), COMPONENTS S4CORE 109 SP01, SAP_BASIS 8.16 onprem; docs/sources-check.md
 ## B · Discovery & Design
 
-- [ ] **CC_PERIMETER** · Perimetro del programma · _action_ · `setup-abap-mirror` · delegated to A-04 · optional
-- [ ] **CR_DISCOVER** · Discover su tutto il perimetro · _action_ · by hand · delegated to A-04 · optional
-- [ ] **CR_ESTIMATE** · Stima di tutto il perimetro · _action_ · by hand · delegated to A-13 · optional
+- [x] **CC_PERIMETER** · Perimetro del programma · _action_ · `setup-abap-mirror` · delegated to A-04 · optional — done 2026-12-04 in 25 min: docs/program/perimeter.md (8 ZNOVA* packages incl. ZNOVA_CLEAN empty-not-proven, namespaces, no customer routines found, 5 exclusion groups with reasons); docs/program/objects.json 76 objects with parts; raw SAP reads docs/program/perimeter-raw (2026-12-04, read-only); mirror .nova-work/abap-mirror 90 files not committed; configurator registration pending (no program ID, configurator unreachable); table data not readable in this run
+- [x] **CR_DISCOVER** · Discover su tutto il perimetro · _action_ · by hand · delegated to A-04 · optional — done 2026-12-04 in 48 min: docs/program/estimate/ (8 package files + SUMMARY.md), objects.json 76 objects/54 units with levelStart, levelReachable (A17/B15/Unknown22), route, alternatives; ATC Z_CLEAN_CORE on 76/76 objects (276 findings) docs/program/discover-raw; release states docs/program/research/CR_DISCOVER-answers.md; challenge explain-abap-code 13 accepted · reviewed by explain-abap-code
+- [x] **CR_ESTIMATE** · Stima di tutto il perimetro · _action_ · by hand · delegated to A-13 · optional — done 2026-12-04 in 30 min: docs/program/estimate/summary.md (54 units, effort ranges with confidence, sums per cluster/level/route, cost and time per route on ASSUMPTION wave parameters), estimate-model.json, Estimate section in the 8 package files, effort fields in objects.json; planned 40 units 109-211 PD, program total 130.25-248.5 PD, optional A rewrite of reports 103-185 PD
 - [ ] **CC_POTENTIAL_REVIEW** · Revisione dell'architetto del livello raggiungibile · _action_ · by hand · delegated to A-02 · optional
 - [ ] **CC_POTENTIAL_REPORT** · Potenziale Clean Core registrato · _action_ · by hand · delegated to A-07 · optional
 ## E · Release & handover
@@ -86,6 +86,8 @@ Per ogni unità il percorso: la decisione della matrice (DECISION_MATRIX, la pri
 Chiudi il passo con le unità per livello di partenza: done CR_DISCOVER --volume CC_LEVEL_A=<n> --volume CC_LEVEL_B=<n> --volume CC_LEVEL_C=<n> --volume CC_LEVEL_D=<n> --volume CC_LEVEL_UNKNOWN=<n>.
 
 **Challengers:** explain-abap-code (challenge optional)
+
+- Review of explain-abap-code: 13 accepted, 0 rejected (docs/program/challenges/CR_DISCOVER-explain-abap-code.md)
 
 **Output:** docs/program/estimate/<package>.md
 
