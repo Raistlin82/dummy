@@ -10,7 +10,7 @@ Reviewer: read-only. Method: all ABAP sources of the mirror (/workspace/dummy/.n
 - The only Unknown unit (ZNOVA_MM_MASS_CHANGE) is Unknown for a real reason (CALL TRANSACTION has no level) and is never D. See M3 for what it lacks.
 - No clone of SAP standard seen in the sources (small, own layout, no SAP include or PERFORM IN PROGRAM). Agree with clones.md.
 - Retirement candidates (ZNOVA_MM_MVT_TEXT_FIX and all ZNOVA_OB_*): none is referenced by another object of the perimeter nor by the plan table of ZCL_NOVA_USAGE_DRIVER (zcl_nova_usage_driver.clas.abap:83-188). Only the EDI chain references itself (ZNOVA_OB_EDI_EXPORT -> Z_NOVA_OB_EDI_BUILD/SEND -> ZCL_NOVA_OB_EDI_MAPPER, ZNOVA_OBEDILOG). So "unused-looking" holds inside the perimeter; production use stays unevidenced, as the output says.
-- Counts in SUMMARY.md agree with objects.json (54 units, 76 objects; routes 14/20/24/5/13 objects).
+- Counts in discover-summary.md agree with objects.json (54 units, 76 objects; routes 14/20/24/5/13 objects).
 
 ## Findings
 
