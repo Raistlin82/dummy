@@ -1,0 +1,279 @@
+{
+  "unit": "MM_UTIL",
+  "title": "Moduli di utilità: giacenza per stabilimento e conversione numero materiale",
+  "package": "ZNOVA_MM",
+  "objects": [
+    "FUGR ZNOVA_MM_UTIL"
+  ],
+  "levelNow": "C",
+  "levelReachable": "A",
+  "route": "ON_STACK_LEVEL_A",
+  "status": "TO_ADAPT",
+  "functional": "Processo: magazzino con lettori/scanner. Z_NOVA_MM_PLANT_STOCK restituisce giacenza libera e in controllo qualità di un materiale in uno stabilimento; Z_NOVA_MM_MATNR_INPUT converte il numero materiale dal formato esterno degli scanner (18 cifre) e verifica che esista in MARA. Chi li chiama: non noto (nessun chiamante statico; i moduli non sono remote-enabled nel sorgente letto, ma chiamanti dinamici o esterni non sono visibili). Impatto: il formato del numero materiale (18 contro 40 caratteri) dipende dalla (Numero materiale esteso (40 caratteri)).",
+  "technical": "Due moduli funzione: Z_NOVA_MM_PLANT_STOCK (stock libero e in controllo qualità di materiale+stabilimento da MARD) e Z_NOVA_MM_MATNR_INPUT (conversione numero materiale dal formato dei lettori, controllo su MARA). 18 + 34 righe. Cloni: nessuno (cloneOf = null). Tocca: MARD, MARA; CONVERSION_EXIT_MATN1_INPUT; tipo ZNOVA_MATNR18.",
+  "asIs": {
+    "why": "Il livello di oggi è provvisorio: deriva dallo stato di rilascio degli oggetti SAP usati, letto sul sistema, e dal controllo di sintassi, perché l'analisi di qualità del codice non ha processato oggetti.",
+    "findings": [
+      "MARD/MARA non rilasciate; conversion exit B; G2L su MARD."
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, in ABAP Cloud con API rilasciate.",
+    "how": "Riscrittura dei due moduli come classe/metodi in ABAP Cloud con viste rilasciate; per la conversione del numero materiale si definisce un sostituto in codice.",
+    "when": "Dopo le decisioni sul pacchetto ABAP Cloud e sulla lunghezza del numero materiale; priorità media.",
+    "priority": "media",
+    "prerequisites": [
+      "Pacchetto ABAP Cloud approvato",
+      "Decisione sulla lunghezza del numero materiale",
+      "Censire chi chiama i moduli (scanner dei magazzinieri?)",
+      "Conferma dei valori di tipo di stock per libero e controllo qualità"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "name": "ON_STACK_LEVEL_A",
+      "applicable": true,
+      "summary": "Riscrittura in ABAP Cloud su viste e BDEF rilasciati",
+      "level": "A",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "CR: stato di rilascio dei successori (letto sul sistema S4H il 2026-12-10)"
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "ipotesi dell'analisi su dimensione (18 + 34 righe) e dipendenze (ipotesi da confermare)"
+        },
+        "RISK": {
+          "score": 4,
+          "source": "ipotesi dell'analisi su dimensione (18 + 34 righe) e dipendenze (ipotesi da confermare)"
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "ipotesi dell'analisi su dimensione (18 + 34 righe) e dipendenze (ipotesi da confermare)"
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "ipotesi da confermare: ipotesi dell'analisi su dimensione (18 + 34 righe) e dipendenze"
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "ipotesi dell'analisi su dimensione (18 + 34 righe) e dipendenze (ipotesi da confermare)"
+        },
+        "COST": {
+          "score": 3,
+          "source": "ipotesi dell'analisi su dimensione (18 + 34 righe) e dipendenze (ipotesi da confermare)"
+        }
+      },
+      "effort": "medio",
+      "risk": "basso"
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "name": "SIDE_BY_SIDE_BTP",
+      "applicable": true,
+      "summary": "Estensione separata su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "ipotesi da confermare: ipotesi: nuova app, connessione e identità; nessun requisito non SAP/multi-sistema"
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "ipotesi: nuova app, connessione e identità; nessun requisito non SAP/multi-sistema (ipotesi da confermare)"
+        },
+        "RISK": {
+          "score": 2,
+          "source": "ipotesi: nuova app, connessione e identità; nessun requisito non SAP/multi-sistema (ipotesi da confermare)"
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "ipotesi: nuova app, connessione e identità; nessun requisito non SAP/multi-sistema (ipotesi da confermare)"
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "ipotesi da confermare: ipotesi: nuova app, connessione e identità; nessun requisito non SAP/multi-sistema"
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "ipotesi: nuova app, connessione e identità; nessun requisito non SAP/multi-sistema (ipotesi da confermare)"
+        },
+        "COST": {
+          "score": 1,
+          "source": "ipotesi: nuova app, connessione e identità; nessun requisito non SAP/multi-sistema (ipotesi da confermare)"
+        }
+      },
+      "effort": "alto",
+      "risk": "alto"
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Nessuna funzione standard identificata con app, transazione o processo, release e fonte SAP: non punteggiato."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso significativo e nessun dato d'uso: non è candidata al ritiro."
+    }
+  ],
+  "firstVsSecond": "La prima («Riscrittura in ABAP Cloud su viste e BDEF rilasciati») supera la seconda («Estensione separata su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)») su: livello clean core raggiunto, impegno, rischio, impatto sul business, dipendenze e prerequisiti, sostenibilità negli upgrade, costo. I punteggi di molti criteri sono ipotesi da confermare.",
+  "reversal": "Se emergono chiamanti esterni (RFC o scanner) la sostituzione dei moduli richiede il cambio del consumatore; se si attiva il numero materiale a 40 caratteri la conversione va riprogettata.",
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "È la prima della classifica: Riscrittura in ABAP Cloud su viste e BDEF rilasciati."
+  },
+  "reasoning": "Processo: magazzino con lettori/scanner. Z_NOVA_MM_PLANT_STOCK restituisce giacenza libera e in controllo qualità di un materiale in uno stabilimento; Z_NOVA_MM_MATNR_INPUT converte il numero materiale dal formato esterno degli scanner (18 cifre) e verifica che esista in MARA. Chi li chiama: non noto (nessun chiamante statico; i moduli non sono remote-enabled nel sorgente letto, ma chiamanti dinamici o esterni non sono visibili). Impatto: il formato del numero materiale (18 contro 40 caratteri) dipende dalla (Numero materiale esteso (40 caratteri)). Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte.",
+  "unverified": [
+    "Chi chiama i moduli (scanner dei magazzinieri? commento del 2º modulo: «formato esterno degli scanner»)",
+    "Comportamento di CONVERSION_EXIT_MATN1_INPUT con MATNR a 18/40 (SI long material number)",
+    "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "sap": [
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Simplified Data Model in Inventory Management (MM-IM) — nota 2206980, 2238690, 2236753 (testi non letti) — https://help.sap.com/(file del programma) — NSDM 1.0, letta 2026-12-10.",
+      "says": "MATDOC contiene testata e posizioni dei documenti materiale; la compatibilità con le tabelle MKPF/MSEG/MARD è data da viste di compatibilità CDS (SAP Help «Archiving Material Documents», 2025.002); MBEW con storico MBEWH",
+      "why": "spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.",
+      "reread": false
+    },
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Long material number (MATNR a 40 caratteri) — nota 2267461, 2270396 (2267140 non confermata) — https://help.sap.com/(file del programma) — 2025 FPS02, letta 2026-12-10.",
+      "says": "Il numero materiale standard è di 18 caratteri; il formato esteso fino a 40 si attiva con MATNR_EXTERNAL (business function DIMP_SDUD/MGV_LAMA/IS_AD_MPN e report ENLM). Un dominio custom a 18 resta a 18: da verificare il comportamento di CONVERSION_EXIT_MATN1_INPUT",
+      "why": "spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.",
+      "reread": false
+    },
+    {
+      "type": "CR",
+      "ref": "MARA, stato di rilascio",
+      "says": "C1 NOT_TO_BE_RELEASED → I_Product, I_ProductProcurement, I_ProductQM, I_ProductSales, I_ProductStorage_2",
+      "why": "definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).",
+      "reread": false,
+      "source": "letto sul sistema S4H il 2026-12-10"
+    },
+    {
+      "type": "CR",
+      "ref": "MARD, stato di rilascio",
+      "says": "C1 NOT_TO_BE_RELEASED → I_ProductStorageLocationBasic",
+      "why": "definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).",
+      "reread": false,
+      "source": "letto sul sistema S4H il 2026-12-10"
+    },
+    {
+      "type": "CR",
+      "ref": "CONVERSION_EXIT_MATN1_INPUT, stato di rilascio",
+      "says": "C1 NOT_RELEASED (CR: classicAPI, B)",
+      "why": "definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).",
+      "reread": false,
+      "source": "letto sul sistema S4H il 2026-12-10"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10.",
+      "says": "A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore.",
+      "why": "base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).",
+      "reread": false
+    },
+    {
+      "type": "CR",
+      "ref": "I_MaterialStock_2 — C1 RELEASED; COMPOSITE, view entity su I_MaterialStock_Aggr",
+      "says": "Quantità MatlWrhsStkQtyInMatlBaseUnit; granulare per data di registrazione (da sommare, filtro InventoryStockType); nessun campo valore",
+      "why": "è il successore delle quantità di MARD",
+      "reread": false,
+      "source": "letto sul sistema S4H il 2026-12-10"
+    },
+    {
+      "type": "CR",
+      "ref": "I_ProductStorageLocationBasic — C0 e C1 RELEASED; BASIC su P_ProductStorageLocationBasic",
+      "says": "Chiavi Product, Plant, StorageLocation; nessuna quantità di stock",
+      "why": "successore indicato dal sistema per MARD (non per le quantità)",
+      "reread": false,
+      "source": "letto sul sistema S4H il 2026-12-10"
+    },
+    {
+      "type": "CR",
+      "ref": "I_Product — C0 e C1 RELEASED",
+      "says": "Product, ProductType, ProductGroup, IsMarkedForDeletion, ProductOldID",
+      "why": "successore di MARA",
+      "reread": false,
+      "source": "letto sul sistema S4H il 2026-12-10"
+    },
+    {
+      "type": "CR",
+      "ref": "DTEL WERKS_D e LGORT_D — C1 RELEASED",
+      "says": "Utilizzabili in sviluppo cloud e key user, nessun successore",
+      "why": "i tipi di stabilimento e magazzino usati dai moduli sono rilasciati",
+      "reread": false,
+      "source": "letto sul sistema S4H il 2026-12-10"
+    }
+  ],
+  "alternatives": [
+    "**ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG. Resta una scelta per il decommissioning solo con segnali di non uso.",
+    "**STANDARD_FIRST (back to standard):** Nessuna funzione standard SAP che copra il bisogno è stata individuata con una fonte; non è la prima perché senza parità approvata la riga 10 non si applica.",
+    "**KEY_USER_LEVEL_A (Key User extensibility):** Nessun punto di estensione/campo/UI adaptation key user pertinente letto; il key user non scrive logica di questo tipo (nessuna capacità di scrittura ARC-1 per il key user: passaggio manuale).",
+    "**SIDE_BY_SIDE_BTP_ABAP / SIDE_BY_SIDE_CF / SIDE_BY_SIDE_KYMA:** Nessun segnale che lo richieda: nessun utente non SAP, nessun hub multi-sistema, nessuna cadenza indipendente; i dati sono in S/4 e serve consistenza locale. Costo e dipendenze (connessione ARC-1 dedicata, identità, confine rilasciato) molto più alti. Per il livello A su BTP servirebbe la prova di proprietà dati, consistenza, transazione, identità, ciclo di vita, runtime e ritiro (invarianti 7–8 dello skill).",
+    "**HYBRID:** Nessuna responsabilità da separare tra on-stack e side-by-side.",
+    "**WRAPPER_CLASSIC / WRAPPER_INTERNAL:** Un wrapper classico (A consumer + B wrapper) richiede una classic API B per il tocco; per le tabelle non rilasciate non esiste (leggere una tabella C non è B). WRAPPER_INTERNAL (A+C) solo come eccezione governata a tempo: non è obiettivo A/B.",
+    "**B_KEEP_PRIVATE / MECHANICAL_REMEDIATION (livello B):** Non raggiungibile con la sola correzione meccanica: nessun quick fix ATC disponibile (nessun finding ATC, 4 quick fix provati sugli avvisi di sintassi senza proposta: ) e nessuna classic API B per i tocchi non rilasciati.",
+    "**CUSTOM_API_RELEASE:** Nessuna API custom stabile da rilasciare: la dipendenza non rilasciata è un oggetto SAP, non un'API del cliente."
+  ],
+  "decisions": [
+    "D_ABAP_CLOUD_TARGET",
+    "D_MATNR_LENGTH"
+  ],
+  "firstOption": "Riscrittura in ABAP Cloud su viste e BDEF rilasciati",
+  "firstOptionCode": "ON_STACK_LEVEL_A",
+  "options": [
+    {
+      "code": "ON_STACK_LEVEL_A",
+      "title": "Riscrittura in ABAP Cloud su viste e BDEF rilasciati",
+      "scores": {
+        "level": 5,
+        "effort": 3,
+        "risk": 4,
+        "businessImpact": 4,
+        "dependencies": 3,
+        "upgradeSustainability": 5,
+        "cost": 3
+      }
+    },
+    {
+      "code": "SIDE_BY_SIDE_BTP",
+      "title": "Estensione separata su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)",
+      "scores": {
+        "level": 4,
+        "effort": 1,
+        "risk": 2,
+        "businessImpact": 2,
+        "dependencies": 1,
+        "upgradeSustainability": 4,
+        "cost": 1
+      }
+    }
+  ],
+  "evidence": [
+    "docs/program/estimate/ZNOVA_MM.md",
+    "docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json",
+    "docs/program/research/CR_DISCOVER/09-followup/fields-all.md",
+    "docs/program/research/CR_DISCOVER/sap-reads-summary.md",
+    "docs/program/objects/MM_UTIL.md"
+  ],
+  "doubts": [
+    "Chi chiama i moduli (scanner dei magazzinieri? commento del 2º modulo: «formato esterno degli scanner»)",
+    "Comportamento di CONVERSION_EXIT_MATN1_INPUT con MATNR a 18/40 (SI long material number)",
+    "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+  ],
+  "review": null
+}

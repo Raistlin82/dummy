@@ -1,0 +1,256 @@
+{
+  "unit": "FI_CUSTOMER_ITEMS",
+  "package": "ZNOVA_FI",
+  "title": "Partite aperte e compensate dei clienti",
+  "objects": [
+    "CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS",
+    "INTF ZIF_NOVA_FI_ITEMS"
+  ],
+  "functional": "La classe implementa l'interfaccia ZIF_NOVA_FI_ITEMS e restituisce le partite di un cliente in una società: le partite aperte (da BSID) e quelle compensate negli ultimi due anni (da BSAD), con un indicatore «aperta». Chi la usa e quando: owner e utenti non noti; nessun chiamante della classe (l'interfaccia ha come unica implementazione la classe). Ipotesi: contabilità clienti / recupero crediti. Impatti: la lettura delle partite compensate usa l'anno solare (SY-DATUM meno uno) come filtro sull'esercizio (r. 18): equivale all'esercizio solo se l'esercizio coincide con l'anno solare — da verificare con il responsabile contabilità.",
+  "technical": "CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS (26 righe): metodo ZIF_NOVA_FI_ITEMS~GET_ITEMS con due SELECT (BSID r. 11–15, BSAD r. 19–24). INTF ZIF_NOVA_FI_ITEMS (15 righe): tipo TY_ITEM (BELNR, GJAHR, BUZEI, DMBTR, OPEN) e metodo GET_ITEMS (IV_BUKRS, IV_ACCOUNT → TY_ITEMS). Tabelle: BSID (partite aperte clienti), BSAD (partite compensate clienti). Chiamate: Nessuna.",
+  "asIs": {
+    "why": "Oggi è a livello Unknown. Usa tabelle SAP di cui il sistema non dà lo stato di rilascio: il livello non è determinabile, provvisoriamente C. Il livello è provvisorio: l'ATC non ha processato oggetti.",
+    "findings": [
+      "CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS, r. 12 e 20: Controllo di sintassi, avviso SELECT (533): «Use the associated entity BSID_VIEW» / «BSAD_VIEW». BSID e BSAD senza contratto API sul sistema e assenti nel Cloudification Repository: stato di rilascio mancante. Quick fix provato su r. 12: nessuna proposta."
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, in ABAP Cloud, con API rilasciate.",
+    "how": "Riscrittura su I_OperationalAcctgDocItem al posto degli oggetti SAP non rilasciati.",
+    "when": "In wave dopo le decisioni comuni sul pacchetto ABAP Cloud.",
+    "priority": "media",
+    "prerequisites": [
+      "Decisione sul pacchetto ABAP Cloud di destinazione e sulla versione linguistica",
+      "ATC funzionante sul sistema per misurare il livello"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "applicable": true,
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Cosa dice SAP: I_OperationalAcctgDocItem sono C1 RELEASED, letti sul sistema S4H il 2026-12-10"
+        },
+        "EFFORT": {
+          "score": 4,
+          "source": "Ipotesi: circa 41 righe lette da riscrivere"
+        },
+        "RISK": {
+          "score": 4,
+          "source": "Ipotesi: nessun test né dato d'uso disponibili"
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Ipotesi: owner e utenti non noti, nessun dato d'uso (Analisi funzionale)"
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "Fatto: pacchetto ABAP Cloud di destinazione non approvato (decisione aperta)"
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Cosa dice SAP: contratto C1 RELEASED dei successori; ipotesi sul resto"
+        },
+        "COST": {
+          "score": 4,
+          "source": "Ipotesi: segue l'impegno"
+        }
+      },
+      "name": "Sullo stack in ABAP Cloud",
+      "summary": "Riscrittura in ABAP Cloud su I_OperationalAcctgDocItem (rilasciate).",
+      "pros": [
+        "API rilasciate con contratto stabile",
+        "Stessa transazione e consistenza locale"
+      ],
+      "cons": [
+        "Richiede il pacchetto ABAP Cloud di destinazione (decisione aperta)"
+      ],
+      "effort": "basso",
+      "risk": "basso"
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "level": "A",
+      "applicable": true,
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Ipotesi: il livello A su BTP richiede la prova di proprietà dati, consistenza, transazione, identità, ciclo di vita e ritiro (invarianti della skill)"
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: nuova app, connessione e identità (circa 41 righe lette da rifare)"
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: nessun requisito non SAP o multi-sistema, ma servono consistenza e identità"
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: owner e utenti non noti"
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Ipotesi: connessione ARC-1 dedicata, identità, confine rilasciato; i dati sono in S/4 e serve consistenza locale (Analisi funzionale)"
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi"
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: nuovo ambiente BTP"
+        }
+      },
+      "name": "Estensione separata su SAP BTP",
+      "summary": "Nuova applicazione su SAP BTP (ABAP environment o CAP) che legge e scrive i dati di S/4HANA tramite interfacce rilasciate.",
+      "pros": [
+        "Ciclo di rilascio indipendente dal sistema S/4HANA"
+      ],
+      "cons": [
+        "Connessione, identità e consistenza da costruire",
+        "Nessun requisito che lo richieda (utenti non SAP, più sistemi, cadenza indipendente): nessuna evidenza"
+      ],
+      "effort": "alto",
+      "risk": "alto"
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Nessuna funzione standard identificata."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso: non ci sono dati d'uso (SCMON/SUSG non attivi) e le sole assenze di chiamanti non provano il non uso."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Raccomandata la strada «On-stack livello A: riscrittura in ABAP Cloud su viste e behavior definition rilasciate»: porta le dipendenze su API rilasciate e si può realizzare nello stesso sistema, in una transazione. Il livello A è provvisorio finché non c'è un pacchetto ABAP Cloud approvato e un ATC funzionante."
+  },
+  "firstVsSecond": "L'on-stack batte il side-by-side perché i dati sono in S/4HANA e serve consistenza locale: il side-by-side costa di più in impegno, dipendenze e costo e non c'è nessun requisito che lo giustifichi.",
+  "reversal": "Se nascessero requisiti di utenti non SAP, più sistemi o cadenza di rilascio indipendente (oggi nessuna evidenza), il side-by-side diventerebbe confrontabile. Se la decisione sul pacchetto ABAP Cloud non creasse un pacchetto dedicato, l'on-stack a livello A non sarebbe dimostrabile.",
+  "reasoning": "Il livello di partenza viene dallo stato di rilascio degli oggetti usati, letto sul sistema, e dal controllo di sintassi, perché l'ATC non ha processato oggetti. BSID e BSAD: nessun contratto API sul sistema (lista vuota) e assenti nel Cloudification Repository → stato di rilascio mancante, non è un D. Il controllo di sintassi indica «Use the associated entity BSID_VIEW / BSAD_VIEW» (SELECT 533, r. 12 e 20). Livello peggiore noto provvisorio: C. ATC non processato. La strada on-stack a livello A è la prima perché i dati sono in S/4HANA e i successori sono rilasciati.",
+  "unverified": [
+    "Livello di BSID/BSAD: nessun contratto API; BSID_VIEW/BSAD_VIEW come DDLS rispondono HTTP 400 alla lettura dello stato di rilascio, come TABL nessun contratto.",
+    "Comportamento di una SELECT su BSID/BSAD in S/4HANA 2025 (viste di compatibilità su ACDOCA): non verificato; ID e testo del Simplification Item non letti.",
+    "Filtro sull'esercizio come anno solare (r. 18).",
+    "ATC con la variante di valutazione: 0 oggetti processati, rilievi sconosciuti (non zero)",
+    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)"
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "sap": [
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Simplified data model in Financials (partite aperte/compensate BSID, BSAD, BSIK, BSAK, BSIS) — nota 2332030 citata (contenuto non letto); 2270333 e 2221298 NON confermate — https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361879265.html — letta 2026-12-10.",
+      "says": "ID e testo del SI non letti; il controllo di sintassi del sistema suggerisce le entità BSID_VIEW … BSIS_VIEW; successore rilasciato I_OperationalAcctgDocItem (C1 RELEASED sul sistema)",
+      "why": "spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.",
+      "reread": false
+    },
+    {
+      "type": "CR",
+      "ref": "BSID — letto sul sistema S4H il 2026-12-10",
+      "says": "nessun contratto API (lista vuota)",
+      "why": "definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).",
+      "reread": false
+    },
+    {
+      "type": "CR",
+      "ref": "BSAD — letto sul sistema S4H il 2026-12-10",
+      "says": "nessun contratto API (lista vuota)",
+      "why": "definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).",
+      "reread": false
+    },
+    {
+      "type": "GUIDE",
+      "ref": "Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10.",
+      "says": "A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore.",
+      "why": "base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).",
+      "reread": false
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository: BSID, BSAD — Cloudification Repository (SAP/abap-atc-cr-cv-s4hc), letto dal ricercatore il 2026-12-10",
+      "says": "BSID, BSAD: nessun record nel dataset di release (stato non determinabile da questa fonte); candidato rilasciato: I_OperationalAcctgDocItem (released, livello A, componente FI-FIO-GL-IS)",
+      "why": "Il Cloudification Repository non dà un livello per la tabella: il livello resta Unknown, provvisoriamente C.",
+      "reread": false
+    },
+    {
+      "type": "CR",
+      "ref": "I_OPERATIONALACCTGDOCITEM, campi di compensazione (DDL letto nel follow-up) — letto sul sistema S4H il 2026-12-10",
+      "says": "ClearingAccountingDocument e ClearingDocFiscalYear sono presenti ma DEPRECATI; successori ClearingJournalEntry e ClearingJournalEntryFiscalYear. Presenti ClearingDate (← AUGDT), Customer (← KUNNR), IsOpenItemManaged.",
+      "why": "Orienta la mappatura dei campi di compensazione.",
+      "reread": false
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3752345 (richiede 3762392), quick fix del check «Usage of APIs» — citata nel blog ATC ba-p/14186130 del 26/08/2025, letta dal ricercatore il 2026-12-10; la nota su me.sap.com non è leggibile",
+      "says": "Il quick fix copre solo le SELECT dirette su tabelle standard con un CDS successore e tutti i campi mappabili.",
+      "why": "Spiega perché nessun quick fix è stato proposto: senza finding ATC non c'è un campione, e i quick fix provati sugli avvisi di sintassi non hanno dato proposte.",
+      "reread": false
+    },
+    {
+      "type": "HELP",
+      "ref": "SAP ABAP Keyword Documentation, ABAP Language Versions (ABENABAP_LANGUAGE_VERSIONS), https://help.sap.com/doc/abapdocu_latest_index_htm — letto dal ricercatore il 2026-12-10",
+      "says": "La versione linguistica «ABAP for Cloud Development» limita le istruzioni e gli oggetti utilizzabili.",
+      "why": "Il codice del cliente è in ABAP Standard: il livello A on-stack richiede un pacchetto con questa versione linguistica.",
+      "reread": false
+    }
+  ],
+  "levelNow": "Unknown",
+  "levelReachable": "A",
+  "route": "ON_STACK_LEVEL_A",
+  "status": "TO_ADAPT",
+  "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C)",
+  "decisions": [
+    "D_ABAP_CLOUD_TARGET"
+  ],
+  "firstOption": "On-stack livello A: riscrittura in ABAP Cloud su viste e behavior definition rilasciate",
+  "firstOptionCode": "ON_STACK_LEVEL_A",
+  "options": [
+    {
+      "code": "ON_STACK_LEVEL_A",
+      "title": "On-stack livello A: riscrittura in ABAP Cloud su viste e behavior definition rilasciate",
+      "scores": {
+        "level": 5,
+        "effort": 4,
+        "risk": 4,
+        "businessImpact": 4,
+        "dependencies": 3,
+        "upgradeSustainability": 5,
+        "cost": 4
+      }
+    },
+    {
+      "code": "SIDE_BY_SIDE_BTP",
+      "title": "Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)",
+      "scores": {
+        "level": 4,
+        "effort": 1,
+        "risk": 2,
+        "businessImpact": 2,
+        "dependencies": 1,
+        "upgradeSustainability": 4,
+        "cost": 1
+      }
+    }
+  ],
+  "evidence": "BSID e BSAD: nessun contratto API sul sistema (lista vuota) e assenti nel Cloudification Repository → stato di rilascio mancante, non è un D. Il controllo di sintassi indica «Use the associated entity BSID_VIEW / BSAD_VIEW» (SELECT 533, r. 12 e 20). Livello peggiore noto provvisorio: C. ATC non processato. Fonti: docs/program/estimate/ZNOVA_FI.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova_fi/zcl_nova_fi_customer_items.clas.abap, znova_fi/zif_nova_fi_items.intf.abap",
+  "doubts": [
+    "Livello di BSID/BSAD: nessun contratto API; BSID_VIEW/BSAD_VIEW come DDLS rispondono HTTP 400 alla lettura dello stato di rilascio, come TABL nessun contratto.",
+    "Comportamento di una SELECT su BSID/BSAD in S/4HANA 2025 (viste di compatibilità su ACDOCA): non verificato; ID e testo del Simplification Item non letti.",
+    "Filtro sull'esercizio come anno solare (r. 18)."
+  ],
+  "review": null
+}

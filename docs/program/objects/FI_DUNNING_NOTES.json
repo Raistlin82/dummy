@@ -1,0 +1,332 @@
+{
+  "unit": "FI_DUNNING_NOTES",
+  "package": "ZNOVA_FI",
+  "title": "Riferimento del sollecito sul documento contabile",
+  "objects": [
+    "PROG ZNOVA_FI_DUNNING_NOTES",
+    "PROG ZNOVA_FI_DUNNING_NOTES_TOP"
+  ],
+  "functional": "Report del 2011 del team incassi: legge le partite cliente sollecitate in una data (BSID, campo data ultimo sollecito MADAT) e, se la casella di aggiornamento è attiva, scrive nel campo riferimento (XBLNR) del documento contabile (BKPF) il testo «DUN<data>». Poi stampa documento, esercizio e testo. Chi lo usa e quando: team incassi (commento nel sorgente), frequenza non nota; nessuna transazione né SUBMIT, nessun dato d'uso. Impatti: è l'unico oggetto del package che scrive direttamente su una tabella SAP (livello D). La scrittura sostituisce il riferimento esistente del documento senza controllo (r. 30): se il campo contiene già un riferimento utile, viene perso — da verificare con il team incassi. Ipotesi: l'UPDATE diretto non passa dai controlli e dalla cronologia modifiche del documento.",
+  "technical": "PROG ZNOVA_FI_DUNNING_NOTES (36 righe): PARAMETERS P_BUKRS, P_LAUFD, P_UPD (casella); FORM READ_DUNNED_ITEMS (SELECT su BSID, r. 20–23) e FORM MARK_DOCUMENTS (UPDATE BKPF r. 30–33, WRITE r. 35). INCLUDE ZNOVA_FI_DUNNING_NOTES_TOP (12 righe): tipo TY_DUNNED e dati globali. Tabelle: BSID (lettura), BKPF (UPDATE di XBLNR). Chiamate: Nessuna.",
+  "asIs": {
+    "why": "Oggi è a livello D. Scrive direttamente su una tabella SAP non rilasciata: è il livello peggiore. Il livello è provvisorio: l'ATC non ha processato oggetti.",
+    "findings": [
+      "PROG ZNOVA_FI_DUNNING_NOTES, r. 30: UPDATE diretto su BKPF: scrittura su tabella SAP non rilasciata (C1 NOT_TO_BE_RELEASED). Secondo la mappa «Usage of APIs» dell'ATC la scrittura è un errore (livello D: deduzione, non confermata dall'ATC).",
+      "PROG ZNOVA_FI_DUNNING_NOTES, r. 20: Lettura di BSID: nessun contratto API; avviso di sintassi SELECT (533) «Use the associated entity BSID_VIEW». Interfaccia classica (PARAMETERS, WRITE)."
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, in ABAP Cloud, con API rilasciate.",
+    "how": "Riscrittura su I_JournalEntryTP, I_OperationalAcctgDocItem al posto degli oggetti SAP non rilasciati; l'interfaccia classica diventa abap2UI5 oppure RAP con Fiori elements.",
+    "when": "In wave dopo le decisioni comuni sul pacchetto ABAP Cloud e sull'interfaccia dei report.",
+    "priority": "alta",
+    "prerequisites": [
+      "Decisione sul pacchetto ABAP Cloud di destinazione e sulla versione linguistica",
+      "ATC funzionante sul sistema per misurare il livello",
+      "Decisione sull'interfaccia dei report e conferma di Basis sull'installazione trasportabile di abap2UI5"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "applicable": true,
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Cosa dice SAP: I_JournalEntryTP, I_OperationalAcctgDocItem sono C1 RELEASED, letti sul sistema S4H il 2026-12-10; il framework Z2UI5_* non è rilasciato SAP: il livello A dell'app va provato con l'ATC"
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Ipotesi: circa 48 righe lette da riscrivere più una nuova interfaccia"
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: la scrittura con Change è coperta (campi letti) ma da provare; livello di partenza D"
+        },
+        "BUSINESS": {
+          "score": 3,
+          "source": "Ipotesi: owner e utenti non noti, nessun dato d'uso (Analisi funzionale)"
+        },
+        "DEPENDENCIES": {
+          "score": 2,
+          "source": "Fatto: pacchetto ABAP Cloud e interfaccia dei report (decisioni aperte); abap2UI5 è installato solo nei package locali $ABAP2UI5_*, non trasportabili: per la produzione serve Basis"
+        },
+        "SUSTAINABILITY": {
+          "score": 3,
+          "source": "Fatto: abap2UI5 non è un'API rilasciata SAP (licenza MIT secondo il README); ipotesi sul resto"
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: segue l'impegno"
+        }
+      },
+      "name": "Sullo stack con interfaccia abap2UI5",
+      "summary": "Riscrittura in ABAP Cloud su I_JournalEntryTP, I_OperationalAcctgDocItem (rilasciate), con una nuova interfaccia al posto di PARAMETERS e WRITE.",
+      "pros": [
+        "API rilasciate con contratto stabile",
+        "Stessa transazione e consistenza locale"
+      ],
+      "cons": [
+        "Richiede il pacchetto ABAP Cloud di destinazione (decisione aperta)",
+        "L'interfaccia classica non è ammessa in ABAP Cloud"
+      ],
+      "effort": "medio",
+      "risk": "alto"
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "applicable": true,
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Cosa dice SAP: I_JournalEntryTP, I_OperationalAcctgDocItem sono C1 RELEASED, letti sul sistema S4H il 2026-12-10"
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: circa 48 righe lette da riscrivere più CDS, servizio e app Fiori elements"
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: la scrittura con Change è coperta (campi letti) ma da provare; livello di partenza D"
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Ipotesi: owner e utenti non noti, nessun dato d'uso (Analisi funzionale)"
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "Fatto: pacchetto ABAP Cloud e interfaccia dei report (decisioni aperte). Ipotesi: Fiori elements richiede ui5repo/FLP, oggi disattivati da configurazione (probe del 2026-12-05)"
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Cosa dice SAP: contratto C1 RELEASED dei successori; ipotesi sul resto"
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: segue l'impegno"
+        }
+      },
+      "name": "Sullo stack con RAP e Fiori elements",
+      "summary": "Riscrittura in ABAP Cloud su I_JournalEntryTP, I_OperationalAcctgDocItem (rilasciate), con una nuova interfaccia al posto di PARAMETERS e WRITE.",
+      "pros": [
+        "API rilasciate con contratto stabile",
+        "Stessa transazione e consistenza locale"
+      ],
+      "cons": [
+        "Richiede il pacchetto ABAP Cloud di destinazione (decisione aperta)",
+        "L'interfaccia classica non è ammessa in ABAP Cloud"
+      ],
+      "effort": "alto",
+      "risk": "alto"
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "level": "A",
+      "applicable": true,
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Ipotesi: il livello A su BTP richiede la prova di proprietà dati, consistenza, transazione, identità, ciclo di vita e ritiro (invarianti della skill)"
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: nuova app, connessione e identità (circa 48 righe lette da rifare)"
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: nessun requisito non SAP o multi-sistema, ma servono consistenza e identità"
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: owner e utenti non noti"
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Ipotesi: connessione ARC-1 dedicata, identità, confine rilasciato; i dati sono in S/4 e serve consistenza locale (Analisi funzionale)"
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi"
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: nuovo ambiente BTP"
+        }
+      },
+      "name": "Estensione separata su SAP BTP",
+      "summary": "Nuova applicazione su SAP BTP (ABAP environment o CAP) che legge e scrive i dati di S/4HANA tramite interfacce rilasciate.",
+      "pros": [
+        "Ciclo di rilascio indipendente dal sistema S/4HANA"
+      ],
+      "cons": [
+        "Connessione, identità e consistenza da costruire",
+        "Nessun requisito che lo richieda (utenti non SAP, più sistemi, cadenza indipendente): nessuna evidenza"
+      ],
+      "effort": "alto",
+      "risk": "alto"
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Nessuna funzione standard identificata con una fonte letta. STANDARD_FIRST: la cronologia solleciti è già tenuta dal processo standard (F150, storico sollecito per partita): marcare XBLNR potrebbe non servire — ipotesi da verificare col team incassi."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso: non ci sono dati d'uso (SCMON/SUSG non attivi) e le sole assenze di chiamanti non provano il non uso."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Raccomandata la strada «On-stack livello A con interfaccia abap2UI5»: porta le dipendenze su API rilasciate e si può realizzare nello stesso sistema, in una transazione. È un'ipotesi finché la decisione sull'interfaccia dei report è aperta. Il livello A è provvisorio finché non c'è un pacchetto ABAP Cloud approvato e un ATC funzionante."
+  },
+  "firstVsSecond": "abap2UI5 passa avanti perché costa meno (impegno e costo migliori) per un report interno piccolo, in linea con la raccomandazione della decisione sull'interfaccia dei report; RAP e Fiori elements è migliore sul livello, sulla sostenibilità e sull'impatto per il business. La distanza tra le due è corta: con i pesi fissi del metodo la seconda può superare la prima. Il side-by-side è dietro su impegno, dipendenze e costo.",
+  "reversal": "Se Basis non potesse installare abap2UI5 in un pacchetto trasportabile, o se l'ATC sul codice dell'app non lo desse a livello A, RAP e Fiori elements passerebbe avanti. Se una funzione standard SAP che copre il bisogno fosse provata con una fonte, il ritorno allo standard diventerebbe valutabile e il codice custom andrebbe al decommissioning. Se nascessero requisiti di utenti non SAP, più sistemi o cadenza indipendente, il side-by-side diventerebbe confrontabile.",
+  "reasoning": "Il livello di partenza viene dallo stato di rilascio degli oggetti usati, letto sul sistema, e dal controllo di sintassi, perché l'ATC non ha processato oggetti. UPDATE bkpf SET xblnr (r. 30): scrittura diretta su tabella SAP non rilasciata (C1 NOT_TO_BE_RELEASED). La regola «Usage of APIs» dell'ATC classifica la scrittura come errore (blog SAP ATC ba-p/14186130, letto 2026-12-10; mappa errore→D è una deduzione,). BSID: nessun contratto (Unknown), ma D già determinato dalla scrittura. ATC non processato: conferma pendente. La strada on-stack a livello A è la prima perché i dati sono in S/4HANA e i successori sono rilasciati.",
+  "unverified": [
+    "Ragione di business della marcatura XBLNR e se il processo standard di sollecito (F150, storico per partita) rende la marcatura inutile: ipotesi, nessuna fonte SAP letta.",
+    "Se si dovessero modificare anche i testi delle posizioni: le entità D_JournalEntryChangeGLItemP e D_JournalEntryChangeAPARItemP non sono state lette (qui non serve).",
+    "ATC con la variante di valutazione: 0 oggetti processati, rilievi sconosciuti (non zero)",
+    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)"
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "sap": [
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Simplified data model in Financials (partite aperte/compensate BSID, BSAD, BSIK, BSAK, BSIS) — nota 2332030 citata (contenuto non letto); 2270333 e 2221298 NON confermate — https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361879265.html — letta 2026-12-10.",
+      "says": "ID e testo del SI non letti; il controllo di sintassi del sistema suggerisce le entità BSID_VIEW … BSIS_VIEW; successore rilasciato I_OperationalAcctgDocItem (C1 RELEASED sul sistema)",
+      "why": "spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.",
+      "reread": false
+    },
+    {
+      "type": "CR",
+      "ref": "BKPF — letto sul sistema S4H il 2026-12-10",
+      "says": "C1 NOT_TO_BE_RELEASED → I_JournalEntry",
+      "why": "definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).",
+      "reread": false
+    },
+    {
+      "type": "CR",
+      "ref": "BSID — letto sul sistema S4H il 2026-12-10",
+      "says": "nessun contratto API (lista vuota)",
+      "why": "definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).",
+      "reread": false
+    },
+    {
+      "type": "CR",
+      "ref": "BDEF rilasciati I_SALESORDERTP, I_PURCHASEORDERTP_2, I_JOURNALENTRYTP — letto sul sistema S4H il 2026-12-10",
+      "says": "I_SALESORDERTP: create/update con _Item, _Partner, _Text, _PricingElement, _ScheduleLine; I_PURCHASEORDERTP_2: create/update/delete con _PurchaseOrderItem; I_JOURNALENTRYTP: Post, Reverse, Change, Validate",
+      "why": "indica la scrittura rilasciata disponibile (operazioni e limiti da verificare in plan).",
+      "reread": false
+    },
+    {
+      "type": "GUIDE",
+      "ref": "Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10.",
+      "says": "A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore.",
+      "why": "base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).",
+      "reread": false
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10.",
+      "says": "Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_*: pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili)",
+      "why": "alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.",
+      "reread": false
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository: BKPF — Cloudification Repository (SAP/abap-atc-cr-cv-s4hc), letto dal ricercatore il 2026-12-10",
+      "says": "BKPF: notToBeReleased, livello C; successore rilasciato I_JournalEntry (livello A, componente FI-FIO-GL-IS)",
+      "why": "Conferma che la tabella usata dall'unità non è rilasciata e indica il successore da usare.",
+      "reread": false
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository: BSID — Cloudification Repository (SAP/abap-atc-cr-cv-s4hc), letto dal ricercatore il 2026-12-10",
+      "says": "BSID: nessun record nel dataset di release (stato non determinabile da questa fonte); candidato rilasciato: I_OperationalAcctgDocItem (released, livello A, componente FI-FIO-GL-IS)",
+      "why": "Il Cloudification Repository non dà un livello per la tabella: il livello resta Unknown, provvisoriamente C.",
+      "reread": false
+    },
+    {
+      "type": "CR",
+      "ref": "R_JournalEntryTP, azione Change, D_JournalEntryChangeParameter — letto sul sistema S4H il 2026-12-10 (follow-up)",
+      "says": "Campi di testata modificabili: DocumentHeaderText (bktxt), DocumentReferenceID (xblnr1), JrnlEntryCntrySpecificRef1…5 e Date1…5; composizioni _GLItems e _APARItems (non lette).",
+      "why": "Conferma che la scrittura di XBLNR è coperta dall'azione Change di I_JournalEntryTP.",
+      "reread": false
+    },
+    {
+      "type": "HELP",
+      "ref": "SAP ABAP Keyword Documentation, ABAP Language Versions (ABENABAP_LANGUAGE_VERSIONS), https://help.sap.com/doc/abapdocu_latest_index_htm — letto dal ricercatore il 2026-12-10",
+      "says": "La versione linguistica «ABAP for Cloud Development» limita le istruzioni e gli oggetti utilizzabili.",
+      "why": "Il codice del cliente è in ABAP Standard: il livello A on-stack richiede un pacchetto con questa versione linguistica.",
+      "reread": false
+    }
+  ],
+  "levelNow": "D",
+  "levelReachable": "A",
+  "route": "ON_STACK_LEVEL_A",
+  "status": "TO_ADAPT",
+  "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: la cronologia solleciti è già tenuta dal processo standard (F150, storico sollecito per partita): marcare XBLNR potrebbe non servire — ipotesi da verificare col team incassi.",
+  "decisions": [
+    "D_ABAP_CLOUD_TARGET",
+    "D_UI_REPORTS"
+  ],
+  "firstOption": "On-stack livello A con interfaccia abap2UI5",
+  "firstOptionCode": "ON_STACK_LEVEL_A_ABAP2UI5",
+  "options": [
+    {
+      "code": "ON_STACK_LEVEL_A_ABAP2UI5",
+      "title": "On-stack livello A con interfaccia abap2UI5",
+      "scores": {
+        "level": 4,
+        "effort": 3,
+        "risk": 2,
+        "businessImpact": 3,
+        "dependencies": 2,
+        "upgradeSustainability": 3,
+        "cost": 3
+      }
+    },
+    {
+      "code": "ON_STACK_LEVEL_A_RAP_FIORI",
+      "title": "On-stack livello A con RAP e Fiori elements",
+      "scores": {
+        "level": 5,
+        "effort": 1,
+        "risk": 2,
+        "businessImpact": 4,
+        "dependencies": 3,
+        "upgradeSustainability": 5,
+        "cost": 1
+      }
+    },
+    {
+      "code": "SIDE_BY_SIDE_BTP",
+      "title": "Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)",
+      "scores": {
+        "level": 4,
+        "effort": 1,
+        "risk": 2,
+        "businessImpact": 2,
+        "dependencies": 1,
+        "upgradeSustainability": 4,
+        "cost": 1
+      }
+    }
+  ],
+  "evidence": "UPDATE bkpf SET xblnr (r. 30): scrittura diretta su tabella SAP non rilasciata (C1 NOT_TO_BE_RELEASED). La regola «Usage of APIs» dell'ATC classifica la scrittura come errore (blog SAP ATC ba-p/14186130, letto 2026-12-10; mappa errore→D è una deduzione, CR_DISCOVER-researcher-3-concetti.md §3). BSID: nessun contratto (Unknown), ma D già determinato dalla scrittura. ATC non processato: conferma pendente. Fonti: docs/program/estimate/ZNOVA_FI.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova_fi/znova_fi_dunning_notes.prog.abap, znova_fi/znova_fi_dunning_notes_top.prog.abap",
+  "doubts": [
+    "Ragione di business della marcatura XBLNR e se il processo standard di sollecito (F150, storico per partita) rende la marcatura inutile: ipotesi, nessuna fonte SAP letta.",
+    "Se si dovessero modificare anche i testi delle posizioni: le entità D_JournalEntryChangeGLItemP e D_JournalEntryChangeAPARItemP non sono state lette (qui non serve)."
+  ],
+  "review": null
+}

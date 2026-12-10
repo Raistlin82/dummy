@@ -1,0 +1,196 @@
+# Unità SD_DELIVERY_DUE — dossier
+
+- **Unità:** SD_DELIVERY_DUE
+- **Oggetti:** `PROG ZNOVA_SD_DELIVERY_DUE`
+- **Package:** ZNOVA_SD
+- **Livello oggi → raggiungibile:** C → A (provvisorio: l'ATC con ABAP_CLEAN_CORE_DEVELOPMENT non ha processato oggetti)
+- **Strada:** `ON_STACK_LEVEL_A`
+- **Prima opzione (firstOption):** Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 (`ON_STACK_LEVEL_A_ABAP2UI5`)
+- **Decisioni comuni:** D_ABAP_CLOUD_TARGET, D_UI_REPORTS
+- **Revisione A-02:** da fare
+- **Fonti dei dati:** stima del package (docs/program/estimate/ZNOVA_SD.md), letture SAP del 2026-12-10 (docs/program/research/CR_DISCOVER/), risposte del ricercatore, sorgenti in .nova-work/abap-mirror/S4H/src/znova_sd/
+
+## Analisi funzionale (processo di business, chi la usa, quando, impatti)
+
+- **Processo di business:** Report delle righe d'ordine non ancora consegnate per stabilimento, con lo stato di consegna. (descrizione del package: «Vendite: ordini, prezzi, fatturazione, credito, consegne, output, integrazioni e-shop»)
+- **Cosa fa il codice:** Report: righe d'ordine non ancora consegnate (VBAP per stabilimento, non rifiutate) con stato di consegna A/B da VBUP.
+- **Chi la usa:** Non noto; nessuna transazione o SUBMIT trovati.
+- **Quando:** Non noto.
+- **Impatti:** Report a video (WRITE): in ABAP Cloud va sostituito da una UI (abap2UI5 o RAP + Fiori elements).
+- **Owner di business:** non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20). Utenti e frequenza d'uso: non noti (nessun SCMON/SUSG, vedi docs/program/usage.md).
+
+## Codice e where-used (struttura, tabelle, chiamate, dipendenze, chiamanti, righe lette)
+
+- **Dimensione:** 38 righe. Cloni: nessuno (cloneOf = null). Righe lette dalla copia locale del sorgente: 38 in 1 file.
+- `znova_sd_delivery_due.prog.abap` — 38 righe; punti salienti (riga: testo): `13: SELECT vbeln, posnr, matnr, kwmeng, vrkme`; `25: SELECT vbeln, posnr, lfsta`
+- **Tabelle e oggetti SAP toccati (stato sul sistema S4H, contratti C0/C1/C3):** `TABL VBAP`: C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENTITEM; C3=NOT_RELEASED; `TABL VBUP`: C0=NOT_RELEASED; C1=NOT_RELEASED; C3=NOT_RELEASED.
+- **Istruzioni rilevate dall'inventario:** PARAMETERS, WRITE
+- **Touchpoint (dalla stima):** VBAP, VBUP: C.
+- **Chiamanti e dipendenze:** Nessuna transazione/SUBMIT.
+- **Versioni:** Per gli altri oggetti non è stato letto un file di versioni; l'autore di tutte le versioni noti è KEY2_ADMIN (stima del package).
+- **Limiti della ricerca:** la ricerca nel sorgente non è supportata dal backend (SADT_REST 020): chiamanti dentro modifiche o programmi del cliente non sono esclusi; cloni dello standard: nessuno (cloneOf = null).
+
+## Cosa dice SAP (una voce per fonte)
+
+1. **[SIMPLIFICATION_ITEM] Simplified Data Models in Sales and Distribution (SD) — nota 2198647 (testo non letto)**
+   - Fonte e data: https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/1a8702ed544f46be9b339b44d4580b6b/0652d1579b2bc37de10000000a4450e5.html — letta 2026-12-10
+   - Estratto: VBUK/VBUP non nel Cloudification Repository; spostamento degli stati verso VBAK/VBAP NON confermato da fonti lette (pagine BW-BCT elencano ancora VBUK/VBUP come sorgenti): da verificare
+   - Perché conta per l'unità: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
+2. **[CR] VBAP — stato di rilascio sul sistema S4H**
+   - Fonte e data: letto sul sistema S4H il 2026-12-10 (stato di rilascio sul sistema S4H; docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10)
+   - Estratto: C1 NOT_TO_BE_RELEASED → I_SalesDocumentItem
+   - Perché conta per l'unità: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
+3. **[CR] VBUK — stato di rilascio sul sistema S4H**
+   - Fonte e data: letto sul sistema S4H il 2026-12-10 (stato di rilascio sul sistema S4H; docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10)
+   - Estratto: C1 NOT_RELEASED, nessun successore dal sistema
+   - Perché conta per l'unità: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
+4. **[CR] VBUP — stato di rilascio sul sistema S4H**
+   - Fonte e data: letto sul sistema S4H il 2026-12-10 (stato di rilascio sul sistema S4H; docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10)
+   - Estratto: C1 NOT_RELEASED, nessun successore dal sistema
+   - Perché conta per l'unità: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
+5. **[CR] I_SALESDOCUMENTITEM — stato di rilascio sul sistema S4H**
+   - Fonte e data: letto sul sistema S4H il 2026-12-10 (stato di rilascio sul sistema S4H; docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10)
+   - Estratto: C0 e C1 RELEASED (A)
+   - Perché conta per l'unità: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
+6. **[GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399**
+   - Fonte e data: blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10
+   - Estratto: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore.
+   - Perché conta per l'unità: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
+7. **[GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app**
+   - Fonte e data: https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10
+   - Estratto: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili)
+   - Perché conta per l'unità: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
+8. **[CR] VBAP — Cloudification Repository (SAP/abap-atc-cr-cv-s4hc)**
+   - Fonte e data: letto dal ricercatore il 2026-12-10 (docs/program/research/CR_DISCOVER-researcher-1-tabelle.md, -1b-simplification.md, -2-api.md)
+   - Estratto: Cloudification Repository (ricercatore, 1/3 §2): notToBeReleased, C; successore I_SalesDocumentItem (released, A, SD-SLS).
+   - Perché conta per l'unità: Conferma da una seconda fonte (repository SAP) dello stato e del successore letti sul sistema.
+9. **[CR] VBUP — Cloudification Repository (SAP/abap-atc-cr-cv-s4hc)**
+   - Fonte e data: letto dal ricercatore il 2026-12-10 (docs/program/research/CR_DISCOVER-researcher-1-tabelle.md, -1b-simplification.md, -2-api.md)
+   - Estratto: Cloudification Repository (ricercatore, 1/3 §2 e 1b §2): VBUP non trovata (record assente).
+   - Perché conta per l'unità: Conferma da una seconda fonte (repository SAP) dello stato e del successore letti sul sistema.
+10. **[HELP] ABAP Cloud — released APIs: https://help.sap.com/doc/abapdocu_cp_index_htm/CLOUD/en-US/ABENRELEASED_APIS.html; versioni linguistiche: ABENABAP_LANGUAGE_VERSIONS (help.sap.com/doc/abapdocu_latest_index_htm)**
+   - Fonte e data: letto dal ricercatore il 2026-12-10 (researcher-1 §3 e researcher-3 §1); riferimento a D_UI_REPORTS: da verificare nella pagina
+   - Estratto: Solo estratto letto dal ricercatore: in ABAP for Cloud Development si usano solo API rilasciate. Il divieto di report, WRITE, ALV classica e dynpro è un'affermazione della decisione D_UI_REPORTS e delle fonti dell'analisi; il testo preciso della pagina non è stato riletto qui.
+   - Perché conta per l'unità: Spiega perché la UI del report va riprogettata e non solo la lettura dei dati.
+
+Note: le note SAP 3578329 e 3627152 non sono leggibili (me.sap.com): la sintesi viene dai blog SAP citati. I SAP Simplification Item sono indicati con le note della lista di preparazione; il testo dei SI non è stato letto (ID non letti).
+
+## Rilievi ATC (check, messaggio, priorità, quick fix, soluzione progettata)
+
+**L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED): i rilievi ATC di questa unità sono SCONOSCIUTI, non zero. Priorità dei messaggi: non misurata. Quick fix: nessuna proposta (4 quick fix provati sugli avvisi di sintassi di altre unità, 02-quickfix-sample-on-syntax-warnings.json, senza proposta; per questa unità nessun finding su cui provarlo).
+
+**Controllo di sintassi (03-syntax-*.json):**
+- PROG ZNOVA_SD_DELIVERY_DUE: passed, nessun avviso.
+
+**Rilievi dal codice (non ATC, dalla stima):** VBAP/VBUP non rilasciate.
+
+**Rilievi attesi dalla mappa «Usage of APIs» (dedotti, non misurati) e soluzione progettata:**
+
+| Oggetto SAP | Stato sul sistema | Rilievo atteso (deduzione) | Successore / API rilasciata | Soluzione progettata (pattern) |
+|---|---|---|---|---|
+| TABL VBAP | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENTITEM; C3=NOT_RELEASED | Usage of APIs: lettura di tabella non rilasciata (warning) | I_SalesDocumentItem | SELECT su I_SalesDocumentItem |
+| TABL VBUP | C0=NOT_RELEASED; C1=NOT_RELEASED; C3=NOT_RELEASED | Usage of APIs: lettura di tabella non rilasciata (warning) | nessun successore dal sistema | Stati di posizione come campi diretti di I_SalesDocumentItem (DeliveryStatus, SDProcessStatus) |
+
+La mappa dei messaggi sul livello (info→B, warning→C o D, error→D) è una deduzione dal blog SAP sull'ATC (ba-p/14186130, letto il 2026-12-10): il capitolo 5.1.2 della ABAP Extensibility Guide non è stato letto.
+
+## Ragionamento (dai fatti e dalle fonti al livello e alla strada)
+
+1. **Livello di partenza (C):** VBAP: C1 NOT_TO_BE_RELEASED (I_SalesDocumentItem); VBUP: C1 NOT_RELEASED, nessun successore dal sistema. SI VBUK/VBUP non confermato.
+2. **Strada:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (lettura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json.
+3. **Livello raggiungibile (A):** A con I_SalesDocumentItem (DeliveryStatus, TotalDeliveryStatus, Plant, Material, OrderQuantity, SalesDocumentRjcnReason: tutti nel file)
+
+## Opzioni
+
+Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno minore, rischio minore, impatto sul business minore, meno dipendenze e prerequisiti, più sostenibile negli upgrade, costo minore). Nessun peso: la classifica è ordinale, la prima è la firstOption. Ogni punteggio ha la sua fonte, altrimenti è «ipotesi».
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 (ON_STACK_LEVEL_A_ABAP2UI5) | 4 | 5 | 4 | 3 | 2 | 3 | 5 |
+| 2 | Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia RAP e Fiori elements (ON_STACK_LEVEL_A_RAP_FIORI) | 5 | 3 | 3 | 4 | 3 | 5 | 3 |
+| 3 | Estensione separata su SAP BTP (ABAP environment o CAP) (SIDE_BY_SIDE_BTP) | 4 | 1 | 2 | 2 | 1 | 4 | 1 |
+| — | STANDARD (back to standard) | non punteggiato: nessuna funzione standard identificata | | | | | | |
+| — | RETIRE (ritiro) | senza punteggio | | | | | | |
+
+**Fonti dei punteggi** (le sezioni citate sono di questo dossier):
+
+- **Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 (ON_STACK_LEVEL_A_ABAP2UI5)**
+  - Livello = 4 — CR: stato di rilascio dei successori (05-successors, api-state) (il framework Z2UI5 in $ABAP2UI5_* non è rilasciato: A dell'app da provare con ATC) (sezione Cosa dice SAP)
+  - Impegno = 5 — ipotesi da confermare: ipotesi dell'analisi su dimensione (38 righe) e dipendenze (sezione Codice e where-used)
+  - Rischio = 4 — ipotesi da confermare
+  - Impatto business = 3 — ipotesi da confermare (UI nuova per gli utenti)
+  - Dipendenze = 2 — fatto: installazione Basis per la produzione (sezione Decisione comune)
+  - Sostenibilità upgrade = 3 — ipotesi da confermare (il valore segue il rilascio dei successori letto sul sistema: sezione Cosa dice SAP)
+  - Costo = 5 — ipotesi da confermare: ipotesi dell'analisi su dimensione (38 righe) e dipendenze (sezione Codice e where-used)
+
+- **Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia RAP e Fiori elements (ON_STACK_LEVEL_A_RAP_FIORI)**
+  - Livello = 5 — CR: stato di rilascio dei successori (05-successors, api-state) (sezione Cosa dice SAP)
+  - Impegno = 3 — ipotesi da confermare: ipotesi dell'analisi su dimensione (38 righe) e dipendenze (sezione Codice e where-used)
+  - Rischio = 3 — ipotesi da confermare
+  - Impatto business = 4 — ipotesi da confermare (UI nuova per gli utenti)
+  - Dipendenze = 3 — ipotesi da confermare (dipendenze del codice: sezione Codice e where-used)
+  - Sostenibilità upgrade = 5 — ipotesi da confermare (il valore segue il rilascio dei successori letto sul sistema: sezione Cosa dice SAP)
+  - Costo = 3 — ipotesi da confermare: ipotesi dell'analisi su dimensione (38 righe) e dipendenze (sezione Codice e where-used)
+
+- **Estensione separata su SAP BTP (ABAP environment o CAP) (SIDE_BY_SIDE_BTP)**
+  - Livello = 4 — ipotesi da confermare (A su BTP richiederebbe prova di proprietà dati, consistenza, identità, ciclo di vita: non provata)
+  - Impegno = 1 — ipotesi da confermare: ipotesi dell'analisi su dimensione (38 righe) e dipendenze (sezione Codice e where-used)
+  - Rischio = 2 — ipotesi da confermare
+  - Impatto business = 2 — ipotesi da confermare
+  - Dipendenze = 1 — ipotesi da confermare (nuova app, connessione e identità)
+  - Sostenibilità upgrade = 4 — ipotesi da confermare
+  - Costo = 1 — ipotesi da confermare: ipotesi dell'analisi su dimensione (38 righe) e dipendenze (sezione Codice e where-used)
+
+**Strade:**
+- **On-stack ai livelli possibili:** Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 (ON_STACK_LEVEL_A_ABAP2UI5); Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia RAP e Fiori elements (ON_STACK_LEVEL_A_RAP_FIORI).
+- **Side-by-side su SAP BTP:** Estensione separata su SAP BTP (ABAP environment o CAP) (SIDE_BY_SIDE_BTP): punteggiata solo come ipotesi; nessun segnale la richiede (nessun utente non SAP, nessun hub multi-sistema, nessuna cadenza di rilascio indipendente).
+- **Back to standard:** nessuna funzione SAP (app, transazione o processo, con release e fonte) identificata che copra il bisogno: non punteggiato.
+- **Ritiro:** senza punteggio; nessun segnale di non uso.
+
+**Perché la prima batte la seconda:** Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 (ON_STACK_LEVEL_A_ABAP2UI5) è prima di Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia RAP e Fiori elements (ON_STACK_LEVEL_A_RAP_FIORI) (ordine della stima): vince su Impegno, Rischio, Costo; perde su Livello, Impatto business, Dipendenze, Sostenibilità upgrade. I punteggi sono ipotesi dell'analisi, tranne il livello, che viene dallo stato di rilascio letto sul sistema. I due casi sono vicini: la classifica va confermata in revisione (A-02).
+
+**Cosa cambierebbe la classifica:** Cambierebbe se D_ABAP_CLOUD_TARGET non fissa un pacchetto ABAP Cloud (il livello A non sarebbe dimostrabile), se si trova una funzione standard SAP che copre il bisogno (ritorno allo standard) o se compaiono dati d'uso che indicano il non uso (ritiro).
+
+## Alternative scartate (e perché)
+
+- **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.
+- **STANDARD_FIRST (back to standard):** Nessuna funzione standard SAP che copra il bisogno è stata individuata con una fonte; non è la prima perché senza parità approvata la riga 10 non si applica.
+- **KEY_USER_LEVEL_A (Key User extensibility):** Nessun punto di estensione/campo/UI adaptation key user pertinente letto; il key user non scrive logica di questo tipo (nessuna capacità di scrittura ARC-1 per il key user: passaggio manuale).
+- **SIDE_BY_SIDE_BTP_ABAP / SIDE_BY_SIDE_CF / SIDE_BY_SIDE_KYMA:** Nessun segnale che lo richieda: nessun utente non SAP, nessun hub multi-sistema, nessuna cadenza indipendente; i dati sono in S/4 e serve consistenza locale. Costo e dipendenze (connessione ARC-1 dedicata, identità, confine rilasciato) molto più alti. Per il livello A su BTP servirebbe la prova di proprietà dati, consistenza, transazione, identità, ciclo di vita, runtime e ritiro (invarianti 7–8 dello skill).
+- **HYBRID:** Nessuna responsabilità da separare tra on-stack e side-by-side.
+- **WRAPPER_CLASSIC / WRAPPER_INTERNAL:** Un wrapper classico (A consumer + B wrapper) richiede una classic API B per il tocco; per le tabelle non rilasciate non esiste (leggere una tabella C non è B). WRAPPER_INTERNAL (A+C) solo come eccezione governata a tempo: non è obiettivo A/B.
+- **B_KEEP_PRIVATE / MECHANICAL_REMEDIATION (livello B):** Non raggiungibile con la sola correzione meccanica: nessun quick fix ATC disponibile (nessun finding ATC, 4 quick fix provati sugli avvisi di sintassi senza proposta: 02-quickfix-sample-on-syntax-warnings.json) e nessuna classic API B per i tocchi non rilasciati.
+- **CUSTOM_API_RELEASE:** Nessuna API custom stabile da rilasciare: la dipendenza non rilasciata è un oggetto SAP, non un'API del cliente.
+
+Alternative scartate nel registro (objects.json): Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.
+
+## Decisione comune
+
+- **D_ABAP_CLOUD_TARGET — Pacchetto ABAP Cloud di destinazione e versione linguistica** (stato OPEN; decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente)
+  - Domanda: Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard.
+  - Raccomandazione: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC.
+- **D_UI_REPORTS — Interfaccia dei report interni: abap2UI5 o RAP + Fiori elements** (stato OPEN; decide: Architetto (A-02), Basis e responsabili di processo)
+  - Domanda: Come si sostituiscono schermata di selezione, WRITE/ALV e dynpro dei report (ABAP Cloud non ammette report, WRITE, ALV classica né dynpro)? abap2UI5 è installato in sviluppo nei package locali $ABAP2UI5_* (non trasportabili); per la produzione serve l'installazione da parte di Basis.
+  - Raccomandazione: ABAP2UI5 per i report di utilità interna; RAP + Fiori elements per le app di business; STANDARD dove la parità è provata. Prima: Basis conferma la strada di installazione di abap2UI5 per la produzione.
+- Non è un caso singolo: dopo le decisioni sopra l'unità entra in una wave del programma.
+
+## Dubbi
+
+- ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT: 0 oggetti processati (ATC_NO_OBJECTS_PROCESSED): rilievi sconosciuti, livello di partenza provvisorio; serve un ATC riuscito. Servirebbe: un ATC riuscito (SAP non ha processato oggetti con la variante).
+- Dati d'uso (SCMON/SUSG non attivi): utenti e frequenza non noti. Servirebbe: attivare SCMON/SUSG in produzione.
+- Owner di business non noto. Servirebbe: la risposta del responsabile di processo.
+- Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET). Servirebbe: la decisione D_ABAP_CLOUD_TARGET.
+
+Per le persone: confermare con il responsabile di processo che il report o la funzione sono ancora usati e da chi; confermare con Basis l'attivazione di SCMON/SUSG in produzione.
+
+## Mappa campo per campo (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| VBAP-VBELN | I_SalesDocumentItem.SalesDocument | letto nel DDL (09-followup/fields-all.md) |
+| VBAP-POSNR | I_SalesDocumentItem.SalesDocumentItem | letto nel DDL (09-followup/fields-all.md) |
+| VBAP-MATNR | I_SalesDocumentItem.Material | letto nel DDL (09-followup/fields-all.md) |
+| VBAP-KWMENG | I_SalesDocumentItem.OrderQuantity | letto nel DDL (09-followup/fields-all.md) |
+| VBAP-VRKME | I_SalesDocumentItem.OrderQuantityUnit | letto nel DDL (09-followup/fields-all.md) |
+| VBAP-WERKS | I_SalesDocumentItem.Plant | letto nel DDL (09-followup/fields-all.md) |
+| VBAP-ABGRU | I_SalesDocumentItem.SalesDocumentRjcnReason | letto nel DDL (09-followup/fields-all.md) |
+| VBUP-LFSTA | I_SalesDocumentItem.DeliveryStatus (o TotalDeliveryStatus) | letto nel DDL (09-followup/fields-all.md) |
