@@ -57,7 +57,7 @@
  {
   "step": "CR_DISCOVER",
   "kind": "ASSUMPTION",
-  "text": "Livello di partenza stimato: l'ATC (ABAP_CLEAN_CORE_DEVELOPMENT) non ha processato oggetti (ATC_NO_OBJECTS_PROCESSED), quindi i livelli di ogni unità derivano dallo stato di rilascio sul sistema (API_STATE) e dal controllo di sintassi, e sono provvisori fino a un ATC riuscito. Il livello dell'unità è il peggiore dei tocchi noti."
+  "text": "Livello di partenza stimato: l'ATC (ABAP_CLEAN_CORE_DEVELOPMENT) non ha processato oggetti (ATC_NO_OBJECTS_PROCESSED), quindi i livelli di ogni unità derivano dallo stato di rilascio sul sistema (API_STATE) e dal controllo di sintassi, e sono provvisori fino a un ATC riuscito. Il livello dell'unità è il peggiore dei tocchi noti. [Revisione: volumi aggiornati A 4, B 2, C 36, D 4, Unknown 5.]"
  },
  {
   "step": "CR_DISCOVER",
@@ -77,7 +77,7 @@
  {
   "step": "CR_DISCOVER",
   "kind": "ASSUMPTION",
-  "text": "Report con WRITE/dynpro senza tocchi SAP (OB_TEST_JSB) = B: tecnologia classica ammessa on-premise ma non ABAP Cloud. Classi e tipi DDIC che toccano solo oggetti rilasciati o propri = A provvisorio (LOGGER, LEGACY_MATNR_TYPES, FI_JOURNAL_READER, SD_ORDER_READER): versione linguistica ABAP for Cloud Development non provata; elementi di dati SAP generici (WERKS_D, LGORT_D, VBELN_VA…) non letti con API_STATE e non controllati dall'ATC."
+  "text": "SUPERATO dalla revisione: OB_TEST_JSB è ora Unknown (nessuna fonte letta per «report classico = B»; ATC non misurato). Testo precedente: Report con WRITE/dynpro senza tocchi SAP (OB_TEST_JSB) = B: tecnologia classica ammessa on-premise ma non ABAP Cloud. Classi e tipi DDIC che toccano solo oggetti rilasciati o propri = A provvisorio (LOGGER, LEGACY_MATNR_TYPES, FI_JOURNAL_READER, SD_ORDER_READER): versione linguistica ABAP for Cloud Development non provata; elementi di dati SAP generici (WERKS_D, LGORT_D, VBELN_VA…) non letti con API_STATE e non controllati dall'ATC."
  },
  {
   "step": "CR_DISCOVER",
@@ -127,7 +127,7 @@
  {
   "step": "CR_DISCOVER",
   "kind": "ASSUMPTION",
-  "text": "abap2UI5: installato in sviluppo nei package locali $ABAP2UI5_* (non trasportabili): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis."
+  "text": "abap2UI5: presente in sviluppo nei package locali $ABAP2UI5_* (ricerca a tetto di 50: presenza certa, completezza non provata; non trasportabili): per la produzione serve l'installazione da parte di Basis."
  },
  {
   "step": "CR_DISCOVER",
@@ -178,5 +178,45 @@
   "step": "CR_DISCOVER",
   "kind": "ASSUMPTION",
   "text": "I_MaterialStock_2 va sommata (granulare per data di registrazione) con filtro InventoryStockType; il valore di InventoryStockType per libero utilizzo e controllo qualità è un'ipotesi da confermare."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Conflitto tra fonti (revisione, rilievo 1): BAPI_PO_CHANGE, GUI_UPLOAD, GUI_DOWNLOAD, READ_TEXT, BAPI_SALESORDER_CHANGE, CONVERSION_EXIT_MATN1_INPUT sono C1 NOT_RELEASED sul sistema (API_STATE) e classicAPI (B) nel Cloudification Repository on_premise. Per la regola di sap-clean-core-atc (dataset della release; conflitto dichiarato con entrambe le fonti, mai il peggiore in silenzio) si tiene B e si dichiara «conflitto»; candidato alternativo C. MM_PO_UPLOAD e SD_ORDER_API restano B (provvisorio); l'esito dipende da nota 3627152 e ATC."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Tipi DDIC NOT_RELEASED (BAPI*, TLINE, RLGRAP, BDCDATA, BDCMSGCOLL): trattati in modo uniforme — registrati ma non determinano il livello (l'ATC «Usage of APIs» non controlla i tipi DDIC, blog SAP ATC ba-p/14186130)."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Regola Unknown/C unica: Unknown (peggiore noto provvisorio C) solo dove manca ogni stato di rilascio (BSID, BSAD, BSIK, BSAK, BSIS; MM02; OB_TEST_JSB senza misura ATC). SELECT(533) non è stato di rilascio; G2L accompagna oggetti con stato esplicito → C. EXEC SQL in lettura: C provvisorio, potrebbe essere D con l'ATC (FI_PAYMENT_LIST, MM_STOCK_QTY, OB_MIGRATION_1999)."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Candidati al ritiro: i segnali sono deboli e non discriminanti («nessun chiamante statico» vale per quasi tutto il perimetro; le date nei commenti non sono prova). Più deboli: OB_UNUSED_RFC (solo nome/commento), OB_MATNR_CONVERT e OB_STATUS_REPAIR (solo data e scopo nel commento). L'elenco è un'ipotesi per il decommissioning."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "SD_OUTPUT_MONITOR resta un caso singolo anche con la nuova decisione D_OUTPUT_MGMT: con Output Control il percorso è STANDARD_FIRST in due tempi (persona); con NAST non esiste una vista rilasciata né una classic API. I punteggi di livello sono ipotesi."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "NOT_CHECKED",
+  "text": "Strumenti NOVA (ZNOVA_USAGE_DRIVER, ZNOVA_USAGE_JOB, package ZNOVA_TOOLS): chiamano dinamicamente 38 unità del perimetro (non le OB_*) per farle «risultare usate» in SCMON/SUSG: nessun dato d'uso su quegli oggetti sarà affidabile senza escludere i job NOVA_USAGE_* e l'utente di prova. Il where-used statico non li mostra."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "NOT_CHECKED",
+  "text": "Simplification Item (ID, testo, versione) e stato della nota SAP 3627152 sul sistema: non letti; i livelli C/D che poggiano sulla mappa del blog SAP ATC sono provvisori. Elementi di dati classici (BELNR_D, BLART, VBELN_VA, MANDT, KSCHA, KWERT…) non verificati con API_STATE (solo WERKS_D, LGORT_D); attributo remote-enabled dei moduli funzione non verificato (TFDIR non leggibile); dynpro 0100 di SD_ORDER_ENTRY non letta; i 3 TTYP non hanno il tipo di riga letto."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "abap2UI5: la ricerca «Z2UI5*» ha raggiunto il tetto di 50 oggetti: presenza certa nei package locali $ABAP2UI5_*, completezza dell'installazione non provata."
  }
 ]

@@ -59,14 +59,15 @@
       "SD_ORDER_UPLOAD",
       "SD_OUTPUT_MONITOR",
       "SD_PRICE_LIST",
-      "SD_PRICING_REPORT"
+      "SD_PRICING_REPORT",
+      "LEGACY_MATNR_TYPES"
     ],
     "status": "OPEN"
   },
   {
     "id": "D_UI_REPORTS",
     "title": "Interfaccia dei report interni: abap2UI5 o RAP + Fiori elements",
-    "question": "Come si sostituiscono schermata di selezione, WRITE/ALV e dynpro dei report (ABAP Cloud non ammette report, WRITE, ALV classica né dynpro)? abap2UI5 è installato in sviluppo nei package locali $ABAP2UI5_* (non trasportabili); per la produzione serve l'installazione da parte di Basis.",
+    "question": "Come si sostituiscono schermata di selezione, WRITE/ALV e dynpro dei report (ABAP Cloud non ammette report, WRITE, ALV classica né dynpro)? abap2UI5 è presente (presenza certa, completezza non provata: ricerca a tetto di 50) nei package locali $ABAP2UI5_* (non trasportabili); per la produzione serve l'installazione da parte di Basis.",
     "options": [
       {
         "id": "ABAP2UI5",
@@ -133,7 +134,7 @@
   {
     "id": "D_MATNR_LENGTH",
     "title": "Numero materiale esteso (40 caratteri)",
-    "question": "Il numero materiale esteso sarà attivato (MATNR_EXTERNAL)? Il dominio custom ZNOVA_MATNR18 e il codice a 18 caratteri andrebbero allargati.",
+    "question": "Il numero materiale esteso sarà attivato (MATNR_EXTERNAL)? Il dominio custom ZNOVA_MATNR18 e il codice a 18 caratteri andrebbero allargati. Anche il codice di MM_PO_UPLOAD (ty_line-matnr c18), SD_ORDER_UPLOAD (matnr c18 passato alla BAPI) e MM_MATERIAL_LABELS (colonne fisse da 18) assume 18 caratteri.",
     "options": [
       {
         "id": "STAY_18",
@@ -150,14 +151,17 @@
       "LEGACY_MATNR_TYPES",
       "MM_UTIL",
       "MM_MATERIAL",
-      "SD_PRICE_LIST"
+      "SD_PRICE_LIST",
+      "MM_PO_UPLOAD",
+      "SD_ORDER_UPLOAD",
+      "MM_MATERIAL_LABELS"
     ],
     "status": "OPEN"
   },
   {
     "id": "D_USAGE_DATA",
     "title": "Dati d'uso per confermare i candidati al ritiro",
-    "question": "Senza SCMON/SUSG nessun candidato al ritiro è provato. Si attivano la raccolta d'uso in produzione e il confronto prima del decommissioning?",
+    "question": "Senza SCMON/SUSG nessun candidato al ritiro è provato. Si attivano la raccolta d'uso in produzione e il confronto prima del decommissioning? ATTENZIONE: ZNOVA_USAGE_DRIVER e il job ZNOVA_USAGE_JOB (package ZNOVA_TOOLS, strumenti NOVA) chiamano dinamicamente 38 unità del perimetro «affinché risultino usate» in SCMON/SUSG (non le 8 unità OB_*); i dati d'uso di quegli oggetti sarebbero falsati.",
     "options": [
       {
         "id": "ACTIVATE_SUSG",
@@ -168,7 +172,7 @@
         "text": "Mandare i candidati al programma di decommissioning con quarantena e ripristino, usando le prove disponibili (nessun chiamante, versioni, sintassi)"
       }
     ],
-    "recommendation": "ACTIVATE_SUSG, poi decommissioning con quarantena; mai ritiro sulla sola assenza di dati.",
+    "recommendation": "ACTIVATE_SUSG, poi decommissioning con quarantena; mai ritiro sulla sola assenza di dati. Prima di leggere gli snapshot: escludere dall'analisi d'uso i job NOVA_USAGE_* (JOB_OPEN/JOB_CLOSE) e l'utente di prova; considerare affidabili solo le tracce non generate dal driver. Per i candidati OB_* il driver non interferisce (non sono nel suo piano).",
     "decider": "Basis (raccolta) e responsabili di processo (conferma uso)",
     "units": [
       "MM_MVT_TEXT_FIX",
@@ -182,7 +186,47 @@
       "OB_TEST_JSB",
       "SD_CHECK_ORDER_EXIT"
     ],
-    "status": "OPEN"
+    "status": "OPEN",
+    "driverCoveredUnits": [
+      "SD_PRICING_REPORT",
+      "SD_ORDER_STATUS",
+      "SD_OUTPUT_MONITOR",
+      "SD_CREDIT_CHECK",
+      "SD_ORDER_UPLOAD",
+      "SD_ORDER_MONITOR",
+      "SD_BILLING_RUN",
+      "SD_PRICE_LIST",
+      "SD_DELIVERY_DUE",
+      "SD_CHECK_ORDER_EXIT",
+      "SD_ORDER_PRICE_RFC",
+      "SD_PRICING",
+      "SD_DOC_FLOW",
+      "SD_ORDER_API",
+      "SD_CUSTOMER",
+      "SD_TOP_CUSTOMERS",
+      "SD_ORDER_DAO",
+      "SD_ORDER_READER",
+      "MM_GOODS_MVT_LIST",
+      "MM_PO_UPLOAD",
+      "MM_INVENTORY_LIST",
+      "MM_MATERIAL_LABELS",
+      "MM_MASS_CHANGE",
+      "MM_UTIL",
+      "MM_STOCK_QTY",
+      "MM_MATERIAL",
+      "MM_VALUATION",
+      "MM_PURCHASING",
+      "FI_OPEN_ITEMS",
+      "FI_VENDOR_AGING",
+      "FI_DOC_REPORT",
+      "FI_DUNNING_NOTES",
+      "FI_PAYMENT_LIST",
+      "FI_POSTING",
+      "FI_CUSTOMER_ITEMS",
+      "FI_CREDIT_EXPOSURE",
+      "FI_GL_ACCOUNTS",
+      "FI_JOURNAL_READER"
+    ]
   },
   {
     "id": "D_RFC_CONSUMERS",
@@ -203,6 +247,27 @@
     "units": [
       "OB_UNUSED_RFC",
       "SD_ORDER_PRICE_RFC"
+    ],
+    "status": "OPEN"
+  },
+  {
+    "id": "D_OUTPUT_MGMT",
+    "title": "Gestione dell'output: Output Control o NAST",
+    "question": "Il cliente ha adottato (o adotterà) SAP Output Control (output management S/4HANA) o gestisce ancora i messaggi con la condition technique NAST? SD_OUTPUT_MONITOR legge NAST (messaggi in errore).",
+    "options": [
+      {
+        "id": "OUTPUT_CONTROL",
+        "text": "Adottare Output Control: il monitor degli output è standard (STANDARD_FIRST in due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning)"
+      },
+      {
+        "id": "KEEP_NAST",
+        "text": "Restare su NAST: non esiste vista rilasciata di lettura (I_NastOutputMessage e I_OutputRequest assenti nel CR) né classic API: serve una ricerca/costruzione della fonte"
+      }
+    ],
+    "recommendation": "OUTPUT_CONTROL se il processo lo permette (SI nota 2228611, non letta); l'unità resta un caso singolo in entrambi i casi perché il programma non ha un successore automatico.",
+    "decider": "Basis e responsabile output/processo con l'architetto",
+    "units": [
+      "SD_OUTPUT_MONITOR"
     ],
     "status": "OPEN"
   }

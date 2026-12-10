@@ -8,6 +8,16 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 **Limiti che valgono per tutte le unità.** (1) ATC lanciato con ABAP_CLEAN_CORE_DEVELOPMENT ma SAP non ha processato alcun oggetto (ATC_NO_OBJECTS_PROCESSED): i finding sono SCONOSCIUTI, non zero; i livelli di partenza sono stimati dallo stato di rilascio sul sistema (API_STATE) e dal controllo di sintassi, quindi provvisori. (2) Nessun dato d'uso (SCMON/SUSG non attivi). (3) Cloni dello standard: nessuno. (4) Ricerca nel sorgente non supportata dal backend: chiamanti dentro modifiche non esclusi. (5) Il livello di partenza dei singoli oggetti è quello della loro unità.
 
+**Correzioni dopo la revisione indipendente (docs/program/challenges/CR_DISCOVER-explain-abap-code.md) — valgono per tutte le unità del package; dove un testo sotto è superato è marcato «SUPERATO» accanto alla correzione.**
+- **Conflitto tra fonti (rilievo 1):** dove API_STATE sul sistema (NOT_RELEASED = nessun contratto C1) e il Cloudification Repository (classicAPI → B) differiscono (BAPI_PO_CHANGE, GUI_UPLOAD, GUI_DOWNLOAD, READ_TEXT, BAPI_SALESORDER_CHANGE, CONVERSION_EXIT_MATN1_INPUT) si scrive «conflitto» con le due fonti; per la regola della skill sap-clean-core-atc si tiene il livello del dataset della release (B), dichiarando il conflitto; stato della nota 3627152 sul sistema NON letto (punto non controllato). Candidato alternativo: C.
+- **Tipi DDIC NOT_RELEASED (BAPI*, TLINE, RLGRAP, BDCDATA…):** criterio uniforme: l'ATC non li controlla, lo stato è registrato ma non determina il livello (né B né C).
+- **Unknown vs C:** Unknown solo dove manca ogni stato di rilascio (BSID/BSAD/BSIK/BSAK/BSIS senza contratti e senza record nel CR; transazione MM02 non letta; OB_TEST_JSB senza misura ATC); sempre con il «peggiore noto provvisorio» (C). SELECT(533) non è uno stato di rilascio; l'avviso G2L accompagna oggetti con stato esplicito (NOT_TO_BE_RELEASED/NOT_RELEASED) → C.
+- **EXEC SQL in sola lettura:** C provvisorio; in ABAP Cloud è vietato (Critical Statements): se l'ATC lo classifica D, FI_PAYMENT_LIST, MM_STOCK_QTY e OB_MIGRATION_1999 passano a D. Volumi provvisori fino a un ATC riuscito.
+- **Simplification Item e nota 3627152 non letti:** ID e testo dei SI e lo stato della nota 3627152 sul sistema restano punti non controllati (assumptions.json); i livelli C/D che poggiano sul blog SAP ATC sono provvisori.
+- **Candidati al ritiro:** i segnali sono deboli e non discriminanti (vedi la sezione di ogni candidato).
+- **Strumenti NOVA:** ZNOVA_USAGE_DRIVER e i job NOVA_USAGE_* chiamano dinamicamente 38 unità «affinché risultino usate»: i dati SCMON/SUSG di quegli oggetti sarebbero falsati.
+- **Elementi di dati classici** (BELNR_D, BLART, VBELN_VA, MANDT, KSCHA, KWERT…): non verificati con API_STATE (solo WERKS_D e LGORT_D letti); attributo «remote-enabled» dei moduli funzione non verificato (TFDIR non leggibile).
+
 ## Riepilogo
 
 | Unità | Oggetti | Oggi | Raggiungibile | Percorso | Stato registro |
@@ -69,11 +79,14 @@ Oggetti di questo package che fanno parte di unità di altri package: `TABL ZNOV
 
 **Dubbi:** ATC con la variante sull'unità (0 oggetti processati); Prova della versione linguistica ABAP for Cloud Development (pacchetto di destinazione) per dichiarare A on-stack; Uso reale: nessun dato SCMON/SUSG.
 
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- Elementi di dati classici non verificati: i tipi usati nelle definizioni (MANDT, abap.*, timestampl) non sono stati letti con API_STATE; il livello A è provvisorio. ZNOVA_RUNLOG: livello dell'unità.
+
 ### Unità LEGACY_MATNR_TYPES
 
 - **Oggetti:** `TTYP ZNOVA_TT_MATKEY`, `TABL ZNOVA_S_MATKEY`, `DOMA ZNOVA_MATNR18`, `DTEL ZNOVA_MATNR18`, `DOMA ZNOVA_DOC_KEY`, `DTEL ZNOVA_DOC_KEY`
 - **Livello oggi → raggiungibile:** A → A — già A sul piano Clean Core; rischio funzionale: il dominio a 18 caratteri non segue il numero materiale esteso (vedi D_MATNR_LENGTH)
-- **Percorso:** `A_RETAIN`; decisioni comuni: D_MATNR_LENGTH
+- **Percorso:** `A_RETAIN`; decisioni comuni: D_MATNR_LENGTH, D_ABAP_CLOUD_TARGET
 - **Stato nel registro:** NO_CHANGE
 
 **Funzione (dal codice):** Tipi DDIC del vecchio WMS: numero materiale a 18 caratteri (ZNOVA_MATNR18), chiave documento «stabilimento+materiale» di 30 caratteri (ZNOVA_DOC_KEY), struttura chiave materiale (ZNOVA_S_MATKEY: materiale18, stabilimento, magazzino) e tipo tabella.
@@ -116,3 +129,6 @@ Oggetti di questo package che fanno parte di unità di altri package: `TABL ZNOV
 **Dubbi:** API_STATE di WERKS_D e LGORT_D; Se il numero materiale esteso (40) sarà attivato: decisione D_MATNR_LENGTH.
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** WERKS_D e LGORT_D sono C1 RELEASED (02-api-state-DTEL-WERKS_D.txt, 02-api-state-DTEL-LGORT_D.txt): il punto mancante «API_STATE di WERKS_D/LGORT_D» è chiuso. Livello e percorso invariati.
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- LEGACY_MATNR_TYPES aggiunta a D_ABAP_CLOUD_TARGET (come le altre A_RETAIN): il livello A è provvisorio finché non si prova la versione linguistica. I 3 TTYP non sono nel mirror (tipo di riga non letto): livello dell'unità, non dell'oggetto; elementi di dati MANDT/WERKS_D/LGORT_D: WERKS_D e LGORT_D letti (C1 RELEASED), gli altri no.

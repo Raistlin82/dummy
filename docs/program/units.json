@@ -36,7 +36,8 @@
     "packageFile": "docs/program/estimate/ZNOVA.md",
     "levelIfKept": "A",
     "decisions": [
-      "D_MATNR_LENGTH"
+      "D_MATNR_LENGTH",
+      "D_ABAP_CLOUD_TARGET"
     ]
   },
   {
@@ -54,7 +55,8 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "FI_CREDIT_EXPOSURE",
@@ -70,7 +72,8 @@
     "decisions": [
       "D_CREDIT_MGMT",
       "D_ABAP_CLOUD_TARGET"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "FI_CUSTOMER_ITEMS",
@@ -86,7 +89,9 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET"
-    ]
+    ],
+    "levelProvisionalWorst": "C",
+    "driverCovered": true
   },
   {
     "unit": "FI_GL_ACCOUNTS",
@@ -101,7 +106,8 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "FI_JOURNAL_READER",
@@ -116,7 +122,8 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "FI_DOC_REPORT",
@@ -132,7 +139,8 @@
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
       "D_UI_REPORTS"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "FI_DUNNING_NOTES",
@@ -149,7 +157,8 @@
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
       "D_UI_REPORTS"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "FI_OPEN_ITEMS",
@@ -165,7 +174,9 @@
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
       "D_UI_REPORTS"
-    ]
+    ],
+    "levelProvisionalWorst": "C",
+    "driverCovered": true
   },
   {
     "unit": "FI_PAYMENT_LIST",
@@ -181,7 +192,8 @@
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
       "D_UI_REPORTS"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "FI_VENDOR_AGING",
@@ -197,7 +209,9 @@
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
       "D_UI_REPORTS"
-    ]
+    ],
+    "levelProvisionalWorst": "C",
+    "driverCovered": true
   },
   {
     "unit": "FI_YEAR_END_CLOSE",
@@ -229,7 +243,8 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "MM_UTIL",
@@ -245,7 +260,9 @@
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
       "D_MATNR_LENGTH"
-    ]
+    ],
+    "driverCovered": true,
+    "levelConflict": "conflitto su GUI_UPLOAD/CONVERSION_EXIT/GUI_DOWNLOAD (B vs C1 NOT_RELEASED): non cambia il livello dell'unità (C)"
   },
   {
     "unit": "MM_MATERIAL",
@@ -261,7 +278,8 @@
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
       "D_MATNR_LENGTH"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "MM_PURCHASING",
@@ -276,7 +294,8 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "MM_VALUATION",
@@ -291,7 +310,8 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "MM_GOODS_MVT_LIST",
@@ -307,7 +327,8 @@
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
       "D_UI_REPORTS"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "MM_INVENTORY_LIST",
@@ -323,7 +344,8 @@
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
       "D_UI_REPORTS"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "MM_MASS_CHANGE",
@@ -340,7 +362,9 @@
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
       "D_UI_REPORTS"
-    ]
+    ],
+    "levelProvisionalWorst": "C",
+    "driverCovered": true
   },
   {
     "unit": "MM_MATERIAL_LABELS",
@@ -355,8 +379,10 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
-      "D_UI_REPORTS"
-    ]
+      "D_UI_REPORTS",
+      "D_MATNR_LENGTH"
+    ],
+    "driverCovered": true
   },
   {
     "unit": "MM_MVT_TEXT_FIX",
@@ -386,8 +412,11 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
-      "D_UI_REPORTS"
-    ]
+      "D_UI_REPORTS",
+      "D_MATNR_LENGTH"
+    ],
+    "driverCovered": true,
+    "levelConflict": "conflitto sistema (C1 NOT_RELEASED) / CR (classicAPI B): tenuto B per la regola della skill; candidato alternativo C"
   },
   {
     "unit": "OB_EDI_CATALOGUE",
@@ -406,7 +435,8 @@
     "levelIfKept": "A",
     "decisions": [
       "D_USAGE_DATA"
-    ]
+    ],
+    "levelConflict": "conflitto su GUI_UPLOAD/CONVERSION_EXIT/GUI_DOWNLOAD (B vs C1 NOT_RELEASED): non cambia il livello dell'unità (C)"
   },
   {
     "unit": "OB_OLD_PRICING",
@@ -505,14 +535,15 @@
     "objects": [
       "PROG ZNOVA_OB_TEST_JSB"
     ],
-    "levelNow": "B",
+    "levelNow": "Unknown",
     "levelReachable": "Removed",
     "route": "ANY_TO_REMOVED",
     "packageFile": "docs/program/estimate/ZNOVA_OBSOLETE.md",
     "levelIfKept": "A",
     "decisions": [
       "D_USAGE_DATA"
-    ]
+    ],
+    "levelProvisionalWorst": "nessun tocco SAP noto (A o B da stabilire con l'ATC)"
   },
   {
     "unit": "SD_CHECK_ORDER_EXIT",
@@ -527,7 +558,8 @@
     "levelIfKept": "A",
     "decisions": [
       "D_USAGE_DATA"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "SD_ORDER_PRICE_RFC",
@@ -544,7 +576,8 @@
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
       "D_RFC_CONSUMERS"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "SD_ORDER_DAO",
@@ -559,7 +592,8 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "SD_ORDER_READER",
@@ -574,7 +608,8 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "SD_ORDER_API",
@@ -589,7 +624,9 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET"
-    ]
+    ],
+    "driverCovered": true,
+    "levelConflict": "conflitto sistema (C1 NOT_RELEASED) / CR (classicAPI B): tenuto B per la regola della skill; candidato alternativo C"
   },
   {
     "unit": "SD_CUSTOMER",
@@ -604,7 +641,8 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "SD_DOC_FLOW",
@@ -619,7 +657,8 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "SD_PRICING",
@@ -635,7 +674,8 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "SD_TOP_CUSTOMERS",
@@ -650,7 +690,8 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "SD_BILLING_RUN",
@@ -667,7 +708,8 @@
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
       "D_UI_REPORTS"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "SD_CREDIT_CHECK",
@@ -684,7 +726,8 @@
       "D_CREDIT_MGMT",
       "D_ABAP_CLOUD_TARGET",
       "D_UI_REPORTS"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "SD_DELIVERY_DUE",
@@ -700,7 +743,8 @@
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
       "D_UI_REPORTS"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "SD_ORDER_ENTRY",
@@ -732,7 +776,8 @@
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
       "D_UI_REPORTS"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "SD_ORDER_STATUS",
@@ -748,7 +793,8 @@
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
       "D_UI_REPORTS"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "SD_ORDER_UPLOAD",
@@ -763,8 +809,11 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
-      "D_UI_REPORTS"
-    ]
+      "D_UI_REPORTS",
+      "D_MATNR_LENGTH"
+    ],
+    "driverCovered": true,
+    "levelConflict": "conflitto su GUI_UPLOAD/CONVERSION_EXIT/GUI_DOWNLOAD (B vs C1 NOT_RELEASED): non cambia il livello dell'unità (C)"
   },
   {
     "unit": "SD_OUTPUT_MONITOR",
@@ -779,9 +828,11 @@
     "levelIfKept": "A",
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
-      "D_UI_REPORTS"
+      "D_UI_REPORTS",
+      "D_OUTPUT_MGMT"
     ],
-    "note": "Nessun successore rilasciato per NAST e la scelta dipende dall'adozione di Output Control: lavoro di una persona prima della wave"
+    "note": "Caso singolo anche dopo D_OUTPUT_MGMT: con NAST nessuna vista rilasciata né classic API; con Output Control il percorso è STANDARD_FIRST in due tempi (lavoro di una persona)",
+    "driverCovered": true
   },
   {
     "unit": "SD_PRICE_LIST",
@@ -799,7 +850,8 @@
       "D_ABAP_CLOUD_TARGET",
       "D_UI_REPORTS",
       "D_MATNR_LENGTH"
-    ]
+    ],
+    "driverCovered": true
   },
   {
     "unit": "SD_PRICING_REPORT",
@@ -815,6 +867,7 @@
     "decisions": [
       "D_ABAP_CLOUD_TARGET",
       "D_UI_REPORTS"
-    ]
+    ],
+    "driverCovered": true
   }
 ]

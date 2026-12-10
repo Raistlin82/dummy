@@ -59,15 +59,21 @@ Totale componenti letti: 90 (SOURCES_CHECK.md §2).
 | ABAP_CLOUD_READINESS | non verificata (non emersa nella lista letta) |
 | Esito delle corse | **0 oggetti processati** su 72 oggetti (4 lotti + singoli, resultFormat structured e legacy): `ATC_NO_OBJECTS_PROCESSED`. I finding sono **sconosciuti**, non zero. Risultato salvato 0DE2667E7C3A1FE1BD947B50397FC208 (createdAt 2026-12-10T14:13:21Z): objectCount 0 |
 | Causa | non accertata (possibili: la variante non si applica a oggetti in ABAP Standard, configurazione ATC/oggetti esenti): da far verificare a una persona in transazione ATC |
-| Stato della nota SAP 3627152 sul sistema | non letto |
+| Stato della nota SAP 3627152 sul sistema | non letto (punto non controllato: serve per risolvere i «conflitti» tra API_STATE e Cloudification Repository sulle classic API) |
 | Quick fix | nessuna proposta (4 provati sugli avvisi di sintassi) |
 | Evidenza sostitutiva per i livelli | stato di rilascio sul sistema (API_STATE) + controllo di sintassi |
 
 ## abap2UI5
 
-- **Installato in sviluppo**: SAPSearch «Z2UI5*» restituisce 50 oggetti (tetto raggiunto) nei package locali `$ABAP2UI5_*` (46 classi Z2UI5_CL_*, applicazione BSP Z2UI5, 3 servizi SICF Z2UI5). Nessun oggetto nello spazio dei nomi /ABAP2UI5/.
+- **Presente in sviluppo (presenza certa, completezza non provata)**: SAPSearch «Z2UI5*» restituisce 50 oggetti (tetto di ricerca raggiunto: l'elenco può essere parziale, quindi l'installazione completa non è provata) nei package locali `$ABAP2UI5_*` (46 classi Z2UI5_CL_*, applicazione BSP Z2UI5, 3 servizi SICF Z2UI5). Nessun oggetto nello spazio dei nomi /ABAP2UI5/.
 - I package locali (`$`) non sono trasportabili: **pronto in sviluppo; per la produzione serve l'installazione da parte di Basis** in un pacchetto trasportabile.
 - Licenza MIT secondo il README (LICENSE non letto). Il livello Clean Core di un'app abap2UI5 lo misura l'ATC sul codice dell'app: il framework non lo alza da solo.
+
+## Revisione indipendente (CR_DISCOVER-explain-abap-code.md)
+
+- Conflitto API_STATE (C1 NOT_RELEASED) / Cloudification Repository (classicAPI B) su BAPI_PO_CHANGE, GUI_UPLOAD, GUI_DOWNLOAD, READ_TEXT, BAPI_SALESORDER_CHANGE, CONVERSION_EXIT_MATN1_INPUT: dichiarato, tenuto B (regola skill).
+- Strumenti NOVA nel package ZNOVA_TOOLS (ZNOVA_USAGE_DRIVER, ZNOVA_USAGE_JOB) chiamano dinamicamente oggetti del perimetro: i dati SCMON/SUSG sarebbero falsati.
+- Simplification Item (ID/testo) e nota 3627152 non letti; elementi di dati classici e attributo remote-enabled non verificati.
 
 ## Vincoli di package e trasporto
 

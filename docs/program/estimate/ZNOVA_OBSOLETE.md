@@ -8,6 +8,16 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 
 **Limiti che valgono per tutte le unità.** (1) ATC lanciato con ABAP_CLEAN_CORE_DEVELOPMENT ma SAP non ha processato alcun oggetto (ATC_NO_OBJECTS_PROCESSED): i finding sono SCONOSCIUTI, non zero; i livelli di partenza sono stimati dallo stato di rilascio sul sistema (API_STATE) e dal controllo di sintassi, quindi provvisori. (2) Nessun dato d'uso (SCMON/SUSG non attivi). (3) Cloni dello standard: nessuno. (4) Ricerca nel sorgente non supportata dal backend: chiamanti dentro modifiche non esclusi. (5) Il livello di partenza dei singoli oggetti è quello della loro unità.
 
+**Correzioni dopo la revisione indipendente (docs/program/challenges/CR_DISCOVER-explain-abap-code.md) — valgono per tutte le unità del package; dove un testo sotto è superato è marcato «SUPERATO» accanto alla correzione.**
+- **Conflitto tra fonti (rilievo 1):** dove API_STATE sul sistema (NOT_RELEASED = nessun contratto C1) e il Cloudification Repository (classicAPI → B) differiscono (BAPI_PO_CHANGE, GUI_UPLOAD, GUI_DOWNLOAD, READ_TEXT, BAPI_SALESORDER_CHANGE, CONVERSION_EXIT_MATN1_INPUT) si scrive «conflitto» con le due fonti; per la regola della skill sap-clean-core-atc si tiene il livello del dataset della release (B), dichiarando il conflitto; stato della nota 3627152 sul sistema NON letto (punto non controllato). Candidato alternativo: C.
+- **Tipi DDIC NOT_RELEASED (BAPI*, TLINE, RLGRAP, BDCDATA…):** criterio uniforme: l'ATC non li controlla, lo stato è registrato ma non determina il livello (né B né C).
+- **Unknown vs C:** Unknown solo dove manca ogni stato di rilascio (BSID/BSAD/BSIK/BSAK/BSIS senza contratti e senza record nel CR; transazione MM02 non letta; OB_TEST_JSB senza misura ATC); sempre con il «peggiore noto provvisorio» (C). SELECT(533) non è uno stato di rilascio; l'avviso G2L accompagna oggetti con stato esplicito (NOT_TO_BE_RELEASED/NOT_RELEASED) → C.
+- **EXEC SQL in sola lettura:** C provvisorio; in ABAP Cloud è vietato (Critical Statements): se l'ATC lo classifica D, FI_PAYMENT_LIST, MM_STOCK_QTY e OB_MIGRATION_1999 passano a D. Volumi provvisori fino a un ATC riuscito.
+- **Simplification Item e nota 3627152 non letti:** ID e testo dei SI e lo stato della nota 3627152 sul sistema restano punti non controllati (assumptions.json); i livelli C/D che poggiano sul blog SAP ATC sono provvisori.
+- **Candidati al ritiro:** i segnali sono deboli e non discriminanti (vedi la sezione di ogni candidato).
+- **Strumenti NOVA:** ZNOVA_USAGE_DRIVER e i job NOVA_USAGE_* chiamano dinamicamente 38 unità «affinché risultino usate»: i dati SCMON/SUSG di quegli oggetti sarebbero falsati.
+- **Elementi di dati classici** (BELNR_D, BLART, VBELN_VA, MANDT, KSCHA, KWERT…): non verificati con API_STATE (solo WERKS_D e LGORT_D letti); attributo «remote-enabled» dei moduli funzione non verificato (TFDIR non leggibile).
+
 ## Riepilogo
 
 | Unità | Oggetti | Oggi | Raggiungibile | Percorso | Stato registro |
@@ -19,7 +29,7 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 | OB_MATNR_CONVERT | 1 | C | Removed | ANY_TO_REMOVED | — |
 | OB_MIGRATION_1999 | 1 | C | Removed | ANY_TO_REMOVED | — |
 | OB_STATUS_REPAIR | 1 | C | Removed | ANY_TO_REMOVED | — |
-| OB_TEST_JSB | 1 | B | Removed | ANY_TO_REMOVED | — |
+| OB_TEST_JSB | 1 | Unknown | Removed | ANY_TO_REMOVED | — |
 
 **Casi singoli:** nessuno.
 
@@ -72,7 +82,7 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| KONV-KNUMV | nessun campo PricingDocument: chiave dei rilasciati = SalesDocument (+SalesDocumentItem) + PricingProcedureStep + PricingProcedureCounter; il legame è interno (PricingDocument = SalesDocumentCondition): si passa dal numero documento di vendita | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KNUMV | nessun campo PricingDocument: chiave dei rilasciati = SalesDocument (+SalesDocumentItem) + PricingProcedureStep + PricingProcedureCounter; il legame è interno (PricingDocument = SalesDocumentCondition): si passa dal numero documento di vendita | letto nell'elenco campi (05-successors/.elements.txt) |
 | KONV-KPOSN | I_SalesDocItemPricingElement.SalesDocumentItem (vista di posizione; la vista di testata ha solo le condizioni di testata) | letto nel DDL (09-followup/fields-all.md) |
 | KONV-KSCHL | ...PricingElement.ConditionType | letto nel DDL (09-followup/fields-all.md) |
 | KONV-KBETR | ...PricingElement.ConditionRateValue (anche ConditionRateAmount) | letto nel DDL (09-followup/fields-all.md) |
@@ -88,7 +98,7 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 - [API_HUB] A004 — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_RELEASED, nessun successore Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [API_HUB] GUI_DOWNLOAD — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_RELEASED (CR: classicAPI, B) Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
-- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
+- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è PRESENTE (presenza certa, completezza non provata: la ricerca è a tetto di 50) nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Candidato al ritiro — segnale di non uso (non prova):** Segnali di non uso: commento del report «2019-01-31 portal switched off (do not schedule)»; commento del modulo «switched off in 2019»; Z_NOVA_OB_EDI_BUILD/SEND chiamati solo dal report dell'unità, il report non ha chiamanti (07-usages, parts-raw); versione unica 2026-11-20 (06-versions/PROG-ZNOVA_OB_EDI_EXPORT.json); controllo di sintassi senza errori; nessun SCMON/SUSG. Il package ZNOVA_OBSOLETE descrive «old programs, never executed»: è solo la descrizione, non una prova.
 
@@ -97,6 +107,11 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 **Dubbi:** Dati d'uso (SUSG) e job schedulati (non visibili).
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** I_SlsPrcgConditionRecord non espone i campi della chiave di accesso (cliente, materiale, org. commerciale come in A004): lacuna reale per il piano di riserva (se mantenuto); ConditionType e ConditionRateValue ci sono.
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- CONFLITTO tra due fonti: GUI_DOWNLOAD. Sistema (API_STATE, 04-api-state-sap-objects.json): C1 NOT_RELEASED. Cloudification Repository on_premise (CR_DISCOVER-researcher-2-api.md): classicAPI, B. Regola della skill sap-clean-core-atc (§4): per i dati di rilascio si legge il dataset per l'edizione/release del sistema (on_premise) e lo stato della nota 3627152; se ancora discordano si registra «conflitto» con entrambe le fonti e i due livelli, mai il peggiore in silenzio. classicAPI (B) è una classificazione diversa dal contratto C1 (un oggetto classicAPI non è rilasciato per C1 per definizione): si tiene il livello B del dataset della release, dichiarando il conflitto; livello candidato alternativo C (nota 3627152 non letta, ATC non processato) → provvisorio. Il livello dell'unità resta C per KONV/A004/KONP.
+- Findings per oggetto: ZNOVA_OBEDILOG è una tabella custom i cui elementi di dati (MANDT, ecc.) non sono stati verificati; il livello C è quello dell'unità, non dell'oggetto.
+- Segnali di non uso DEBOLI e non discriminanti: «nessun chiamante statico» vale per quasi tutto il perimetro (tutti i 28 report e le 15 classi applicative: sap-reads-summary §7) e non contribuisce; le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e non sono prova; il controllo di sintassi passa per tutti. Segnali specifici veri: commento «2019-01-31 portal switched off (do not schedule)» (testo del codice, non verificato altrove). L'elenco dei candidati è un'ipotesi da verificare nel decommissioning, non un esito.
 
 ### Unità OB_OLD_PRICING
 
@@ -142,7 +157,7 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| KONV-KNUMV | nessun campo PricingDocument: chiave dei rilasciati = SalesDocument (+SalesDocumentItem) + PricingProcedureStep + PricingProcedureCounter; il legame è interno (PricingDocument = SalesDocumentCondition): si passa dal numero documento di vendita | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KNUMV | nessun campo PricingDocument: chiave dei rilasciati = SalesDocument (+SalesDocumentItem) + PricingProcedureStep + PricingProcedureCounter; il legame è interno (PricingDocument = SalesDocumentCondition): si passa dal numero documento di vendita | letto nell'elenco campi (05-successors/.elements.txt) |
 | KONV-KSCHL | ...PricingElement.ConditionType | letto nel DDL (09-followup/fields-all.md) |
 | KONV-KWERT | ...PricingElement.ConditionAmount | letto nel DDL (09-followup/fields-all.md) |
 
@@ -156,6 +171,9 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 **Se mantenuto:** livello raggiungibile A (vedi sopra); i tocchi e la mappa campi valgono come piano di riserva.
 
 **Dubbi:** Chiamate dinamiche non visibili dal where-used; SUSG.
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- Segnali di non uso DEBOLI e non discriminanti: «nessun chiamante statico» vale per quasi tutto il perimetro (tutti i 28 report e le 15 classi applicative: sap-reads-summary §7) e non contribuisce; le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e non sono prova; il controllo di sintassi passa per tutti. Segnali specifici veri: commento «replaced in 2017 by ZCL_NOVA_SD_PRICING»; il sostituto, a sua volta, non ha chiamanti statici (non si può dire che sia in uso). L'elenco dei candidati è un'ipotesi da verificare nel decommissioning, non un esito.
 
 ### Unità OB_UNUSED_RFC
 
@@ -219,6 +237,10 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letto I_MaterialStock_2: quantità MatlWrhsStkQtyInMatlBaseUnit (da sommare). Se mantenuto, la lacuna di campo è chiusa.
 
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- Il modulo è RFC secondo il commento («old WMS interface (RFC destination ACME_WMS_OLD)»): attributo di richiamo remoto non verificato (TFDIR non leggibile).
+- Segnali di non uso DEBOLI e non discriminanti: «nessun chiamante statico» vale per quasi tutto il perimetro (tutti i 28 report e le 15 classi applicative: sap-reads-summary §7) e non contribuisce; le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e non sono prova; il controllo di sintassi passa per tutti. Segnali specifici veri: solo il nome del gruppo e il commento «old WMS»: segnale debole; un modulo RFC può avere chiamanti esterni. L'elenco dei candidati è un'ipotesi da verificare nel decommissioning, non un esito.
+
 ### Unità OB_KONV_FIX_2014
 
 - **Oggetti:** `PROG ZNOVA_OB_KONV_FIX_2014`
@@ -263,7 +285,7 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| KONV-KNUMV | nessun campo PricingDocument: chiave dei rilasciati = SalesDocument (+SalesDocumentItem) + PricingProcedureStep + PricingProcedureCounter; il legame è interno (PricingDocument = SalesDocumentCondition): si passa dal numero documento di vendita | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KNUMV | nessun campo PricingDocument: chiave dei rilasciati = SalesDocument (+SalesDocumentItem) + PricingProcedureStep + PricingProcedureCounter; il legame è interno (PricingDocument = SalesDocumentCondition): si passa dal numero documento di vendita | letto nell'elenco campi (05-successors/.elements.txt) |
 | KONV-KSCHL | ...PricingElement.ConditionType | letto nel DDL (09-followup/fields-all.md) |
 | KONV-KBETR | ...PricingElement.ConditionRateValue (anche ConditionRateAmount) | letto nel DDL (09-followup/fields-all.md) |
 
@@ -278,6 +300,9 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 **Se mantenuto:** livello raggiungibile A (vedi sopra); i tocchi e la mappa campi valgono come piano di riserva.
 
 **Dubbi:** SUSG.
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- Segnali di non uso DEBOLI e non discriminanti: «nessun chiamante statico» vale per quasi tutto il perimetro (tutti i 28 report e le 15 classi applicative: sap-reads-summary §7) e non contribuisce; le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e non sono prova; il controllo di sintassi passa per tutti. Segnali specifici veri: intestazione «One-off» e ticket 2014-0311. L'elenco dei candidati è un'ipotesi da verificare nel decommissioning, non un esito.
 
 ### Unità OB_MATNR_CONVERT
 
@@ -324,20 +349,23 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| MARA-MATNR | I_Product.Product | letto nel DDL (09-followup/fields-all.md) |
-| MARA-BISMT | I_Product.ProductOldID | letto nel DDL (09-followup/fields-all.md) |
+| MARA-MATNR | I_Product.Product | letto nell'elenco campi (05-successors/I_PRODUCT.elements.txt) |
+| MARA-BISMT | I_Product.ProductOldID | letto nell'elenco campi (05-successors/I_PRODUCT.elements.txt) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Long material number (MATNR a 40 caratteri) — nota 2267461, 2270396 (2267140 non confermata) — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html — 2025 FPS02, letta 2026-12-10. Estratto/sintesi: Il numero materiale standard è di 18 caratteri; il formato esteso fino a 40 si attiva con MATNR_EXTERNAL (business function DIMP_SDUD/MGV_LAMA/IS_AD_MPN e report ENLM). Un dominio custom a 18 resta a 18: da verificare il comportamento di CONVERSION_EXIT_MATN1_INPUT Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
 - [API_HUB] MARA — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_Product, I_ProductProcurement, I_ProductQM, I_ProductSales, I_ProductStorage_2 Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
-- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
+- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è PRESENTE (presenza certa, completezza non provata: la ricerca è a tetto di 50) nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Candidato al ritiro — segnale di non uso (non prova):** Segnali di non uso: intestazione «2002-03-01 marketing, catalogo 2002»; nessun chiamante; nessun dato SCMON/SUSG (docs/program/usage.md); versione unica 2026-11-20 da caricamento in blocco: non è un segnale di manutenzione né di uso.
 
 **Se mantenuto:** livello raggiungibile A (vedi sopra); i tocchi e la mappa campi valgono come piano di riserva.
 
 **Dubbi:** SUSG.
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- Segnali di non uso DEBOLI e non discriminanti: «nessun chiamante statico» vale per quasi tutto il perimetro (tutti i 28 report e le 15 classi applicative: sap-reads-summary §7) e non contribuisce; le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e non sono prova; il controllo di sintassi passa per tutti. Segnali specifici veri: solo la data (2002) e lo scopo «catalogo 2002» nel commento: segnale debole. L'elenco dei candidati è un'ipotesi da verificare nel decommissioning, non un esito.
 
 ### Unità OB_MIGRATION_1999
 
@@ -356,7 +384,7 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 
 **Owner ed evidenze mancanti:** owner di business non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20); utenti e frequenza d'uso non noti (nessun SCMON/SUSG). Mancano: SUSG.
 
-**Livello di partenza (C) — evidenza:** EXEC SQL su KNA1 (r. 24–28) e SELECT su KNA1: KNA1 C1 NOT_TO_BE_RELEASED, successore I_Customer; SQL nativo istruzione critica (livello non verificato). Provvisorio C.
+**Livello di partenza (C) — evidenza:** EXEC SQL su KNA1 (r. 20–25; SUPERATO «24–28») e SELECT su KNA1: KNA1 C1 NOT_TO_BE_RELEASED, successore I_Customer; SQL nativo istruzione critica (livello non verificato). Provvisorio C.
 
 **Percorso — giustificazione:** Riga ANY_TO_REMOVED (20): segnali di non uso (non prova): vedi «Candidato al ritiro». Passa dal programma di decommissioning (verifica d'uso, quarantena, ripristino). Se la verifica li smentisce: riga ON_STACK_LEVEL_A (60) con gli stessi segnali AEM on-stack (stessa transazione S/4, dati locali, estensione di applicazione S/4, nessun utente non SAP, nessun hub multi-sistema, nessuna cadenza di rilascio indipendente).
 
@@ -384,14 +412,14 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| KNA1-KUNNR | I_Customer.Customer | letto nel DDL (09-followup/fields-all.md) |
-| KNA1-SORTL | I_Customer.AddressSearchTerm1 (semantica da confermare) | letto nel DDL (09-followup/fields-all.md) |
-| KNA1-NAME1 | I_Customer.CustomerName (o OrganizationBPName1) | letto nel DDL (09-followup/fields-all.md) |
+| KNA1-KUNNR | I_Customer.Customer | letto nell'elenco campi (05-successors/I_CUSTOMER.elements.txt) |
+| KNA1-SORTL | I_Customer.AddressSearchTerm1 (semantica da confermare) | letto nell'elenco campi (05-successors/I_CUSTOMER.elements.txt) |
+| KNA1-NAME1 | I_Customer.CustomerName (o OrganizationBPName1) | letto nell'elenco campi (05-successors/I_CUSTOMER.elements.txt) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] KNA1 — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_Customer Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
-- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
+- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è PRESENTE (presenza certa, completezza non provata: la ricerca è a tetto di 50) nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Candidato al ritiro — segnale di non uso (non prova):** Segnali di non uso: intestazione «1999-10-04 data migration R/3 4.5B»; nessun chiamante; versione unica 2026-11-20 (06-versions/PROG-ZNOVA_OB_MIGRATION_1999.json); nessun dato SCMON/SUSG (docs/program/usage.md); versione unica 2026-11-20 da caricamento in blocco: non è un segnale di manutenzione né di uso.
 
@@ -399,6 +427,9 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 
 **Dubbi:** SUSG.
 
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- Righe corrette: EXEC SQL alle r. 20–25 (non 24–28). EXEC SQL in lettura: C provvisorio (potrebbe risultare D con l'ATC).
+- Segnali di non uso DEBOLI e non discriminanti: «nessun chiamante statico» vale per quasi tutto il perimetro (tutti i 28 report e le 15 classi applicative: sap-reads-summary §7) e non contribuisce; le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e non sono prova; il controllo di sintassi passa per tutti. Segnali specifici veri: scopo «data migration R/3 4.5B» (migrazione una tantum, 1999) nel commento. L'elenco dei candidati è un'ipotesi da verificare nel decommissioning, non un esito.
 
 ### Unità OB_STATUS_REPAIR
 
@@ -459,10 +490,13 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Lo stato complessivo è un campo diretto di I_SalesDocument (OverallSDProcessStatus): il piano di riserva non ha più lacune di campo.
 
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- Segnali di non uso DEBOLI e non discriminanti: «nessun chiamante statico» vale per quasi tutto il perimetro (tutti i 28 report e le 15 classi applicative: sap-reads-summary §7) e non contribuisce; le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e non sono prova; il controllo di sintassi passa per tutti. Segnali specifici veri: solo la data (2003) e «support tool» nel commento: segnale debole; potrebbe essere ancora usato dal supporto. L'elenco dei candidati è un'ipotesi da verificare nel decommissioning, non un esito.
+
 ### Unità OB_TEST_JSB
 
 - **Oggetti:** `PROG ZNOVA_OB_TEST_JSB`
-- **Livello oggi → raggiungibile:** B → Removed — ritiro (candidato)
+- **Livello oggi → raggiungibile:** Unknown (era B: SUPERATO) → Removed — ritiro (candidato)
 - **Percorso:** `ANY_TO_REMOVED` (candidato al ritiro, per il decommissioning); decisioni comuni: D_USAGE_DATA
 - **Stato nel registro:** nessuno (lo decide il percorso)
 
@@ -476,7 +510,7 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 
 **Owner ed evidenze mancanti:** owner di business non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20); utenti e frequenza d'uso non noti (nessun SCMON/SUSG). Mancano: SUSG.
 
-**Livello di partenza (B) — evidenza:** Nessun oggetto SAP toccato (solo campi sy-); tecnologia: report classico con WRITE, non ammesso in ABAP Cloud → B (tecnologia classica ammessa on-premise), non A. Nessun errore di sintassi.
+**Livello di partenza (Unknown; era B, SUPERATO) — evidenza:** Nessun oggetto SAP toccato (solo campi sy-); tecnologia: report classico con WRITE, non ammesso in ABAP Cloud → B (tecnologia classica ammessa on-premise), non A. Nessun errore di sintassi.
 
 **Percorso — giustificazione:** Riga ANY_TO_REMOVED (20): segnali di non uso (non prova): vedi «Candidato al ritiro». Passa dal programma di decommissioning (verifica d'uso, quarantena, ripristino). Se la verifica li smentisce: riga ON_STACK_LEVEL_A (60) con gli stessi segnali AEM on-stack.
 
@@ -509,3 +543,8 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 **Se mantenuto:** livello raggiungibile A (vedi sopra).
 
 **Dubbi:** SUSG.
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- LIVELLO DI PARTENZA CORRETTO: Unknown (era B, SUPERATO). Il programma non tocca oggetti SAP (solo sy-sysid/sy-mandt/sy-uname e WRITE). La regola «report classico con WRITE = B» non ha una fonte letta (il blog SAP definisce B come uso di classic API); la skill dà A solo con tecnologia ammessa e tocchi rilasciati, e l'ATC (0 oggetti processati) non ha misurato nulla → evidenza mancante = Unknown. Livello peggiore noto provvisorio: nessun tocco SAP noto (A se la tecnologia WRITE risulta ammessa, B se «classica»: da stabilire con l'ATC). Nessun impatto sul percorso (candidato al ritiro).
+- Volumi: CC_LEVEL_B scende a 2, CC_LEVEL_UNKNOWN sale a 5.
+- Segnali di non uso DEBOLI e non discriminanti: «nessun chiamante statico» vale per quasi tutto il perimetro (tutti i 28 report e le 15 classi applicative: sap-reads-summary §7) e non contribuisce; le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e non sono prova; il controllo di sintassi passa per tutti. Segnali specifici veri: commento «test program - do not transport». L'elenco dei candidati è un'ipotesi da verificare nel decommissioning, non un esito.

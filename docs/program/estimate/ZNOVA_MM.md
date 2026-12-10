@@ -8,6 +8,16 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 **Limiti che valgono per tutte le unità.** (1) ATC lanciato con ABAP_CLEAN_CORE_DEVELOPMENT ma SAP non ha processato alcun oggetto (ATC_NO_OBJECTS_PROCESSED): i finding sono SCONOSCIUTI, non zero; i livelli di partenza sono stimati dallo stato di rilascio sul sistema (API_STATE) e dal controllo di sintassi, quindi provvisori. (2) Nessun dato d'uso (SCMON/SUSG non attivi). (3) Cloni dello standard: nessuno. (4) Ricerca nel sorgente non supportata dal backend: chiamanti dentro modifiche non esclusi. (5) Il livello di partenza dei singoli oggetti è quello della loro unità.
 
+**Correzioni dopo la revisione indipendente (docs/program/challenges/CR_DISCOVER-explain-abap-code.md) — valgono per tutte le unità del package; dove un testo sotto è superato è marcato «SUPERATO» accanto alla correzione.**
+- **Conflitto tra fonti (rilievo 1):** dove API_STATE sul sistema (NOT_RELEASED = nessun contratto C1) e il Cloudification Repository (classicAPI → B) differiscono (BAPI_PO_CHANGE, GUI_UPLOAD, GUI_DOWNLOAD, READ_TEXT, BAPI_SALESORDER_CHANGE, CONVERSION_EXIT_MATN1_INPUT) si scrive «conflitto» con le due fonti; per la regola della skill sap-clean-core-atc si tiene il livello del dataset della release (B), dichiarando il conflitto; stato della nota 3627152 sul sistema NON letto (punto non controllato). Candidato alternativo: C.
+- **Tipi DDIC NOT_RELEASED (BAPI*, TLINE, RLGRAP, BDCDATA…):** criterio uniforme: l'ATC non li controlla, lo stato è registrato ma non determina il livello (né B né C).
+- **Unknown vs C:** Unknown solo dove manca ogni stato di rilascio (BSID/BSAD/BSIK/BSAK/BSIS senza contratti e senza record nel CR; transazione MM02 non letta; OB_TEST_JSB senza misura ATC); sempre con il «peggiore noto provvisorio» (C). SELECT(533) non è uno stato di rilascio; l'avviso G2L accompagna oggetti con stato esplicito (NOT_TO_BE_RELEASED/NOT_RELEASED) → C.
+- **EXEC SQL in sola lettura:** C provvisorio; in ABAP Cloud è vietato (Critical Statements): se l'ATC lo classifica D, FI_PAYMENT_LIST, MM_STOCK_QTY e OB_MIGRATION_1999 passano a D. Volumi provvisori fino a un ATC riuscito.
+- **Simplification Item e nota 3627152 non letti:** ID e testo dei SI e lo stato della nota 3627152 sul sistema restano punti non controllati (assumptions.json); i livelli C/D che poggiano sul blog SAP ATC sono provvisori.
+- **Candidati al ritiro:** i segnali sono deboli e non discriminanti (vedi la sezione di ogni candidato).
+- **Strumenti NOVA:** ZNOVA_USAGE_DRIVER e i job NOVA_USAGE_* chiamano dinamicamente 38 unità «affinché risultino usate»: i dati SCMON/SUSG di quegli oggetti sarebbero falsati.
+- **Elementi di dati classici** (BELNR_D, BLART, VBELN_VA, MANDT, KSCHA, KWERT…): non verificati con API_STATE (solo WERKS_D e LGORT_D letti); attributo «remote-enabled» dei moduli funzione non verificato (TFDIR non leggibile).
+
 ## Riepilogo
 
 | Unità | Oggetti | Oggi | Raggiungibile | Percorso | Stato registro |
@@ -33,7 +43,7 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 ### Unità MM_STOCK_QTY
 
 - **Oggetti:** `CLAS ZCL_NOVA_MM_STOCK`, `INTF ZIF_NOVA_MM_STOCK`
-- **Livello oggi → raggiungibile:** C → A — A con I_MaterialStock_2 / I_StockQuantityCurrentValue_2 (C1 RELEASED); LACUNA: il campo quantità non è visibile nei file estratti; I_ProductStorageLocationBasic NON ha quantità → to_confirm
+- **Livello oggi → raggiungibile:** C → A — A con I_MaterialStock_2 / I_StockQuantityCurrentValue_2 (C1 RELEASED); SUPERATO (campo quantità letto: MatlWrhsStkQtyInMatlBaseUnit, da sommare; I_ProductStorageLocationBasic NON ha quantità)
 - **Percorso:** `ON_STACK_LEVEL_A`; decisioni comuni: D_ABAP_CLOUD_TARGET
 - **Stato nel registro:** TO_ADAPT
 
@@ -47,7 +57,7 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 **Owner ed evidenze mancanti:** owner di business non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20); utenti e frequenza d'uso non noti (nessun SCMON/SUSG). Mancano: Nome del campo quantità libera in I_MaterialStock_2 (SAPRead DDLS dei sorgenti, non il parser); Ragione prestazionale originale (Oracle) non più valida su HANA: ipotesi.
 
-**Livello di partenza (C) — evidenza:** EXEC SQL su MARD (r. 13–17): MARD C1 NOT_TO_BE_RELEASED (successore I_PRODUCTSTORAGELOCATIONBASIC); avviso G2L per MARD nel controllo di sintassi non è per questa classe ma per MM_UTIL (vedi); SQL nativo: istruzione critica, livello non verificato. Provvisorio C.
+**Livello di partenza (C) — evidenza:** EXEC SQL su MARD (r. 14–19; SUPERATO «13–17»): MARD C1 NOT_TO_BE_RELEASED (successore I_PRODUCTSTORAGELOCATIONBASIC); avviso G2L per MARD nel controllo di sintassi non è per questa classe ma per MM_UTIL (vedi); SQL nativo: istruzione critica, livello non verificato. Provvisorio C.
 
 **Percorso — giustificazione:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (lettura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json.
 
@@ -87,6 +97,10 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letto I_MaterialStock_2: la quantità è MatlWrhsStkQtyInMatlBaseUnit, la vista è granulare per data di registrazione (chiavi Material, Plant, StorageLocation, Batch, … MatlDocLatestPostgDate): va SOMMATA filtrando InventoryStockType (libero utilizzo). La lacuna «campo quantità» è chiusa; resta da confermare il valore di InventoryStockType per il libero utilizzo.
 
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- Righe corrette: EXEC SQL alle r. 14–19 (non 13–17). EXEC SQL in lettura: C provvisorio (stessa regola di FI_PAYMENT_LIST: potrebbe risultare D con l'ATC). SUPERATO il testo «LACUNA: campo quantità non visibile»: il campo è MatlWrhsStkQtyInMatlBaseUnit (aggiornamento 09-followup).
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
+
 ### Unità MM_UTIL
 
 - **Oggetti:** `FUGR ZNOVA_MM_UTIL`
@@ -100,7 +114,7 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 **Touchpoint:** MARD, MARA: C; CONVERSION_EXIT_MATN1_INPUT: B (classic API); ZNOVA_MATNR18: tipo custom.
 
-**Chiamanti / dipendenze:** Nessun chiamante statico dei due moduli (07-usages); non sono remote-enabled nel sorgente letto: chiamanti dinamici/RFC non visibili.
+**Chiamanti / dipendenze:** Nessun chiamante statico dei due moduli (07-usages); attributo di richiamo remoto NON verificato (SUPERATA l'affermazione «non remote-enabled»); chiamanti dinamici/RFC non visibili.
 
 **Owner ed evidenze mancanti:** owner di business non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20); utenti e frequenza d'uso non noti (nessun SCMON/SUSG). Mancano: Chi chiama i moduli (scanner dei magazzinieri? commento del 2º modulo: «formato esterno degli scanner»); Comportamento di CONVERSION_EXIT_MATN1_INPUT con MATNR a 18/40 (SI long material number).
 
@@ -135,7 +149,7 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 | MARD-INSME | I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit con InventoryStockType = controllo qualità (valore del tipo di stock da confermare) | letto nel DDL (09-followup/fields-all.md) |
 | MARD-MATNR | I_ProductStorageLocationBasic.Product (associazione _Product) | letto nel DDL (09-followup/fields-all.md) |
 | MARD-WERKS | I_ProductStorageLocationBasic.Plant (associazione _Plant) | letto nel DDL (09-followup/fields-all.md) |
-| MARA-MATNR | I_Product.Product | letto nel DDL (09-followup/fields-all.md) |
+| MARA-MATNR | I_Product.Product | letto nell'elenco campi (05-successors/I_PRODUCT.elements.txt) |
 
 
 **Simplification Item e fonti SAP:**
@@ -149,6 +163,11 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 **Dubbi:** Chi chiama i moduli (scanner dei magazzinieri? commento del 2º modulo: «formato esterno degli scanner»); Comportamento di CONVERSION_EXIT_MATN1_INPUT con MATNR a 18/40 (SI long material number).
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letto I_MaterialStock_2 (MatlWrhsStkQtyInMatlBaseUnit, da sommare, filtro InventoryStockType per libero e qualità): lacuna quantità chiusa. WERKS_D/LGORT_D rilasciati. Livello e percorso invariati.
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- CONFLITTO tra due fonti: CONVERSION_EXIT_MATN1_INPUT. Sistema (API_STATE, 04-api-state-sap-objects.json): C1 NOT_RELEASED. Cloudification Repository on_premise (CR_DISCOVER-researcher-2-api.md): classicAPI, B. Regola della skill sap-clean-core-atc (§4): per i dati di rilascio si legge il dataset per l'edizione/release del sistema (on_premise) e lo stato della nota 3627152; se ancora discordano si registra «conflitto» con entrambe le fonti e i due livelli, mai il peggiore in silenzio. classicAPI (B) è una classificazione diversa dal contratto C1 (un oggetto classicAPI non è rilasciato per C1 per definizione): si tiene il livello B del dataset della release, dichiarando il conflitto; livello candidato alternativo C (nota 3627152 non letta, ATC non processato) → provvisorio. Il livello dell'unità resta C per MARD/MARA.
+- Remote-enabled: l'attributo di richiamo remoto dei moduli NON è verificato (TFDIR non leggibile, il file sorgente non lo riporta): SUPERATA l'affermazione «non sono remote-enabled nel sorgente letto».
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
 
 ### Unità MM_MATERIAL
 
@@ -194,8 +213,8 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| MARA-MATNR | I_Product.Product | letto nel DDL (09-followup/fields-all.md) |
-| MARA-MTART | I_Product.ProductType | letto nel DDL (09-followup/fields-all.md) |
+| MARA-MATNR | I_Product.Product | letto nell'elenco campi (05-successors/I_PRODUCT.elements.txt) |
+| MARA-MTART | I_Product.ProductType | letto nell'elenco campi (05-successors/I_PRODUCT.elements.txt) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Long material number (MATNR a 40 caratteri) — nota 2267461, 2270396 (2267140 non confermata) — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html — 2025 FPS02, letta 2026-12-10. Estratto/sintesi: Il numero materiale standard è di 18 caratteri; il formato esteso fino a 40 si attiva con MATNR_EXTERNAL (business function DIMP_SDUD/MGV_LAMA/IS_AD_MPN e report ENLM). Un dominio custom a 18 resta a 18: da verificare il comportamento di CONVERSION_EXIT_MATN1_INPUT Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -203,6 +222,9 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
 
 **Dubbi:** Se il numero materiale esteso sarà attivato (troncamento a 18 nel codice r. 33–35).
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
 
 ### Unità MM_PURCHASING
 
@@ -261,6 +283,10 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 **Dubbi:** Nomi dei campi chiave di I_PurchaseOrderAPI01 (il parser li omette).
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letti PurchaseOrder (chiave), Supplier, PurchaseOrderDate, PurchasingDocumentDeletionCode. La vista contiene solo ordini d'acquisto: il filtro BSTYP non serve. Nessuna lacuna.
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- Rilievo di codice: SELECT … FOR ALL ENTRIES IN @it_vendors senza guardia (r. 22–27): con it_vendors vuota SAP ignora la condizione e legge tutti gli ordini aperti (comportamento e prestazioni). Nella riscrittura usare WHERE lifnr IN (SELECT… ) / JOIN sulla vista rilasciata e trattare l'elenco vuoto esplicitamente.
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
 
 ### Unità MM_VALUATION
 
@@ -321,6 +347,9 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 **Dubbi:** Campi quantità e valore di I_ProductValuationBasic; Note 2206980/2238690 non lette: validità di MBEW-LBKUM/SALK3.
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Lacuna reale confermata: I_ProductValuationBasic ha StandardPrice, MovingAveragePrice, InventoryValuationProcedure ma NON quantità né valore totale (LBKUM/SALK3). Quantità: I_MaterialStock_2 (somma); valore: I_StockQuantityCurrentValue_2.StockValueInDisplayCurrency (visto nel file precedente) o quantità × prezzo. Copertura funzionale (valore a costo medio/standard) da confermare: A resta to_confirm per questo.
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
 
 ### Unità MM_GOODS_MVT_LIST
 
@@ -383,11 +412,14 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 - [API_HUB] MSEG — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_MaterialDocumentItem_2 Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [API_HUB] MKPF — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_MaterialDocumentHeader_2 Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
-- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
+- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è PRESENTE (presenza certa, completezza non provata: la ricerca è a tetto di 50) nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** Parità con MB51 (ipotesi).
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letti i campi: MaterialDocument, MaterialDocumentYear, PostingDate (testata e posizione), MaterialDocumentItem, Material, Plant, GoodsMovementType, QuantityInBaseUnit, MaterialBaseUnit. Mappa completa, nessuna lacuna.
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
 
 ### Unità MM_INVENTORY_LIST
 
@@ -397,6 +429,7 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 - **Stato nel registro:** TO_ADAPT
 
 **Funzione (dal codice):** Report: gruppi merce con materiali (MARA per tipo materiale, non cancellati) per l'inventario. Rilievo: DELETE ADJACENT DUPLICATES senza ordinamento (il commento dà la lista «ordinata per gruppo»; la SELECT non ordina).
+
 
 **Dimensione:** 30 righe. Cloni: nessuno (cloneOf = null).
 
@@ -435,17 +468,20 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| MARA-MATKL | I_Product.ProductGroup | letto nel DDL (09-followup/fields-all.md) |
-| MARA-MATNR | I_Product.Product | letto nel DDL (09-followup/fields-all.md) |
-| MARA-MTART | I_Product.ProductType | letto nel DDL (09-followup/fields-all.md) |
-| MARA-LVORM | I_Product.IsMarkedForDeletion | letto nel DDL (09-followup/fields-all.md) |
+| MARA-MATKL | I_Product.ProductGroup | letto nell'elenco campi (05-successors/I_PRODUCT.elements.txt) |
+| MARA-MATNR | I_Product.Product | letto nell'elenco campi (05-successors/I_PRODUCT.elements.txt) |
+| MARA-MTART | I_Product.ProductType | letto nell'elenco campi (05-successors/I_PRODUCT.elements.txt) |
+| MARA-LVORM | I_Product.IsMarkedForDeletion | letto nell'elenco campi (05-successors/I_PRODUCT.elements.txt) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] MARA — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_Product, I_ProductProcurement, I_ProductQM, I_ProductSales, I_ProductStorage_2 Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
-- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
+- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è PRESENTE (presenza certa, completezza non provata: la ricerca è a tetto di 50) nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** nessuno oltre ai limiti generali (ATC non processato, nessun dato d'uso).
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
 
 ### Unità MM_MASS_CHANGE
 
@@ -462,7 +498,7 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 **Chiamanti / dipendenze:** Nessuna transazione/SUBMIT. Versione unica 2026-11-20 (06-versions/PROG-ZNOVA_MM_MASS_CHANGE.json).
 
-**Owner ed evidenze mancanti:** owner di business non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20); utenti e frequenza d'uso non noti (nessun SCMON/SUSG). Mancano: API_STATE della transazione MM02; BDEF rilasciato del prodotto per la scrittura del gruppo merce (nessuna lettura); Modifica in massa standard che copra il bisogno.
+**Owner ed evidenze mancanti:** owner di business non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20); utenti e frequenza d'uso non noti (nessun SCMON/SUSG). Mancano: API_STATE della transazione MM02; BDEF rilasciato del prodotto per la scrittura del gruppo merce (nessuna lettura — SUPERATO: I_PRODUCTTP_2 letta); Modifica in massa standard che copra il bisogno.
 
 **Livello di partenza (Unknown) — evidenza:** CALL TRANSACTION 'MM02' USING bdcdata: dipendenza da dynpro SAP; stato di rilascio della transazione MM02 NON letto (API_STATE per TRAN non tentato) → evidenza mancante. Tipi BDCDATA/BDCMSGCOLL: C1 NOT_RELEASED. Provvisorio: C. ATC non processato.
 
@@ -493,23 +529,28 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| MARA-MATKL | I_Product.ProductGroup | letto nel DDL (09-followup/fields-all.md) |
-| MARA-MATNR | I_Product.Product | letto nel DDL (09-followup/fields-all.md) |
+| MARA-MATKL | I_Product.ProductGroup | letto nell'elenco campi (05-successors/I_PRODUCT.elements.txt) |
+| MARA-MATNR | I_Product.Product | letto nell'elenco campi (05-successors/I_PRODUCT.elements.txt) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] MARA — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_Product, I_ProductProcurement, I_ProductQM, I_ProductSales, I_ProductStorage_2 Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
-- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
+- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è PRESENTE (presenza certa, completezza non provata: la ricerca è a tetto di 50) nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** API_STATE della transazione MM02; BDEF rilasciato del prodotto per la scrittura del gruppo merce (nessuna lettura); Modifica in massa standard che copra il bisogno.
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** AGGIORNAMENTO DI PERCORSO. Letta I_PRODUCTTP_2 (C1 RELEASED): create/update su Product e update su tutti i nodi figli (Plant, ProductPlantStorageLocation, Valuation, MRP…). Il gruppo merce (MARA-MATKL → ProductGroup) si scrive con EML update su I_ProductTP_2: il batch input su MM02 si sostituisce. Percorso da ANY_TO_RESEARCH a ON_STACK_LEVEL_A (TO_ADAPT); non è più un caso singolo. Livello di partenza resta Unknown: API_STATE della transazione MM02 rifiutata da SAP (HTTP 400), non riprovata. Resta to_confirm: che ProductGroup sia aggiornabile (controllo campo non letto) e la parità dei dati di vista. Decisioni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS.
 
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- Unknown con livello peggiore noto provvisorio C (CALL TRANSACTION su dynpro SAP senza API: ipotesi); l'Unknown poggia sul fatto che l'API_STATE della transazione MM02 è stato rifiutato (HTTP 400). I tipi BDCDATA/BDCMSGCOLL NON contribuiscono (criterio uniforme: Tipi DDIC (BAPI*/TLINE/RLGRAP/BDCDATA/BDCMSGCOLL…) NOT_RELEASED: criterio uniforme in tutte le unità — l'ATC «Usage of APIs» non controlla i tipi DDIC (blog SAP…). SUPERATO il testo «Provvisorio: C» basato su BDCDATA.
+- SUPERATO: «Mancano: BDEF rilasciato del prodotto… (nessuna lettura)» — I_PRODUCTTP_2 è stata letta (vedi aggiornamento 09-followup).
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
+
 ### Unità MM_MATERIAL_LABELS
 
 - **Oggetti:** `PROG ZNOVA_MM_MATERIAL_LABELS`
 - **Livello oggi → raggiungibile:** C → A — A con I_ProductStorageLocationBasic (chiavi Product/Plant/StorageLocation) + I_ProductDescription; stampa etichette da riprogettare (modulo/Adobe Form o app)
-- **Percorso:** `ON_STACK_LEVEL_A`; decisioni comuni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS
+- **Percorso:** `ON_STACK_LEVEL_A`; decisioni comuni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_MATNR_LENGTH
 - **Stato nel registro:** TO_ADAPT
 
 **Funzione (dal codice):** Report: etichette scaffale a colonne fisse (stampante ad aghi, 80 colonne): materiale e descrizione per stabilimento e magazzino (join MARD/MAKT).
@@ -553,17 +594,21 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 | MARD-MATNR | I_ProductStorageLocationBasic.Product (associazione _Product) | letto nel DDL (09-followup/fields-all.md) |
 | MARD-WERKS | I_ProductStorageLocationBasic.Plant (associazione _Plant) | letto nel DDL (09-followup/fields-all.md) |
 | MARD-LGORT | I_ProductStorageLocationBasic.StorageLocation (associazione _StorageLocation) | letto nel DDL (09-followup/fields-all.md) |
-| MAKT-MAKTX | I_ProductDescription.ProductDescription | letto nel DDL (09-followup/fields-all.md) |
-| MAKT-SPRAS | I_ProductDescription.Language | letto nel DDL (09-followup/fields-all.md) |
+| MAKT-MAKTX | I_ProductDescription.ProductDescription | letto nell'elenco campi (05-successors/I_PRODUCTDESCRIPTION.elements.txt) |
+| MAKT-SPRAS | I_ProductDescription.Language | letto nell'elenco campi (05-successors/I_PRODUCTDESCRIPTION.elements.txt) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Simplified Data Model in Inventory Management (MM-IM) — nota 2206980, 2238690, 2236753 (testi non letti) — https://help.sap.com/docs/SUPPORT_CONTENT/erpscm/3362167285.html — NSDM 1.0, letta 2026-12-10. Estratto/sintesi: MATDOC contiene testata e posizioni dei documenti materiale; la compatibilità con le tabelle MKPF/MSEG/MARD è data da viste di compatibilità CDS (SAP Help «Archiving Material Documents», 2025.002); MBEW con storico MBEWH Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
 - [API_HUB] MAKT — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_RELEASED (I_ProductDescription candidato) Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [API_HUB] MARD — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_ProductStorageLocationBasic Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
-- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
+- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è PRESENTE (presenza certa, completezza non provata: la ricerca è a tetto di 50) nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** Se la stampante ad aghi è ancora in uso (processo di magazzino).
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- MATNR a 18 caratteri a colonne fisse (2(18) ls_label-matnr, r. 27): aggiunta a D_MATNR_LENGTH.
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
 
 ### Unità MM_MVT_TEXT_FIX
 
@@ -617,7 +662,7 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 - [SIMPLIFICATION_ITEM] Simplified Data Model in Inventory Management (MM-IM) — nota 2206980, 2238690, 2236753 (testi non letti) — https://help.sap.com/docs/SUPPORT_CONTENT/erpscm/3362167285.html — NSDM 1.0, letta 2026-12-10. Estratto/sintesi: MATDOC contiene testata e posizioni dei documenti materiale; la compatibilità con le tabelle MKPF/MSEG/MARD è data da viste di compatibilità CDS (SAP Help «Archiving Material Documents», 2025.002); MBEW con storico MBEWH Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
 - [API_HUB] MSEG — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_MaterialDocumentItem_2 Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
-- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
+- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è PRESENTE (presenza certa, completezza non provata: la ricerca è a tetto di 50) nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Candidato al ritiro — segnale di non uso (non prova):** Segnali di non uso: intestazione «2011-02-09 one-off correction after the inventory 2010»; nessun chiamante/transazione/SUBMIT; versione unica 2026-11-20 (caricamento in blocco, nessun segnale di manutenzione; non campionata: stesso caricamento del package, ipotesi); nessun dato SCMON/SUSG. Il sistema non dà prova di non uso.
 
@@ -625,11 +670,14 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 **Dubbi:** Dati d'uso (SUSG) per confermare il non uso.
 
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- Segnali di non uso DEBOLI e non discriminanti: «nessun chiamante statico» vale per quasi tutto il perimetro (tutti i 28 report e le 15 classi applicative: sap-reads-summary §7) e non contribuisce; le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e non sono prova; il controllo di sintassi passa per tutti. Segnali specifici veri: intestazione «one-off correction after the inventory 2010». L'elenco dei candidati è un'ipotesi da verificare nel decommissioning, non un esito.
+
 ### Unità MM_PO_UPLOAD
 
 - **Oggetti:** `PROG ZNOVA_MM_PO_UPLOAD`
 - **Livello oggi → raggiungibile:** B → A — A con EML su I_PurchaseOrderTP_2 (create/update/delete, _PurchaseOrderItem) — LACUNA da confermare: aggiornamento delle righe di programmazione (date di consegna); upload da file locale non ammesso in ABAP Cloud
-- **Percorso:** `ON_STACK_LEVEL_A`; decisioni comuni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS
+- **Percorso:** `ON_STACK_LEVEL_A`; decisioni comuni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_MATNR_LENGTH
 - **Stato nel registro:** TO_ADAPT
 
 **Funzione (dal codice):** Report: carica da file CSV del portale fornitori le nuove date di consegna su righe d'ordine d'acquisto, con BAPI_PO_CHANGE (modalità prova di default) e commit.
@@ -642,7 +690,7 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 **Owner ed evidenze mancanti:** owner di business non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20); utenti e frequenza d'uso non noti (nessun SCMON/SUSG). Mancano: BDEF I_PURCHASEORDERTP_2: gestione delle righe di programmazione (schedule line) non verificata; Upload file: sostituto (app di upload/abap2UI5).
 
-**Livello di partenza (B) — evidenza:** BAPI_PO_CHANGE: classicAPI B (Cloudification Repository, CR_DISCOVER-researcher-2-api.md §1; C1 NOT_RELEASED sul sistema: coerente con una classic API); GUI_UPLOAD: classicAPI B; BAPI_TRANSACTION_COMMIT: A; strutture BAPIMEPOSCHEDULE/X: NOT_RELEASED (tipi DDIC non controllati dall'ATC). Livello peggiore B. Report classico (PARAMETERS, WRITE).
+**Livello di partenza (B) — evidenza:** BAPI_PO_CHANGE: classicAPI B (Cloudification Repository, CR_DISCOVER-researcher-2-api.md §1; C1 NOT_RELEASED sul sistema: NON «coerente»: CONFLITTO dichiarato (vedi correzione)); GUI_UPLOAD: classicAPI B; BAPI_TRANSACTION_COMMIT: A; strutture BAPIMEPOSCHEDULE/X: NOT_RELEASED (tipi DDIC non controllati dall'ATC). Livello peggiore B. Report classico (PARAMETERS, WRITE).
 
 **Percorso — giustificazione:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (scrittura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json.
 
@@ -679,8 +727,15 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 - [API_HUB] BAPI_TRANSACTION_COMMIT — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 RELEASED (A) Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [API_HUB] BDEF rilasciati I_SALESORDERTP, I_PURCHASEORDERTP_2, I_JOURNALENTRYTP — docs/program/research/CR_DISCOVER/05-successors/*.bdef.txt — S4H, letto 2026-12-10. Estratto/sintesi: I_SALESORDERTP: create/update con _Item, _Partner, _Text, _PricingElement, _ScheduleLine; I_PURCHASEORDERTP_2: create/update/delete con _PurchaseOrderItem; I_JOURNALENTRYTP: Post, Reverse, Change, Validate Perché conta: indica la scrittura rilasciata disponibile (operazioni e limiti da verificare in plan).
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
-- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
+- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è PRESENTE (presenza certa, completezza non provata: la ricerca è a tetto di 50) nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** BDEF I_PURCHASEORDERTP_2: gestione delle righe di programmazione (schedule line) non verificata; Upload file: sostituto (app di upload/abap2UI5).
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** I_PURCHASEORDERTP_2: ScheduleLine ha update, creata via PurchaseOrderItem; il controllo dei campi aggiornabili (es. delivery date) è nella BDEF base R_PurchaseOrderTP, NON letta: A resta to_confirm per questo. B_KEEP_PRIVATE resta il ripiego.
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- CONFLITTO tra due fonti: BAPI_PO_CHANGE e GUI_UPLOAD. Sistema (API_STATE, 04-api-state-sap-objects.json): C0/C1 NOT_RELEASED (nessun contratto C1 rilasciato). Cloudification Repository on_premise (CR_DISCOVER-researcher-2-api.md): classicAPI, B. Regola della skill sap-clean-core-atc (§4): per i dati di rilascio si legge il dataset per l'edizione/release del sistema (on_premise) e lo stato della nota 3627152; se ancora discordano si registra «conflitto» con entrambe le fonti e i due livelli, mai il peggiore in silenzio. classicAPI (B) è una classificazione diversa dal contratto C1 (un oggetto classicAPI non è rilasciato per C1 per definizione): si tiene il livello B del dataset della release, dichiarando il conflitto; livello candidato alternativo C (nota 3627152 non letta, ATC non processato) → provvisorio.
+- Tipi DDIC (BAPI*/TLINE/RLGRAP/BDCDATA/BDCMSGCOLL…) NOT_RELEASED: criterio uniforme in tutte le unità — l'ATC «Usage of APIs» non controlla i tipi DDIC (blog SAP ATC ba-p/14186130), il loro stato è registrato ma NON determina il livello dell'unità (né B né C); il livello viene dagli oggetti eseguibili. (BAPIMEPOSCHEDULE/X, RLGRAP).
+- Livello di partenza: B con conflitto dichiarato (volumi: B).
+- MATNR a 18 caratteri nel codice (ty_line-matnr c LENGTH 18, r. 14): aggiunta a D_MATNR_LENGTH.
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).

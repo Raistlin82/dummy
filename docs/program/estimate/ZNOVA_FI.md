@@ -8,6 +8,16 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 **Limiti che valgono per tutte le unità.** (1) ATC lanciato con ABAP_CLEAN_CORE_DEVELOPMENT ma SAP non ha processato alcun oggetto (ATC_NO_OBJECTS_PROCESSED): i finding sono SCONOSCIUTI, non zero; i livelli di partenza sono stimati dallo stato di rilascio sul sistema (API_STATE) e dal controllo di sintassi, quindi provvisori. (2) Nessun dato d'uso (SCMON/SUSG non attivi). (3) Cloni dello standard: nessuno. (4) Ricerca nel sorgente non supportata dal backend: chiamanti dentro modifiche non esclusi. (5) Il livello di partenza dei singoli oggetti è quello della loro unità.
 
+**Correzioni dopo la revisione indipendente (docs/program/challenges/CR_DISCOVER-explain-abap-code.md) — valgono per tutte le unità del package; dove un testo sotto è superato è marcato «SUPERATO» accanto alla correzione.**
+- **Conflitto tra fonti (rilievo 1):** dove API_STATE sul sistema (NOT_RELEASED = nessun contratto C1) e il Cloudification Repository (classicAPI → B) differiscono (BAPI_PO_CHANGE, GUI_UPLOAD, GUI_DOWNLOAD, READ_TEXT, BAPI_SALESORDER_CHANGE, CONVERSION_EXIT_MATN1_INPUT) si scrive «conflitto» con le due fonti; per la regola della skill sap-clean-core-atc si tiene il livello del dataset della release (B), dichiarando il conflitto; stato della nota 3627152 sul sistema NON letto (punto non controllato). Candidato alternativo: C.
+- **Tipi DDIC NOT_RELEASED (BAPI*, TLINE, RLGRAP, BDCDATA…):** criterio uniforme: l'ATC non li controlla, lo stato è registrato ma non determina il livello (né B né C).
+- **Unknown vs C:** Unknown solo dove manca ogni stato di rilascio (BSID/BSAD/BSIK/BSAK/BSIS senza contratti e senza record nel CR; transazione MM02 non letta; OB_TEST_JSB senza misura ATC); sempre con il «peggiore noto provvisorio» (C). SELECT(533) non è uno stato di rilascio; l'avviso G2L accompagna oggetti con stato esplicito (NOT_TO_BE_RELEASED/NOT_RELEASED) → C.
+- **EXEC SQL in sola lettura:** C provvisorio; in ABAP Cloud è vietato (Critical Statements): se l'ATC lo classifica D, FI_PAYMENT_LIST, MM_STOCK_QTY e OB_MIGRATION_1999 passano a D. Volumi provvisori fino a un ATC riuscito.
+- **Simplification Item e nota 3627152 non letti:** ID e testo dei SI e lo stato della nota 3627152 sul sistema restano punti non controllati (assumptions.json); i livelli C/D che poggiano sul blog SAP ATC sono provvisori.
+- **Candidati al ritiro:** i segnali sono deboli e non discriminanti (vedi la sezione di ogni candidato).
+- **Strumenti NOVA:** ZNOVA_USAGE_DRIVER e i job NOVA_USAGE_* chiamano dinamicamente 38 unità «affinché risultino usate»: i dati SCMON/SUSG di quegli oggetti sarebbero falsati.
+- **Elementi di dati classici** (BELNR_D, BLART, VBELN_VA, MANDT, KSCHA, KWERT…): non verificati con API_STATE (solo WERKS_D e LGORT_D letti); attributo «remote-enabled» dei moduli funzione non verificato (TFDIR non leggibile).
+
 ## Riepilogo
 
 | Unità | Oggetti | Oggi | Raggiungibile | Percorso | Stato registro |
@@ -43,7 +53,7 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 **Touchpoint:** BAPI_ACC_DOCUMENT_POST/CHECK: C (notToBeReleased); BAPI_TRANSACTION_COMMIT: A; BDEF I_JOURNALENTRYTP: C1 RELEASED (azioni Post, Reverse, Change; funzione Validate).
 
-**Chiamanti / dipendenze:** Nessun chiamante statico del modulo (07-usages): non è remote-enabled nel sorgente letto; chiamanti dinamici/job non visibili.
+**Chiamanti / dipendenze:** Nessun chiamante statico del modulo (07-usages): attributo di richiamo remoto non verificato; chiamanti dinamici/job non visibili.
 
 **Owner ed evidenze mancanti:** owner di business non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20); utenti e frequenza d'uso non noti (nessun SCMON/SUSG). Mancano: Operazioni e campi obbligatori di I_JOURNALENTRYTP Post: BDEF letto ma azioni/limiti non verificati (CR_DISCOVER-researcher-2-api.md §2); Fonte dei dati (foglio di budget): nessun chiamante trovato → chi la usa è ignoto.
 
@@ -80,6 +90,10 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
 
 **Dubbi:** Operazioni e campi obbligatori di I_JOURNALENTRYTP Post: BDEF letto ma azioni/limiti non verificati (CR_DISCOVER-researcher-2-api.md §2); Fonte dei dati (foglio di budget): nessun chiamante trovato → chi la usa è ignoto.
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- Remote-enabled: attributo non verificato (SUPERATA l'affermazione «non è remote-enabled nel sorgente letto»). Findings per oggetto: i TTYP ZNOVA_TT_ACCCR/ACCGL non sono nel mirror (tipo di riga non letto): livello dell'unità, non dell'oggetto.
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
 
 ### Unità FI_CREDIT_EXPOSURE
 
@@ -140,6 +154,9 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 **Dubbi:** Vista rilasciata per l'esposizione (SKFOR/SSOBL/SAUFT): nessuna letta (SAPSearch I_CREDITMANAGEMENT*, I_CRDTMGMT*); Se il cliente usa SAP Credit Management FSCM.
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Confermata la lacuna reale: I_CreditManagementAccount ha il limite (CustomerCreditLimitAmount) ma NON l'esposizione; un'altra fonte rilasciata non è stata cercata. Raggiungibile A resta to_confirm per questo solo motivo; resta in attesa di D_CREDIT_MGMT.
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
 
 ### Unità FI_CUSTOMER_ITEMS
 
@@ -204,6 +221,10 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Partite compensate: usare ClearingJournalEntry/ClearingJournalEntryFiscalYear; ClearingAccountingDocument e ClearingDocFiscalYear sono DEPRECATI nella vista. Il livello di partenza resta Unknown (BSID/BSAD senza contratti API).
 
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- Regola unica per i 4 Unknown (FI_CUSTOMER_ITEMS, FI_OPEN_ITEMS, FI_VENDOR_AGING, MM_MASS_CHANGE): «Unknown (peggiore noto provvisorio C)». BSxx: nessun contratto API sul sistema e nessun record nel Cloudification Repository = nessuna evidenza di stato di rilascio; l'avviso di sintassi SELECT(533) «Use the associated entity X_VIEW» non è uno stato di rilascio. Diverso da MKPF/MSEG/MARD/MBEW (avviso G2L): lì il sistema dà uno stato esplicito (C1 NOT_TO_BE_RELEASED o NOT_RELEASED) → C.
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
+
 ### Unità FI_GL_ACCOUNTS
 
 - **Oggetti:** `CLAS ZCL_NOVA_FI_GL_ACCOUNTS`
@@ -248,11 +269,11 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| SKB1-XOPVW | I_GLAccountInCompanyCode.IsOpenItemManaged | letto nel DDL (09-followup/fields-all.md) |
-| SKAT-TXT50 | I_GLAccountText.GLAccountName | letto nel DDL (09-followup/fields-all.md) |
-| SKAT-SPRAS | I_GLAccountText.Language | letto nel DDL (09-followup/fields-all.md) |
-| SKAT-KTOPL | I_GLAccountText.ChartOfAccounts | letto nel DDL (09-followup/fields-all.md) |
-| SKAT-SAKNR | I_GLAccountText.GLAccount | letto nel DDL (09-followup/fields-all.md) |
+| SKB1-XOPVW | I_GLAccountInCompanyCode.IsOpenItemManaged | letto nell'elenco campi (05-successors/I_GLACCOUNTINCOMPANYCODE.elements.txt) |
+| SKAT-TXT50 | I_GLAccountText.GLAccountName | letto nell'elenco campi (05-successors/I_GLACCOUNTTEXT.elements.txt) |
+| SKAT-SPRAS | I_GLAccountText.Language | letto nell'elenco campi (05-successors/I_GLACCOUNTTEXT.elements.txt) |
+| SKAT-KTOPL | I_GLAccountText.ChartOfAccounts | letto nell'elenco campi (05-successors/I_GLACCOUNTTEXT.elements.txt) |
+| SKAT-SAKNR | I_GLAccountText.GLAccount | letto nell'elenco campi (05-successors/I_GLACCOUNTTEXT.elements.txt) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] SKB1 — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_GLAccountInCompanyCode Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
@@ -260,6 +281,9 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
 
 **Dubbi:** nessuno oltre ai limiti generali (ATC non processato, nessun dato d'uso).
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
 
 ### Unità FI_JOURNAL_READER
 
@@ -307,6 +331,10 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 **Dubbi:** ATC sull'unità; Prova della versione linguistica ABAP for Cloud Development.
 
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- Elementi di dati classici NON verificati: il sorgente usa BELNR_D, BLART, BUDAT, BUKRS, GJAHR come tipi (r. 4–7) mentre «tocca solo I_JournalEntry»; solo WERKS_D e LGORT_D sono stati letti con API_STATE. Punto non verificato: il livello A resta provvisorio.
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
+
 ### Unità FI_DOC_REPORT
 
 - **Oggetti:** `PROG ZNOVA_FI_DOC_REPORT`
@@ -353,12 +381,12 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| BKPF-BUKRS | I_JournalEntry.CompanyCode | letto nel DDL (09-followup/fields-all.md) |
-| BKPF-BELNR | I_JournalEntry.AccountingDocument | letto nel DDL (09-followup/fields-all.md) |
-| BKPF-GJAHR | I_JournalEntry.FiscalYear | letto nel DDL (09-followup/fields-all.md) |
-| BKPF-BLART | I_JournalEntry.AccountingDocumentType | letto nel DDL (09-followup/fields-all.md) |
-| BKPF-BUDAT | I_JournalEntry.PostingDate | letto nel DDL (09-followup/fields-all.md) |
-| BKPF-WAERS | I_JournalEntry.TransactionCurrency | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-BUKRS | I_JournalEntry.CompanyCode | letto nell'elenco campi (05-successors/I_JOURNALENTRY.elements.txt) |
+| BKPF-BELNR | I_JournalEntry.AccountingDocument | letto nell'elenco campi (05-successors/I_JOURNALENTRY.elements.txt) |
+| BKPF-GJAHR | I_JournalEntry.FiscalYear | letto nell'elenco campi (05-successors/I_JOURNALENTRY.elements.txt) |
+| BKPF-BLART | I_JournalEntry.AccountingDocumentType | letto nell'elenco campi (05-successors/I_JOURNALENTRY.elements.txt) |
+| BKPF-BUDAT | I_JournalEntry.PostingDate | letto nell'elenco campi (05-successors/I_JOURNALENTRY.elements.txt) |
+| BKPF-WAERS | I_JournalEntry.TransactionCurrency | letto nell'elenco campi (05-successors/I_JOURNALENTRY.elements.txt) |
 | BSEG-BUZEI | I_OperationalAcctgDocItem.AccountingDocumentItem | letto nel DDL (09-followup/fields-all.md) |
 | BSEG-KOART | I_OperationalAcctgDocItem.FinancialAccountType | letto nel DDL (09-followup/fields-all.md) |
 | BSEG-HKONT | I_OperationalAcctgDocItem.GLAccount | letto nel DDL (09-followup/fields-all.md) |
@@ -371,11 +399,14 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 - [API_HUB] BSEG — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_OperationalAcctgDocItem Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [API_HUB] I_JOURNALENTRY — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 RELEASED (A) Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
-- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
+- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è PRESENTE (presenza certa, completezza non provata: la ricerca è a tetto di 50) nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** Parità con FB03 (ipotesi, non verificata).
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Campi di I_OperationalAcctgDocItem e I_JournalEntry letti; nessuna lacuna.
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
 
 ### Unità FI_DUNNING_NOTES
 
@@ -397,6 +428,7 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 **Livello di partenza (D) — evidenza:** UPDATE bkpf SET xblnr (r. 30): scrittura diretta su tabella SAP non rilasciata (C1 NOT_TO_BE_RELEASED). La regola «Usage of APIs» dell'ATC classifica la scrittura come errore (blog SAP ATC ba-p/14186130, letto 2026-12-10; mappa errore→D è una deduzione, CR_DISCOVER-researcher-3-concetti.md §3). BSID: nessun contratto (Unknown), ma D già determinato dalla scrittura. ATC non processato: conferma pendente.
 
 **Percorso — giustificazione:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (scrittura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json.
+
 
 **Rilievi dal codice / ATC:** UPDATE diretto su BKPF (D); BSID senza stato. ATC con variante ABAP_CLEAN_CORE_DEVELOPMENT: oggetti processati 0 → finding SCONOSCIUTI (ATC_NO_OBJECTS_PROCESSED), non zero. Controllo di sintassi: nessun errore reale (03-syntax-*.json). Quick fix: nessuna proposta.
 
@@ -428,7 +460,7 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 | BSID-BELNR | I_OperationalAcctgDocItem.AccountingDocument | letto nel DDL (09-followup/fields-all.md) |
 | BSID-GJAHR | I_OperationalAcctgDocItem.FiscalYear | letto nel DDL (09-followup/fields-all.md) |
 | BSID-MADAT | I_OperationalAcctgDocItem.LastDunningDate | letto nel DDL (09-followup/fields-all.md) |
-| BKPF-XBLNR | I_JournalEntry.DocumentReferenceID | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-XBLNR | I_JournalEntry.DocumentReferenceID | letto nell'elenco campi (05-successors/I_JOURNALENTRY.elements.txt) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Simplified data model in Financials (partite aperte/compensate BSID, BSAD, BSIK, BSAK, BSIS) — nota 2332030 citata (contenuto non letto); 2270333 e 2221298 NON confermate — https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361879265.html — letta 2026-12-10. Estratto/sintesi: ID e testo del SI non letti; il controllo di sintassi del sistema suggerisce le entità BSID_VIEW … BSIS_VIEW; successore rilasciato I_OperationalAcctgDocItem (C1 RELEASED sul sistema) Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -436,11 +468,14 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 - [API_HUB] BSID — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: nessun contratto API (lista vuota) Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [API_HUB] BDEF rilasciati I_SALESORDERTP, I_PURCHASEORDERTP_2, I_JOURNALENTRYTP — docs/program/research/CR_DISCOVER/05-successors/*.bdef.txt — S4H, letto 2026-12-10. Estratto/sintesi: I_SALESORDERTP: create/update con _Item, _Partner, _Text, _PricingElement, _ScheduleLine; I_PURCHASEORDERTP_2: create/update/delete con _PurchaseOrderItem; I_JOURNALENTRYTP: Post, Reverse, Change, Validate Perché conta: indica la scrittura rilasciata disponibile (operazioni e limiti da verificare in plan).
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
-- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
+- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è PRESENTE (presenza certa, completezza non provata: la ricerca è a tetto di 50) nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** Campi modificabili dell'azione Change di I_JOURNALENTRYTP (BDEF letto, limiti non verificati); Ragione di business della marcatura XBLNR (team incassi).
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letto D_JournalEntryChangeParameter (R_JournalEntryTP, azione Change): DocumentReferenceID (xblnr1) e DocumentHeaderText sono modificabili → la scrittura di XBLNR è coperta da I_JournalEntryTP Change (confermato, non più to_confirm). BSID-MADAT → I_OperationalAcctgDocItem.LastDunningDate (letto). Livello D e percorso invariati. Resta da vedere solo se serve scrivere sulle posizioni (qui no).
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
 
 ### Unità FI_OPEN_ITEMS
 
@@ -502,11 +537,15 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 - [API_HUB] BSID — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: nessun contratto API (lista vuota) Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [API_HUB] BSIS — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: nessun contratto API (lista vuota) Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
-- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
+- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è PRESENTE (presenza certa, completezza non provata: la ricerca è a tetto di 50) nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** Stato di BSIS_VIEW come DDLS (HTTP 400).
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** I_OperationalAcctgDocItem ha GLAccount, PostingDate, DebitCreditCode, ClearingDate (letti). Livello di partenza invariato (BSIS senza contratti: Unknown).
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- Regola unica per i 4 Unknown: «Unknown (peggiore noto provvisorio C)»; BSIS senza contratto API e senza record nel CR; SELECT(533) non è uno stato di rilascio (vedi FI_CUSTOMER_ITEMS).
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
 
 ### Unità FI_PAYMENT_LIST
 
@@ -525,7 +564,7 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 **Owner ed evidenze mancanti:** owner di business non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20); utenti e frequenza d'uso non noti (nessun SCMON/SUSG). Mancano: Livello dell'istruzione EXEC SQL secondo l'ATC (non eseguito).
 
-**Livello di partenza (C) — evidenza:** EXEC SQL su BKPF (r. 24–40): BKPF C1 NOT_TO_BE_RELEASED, successore I_JOURNALENTRY. Lettura di tabella non rilasciata: warning → C (blog SAP ATC). SQL nativo = istruzione critica dell'ATC (Critical Statements): livello non verificato (ATC non processato). Provvisorio C.
+**Livello di partenza (C) — evidenza:** EXEC SQL su BKPF (r. 18–45; SUPERATO «24–40»): BKPF C1 NOT_TO_BE_RELEASED, successore I_JOURNALENTRY. Lettura di tabella non rilasciata: warning → C (blog SAP ATC). SQL nativo = istruzione critica dell'ATC (Critical Statements): livello non verificato (ATC non processato). Provvisorio C.
 
 **Percorso — giustificazione:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (lettura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json.
 
@@ -553,17 +592,21 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| BKPF-BUKRS | I_JournalEntry.CompanyCode | letto nel DDL (09-followup/fields-all.md) |
-| BKPF-BLART | I_JournalEntry.AccountingDocumentType | letto nel DDL (09-followup/fields-all.md) |
-| BKPF-BUDAT | I_JournalEntry.PostingDate | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-BUKRS | I_JournalEntry.CompanyCode | letto nell'elenco campi (05-successors/I_JOURNALENTRY.elements.txt) |
+| BKPF-BLART | I_JournalEntry.AccountingDocumentType | letto nell'elenco campi (05-successors/I_JOURNALENTRY.elements.txt) |
+| BKPF-BUDAT | I_JournalEntry.PostingDate | letto nell'elenco campi (05-successors/I_JOURNALENTRY.elements.txt) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] BKPF — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_JournalEntry Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [API_HUB] I_JOURNALENTRY — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 RELEASED (A) Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
-- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
+- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è PRESENTE (presenza certa, completezza non provata: la ricerca è a tetto di 50) nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** Livello dell'istruzione EXEC SQL secondo l'ATC (non eseguito).
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- Righe corrette: EXEC SQL alle r. 18–45 (non 24–40). EXEC SQL in lettura: C provvisorio; in ABAP Cloud EXEC SQL è vietato (Critical Statements): se l'ATC lo classifica D l'unità passa a D (volumi da confermare con un ATC riuscito).
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
 
 ### Unità FI_VENDOR_AGING
 
@@ -624,16 +667,20 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 - [API_HUB] BSIK — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: nessun contratto API (lista vuota) Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [API_HUB] BSAK — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: nessun contratto API (lista vuota) Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
-- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
+- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è PRESENTE (presenza certa, completezza non provata: la ricerca è a tetto di 50) nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** Stato di BSIK_VIEW/BSAK_VIEW come DDLS.
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letti: Supplier, DueCalculationBaseDate, NetDueDate, ClearingDate, DebitCreditCode. Livello di partenza invariato (BSIK/BSAK senza contratti: Unknown).
 
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- Regola unica per i 4 Unknown: «Unknown (peggiore noto provvisorio C)»; BSIK/BSAK senza contratto API e senza record nel CR; SELECT(533) non è uno stato di rilascio (vedi FI_CUSTOMER_ITEMS).
+- L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
+
 ### Unità FI_YEAR_END_CLOSE
 
 - **Oggetti:** `PROG ZNOVA_FI_YEAR_END_CLOSE`
-- **Livello oggi → raggiungibile:** C → A — A con I_JournalEntry (ParkedByUser, JournalEntryReprocessingStatus) — semantica del documento parcheggiato da confermare (lacuna BSTAT)
+- **Livello oggi → raggiungibile:** C → A — A con I_JournalEntry (ParkedByUser, JournalEntryReprocessingStatus) — BSTAT → AccountingDocumentCategory (lacuna chiusa; semantica di 'V' da verificare)
 - **Percorso:** `ON_STACK_LEVEL_A`; decisioni comuni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS
 - **Stato nel registro:** TO_ADAPT
 
@@ -676,21 +723,22 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| BKPF-BUKRS | I_JournalEntry.CompanyCode | letto nel DDL (09-followup/fields-all.md) |
-| BKPF-GJAHR | I_JournalEntry.FiscalYear | letto nel DDL (09-followup/fields-all.md) |
-| BKPF-BSTAT | nessun campo diretto: I_JournalEntry espone ParkedByUser e JournalEntryReprocessingStatus; semantica del documento parcheggiato da verificare | LACUNA reale (DDL letto) |
-| BKPF-BLART | I_JournalEntry.AccountingDocumentType | letto nel DDL (09-followup/fields-all.md) |
-| BKPF-BLDAT | I_JournalEntry.DocumentDate | letto nel DDL (09-followup/fields-all.md) |
-| BKPF-USNAM | I_JournalEntry.AccountingDocCreatedByUser | letto nel DDL (09-followup/fields-all.md) |
-
-**Lacune di campo reali (dopo le letture 09-followup):** BKPF-BSTAT → nessun campo diretto: I_JournalEntry espone ParkedByUser e JournalEntryReprocessingStatus; semantica del documento parcheggiato da verificare.
+| BKPF-BUKRS | I_JournalEntry.CompanyCode | letto nell'elenco campi (05-successors/I_JOURNALENTRY.elements.txt) |
+| BKPF-GJAHR | I_JournalEntry.FiscalYear | letto nell'elenco campi (05-successors/I_JOURNALENTRY.elements.txt) |
+| BKPF-BSTAT | I_JournalEntry.AccountingDocumentCategory (anche ParkedByUser); semantica del valore 'V' da verificare | letto nell'elenco campi (05-successors/I_JOURNALENTRY.elements.txt) |
+| BKPF-BLART | I_JournalEntry.AccountingDocumentType | letto nell'elenco campi (05-successors/I_JOURNALENTRY.elements.txt) |
+| BKPF-BLDAT | I_JournalEntry.DocumentDate | letto nell'elenco campi (05-successors/I_JOURNALENTRY.elements.txt) |
+| BKPF-USNAM | I_JournalEntry.AccountingDocCreatedByUser | letto nell'elenco campi (05-successors/I_JOURNALENTRY.elements.txt) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] BKPF — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_JournalEntry Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [API_HUB] I_JOURNALENTRY — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 RELEASED (A) Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
-- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
+- [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è PRESENTE (presenza certa, completezza non provata: la ricerca è a tetto di 50) nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** Dove vivono i documenti parcheggiati in S/4HANA 2025 e quale vista li espone.
 
 **Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Lacuna invariata: nessun campo diretto per BSTAT = V; I_JournalEntry espone ParkedByUser (letto). Semantica del documento parcheggiato da verificare.
+
+**Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
+- BKPF-BSTAT → I_JournalEntry.AccountingDocumentCategory (elenco campi in 05-successors/I_JOURNALENTRY.elements.txt; in I_OperationalAcctgDocItem l'alias AccountingDocumentCategory ← P_BSEG_COM.h_bstat, fields-all.md r. 1111). La «lacuna BSTAT» è CHIUSA come mappatura (SUPERATO il testo «nessun campo diretto»); resta da verificare la semantica del valore 'V' (documento parcheggiato) e se i documenti parcheggiati sono esposti da I_JournalEntry.
