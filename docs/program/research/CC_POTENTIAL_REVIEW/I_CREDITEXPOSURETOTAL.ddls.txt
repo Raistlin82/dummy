@@ -1,0 +1,64 @@
+@AbapCatalog: { sqlViewName: 'ICRDTEXPTOTAL',
+                compiler: { compareFilter: true },
+                preserveKey: true }
+@AccessControl: { authorizationCheck: #CHECK,
+                  personalData: { blocking: #BLOCKED_DATA_EXCLUDED } }
+@EndUserText: { label: 'Credit Exposure Total - Interface View' }
+@VDM: { viewType: #BASIC,
+        lifecycle: { contract: { type: #PUBLIC_LOCAL_API } } }
+@ClientHandling: { algorithm: #SESSION_VARIABLE }
+@ObjectModel: { usageType: { serviceQuality: #A,
+                             sizeCategory: #L,
+                             dataClass: #TRANSACTIONAL },
+                representativeKey: 'CreditExposureCategory',
+                semanticKey:       [ 'BusinessPartner','CreditSegment','CreditExposureCategory','Currency' ] }
+
+define view I_CreditExposureTotal
+  //  as select from ukm_totals
+  as select from ukm_totals_src
+  // Business Partner
+  association [1..1] to I_BusinessPartner         as _BusinessPartner               on $projection.BusinessPartner = _BusinessPartner.BusinessPartner
+  association [1..1] to I_CreditManagementSegment as _CreditSegment                 on $projection.CreditSegment = _CreditSegment.CreditSegment
+  association [0..1] to I_CreditExposureCategory  as _ExposureCategory              on $projection.CreditExposureCategory = _ExposureCategory.CreditExposureCategory
+  association [1..1] to I_BusinessPartner         as _OriginalLiableBusinessPartner on $projection.OriginalLiableBusinessPartner = _OriginalLiableBusinessPartner.BusinessPartner
+  association [1..1] to I_CreditManagementSegment as _OriginalLiableCreditSegment   on $projection.OriginalLiableCreditSegment = _OriginalLiableCreditSegment.CreditSegment
+{
+      @ObjectModel.foreignKey.association: '_BusinessPartner'
+  key partner                                                         as BusinessPartner,
+      @ObjectModel.foreignKey.association: '_CreditSegment'
+  key credit_sgmnt                                                    as CreditSegment,
+      @ObjectModel.foreignKey.association: '_ExposureCategory'
+  key comm_typ                                                        as CreditExposureCategory,
+
+      @ObjectModel.foreignKey.association: '_OriginalLiableBusinessPartner'
+  key cast( msg_partner as ukm_contributing_partner preserving type ) as OriginalLiableBusinessPartner,
+      @ObjectModel.foreignKey.association: '_OriginalLiableCreditSegment'
+  key cast( msg_sgmnt as ukm_contributing_segment preserving type )   as OriginalLiableCreditSegment,
+
+      @Semantics: { currencyCode: true }
+  key currency                                                        as Currency,
+
+      @Semantics: { amount: { currencyCode: 'Currency' } }
+      amount                                                          as StaticCreditExposureAmount,
+      @Semantics: { amount: { currencyCode: 'Currency' } }
+      amount_sec                                                      as HedgedAmount,
+
+      @Semantics: { currencyCode: true }
+      msg_sgmnt_curr                                                  as CreditSegmentCurrency,
+      @Semantics: { amount: { currencyCode: 'CreditSegmentCurrency' } }
+      amount_in_msg_sgmnt_curr                                        as StaticCrdtExpsrAmtInSgmtCrcy,
+      @Semantics: { amount: { currencyCode: 'CreditSegmentCurrency' } }
+      amount_sec_in_msg_sgmnt_curr                                    as HedgedAmountInSgmtCrcy,
+
+      statistical_val                                                 as CrdtExpsrCatIsLmtCalcRlvt,
+      x_ignore_date                                                   as DueDateIsIgnoredInCreditCheck,
+
+      //      $extension.*,
+
+      // Exposed Associations
+      _BusinessPartner,
+      _CreditSegment,
+      _ExposureCategory,
+      _OriginalLiableBusinessPartner,
+      _OriginalLiableCreditSegment
+}

@@ -7,7 +7,7 @@
 - **Strada:** `A_RETAIN` (mantenere com'è)
 - **Stato nel registro:** NO_CHANGE
 - **Decisioni comuni:** D_ABAP_CLOUD_TARGET
-- **Revisione A-02:** da fare
+- **Revisione A-02:** fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **CONFIRMED (confermato)**, livello proposto A → livello dopo la revisione **A**. Motivo: Già A: tocchi SAP solo CL_SYSTEM_UUID e CX_UUID_ERROR (C1 RELEASED) e una tabella propria; nessun successore da cercare.
 - **Contesto:** analisi «WOLF - Analisi Dicembre RUN 1» (89db08dd-9c82-43ba-8b25-158f57b71039), sistema S4H (SAP S/4HANA 2025 FPS01 on-premise), simulazione in sola lettura, letture SAP del 2026-12-10. Scheda: `docs/program/objects/LOGGER.json`.
 
 ## Analisi funzionale (processo di business, chi la usa, quando, impatti)
@@ -52,6 +52,14 @@ Impatti: se l'unità SD_CHECK_ORDER_EXIT fosse ritirata dal decommissioning, il 
   - Estratto: La versione linguistica «ABAP for Cloud Development» limita le istruzioni e gli oggetti utilizzabili.
   - Perché conta per l'unità: Il codice del cliente è in ABAP Standard: il livello A on-stack richiede un pacchetto con questa versione linguistica.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[NOTE] Nota SAP 3627152 (testo ufficiale non letto)**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §4 (da blog community ba-p/14186130 e ba-p/14481667), letto dal ricercatore il 2026-12-10
+  - Estratto: Fornisce file per Note Analyzer e correzioni ai check ATC Clean Core; NON è una nota sullo stato di rilascio.
+  - Perché conta per l'unità: Non risolve i conflitti tra stato sul sistema e Cloudification Repository; può servire per l'ATC che oggi processa 0 oggetti.
+
+
 ## Rilievi ATC (check e messaggio, priorità, quick fix, soluzione progettata)
 
 **L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED, risultato salvato 0DE2667E7C3A1FE1BD947B50397FC208 con objectCount 0, 72 oggetti in 4 lotti più singoli, formati structured e legacy): i rilievi ATC di questa unità sono **sconosciuti, non zero**. Causa non accertata (possibili: la variante non si applica a oggetti in ABAP Standard, configurazione ATC): da far verificare a una persona in transazione ATC. Il controllo di sintassi non dà errori reali per questa unità. Quick fix: nessuno (nessun finding ATC; i quick fix provati sugli avvisi di sintassi di altre unità non hanno dato proposte).
@@ -67,6 +75,24 @@ Nessun rilievo dal codice: l'unità usa solo oggetti propri e API rilasciate (li
 4. **Strada.** Riga A_RETAIN (40): tecnologia ammessa e tocchi rilasciati (provvisorio: ATC pendente). Righe 10 (STANDARD_FIRST), 20 (ANY_TO_REMOVED) e 30 (KEY_USER_LEVEL_A) non applicabili: nessuna prova di parità standard, nessuna prova di non uso, nessun punto di estensione key user pertinente. Segnali AEM: tutti on-stack (stessa transazione S/4, accesso dati locale). (Percorso letto a mano dalla matrice delle decisioni: il resolver non è stato eseguito.)
 5. **Cosa lo rende provvisorio.** ATC non processato; nessun pacchetto ABAP Cloud approvato; nessun dato d'uso; owner non noto.
 - **Dopo la revisione:** livello A provvisorio (elementi di dati classici non verificati).
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: CONFIRMED (confermato) — livello proposto A → livello dopo la revisione A.**
+
+1. Fatti: l'unità usa solo oggetti propri (ZNOVA_RUNLOG, ZNOVA_RUN_ID, ZNOVA_RUN_STATUS) e CL_SYSTEM_UUID / CX_UUID_ERROR, C1 RELEASED sul sistema (CR_DISCOVER/04-api-state-sap-objects.json). Nessuna tabella SAP, nessun punto di estensione.
+2. Il livello A non dipende da nuove letture: dipende solo dalla prova con ATC e versione linguistica, che è un'attività della wave e non una lacuna di API. Prova del livello in wave: ATC con la variante di Clean Core su un oggetto in versione linguistica ABAP for Cloud Development nel pacchetto di D_ABAP_CLOUD_TARGET (oggi l'ATC processa 0 oggetti).
+3. Dipendenze tra unità: LOGGER è usato da SD_CHECK_ORDER_EXIT (candidato al ritiro); il ritiro di quell'unità non cambia LOGGER.
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| (nessuna tabella SAP) | —: tocchi già rilasciati: CL_SYSTEM_UUID=>CREATE_UUID_C32_STATIC, CX_UUID_ERROR (C1 RELEASED) | docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json |
+| ZNOVA_RUNLOG (tabella propria, MODIFY) | resta tabella propria (accesso ammesso in ABAP Cloud a tabelle del cliente) | sorgente dell'unità (dossier, sezione Codice) |
+
+**Vuoti reali dopo la lettura:** nessuno.
+
 
 ## Opzioni (punteggi 1–5, 5 = migliore; nessun peso; ordinale: la prima è la firstOption)
 
@@ -102,6 +128,18 @@ Nessun rilievo dal codice: l'unità usa solo oggetti propri e API rilasciate (li
 - **Non comprende:** le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET).
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `A_RETAIN` — Mantenere com'è (già livello A, nessuna azione) | 5 | 5 | 5 | 5 | 3 | 4 | 5 |
+
+**Fonti dei punteggi:**
+- Punteggi invariati rispetto alla stima (tabella sopra). Fonti: Livello — Cosa dice SAP: stato di rilascio dei successori letto sul sistema (05-successors, 09-followup e, dove citato, CC_POTENTIAL_REVIEW), confermato da questa revisione; Impegno, Rischio, Impatto business, Dipendenze, Sostenibilità upgrade, Costo — ipotesi (invariati dalla stima CR_ESTIMATE).
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato.
+
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.
@@ -112,11 +150,20 @@ Nessun rilievo dal codice: l'unità usa solo oggetti propri e API rilasciate (li
 - **B_KEEP_PRIVATE / MECHANICAL_REMEDIATION (livello B):** Non raggiungibile con la sola correzione meccanica: nessun quick fix ATC disponibile (nessun finding ATC, 4 quick fix provati sugli avvisi di sintassi senza proposta: 02-quickfix-sample-on-syntax-warnings.json) e nessuna classic API B per i tocchi non rilasciati.
 - **CUSTOM_API_RELEASE:** Nessuna API custom stabile da rilasciare: la dipendenza non rilasciata è un oggetto SAP, non un'API del cliente.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Nessuna alternativa nuova: A_RETAIN resta la strada; riscrivere non serve.
+
+
 ## Decisione comune (la decisione di decisions.json da cui dipende, oppure perché resta un caso singolo)
 
 - **D_ABAP_CLOUD_TARGET** — Pacchetto ABAP Cloud di destinazione e versione linguistica (stato: OPEN). Domanda: Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard. Raccomandazione dell'analisi: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC. Chi decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente.
 
 L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori dal programma; dipende dalla decisione solo per provare il livello A.
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_ABAP_CLOUD_TARGET: serve solo per provare il livello (versione linguistica); non cambia la risposta.
+- Non è un caso singolo: entra in wave dopo le decisioni comuni indicate.
+
 
 ## Dubbi (cosa non si è potuto verificare e cosa servirebbe)
 
@@ -126,3 +173,7 @@ L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori
 - Owner di business, utenti e frequenza d'uso non noti. **Per verificarlo:** attivare SCMON/SUSG in produzione (Basis) e chiedere al responsabile di processo.
 - Il pacchetto ABAP Cloud di destinazione non esiste/non è approvato. **Per verificarlo:** decisione comune sul pacchetto, con Basis e responsabile sviluppo.
 - **Dopo la revisione:** Elementi di dati classici non verificati: livello A provvisorio.
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- SY-UZEIT/SY-UNAME e GET TIME STAMP nella versione ABAP for Cloud Development: da provare con il controllo di sintassi in wave (impegno nell'evidenza: esito del controllo di sintassi e dell'ATC sul pacchetto di D_ABAP_CLOUD_TARGET).
+

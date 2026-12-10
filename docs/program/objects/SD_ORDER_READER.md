@@ -7,7 +7,7 @@
 - **Strada:** `A_RETAIN`
 - **Prima opzione (firstOption):** Nessuna azione: già al livello A (`A_RETAIN`)
 - **Decisioni comuni:** D_ABAP_CLOUD_TARGET
-- **Revisione A-02:** da fare
+- **Revisione A-02:** fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **CONFIRMED (confermato)**, livello proposto A → livello dopo la revisione **A**. Motivo: Già A: unica lettura su I_SalesDocumentItem (C1 RELEASED).
 - **Fonti dei dati:** stima del package (docs/program/estimate/ZNOVA_SD.md), letture SAP del 2026-12-10 (docs/program/research/CR_DISCOVER/), risposte del ricercatore, sorgenti in .nova-work/abap-mirror/S4H/src/znova_sd/
 
 ## Analisi funzionale (processo di business, chi la usa, quando, impatti)
@@ -45,6 +45,14 @@
 
 Note: le note SAP 3578329 e 3627152 non sono leggibili (me.sap.com): la sintesi viene dai blog SAP citati. I SAP Simplification Item sono indicati con le note della lista di preparazione; il testo dei SI non è stato letto (ID non letti).
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[NOTE] Nota SAP 3627152 (testo ufficiale non letto)**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §4 (da blog community ba-p/14186130 e ba-p/14481667), letto dal ricercatore il 2026-12-10
+  - Estratto: Fornisce file per Note Analyzer e correzioni ai check ATC Clean Core; NON è una nota sullo stato di rilascio.
+  - Perché conta per l'unità: Non risolve i conflitti tra stato sul sistema e Cloudification Repository; può servire per l'ATC che oggi processa 0 oggetti.
+
+
 ## Rilievi ATC (check, messaggio, priorità, quick fix, soluzione progettata)
 
 **L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED): i rilievi ATC di questa unità sono SCONOSCIUTI, non zero. Priorità dei messaggi: non misurata. Quick fix: nessuna proposta (4 quick fix provati sugli avvisi di sintassi di altre unità, 02-quickfix-sample-on-syntax-warnings.json, senza proposta; per questa unità nessun finding su cui provarlo).
@@ -70,6 +78,21 @@ La mappa dei messaggi sul livello (info→B, warning→C o D, error→D) è una 
 3. **Livello raggiungibile (A):** già A
 - **Dopo la revisione:** livello A provvisorio (elementi di dati classici non verificati).
 - **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: CONFIRMED (confermato) — livello proposto A → livello dopo la revisione A.**
+
+1. Fatti: SELECT su I_SalesDocumentItem, rilasciata. Prova del livello con ATC e versione linguistica in wave.
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| (nessuna tabella SAP) | I_SalesDocumentItem (già usata): SalesDocument, SalesDocumentItem, Material | docs/program/research/CR_DISCOVER/09-followup/fields-all.md (I_SALESDOCUMENT…) |
+
+**Vuoti reali dopo la lettura:** nessuno.
+
 
 ## Opzioni
 
@@ -112,6 +135,18 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 - **Non comprende:** le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET).
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `A_RETAIN` — Nessuna azione: già al livello A | 5 | 5 | 5 | 5 | 3 | 4 | 5 |
+
+**Fonti dei punteggi:**
+- Punteggi invariati rispetto alla stima (tabella sopra). Fonti: Livello — Cosa dice SAP: stato di rilascio dei successori letto sul sistema (05-successors, 09-followup e, dove citato, CC_POTENTIAL_REVIEW), confermato da questa revisione; Impegno, Rischio, Impatto business, Dipendenze, Sostenibilità upgrade, Costo — ipotesi (invariati dalla stima CR_ESTIMATE).
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato.
+
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.
@@ -124,6 +159,10 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 
 Alternative scartate nel registro (objects.json): Nessuna: già A. Da provare con ATC e versione linguistica.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Nessuna.
+
+
 ## Decisione comune
 
 - **D_ABAP_CLOUD_TARGET — Pacchetto ABAP Cloud di destinazione e versione linguistica** (stato OPEN; decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente)
@@ -131,6 +170,11 @@ Alternative scartate nel registro (objects.json): Nessuna: già A. Da provare co
   - Raccomandazione: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC.
 - Non è un caso singolo: dopo le decisioni sopra l'unità entra in una wave del programma.
 - **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_ABAP_CLOUD_TARGET (prova del livello).
+- Non è un caso singolo: entra in wave dopo le decisioni comuni indicate.
+
 
 ## Dubbi
 
@@ -144,6 +188,10 @@ Alternative scartate nel registro (objects.json): Nessuna: già A. Da provare co
 Per le persone: confermare con il responsabile di processo che il report o la funzione sono ancora usati e da chi; confermare con Basis l'attivazione di SCMON/SUSG in produzione.
 - **Dopo la revisione:** Elementi di dati classici NON verificati: livello A provvisorio.
 - **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Nessun nuovo dubbio oltre a quelli sopra.
+
 
 ## Mappa campo per campo (tabella → successore)
 

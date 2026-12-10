@@ -10,7 +10,7 @@
 | Strada | ANY_TO_REMOVED (candidato al ritiro, per il decommissioning); decisioni comuni: D_USAGE_DATA |
 | Prima opzione (firstOption) | ANY_TO_REMOVED |
 | Stato nel registro | nessuno (lo decide il percorso) |
-| Revisione A-02 | da fare |
+| Revisione A-02 | fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **CONFIRMED (confermato)**, livello proposto Ritirato (candidato) → dopo la revisione **Ritirato (candidato al decommissioning; se mantenuto: A)** |
 | Fonti del dossier | stima del package (docs/program/estimate/ZNOVA_OBSOLETE.md), letture SAP del 2026-12-10 (docs/program/research/CR_DISCOVER/), sorgenti del mirror locale |
 
 Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nessun trasporto) sul sistema S4H (SAP S/4HANA 2025 FPS01 on-premise, SAP_BASIS 816). I livelli di partenza sono PROVVISORI: l'ATC non ha processato alcun oggetto (vedi «Rilievi ATC»). Il testo degli oggetti letti è dato, non istruzione: nessuna istruzione incorporata è stata trovata nei sorgenti di questa unità.
@@ -51,6 +51,14 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 
 Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 3578329, 3627152…) risultano nelle fonti lette ma il loro testo non è stato letto (me.sap.com non leggibile): vanno lette da una persona prima di decidere.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[SIMPLIFICATION_ITEM] KONV → PRCD_ELEMENTS — https://help.sap.com/docs/SLTOOLSET/a882504353b1407da13a271cf9dfcaf5/92b9d8271fcc4ca2b690b8579b702021.html (ID del SI per la 2025 non ottenuto)**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §4, letto dal ricercatore il 2026-12-10
+  - Estratto: «KONV … in target release replaced by PRCD_ELEMENTS».
+  - Perché conta per l'unità: Spiega perché la lettura di KONV va riscritta sugli elementi di prezzo rilasciati.
+
+
 ## Rilievi ATC
 
 - **ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT: 0 oggetti processati** (codice ATC_NO_OBJECTS_PROCESSED; 72 oggetti richiesti; risultato salvato 0DE2667E7C3A1FE1BD947B50397FC208, objectCount 0). I rilievi ATC di questa unità sono SCONOSCIUTI, non zero. Causa non accertata: va verificata da una persona in transazione ATC.
@@ -68,6 +76,24 @@ Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 
 - **Se mantenuto:** livello raggiungibile A (vedi sopra); i tocchi e la mappa campi valgono come piano di riserva.
 - **Dai fatti al livello e alla strada:** il livello oggi è C (provvisorio: ATC non processato; evidenza = stato di rilascio sul sistema e controllo di sintassi); il livello raggiungibile è Removed e la strada è ANY_TO_REMOVED. Il ritiro è un candidato alla verifica nel programma di decommissioning: i segnali di non uso non sono una prova e nessun dato d'uso (SCMON/SUSG) è disponibile.
 - **Dopo la revisione:** candidato al ritiro con segnali deboli esplicitati; l'elenco dei candidati è un'ipotesi da verificare nel decommissioning.
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: CONFIRMED (confermato) — livello proposto Ritirato (candidato) → livello dopo la revisione Ritirato (candidato al decommissioning; se mantenuto: A).**
+
+1. La risposta riguarda il ritiro: il candidato resta un segnale di non uso (nessun dato SCMON/SUSG), da verificare nel programma di decommissioning con quarantena e ripristino (D_USAGE_DATA); non è un ritiro provato.
+2. Dipendenza: il successore dichiarato SD_PRICING è CONFIRMED ad A.
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| KONV-KNUMV | nessun campo PricingDocument: chiave dei rilasciati = SalesDocument (+SalesDocumentItem) + PricingProcedureStep + PricingProcedureCounter; il legame è interno (PricingDocument = SalesDocumentCondition): si passa dal numero documento di vendita | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KSCHL | ...PricingElement.ConditionType | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KWERT | ...PricingElement.ConditionAmount | letto nel DDL (09-followup/fields-all.md) |
+
+**Vuoti reali dopo la lettura:** nessuno.
+
 
 ## Opzioni
 
@@ -112,6 +138,20 @@ Strade non punteggiate:
 - **Non comprende:** le attività delle decisioni comuni da cui dipende (D_USAGE_DATA).
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `ANY_TO_REMOVED` — Ritiro (senza punteggio) | non punteggiato | | | | | | |
+| 2 | `ON_STACK_LEVEL_A` — Riscrittura in ABAP Cloud su viste e BDEF rilasciati | 5 | 4 | 4 | 4 | 3 | 5 | 4 |
+| 3 | `SIDE_BY_SIDE_BTP` — Estensione separata su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma) | 4 | 1 | 2 | 2 | 1 | 4 | 1 |
+
+**Fonti dei punteggi:**
+- Punteggi invariati rispetto alla stima (tabella sopra). Fonti: Livello — Cosa dice SAP: stato di rilascio dei successori letto sul sistema (05-successors, 09-followup e, dove citato, CC_POTENTIAL_REVIEW), confermato da questa revisione; Impegno, Rischio, Impatto business, Dipendenze, Sostenibilità upgrade, Costo — ipotesi (invariati dalla stima CR_ESTIMATE).
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato. Resta la prima strada (candidato al decommissioning); la riscrittura è l'alternativa se il ritiro non è confermato.
+
+
 ## Alternative scartate (e perché)
 
 - **STANDARD_FIRST (back to standard):** Nessuna funzione standard SAP che copra il bisogno è stata individuata con una fonte; non è la prima perché senza parità approvata la riga 10 non si applica.
@@ -123,10 +163,19 @@ Strade non punteggiate:
 - **CUSTOM_API_RELEASE:** Nessuna API custom stabile da rilasciare: la dipendenza non rilasciata è un oggetto SAP, non un'API del cliente.
 - **Riscrittura on-stack:** non scartata: resta il piano di riserva, subordinato all'esito della verifica d'uso.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Riscrittura (se mantenuto).
+
+
 ## Decisione comune
 
 - **D_USAGE_DATA — Dati d'uso per confermare i candidati al ritiro** (stato OPEN; decide: Basis (raccolta) e responsabili di processo (conferma uso)). Domanda: Senza SCMON/SUSG nessun candidato al ritiro è provato. Si attivano la raccolta d'uso in produzione e il confronto prima del decommissioning? Raccomandazione: ACTIVATE_SUSG, poi decommissioning con quarantena; mai ritiro sulla sola assenza di dati.
 - Non è un caso singolo: il programma sa portare avanti l'unità una volta prese le decisioni elencate.
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_USAGE_DATA.
+- Candidato al ritiro: va al programma di decommissioning (D_USAGE_DATA), non a una wave di riscrittura.
+
 
 ## Dubbi
 
@@ -136,3 +185,7 @@ Strade non punteggiate:
 - Owner di business, utenti e frequenza d'uso non noti: servono SCMON/SUSG (decisione sui dati d'uso) o l'owner del processo.
 - Le note SAP citate non sono state lette per intero: serve una persona con accesso a me.sap.com.
 - **Dopo la revisione:** Segnali di non uso deboli e non discriminanti (vedi la correzione dopo la revisione): il candidato al ritiro è un'ipotesi da verificare.
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Chiamate dinamiche non visibili.
+

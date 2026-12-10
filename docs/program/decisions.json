@@ -107,7 +107,12 @@
       "SD_PRICE_LIST",
       "SD_PRICING_REPORT"
     ],
-    "status": "OPEN"
+    "status": "OPEN",
+    "reviewCC_POTENTIAL_REVIEW": {
+      "date": "2026-12-10",
+      "by": "A-02",
+      "note": "Aggiungere alla decisione il canale di stampa ammesso in ABAP Cloud per MM_MATERIAL_LABELS (etichette a colonne fisse su stampante ad aghi): popup di stampa dell'addon ui-toolkit non verificato per spool/etichette. Il livello delle unità resta A."
+    }
   },
   {
     "id": "D_CREDIT_MGMT",
@@ -116,20 +121,38 @@
     "options": [
       {
         "id": "FSCM_CR",
-        "text": "Adottare SAP Credit Management FSCM e leggere I_CreditManagementAccount (C1 RELEASED); esposizione da una vista rilasciata ancora da trovare"
+        "text": "Usare SAP Credit Management FSCM: limite da I_CreditManagementAccount e esposizione come somma di I_CreditExposureItem per BusinessPartner, CreditSegment e CreditExposureCategory (entrambe C1 RELEASED, lette il 2026-12-10); totali (I_CreditExposureTotal) e vista delle categorie NON rilasciati"
       },
       {
         "id": "KEEP_KNKK",
-        "text": "Mantenere la lettura di KNKK (resta C, non ammesso come obiettivo)"
+        "text": "Mantenere la lettura di KNKK: NON ammessa come obiettivo (resta C) e non è un'opzione di S/4HANA: Simplification List 1511 — FI-AR-CR non disponibile, equivalente FIN-FSCM-CR (nota 2270544 citata, non letta)"
       }
     ],
-    "recommendation": "FSCM_CR: è il modello SAP di S/4HANA (SI nota 2270544); l'analisi non può confermarlo dai dati del sistema.",
+    "recommendation": "FSCM_CR (unica opzione con obiettivo A/B). Da chiudere nella stessa decisione: (1) FSCM attivo e alimentato sul sistema; (2) quale CreditExposureCategory (customizing UKMCOMM_TYPES, campo statistical_val) corrisponde a KNKK-SKFOR, SSOBL e SAUFT — valori non letti; (3) mappatura area di controllo crediti (KKBER) → segmento (CreditSegment) e cliente → business partner.",
     "decider": "Responsabile credito/finanza del cliente con l'architetto",
     "units": [
       "FI_CREDIT_EXPOSURE",
       "SD_CREDIT_CHECK"
     ],
-    "status": "OPEN"
+    "status": "OPEN",
+    "previousRecommendation": "FSCM_CR: è il modello SAP di S/4HANA (SI nota 2270544); l'analisi non può confermarlo dai dati del sistema.",
+    "reviewCC_POTENTIAL_REVIEW": {
+      "date": "2026-12-10",
+      "by": "A-02",
+      "note": "Le due unità restano ad A (TO_CONFIRM): fonti rilasciate lette; il vuoto reale è la corrispondenza delle categorie di esposizione. La domanda «FSCM o KNKK» non è più aperta come scelta tecnica: è una verifica dei dati.",
+      "evidence": [
+        "docs/program/research/CC_POTENTIAL_REVIEW/I_CREDITEXPOSUREITEM.ddls.txt",
+        "docs/program/research/CC_POTENTIAL_REVIEW/TABL-UKMCOMM_TYPES.txt",
+        "docs/program/research/CC_POTENTIAL_REVIEW/DOMA-UKM_COMM_TYP.txt",
+        "docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §3"
+      ]
+    },
+    "reviewCC_POTENTIAL_REVIEW_2": {
+      "date": "2026-12-10",
+      "by": "A-02",
+      "source": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §2",
+      "note": "Categorie standard documentate (100 ordini aperti, 200 fatture aperte, 300 esposizione speciale, 400 valore consegne, 500 valore fatture). Ipotesi di mappatura da confermare sul customizing del cliente: SKFOR ≈ 200, SSOBL ≈ 300, SAUFT ≈ 100 (400/500 ambigue, più vicine a SAUFT)."
+    }
   },
   {
     "id": "D_MATNR_LENGTH",
@@ -156,7 +179,18 @@
       "SD_ORDER_UPLOAD",
       "MM_MATERIAL_LABELS"
     ],
-    "status": "OPEN"
+    "status": "OPEN",
+    "reviewCC_POTENTIAL_REVIEW": {
+      "date": "2026-12-10",
+      "by": "A-02",
+      "note": "MM_UTIL: il sostituto di CONVERSION_EXIT_MATN1_INPUT (template ALPHA = IN in ABAP Cloud) regge solo con numeri materiale non lessicografici: leggere il formato del numero materiale insieme a questa decisione; ripiego A consumer + B wrapper."
+    },
+    "reviewCC_POTENTIAL_REVIEW_2": {
+      "date": "2026-12-10",
+      "by": "A-02",
+      "source": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §5",
+      "note": "CONVERSION_EXIT_MATN1_INPUT: classicAPI B nel repository, C1 NOT_RELEASED sul sistema («conflitto»); nessuna API di conversione rilasciata; BADI_MATN1 e MATNR40 rilasciati."
+    }
   },
   {
     "id": "D_USAGE_DATA",
@@ -248,7 +282,12 @@
       "OB_UNUSED_RFC",
       "SD_ORDER_PRICE_RFC"
     ],
-    "status": "OPEN"
+    "status": "OPEN",
+    "reviewCC_POTENTIAL_REVIEW": {
+      "date": "2026-12-10",
+      "by": "A-02",
+      "note": "SD_ORDER_PRICE_RFC: TO_CONFIRM ad A (logica coperta da viste rilasciate); l'interfaccia esposta è sull'asse di integrazione (nota 3690029) e non si riscrive senza il consumatore. OB_UNUSED_RFC: ritiro solo dopo il censimento del consumatore."
+    }
   },
   {
     "id": "D_OUTPUT_MGMT",
@@ -257,18 +296,77 @@
     "options": [
       {
         "id": "OUTPUT_CONTROL",
-        "text": "Adottare Output Control: il monitor degli output è standard (STANDARD_FIRST in due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning)"
+        "text": "Output Control (APOC) per ordini e fatture: SD_OUTPUT_MONITOR si riscrive on-stack ad A selezionando i documenti dalle viste rilasciate (I_SalesDocument, I_BillingDocumentBasic) e leggendo le posizioni di output con CL_APOC_OUTPUT_REQUEST_API (C1 RELEASED, stato 5 = Errore); in alternativa il monitor standard di Output Control (non verificato)"
       },
       {
         "id": "KEEP_NAST",
-        "text": "Restare su NAST: non esiste vista rilasciata di lettura (I_NastOutputMessage e I_OutputRequest assenti nel CR) né classic API: serve una ricerca/costruzione della fonte"
+        "text": "Restare su NAST: nessuna vista rilasciata né classic API (I_OutputRequest* NOT_RELEASED; CL_APOC_OUTPUT_REQUEST_API non vede NAST): nessun obiettivo A/B, l'unità resterebbe un caso singolo con eccezione governata"
       }
     ],
-    "recommendation": "OUTPUT_CONTROL se il processo lo permette (SI nota 2228611, non letta); l'unità resta un caso singolo in entrambi i casi perché il programma non ha un successore automatico.",
+    "recommendation": "OUTPUT_CONTROL. Con questa scelta SD_OUTPUT_MONITOR non è più un caso singolo: entra in wave (ON_STACK_LEVEL_A). Prima di decidere: Basis/processo confermano che ordini e fatture usano Output Control; si leggono i valori di APOC_I_OBJ_TYPE per ordine e fattura e si verifica la BAdI APOC_AUTHORITY.",
     "decider": "Basis e responsabile output/processo con l'architetto",
     "units": [
       "SD_OUTPUT_MONITOR"
     ],
-    "status": "OPEN"
+    "status": "OPEN",
+    "previousRecommendation": "OUTPUT_CONTROL se il processo lo permette (SI nota 2228611, non letta); l'unità resta un caso singolo in entrambi i casi perché il programma non ha un successore automatico.",
+    "reviewCC_POTENTIAL_REVIEW": {
+      "date": "2026-12-10",
+      "by": "A-02",
+      "note": "Superata la nota «caso singolo in entrambi i casi»: con OUTPUT_CONTROL esiste una lettura rilasciata (per documento).",
+      "evidence": [
+        "docs/program/research/CC_POTENTIAL_REVIEW/CLAS-CL_APOC_OUTPUT_REQUEST_API.definition.txt",
+        "docs/program/research/CC_POTENTIAL_REVIEW/DOMA-APOC_OR_OUTPUT_STATUS.txt",
+        "docs/program/research/CC_POTENTIAL_REVIEW/I_OUTPUTREQUEST.api-state.json"
+      ]
+    },
+    "reviewCC_POTENTIAL_REVIEW_2": {
+      "date": "2026-12-10",
+      "by": "A-02",
+      "source": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §3",
+      "note": "APOC_AUTHORITY non risulta rilasciata e i valori di APOC_I_OBJ_TYPE non sono documentati: prima di decidere OUTPUT_CONTROL provare l'API su un ordine e una fattura con output in errore (nota 2791338 da leggere)."
+    }
+  },
+  {
+    "id": "D_JE_ACTION_PARAMS",
+    "title": "EML sulle azioni Post e Change di I_JournalEntryTP con parametri «Not to be released, stable»",
+    "question": "Il programma accetta come livello A la scrittura contabile con EML su I_JournalEntryTP (azioni Post/Validate e Change), i cui parametri D_JournalEntryPostParameter e D_JournalEntryChangeParameter (e le entità figlie) sono in «conflitto»: sul sistema S4H C1 NOT_TO_BE_RELEASED_STABLE con useInSAPCloudPlatform=true (utilizzabili in ABAP Cloud come tipo del parametro dell'azione rilasciata); nel repository SAP/abap-atc-cr-cv-s4hc notToBeReleasedStable = livello D «No API» on-premise. Non esiste una classic API B (BAPI_ACC_DOCUMENT_POST è C).",
+    "options": [
+      {
+        "id": "ACCEPT_A_AFTER_PROBE",
+        "text": "Accettare A se una classe di prova in versione ABAP for Cloud Development, nel pacchetto di D_ABAP_CLOUD_TARGET, che esegue Post/Validate e Change passa controllo di sintassi e ATC con la variante di Clean Core (risultato completo); il conflitto resta documentato con le due fonti"
+      },
+      {
+        "id": "FOLLOW_REPOSITORY_D",
+        "text": "Seguire il repository (D): nessun obiettivo A/B per la scrittura contabile; FI_POSTING e FI_DUNNING_NOTES andrebbero a un'eccezione governata (A consumer + C wrapper sulla BAPI, con owner e scadenza) — fuori dagli obiettivi dell'analisi"
+      },
+      {
+        "id": "ASK_SAP",
+        "text": "Chiedere conferma a SAP (incident o contatto Clean Core) prima della wave, tenendo le unità ad A da confermare"
+      }
+    ],
+    "recommendation": "ACCEPT_A_AFTER_PROBE: lo stato sul sistema dell'analisi è quello che il suo ATC userà e l'azione è nella BDEF interfaccia rilasciata; la prova costa poco e chiude il punto. ASK_SAP in parallelo se la prova fallisce.",
+    "decider": "Architetto (A-02) con la governance Clean Core del cliente (responsabile delle varianti ATC) e il responsabile contabilità per FI_POSTING/FI_DUNNING_NOTES",
+    "units": [
+      "FI_POSTING",
+      "FI_DUNNING_NOTES",
+      "SD_BILLING_RUN"
+    ],
+    "unitsNote": "SD_BILLING_RUN solo se lo scopo dell'assegnazione è contabile (variante EML Change sulla posizione cliente)",
+    "evidence": [
+      "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.api-state.json",
+      "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYCHANGEPARAMETER.api-state.json",
+      "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYCHANGEAPARITEMP.api-state.json",
+      "docs/program/research/CC_POTENTIAL_REVIEW/R_JOURNALENTRYTP.bdef.txt",
+      "docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §1"
+    ],
+    "createdBy": "CC_POTENTIAL_REVIEW (A-02), 2026-12-10",
+    "status": "OPEN",
+    "reviewCC_POTENTIAL_REVIEW_2": {
+      "date": "2026-12-10",
+      "by": "A-02",
+      "source": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §1",
+      "note": "Nessun documento SAP conferma EML su Post/Change con parametri notToBeReleasedStable; citato solo il testo del contratto C1. Il conflitto resta: ACCEPT_A_AFTER_PROBE con ASK_SAP in parallelo."
+    }
   }
 ]

@@ -1,0 +1,494 @@
+unmanaged implementation in class bp_r_billingdocumenttp unique;
+strict ( 2 );
+
+with privileged mode disabling NoCheckWhenPrivileged;
+
+define own authorization context
+{
+  'V_VBRK_FKA';
+  'V_VBRK_VKO';
+  'B_BUP_DCPD';
+  'B_BUP_PCPT';
+  'B_BUPA_GRP';
+  'F_KNA1_BED';
+
+}
+
+
+define authorization context NoCheckWhenPrivileged
+{
+  'V_VBRK_FKA';
+  'V_VBRK_VKO';
+  'B_BUP_DCPD';
+
+}
+
+define authorization context NoCheckWhenSavingOutputRequest
+{
+  'V_VBRK_FKA';
+  'V_VBRK_VKO';
+  'B_BUP_PCPT';
+  'B_BUPA_GRP';
+}
+
+define authorization context NoCheckWhenEdocCalled
+{
+  'B_BUP_DCPD';
+}
+
+
+define authorization context NoCheckWhenReadingOrModifying
+for disable ( modify, read )
+{
+
+  'T_ADMIN';
+  'C_SITNDEF';
+  'C_SITNINST';
+  'WFD_ASSGMT';
+  'CRMS4_SLSO';
+  'CRM_ORD_PR';
+  'CRM_SEO';
+  'CRM_CO_SE';
+  'C_PRPS_KOK';
+  'C_PRPS_KST';
+  'B_BUPA_RLT';
+  'M_MATE_MAT';
+  'M_MATE_VKO';
+  'F_KNA1_GEN';
+  'F_KNA1_GRP';
+  'CRM_CON_SE';
+  'CRM_ORD_PC';
+  'M_MATE_MAN';
+  'M_MATE_MAR';
+  'M_MATE_WGR';
+  'C_PRPS_PRC';
+  'F_FAGL_SEG';
+  'F_KKKO_BUK';
+  'F_BKPF_FKB';
+  'F_FAGL_LDR';
+  'F_BKPF_BUK';
+  'F_BKPF_KOA';
+  'F_KKKO_HKF'; // FI-CA
+  'CPE_SETTIN';
+
+}
+
+
+define behavior for R_BillingDocumentTP alias BillingDocument
+late numbering
+lock master
+etag master LastChangeDateTime
+authorization master ( instance )
+{
+
+  static action CreateFromSDDocument deep parameter D_BillgDocCrteFrmSDDocP result selective [1..*] $self;
+  static action CreateFromBillingDocument deep parameter D_BillgDocCrteFrmBillgDocP result selective [1..*] $self;
+  static factory action CreateFromSDDocument_2 deep parameter D_BillgDocCrteFrmSDDocP [1..*];
+  static factory action CreateFromBillingDocument_2 deep parameter D_BillgDocCrteFrmBillgDocP [1..*];
+  static factory action CreateFromExternalData deep parameter D_BillgDocCrteFrmExtDataP [1..*];
+  factory action ( features : instance, authorization : none ) CreateCancellationDocument deep parameter D_BillgDocCrteCanclnDocRP [1];
+  action ( authorization : update, features : instance ) PostToAccounting;
+  function GetLatestPDF deep result selective [1] D_BillingDocumentGetLatestPDFR external 'BillingDocumentGetLatestPDFResult_Type';
+  static function AnalyzeDocumentSplit deep parameter D_BillgDocAnalyzeDocSpltP deep result [1] D_BillgDocAnalyzeDocSpltR external 'AnalyzeDocumentSplitResult_Type';
+  update ( features : instance );
+
+  event Created parameter D_BillingDocumentCreated;
+  event Changed parameter D_BillingDocumentChanged;
+  event Canceled parameter D_BillingDocumentCanceled;
+
+  field ( readonly ) BillingDocument, SDDocumentCategory, BillingDocumentCategory, BillingDocumentType, CreatedByUser, CreationDate, CreationTime, LastChangeDate, LogicalSystem, SalesOrganization, DistributionChannel, Division,
+  BillingDocumentIsCancelled, CancelledBillingDocument, BillingDocCombinationCriteria, ManualInvoiceMaintIsRelevant, NmbrOfPages, IsIntrastatReportingRelevant, IsIntrastatReportingExcluded,
+  BillingDocumentIsTemporary, TotalNetAmount, TransactionCurrency, StatisticsCurrency, TotalTaxAmount, CustomerPriceGroup, PriceListType, TaxDepartureCountry, VATRegistration, VATRegistrationOrigin,
+  VATRegistrationCountry, HierarchyTypePricing, CustomerTaxClassification1, CustomerTaxClassification2, CustomerTaxClassification3, CustomerTaxClassification4, CustomerTaxClassification5, CustomerTaxClassification6,
+  CustomerTaxClassification7, CustomerTaxClassification8, CustomerTaxClassification9, IsEUTriangularDeal, SDPricingProcedure, ShippingCondition, IncotermsVersion, IncotermsClassification, IncotermsTransferLocation,
+  IncotermsLocation1, IncotermsLocation2, PayerParty, ContractAccount, CustomerPaymentTerms, PaymentMethod, PaymentReference, FixedValueDate, AdditionalValueDays, SEPAMandate, CompanyCode, FiscalYear, AccountingDocument,
+  FiscalPeriod, CustomerAccountAssignmentGroup, AccountingExchangeRateIsSet, AccountingExchangeRate, ExchangeRateDate, ExchangeRateType, DocumentReferenceID, AssignmentReference, ReversalReason, DunningArea,
+  DunningBlockingReason, DunningKey, InternalFinancialDocument, IsRelevantForAccrual, SoldToParty, PartnerCompany, PurchaseOrderByCustomer, CustomerGroup, Country, CityCode, SalesDistrict, Region, County, CreditControlArea,
+  CustomerRebateAgreement, PricingDocument, OverallSDProcessStatus, OverallBillingStatus, AccountingPostingStatus, AccountingTransferStatus, BillingIssueType, InvoiceListStatus, OvrlItmGeneralIncompletionSts,
+  OverallPricingIncompletionSts, InvoiceClearingStatus, InvoiceListType, InvoiceListBillingDate, TotalGrossAmount, AbsltAccountingExchangeRate, AcctgExchangeRateIsIndrctQtan, OutputRequestUUID, LastChangeDateTime;
+
+  field ( features : instance ) BillingDocumentDate;
+
+  association _Item abbreviation Item;
+  association _Partner abbreviation Partner;
+  association _Text abbreviation Text { create ( features : instance ); }
+
+  mapping for vbrkvb corresponding
+    {
+      BillingDocument                = vbeln;
+      SDDocumentCategory             = vbtyp;
+      BillingDocumentCategory        = fktyp;
+      BillingDocumentType            = fkart;
+      CreatedByUser                  = ernam;
+      CreationDate                   = erdat;
+      CreationTime                   = erzet;
+      LogicalSystem                  = logsys;
+      SalesOrganization              = vkorg;
+      DistributionChannel            = vtweg;
+      Division                       = spart;
+      BillingDocumentDate            = fkdat;
+      BillingDocumentIsCancelled     = fksto;
+      CancelledBillingDocument       = sfakn;
+      BillingDocCombinationCriteria  = zukri;
+      ManualInvoiceMaintIsRelevant   = mrnkz;
+      NmbrOfPages                    = numpg;
+      IsIntrastatReportingRelevant   = intra_rel;
+      IsIntrastatReportingExcluded   = intra_excl;
+      BillingDocumentIsTemporary     = draft;
+      TotalNetAmount                 = netwr;
+      TransactionCurrency            = waerk;
+      StatisticsCurrency             = stwae;
+      TotalTaxAmount                 = mwsbk;
+      CustomerPriceGroup             = konda;
+      PriceListType                  = pltyp;
+      TaxDepartureCountry            = landtx;
+      VATRegistration                = stceg;
+      VATRegistrationOrigin          = stceg_h;
+      VATRegistrationCountry         = stceg_l;
+      HierarchyTypePricing           = hityp_pr;
+      CustomerTaxClassification1     = taxk1;
+      CustomerTaxClassification2     = taxk2;
+      CustomerTaxClassification3     = taxk3;
+      CustomerTaxClassification4     = taxk4;
+      CustomerTaxClassification5     = taxk5;
+      CustomerTaxClassification6     = taxk6;
+      CustomerTaxClassification7     = taxk7;
+      CustomerTaxClassification8     = taxk8;
+      CustomerTaxClassification9     = taxk9;
+      IsEUTriangularDeal             = xegdr;
+      SDPricingProcedure             = kalsm;
+      ShippingCondition              = vsbed;
+      IncotermsVersion               = incov;
+      IncotermsClassification        = inco1;
+      IncotermsTransferLocation      = inco2;
+      IncotermsLocation1             = inco2_l;
+      IncotermsLocation2             = inco3_l;
+      PayerParty                     = kunrg;
+      ContractAccount                = vkont;
+      CustomerPaymentTerms           = zterm;
+      PaymentMethod                  = zlsch;
+      PaymentReference               = kidno;
+      FixedValueDate                 = valdt;
+      AdditionalValueDays            = valtg;
+      SEPAMandate                    = mndid;
+      CompanyCode                    = bukrs;
+      FiscalYear                     = gjahr;
+      AccountingDocument             = belnr;
+      FiscalPeriod                   = poper;
+      CustomerAccountAssignmentGroup = ktgrd;
+      AccountingExchangeRateIsSet    = cpkur;
+      AccountingExchangeRate         = kurrf;
+      ExchangeRateDate               = kurrf_dat;
+      ExchangeRateType               = kurst;
+      DocumentReferenceID            = xblnr;
+      AssignmentReference            = zuonr;
+      ReversalReason                 = stgrd;
+      DunningArea                    = maber;
+      DunningBlockingReason          = mansp;
+      DunningKey                     = mschl;
+      InternalFinancialDocument      = lcnum;
+      IsRelevantForAccrual           = accrrel;
+      SoldToParty                    = kunag;
+      PartnerCompany                 = vbund;
+      PurchaseOrderByCustomer        = bstnk_vf;
+      CustomerGroup                  = kdgrp;
+      Country                        = land1;
+      CityCode                       = cityc;
+      SalesDistrict                  = bzirk;
+      Region                         = regio;
+      County                         = counc;
+      CreditControlArea              = kkber;
+      CustomerRebateAgreement        = knuma;
+      PricingDocument                = knumv;
+      OverallSDProcessStatus         = gbstk;
+      OverallBillingStatus           = vf_status;
+      AccountingPostingStatus        = buchk;
+      AccountingTransferStatus       = rfbsk;
+      BillingIssueType               = vf_todo;
+      InvoiceListStatus              = relik;
+      OvrlItmGeneralIncompletionSts  = uvals;
+      OverallPricingIncompletionSts  = uvprs;
+      InvoiceClearingStatus          = clrst;
+      InvoiceListType                = fkart_rl;
+      InvoiceListBillingDate         = fkdat_rl;
+    }
+
+}
+
+define behavior for R_BillingDocumentPartnerTP alias BillingDocumentPartner
+late numbering
+( lock, etag, authorization ) dependent by _BillingDocument
+{
+  field ( readonly ) BillingDocument, PartnerFunction;
+
+  association _BillingDocument abbreviation BillingDocument;
+
+  mapping for sdbil_rap_partner corresponding
+    {
+      BillingDocument            = vbeln;
+      PartnerFunction            = parvw;
+      Customer                   = kunnr;
+      Supplier                   = lifnr;
+      Personnel                  = pernr;
+      ContactPerson              = parnr;
+      ReferenceBusinessPartner   = assigned_bp;
+    }
+
+}
+
+define behavior for R_BillingDocumentTextTP alias BillingDocumentText
+late numbering
+( lock, etag, authorization ) dependent by _BillingDocument
+{
+  update ( features : instance );
+  delete ( features : instance );
+
+  field ( readonly : update ) Language, LongTextID;
+  field ( readonly ) BillingDocument, TextDeterminationProcedureItem;
+  field ( features : instance ) LanguageForEdit, LongTextIDForEdit, LongText;
+
+  field ( suppress ) BillgDocTextDetnProcedure;
+
+  association _BillingDocument abbreviation BillingDocument;
+
+  mapping for theadvb corresponding
+    {
+      Language                       = tdspras;
+      LongTextID                     = tdid;
+      TextDeterminationProcedureItem = lfdtx;
+    }
+}
+
+define behavior for R_BillingDocumentItemTP alias BillingDocumentItem
+late numbering
+( lock, etag, authorization ) dependent by _BillingDocument
+{
+
+  field ( readonly ) BillingDocument, BillingDocumentItem, SalesDocumentItemCategory, SalesDocumentItemType, ReturnItemProcessingType, CreatedByUser, CreationDate, CreationTime, ReferenceLogicalSystem, OrganizationDivision,
+                     Division, SalesOffice, Product, OriginallyRequestedMaterial, InternationalArticleNumber, PricingReferenceMaterial, Batch, ProductHierarchyNode, ProductGroup, AdditionalMaterialGroup1, AdditionalMaterialGroup2,
+                     AdditionalMaterialGroup3, AdditionalMaterialGroup4, AdditionalMaterialGroup5, ProductConfiguration, MaterialCommissionGroup, Plant, StorageLocation, ReplacementPartType, MaterialGroupHierarchy1,
+                     MaterialGroupHierarchy2, PlantRegion, PlantCounty, PlantCity, BOMExplosion, MaterialDeterminationType, BillingDocumentItemText, ServicesRenderedDate, BillingQuantity, BillingQuantityUnit, BillingQuantityInBaseUnit,
+                     BaseUnit, MRPRequiredQuantityInBaseUnit, BillingToBaseQuantityDnmntr, BillingToBaseQuantityNmrtr, ItemGrossWeight, ItemNetWeight, ItemWeightUnit, ItemVolume, ItemVolumeUnit, BillToPartyCountry, BillToPartyRegion,
+                     BillingPlanRule, BillingPlan, BillingPlanItem, NetAmount, TransactionCurrency, GrossAmount, PricingDate, AbsltPriceDetnExchangeRate, PriceDetnExchRateIsIndrctQtan, PriceDetnExchangeRate, PricingScaleQuantityInBaseUnit,
+                     TaxAmount, CostAmount, Subtotal1Amount, Subtotal2Amount, Subtotal3Amount, Subtotal4Amount, Subtotal5Amount, Subtotal6Amount, StatisticalValueControl, CashDiscountIsDeductible, CustomerConditionGroup1,
+                     CustomerConditionGroup2, CustomerConditionGroup3, CustomerConditionGroup4, CustomerConditionGroup5, ManualPriceChangeType, MaterialPricingGroup, AbsltStatisticsExchangeRate, StatisticsExchRateIsIndrctQtan,
+                     StatisticsExchangeRate, MainItemPricingRefMaterial, MainItemMaterialPricingGroup, TimeSheetOvertimeCategory, DepartureCountry, TaxJurisdiction, ProductTaxClassification1, ProductTaxClassification2,
+                     ProductTaxClassification3, ProductTaxClassification4, ProductTaxClassification5, ProductTaxClassification6, ProductTaxClassification7, ProductTaxClassification8, ProductTaxClassification9, ZeroVATRsn, TaxCode,
+                     TaxRateValidityStartDate, EligibleAmountForCashDiscount, BusinessArea, ProfitCenter, OrderID, WBSElementInternalID, WBSElementExternalID, ProviderContract, ProviderContractItem, BillingPerformancePeriodStrDte,
+                     BillingPerformancePeriodEndDte, ControllingArea, CostCenter, OriginSDDocument, OriginSDDocumentItem, PriceDetnExchangeRateDate, MatlAccountAssignmentGroup, ReferenceSDDocument, ReferenceSDDocumentItem,
+                     ReferenceSDDocumentCategory, SalesDocument, SalesDocumentItem, SalesSDDocumentCategory, HigherLevelItem, BillingDocumentItemInPartSgmt, ExternalReferenceDocument, BillingDocExtReferenceDocItem, PrelimBillingDocument,
+                     PrelimBillingDocumentItem, SalesGroup, AdditionalCustomerGroup1, AdditionalCustomerGroup2, AdditionalCustomerGroup3, AdditionalCustomerGroup4, AdditionalCustomerGroup5, SDDocumentReason, RetailPromotion,
+                     RebateBasisAmount, VolumeRebateGroup, ItemIsRelevantForCredit, CreditRelatedPrice, SalesDeal, SalesPromotion, SalesOrderSalesDistrict, SalesOrderCustomerGroup, SalesOrderCustomerPriceGroup, SalesOrderPriceListType,
+                     SalesOrderSalesOrganization, SalesOrderDistributionChannel, SalesDocIsCreatedFromReference, ShippingPoint, ServiceDocumentType, ServiceDocument, ServiceDocumentItem, BusinessSolutionOrder, BusinessSolutionOrderItem,
+                     HigherLevelItemUsage, BillingDocumentType, SalesOrganization;
+
+  update ( features : instance );
+
+  association _BillingDocument abbreviation BillingDocument;
+  association _ItemPartner abbreviation ItemPartner;
+  association _ItemText    abbreviation ItemText { create ( features : instance ); }
+
+  mapping for vbrpvb corresponding
+    {
+      BillingDocument                = vbeln;
+      BillingDocumentItem            = posnr;
+      SalesDocumentItemCategory      = pstyv;
+      SalesDocumentItemType          = posar;
+      ReturnItemProcessingType       = shkzg;
+      CreatedByUser                  = ernam;
+      CreationDate                   = erdat;
+      CreationTime                   = erzet;
+      ReferenceLogicalSystem         = logsys;
+      OrganizationDivision           = spara;
+      Division                       = spart;
+      SalesOffice                    = vkbur;
+      Product                        = matnr;
+      OriginallyRequestedMaterial    = matwa;
+      InternationalArticleNumber     = ean11;
+      PricingReferenceMaterial       = pmatn;
+      Batch                          = charg;
+      ProductHierarchyNode           = prodh;
+      ProductGroup                   = matkl;
+      AdditionalMaterialGroup1       = mvgr1;
+      AdditionalMaterialGroup2       = mvgr2;
+      AdditionalMaterialGroup3       = mvgr3;
+      AdditionalMaterialGroup4       = mvgr4;
+      AdditionalMaterialGroup5       = mvgr5;
+      ProductConfiguration           = cuobj;
+      MaterialCommissionGroup        = provg;
+      Plant                          = werks;
+      StorageLocation                = lgort;
+      ReplacementPartType            = atpkz;
+      MaterialGroupHierarchy1        = wgru1;
+      MaterialGroupHierarchy2        = wgru2;
+      PlantRegion                    = wkreg;
+      PlantCounty                    = wkcou;
+      PlantCity                      = wkcty;
+      BOMExplosion                   = sernr;
+      MaterialDeterminationType      = prosa;
+      BillingDocumentItemText        = arktx;
+      ServicesRenderedDate           = fbuda;
+      BillingQuantity                = fkimg;
+      BillingQuantityUnit            = vrkme;
+      BillingQuantityInBaseUnit      = fklmg;
+      BaseUnit                       = meins;
+      MRPRequiredQuantityInBaseUnit  = lmeng;
+      BillingToBaseQuantityDnmntr    = umvkn;
+      BillingToBaseQuantityNmrtr     = umvkz;
+      ItemGrossWeight                = brgew;
+      ItemNetWeight                  = ntgew;
+      ItemWeightUnit                 = gewei;
+      ItemVolume                     = volum;
+      ItemVolumeUnit                 = voleh;
+      BillToPartyCountry             = lland_auft;
+      BillToPartyRegion              = regio_auft;
+      BillingPlanRule                = fareg;
+      BillingPlan                    = fplnr;
+      BillingPlanItem                = fpltr;
+      NetAmount                      = netwr;
+      TransactionCurrency            = waerk;
+      GrossAmount                    = brtwr;
+      PricingDate                    = prsdt;
+      PriceDetnExchangeRate          = kursk;
+      PricingScaleQuantityInBaseUnit = smeng;
+      TaxAmount                      = mwsbp;
+      CostAmount                     = wavwr;
+      Subtotal1Amount                = kzwi1;
+      Subtotal2Amount                = kzwi2;
+      Subtotal3Amount                = kzwi3;
+      Subtotal4Amount                = kzwi4;
+      Subtotal5Amount                = kzwi5;
+      Subtotal6Amount                = kzwi6;
+      StatisticalValueControl        = kowrr;
+      CashDiscountIsDeductible       = sktof;
+      CustomerConditionGroup1        = kdkg1;
+      CustomerConditionGroup2        = kdkg2;
+      CustomerConditionGroup3        = kdkg3;
+      CustomerConditionGroup4        = kdkg4;
+      CustomerConditionGroup5        = kdkg5;
+      ManualPriceChangeType          = mprok;
+      MaterialPricingGroup           = kondm;
+      StatisticsExchangeRate         = stcur;
+      MainItemPricingRefMaterial     = upmat;
+      MainItemMaterialPricingGroup   = ukonm;
+      TimeSheetOvertimeCategory      = cats_overtime_category;
+      DepartureCountry               = aland;
+      TaxJurisdiction                = txjcd;
+      ProductTaxClassification1      = taxm1;
+      ProductTaxClassification2      = taxm2;
+      ProductTaxClassification3      = taxm3;
+      ProductTaxClassification4      = taxm4;
+      ProductTaxClassification5      = taxm5;
+      ProductTaxClassification6      = taxm6;
+      ProductTaxClassification7      = taxm7;
+      ProductTaxClassification8      = taxm8;
+      ProductTaxClassification9      = taxm9;
+      ZeroVATRsn                     = j_1arfz;
+      TaxCode                        = mwsk1;
+      TaxRateValidityStartDate       = txdat_from;
+      EligibleAmountForCashDiscount  = skfbp;
+      BusinessArea                   = gsber;
+      ProfitCenter                   = prctr;
+      OrderID                        = aufnr;
+      WBSElementInternalID           = ps_psp_pnr;
+      ProviderContract               = vtkey;
+      ProviderContractItem           = vtpos;
+      ControllingArea                = kokrs;
+      CostCenter                     = kostl;
+      OriginSDDocument               = vbelv;
+      OriginSDDocumentItem           = posnv;
+      PriceDetnExchangeRateDate      = kursk_dat;
+      MatlAccountAssignmentGroup     = ktgrm;
+      ReferenceSDDocument            = vgbel;
+      ReferenceSDDocumentItem        = vgpos;
+      ReferenceSDDocumentCategory    = vgtyp;
+      SalesDocument                  = aubel;
+      SalesDocumentItem              = aupos;
+      SalesSDDocumentCategory        = autyp;
+      HigherLevelItem                = uepos;
+      BillingDocumentItemInPartSgmt  = pospa;
+      ExternalReferenceDocument      = vgbel_ex;
+      BillingDocExtReferenceDocItem  = vgpos_ex;
+      PrelimBillingDocument          = pbd_id;
+      PrelimBillingDocumentItem      = pbd_item_id;
+      SalesGroup                     = vkgrp;
+      AdditionalCustomerGroup1       = kvgr1;
+      AdditionalCustomerGroup2       = kvgr2;
+      AdditionalCustomerGroup3       = kvgr3;
+      AdditionalCustomerGroup4       = kvgr4;
+      AdditionalCustomerGroup5       = kvgr5;
+      SDDocumentReason               = augru_auft;
+      RetailPromotion                = aktnr;
+      RebateBasisAmount              = bonba;
+      VolumeRebateGroup              = bonus;
+      ItemIsRelevantForCredit        = cmpnt;
+      CreditRelatedPrice             = cmpre;
+      SalesDeal                      = knuma_ag;
+      SalesPromotion                 = knuma_pi;
+      SalesOrderSalesDistrict        = bzirk_auft;
+      SalesOrderCustomerGroup        = kdgrp_auft;
+      SalesOrderCustomerPriceGroup   = konda_auft;
+      SalesOrderPriceListType        = pltyp_auft;
+      SalesOrderSalesOrganization    = vkorg_auft;
+      SalesOrderDistributionChannel  = vtweg_auft;
+      SalesDocIsCreatedFromReference = auref;
+      ShippingPoint                  = vstel;
+      ServiceDocumentType            = service_doc_type;
+      ServiceDocument                = service_doc_id;
+      ServiceDocumentItem            = service_doc_item_id;
+      BusinessSolutionOrder          = solution_order_id;
+      BusinessSolutionOrderItem      = solution_order_item_id;
+      HigherLevelItemUsage           = uepvw;
+      SalesOrganization              = vkorg_ana;
+      BillingDocumentType            = fkart_ana;
+    }
+
+}
+
+define behavior for R_BillingDocumentItemPartnerTP alias BillingDocumentItemPartner
+late numbering
+( lock, etag, authorization ) dependent by _BillingDocument
+{
+  field ( readonly ) BillingDocument, BillingDocumentItem, PartnerFunction;
+
+  association _BillingDocument  abbreviation BillingDocument;
+  association _Item             abbreviation Item;
+  mapping for sdbil_rap_partner corresponding
+    {
+      BillingDocument               = vbeln;
+      BillingDocumentItem           = posnr;
+      PartnerFunction               = parvw;
+      Customer                      = kunnr;
+      Supplier                      = lifnr;
+      Personnel                     = pernr;
+      ContactPerson                 = parnr;
+      ReferenceBusinessPartner      = assigned_bp;
+      PartnerIsSpecificForSDDocItem = is_item_specific;
+    }
+
+}
+
+define behavior for R_BillingDocumentItemTextTP alias BillingDocumentItemText
+late numbering
+( lock, etag, authorization ) dependent by _BillingDocument
+{
+  update ( features : instance );
+  delete ( features : instance );
+
+  field ( readonly : update ) Language, LongTextID;
+
+  field ( readonly ) BillingDocument, BillingDocumentItem, TextDeterminationProcedureItem;
+  field ( features : instance ) LanguageForEdit, LongTextIDForEdit, LongText;
+
+  field ( suppress )  BillgDocItemTextDetnProcedure;
+
+  ancestor association _BillingDocument abbreviation BillingDocument;
+  association _Item abbreviation Item;
+
+  mapping for theadvb corresponding
+    {
+      Language                       = tdspras;
+      LongTextID                     = tdid;
+      TextDeterminationProcedureItem = lfdtx;
+    }
+}

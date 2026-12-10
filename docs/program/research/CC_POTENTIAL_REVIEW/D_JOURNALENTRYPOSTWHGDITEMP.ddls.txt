@@ -1,0 +1,23 @@
+@EndUserText.label: 'Journal Entry Withholding Tax'
+@VDM.usage.type: [#ACTION_PARAMETER_STRUCTURE]
+
+define abstract entity D_JournalEntryPostWhgdItemP
+{
+  key DummyKey                      :abap.char(1);
+      GLAccountLineItem             :docln6;
+      WithholdingTaxType            :witht;
+      WithholdingTaxCode            :wt_withcd;
+//      AmountInTransactionCurrency   :bapiwt_awt1_31;
+//      AmountInCompanyCodeCurrency   :bapiwt_qbuihh_31;
+//      AmountInGroupCurrency         :bapiwt_qbuih2_31;
+//      AmountInFreeDefinedCurrency1  :bapiwt_qbuih3_31;
+//      WhldgTaxBaseAmtInTransacCrcy  :bapiwt_bs1_31;
+//      WhldgTaxBaseAmtInCoCodeCrcy   :bapiwt_bs_31;
+//      WhldgTaxBaseAmtInAddlCrcy2    :bapiwt_bs2_31;
+//      WhldgTaxBaseAmtInAddlCrcy3    :bapiwt_bs3_31;
+      WhldgTaxBaseIsEnteredManually :wt_basman;
+      WhldgTaxIsEnteredManually     :wt_amnman;
+      _CurrencyAmount               : association [0..*] to D_JournalEntryPostCurrencyAmtP on 1 = 1;
+      _DummyAssociation             : association to parent D_JournalEntryPostParameter on $projection.DummyKey = _DummyAssociation.DummyKey;
+ 
+}

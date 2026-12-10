@@ -288,7 +288,48 @@
     "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "MARA → I_Product (C1 RELEASED): ProductGroup, Product, ProductType, IsMarkedForDeletion.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET, D_UI_REPORTS."
+    ],
+    "sources": [
+      "[CR] I_ProductProcurement, I_ProductQM, I_ProductSales, I_ProductStorage_2 — letti sul sistema S4H il 2026-12-10"
+    ],
+    "fieldMap": [
+      {
+        "from": "MARA-MATKL",
+        "to": "I_Product.ProductGroup",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MARA-MATNR",
+        "to": "I_Product.Product",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MARA-MTART",
+        "to": "I_Product.ProductType",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MARA-LVORM",
+        "to": "I_Product.IsMarkedForDeletion",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/MM_INVENTORY_LIST.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",

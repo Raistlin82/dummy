@@ -332,7 +332,93 @@
     "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "TO_CONFIRM",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "Oggi D. VBRK-ZUONR non è scrivibile con API rilasciate (AssignmentReference readonly) e nessuna BAdI rilasciata della fatturazione riguarda l'assegnazione (secondo giro): resta una sola strada A, l'assegnazione sulla posizione cliente del documento contabile (EML Change su I_JournalEntryTP, «conflitto» sul parametro); lo scopo di business va confermato.",
+    "toVerify": [
+      "Campo mancante: scrittura di VBRK-ZUONR (I_BillingDocumentTP.AssignmentReference readonly). Da verificare: lo scopo di business (assegnazione usata in contabilità clienti, cioè sulla partita, o solo sulla fattura SD?).",
+      "Se lo scopo è contabile: EML Change su I_JournalEntryTP (_APARItems.AssignmentReference, dzuonr) con lo stesso «conflitto» sul parametro di Change (D_JE_ACTION_PARAMS)."
+    ],
+    "commitment": "Evidenza: conferma scritta del responsabile fatturazione/contabilità clienti sullo scopo del campo; prova in sviluppo della variante scelta; se nessuna variante regge, il trade-off si decide in CRW_APPROVE.",
+    "decisions": [
+      "D_JE_ACTION_PARAMS (se la variante è contabile), D_ABAP_CLOUD_TARGET, D_UI_REPORTS. Non è un caso singolo: dopo la conferma dello scopo il programma la porta avanti."
+    ],
+    "sources": [
+      "[CR] I_BillingDocumentTP (DDLS) e R_BillingDocumentTP (BDEF base) — letti sul sistema S4H il 2026-12-10",
+      "[CR] I_BillingDocumentTP (BDEF e CDS_STOB) — repository SAP/abap-atc-cr-cv-s4hc",
+      "[CR] I_JournalEntryTP (BDEF interfaccia e DDLS), R_JournalEntryTP (BDEF base) — letti sul sistema S4H il 2026-12-10",
+      "[CR] D_JournalEntryPostParameter, D_JournalEntryPostGLItemP, D_JournalEntryPostCurrencyAmtP, D_JournalEntryChangeParameter, D_JournalEntryChangeAPARItemP, D_JournalEntryReverseParameter — API_STATE letto sul sistema S4H il 2026-12-10",
+      "[CR] Repository degli oggetti rilasciati SAP/abap-atc-cr-cv-s4hc: D_JOURNALENTRYPOSTPARAMETER, D_JOURNALENTRYPOSTCURRENCYAMTP, D_JOURNALENTRYPOSTGLITEMP, D_JOURNALENTRYCHANGEPARAMETER, D_JOURNALENTRYCHANGEAPARITEMP; BAPI_ACC_DOCUMENT_POST/CHECK; BAPI_ACC_DOCUMENT_REV_POST"
+    ],
+    "fieldMap": [
+      {
+        "from": "VBRK-VBELN",
+        "to": "I_BillingDocumentBasic.BillingDocument / I_BillingDocumentTP.BillingDocument",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md; docs/program/research/CC_POTENTIAL_REVIEW/I_BILLINGDOCUMENTTP.ddls.txt (r. 30)"
+      },
+      {
+        "from": "VBRK-FKDAT",
+        "to": "…BillingDocumentDate",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md"
+      },
+      {
+        "from": "VBRK-VKORG",
+        "to": "…SalesOrganization",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md"
+      },
+      {
+        "from": "VBRK-FKSTO",
+        "to": "…BillingDocumentIsCancelled",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md"
+      },
+      {
+        "from": "VBRK-ZUONR (lettura)",
+        "to": "I_BillingDocumentBasic.AssignmentReference",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md"
+      },
+      {
+        "from": "VBRK-ZUONR (scrittura)",
+        "to": "LACUNA reale: R_BillingDocumentTP.AssignmentReference è field ( readonly ) — nessuna update rilasciata",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/R_BILLINGDOCUMENTTP.bdef.txt (r. 105, 184)"
+      },
+      {
+        "from": "(variante contabile) documento della fattura",
+        "to": "I_BillingDocumentTP.CompanyCode / FiscalYear / AccountingDocument → istanza I_JournalEntryTP",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_BILLINGDOCUMENTTP.ddls.txt (r. 90–92)"
+      },
+      {
+        "from": "(variante contabile) assegnazione",
+        "to": "D_JournalEntryChangeAPARItemP.AssignmentReference (dzuonr) sulla posizione cliente, azione Change",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYCHANGEAPARITEMP.ddls.txt"
+      },
+      {
+        "from": "COMMIT WORK / p_upd",
+        "to": "COMMIT ENTITIES solo con p_upd",
+        "evidence": "regola RAP"
+      }
+    ],
+    "realGaps": [
+      "VBRK-ZUONR (scrittura)",
+      "Nessuna BAdI rilasciata per l'assegnazione alla creazione della fattura"
+    ],
+    "dossier": "docs/program/objects/SD_BILLING_RUN.md",
+    "round2": {
+      "date": "2026-12-10",
+      "source": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md",
+      "answerChanged": false,
+      "note": "Secondo giro: nessuna BAdI rilasciata della fatturazione riguarda il numero di assegnazione (SD_BIL_FLEX_NUMBERING e gli altri trovati no): la variante «alla creazione della fattura con un punto di estensione rilasciato» non ha un candidato e passa tra le alternative scartate (salvo ritorno allo standard con customizing, non verificato). Resta la variante contabile (EML Change su I_JournalEntryTP), che dipende anche da D_JE_ACTION_PARAMS, il cui «conflitto» il secondo giro non ha risolto. Risposta invariata: TO_CONFIRM, livello A; se lo scopo è solo la fattura SD (non la partita), A non è dimostrabile con le letture di oggi e il trade-off va in CRW_APPROVE.",
+      "sources": [
+        "[CR] Repository SAP/abap-atc-cr-cv-s4hc — BAdI rilasciati SD-BIL"
+      ]
+    },
+    "reasonRound1": "Oggi D (UPDATE VBRK-ZUONR). Vuoto reale: AssignmentReference (= VBRK-ZUONR) è readonly nella BDEF di I_BillingDocumentTP, nessuna B. A regge solo spostando la scrittura: assegnazione sulla posizione cliente del documento contabile della fattura (EML Change su I_JournalEntryTP, _APARItems.AssignmentReference) o valorizzazione alla creazione della fattura."
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",

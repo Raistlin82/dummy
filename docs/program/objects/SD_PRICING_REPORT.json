@@ -342,7 +342,73 @@
     "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "VBAK/KONV → I_SalesDocument + elementi di prezzo (C1 RELEASED): KSCHL, KBETR, KWERT coperti.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET, D_UI_REPORTS."
+    ],
+    "sources": [
+      "[SIMPLIFICATION_ITEM] KONV → PRCD_ELEMENTS — https://help.sap.com/docs/SLTOOLSET/a882504353b1407da13a271cf9dfcaf5/92b9d8271fcc4ca2b690b8579b702021.html (ID del SI per la 2025 non ottenuto)"
+    ],
+    "fieldMap": [
+      {
+        "from": "VBAK-VBELN",
+        "to": "I_SalesDocument.SalesDocument (chiave)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "VBAK-ERDAT",
+        "to": "I_SalesDocument.CreationDate",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "VBAK-KNUMV",
+        "to": "I_SalesDocument.SalesDocumentCondition (= numero documento di pricing)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "VBAK-WAERK",
+        "to": "I_SalesDocument.TransactionCurrency",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "KONV-KNUMV",
+        "to": "nessun campo PricingDocument: chiave dei rilasciati = SalesDocument (+SalesDocumentItem) + PricingProcedureStep + PricingProcedureCounter; il legame è interno (PricingDocument = SalesDocumentCondition): si passa dal numero documento di vendita",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "KONV-KPOSN",
+        "to": "I_SalesDocItemPricingElement.SalesDocumentItem (vista di posizione; la vista di testata ha solo le condizioni di testata)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "KONV-KSCHL",
+        "to": "...PricingElement.ConditionType",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "KONV-KBETR",
+        "to": "...PricingElement.ConditionRateValue (anche ConditionRateAmount)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "KONV-KWERT",
+        "to": "...PricingElement.ConditionAmount",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/SD_PRICING_REPORT.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",

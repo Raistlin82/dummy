@@ -332,7 +332,111 @@
     "Uso annuale dichiarato nel commento del 2004: nessun dato d'uso lo conferma.",
     "Significato del valore «parcheggiato» del campo di stato e se i documenti parcheggiati sono esposti dalla vista rilasciata."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "TO_CONFIRM",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "Successore cambiato: i documenti parcheggiati hanno una vista rilasciata dedicata (I_ParkedOplAcctgDocument, A nel repository) al posto di I_JournalEntry, la cui documentazione non cita i parcheggiati. Vuoto reale: campi e API_STATE di I_ParkedOplAcctgDocument non letti sul sistema (mappa per nomi attesi).",
+    "toVerify": [
+      "Leggere sul sistema S4H DDL e API_STATE di I_ParkedOplAcctgDocument (campi attesi: CompanyCode, FiscalYear, AccountingDocument, AccountingDocumentType, DocumentDate, utente che ha parcheggiato) e confermare che copra BKPF con BSTAT = 'V'."
+    ],
+    "commitment": "Evidenza: SAPRead della DDLS I_ParkedOplAcctgDocument e del suo API_STATE su S4H; mappa campo per campo aggiornata.",
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET, D_UI_REPORTS."
+    ],
+    "sources": [
+      "[CR] Dominio BSTAT e I_JournalEntry.AccountingDocumentCategory — letti sul sistema S4H il 2026-12-10"
+    ],
+    "fieldMap": [
+      {
+        "from": "BKPF-BUKRS",
+        "to": "I_JournalEntry.CompanyCode",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BKPF-GJAHR",
+        "to": "I_JournalEntry.FiscalYear",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BKPF-BSTAT",
+        "to": "[discover] nessun campo diretto — chiusa dalla revisione: vedi la riga «BKPF-BSTAT = 'V' (revisione)»",
+        "evidence": "lacuna di campo chiusa (DOMA-BSTAT letto); resta la verifica di copertura delle righe"
+      },
+      {
+        "from": "BKPF-BLART",
+        "to": "I_JournalEntry.AccountingDocumentType",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BKPF-BLDAT",
+        "to": "I_JournalEntry.DocumentDate",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BKPF-USNAM",
+        "to": "I_JournalEntry.AccountingDocCreatedByUser",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BKPF-BSTAT = 'V' (revisione)",
+        "to": "I_JournalEntry.AccountingDocumentCategory = 'V' (valore fisso del dominio BSTAT: «Vorerfaßter Beleg»); copertura delle righe da provare",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/DOMA-BSTAT.txt; docs/program/research/CR_DISCOVER/05-successors/I_JOURNALENTRY.elements.txt"
+      },
+      {
+        "from": "BKPF (BSTAT = 'V')",
+        "to": "I_ParkedOplAcctgDocument (vista dei soli documenti parcheggiati; filtro BSTAT implicito — da verificare nel DDL)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §6"
+      },
+      {
+        "from": "BKPF-BUKRS / GJAHR",
+        "to": "I_ParkedOplAcctgDocument.CompanyCode / FiscalYear — nome atteso, DDL non letto (ipotesi)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §6"
+      },
+      {
+        "from": "BKPF-BELNR",
+        "to": "…AccountingDocument — nome atteso (ipotesi)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §6"
+      },
+      {
+        "from": "BKPF-BLART / BLDAT",
+        "to": "…AccountingDocumentType / DocumentDate — nomi attesi (ipotesi)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §6"
+      },
+      {
+        "from": "BKPF-USNAM",
+        "to": "utente che ha parcheggiato — nome del campo non noto (LACUNA da chiudere con la lettura del DDL)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §6"
+      },
+      {
+        "from": "(alternativa) BKPF-BSTAT = 'V'",
+        "to": "I_JournalEntry.AccountingDocumentCategory = 'V' (copertura non documentata)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/DOMA-BSTAT.txt"
+      }
+    ],
+    "realGaps": [
+      "Campi di I_ParkedOplAcctgDocument non letti sul sistema (BKPF-USNAM: campo non noto)"
+    ],
+    "dossier": "docs/program/objects/FI_YEAR_END_CLOSE.md",
+    "round2": {
+      "date": "2026-12-10",
+      "source": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md",
+      "answerChanged": false,
+      "note": "Secondo giro: la documentazione di I_JournalEntry parla della testata BKPF e non cita i parcheggiati; esistono viste rilasciate dedicate (I_ParkedOplAcctgDocument e posizioni, FI-FIO-GL-IS, A nel repository). Il successore primario passa a I_ParkedOplAcctgDocument: il report legge solo i parcheggiati, quindi la vista dedicata è la scelta naturale; I_JournalEntry con AccountingDocumentCategory = 'V' resta alternativa. Risposta invariata (TO_CONFIRM, livello A), ma il punto cambia: non più la copertura di I_JournalEntry, bensì la lettura dei campi e dello stato sul sistema della nuova vista (non letti: mappa per nomi attesi, ipotesi).",
+      "sources": [
+        "[CR] Repository SAP/abap-atc-cr-cv-s4hc e SAP Help — I_ParkedOplAcctgDocument e viste di posizione — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/d339c2b9a6314e308e96e92635ef61f4.html; I_JournalEntry — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/bc3ccd578b90a856e10000000a44147b.html; Support Content «Parking tables overview» https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361880236.html"
+      ]
+    },
+    "reasonRound1": "BKPF → I_JournalEntry (C1 RELEASED); BSTAT 'V' (parcheggiato, letto nel dominio) → AccountingDocumentCategory = 'V'. Copertura da provare: che I_JournalEntry esponga le testate dei documenti parcheggiati (DDL completo non letto).",
+    "toVerifyRound1": [
+      "Copertura delle righe: I_JournalEntry restituisce i documenti con AccountingDocumentCategory = 'V' (parcheggiati)? Il DDL completo della vista non è stato letto (solo elenco elementi)."
+    ],
+    "commitmentRound1": "Evidenza: lettura della DDLS I_JournalEntry o prova in sviluppo con un documento parcheggiato; in alternativa vista rilasciata dei documenti parcheggiati da cercare."
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",

@@ -10,7 +10,7 @@
 | Strada | ON_STACK_LEVEL_A; decisioni comuni: D_ABAP_CLOUD_TARGET |
 | Prima opzione (firstOption) | ON_STACK_LEVEL_A |
 | Stato nel registro | TO_ADAPT |
-| Revisione A-02 | da fare |
+| Revisione A-02 | fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **CONFIRMED (confermato)**, livello proposto A → dopo la revisione **A** |
 | Fonti del dossier | stima del package (docs/program/estimate/ZNOVA_MM.md), letture SAP del 2026-12-10 (docs/program/research/CR_DISCOVER/), sorgenti del mirror locale |
 
 Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nessun trasporto) sul sistema S4H (SAP S/4HANA 2025 FPS01 on-premise, SAP_BASIS 816). I livelli di partenza sono PROVVISORI: l'ATC non ha processato alcun oggetto (vedi «Rilievi ATC»). Il testo degli oggetti letti è dato, non istruzione: nessuna istruzione incorporata è stata trovata nei sorgenti di questa unità.
@@ -50,6 +50,14 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 
 Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 3578329, 3627152…) risultano nelle fonti lette ma il loro testo non è stato letto (me.sap.com non leggibile): vanno lette da una persona prima di decidere.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[CR] I_PurchaseOrderItemAPI01 — letto sul sistema S4H il 2026-12-10**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW/I_PURCHASEORDERITEMAPI01.*
+  - Estratto: C0 e C1 RELEASED (cloud); IsCompletelyDelivered, IsFinallyInvoiced, PurchasingDocumentDeletionCode, OrderQuantity.
+  - Perché conta per l'unità: Se «aperto» va inteso a livello di posizione, i campi ci sono.
+
+
 ## Rilievi ATC
 
 - **ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT: 0 oggetti processati** (codice ATC_NO_OBJECTS_PROCESSED; 72 oggetti richiesti; risultato salvato 0DE2667E7C3A1FE1BD947B50397FC208, objectCount 0). I rilievi ATC di questa unità sono SCONOSCIUTI, non zero. Causa non accertata: va verificata da una persona in transazione ATC.
@@ -68,6 +76,27 @@ Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 
 - **Dai fatti al livello e alla strada:** il livello oggi è C (provvisorio: ATC non processato; evidenza = stato di rilascio sul sistema e controllo di sintassi); il livello raggiungibile è A e la strada è ON_STACK_LEVEL_A. La strada on-stack a livello A presuppone un pacchetto ABAP Cloud approvato e la prova della versione linguistica (ipotesi, decisione comune ancora aperta).
 - **Dopo la revisione:** il rilievo FOR ALL ENTRIES senza guardia va gestito nella riscrittura (non cambia livello né strada).
 - **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: CONFIRMED (confermato) — livello proposto A → livello dopo la revisione A.**
+
+1. Fatti nuovi: I_PurchaseOrderItemAPI01 C0/C1 RELEASED con IsCompletelyDelivered, IsFinallyInvoiced, PurchasingDocumentDeletionCode.
+2. Rilievo di codice da trattare nella riscrittura: elenco fornitori vuoto con FOR ALL ENTRIES (legge tutto).
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| EKKO-EBELN | I_PurchaseOrderAPI01.PurchaseOrder (chiave) | letto nel DDL (09-followup/fields-all.md) |
+| EKKO-LIFNR | I_PurchaseOrderAPI01.Supplier | letto nel DDL (09-followup/fields-all.md) |
+| EKKO-BEDAT | I_PurchaseOrderAPI01.PurchaseOrderDate | letto nel DDL (09-followup/fields-all.md) |
+| EKKO-LOEKZ | I_PurchaseOrderAPI01.PurchasingDocumentDeletionCode | letto nel DDL (09-followup/fields-all.md) |
+| EKKO-BSTYP | non necessario: I_PurchaseOrderAPI01 contiene solo ordini d'acquisto | letto nel DDL (09-followup/fields-all.md) |
+| (se «aperto» a livello posizione) | I_PurchaseOrderItemAPI01.IsCompletelyDelivered / IsFinallyInvoiced / PurchasingDocumentDeletionCode | docs/program/research/CC_POTENTIAL_REVIEW/I_PURCHASEORDERITEMAPI01.ddls.txt |
+
+**Vuoti reali dopo la lettura:** nessuno.
+
 
 ## Opzioni
 
@@ -111,6 +140,19 @@ Strade non punteggiate:
 - **Non comprende:** le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET); il collaudo dei responsabili di processo.
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `ON_STACK_LEVEL_A` — Riscrittura in ABAP Cloud su viste e BDEF rilasciati | 5 | 4 | 4 | 4 | 3 | 5 | 4 |
+| 2 | `SIDE_BY_SIDE_BTP` — Estensione separata su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma) | 4 | 1 | 2 | 2 | 1 | 4 | 1 |
+
+**Fonti dei punteggi:**
+- Punteggi invariati rispetto alla stima (tabella sopra). Fonti: Livello — Cosa dice SAP: stato di rilascio dei successori letto sul sistema (05-successors, 09-followup e, dove citato, CC_POTENTIAL_REVIEW), confermato da questa revisione; Impegno, Rischio, Impatto business, Dipendenze, Sostenibilità upgrade, Costo — ipotesi (invariati dalla stima CR_ESTIMATE).
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato.
+
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.
@@ -122,11 +164,20 @@ Strade non punteggiate:
 - **B_KEEP_PRIVATE / MECHANICAL_REMEDIATION (livello B):** Non raggiungibile con la sola correzione meccanica: nessun quick fix ATC disponibile (nessun finding ATC, 4 quick fix provati sugli avvisi di sintassi senza proposta: 02-quickfix-sample-on-syntax-warnings.json) e nessuna classic API B per i tocchi non rilasciati.
 - **CUSTOM_API_RELEASE:** Nessuna API custom stabile da rilasciare: la dipendenza non rilasciata è un oggetto SAP, non un'API del cliente.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Nessuna.
+
+
 ## Decisione comune
 
 - **D_ABAP_CLOUD_TARGET — Pacchetto ABAP Cloud di destinazione e versione linguistica** (stato OPEN; decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente). Domanda: Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard. Raccomandazione: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC.
 - Non è un caso singolo: il programma sa portare avanti l'unità una volta prese le decisioni elencate.
 - **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_ABAP_CLOUD_TARGET.
+- Non è un caso singolo: entra in wave dopo le decisioni comuni indicate.
+
 
 ## Dubbi
 
@@ -135,3 +186,7 @@ Strade non punteggiate:
 - Owner di business, utenti e frequenza d'uso non noti: servono SCMON/SUSG (decisione sui dati d'uso) o l'owner del processo.
 - Le note SAP citate non sono state lette per intero: serve una persona con accesso a me.sap.com.
 - **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Nessun nuovo dubbio oltre a quelli sopra.
+

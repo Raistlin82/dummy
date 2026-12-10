@@ -392,7 +392,76 @@
     "Numero materiale a 18 caratteri passato alla BAPI: dipende dalla decisione sul numero materiale esteso (40 caratteri).",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "BAPI_SALESORDER_CREATEFROMDAT2 (C) → EML create su I_SalesOrderTP/_Item/_ScheduleLine (C1 RELEASED): tutti i campi passati alla BAPI hanno un campo; GUI_UPLOAD → upload abap2UI5.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_MATNR_LENGTH."
+    ],
+    "sources": [
+      "[CR] I_SalesOrderTP (DDLS e BDEF), I_SalesOrderTextTP, R_SalesOrderTP (BDEF base) — letti sul sistema S4H il 2026-12-10",
+      "[CR] I_SalesOrderItemTP, I_SalesOrderScheduleLineTP — letti sul sistema S4H il 2026-12-10",
+      "[HELP] Material Number Field Length Extension — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html (2025.002); nota 2267140 «S4TWL – Material Number Field Length Extension» citata, non letta",
+      "[NOTE] Nota SAP 3627152 (testo ufficiale non letto)"
+    ],
+    "fieldMap": [
+      {
+        "from": "bapisdhd1-doc_type (AUART)",
+        "to": "I_SalesOrderTP.SalesOrderType",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTP.ddls.txt (r. 39)"
+      },
+      {
+        "from": "bapisdhd1-sales_org / distr_chan / division",
+        "to": "I_SalesOrderTP.SalesOrganization / DistributionChannel / OrganizationDivision",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTP.ddls.txt (r. 41–44)"
+      },
+      {
+        "from": "bapiparnr partn_role 'AG' / partn_numb (KUNNR)",
+        "to": "I_SalesOrderTP.SoldToParty",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTP.ddls.txt (r. 40)"
+      },
+      {
+        "from": "bapisditm-itm_number '000010'",
+        "to": "I_SalesOrderItemTP.SalesOrderItem (o numerazione interna)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERITEMTP.ddls.txt (r. 37)"
+      },
+      {
+        "from": "bapisditm-material (MATNR c18)",
+        "to": "I_SalesOrderItemTP.Product (D_MATNR_LENGTH per la lunghezza nel file)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERITEMTP.ddls.txt (r. 42)"
+      },
+      {
+        "from": "bapischdl-req_qty",
+        "to": "I_SalesOrderItemTP.RequestedQuantity (o I_SalesOrderScheduleLineTP.ScheduleLineOrderQuantity)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERITEMTP.ddls.txt (r. 54); I_SALESORDERSCHEDULELINETP.ddls.txt (r. 32)"
+      },
+      {
+        "from": "salesdocument (uscita)",
+        "to": "chiave restituita dopo COMMIT ENTITIES (late numbering)",
+        "evidence": "regola RAP"
+      },
+      {
+        "from": "testrun / BAPI_TRANSACTION_COMMIT",
+        "to": "nessun COMMIT ENTITIES in prova / COMMIT ENTITIES",
+        "evidence": "regola RAP"
+      },
+      {
+        "from": "GUI_UPLOAD",
+        "to": "upload dell'addon abap2UI5 ui-toolkit",
+        "evidence": "docs/program/research/CR_ESTIMATE-researcher.md punto 2"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/SD_ORDER_UPLOAD.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",

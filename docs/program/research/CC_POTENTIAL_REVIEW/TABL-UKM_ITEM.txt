@@ -1,0 +1,18 @@
+@EndUserText.label : 'Credit Management: Einzelposten'
+@AbapCatalog.enhancement.category : #EXTENSIBLE_CHARACTER_NUMERIC
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #A
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table ukm_item {
+
+  key client       : mandt not null;
+  key partner      : bu_partner not null;
+  @AbapCatalog.foreignKey.screenCheck : true
+  key credit_sgmnt : ukm_credit_sgmnt not null
+    with foreign key ukmcred_sgm0c
+      where client = ukm_item.client
+        and credit_sgmnt = ukm_item.credit_sgmnt;
+  key iguid        : ukm_item_guid not null;
+  include ukm_s_item;
+
+}

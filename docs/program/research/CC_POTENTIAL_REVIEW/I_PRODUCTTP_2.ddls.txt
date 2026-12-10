@@ -1,0 +1,197 @@
+@AccessControl.authorizationCheck: #CHECK
+@EndUserText.label: 'Product - TP'
+
+@VDM: {
+  viewType: #TRANSACTIONAL,
+  lifecycle.contract.type: #PUBLIC_LOCAL_API
+}
+@ObjectModel: {
+    usageType.serviceQuality: #A,
+    usageType.sizeCategory : #L,
+    usageType.dataClass: #MASTER,
+    supportedCapabilities: [#TRANSACTIONAL_PROVIDER],
+    modelingPattern: #TRANSACTIONAL_INTERFACE
+}
+
+@ObjectModel.representativeKey: 'Product'
+@Metadata.ignorePropagatedAnnotations: true
+@ObjectModel.sapObjectNodeType.name: 'Product'
+
+
+define root view entity I_ProductTP_2
+  provider contract transactional_interface
+  as projection on R_ProductTP as Product
+{
+  key Product,
+      ProductType,
+      CreationDate,
+      CreationTime,
+      CreationDateTime,
+      CreatedByUser,
+      LastChangeDate,
+      LastChangedByUser,
+      @Semantics.booleanIndicator: true
+      IsMarkedForDeletion,
+      CrossPlantStatus,
+      CrossPlantStatusValidityDate,
+      ProductOldID,
+      @Semantics.quantity.unitOfMeasure: 'WeightUnit'
+      GrossWeight,
+      WeightUnit,
+      ProductGroup,
+      BaseUnit,
+      ItemCategoryGroup,
+      @Semantics.quantity.unitOfMeasure: 'WeightUnit'
+      NetWeight,
+      Division,
+      VolumeUnit,
+      @Semantics.quantity.unitOfMeasure: 'VolumeUnit'
+      ProductVolume,
+      AuthorizationGroup,
+      ANPCode,
+      SizeOrDimensionText,
+      IndustryStandardName,
+      ProductStandardID,
+      InternationalArticleNumberCat,
+      @Semantics.booleanIndicator: true
+      ProductIsConfigurable,
+      @Semantics.booleanIndicator: true
+      IsBatchManagementRequired,
+      ExternalProductGroup,
+      CrossPlantConfigurableProduct,
+      SerialNoExplicitnessLevel,
+      @Semantics.booleanIndicator: true
+      IsApprovedBatchRecordReqd,
+      HandlingIndicator,
+      WarehouseProductGroup,
+      WarehouseStorageCondition,
+      StandardHandlingUnitType,
+      SerialNumberProfile,
+      @Semantics.booleanIndicator: true
+      IsPilferable,
+      @Semantics.booleanIndicator: true
+      IsRelevantForHzdsSubstances,
+      @Semantics.quantity.unitOfMeasure : 'TimeUnitForQuarantinePeriod'
+      QuarantinePeriod,
+      TimeUnitForQuarantinePeriod,
+      QualityInspectionGroup,
+      HandlingUnitType,
+      @Semantics.booleanIndicator: true
+      HasVariableTareWeight,
+      @Semantics.quantity.unitOfMeasure: 'UnitForMaxPackagingDimensions'
+      MaximumPackagingLength,
+      @Semantics.quantity.unitOfMeasure: 'UnitForMaxPackagingDimensions'
+      MaximumPackagingWidth,
+      @Semantics.quantity.unitOfMeasure: 'UnitForMaxPackagingDimensions'
+      MaximumPackagingHeight,
+      MaximumCapacity,
+      OvercapacityTolerance,
+      UnitForMaxPackagingDimensions,
+      @Semantics.quantity.unitOfMeasure: 'ProductMeasurementUnit'
+      BaseUnitSpecificProductLength,
+      @Semantics.quantity.unitOfMeasure: 'ProductMeasurementUnit'
+      BaseUnitSpecificProductWidth,
+      @Semantics.quantity.unitOfMeasure: 'ProductMeasurementUnit'
+      BaseUnitSpecificProductHeight,
+      ProductMeasurementUnit,
+      ArticleCategory,
+      IndustrySector,
+      LastChangeDateTime,
+      LastChangeTime,
+      DangerousGoodsIndProfile,
+      ProductDocumentChangeNumber,
+      ProductDocumentPageCount,
+      ProductDocumentPageNumber,
+      @Semantics.booleanIndicator: true
+      DocumentIsCreatedByCAD,
+      ProductionOrInspectionMemoTxt,
+      ProductionMemoPageFormat,
+      @Semantics.booleanIndicator: true
+      ProductIsHighlyViscous,
+      @Semantics.booleanIndicator: true
+      TransportIsInBulk,
+      @Semantics.booleanIndicator: true
+      ProdEffctyParamValsAreAssigned,
+      @Semantics.booleanIndicator: true
+      ProdIsEnvironmentallyRelevant,
+      LaboratoryOrDesignOffice,
+      PackagingProductGroup,
+      PackingReferenceProduct,
+      BasicProduct,
+      ProductDocumentNumber,
+      ProductDocumentVersion,
+      ProductDocumentType,
+      ProductDocumentPageFormat,
+      ProdChmlCmplncRelevanceCode,
+      DiscountInKindEligibility,
+      ProdCompetitorCustomerNumber,
+      ProductHierarchy,
+      ProdAllocDetnProcedure,
+// --- Retail
+      @Feature: 'SW:CMD_API_PRODUCT'
+      CountryOfOrigin,
+      @Feature: 'SW:CMD_API_PRODUCT'
+      RetailArticleBrand,
+      @Feature: 'SW:CMD_API_PRODUCT'
+      ProductValidStartDate,
+      // Not valid for Single Article
+      //@Feature: 'SW:CMD_API_PRODUCT'
+      //ProdNrOfGnrcProdInPrepckProds,
+      @Feature: 'SW:CMD_API_PRODUCT'
+      ContentUnit,
+      @Feature: 'SW:CMD_API_PRODUCT'
+      @Semantics.quantity.unitOfMeasure: 'ContentUnit'
+      ProductNetContentQuantity,
+      @Feature: 'SW:CMD_API_PRODUCT'
+      @Semantics.quantity.unitOfMeasure: 'ContentUnit'
+      ProductGrossContentQuantity,
+      @Feature: 'SW:CMD_API_PRODUCT'
+      ProductValidEndDate,
+      @Feature: 'SW:CMD_API_PRODUCT'
+      AssortmentListType,
+      @Feature: 'SW:CMD_API_PRODUCT'
+      TextilePartsIsWithAnimalOrigin,
+      @Feature: 'SW:CMD_API_PRODUCT'
+      ProductSeasonUsageCategory,
+      @Feature: 'SW:CMD_API_PRODUCT'
+      BillOfMaterialIsForEmpties,
+      @Feature: 'SW:CMD_API_PRODUCT'
+      ServiceAgreement,
+      @Feature: 'SW:CMD_API_PRODUCT'
+      ConsumptionValueCategory,
+      @Feature: 'SW:CMD_API_PRODUCT'
+      GoodsIssueUnit,
+      @Feature: 'SW:CMD_API_PRODUCT'
+      RegionOfOrigin,
+      @Feature: 'SW:CMD_API_PRODUCT'
+      ValuationClass,
+      // ValuationMarginPercent not valid for single article
+      //@Feature: 'SW:CMD_API_PRODUCT'
+      //ValuationMarginPercent,
+      @Feature: 'SW:CMD_API_PRODUCT'
+      SalesUnit,
+      ProductManufacturerNumber,
+      ManufacturerNumber,
+      ManufacturerPartProfile,
+      OwnInventoryManagedProduct,
+
+
+      // ---
+      /* Associations */
+      _ProductDescription       : redirected to composition child I_ProductDescriptionTP_2,
+      _ProductUnitOfMeasure     : redirected to composition child I_ProductUnitOfMeasureTP_2,
+      _ProductPlant             : redirected to composition child I_ProductPlantTP_2,
+      _ProductSalesDelivery     : redirected to composition child I_ProductSalesDeliveryTP_2,
+      _ProductSales             : redirected to composition child I_ProductSalesTP_2,
+      _ProductProcurement       : redirected to composition child I_ProductProcurementTP_2,
+      _ProductQualityManagement : redirected to composition child I_ProductQualityManagementTP_2,
+      _ProductValuation         : redirected to composition child I_ProductValuationTP_2,
+      _ProductStorage           : redirected to composition child I_ProductStorageTP_2,
+      _ProductEWMWarehouse      : redirected to composition child I_ProductEWMWarehouseTP_2,
+      _ProductChangeMaster      : redirected to composition child I_ProductChangeMasterTP_2,
+      @Consumption: { hidden: true }
+      _ProductGroup_2,
+      @Consumption: { hidden: true }
+      _ProductType_1 as _ProductType
+
+}

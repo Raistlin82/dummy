@@ -292,7 +292,41 @@
     "Il livello C è provvisorio: l'accesso SQL nativo in lettura potrebbe essere classificato D da un'analisi ATC riuscita.",
     "I segnali di non uso sono deboli e non discriminanti: l'assenza di chiamanti statici vale per quasi tutto il perimetro, le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e il controllo di sintassi passa per tutti. L'unità è solo una candidata alla verifica nel programma di decommissioning, non un esito."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "Removed",
+    "levelAfter": "Removed",
+    "levelIfKept": "A (semantica AddressSearchTerm1 da confermare)",
+    "reason": "Candidato al ritiro confermato (mappatura della migrazione 1999): decommissioning. Se mantenuto: A con I_Customer (AddressSearchTerm1, semantica di SORTL da confermare).",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_USAGE_DATA."
+    ],
+    "sources": [],
+    "fieldMap": [
+      {
+        "from": "KNA1-KUNNR",
+        "to": "I_Customer.Customer",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "KNA1-SORTL",
+        "to": "I_Customer.AddressSearchTerm1 (semantica da confermare)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "KNA1-NAME1",
+        "to": "I_Customer.CustomerName (o OrganizationBPName1)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/OB_MIGRATION_1999.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ANY_TO_REMOVED",

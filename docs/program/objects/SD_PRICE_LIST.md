@@ -7,7 +7,7 @@
 - **Strada:** `ON_STACK_LEVEL_A`
 - **Prima opzione (firstOption):** Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 (`ON_STACK_LEVEL_A_ABAP2UI5`)
 - **Decisioni comuni:** D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_MATNR_LENGTH
-- **Revisione A-02:** da fare
+- **Revisione A-02:** fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **CONFIRMED (confermato)**, livello proposto A → livello dopo la revisione **A**. Motivo: MARA → I_Product (C1 RELEASED): Product e CreationDate; ZNOVA_PRCACHE è tabella propria; download → abap2UI5.
 - **Fonti dei dati:** stima del package (docs/program/estimate/ZNOVA_SD.md), letture SAP del 2026-12-10 (docs/program/research/CR_DISCOVER/), risposte del ricercatore, sorgenti in .nova-work/abap-mirror/S4H/src/znova_sd/
 
 ## Analisi funzionale (processo di business, chi la usa, quando, impatti)
@@ -67,6 +67,18 @@ Note: le note SAP 3578329 e 3627152 non sono leggibili (me.sap.com): la sintesi 
 - **[GUIDE] abap2UI5 — installazione per la produzione: https://github.com/abap2UI5/docs/blob/main/docs/get_started/quickstart.md (release: https://github.com/abap2ui5/abap2ui5/releases/)** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: abapGit nel sistema; pull di una release (non main) in un pacchetto trasportabile «con Productive Usage»; classe handler che implementa if_http_service_extension e chiama z2ui5_cl_ui5_http_handler=>run (unico punto dove conta Standard/ABAP Cloud); nodo SICF nella Handler List, attivato e provato con «Test Service». Ruoli e SAP_BASIS minimo non documentati. Perché conta per l'unità: la UI primaria dell'unità dipende dall'installazione per la produzione da parte di Basis: attività preliminare una volta per sistema (framework 1,5–3,5 gg), fuori dall'impegno dell'unità.
 - **[GUIDE] abap2UI5-addons/ui-toolkit: https://github.com/abap2UI5-addons/ui-toolkit** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: z2ui5_cl_utk_pop_file_dl: scaricamento di file dal browser; addon da installare con abapGit, non nel core. Perché conta per l'unità: l'addon va installato con il framework (attività preliminare, 0,5–1,5 gg, fuori dall'unità); toglie l'incertezza su come l'app gestisce il file o la stampa.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[CR] I_ProductProcurement, I_ProductQM, I_ProductSales, I_ProductStorage_2 — letti sul sistema S4H il 2026-12-10**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW/I_PRODUCT*.api-state.json
+  - Estratto: C0 e C1 RELEASED (cloud); campi non letti (nessun campo della mappa li usa).
+  - Perché conta per l'unità: Successori di MARA indicati dal sistema: nessun campo usato dall'unità li richiede.
+- **[HELP] Material Number Field Length Extension — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html (2025.002); nota 2267140 «S4TWL – Material Number Field Length Extension» citata, non letta**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §4, letto dal ricercatore il 2026-12-10
+  - Estratto: Il numero materiale può essere esteso a 40 caratteri.
+  - Perché conta per l'unità: Il codice a 18 caratteri dipende da D_MATNR_LENGTH; il livello non cambia.
+
+
 ## Rilievi ATC (check, messaggio, priorità, quick fix, soluzione progettata)
 
 **L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED): i rilievi ATC di questa unità sono SCONOSCIUTI, non zero. Priorità dei messaggi: non misurata. Quick fix: nessuna proposta (4 quick fix provati sugli avvisi di sintassi di altre unità, 02-quickfix-sample-on-syntax-warnings.json, senza proposta; per questa unità nessun finding su cui provarlo).
@@ -90,6 +102,23 @@ La mappa dei messaggi sul livello (info→B, warning→C o D, error→D) è una 
 2. **Strada:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (lettura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json.
 3. **Livello raggiungibile (A):** A con I_Product (CreationDate); file a formato fisso su stampa/output da riprogettare
 - **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: CONFIRMED (confermato) — livello proposto A → livello dopo la revisione A.**
+
+1. Fatti: mappa completa (09-followup).
+2. Chi alimenta ZNOVA_PRCACHE non è nel perimetro: fatto funzionale, non di livello. Formato fisso a 18: D_MATNR_LENGTH.
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| MARA-MATNR | I_Product.Product | letto nel DDL (09-followup/fields-all.md) |
+| MARA-ERSDA | I_Product.CreationDate | letto nel DDL (09-followup/fields-all.md) |
+
+**Vuoti reali dopo la lettura:** nessuno.
+
 
 ## Opzioni
 
@@ -154,6 +183,20 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 - **Aggiornamento dopo le risposte del ricercatore** (docs/program/research/CR_ESTIMATE-researcher.md, punto 2): lo scaricamento del file c'è con l'addon abap2UI5-addons/ui-toolkit (z2ui5_cl_utk_pop_file_dl), da installare con il framework (attività preliminare). Resta ignoto chi alimenta ZNOVA_PRCACHE. Intervallo ridotto da 4–8 a 3–7.
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `ON_STACK_LEVEL_A_ABAP2UI5` — Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 | 4 | 5 | 4 | 3 | 2 | 3 | 5 |
+| 2 | `ON_STACK_LEVEL_A_RAP_FIORI` — Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia RAP e Fiori elements | 5 | 3 | 3 | 4 | 3 | 5 | 3 |
+| 3 | `SIDE_BY_SIDE_BTP` — Estensione separata su SAP BTP (ABAP environment o CAP) | 4 | 1 | 2 | 2 | 1 | 4 | 1 |
+
+**Fonti dei punteggi:**
+- Punteggi invariati rispetto alla stima (tabella sopra). Fonti: Livello — Cosa dice SAP: stato di rilascio dei successori letto sul sistema (05-successors, 09-followup e, dove citato, CC_POTENTIAL_REVIEW), confermato da questa revisione; Impegno, Rischio, Impatto business, Dipendenze, Sostenibilità upgrade, Costo — ipotesi (invariati dalla stima CR_ESTIMATE).
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato.
+
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.
@@ -166,6 +209,10 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 - **CUSTOM_API_RELEASE:** Nessuna API custom stabile da rilasciare: la dipendenza non rilasciata è un oggetto SAP, non un'API del cliente.
 
 Alternative scartate nel registro (objects.json): Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Nessuna.
+
 
 ## Decisione comune
 
@@ -181,6 +228,11 @@ Alternative scartate nel registro (objects.json): Scartate: KEY_USER (nessun pun
 - Non è un caso singolo: dopo le decisioni sopra l'unità entra in una wave del programma.
 - **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_MATNR_LENGTH.
+- Non è un caso singolo: entra in wave dopo le decisioni comuni indicate.
+
+
 ## Dubbi
 
 - Chi popola ZNOVA_PRCACHE (nessuno nel perimetro scrive la tabella: è alimentata fuori?). Servirebbe: la ricerca degli scrittori fuori dal perimetro (job, interfacce) e la conferma del responsabile dei listini.
@@ -191,6 +243,10 @@ Alternative scartate nel registro (objects.json): Scartate: KEY_USER (nessun pun
 
 Per le persone: confermare con il responsabile di processo che il report o la funzione sono ancora usati e da chi; confermare con Basis l'attivazione di SCMON/SUSG in produzione.
 - **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Alimentazione di ZNOVA_PRCACHE fuori dal perimetro.
+
 
 ## Mappa campo per campo (tabella → successore)
 

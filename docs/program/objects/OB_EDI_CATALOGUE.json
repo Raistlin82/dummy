@@ -347,7 +347,85 @@
     "La tabella custom ZNOVA_OBEDILOG ha il livello dell'unità (C), non un livello misurato sull'oggetto; i suoi elementi di dati non sono verificati.",
     "I segnali di non uso sono deboli e non discriminanti: l'assenza di chiamanti statici vale per quasi tutto il perimetro, le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e il controllo di sintassi passa per tutti. L'unità è solo una candidata alla verifica nel programma di decommissioning, non un esito."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "Removed",
+    "levelAfter": "Removed",
+    "levelIfKept": "A (lacuna A004 chiusa; GUI_DOWNLOAD → download abap2UI5)",
+    "reason": "Candidato al ritiro confermato (portale spento nel 2019 secondo il commento): decommissioning. Se mantenuto: A, ora senza lacune di lettura — la chiave A004 è coperta da I_SlsPrcgCndnRecdValidityTP_2 (C1 RELEASED).",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_USAGE_DATA."
+    ],
+    "sources": [
+      "[CR] I_SlsPrcgCndnRecdValidityTP_2 e I_SlsPrcgCndnRecdValidity — letti sul sistema S4H il 2026-12-10",
+      "[SIMPLIFICATION_ITEM] KONV → PRCD_ELEMENTS — https://help.sap.com/docs/SLTOOLSET/a882504353b1407da13a271cf9dfcaf5/92b9d8271fcc4ca2b690b8579b702021.html (ID del SI per la 2025 non ottenuto)",
+      "[NOTE] Nota SAP 3627152 (testo ufficiale non letto)"
+    ],
+    "fieldMap": [
+      {
+        "from": "KONV-KNUMV",
+        "to": "nessun campo PricingDocument: chiave dei rilasciati = SalesDocument (+SalesDocumentItem) + PricingProcedureStep + PricingProcedureCounter; il legame è interno (PricingDocument = SalesDocumentCondition): si passa dal numero documento di vendita",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "KONV-KPOSN",
+        "to": "I_SalesDocItemPricingElement.SalesDocumentItem (vista di posizione; la vista di testata ha solo le condizioni di testata)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "KONV-KSCHL",
+        "to": "...PricingElement.ConditionType",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "KONV-KBETR",
+        "to": "...PricingElement.ConditionRateValue (anche ConditionRateAmount)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "KONP-KBETR",
+        "to": "I_SlsPrcgConditionRecord.ConditionRateValue",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "A004-MATNR",
+        "to": "[discover] I_SlsPrcgConditionRecord non espone la chiave di accesso — chiusa dalla revisione: vedi la riga «A004-MATNR (revisione)»",
+        "evidence": "lacuna chiusa (docs/program/research/CC_POTENTIAL_REVIEW/I_SLSPRCGCNDNRECDVALIDITYTP_2.ddls.txt)"
+      },
+      {
+        "from": "A004-MATNR (revisione)",
+        "to": "I_SlsPrcgCndnRecdValidityTP_2.Material",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_SLSPRCGCNDNRECDVALIDITYTP_2.ddls.txt (r. 72)"
+      },
+      {
+        "from": "A004-VKORG / VTWEG",
+        "to": "…SalesOrganization / DistributionChannel",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_SLSPRCGCNDNRECDVALIDITYTP_2.ddls.txt (r. 125, 128)"
+      },
+      {
+        "from": "A004-KSCHL",
+        "to": "…ConditionType",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_SLSPRCGCNDNRECDVALIDITYTP_2.ddls.txt (r. 30)"
+      },
+      {
+        "from": "A004-DATBI / DATAB",
+        "to": "…ConditionValidityEndDate (chiave) / ConditionValidityStartDate",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_SLSPRCGCNDNRECDVALIDITYTP_2.ddls.txt (r. 27–28)"
+      },
+      {
+        "from": "A004-KNUMH → KONP",
+        "to": "…ConditionRecord (chiave) → I_SlsPrcgConditionRecord.ConditionRateValue",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_SLSPRCGCNDNRECDVALIDITYTP_2.ddls.txt (r. 26)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/OB_EDI_CATALOGUE.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ANY_TO_REMOVED",

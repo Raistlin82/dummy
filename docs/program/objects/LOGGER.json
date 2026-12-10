@@ -172,7 +172,38 @@
     "Uso reale della tabella di log e chi la legge.",
     "Gli elementi di dati classici usati nelle definizioni (mandante, tipi base, timestamp) non sono verificati: il livello A è provvisorio; ZNOVA_RUNLOG ha il livello dell'unità."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "Già A: tocchi SAP solo CL_SYSTEM_UUID e CX_UUID_ERROR (C1 RELEASED) e una tabella propria; nessun successore da cercare.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET: serve solo per provare il livello (versione linguistica); non cambia la risposta."
+    ],
+    "sources": [
+      "[NOTE] Nota SAP 3627152 (testo ufficiale non letto)"
+    ],
+    "fieldMap": [
+      {
+        "from": "(nessuna tabella SAP)",
+        "to": "—: tocchi già rilasciati: CL_SYSTEM_UUID=>CREATE_UUID_C32_STATIC, CX_UUID_ERROR (C1 RELEASED)",
+        "evidence": "docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json"
+      },
+      {
+        "from": "ZNOVA_RUNLOG (tabella propria, MODIFY)",
+        "to": "resta tabella propria (accesso ammesso in ABAP Cloud a tabelle del cliente)",
+        "evidence": "sorgente dell'unità (dossier, sezione Codice)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/LOGGER.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "A_RETAIN",

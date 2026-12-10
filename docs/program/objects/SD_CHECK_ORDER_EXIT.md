@@ -7,7 +7,7 @@
 - **Strada:** `ANY_TO_REMOVED` — candidata al ritiro, da verificare nel programma di decommissioning
 - **Prima opzione (firstOption):** Riscrittura in ABAP Cloud su viste e BDEF rilasciati (`ON_STACK_LEVEL_A`); strada raccomandata: ritiro (`ANY_TO_REMOVED`), candidata alla verifica nel programma di decommissioning
 - **Decisioni comuni:** D_USAGE_DATA
-- **Revisione A-02:** da fare
+- **Revisione A-02:** fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **CONFIRMED (confermato)**, livello proposto Ritirato (candidato) → livello dopo la revisione **Ritirato (candidato al decommissioning; se mantenuto: A (da confermare: stato di rilascio della BAdI SD_SLS_CHECK_BEFORE_SAVE non letto))**. Motivo: Candidato al ritiro confermato: la user exit MV45AFZZ non chiama il modulo (where-used); va al decommissioning (D_USAGE_DATA). Se mantenuto: A con I_Customer.OrderIsBlockedForCustomer; il punto d'aggancio (BAdI SD_SLS_CHECK_BEFORE_SAVE) non è controllato (lettura HTTP 400).
 - **Fonti dei dati:** stima del package (docs/program/estimate/ZNOVA_SD.md), letture SAP del 2026-12-10 (docs/program/research/CR_DISCOVER/), risposte del ricercatore, sorgenti in .nova-work/abap-mirror/S4H/src/znova_sd/
 
 ## Analisi funzionale (processo di business, chi la usa, quando, impatti)
@@ -77,6 +77,14 @@
 
 Note: le note SAP 3578329 e 3627152 non sono leggibili (me.sap.com): la sintesi viene dai blog SAP citati. I SAP Simplification Item sono indicati con le note della lista di preparazione; il testo dei SI non è stato letto (ID non letti).
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[CR] BAdI SD_SLS_CHECK_BEFORE_SAVE — lettura API_STATE del 2026-12-10**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW/README.md §3; .nova-work/CC_POTENTIAL_REVIEW/ERR-BADI_DEF-SD_SLS_CHECK_BEFORE_SAVE.api-state.json.txt
+  - Estratto: Lettura rifiutata (HTTP 400): stato di rilascio non controllato.
+  - Perché conta per l'unità: Punto di estensione dell'alternativa «se mantenuta»: resta da verificare.
+
+
 ## Rilievi ATC (check, messaggio, priorità, quick fix, soluzione progettata)
 
 **L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED): i rilievi ATC di questa unità sono SCONOSCIUTI, non zero. Priorità dei messaggi: non misurata. Quick fix: nessuna proposta (4 quick fix provati sugli avvisi di sintassi di altre unità, 02-quickfix-sample-on-syntax-warnings.json, senza proposta; per questa unità nessun finding su cui provarlo).
@@ -104,6 +112,23 @@ La mappa dei messaggi sul livello (info→B, warning→C o D, error→D) è una 
 - **Dopo la revisione:** candidato al ritiro invariato, con segnali deboli. Segnali specifici veri: la user exit MV45AFZZ non lo chiama (letta sul sistema); la ricerca nel sorgente non è supportata, altri chiamanti non esclusi.
 - **Dopo la revisione:** candidato al ritiro con segnali deboli esplicitati; l'elenco dei candidati è un'ipotesi da verificare nel decommissioning.
 - **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: CONFIRMED (confermato) — livello proposto Ritirato (candidato) → livello dopo la revisione Ritirato (candidato al decommissioning; se mantenuto: A (da confermare: stato di rilascio della BAdI SD_SLS_CHECK_BEFORE_SAVE non letto)).**
+
+1. La risposta riguarda il ritiro: segnale di non uso, non prova.
+2. Se mantenuto: la lettura (KNA1-AUFSD) ha il successore rilasciato; il punto di estensione rilasciato per il controllo prima del salvataggio non è stato verificato (lettura rifiutata).
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| KNA1-KUNNR | I_Customer.Customer | letto nel DDL (09-followup/fields-all.md) |
+| KNA1-AUFSD | I_Customer.OrderIsBlockedForCustomer | letto nel DDL (09-followup/fields-all.md) |
+
+**Vuoti reali dopo la lettura:** nessuno.
+
 
 ## Opzioni
 
@@ -157,6 +182,19 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 - **Non comprende:** le attività delle decisioni comuni da cui dipende (D_USAGE_DATA).
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `ON_STACK_LEVEL_A` — Riscrittura in ABAP Cloud su viste e BDEF rilasciati | 5 | 3 | 4 | 4 | 3 | 5 | 3 |
+| 2 | `SIDE_BY_SIDE_BTP` — Estensione separata su SAP BTP (ABAP environment o CAP) | 4 | 1 | 2 | 2 | 1 | 4 | 1 |
+
+**Fonti dei punteggi:**
+- Punteggi invariati rispetto alla stima (tabella sopra). Fonti: Livello — Cosa dice SAP: stato di rilascio dei successori letto sul sistema (05-successors, 09-followup e, dove citato, CC_POTENTIAL_REVIEW), confermato da questa revisione; Impegno, Rischio, Impatto business, Dipendenze, Sostenibilità upgrade, Costo — ipotesi (invariati dalla stima CR_ESTIMATE).
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato. Resta la prima strada (candidato al decommissioning); la riscrittura è l'alternativa se il ritiro non è confermato.
+
+
 ## Alternative scartate (e perché)
 
 - **STANDARD_FIRST (back to standard):** Nessuna funzione standard SAP che copra il bisogno è stata individuata con una fonte; non è la prima perché senza parità approvata la riga 10 non si applica.
@@ -169,6 +207,10 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 
 Alternative scartate nel registro (objects.json): Se il decommissioning non conferma il non uso: ON_STACK_LEVEL_A. Scartate: STANDARD_FIRST (parità non provata), KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (nessun requisito), WRAPPER/B (nessuna classic API per i tocchi C).
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Riscrittura (se mantenuto) su un punto di estensione rilasciato: alternativa.
+
+
 ## Decisione comune
 
 - **D_USAGE_DATA — Dati d'uso per confermare i candidati al ritiro** (stato OPEN; decide: Basis (raccolta) e responsabili di processo (conferma uso))
@@ -176,6 +218,11 @@ Alternative scartate nel registro (objects.json): Se il decommissioning non conf
   - Raccomandazione: ACTIVATE_SUSG, poi decommissioning con quarantena; mai ritiro sulla sola assenza di dati.
 - Non è un caso singolo: dopo le decisioni sopra l'unità entra in una wave del programma.
 - **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_USAGE_DATA.
+- Candidato al ritiro: va al programma di decommissioning (D_USAGE_DATA), non a una wave di riscrittura.
+
 
 ## Dubbi
 
@@ -189,6 +236,10 @@ Alternative scartate nel registro (objects.json): Se il decommissioning non conf
 Per le persone: confermare con il responsabile di processo che il report o la funzione sono ancora usati e da chi; confermare con Basis l'attivazione di SCMON/SUSG in produzione.
 - **Dopo la revisione:** Segnali di non uso deboli e non discriminanti (vedi la correzione dopo la revisione): il candidato al ritiro è un'ipotesi da verificare.
 - **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Stato della BAdI SD_SLS_CHECK_BEFORE_SAVE (solo se mantenuto).
+
 
 ## Mappa campo per campo (tabella → successore)
 

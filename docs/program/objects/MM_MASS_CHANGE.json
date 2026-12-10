@@ -314,7 +314,49 @@
     "La transazione MM02 non ha uno stato di rilascio letto (lettura rifiutata dal sistema): il livello resta sconosciuto, peggiore noto provvisorio C.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "Batch input su MM02 → EML update di I_ProductTP_2 (C0/C1 RELEASED): ProductGroup non è readonly nella BDEF base; l'Unknown di oggi (MM02) sparisce con la riscrittura.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET, D_UI_REPORTS."
+    ],
+    "sources": [
+      "[CR] I_ProductTP_2 (DDLS e BDEF) e R_ProductTP (BDEF base) — letti sul sistema S4H il 2026-12-10",
+      "[GUIDE] Community SAP (fonte NON ufficiale): https://community.sap.com/t5/technology-blog-posts-by-members/creating-material-master-data-in-sap-s-4hana-using-rap-and-eml/ba-p/14300852"
+    ],
+    "fieldMap": [
+      {
+        "from": "RMMG1-MATNR / MARA-MATNR",
+        "to": "I_ProductTP_2.Product (chiave, readonly in update)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_PRODUCTTP_2.ddls.txt; R_PRODUCTTP.bdef.fieldcontrol-root.txt (r. 69)"
+      },
+      {
+        "from": "MARA-MATKL",
+        "to": "I_ProductTP_2.ProductGroup (aggiornabile: non readonly; update ( precheck ))",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_PRODUCTTP_2.ddls.txt (r. 41); R_PRODUCTTP.bdef.fieldcontrol-root.txt (r. 68–80)"
+      },
+      {
+        "from": "MODE 'N' / messaggi BDCMSGCOLL",
+        "to": "risposta EML: failed / reported (messaggi), COMMIT ENTITIES",
+        "evidence": "regola RAP"
+      },
+      {
+        "from": "p_test (prova)",
+        "to": "nessun COMMIT ENTITIES (ROLLBACK ENTITIES)",
+        "evidence": "ipotesi di disegno"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/MM_MASS_CHANGE.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",

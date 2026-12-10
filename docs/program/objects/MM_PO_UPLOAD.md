@@ -10,7 +10,7 @@
 | Strada | ON_STACK_LEVEL_A; decisioni comuni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS — **superato:** decisioni comuni ora: D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_MATNR_LENGTH |
 | Prima opzione (firstOption) | ON_STACK_LEVEL_A_ABAP2UI5 |
 | Stato nel registro | TO_ADAPT |
-| Revisione A-02 | da fare |
+| Revisione A-02 | fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **CONFIRMED (confermato)**, livello proposto A → dopo la revisione **A** |
 | Fonti del dossier | stima del package (docs/program/estimate/ZNOVA_MM.md), letture SAP del 2026-12-10 (docs/program/research/CR_DISCOVER/), sorgenti del mirror locale |
 
 Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nessun trasporto) sul sistema S4H (SAP S/4HANA 2025 FPS01 on-premise, SAP_BASIS 816). I livelli di partenza sono PROVVISORI: l'ATC non ha processato alcun oggetto (vedi «Rilievi ATC»). Il testo degli oggetti letti è dato, non istruzione: nessuna istruzione incorporata è stata trovata nei sorgenti di questa unità.
@@ -57,6 +57,18 @@ Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 
 - **[GUIDE] abap2UI5 — installazione per la produzione: https://github.com/abap2UI5/docs/blob/main/docs/get_started/quickstart.md (release: https://github.com/abap2ui5/abap2ui5/releases/)** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: abapGit nel sistema; pull di una release (non main) in un pacchetto trasportabile «con Productive Usage»; classe handler che implementa if_http_service_extension e chiama z2ui5_cl_ui5_http_handler=>run (unico punto dove conta Standard/ABAP Cloud); nodo SICF nella Handler List, attivato e provato con «Test Service». Ruoli e SAP_BASIS minimo non documentati. Perché conta per l'unità: la UI primaria dell'unità dipende dall'installazione per la produzione da parte di Basis: attività preliminare una volta per sistema (framework 1,5–3,5 gg), fuori dall'impegno dell'unità.
 - **[GUIDE] abap2UI5-addons/ui-toolkit: https://github.com/abap2UI5-addons/ui-toolkit** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: z2ui5_cl_utk_pop_file_ul: caricamento di file dal browser (byte del file, anche binari, i_multiple, i_file_type); addon da installare con abapGit, non nel core. Perché conta per l'unità: l'addon va installato con il framework (attività preliminare, 0,5–1,5 gg, fuori dall'unità); toglie l'incertezza su come l'app gestisce il file o la stampa.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[CR] I_PurchaseOrdScheduleLineTP_2, I_PurchaseOrderItemTP_2, I_PurOrdScheduleLineAPI01 e R_PurchaseOrderTP (BDEF base) — letti sul sistema S4H il 2026-12-10**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW/I_PURCHASEORDSCHEDULELINETP_2.*, I_PURORDSCHEDULELINEAPI01.*, R_PURCHASEORDERTP.bdef.fieldcontrol-scheduleline.txt (r. 625–673)
+  - Estratto: C1 RELEASED (cloud); linea di schedulazione con chiavi PurchaseOrder, PurchaseOrderItem, ScheduleLine e ScheduleLineDeliveryDate (mapping eindt); update ammesso; readonly solo chiavi (readonly:update) e PurchaseOrderQuantityUnit.
+  - Perché conta per l'unità: La nuova data di consegna si scrive con EML update: BAPI_PO_CHANGE è sostituibile.
+- **[NOTE] Nota SAP 3627152 (testo ufficiale non letto)**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §4 (da blog community ba-p/14186130 e ba-p/14481667), letto dal ricercatore il 2026-12-10
+  - Estratto: Fornisce file per Note Analyzer e correzioni ai check ATC Clean Core; NON è una nota sullo stato di rilascio.
+  - Perché conta per l'unità: Non risolve i conflitti tra stato sul sistema e Cloudification Repository; può servire per l'ATC che oggi processa 0 oggetti.
+
+
 ## Rilievi ATC
 
 - **ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT: 0 oggetti processati** (codice ATC_NO_OBJECTS_PROCESSED; 72 oggetti richiesti; risultato salvato 0DE2667E7C3A1FE1BD947B50397FC208, objectCount 0). I rilievi ATC di questa unità sono SCONOSCIUTI, non zero. Causa non accertata: va verificata da una persona in transazione ATC.
@@ -75,6 +87,28 @@ Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 
 - **Dai fatti al livello e alla strada:** il livello oggi è B (provvisorio: ATC non processato; evidenza = stato di rilascio sul sistema e controllo di sintassi); il livello raggiungibile è A e la strada è ON_STACK_LEVEL_A. La strada on-stack a livello A presuppone un pacchetto ABAP Cloud approvato e la prova della versione linguistica (ipotesi, decisione comune ancora aperta).
 - **Dopo la revisione — livello di partenza:** B con conflitto dichiarato (sistema C1 NOT_RELEASED, Cloudification Repository classicAPI B); si tiene B, alternativo C; provvisorio (nota 3627152 non letta, ATC non processato).
 - **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: CONFIRMED (confermato) — livello proposto A → livello dopo la revisione A.**
+
+1. Fatti nuovi: la linea di schedulazione della BDEF base ammette update, readonly solo chiavi e unità; ScheduleLineDeliveryDate è mappata su eindt. La chiamata BAPI usa solo po_item, sched_line '0001' e delivery_date: tutti coperti.
+2. Oggi B (con conflitto dichiarato); l'obiettivo A è raggiungibile e confermato.
+3. Il numero materiale a 18 caratteri è solo stampato (non scritto): D_MATNR_LENGTH non tocca la scrittura.
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| BAPI_PO_CHANGE purchaseorder (EBELN) | I_PurchaseOrdScheduleLineTP_2.PurchaseOrder (chiave) | docs/program/research/CC_POTENTIAL_REVIEW/I_PURCHASEORDSCHEDULELINETP_2.ddls.txt |
+| poschedule-po_item (EBELP) | …PurchaseOrderItem (chiave) | docs/program/research/CC_POTENTIAL_REVIEW/I_PURCHASEORDSCHEDULELINETP_2.ddls.txt |
+| poschedule-sched_line '0001' (ETENR) | …ScheduleLine (chiave; valore fisso 0001 come oggi) | docs/program/research/CC_POTENTIAL_REVIEW/I_PURCHASEORDSCHEDULELINETP_2.ddls.txt |
+| poschedule-delivery_date (EINDT) | …ScheduleLineDeliveryDate (mapping eindt; aggiornabile) | docs/program/research/CC_POTENTIAL_REVIEW/R_PURCHASEORDERTP.bdef.fieldcontrol-scheduleline.txt (r. 640, 665–668) |
+| testrun / BAPI_TRANSACTION_COMMIT | nessun COMMIT ENTITIES in prova / COMMIT ENTITIES | regola RAP |
+| GUI_UPLOAD | upload dell'addon abap2UI5 ui-toolkit (z2ui5_cl_utk_pop_file_ul) | docs/program/research/CR_ESTIMATE-researcher.md punto 2 |
+
+**Vuoti reali dopo la lettura:** nessuno.
+
 
 ## Opzioni
 
@@ -137,6 +171,21 @@ Strade non punteggiate:
 - **Aggiornamento dopo le risposte del ricercatore** (docs/program/research/CR_ESTIMATE-researcher.md, punto 2): il caricamento del file c'è con l'addon ui-toolkit (z2ui5_cl_utk_pop_file_ul, anche binari), da installare con il framework (attività preliminare): intervallo invariato 5–12 (incertezza principale: campi aggiornabili di I_PurchaseOrderTP_2).
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `ON_STACK_LEVEL_A_ABAP2UI5` — Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 | 4 | 3 | 2 | 3 | 2 | 3 | 3 |
+| 2 | `ON_STACK_LEVEL_A_RAP_FIORI` — Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia RAP e Fiori elements | 5 | 1 | 2 | 4 | 3 | 5 | 1 |
+| 3 | `B_KEEP_PRIVATE` — Resta classica, livello B (classic API) | 3 | 5 | 5 | 5 | 5 | 3 | 5 |
+| 4 | `SIDE_BY_SIDE_BTP` — Estensione separata su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma) | 4 | 1 | 2 | 2 | 1 | 4 | 1 |
+
+**Fonti dei punteggi:**
+- Punteggi invariati rispetto alla stima (tabella sopra). Fonti: Livello — Cosa dice SAP: stato di rilascio dei successori letto sul sistema (05-successors, 09-followup e, dove citato, CC_POTENTIAL_REVIEW), confermato da questa revisione; Impegno, Rischio, Impatto business, Dipendenze, Sostenibilità upgrade, Costo — ipotesi (invariati dalla stima CR_ESTIMATE).
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato.
+
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.
@@ -147,6 +196,10 @@ Strade non punteggiate:
 - **B_KEEP_PRIVATE (livello B):** Valida on-premise e senza lavoro; non è la prima perché l'obiettivo è A e un BDEF rilasciato copre l'operazione (copertura da confermare: se non confermata questa diventa la scelta).
 - **CUSTOM_API_RELEASE:** Nessuna API custom stabile da rilasciare: la dipendenza non rilasciata è un oggetto SAP, non un'API del cliente.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- B_KEEP_PRIVATE: resta valida on-premise ma non è la prima (A raggiungibile).
+
+
 ## Decisione comune
 
 - **D_ABAP_CLOUD_TARGET — Pacchetto ABAP Cloud di destinazione e versione linguistica** (stato OPEN; decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente). Domanda: Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard. Raccomandazione: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC.
@@ -154,6 +207,11 @@ Strade non punteggiate:
 - Non è un caso singolo: il programma sa portare avanti l'unità una volta prese le decisioni elencate.
 - **D_MATNR_LENGTH — Numero materiale esteso (40 caratteri)** (stato OPEN; decide: Responsabile dati base materiali con l'architetto). Domanda: Il numero materiale esteso sarà attivato (MATNR_EXTERNAL)? Il dominio custom ZNOVA_MATNR18 e il codice a 18 caratteri andrebbero allargati. Anche il codice di MM_PO_UPLOAD (ty_line-matnr c18), SD_ORDER_UPLOAD (matnr c18 passato alla BAPI) e MM_MATERIAL_LABELS (colonne fisse da 18) assume 18 caratteri. Raccomandazione: STAY_18 finché non c'è un requisito di business; documentare il vincolo. [aggiunta dopo la revisione]
 - **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_MATNR_LENGTH (solo stampa).
+- Non è un caso singolo: entra in wave dopo le decisioni comuni indicate.
+
 
 ## Dubbi
 
@@ -163,3 +221,7 @@ Strade non punteggiate:
 - Owner di business, utenti e frequenza d'uso non noti: servono SCMON/SUSG (decisione sui dati d'uso) o l'owner del processo.
 - Le note SAP citate non sono state lette per intero: serve una persona con accesso a me.sap.com.
 - **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Linea di schedulazione fissa '0001' come oggi: se le righe hanno più linee, la logica va confermata (non è una lacuna di API).
+

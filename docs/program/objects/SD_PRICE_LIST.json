@@ -341,7 +341,39 @@
     "La tabella cache ZNOVA_PRCACHE non usa MARA (è il report a usarla): il livello C è quello dell'unità; i suoi elementi di dati non sono verificati.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "MARA → I_Product (C1 RELEASED): Product e CreationDate; ZNOVA_PRCACHE è tabella propria; download → abap2UI5.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_MATNR_LENGTH."
+    ],
+    "sources": [
+      "[CR] I_ProductProcurement, I_ProductQM, I_ProductSales, I_ProductStorage_2 — letti sul sistema S4H il 2026-12-10",
+      "[HELP] Material Number Field Length Extension — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html (2025.002); nota 2267140 «S4TWL – Material Number Field Length Extension» citata, non letta"
+    ],
+    "fieldMap": [
+      {
+        "from": "MARA-MATNR",
+        "to": "I_Product.Product",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MARA-ERSDA",
+        "to": "I_Product.CreationDate",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/SD_PRICE_LIST.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",

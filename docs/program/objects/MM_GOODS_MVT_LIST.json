@@ -312,7 +312,73 @@
     "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "MKPF/MSEG → I_MaterialDocumentHeader_2 / I_MaterialDocumentItem_2 (C1 RELEASED), mappa completa.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET, D_UI_REPORTS."
+    ],
+    "sources": [
+      "[SIMPLIFICATION_ITEM] MKPF/MSEG → MATDOC — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/75bcb6531de6b64ce10000000a174cb4.html (2025.002)"
+    ],
+    "fieldMap": [
+      {
+        "from": "MKPF-MBLNR",
+        "to": "I_MaterialDocumentHeader_2.MaterialDocument",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MKPF-MJAHR",
+        "to": "I_MaterialDocumentHeader_2.MaterialDocumentYear",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MKPF-BUDAT",
+        "to": "I_MaterialDocumentHeader_2.PostingDate",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MSEG-ZEILE",
+        "to": "I_MaterialDocumentItem_2.MaterialDocumentItem",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MSEG-MATNR",
+        "to": "I_MaterialDocumentItem_2.Material",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MSEG-MENGE",
+        "to": "I_MaterialDocumentItem_2.QuantityInBaseUnit (anche QuantityInEntryUnit)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MSEG-MEINS",
+        "to": "I_MaterialDocumentItem_2.MaterialBaseUnit",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MSEG-BWART",
+        "to": "I_MaterialDocumentItem_2.GoodsMovementType",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MSEG-WERKS",
+        "to": "I_MaterialDocumentItem_2.Plant",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/MM_GOODS_MVT_LIST.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",

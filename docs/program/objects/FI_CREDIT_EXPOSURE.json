@@ -271,7 +271,95 @@
     "Mappatura area di controllo crediti (KKBER) → segmento di credito (CreditSegment).",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "TO_CONFIRM",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "A con I_CreditManagementAccount + somma di I_CreditExposureItem (C1 RELEASED). Categorie standard documentate (100, 200, 300, 400, 500); mappatura KNKK → categorie non documentata: ipotesi SKFOR ≈ 200 (eventualmente +400/500), SSOBL ≈ 300, da confermare sul customizing UKMCOMM_TYPES.",
+    "toVerify": [
+      "Confermare sul customizing del cliente (Define Liability Categories / UKMCOMM_TYPES) l'ipotesi SKFOR ≈ 200 (eventualmente +400/500) e SSOBL ≈ 300, e le categorie statistiche; FSCM attivo; KKBER → CreditSegment."
+    ],
+    "commitment": "Evidenza da produrre: lettura del customizing UKMCOMM_TYPES (e testi) sul sistema di sviluppo e conferma del responsabile credito; tabella KKBER → CreditSegment approvata.",
+    "decisions": [
+      "D_CREDIT_MGMT (aggiornata): FSCM come unica opzione ammessa; la mappatura delle categorie va chiusa nella stessa decisione. Con SD_CREDIT_CHECK."
+    ],
+    "sources": [
+      "[CR] I_CreditExposureItem (DDLS) — stato di rilascio e DDL letti sul sistema S4H il 2026-12-10",
+      "[CR] I_CreditExposureTotal, I_CreditExposureCategory(+Text), DTEL/DOMA UKM_COMM_TYP, TABL UKMCOMM_TYPES — letti sul sistema S4H il 2026-12-10",
+      "[SIMPLIFICATION_ITEM] Simplification List 1511 FPS02, Credit Management — https://help.sap.com/doc/pdfa4322f56824ae221e10000000a4450e5/1511%20002/en-US/SIMPL_OP1511_FPS02.pdf (nota 2270544 «S4TWL - Credit Management» citata, non letta); ID del SI per la 2025 non ottenuto",
+      "[HELP] CDS Views for Receivables Management — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/ef6799c84da64eb3aa51ba8b4eed8d3c.html?version=2025.002"
+    ],
+    "fieldMap": [
+      {
+        "from": "KNKK-KUNNR",
+        "to": "I_CreditManagementAccount.BusinessPartner / I_CreditExposureItem.BusinessPartner (cliente → business partner tramite CVI: ipotesi)",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md (I_CREDITMANAGEMENTACCOUNT); docs/program/research/CC_POTENTIAL_REVIEW/I_CREDITEXPOSUREITEM.ddls.txt"
+      },
+      {
+        "from": "KNKK-KKBER",
+        "to": "…CreditSegment (area di controllo → segmento: mappatura di customizing da definire)",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md; docs/program/research/CC_POTENTIAL_REVIEW/I_CREDITEXPOSUREITEM.ddls.txt"
+      },
+      {
+        "from": "KNKK-KLIMK",
+        "to": "I_CreditManagementAccount.CustomerCreditLimitAmount (valuta: CreditSegmentCurrency)",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md"
+      },
+      {
+        "from": "KNKK-SKFOR",
+        "to": "SOMMA I_CreditExposureItem.ExposureAmount per BusinessPartner + CreditSegment con CreditExposureCategory = «partite aperte» — LACUNA reale: valore della categoria (UKMCOMM_TYPES) non letto",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_CREDITEXPOSUREITEM.ddls.txt, DOMA-UKM_COMM_TYP.txt, TABL-UKMCOMM_TYPES.txt"
+      },
+      {
+        "from": "KNKK-SSOBL",
+        "to": "come sopra con la categoria «impegni speciali» — LACUNA reale: valore non letto",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_CREDITEXPOSUREITEM.ddls.txt, TABL-UKMCOMM_TYPES.txt"
+      },
+      {
+        "from": "(valuta dell'esposizione)",
+        "to": "I_CreditExposureItem.Currency: conversione nella valuta del segmento da verificare se le voci sono in valute diverse",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_CREDITEXPOSUREITEM.ddls.txt"
+      },
+      {
+        "from": "KNKK-SKFOR (revisione, 2° giro)",
+        "to": "SOMMA I_CreditExposureItem.ExposureAmount con CreditExposureCategory = '200' (ipotesi; 400/500 da attribuire)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §2"
+      },
+      {
+        "from": "KNKK-SSOBL (revisione, 2° giro)",
+        "to": "SOMMA …ExposureAmount con CreditExposureCategory = '300' (ipotesi)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §2"
+      },
+      {
+        "from": "KNKK-KLIMK − SKFOR − SSOBL",
+        "to": "CustomerCreditLimitAmount − somma(200) − somma(300) (ipotesi; categorie statistiche escluse)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §2"
+      }
+    ],
+    "realGaps": [
+      "KNKK-SKFOR/SSOBL → categorie: solo ipotesi (200 / 300), non documentata"
+    ],
+    "dossier": "docs/program/objects/FI_CREDIT_EXPOSURE.md",
+    "round2": {
+      "date": "2026-12-10",
+      "source": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md",
+      "answerChanged": false,
+      "note": "Secondo giro: SAP Help documenta le categorie standard (100 ordini aperti, 200 fatture aperte, 300 esposizione speciale, 400 valore consegne, 500 valore fatture) ma nessuna mappatura con KNKK; KNKK-SKFOR = crediti totali, SSOBL = impegni speciali (BI Content). Ipotesi di mappatura (non documentata, del ricercatore e mia): SKFOR ≈ categoria 200; SSOBL ≈ 300. Le categorie 400 e 500 (consegne e fatture non ancora in contabilità) nel credit management classico SD non stavano in SKFOR: la loro attribuzione è ambigua (ipotesi). Il vuoto passa da «valori non noti» a «ipotesi da confermare sul customizing». Risposta invariata: TO_CONFIRM, livello A.",
+      "sources": [
+        "[HELP] Liability Categories (S/4HANA on-premise 2025 FPS02) — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/c4cec0e941fb4163959cb7d9916c0256.html; Credit Exposure Category (S/4HANA Cloud 2608.500) — https://help.sap.com/docs/SAP_S4HANA_CLOUD/918bca53037f408f91a2295d04ac16bc/4afbe04131d54863868d5afd7c6d6ba3.html",
+        "[HELP] BI Content 7.57, campi KNKK — https://help.sap.com/docs/BI_CONTENT_757/a8bf810ad0e94bb4a6527e93881dab18/607d895360b93d58e10000000a174cb4.html"
+      ]
+    },
+    "reasonRound1": "A con I_CreditManagementAccount (limite) + somma di I_CreditExposureItem (esposizione), entrambe C1 RELEASED; vuoto reale: quale CreditExposureCategory corrisponde a SKFOR e SSOBL (valori in UKMCOMM_TYPES, non letti); KNKK non è un obiettivo in S/4HANA.",
+    "toVerifyRound1": [
+      "Categorie di esposizione (UKMCOMM_TYPES.comm_typ e flag statistical_val) che corrispondono a KNKK-SKFOR (partite aperte) e KNKK-SSOBL (impegni speciali).",
+      "FSCM Credit Management attivo e alimentato sul sistema (decisione D_CREDIT_MGMT), mappatura area di controllo crediti (KKBER) → segmento di credito (CreditSegment) e cliente → business partner."
+    ]
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A",

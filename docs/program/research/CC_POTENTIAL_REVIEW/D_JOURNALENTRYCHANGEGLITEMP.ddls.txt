@@ -1,0 +1,18 @@
+@EndUserText.label: 'Journal Entry GL Item'
+@VDM.usage.type: [#ACTION_PARAMETER_STRUCTURE]
+
+define abstract entity D_JournalEntryChangeGLItemP
+{
+  key DummyKey                      :abap.char(1);
+      GLAccountLineItem             :docln6;
+      DocumentItemText              :sgtxt;
+      AssignmentReference           :dzuonr;      
+      StateCentralBankPaymentReason :lzbkz;
+      SupplyingCountry              :landl;
+      Reference1IDByBusinessPartner :xref1;
+      Reference2IDByBusinessPartner :xref2;
+      Reference3IDByBusinessPartner :xref3;
+      PaymentDifferenceReason       :rstgr;
+      _DummyAssociation            : association to parent D_JournalEntryChangeParameter on $projection.DummyKey = _DummyAssociation.DummyKey;
+
+}

@@ -1,0 +1,22 @@
+@EndUserText.label: 'Journal Entry Tax Item'
+@VDM.usage.type: [#ACTION_PARAMETER_STRUCTURE]
+
+define abstract entity D_JournalEntryPostTaxItemP
+{
+  key DummyKey                   :abap.char(1);
+      GLAccountLineItem          :docln6;
+      TaxCode                    :mwskz;
+      TaxItemClassification      :ktosl;
+      ConditionType              :kschl;
+      TaxJurisdiction            :txjcd;
+      TaxJurisdictionLevel       :acpi_txjcd_level;
+      LowestLevelTaxJurisdiction :acpi_txjcd_deep;
+      TaxItemAcctgDocItemRef     :taxps;
+      TaxRate                    :msatz_f05l;
+      TaxDeterminationDate       :acpi_txdat;
+      IsDirectTaxPosting         :bapi_flg_dir;
+      TaxCountry                 :fot_tax_country;
+      _CurrencyAmount            : association [0..*] to D_JournalEntryPostCurrencyAmtP on 1 = 1;
+      _DummyAssociation          : association to parent D_JournalEntryPostParameter on $projection.DummyKey = _DummyAssociation.DummyKey;
+      
+}

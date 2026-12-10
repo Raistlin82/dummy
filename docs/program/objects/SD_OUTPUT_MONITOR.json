@@ -351,7 +351,86 @@
     "Decisione aperta sulla gestione dell'output (Output Control o NAST): senza di essa non c'è un successore su cui riscrivere.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "TO_CONFIRM",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "Non più caso singolo con Output Control: CL_APOC_OUTPUT_REQUEST_API (A) per documento, stato 5 = Errore. Vuoti reali: valori di APOC_I_OBJ_TYPE non trovati nemmeno in documentazione; il controllo autorizzativo dipende dalla BAdI APOC_AUTHORITY, non presente nel repository dei rilasciati; NAST non visto.",
+    "toVerify": [
+      "D_OUTPUT_MGMT: Output Control attivo per ordini e fatture (non NAST).",
+      "Lettura sul sistema dei valori di APOC_I_OBJ_TYPE per ordine e fattura e prova che l'API restituisca le posizioni (implementazione SAP della BAdI APOC_AUTHORITY per quelle applicazioni; la BAdI non risulta rilasciata) — nota 2791338 da leggere."
+    ],
+    "commitment": "Evidenza: configurazione dell'output (Output Control attivo per ordini e fatture) confermata da Basis/processo; lettura di APOC_I_OBJ_TYPE; prova in sviluppo su un documento con output in errore.",
+    "decisions": [
+      "D_OUTPUT_MGMT (aggiornata): con OUTPUT_CONTROL l'unità entra in wave come riscrittura on-stack A; resta caso singolo solo con KEEP_NAST."
+    ],
+    "sources": [
+      "[CR] CL_APOC_OUTPUT_REQUEST_API, domini APOC_OR_OUTPUT_STATUS e APOC_APPL_OBJECT_TYPE, viste I_OutputRequest* — letti sul sistema S4H il 2026-12-10",
+      "[HELP] Output Management for Billing Documents — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/4d39be573632162be10000000a441470.html (2025.002)"
+    ],
+    "fieldMap": [
+      {
+        "from": "NAST-KAPPL = 'V1'",
+        "to": "outputcontrolapplobjecttype (valori per ordine/fattura in APOC_I_OBJ_TYPE) — LACUNA di valore: non letto",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/DOMA-APOC_APPL_OBJECT_TYPE.txt"
+      },
+      {
+        "from": "NAST-OBJKY",
+        "to": "outputcontrolapplicationobject (numero del documento; documenti selezionati da I_SalesDocument / I_BillingDocumentBasic)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/CLAS-CL_APOC_OUTPUT_REQUEST_API.definition.txt (r. 23–31)"
+      },
+      {
+        "from": "NAST-KSCHL",
+        "to": "outputdocumenttype (tipo di documento di output: semantica diversa dal tipo di messaggio NAST)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/CLAS-CL_APOC_OUTPUT_REQUEST_API.definition.txt"
+      },
+      {
+        "from": "NAST-NACHA",
+        "to": "outputchannel",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/CLAS-CL_APOC_OUTPUT_REQUEST_API.definition.txt"
+      },
+      {
+        "from": "NAST-VSTAT = '2' (errore)",
+        "to": "outputrequestitemstatus = '5' (Error)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/DOMA-APOC_OR_OUTPUT_STATUS.txt"
+      },
+      {
+        "from": "NAST-ERDAT ≥ oggi − N",
+        "to": "lastchangedatetime (ultima modifica, non creazione) + data del documento per la selezione",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/CLAS-CL_APOC_OUTPUT_REQUEST_API.definition.txt"
+      },
+      {
+        "from": "NAST-* (se il cliente resta su NAST)",
+        "to": "LACUNA reale: nessuna vista rilasciata né classic API (I_NastOutputMessage: lettura HTTP 400, probabilmente inesistente)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/README.md §2c, §3"
+      }
+    ],
+    "realGaps": [
+      "NAST-KAPPL = 'V1'",
+      "NAST-* (se il cliente resta su NAST)",
+      "APOC_AUTHORITY non rilasciata: risultato dell'API per ordini/fatture non provato"
+    ],
+    "dossier": "docs/program/objects/SD_OUTPUT_MONITOR.md",
+    "round2": {
+      "date": "2026-12-10",
+      "source": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md",
+      "answerChanged": false,
+      "note": "Secondo giro: APOC_AUTHORITY non è nel repository dei rilasciati e i valori di APOC_I_OBJ_TYPE non sono documentati. Se SAP non fornisce l'implementazione per ordini e fatture, il cliente non potrebbe aggiungerla con un punto rilasciato: il risultato vuoto sarebbe un vuoto reale. Va provato su un documento con output in errore. Risposta invariata: TO_CONFIRM, livello A.",
+      "sources": [
+        "[CR] Repository SAP/abap-atc-cr-cv-s4hc — oggetti APOC (CA-GTF-OC)"
+      ]
+    },
+    "reasonRound1": "Non più caso singolo: con Output Control la lettura rilasciata esiste (CL_APOC_OUTPUT_REQUEST_API, C1 RELEASED: posizioni di output con stato 5 = Errore per documento, dopo la selezione dei documenti da I_SalesDocument / I_BillingDocumentBasic). Vuoti reali: NAST non è visto dall'API; valori del tipo oggetto applicativo (APOC_I_OBJ_TYPE) non letti; nessuna ricerca per stato/data.",
+    "toVerifyRound1": [
+      "D_OUTPUT_MGMT: ordini e fatture del cliente usano Output Control (APOC) e non NAST? Con NAST nessuna fonte rilasciata né classic API.",
+      "Valori di outputcontrolapplobjecttype per ordine di vendita e fattura (tabella APOC_I_OBJ_TYPE, non letta) e implementazione della BAdI APOC_AUTHORITY per quelle applicazioni (senza, il risultato è vuoto).",
+      "Prestazioni: una chiamata per documento sugli ultimi N giorni."
+    ]
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",

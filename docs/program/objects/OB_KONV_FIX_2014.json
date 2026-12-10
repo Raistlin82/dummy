@@ -254,7 +254,43 @@
     "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
     "I segnali di non uso sono deboli e non discriminanti: l'assenza di chiamanti statici vale per quasi tutto il perimetro, le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e il controllo di sintassi passa per tutti. L'unità è solo una candidata alla verifica nel programma di decommissioning, non un esito."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "Removed",
+    "levelAfter": "Removed",
+    "levelIfKept": "A (da confermare: controllo dei campi di _PricingElement non letto)",
+    "reason": "Candidato al ritiro confermato (riparazione una tantum del 2014, UPDATE diretto su KONV): decommissioning. Se mantenuto: A con scrittura degli elementi di prezzo tramite I_SalesOrderTP (_PricingElement), campi aggiornabili non letti.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_USAGE_DATA."
+    ],
+    "sources": [
+      "[SIMPLIFICATION_ITEM] KONV → PRCD_ELEMENTS — https://help.sap.com/docs/SLTOOLSET/a882504353b1407da13a271cf9dfcaf5/92b9d8271fcc4ca2b690b8579b702021.html (ID del SI per la 2025 non ottenuto)"
+    ],
+    "fieldMap": [
+      {
+        "from": "KONV-KNUMV",
+        "to": "nessun campo PricingDocument: chiave dei rilasciati = SalesDocument (+SalesDocumentItem) + PricingProcedureStep + PricingProcedureCounter; il legame è interno (PricingDocument = SalesDocumentCondition): si passa dal numero documento di vendita",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "KONV-KSCHL",
+        "to": "...PricingElement.ConditionType",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "KONV-KBETR",
+        "to": "...PricingElement.ConditionRateValue (anche ConditionRateAmount)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/OB_KONV_FIX_2014.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ANY_TO_REMOVED",

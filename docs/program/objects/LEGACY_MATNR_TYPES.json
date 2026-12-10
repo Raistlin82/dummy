@@ -167,7 +167,39 @@
     "ATC non processato; il tipo tabella ZNOVA_TT_MATKEY non è accettato dall'ATC di ARC-1 nella lista oggetti (provato da solo).",
     "Il tipo di riga dei tipi tabella non è stato letto e gli elementi di dati classici (mandante, ecc.) non sono verificati: il livello A è quello dell'unità ed è provvisorio."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "Già A: solo tipi propri ed elementi di dati SAP WERKS_D, LGORT_D (C1 RELEASED); la lunghezza a 18 è una scelta funzionale (D_MATNR_LENGTH), non di livello.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_MATNR_LENGTH (contenuto dei tipi) e D_ABAP_CLOUD_TARGET (prova del livello): nessuna delle due cambia la risposta."
+    ],
+    "sources": [
+      "[HELP] Material Number Field Length Extension — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html (2025.002); nota 2267140 «S4TWL – Material Number Field Length Extension» citata, non letta",
+      "[NOTE] Nota SAP 3627152 (testo ufficiale non letto)"
+    ],
+    "fieldMap": [
+      {
+        "from": "(nessuna tabella SAP)",
+        "to": "—: elementi di dati SAP usati: WERKS_D, LGORT_D (C1 RELEASED)",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/02-api-state-DTEL-*"
+      },
+      {
+        "from": "ZNOVA_MATNR18 (CHAR 18)",
+        "to": "resta proprio; con EXTEND_40 diventa CHAR 40 (allineato a MATNR40/ Product)",
+        "evidence": "D_MATNR_LENGTH"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/LEGACY_MATNR_TYPES.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "A_RETAIN",

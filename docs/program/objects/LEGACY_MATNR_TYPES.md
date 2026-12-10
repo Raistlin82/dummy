@@ -7,7 +7,7 @@
 - **Strada:** `A_RETAIN` (mantenere com'è)
 - **Stato nel registro:** NO_CHANGE
 - **Decisioni comuni:** D_MATNR_LENGTH — **superato:** decisioni comuni: D_MATNR_LENGTH, D_ABAP_CLOUD_TARGET
-- **Revisione A-02:** da fare
+- **Revisione A-02:** fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **CONFIRMED (confermato)**, livello proposto A → livello dopo la revisione **A**. Motivo: Già A: solo tipi propri ed elementi di dati SAP WERKS_D, LGORT_D (C1 RELEASED); la lunghezza a 18 è una scelta funzionale (D_MATNR_LENGTH), non di livello.
 - **Contesto:** analisi «WOLF - Analisi Dicembre RUN 1» (89db08dd-9c82-43ba-8b25-158f57b71039), sistema S4H (SAP S/4HANA 2025 FPS01 on-premise), simulazione in sola lettura, letture SAP del 2026-12-10. Scheda: `docs/program/objects/LEGACY_MATNR_TYPES.json`.
 
 ## Analisi funzionale (processo di business, chi la usa, quando, impatti)
@@ -46,6 +46,18 @@ Impatti: sul piano Clean Core non c'è nulla da fare; il rischio è funzionale. 
   - Estratto: C1 RELEASED (key user apps e cloud development), nessun successore.
   - Perché conta per l'unità: Chiude il punto sui due elementi di dati usati da ZNOVA_S_MATKEY.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[HELP] Material Number Field Length Extension — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html (2025.002); nota 2267140 «S4TWL – Material Number Field Length Extension» citata, non letta**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §4, letto dal ricercatore il 2026-12-10
+  - Estratto: Il numero materiale può essere esteso a 40 caratteri.
+  - Perché conta per l'unità: Il codice a 18 caratteri dipende da D_MATNR_LENGTH; il livello non cambia.
+- **[NOTE] Nota SAP 3627152 (testo ufficiale non letto)**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §4 (da blog community ba-p/14186130 e ba-p/14481667), letto dal ricercatore il 2026-12-10
+  - Estratto: Fornisce file per Note Analyzer e correzioni ai check ATC Clean Core; NON è una nota sullo stato di rilascio.
+  - Perché conta per l'unità: Non risolve i conflitti tra stato sul sistema e Cloudification Repository; può servire per l'ATC che oggi processa 0 oggetti.
+
+
 ## Rilievi ATC (check e messaggio, priorità, quick fix, soluzione progettata)
 
 **L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED, risultato salvato 0DE2667E7C3A1FE1BD947B50397FC208 con objectCount 0, 72 oggetti in 4 lotti più singoli, formati structured e legacy): i rilievi ATC di questa unità sono **sconosciuti, non zero**. Causa non accertata (possibili: la variante non si applica a oggetti in ABAP Standard, configurazione ATC): da far verificare a una persona in transazione ATC. Il controllo di sintassi non dà errori reali per questa unità. Quick fix: nessuno (nessun finding ATC; i quick fix provati sugli avvisi di sintassi di altre unità non hanno dato proposte).
@@ -61,6 +73,24 @@ Nessun rilievo dal codice: l'unità usa solo oggetti propri e API rilasciate (li
 4. **Strada.** Riga A_RETAIN (40): tecnologia ammessa e tocchi rilasciati (provvisorio: ATC pendente). Righe 10 (STANDARD_FIRST), 20 (ANY_TO_REMOVED) e 30 (KEY_USER_LEVEL_A) non applicabili: nessuna prova di parità standard, nessuna prova di non uso, nessun punto di estensione key user pertinente. Segnali AEM: tutti on-stack (stessa transazione S/4, accesso dati locale). (Percorso letto a mano dalla matrice delle decisioni: il resolver non è stato eseguito.)
 5. **Cosa lo rende provvisorio.** ATC non processato; nessun pacchetto ABAP Cloud approvato; nessun dato d'uso; owner non noto.
 - **Dopo la revisione:** LEGACY_MATNR_TYPES aggiunta a D_ABAP_CLOUD_TARGET (come le altre A_RETAIN): il livello A è provvisorio finché non si prova la versione linguistica.
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: CONFIRMED (confermato) — livello proposto A → livello dopo la revisione A.**
+
+1. Fatti: domini, elementi di dati, struttura e tipo tabella del cliente; usa WERKS_D e LGORT_D, C1 RELEASED (CR_DISCOVER/09-followup/02-api-state-DTEL-*).
+2. D_MATNR_LENGTH decide se allargare ZNOVA_MATNR18 a 40 caratteri: cambia il contenuto, non il livello (un dominio proprio CHAR 40 resta A).
+3. Dipendenze: i tipi sono usati da MM_MATERIAL, MM_UTIL e (concettualmente) dalle unità che trattano MATNR a 18; la loro revisione segue la stessa decisione. Prova del livello in wave: ATC con la variante di Clean Core su un oggetto in versione linguistica ABAP for Cloud Development nel pacchetto di D_ABAP_CLOUD_TARGET (oggi l'ATC processa 0 oggetti).
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| (nessuna tabella SAP) | —: elementi di dati SAP usati: WERKS_D, LGORT_D (C1 RELEASED) | docs/program/research/CR_DISCOVER/09-followup/02-api-state-DTEL-* |
+| ZNOVA_MATNR18 (CHAR 18) | resta proprio; con EXTEND_40 diventa CHAR 40 (allineato a MATNR40/ Product) | D_MATNR_LENGTH |
+
+**Vuoti reali dopo la lettura:** nessuno.
+
 
 ## Opzioni (punteggi 1–5, 5 = migliore; nessun peso; ordinale: la prima è la firstOption)
 
@@ -96,6 +126,18 @@ Nessun rilievo dal codice: l'unità usa solo oggetti propri e API rilasciate (li
 - **Non comprende:** le attività delle decisioni comuni da cui dipende (D_MATNR_LENGTH, D_ABAP_CLOUD_TARGET).
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `A_RETAIN` — Mantenere com'è (già livello A, nessuna azione) | 5 | 5 | 5 | 5 | 3 | 4 | 5 |
+
+**Fonti dei punteggi:**
+- Punteggi invariati rispetto alla stima (tabella sopra). Fonti: Livello — Cosa dice SAP: stato di rilascio dei successori letto sul sistema (05-successors, 09-followup e, dove citato, CC_POTENTIAL_REVIEW), confermato da questa revisione; Impegno, Rischio, Impatto business, Dipendenze, Sostenibilità upgrade, Costo — ipotesi (invariati dalla stima CR_ESTIMATE).
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato.
+
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.
@@ -106,12 +148,21 @@ Nessun rilievo dal codice: l'unità usa solo oggetti propri e API rilasciate (li
 - **B_KEEP_PRIVATE / MECHANICAL_REMEDIATION (livello B):** Non raggiungibile con la sola correzione meccanica: nessun quick fix ATC disponibile (nessun finding ATC, 4 quick fix provati sugli avvisi di sintassi senza proposta: 02-quickfix-sample-on-syntax-warnings.json) e nessuna classic API B per i tocchi non rilasciati.
 - **CUSTOM_API_RELEASE:** Nessuna API custom stabile da rilasciare: la dipendenza non rilasciata è un oggetto SAP, non un'API del cliente.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Nessuna alternativa nuova.
+
+
 ## Decisione comune (la decisione di decisions.json da cui dipende, oppure perché resta un caso singolo)
 
 - **D_MATNR_LENGTH** — Numero materiale esteso (40 caratteri) (stato: OPEN). Domanda: Il numero materiale esteso sarà attivato (MATNR_EXTERNAL)? Il dominio custom ZNOVA_MATNR18 e il codice a 18 caratteri andrebbero allargati. Raccomandazione dell'analisi: STAY_18 finché non c'è un requisito di business; documentare il vincolo. Chi decide: Responsabile dati base materiali con l'architetto.
 
 L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori dal programma; dipende dalla decisione solo per provare il livello A.
 - **D_ABAP_CLOUD_TARGET — Pacchetto ABAP Cloud di destinazione e versione linguistica** (stato OPEN; decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente). Domanda: Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard. Raccomandazione: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC. [aggiunta dopo la revisione]
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_MATNR_LENGTH (contenuto dei tipi) e D_ABAP_CLOUD_TARGET (prova del livello): nessuna delle due cambia la risposta.
+- Non è un caso singolo: entra in wave dopo le decisioni comuni indicate.
+
 
 ## Dubbi (cosa non si è potuto verificare e cosa servirebbe)
 
@@ -122,3 +173,7 @@ L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori
 - Il pacchetto ABAP Cloud di destinazione non esiste/non è approvato. **Per verificarlo:** decisione comune sul pacchetto, con Basis e responsabile sviluppo.
 
 **Aggiornamento dopo le letture di follow-up (2026-12-10):** WERKS_D e LGORT_D sono C1 RELEASED (02-api-state-DTEL-WERKS_D.txt, 02-api-state-DTEL-LGORT_D.txt): il punto mancante «API_STATE di WERKS_D/LGORT_D» è chiuso. Livello e percorso invariati.
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Tipo di riga del tipo tabella ZNOVA_TT_MATKEY non letto (nessun sorgente nella copia locale): impegno nell'evidenza: lettura del TTYP in wave.
+

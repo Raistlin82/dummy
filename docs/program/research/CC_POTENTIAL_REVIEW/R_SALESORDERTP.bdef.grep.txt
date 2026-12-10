@@ -1,0 +1,24 @@
+3 match(es) for /PurchaseOrderByCustomer|define behavior for R_SalesOrderTP |define behavior for R_SalesOrderTextTP/i:
+   145:   'V_VBRK_FKA';
+   146: }
+   147: 
+>  148: define behavior for R_SalesOrderTP alias SalesOrder
+   149: 
+   150: late numbering
+   151: lock master
+--
+   244:   association _OutputRequest abbreviation OutputRequest;
+   245: }
+   246: 
+>  247: define behavior for R_SalesOrderTextTP alias SalesOrderText
+   248: late numbering
+   249: ( lock, etag, authorization ) dependent by _SalesOrder
+   250: {
+--
+   380:   HigherLevelItemCategory, ProductConfiguration, ControllingArea, VarConfigurationBusObjectKey, VarConfigurationBusObjectType,
+   381:   ReferenceSDDocument, ReferenceSDDocumentItem, ReferenceSDDocumentCategory, OriginallyRequestedMaterial, BillingPlan,FinancialChain,TransitPlant;
+   382: 
+>  383:   field ( features : instance ) SalesOrderItemCategory, SalesOrderItemText, HigherLevelItem, PurchaseOrderByCustomer, UnderlyingPurchaseOrderItem, MaterialByCustomer,
+   384:   Product, ProductGroup, CustomerPriceGroup, MaterialPricingGroup, RequestedQuantity, RequestedQuantityUnit,  Plant, Batch, ProfitCenter,
+   385:   ShippingPoint, ShippingType, Route, DeliveryDateQuantityIsFixed, DeliveryDateTypeRule, PartialDeliveryIsAllowed, MaxNmbrOfPartialDelivery,
+   386:   DeliveryPriority, DeliveryGroup, IncotermsLocation1, IncotermsLocation2, IncotermsClassification, OrderCombinationIsAllowed, CustomerPaymentTerms,

@@ -353,7 +353,64 @@
     "Conflitto tra fonti su BAPI_SALESORDER_CHANGE e READ_TEXT (sistema: non rilasciato; Cloudification Repository: classic API B): livello B tenuto, C alternativo; nota SAP 3627152 non letta.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "BAPI_SALESORDER_CHANGE e READ_TEXT (B) → EML su I_SalesOrderTP: PurchaseOrderByCustomer aggiornabile; nota 0001 letta con READ BY _Text su I_SalesOrderTextTP (C1 RELEASED): la lacuna dei testi è chiusa.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET."
+    ],
+    "sources": [
+      "[CR] I_SalesOrderTP (DDLS e BDEF), I_SalesOrderTextTP, R_SalesOrderTP (BDEF base) — letti sul sistema S4H il 2026-12-10",
+      "[NOTE] Nota SAP 3627152 (testo ufficiale non letto)"
+    ],
+    "fieldMap": [
+      {
+        "from": "BAPI_SALESORDER_CHANGE salesdocument (VBELN)",
+        "to": "I_SalesOrderTP.SalesOrder (chiave)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTP.ddls.txt (r. 37)"
+      },
+      {
+        "from": "order_header_in-purch_no_c (VBKD-BSTKD)",
+        "to": "I_SalesOrderTP.PurchaseOrderByCustomer (aggiornabile)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTP.ddls.txt (r. 48); R_SALESORDERTP.bdef.fieldcontrol-header.txt"
+      },
+      {
+        "from": "simulation / BAPI_TRANSACTION_COMMIT",
+        "to": "nessun COMMIT ENTITIES in prova / COMMIT ENTITIES",
+        "evidence": "regola RAP"
+      },
+      {
+        "from": "READ_TEXT TDOBJECT 'VBBK', TDNAME = VBELN",
+        "to": "I_SalesOrderTextTP.SalesOrder (READ ENTITIES … BY \\_Text)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTEXTTP.ddls.txt (r. 26)"
+      },
+      {
+        "from": "READ_TEXT TDID '0001'",
+        "to": "I_SalesOrderTextTP.LongTextID = '0001'",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTEXTTP.ddls.txt (r. 29)"
+      },
+      {
+        "from": "READ_TEXT TDSPRAS",
+        "to": "I_SalesOrderTextTP.Language",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTEXTTP.ddls.txt (r. 28)"
+      },
+      {
+        "from": "TLINE-TDLINE (righe)",
+        "to": "I_SalesOrderTextTP.LongText (testo unico: righe da ricomporre)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTEXTTP.ddls.txt (r. 37)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/SD_ORDER_API.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A",

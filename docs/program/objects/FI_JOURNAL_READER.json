@@ -160,7 +160,33 @@
     "Gli elementi di dati classici usati come tipi (numero documento, tipo documento, data di registrazione, società, esercizio) non sono verificati: il livello A resta provvisorio.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "Già A: unica lettura su I_JournalEntry (C1 RELEASED).",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET solo per la prova del livello."
+    ],
+    "sources": [
+      "[NOTE] Nota SAP 3627152 (testo ufficiale non letto)"
+    ],
+    "fieldMap": [
+      {
+        "from": "(nessuna tabella SAP)",
+        "to": "I_JournalEntry (già usata): CompanyCode, FiscalYear, AccountingDocument, AccountingDocumentType, PostingDate",
+        "evidence": "docs/program/research/CR_DISCOVER/05-successors/I_JOURNALENTRY.elements.txt"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/FI_JOURNAL_READER.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "A_RETAIN",

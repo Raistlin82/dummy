@@ -7,7 +7,8 @@
 - **Strada:** `ON_STACK_LEVEL_A`
 - **Prima opzione (firstOption):** Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 (`ON_STACK_LEVEL_A_ABAP2UI5`)
 - **Decisioni comuni:** D_CREDIT_MGMT, D_ABAP_CLOUD_TARGET, D_UI_REPORTS
-- **Revisione A-02:** da fare
+- **Revisione A-02:** fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **TO_CONFIRM (da confermare)**, livello proposto A → livello dopo la revisione **A**. Motivo: KNKK → I_CreditManagementAccount (limite) + somma di I_CreditExposureItem (C1 RELEASED); il job notturno → application job (IF_APJ_*, C1 RELEASED). Vuoto reale: categorie di esposizione per SKFOR, SSOBL, SAUFT (customizing UKMCOMM_TYPES non letto).
+- **Revisione A-02 (secondo giro, 2026-12-10):** risposta invariata **TO_CONFIRM**, livello dopo la revisione **A**. Motivo aggiornato: A con I_CreditManagementAccount + somma di I_CreditExposureItem e application job (C1 RELEASED). Categorie standard documentate; mappatura non documentata: ipotesi SKFOR ≈ 200, SSOBL ≈ 300, SAUFT ≈ 100 (+400/500) — totale = somma delle categorie non statistiche; da confermare sul customizing.
 - **Fonti dei dati:** stima del package (docs/program/estimate/ZNOVA_SD.md), letture SAP del 2026-12-10 (docs/program/research/CR_DISCOVER/), risposte del ricercatore, sorgenti in .nova-work/abap-mirror/S4H/src/znova_sd/
 
 ## Analisi funzionale (processo di business, chi la usa, quando, impatti)
@@ -67,6 +68,42 @@ Note: le note SAP 3578329 e 3627152 non sono leggibili (me.sap.com): la sintesi 
 - **[CR] IF_APJ_DT_EXEC_OBJECT, IF_APJ_RT_EXEC_OBJECT, CL_APJ_RT_API — stato di rilascio on-premise (SAP_BASIS, BC-SRV-APS-APJ)** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: released, Clean Core A; anche IF_APJ_DT_DEFAULTS, IF_APJ_RT_RUN, IF_APJ_TYPES, IF_APJ_JT_CHECK_20, CL_APJ_DT_CREATE_CONTENT; deprecati IF_APJ_JT_CHECK e CL_APJ_SCP_TOOLS. SAJC/SAJT come API e release di partenza: da verificare. Perché conta per l'unità: il «nightly job» del credito ha una strada rilasciata (application job ABAP Cloud).
 - **[HELP] Application jobs: https://help.sap.com/docs/BTP/65de2977205c403bbc107264b8eccf4b/99dcde1a72ed4e7fb0959ead46a7fbf5.html ; https://help.sap.com/docs/BTP/65de2977205c403bbc107264b8eccf4b/e58737f463534a23bff0e9f21f7ee6d0.html** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: documentazione BTP degli application job (solo estratto). Perché conta per l'unità: modello del job applicativo che sostituisce il job classico.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[CR] I_CreditExposureItem (DDLS) — stato di rilascio e DDL letti sul sistema S4H il 2026-12-10**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW/I_CREDITEXPOSUREITEM.api-state.json, .ddls.txt
+  - Estratto: C1 RELEASED con useInSAPCloudPlatform=true (C0/C2 non rilasciati); select from ukm_item (voci singole FSCM); chiavi BusinessPartner, CreditSegment, CreditManagementLineItem; CreditExposureCategory ← comm_typ; ExposureAmount ← amount; HedgedAmount; Currency; il tipo di somma (sum_typ) è commentato.
+  - Perché conta per l'unità: È la fonte rilasciata dell'esposizione di credito: l'esposizione si ottiene sommando le voci per business partner, segmento e categoria.
+- **[CR] I_CreditExposureTotal, I_CreditExposureCategory(+Text), DTEL/DOMA UKM_COMM_TYP, TABL UKMCOMM_TYPES — letti sul sistema S4H il 2026-12-10**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW/I_CREDITEXPOSURETOTAL.api-state.json, I_CREDITEXPOSURECATEGORY.api-state.json, DOMA-UKM_COMM_TYP.txt, TABL-UKMCOMM_TYPES.txt
+  - Estratto: Totali e categorie: NOT_RELEASED. Dominio UKM_COMM_TYP CHAR 3 senza valori fissi, tabella valori UKMCOMM_TYPES (customizing, classe di consegna E, campi x_ignore_date, x_use_aging, statistical_val): contenuto non letto.
+  - Perché conta per l'unità: Quale categoria corrisponde a partite aperte (SKFOR), impegni speciali (SSOBL) e ordini aperti (SAUFT) si sa solo dal customizing: è il vuoto reale della mappa.
+- **[SIMPLIFICATION_ITEM] Simplification List 1511 FPS02, Credit Management — https://help.sap.com/doc/pdfa4322f56824ae221e10000000a4450e5/1511%20002/en-US/SIMPL_OP1511_FPS02.pdf (nota 2270544 «S4TWL - Credit Management» citata, non letta); ID del SI per la 2025 non ottenuto**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §3, letto dal ricercatore il 2026-12-10
+  - Estratto: «Credit Management (FI-AR-CR) is not available as part of SAP S/4HANA. The functional equivalent in SAP S/4HANA is SAP Credit Management (FIN-FSCM-CR).»
+  - Perché conta per l'unità: KNKK (FI-AR-CR) non è un obiettivo in S/4HANA: la scelta di D_CREDIT_MGMT è di fatto FSCM; resta da verificare che FSCM sia attivo e alimentato sul sistema.
+- **[HELP] CDS Views for Receivables Management — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/ef6799c84da64eb3aa51ba8b4eed8d3c.html?version=2025.002**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §3, letto dal ricercatore il 2026-12-10
+  - Estratto: I_CreditExposureItem, I_CreditManagementAccount, I_CreditManagementBP, I_CreditManagementSegment(+Txt): released, A (FIN-FSCM-CR). Mappa KNKK-SKFOR/SSOBL/SAUFT → categorie: non trovata.
+  - Perché conta per l'unità: Conferma da una seconda fonte il rilascio delle viste del credito sulla release dell'analisi.
+- **[CR] IF_APJ_DT_EXEC_OBJECT, IF_APJ_RT_EXEC_OBJECT, CL_APJ_RT_API, CL_APJ_DT_CREATE_CONTENT — letti sul sistema S4H il 2026-12-10**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW/INTF-IF_APJ_*.api-state.json, CLAS-CL_APJ_*.api-state.json
+  - Estratto: C1 RELEASED, utilizzabili in ABAP Cloud.
+  - Perché conta per l'unità: Il job notturno si sostituisce con un application job rilasciato.
+
+**Aggiunte della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md):**
+
+- **[HELP] Liability Categories (S/4HANA on-premise 2025 FPS02) — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/c4cec0e941fb4163959cb7d9916c0256.html; Credit Exposure Category (S/4HANA Cloud 2608.500) — https://help.sap.com/docs/SAP_S4HANA_CLOUD/918bca53037f408f91a2295d04ac16bc/4afbe04131d54863868d5afd7c6d6ba3.html**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §2, letto dal ricercatore il 2026-12-10
+  - Estratto: Categorie standard: 100 Open Orders, 200 Open Invoices, 300 Special Credit Exposure, 400 Delivery Value, 500 Billing Document Value (in cloud anche 110, 150, 410, 550). Customizing: FSCM > Credit Management > Credit Risk Monitoring > Credit Exposure Update > Define Liability Categories.
+  - Perché conta per l'unità: Dà i valori candidati di CreditExposureCategory; la corrispondenza con i campi KNKK non è documentata.
+- **[HELP] BI Content 7.57, campi KNKK — https://help.sap.com/docs/BI_CONTENT_757/a8bf810ad0e94bb4a6527e93881dab18/607d895360b93d58e10000000a174cb4.html**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §2, letto dal ricercatore il 2026-12-10
+  - Estratto: SKFOR = «Total receivables (for credit limit check)»; SSOBL = «Relevant special liability for credit limit check»; SAUFT non trovato. Mappatura esplicita KNKK → categorie non trovata; inferenza del ricercatore (non documentata): SKFOR ≈ 200 (+500/400), SSOBL ≈ 300, SAUFT ≈ 100.
+  - Perché conta per l'unità: Base dell'ipotesi di mappatura delle categorie, da confermare sul customizing.
+
+
+
 ## Rilievi ATC (check, messaggio, priorità, quick fix, soluzione progettata)
 
 **L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED): i rilievi ATC di questa unità sono SCONOSCIUTI, non zero. Priorità dei messaggi: non misurata. Quick fix: nessuna proposta (4 quick fix provati sugli avvisi di sintassi di altre unità, 02-quickfix-sample-on-syntax-warnings.json, senza proposta; per questa unità nessun finding su cui provarlo).
@@ -92,6 +129,53 @@ La mappa dei messaggi sul livello (info→B, warning→C o D, error→D) è una 
 3. **Aggiornamento dopo le letture di approfondimento (09-followup, 2026-12-10):** Confermata la lacuna reale: I_CreditManagementAccount non espone SKFOR/SSOBL/SAUFT (esposizione); fonte rilasciata alternativa non ancora cercata. A resta to_confirm per questo; in attesa di D_CREDIT_MGMT.
 4. **Livello raggiungibile (A):** A con I_CreditManagementAccount (limite) — LACUNA: esposizione (SKFOR, SSOBL, SAUFT) assente nella vista → to_confirm; job → job applicativo (classe IF_APJ) (testo della stima scritto prima delle letture di approfondimento: dove dice «to_confirm» o «non letto» vale l'aggiornamento al punto 3)
 - **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: TO_CONFIRM (da confermare) — livello proposto A → livello dopo la revisione A.**
+
+1. Fatti nuovi: come FI_CREDIT_EXPOSURE (I_CreditExposureItem rilasciata, totali e categorie non rilasciati, valori di categoria solo nel customizing). Qui il programma somma tutto l'utilizzo (SKFOR + SSOBL + SAUFT): la somma di tutte le categorie non statistiche è il candidato più semplice, ma l'equivalenza va provata.
+2. Application job: IF_APJ_DT_EXEC_OBJECT, IF_APJ_RT_EXEC_OBJECT, CL_APJ_RT_API C1 RELEASED: la parte di schedulazione è coperta.
+3. Dipendenze: stessa decisione comune di FI_CREDIT_EXPOSURE (D_CREDIT_MGMT); le due unità vanno nella stessa wave.
+
+**Punti da verificare (il livello resta A):**
+- Categorie (UKMCOMM_TYPES.comm_typ, flag statistical_val) che corrispondono a SKFOR, SSOBL e SAUFT; in alternativa somma di tutte le categorie non statistiche (equivalenza da provare).
+- FSCM attivo (D_CREDIT_MGMT) e mappatura KKBER → CreditSegment; soglia % per segmento.
+
+**Impegno nell'evidenza:** Evidenza: lettura del customizing UKMCOMM_TYPES; confronto dei totali con il credit management in sviluppo; conferma del responsabile credito. La conferma e il trade-off li fa il programma Clean Core in CRW_APPROVE.
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| KNKK-KUNNR | I_CreditExposureItem.BusinessPartner / I_CreditManagementAccount.BusinessPartner (cliente → BP: ipotesi CVI) | docs/program/research/CR_DISCOVER/09-followup/fields-all.md; docs/program/research/CC_POTENTIAL_REVIEW/I_CREDITEXPOSUREITEM.ddls.txt |
+| KNKK-KKBER (parametro p_kkber) | CreditSegment (mappatura area → segmento da definire) | docs/program/research/CR_DISCOVER/09-followup/fields-all.md |
+| KNKK-KLIMK (> 0) | I_CreditManagementAccount.CustomerCreditLimitAmount (CreditLimitIsZero disponibile) | docs/program/research/CR_DISCOVER/09-followup/fields-all.md |
+| KNKK-SKFOR | SOMMA ExposureAmount con categoria «partite aperte» — LACUNA: valore non letto | docs/program/research/CC_POTENTIAL_REVIEW/I_CREDITEXPOSUREITEM.ddls.txt, TABL-UKMCOMM_TYPES.txt |
+| KNKK-SSOBL | SOMMA ExposureAmount con categoria «impegni speciali» — LACUNA: valore non letto | docs/program/research/CC_POTENTIAL_REVIEW/TABL-UKMCOMM_TYPES.txt |
+| KNKK-SAUFT | SOMMA ExposureAmount con categoria «ordini aperti» — LACUNA: valore non letto | docs/program/research/CC_POTENTIAL_REVIEW/TABL-UKMCOMM_TYPES.txt |
+| SKFOR+SSOBL+SAUFT (totale) | candidato: SOMMA di ExposureAmount su tutte le categorie con statistical_val vuoto (da provare) | docs/program/research/CC_POTENTIAL_REVIEW/TABL-UKMCOMM_TYPES.txt (campo statistical_val) |
+| job notturno (SM36/SM37) | application job: IF_APJ_DT_EXEC_OBJECT / IF_APJ_RT_EXEC_OBJECT | docs/program/research/CC_POTENTIAL_REVIEW/INTF-IF_APJ_*.api-state.json |
+
+**Vuoti reali dopo la lettura:** KNKK-SKFOR; KNKK-SSOBL; KNKK-SAUFT.
+
+### Ragionamento della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md)
+
+1. Secondo giro: categorie standard documentate (100, 200, 300, 400, 500); SAUFT non documentato. Ipotesi (ricercatore e mia, non documentata): SKFOR ≈ 200, SSOBL ≈ 300, SAUFT ≈ 100, con 400/500 più vicini al valore di vendita (SAUFT) che ai crediti. Per questa unità conta il totale SKFOR+SSOBL+SAUFT: la somma di tutte le categorie non statistiche resta il candidato più semplice. Risposta invariata: TO_CONFIRM, livello A.
+
+**Punti da verificare aggiornati (il livello resta A):**
+- Confermare sul customizing (Define Liability Categories / UKMCOMM_TYPES) l'ipotesi SKFOR ≈ 200, SSOBL ≈ 300, SAUFT ≈ 100 (+400/500), o direttamente l'equivalenza del totale con la somma delle categorie non statistiche; FSCM attivo; KKBER → CreditSegment.
+
+#### Mappa campo per campo — righe aggiunte nel secondo giro (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| KNKK-SKFOR (revisione, 2° giro) | categoria '200' (ipotesi) | docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §2 |
+| KNKK-SSOBL (revisione, 2° giro) | categoria '300' (ipotesi) | docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §2 |
+| KNKK-SAUFT (revisione, 2° giro) | categoria '100' (+ '400', '500': ipotesi) | docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §2 |
+| SKFOR+SSOBL+SAUFT | somma di ExposureAmount su 100, 200, 300, 400, 500 (categorie non statistiche; ipotesi) | docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §2 |
+
+
 
 ## Opzioni
 
@@ -156,6 +240,20 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 - **Aggiornamento dopo le risposte del ricercatore** (docs/program/research/CR_ESTIMATE-researcher.md, punti 3 e 6): I_CreditExposureItem rilasciata (A) on-premise per l'esposizione (mappa SKFOR/SSOBL/SAUFT → CreditExposureCategory da verificare); le API degli application job (IF_APJ_DT_EXEC_OBJECT, IF_APJ_RT_EXEC_OBJECT, CL_APJ_RT_API) sono rilasciate (A) on-premise: il job notturno ha una strada rilasciata. Intervallo ridotto da 4–10 a 3–8.
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `ON_STACK_LEVEL_A_ABAP2UI5` — On-stack A (viste del credito + application job) con lista abap2UI5 | 5 | 3 | 3 | 4 | 2 | 5 | 3 |
+| 2 | `ON_STACK_LEVEL_A_RAP_FIORI` — On-stack A con RAP/Fiori elements | 5 | 2 | 3 | 4 | 3 | 5 | 2 |
+
+**Fonti dei punteggi:**
+- `ON_STACK_LEVEL_A_ABAP2UI5`: Livello (5): Cosa dice SAP: I_CreditExposureItem, I_CreditManagementAccount, IF_APJ_* C1 RELEASED; Impegno (3): ipotesi (3–8 gg); Rischio (3): ipotesi: categorie non provate; Impatto business (4): ipotesi; Dipendenze (2): Fatto: D_CREDIT_MGMT, D_UI_REPORTS, D_ABAP_CLOUD_TARGET aperte; Sostenibilità upgrade (5): Cosa dice SAP: C1 RELEASED; Costo (3): ipotesi
+- `ON_STACK_LEVEL_A_RAP_FIORI`: Livello (5): come sopra; Impegno (2): ipotesi; Rischio (3): ipotesi; Impatto business (4): ipotesi; Dipendenze (3): ipotesi; Sostenibilità upgrade (5): ipotesi; Costo (2): ipotesi
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato.
+
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.
@@ -168,6 +266,11 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 - **CUSTOM_API_RELEASE:** Nessuna API custom stabile da rilasciare: la dipendenza non rilasciata è un oggetto SAP, non un'API del cliente.
 
 Alternative scartate nel registro (objects.json): Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- KEEP_KNKK: non è un obiettivo in S/4HANA (Simplification List 1511).
+- I_CreditExposureTotal: NOT_RELEASED.
+
 
 ## Decisione comune
 
@@ -183,6 +286,11 @@ Alternative scartate nel registro (objects.json): Scartate: KEY_USER (nessun pun
 - Non è un caso singolo: dopo le decisioni sopra l'unità entra in una wave del programma.
 - **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_CREDIT_MGMT (aggiornata), D_ABAP_CLOUD_TARGET, D_UI_REPORTS.
+- Non è un caso singolo: il punto da verificare si chiude con l'evidenza indicata e con le decisioni comuni; poi l'unità entra in wave.
+
+
 ## Dubbi
 
 - Vista di esposizione rilasciata. Servirebbe: la ricerca di una vista rilasciata che esponga l'esposizione di credito (SKFOR, SSOBL, SAUFT).
@@ -195,6 +303,15 @@ Alternative scartate nel registro (objects.json): Scartate: KEY_USER (nessun pun
 
 Per le persone: confermare con il responsabile di processo che il report o la funzione sono ancora usati e da chi; confermare con Basis l'attivazione di SCMON/SUSG in produzione.
 - **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Valori delle categorie di esposizione.
+- Job schedulato non letto (SM37).
+
+**Aggiunte della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md):**
+- Mappatura KNKK → categorie solo ipotetica; SAUFT non documentato.
+
+
 
 ## Mappa campo per campo (tabella → successore)
 

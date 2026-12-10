@@ -1,0 +1,71 @@
+Lines 61-130 of 558 total:
+   61: define behavior for R_ProductTP alias Product
+   62: //persistent table <???>
+   63: lock master
+   64: authorization master ( global, instance )
+   65: etag master LastChangeDateTime
+   66: {
+   67:   create ( precheck );
+   68:   update ( precheck );
+   69:   field ( readonly:update ) Product;
+   70:   field ( readonly )
+   71:   CreatedByUser,
+   72:   CreationDate,
+   73:   CreationTime,
+   74:   LastChangedByUser,
+   75:   LastChangeDate,
+   76:   LastChangeTime,
+   77:   LastChangeDateTime,
+   78:   VarConfigurationBusObjectKey,
+   79:   VarConfigurationBusObjectType,
+   80:   ProductConfiguration;
+   81: 
+   82:   define pure key VarCnfKey { VarConfigurationBusObjectType; VarConfigurationBusObjectKey; }
+   83:   key (VarCnfKey) function ReadByVarCnfKey result selective [1] $self;
+   84:   validation validateAll on save { create; update; }
+   85:   association _ProductSales { create ( precheck ); }
+   86:   association _ProductProcurement { create ( precheck ); }
+   87:   association _ProductQualityManagement { create ( precheck ); }
+   88:   association _ProductDescription { create ( precheck ); }
+   89:   association _ProductPlant { create ( precheck ); }
+   90:   association _ProductSalesDelivery { create ( precheck ); }
+   91:   association _ProductUnitOfMeasure { create ( precheck ); }
+   92:   association _ProductValuation { create ( precheck ); }
+   93:   association _ProductStorage { create ( precheck ); }
+   94:   association _ProductEWMWarehouse { create ( precheck ); }
+   95:   association _ProductChangeMaster { create ( precheck ); }
+   96:   unmanaged association _VariantConfiguration abbreviation Variantconfig { to dependent using own VarCnfKey;  }
+   97: 
+   98:   //Events
+   99:   event Created parameter D_ProductCreated ;
+  100:   event Changed parameter D_ProductChanged ;
+  101: }
+  102: 
+  103: define behavior for R_ProductSalesTP alias ProductSales
+  104: //persistent table <???>
+  105: lock dependent by _Product
+  106: authorization dependent by _Product
+  107: etag dependent by _Product
+  108: {
+  109:   update ( precheck );
+  110:   field ( readonly ) Product;
+  111:   validation validateAll on save { create; update; }
+  112:   association _Product;
+  113: }
+  114: 
+  115: define behavior for R_ProdSalesDeliverySalesTaxTP alias ProductSalesDeliverySalesTax
+  116: //persistent table <???>
+  117: lock dependent by _Product
+  118: authorization dependent by _Product
+  119: etag dependent by _Product
+  120: {
+  121:   update ( precheck );
+  122:   field ( readonly ) Product, ProductSalesOrg, ProductDistributionChnl;
+  123:   field ( readonly:update ) Country, ProductSalesTaxCategory;
+  124:   validation validateAll on save { create; update; }
+  125:   association _Product;
+  126:   association _ProductSalesDelivery;
+  127: }
+  128: 
+  129: define behavior for R_ProductProcurementTP alias ProductProcurement
+  130: //persistent table <???>

@@ -1,0 +1,74 @@
+interface;
+with privileged mode;
+use draft;
+use side effects;
+
+define behavior for I_OutputRequestTP alias OutputRequest
+{
+  use create;
+  use delete;
+
+  use action ValidateOutputRequest;
+  use action DetermineOutputItems result entity I_OutputRequestItemTP;
+  use action RemoveDeterminedOutputItems result entity I_OutputRequestItemTP;
+  use action ReplaceAlternativeKey;
+
+  use key HostObjectKey;
+  use function GetByHostObjectKey;
+
+  use action Edit;
+  use action Resume;
+  use action Discard;
+  use action Activate;
+  use action Prepare;
+
+  use association _OutputRequestItem { create; with draft; }
+}
+
+define behavior for I_OutputRequestItemTP alias OutputRequestItem
+{
+  use update;
+  use delete;
+
+  use action SendOutput;
+  use action RetryOutput;
+  use action SetErroneousOutputToCompleted;
+  use action RevertOutput;
+  use action DuplicateOutput;
+  use action AssignAttachments;
+  use action AssignAttachment result entity I_OutputRequestItemAttchTP;
+  use function GetOutputBinaryData;
+  use function CheckOutputBinaryDataAvaily;
+
+  use association _OutputRequest { with draft; }
+  use association _OutputRequestItemEmail { create; with draft; }
+  use association _OutputRequestItemEmailTo { create; with draft; }
+  use association _OutputRequestItemEmailCc { create; with draft; }
+  use association _OutputRequestItemEmailBcc { create; with draft; }
+  use association _OutputRequestItemAttachment { with draft; }
+  use association _OutputRequestItemLog { with draft; }
+}
+
+define behavior for I_OutputRequestItemAttchTP alias OutputRequestItemAttachment
+{
+  use update;
+  use delete;
+
+  use association _OutputRequestItem { with draft; }
+  use association _OutputRequest { with draft; }
+}
+
+define behavior for I_OutputRequestItemEmailTP alias OutputRequestItemEmail
+{
+  use update;
+  use delete;
+
+  use association _OutputRequestItem { with draft; }
+  use association _OutputRequest { with draft; }
+}
+
+define behavior for I_OutputRequestItemLogTP alias OutputRequestItemLog
+{
+  use association _OutputRequestItem { with draft; }
+  use association _OutputRequest { with draft; }
+}

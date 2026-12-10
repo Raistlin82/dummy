@@ -337,7 +337,69 @@
     "Parità con FBL3N o un'app Fiori standard per le partite del conto di mastro: ipotesi, nessuna fonte letta.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "BSIS → I_OperationalAcctgDocItem (C1 RELEASED), mappa completa; alternativa I_GLAccountLineItem (C0/C1 RELEASED) letta; l'Unknown di oggi sparisce con la riscrittura.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET, D_UI_REPORTS."
+    ],
+    "sources": [
+      "[CR] I_GLAccountLineItem — letto sul sistema S4H il 2026-12-10",
+      "[GUIDE] Community SAP (fonte secondaria, NON ufficiale): https://community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/new-data-architecture-in-sap-fi-on-s-4hana-cloud-what-every-functional/ba-p/14129021"
+    ],
+    "fieldMap": [
+      {
+        "from": "BSIS-HKONT",
+        "to": "I_OperationalAcctgDocItem.GLAccount (o I_GLAccountLineItem)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSIS-BUDAT",
+        "to": "I_OperationalAcctgDocItem.PostingDate",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSIS-BELNR",
+        "to": "I_OperationalAcctgDocItem.AccountingDocument",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSIS-GJAHR",
+        "to": "I_OperationalAcctgDocItem.FiscalYear",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSIS-BUZEI",
+        "to": "I_OperationalAcctgDocItem.AccountingDocumentItem",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSIS-SHKZG",
+        "to": "I_OperationalAcctgDocItem.DebitCreditCode",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSIS-DMBTR",
+        "to": "I_OperationalAcctgDocItem.AmountInCompanyCodeCurrency",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "(alternativa) BSIS-*",
+        "to": "I_GLAccountLineItem con Ledger = ledger principale (es. 0L, valore da confermare), ClearingDate vuota",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_GLACCOUNTLINEITEM.ddls.txt"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/FI_OPEN_ITEMS.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",

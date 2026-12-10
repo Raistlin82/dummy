@@ -1,0 +1,42 @@
+unmanaged implementation in class CL_FINS_JE_BDEF_IMPL unique;
+strict(2);
+with privileged mode disabling NoCheckWhenPrivileged;
+
+define authorization context NoCheckWhenPrivileged
+{
+ 'F_BKPF_BUK';
+}
+
+define own authorization context
+{
+ 'F_BKPF_BUK';
+}
+
+define behavior for R_JournalEntryTP alias JournalEntry
+late numbering
+lock master
+authorization master ( global )
+//etag master <field_name>
+{
+  //  create;
+  //  update;
+  //  delete;
+  //  change
+
+  field ( readonly : update ) CompanyCode, FiscalYear, AccountingDocument;
+
+  event Created parameter D_JournalEntryCreated;
+
+  static factory save (finalize, adjustnumbers) action (authorization: none) Post
+  deep parameter D_JournalEntryPostParameter [1];
+
+  action ( authorization:none ) Reverse
+  parameter D_JournalEntryReverseParameter result [1] $self;
+
+  static function Validate
+  deep parameter D_JournalEntryPostParameter result [1] $self;
+
+  action ( authorization:none ) Change
+  deep parameter D_JournalEntryChangeParameter result [1] $self;
+
+}

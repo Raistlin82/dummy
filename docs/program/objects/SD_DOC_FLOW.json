@@ -229,7 +229,48 @@
     "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "VBFA → I_SDDocumentMultiLevelProcFlow (C1 RELEASED, cloud), mappa completa; l'alternativa monolivello I_SDDocumentProcessFlow è solo key user e resta scartata.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET."
+    ],
+    "sources": [
+      "[CR] I_SDDocumentProcessFlow — letto sul sistema S4H il 2026-12-10"
+    ],
+    "fieldMap": [
+      {
+        "from": "VBFA-VBELV",
+        "to": "I_SDDocumentMultiLevelProcFlow.PrecedingDocument",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "VBFA-VBELN",
+        "to": "I_SDDocumentMultiLevelProcFlow.SubsequentDocument",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "VBFA-POSNN",
+        "to": "I_SDDocumentMultiLevelProcFlow.SubsequentDocumentItem",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "VBFA-VBTYP_N",
+        "to": "I_SDDocumentMultiLevelProcFlow.SubsequentDocumentCategory (la vista è multilivello: filtrare ProcessFlowLevel)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/SD_DOC_FLOW.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A",

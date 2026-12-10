@@ -310,7 +310,41 @@
     "Il livello C è provvisorio: l'accesso SQL nativo in lettura potrebbe essere classificato D da un'analisi ATC riuscita.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "EXEC SQL su BKPF → SELECT su I_JournalEntry (C1 RELEASED); i 3 campi usati sono mappati; il possibile D di oggi (SQL nativo) sparisce con la riscrittura.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET, D_UI_REPORTS."
+    ],
+    "sources": [],
+    "fieldMap": [
+      {
+        "from": "BKPF-BUKRS",
+        "to": "I_JournalEntry.CompanyCode",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BKPF-BLART",
+        "to": "I_JournalEntry.AccountingDocumentType",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BKPF-BUDAT",
+        "to": "I_JournalEntry.PostingDate",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/FI_PAYMENT_LIST.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",

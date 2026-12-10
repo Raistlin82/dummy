@@ -288,7 +288,38 @@
     "I segnali di non uso sono deboli e non discriminanti: l'assenza di chiamanti statici vale per quasi tutto il perimetro, le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e il controllo di sintassi passa per tutti. L'unità è solo una candidata alla verifica nel programma di decommissioning, non un esito.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "Removed",
+    "levelAfter": "Removed",
+    "levelIfKept": "A (da confermare: stato di rilascio della BAdI SD_SLS_CHECK_BEFORE_SAVE non letto)",
+    "reason": "Candidato al ritiro confermato: la user exit MV45AFZZ non chiama il modulo (where-used); va al decommissioning (D_USAGE_DATA). Se mantenuto: A con I_Customer.OrderIsBlockedForCustomer; il punto d'aggancio (BAdI SD_SLS_CHECK_BEFORE_SAVE) non è controllato (lettura HTTP 400).",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_USAGE_DATA."
+    ],
+    "sources": [
+      "[CR] BAdI SD_SLS_CHECK_BEFORE_SAVE — lettura API_STATE del 2026-12-10"
+    ],
+    "fieldMap": [
+      {
+        "from": "KNA1-KUNNR",
+        "to": "I_Customer.Customer",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "KNA1-AUFSD",
+        "to": "I_Customer.OrderIsBlockedForCustomer",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/SD_CHECK_ORDER_EXIT.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ANY_TO_REMOVED",

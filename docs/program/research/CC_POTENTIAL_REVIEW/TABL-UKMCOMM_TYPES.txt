@@ -1,0 +1,14 @@
+@EndUserText.label : 'SAP Credit Management: Obligotypen'
+@AbapCatalog.enhancement.category : #EXTENSIBLE_CHARACTER
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #E
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table ukmcomm_types {
+
+  key client      : mandt not null;
+  key comm_typ    : ukm_comm_typ not null;
+  x_ignore_date   : ukm_ignore_date;
+  x_use_aging     : ukm_overdue_grid;
+  statistical_val : ukm_statistical_val;
+
+}

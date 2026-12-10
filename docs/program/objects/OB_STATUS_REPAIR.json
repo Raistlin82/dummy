@@ -289,7 +289,43 @@
     "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
     "I segnali di non uso sono deboli e non discriminanti: l'assenza di chiamanti statici vale per quasi tutto il perimetro, le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e il controllo di sintassi passa per tutti. L'unità è solo una candidata alla verifica nel programma di decommissioning, non un esito."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "Removed",
+    "levelAfter": "Removed",
+    "levelIfKept": "A",
+    "reason": "Candidato al ritiro confermato (strumento di supporto del 2003): decommissioning. Se mantenuto: A con I_SalesDocument.OverallSDProcessStatus (campo diretto).",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_USAGE_DATA."
+    ],
+    "sources": [
+      "[SIMPLIFICATION_ITEM] Elimination of status tables VBUK, VBUP — Simplification List 1511 FPS02 (ID per la 2025 non ottenuto)"
+    ],
+    "fieldMap": [
+      {
+        "from": "VBAK-VBELN",
+        "to": "I_SalesDocument.SalesDocument (chiave)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "VBAK-ERDAT",
+        "to": "I_SalesDocument.CreationDate",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "VBUK-GBSTK",
+        "to": "I_SalesDocument.OverallSDProcessStatus (campo diretto)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/OB_STATUS_REPAIR.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ANY_TO_REMOVED",

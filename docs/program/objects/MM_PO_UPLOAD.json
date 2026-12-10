@@ -399,7 +399,59 @@
     "Numero materiale a 18 caratteri nel codice: dipende dalla decisione sul numero materiale esteso (40 caratteri).",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "BAPI_PO_CHANGE (B) → EML update su I_PurchaseOrdScheduleLineTP_2 (C1 RELEASED): ScheduleLineDeliveryDate (= eindt) aggiornabile, chiavi coperte; GUI_UPLOAD → upload abap2UI5 (D_UI_REPORTS).",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_MATNR_LENGTH (solo stampa)."
+    ],
+    "sources": [
+      "[CR] I_PurchaseOrdScheduleLineTP_2, I_PurchaseOrderItemTP_2, I_PurOrdScheduleLineAPI01 e R_PurchaseOrderTP (BDEF base) — letti sul sistema S4H il 2026-12-10",
+      "[NOTE] Nota SAP 3627152 (testo ufficiale non letto)"
+    ],
+    "fieldMap": [
+      {
+        "from": "BAPI_PO_CHANGE purchaseorder (EBELN)",
+        "to": "I_PurchaseOrdScheduleLineTP_2.PurchaseOrder (chiave)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_PURCHASEORDSCHEDULELINETP_2.ddls.txt"
+      },
+      {
+        "from": "poschedule-po_item (EBELP)",
+        "to": "…PurchaseOrderItem (chiave)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_PURCHASEORDSCHEDULELINETP_2.ddls.txt"
+      },
+      {
+        "from": "poschedule-sched_line '0001' (ETENR)",
+        "to": "…ScheduleLine (chiave; valore fisso 0001 come oggi)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_PURCHASEORDSCHEDULELINETP_2.ddls.txt"
+      },
+      {
+        "from": "poschedule-delivery_date (EINDT)",
+        "to": "…ScheduleLineDeliveryDate (mapping eindt; aggiornabile)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/R_PURCHASEORDERTP.bdef.fieldcontrol-scheduleline.txt (r. 640, 665–668)"
+      },
+      {
+        "from": "testrun / BAPI_TRANSACTION_COMMIT",
+        "to": "nessun COMMIT ENTITIES in prova / COMMIT ENTITIES",
+        "evidence": "regola RAP"
+      },
+      {
+        "from": "GUI_UPLOAD",
+        "to": "upload dell'addon abap2UI5 ui-toolkit (z2ui5_cl_utk_pop_file_ul)",
+        "evidence": "docs/program/research/CR_ESTIMATE-researcher.md punto 2"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/MM_PO_UPLOAD.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",

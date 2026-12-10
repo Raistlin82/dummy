@@ -1,0 +1,19 @@
+@EndUserText.label: 'Journal Entry Created'
+@Event.description: 'This event is raised if a journal entry document was successfully created'
+//@Event.sapObjectType: 'JournalEntry'
+//@Event.sapObjectNodeType: 'JournalEntry'
+@VDM.usage.type: [#EVENT_SIGNATURE]
+@ObjectModel.sapObjectNodeType.name:'JournalEntry'
+@Event.type: 'Created'
+@Event.implementedBy: ['ABAP:RAP_EVENT']
+@Event.sapObjectNodeTypeKey:[{element:'CompanyCode'},
+                             {element:'FiscalYear'},
+                             {element:'AccountingDocument'}]
+define abstract entity D_JournalEntryCreated
+{
+  //  key CompanyCode        : bukrs;
+  //  key FiscalYear         : gjahr;
+  //      //  key JournalEntry       : belnr_d;
+  //  key AccountingDocument : belnr_d;
+  JournalEntry : belnr_d;
+}

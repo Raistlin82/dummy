@@ -7,7 +7,8 @@
 - **Strada:** `ANY_TO_RESEARCH` — caso singolo: Nessun successore rilasciato per NAST e la scelta dipende dall'adozione di Output Control: lavoro di una persona prima della wave
 - **Prima opzione (firstOption):** Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 (`ON_STACK_LEVEL_A_ABAP2UI5`)
 - **Decisioni comuni:** D_ABAP_CLOUD_TARGET, D_UI_REPORTS — **superato:** decisioni comuni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_OUTPUT_MGMT (nuova)
-- **Revisione A-02:** da fare
+- **Revisione A-02:** fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **TO_CONFIRM (da confermare)**, livello proposto A → livello dopo la revisione **A**. Motivo: Non più caso singolo: con Output Control la lettura rilasciata esiste (CL_APOC_OUTPUT_REQUEST_API, C1 RELEASED: posizioni di output con stato 5 = Errore per documento, dopo la selezione dei documenti da I_SalesDocument / I_BillingDocumentBasic). Vuoti reali: NAST non è visto dall'API; valori del tipo oggetto applicativo (APOC_I_OBJ_TYPE) non letti; nessuna ricerca per stato/data.
+- **Revisione A-02 (secondo giro, 2026-12-10):** risposta invariata **TO_CONFIRM**, livello dopo la revisione **A**. Motivo aggiornato: Non più caso singolo con Output Control: CL_APOC_OUTPUT_REQUEST_API (A) per documento, stato 5 = Errore. Vuoti reali: valori di APOC_I_OBJ_TYPE non trovati nemmeno in documentazione; il controllo autorizzativo dipende dalla BAdI APOC_AUTHORITY, non presente nel repository dei rilasciati; NAST non visto.
 - **Fonti dei dati:** stima del package (docs/program/estimate/ZNOVA_SD.md), letture SAP del 2026-12-10 (docs/program/research/CR_DISCOVER/), risposte del ricercatore, sorgenti in .nova-work/abap-mirror/S4H/src/znova_sd/
 
 ## Analisi funzionale (processo di business, chi la usa, quando, impatti)
@@ -65,6 +66,26 @@ Note: le note SAP 3578329 e 3627152 non sono leggibili (me.sap.com): la sintesi 
 - **[CR] CL_APOC_OUTPUT_REQUEST_API — stato di rilascio on-premise (SAP_ABA, CA-GTF-OC); CDS I_OutputRequest / I_OutputRequestItem** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: CL_APOC_OUTPUT_REQUEST_API released, Clean Core A; metodi e lettura degli item in errore NON verificati. Nessuna CDS rilasciata delle richieste di output on-premise trovata (solo I_FLDLOGSSHPTVOYOUTPUTREQUEST, non pertinente). Perché conta per l'unità: con D_OUTPUT_MGMT = OUTPUT_CONTROL è la fonte rilasciata candidata del monitor; con NAST non c'è fonte: l'unità resta un caso singolo.
 - **[GUIDE] DSAG ABAP Guide — output solutions: https://marianfoo.github.io/DSAG-ABAP-Guide/forms/output-solutions/** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: guida della comunità sulle soluzioni di output (solo estratto di ricerca). Perché conta per l'unità: orientamento per la scelta tra Output Control e NAST.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[CR] CL_APOC_OUTPUT_REQUEST_API, domini APOC_OR_OUTPUT_STATUS e APOC_APPL_OBJECT_TYPE, viste I_OutputRequest* — letti sul sistema S4H il 2026-12-10**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW/CLAS-CL_APOC_OUTPUT_REQUEST_API.*, DOMA-APOC_*.txt, I_OUTPUTREQUEST*.api-state.json
+  - Estratto: Classe C1 RELEASED (cloud), get_instance( ) e get_output_request_items( outputcontrolapplobjecttype, outputcontrolapplicationobject ) per UN oggetto applicativo; riga: outputrequestitem, outputrequestitemstatus (5 = Error), outputdocumenttype, outputchannel, ischangedocument, lastchangedatetime. Tipo oggetto: tabella valori APOC_I_OBJ_TYPE (non letta). Tutte le viste I_OutputRequest* NOT_RELEASED. Vede solo l'output management S/4HANA (APOC), non NAST.
+  - Perché conta per l'unità: Con Output Control esiste una lettura rilasciata degli output in errore, documento per documento.
+- **[HELP] Output Management for Billing Documents — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/4d39be573632162be10000000a441470.html (2025.002)**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §2, letto dal ricercatore il 2026-12-10
+  - Estratto: Rimanda a Output Control (CA-GTF-OC) per l'output delle fatture; CL_APOC_OUTPUT_REQUEST_API released, A (SAP_ABA); metodi non documentati; nessuna CDS/OData released per gli output in errore.
+  - Perché conta per l'unità: Output Control è la gestione dell'output di S/4HANA per la release dell'analisi.
+
+**Aggiunte della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md):**
+
+- **[CR] Repository SAP/abap-atc-cr-cv-s4hc — oggetti APOC (CA-GTF-OC)**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §3, letto dal ricercatore il 2026-12-10
+  - Estratto: Released A: CL_APOC_OUTPUT_REQUEST_API, DTEL APOC_APPL_OBJECT_TYPE e altri, BAdI APOC_ADD_EMAIL_RECIPIENTS, APOC_RECIPIENT_BASED_DEFAULTS, APOC_SET_OUTPUT_DOCUMENT_NAME. APOC_AUTHORITY non trovato nel repository; valori di APOC_I_OBJ_TYPE non trovati; nota 2791338 citata (non letta).
+  - Perché conta per l'unità: Il controllo autorizzativo dell'API passa da una BAdI che non risulta rilasciata: senza implementazione SAP per ordini e fatture il risultato è vuoto; resta da provare sul sistema.
+
+
+
 ## Rilievi ATC (check, messaggio, priorità, quick fix, soluzione progettata)
 
 **L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED): i rilievi ATC di questa unità sono SCONOSCIUTI, non zero. Priorità dei messaggi: non misurata. Quick fix: nessuna proposta (4 quick fix provati sugli avvisi di sintassi di altre unità, 02-quickfix-sample-on-syntax-warnings.json, senza proposta; per questa unità nessun finding su cui provarlo).
@@ -89,6 +110,46 @@ La mappa dei messaggi sul livello (info→B, warning→C o D, error→D) è una 
 3. **Livello raggiungibile (A):** A solo se si adotta l'output management S/4HANA (monitor standard dei messaggi di output) o una vista rilasciata: nessuna vista letta → to_confirm
 - **Dopo la revisione — perché resta un caso singolo (ANY_TO_RESEARCH) anche dopo D_OUTPUT_MGMT:** (1) con Output Control il percorso è STANDARD_FIRST in due tempi (adozione dell'app/monitor standard, poi il codice custom al decommissioning): lo fa una persona, non una wave; (2) restando su NAST non esiste una vista rilasciata di lettura (I_NastOutputMessage e I_OutputRequest non trovate nel Cloudification Repository: lacuna reale) né una classic API B, quindi non c'è un successore su cui riscrivere automaticamente. **I punteggi di livello 5/4 di RAP+Fiori e abap2UI5 sono ipotesi, non «CR»:** valgono solo con Output Control o se si trova una vista rilasciata; SUPERATA la fonte «05-successors, api-state» in quelle righe.
 - **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: TO_CONFIRM (da confermare) — livello proposto A → livello dopo la revisione A.**
+
+1. Fatti nuovi: CL_APOC_OUTPUT_REQUEST_API è C1 RELEASED (cloud) e restituisce, per un oggetto applicativo, le posizioni con outputrequestitemstatus (dominio: 5 = Error), outputdocumenttype, outputchannel, lastchangedatetime. Le viste I_OutputRequest* non sono rilasciate; l'API non offre ricerca per stato o data.
+2. Disegno A: selezionare i documenti degli ultimi N giorni dalle viste rilasciate (I_SalesDocument.CreationDate, I_BillingDocumentBasic.BillingDocumentDate), chiamare l'API per ogni documento e tenere le posizioni con stato 5.
+3. Perché non è più un caso singolo: dopo la decisione D_OUTPUT_MGMT = OUTPUT_CONTROL il programma ha un successore rilasciato e una strada on-stack; resta caso singolo solo se il cliente resta su NAST (nessuna fonte rilasciata né classic API: nessun obiettivo A/B, servirebbe un'eccezione).
+4. Il livello resta A (scelta primaria) con la verifica della configurazione dell'output.
+
+**Punti da verificare (il livello resta A):**
+- D_OUTPUT_MGMT: ordini e fatture del cliente usano Output Control (APOC) e non NAST? Con NAST nessuna fonte rilasciata né classic API.
+- Valori di outputcontrolapplobjecttype per ordine di vendita e fattura (tabella APOC_I_OBJ_TYPE, non letta) e implementazione della BAdI APOC_AUTHORITY per quelle applicazioni (senza, il risultato è vuoto).
+- Prestazioni: una chiamata per documento sugli ultimi N giorni.
+
+**Impegno nell'evidenza:** Evidenza: configurazione dell'output (Output Control attivo per ordini e fatture) confermata da Basis/processo; lettura di APOC_I_OBJ_TYPE; prova in sviluppo su un documento con output in errore. La conferma e il trade-off li fa il programma Clean Core in CRW_APPROVE.
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| NAST-KAPPL = 'V1' | outputcontrolapplobjecttype (valori per ordine/fattura in APOC_I_OBJ_TYPE) — LACUNA di valore: non letto | docs/program/research/CC_POTENTIAL_REVIEW/DOMA-APOC_APPL_OBJECT_TYPE.txt |
+| NAST-OBJKY | outputcontrolapplicationobject (numero del documento; documenti selezionati da I_SalesDocument / I_BillingDocumentBasic) | docs/program/research/CC_POTENTIAL_REVIEW/CLAS-CL_APOC_OUTPUT_REQUEST_API.definition.txt (r. 23–31) |
+| NAST-KSCHL | outputdocumenttype (tipo di documento di output: semantica diversa dal tipo di messaggio NAST) | docs/program/research/CC_POTENTIAL_REVIEW/CLAS-CL_APOC_OUTPUT_REQUEST_API.definition.txt |
+| NAST-NACHA | outputchannel | docs/program/research/CC_POTENTIAL_REVIEW/CLAS-CL_APOC_OUTPUT_REQUEST_API.definition.txt |
+| NAST-VSTAT = '2' (errore) | outputrequestitemstatus = '5' (Error) | docs/program/research/CC_POTENTIAL_REVIEW/DOMA-APOC_OR_OUTPUT_STATUS.txt |
+| NAST-ERDAT ≥ oggi − N | lastchangedatetime (ultima modifica, non creazione) + data del documento per la selezione | docs/program/research/CC_POTENTIAL_REVIEW/CLAS-CL_APOC_OUTPUT_REQUEST_API.definition.txt |
+| NAST-* (se il cliente resta su NAST) | LACUNA reale: nessuna vista rilasciata né classic API (I_NastOutputMessage: lettura HTTP 400, probabilmente inesistente) | docs/program/research/CC_POTENTIAL_REVIEW/README.md §2c, §3 |
+
+**Vuoti reali dopo la lettura:** NAST-KAPPL = 'V1'; NAST-* (se il cliente resta su NAST).
+
+### Ragionamento della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md)
+
+1. Secondo giro: APOC_AUTHORITY non è nel repository dei rilasciati e i valori di APOC_I_OBJ_TYPE non sono documentati. Se SAP non fornisce l'implementazione per ordini e fatture, il cliente non potrebbe aggiungerla con un punto rilasciato: il risultato vuoto sarebbe un vuoto reale. Va provato su un documento con output in errore. Risposta invariata: TO_CONFIRM, livello A.
+
+**Punti da verificare aggiornati (il livello resta A):**
+- D_OUTPUT_MGMT: Output Control attivo per ordini e fatture (non NAST).
+- Lettura sul sistema dei valori di APOC_I_OBJ_TYPE per ordine e fattura e prova che l'API restituisca le posizioni (implementazione SAP della BAdI APOC_AUTHORITY per quelle applicazioni; la BAdI non risulta rilasciata) — nota 2791338 da leggere.
+
+
 
 ## Opzioni
 
@@ -155,6 +216,22 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 - **Aggiornamento dopo le risposte del ricercatore** (docs/program/research/CR_ESTIMATE-researcher.md, punto 4): nessuna CDS rilasciata delle richieste di Output Control on-premise; la classe CL_APOC_OUTPUT_REQUEST_API è rilasciata (A) on-premise (CA-GTF-OC), ma i suoi metodi e la lettura degli item in errore non sono verificati. Con OUTPUT_CONTROL sarebbe la fonte candidata; con NAST resta senza fonte: intervallo invariato 4–12, caso singolo.
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `ON_STACK_LEVEL_A_ABAP2UI5` — On-stack A con CL_APOC_OUTPUT_REQUEST_API + viste dei documenti, lista abap2UI5 | 5 | 3 | 3 | 3 | 2 | 4 | 3 |
+| 2 | `ON_STACK_LEVEL_A_RAP_FIORI` — On-stack A con RAP/Fiori elements (query personalizzata) | 5 | 2 | 3 | 4 | 2 | 4 | 2 |
+| 3 | `SIDE_BY_SIDE_BTP` — Side-by-side su SAP BTP | 4 | 1 | 2 | 2 | 1 | 4 | 1 |
+
+**Fonti dei punteggi:**
+- `ON_STACK_LEVEL_A_ABAP2UI5`: Livello (5): Cosa dice SAP: CL_APOC_OUTPUT_REQUEST_API C1 RELEASED; Impegno (3): ipotesi (4–12 gg); Rischio (3): ipotesi: una chiamata per documento; BAdI APOC_AUTHORITY; Impatto business (3): ipotesi: dipende dall'adozione di Output Control; Dipendenze (2): Fatto: D_OUTPUT_MGMT aperta; Sostenibilità upgrade (4): ipotesi; Costo (3): ipotesi
+- `ON_STACK_LEVEL_A_RAP_FIORI`: Livello (5): come sopra; Impegno (2): ipotesi; Rischio (3): ipotesi; Impatto business (4): ipotesi; Dipendenze (2): ipotesi; Sostenibilità upgrade (4): ipotesi; Costo (2): ipotesi
+- `SIDE_BY_SIDE_BTP`: Livello (4): ipotesi; Impegno (1): ipotesi; Rischio (2): ipotesi; Impatto business (2): ipotesi; Dipendenze (1): ipotesi; Sostenibilità upgrade (4): ipotesi; Costo (1): ipotesi
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato.
+
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.
@@ -169,6 +246,12 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 
 Alternative scartate nel registro (objects.json): Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: monitor dei messaggi di output nel processo standard — da verificare se il cliente ha adottato Output Control o usa ancora la condition technique (NAST). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Restare su NAST con lettura della tabella: C, non obiettivo.
+- Viste I_OutputRequest*: scartate, NOT_RELEASED.
+- STANDARD_FIRST (monitor dell'output standard di Output Control): non punteggiato, nessuna app con fonte letta.
+
+
 ## Decisione comune
 
 - **D_ABAP_CLOUD_TARGET — Pacchetto ABAP Cloud di destinazione e versione linguistica** (stato OPEN; decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente)
@@ -180,6 +263,11 @@ Alternative scartate nel registro (objects.json): Scartate: KEY_USER (nessun pun
 - **Caso singolo:** Nessun successore rilasciato per NAST e la scelta dipende dall'adozione di Output Control: lavoro di una persona prima della wave. Oltre alle decisioni comuni, serve il lavoro di una persona prima della wave.
 - **D_OUTPUT_MGMT — Gestione dell'output: Output Control o NAST** (stato OPEN; decide: Basis e responsabile output/processo con l'architetto). Domanda: Il cliente ha adottato (o adotterà) SAP Output Control (output management S/4HANA) o gestisce ancora i messaggi con la condition technique NAST? SD_OUTPUT_MONITOR legge NAST (messaggi in errore). Raccomandazione: OUTPUT_CONTROL se il processo lo permette (SI nota 2228611, non letta); l'unità resta un caso singolo in entrambi i casi perché il programma non ha un successore automatico. [aggiunta dopo la revisione]
 - **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_OUTPUT_MGMT (aggiornata): con OUTPUT_CONTROL l'unità entra in wave come riscrittura on-stack A; resta caso singolo solo con KEEP_NAST.
+- Non è un caso singolo: il punto da verificare si chiude con l'evidenza indicata e con le decisioni comuni; poi l'unità entra in wave.
+
 
 ## Dubbi
 
@@ -193,6 +281,15 @@ Alternative scartate nel registro (objects.json): Scartate: KEY_USER (nessun pun
 Per le persone: confermare con il responsabile di processo che il report o la funzione sono ancora usati e da chi; confermare con Basis l'attivazione di SCMON/SUSG in produzione.
 - **Dopo la revisione:** Gestione dell'output (Output Control o NAST): decisione D_OUTPUT_MGMT aperta; con NAST nessuna vista rilasciata di lettura e nessuna classic API.
 - **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Configurazione dell'output del cliente (NAST o APOC).
+- Valori di APOC_I_OBJ_TYPE e BAdI APOC_AUTHORITY.
+
+**Aggiunte della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md):**
+- APOC_AUTHORITY non rilasciata: se l'API restituisce vuoto per ordini/fatture, la strada A cade e il trade-off va in CRW_APPROVE.
+
+
 
 ## Mappa campo per campo (tabella → successore)
 

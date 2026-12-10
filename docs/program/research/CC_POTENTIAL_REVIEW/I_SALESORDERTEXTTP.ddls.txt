@@ -1,0 +1,51 @@
+@EndUserText.label: 'Sales Order - Text TP'
+
+@AccessControl.authorizationCheck: #CHECK
+
+@Metadata.ignorePropagatedAnnotations: true
+
+@ObjectModel: {
+   modelingPattern:        #TRANSACTIONAL_INTERFACE,
+   supportedCapabilities: [#TRANSACTIONAL_PROVIDER],
+   usageType: {
+     serviceQuality: #C,
+     sizeCategory:   #L,
+     dataClass:      #TRANSACTIONAL
+   },
+   semanticKey: ['SalesOrder', 'Language', 'LongTextID'],
+   dataCategory: #TEXT
+ }
+
+@VDM: {
+  lifecycle.contract.type: #PUBLIC_LOCAL_API,
+  viewType: #TRANSACTIONAL
+}
+define view entity I_SalesOrderTextTP 
+  as projection on R_SalesOrderTextTP as SalesOrderText 
+{
+  key SalesOrderText.SalesOrder,
+  @Semantics.language:true  
+  key SalesOrderText.Language,
+  key SalesOrderText.LongTextID, 
+  
+  @ObjectModel.editableFieldFor: 'LongTextID'
+  SalesOrderText.LongTextIDForEdit,    
+  @Semantics.language:true  
+  @ObjectModel.editableFieldFor: 'Language'
+  SalesOrderText.LanguageForEdit, 
+  @Semantics.text:true
+  SalesOrderText.LongText,       
+
+  //    DCL
+  @Consumption.hidden: true
+  SalesOrderText.SalesOrderType,
+  @Consumption.hidden: true
+  SalesOrderText.SalesOrganization,
+  @Consumption.hidden: true
+  SalesOrderText.DistributionChannel,
+  @Consumption.hidden: true
+  SalesOrderText.OrganizationDivision,
+  
+  //Composition
+  _SalesOrder : redirected to parent I_SalesOrderTP     
+}

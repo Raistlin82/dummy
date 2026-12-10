@@ -246,7 +246,64 @@
     "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "TO_CONFIRM",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "MBEW → viste rilasciate: Product e ValuationArea coperti; vuoto reale su MBEW-SALK3 (valore totale valorizzato: nessun campo equivalente letto, solo StockValueInDisplayCurrency calcolato in I_StockQuantityCurrentValue_2) e su LBKUM (quantità valorizzata da ricostruire sommando I_MaterialStock_2).",
+    "toVerify": [
+      "MBEW-SALK3: equivalenza di I_StockQuantityCurrentValue_2.StockValueInDisplayCurrency (vista con parametro di valuta; DDL completo e parametri non letti) con il valore valorizzato della valutazione.",
+      "MBEW-LBKUM: somma di I_MaterialStock_2 sui tipi di stock valorizzati; area di valutazione = stabilimento (BWKEY → Plant: ipotesi da verificare sul customizing)."
+    ],
+    "commitment": "Evidenza: lettura della DDLS I_StockQuantityCurrentValue_2 (parametri e calcolo) e confronto sui dati di sviluppo con MBEW per un campione di materiali.",
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET."
+    ],
+    "sources": [
+      "[SIMPLIFICATION_ITEM] MARD/MBEW (dati di stock e valorizzazione) — https://help.sap.com/docs/SUPPORT_CONTENT/erpscm/3362167795.html"
+    ],
+    "fieldMap": [
+      {
+        "from": "MBEW-MATNR",
+        "to": "I_ProductValuationBasic.Product",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MBEW-BWKEY",
+        "to": "I_ProductValuationBasic.ValuationArea",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MBEW-LBKUM",
+        "to": "LACUNA reale: I_ProductValuationBasic non espone quantità valorizzata; quantità da I_MaterialStock_2 (somma)",
+        "evidence": "LACUNA reale (DDL letto)"
+      },
+      {
+        "from": "MBEW-SALK3",
+        "to": "LACUNA reale: nessun valore totale in I_ProductValuationBasic (ha StandardPrice, MovingAveragePrice); valore da I_StockQuantityCurrentValue_2.StockValueInDisplayCurrency o quantità × prezzo",
+        "evidence": "LACUNA reale (DDL letto)"
+      },
+      {
+        "from": "MBEW-SALK3 (revisione)",
+        "to": "I_StockQuantityCurrentValue_2.StockValueInDisplayCurrency (parametro valuta = valuta della società) — equivalenza da provare",
+        "evidence": "docs/program/research/CR_DISCOVER/05-successors/I_STOCKQUANTITYCURRENTVALUE_2.elements.txt"
+      },
+      {
+        "from": "MBEW-BWKEY (revisione)",
+        "to": "I_ProductValuationBasic.ValuationArea; per le viste di stock: Plant (area di valutazione = stabilimento: ipotesi)",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md"
+      }
+    ],
+    "realGaps": [
+      "MBEW-LBKUM",
+      "MBEW-SALK3"
+    ],
+    "dossier": "docs/program/objects/MM_VALUATION.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A",

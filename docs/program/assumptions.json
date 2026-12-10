@@ -298,5 +298,115 @@
   "step": "CR_ESTIMATE",
   "kind": "NOT_CHECKED",
   "text": "Domande di documentazione rimaste aperte dopo CR_ESTIMATE, passate alla revisione A-02 (CC_POTENTIAL_REVIEW): stato on-premise del parametro dell'azione Change di I_JournalEntryTP (FI_DUNNING_NOTES); ammissibilità ABAP Cloud di EML Post su I_JournalEntryTP con D_JournalEntryPostParameter notToBeReleasedStable (FI_POSTING); metodi di CL_APOC_OUTPUT_REQUEST_API per gli item di output in errore (SD_OUTPUT_MONITOR)."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "ASSUMPTION",
+  "text": "H1 — Conflitto sui parametri di I_JournalEntryTP: il livello raggiungibile di FI_POSTING e FI_DUNNING_NOTES resta A da confermare (la prova è sintassi + ATC su una classe ABAP Cloud, decisione D_JE_ACTION_PARAMS); nessuna B esiste."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "ASSUMPTION",
+  "text": "H2 — Un livello di oggi Unknown o D non rende da confermare un'unità quando la riscrittura elimina quel tocco e i tocchi di arrivo sono tutti rilasciati e mappati (FI_CUSTOMER_ITEMS, FI_OPEN_ITEMS, FI_VENDOR_AGING, FI_PAYMENT_LIST, MM_STOCK_QTY, MM_MASS_CHANGE)."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "ASSUMPTION",
+  "text": "H3 — I 10 candidati al ritiro sono risposti CONFIRMED come candidati al decommissioning (segnale di non uso, non ritiro provato), con il livello «se mantenuto» nel dossier."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "ASSUMPTION",
+  "text": "H4 — FI_POSTING: i nomi dei campi BAPIACHE09/BAPIACGL09/BAPIACCR09 sono quelli della struttura standard (non riletta) e i campi realmente valorizzati dal modulo non sono visibili (sorgente non nella copia locale)."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "ASSUMPTION",
+  "text": "H5 — MM_STOCK_QTY e MM_UTIL: MARD-LABST equivale alla somma di I_MaterialStock_2 con InventoryStockType '01' e InventorySpecialStockType vuoto (sola scorta propria)."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "ASSUMPTION",
+  "text": "H6 — SD_BILLING_RUN: variante primaria = assegnazione sulla posizione cliente del documento contabile della fattura (EML Change su I_JournalEntryTP), perché VBRK-ZUONR non è scrivibile con API rilasciate; lo scopo di business va confermato."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "ASSUMPTION",
+  "text": "H7 — MM_UTIL: CONVERSION_EXIT_MATN1_INPUT sostituita in ABAP Cloud con il template ALPHA = IN (numeri materiale non lessicografici); ripiego A consumer + B wrapper."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "ASSUMPTION",
+  "text": "H8 — D_CREDIT_MGMT: KNKK (FI-AR-CR) non è un obiettivo in S/4HANA (Simplification List 1511); FSCM è l'unica opzione con obiettivo A/B."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "ASSUMPTION",
+  "text": "H9 — SD_OUTPUT_MONITOR non è più un caso singolo se D_OUTPUT_MGMT = OUTPUT_CONTROL; con KEEP_NAST resterebbe caso singolo."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "ASSUMPTION",
+  "text": "H10 — Gli intervalli della stima non cambiano in questo passo; SD_BILLING_RUN e SD_OUTPUT_MONITOR si rivedono in CRW_APPROVE."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "NOT_CHECKED",
+  "text": "Contenuto del customizing UKMCOMM_TYPES (categorie di esposizione e flag statistical_val) e della tabella APOC_I_OBJ_TYPE (tipi oggetto applicativo di Output Control): letture di dati di tabella non fatte."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "NOT_CHECKED",
+  "text": "DDL completi non letti: I_JournalEntry (copertura dei documenti parcheggiati), I_StockQuantityCurrentValue_2 (parametri e calcolo del valore), I_JournalEntryTP (chiavi dell'istanza)."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "NOT_CHECKED",
+  "text": "Controllo a runtime degli aggiornamenti EML (features : instance, precheck) su I_ProductTP_2, I_MaterialDocumentTP, I_SalesOrderTP, e regole di modifica dei documenti FI per DocumentReferenceID: non verificabili in lettura statica."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "NOT_CHECKED",
+  "text": "Stato di rilascio della BAdI SD_SLS_CHECK_BEFORE_SAVE (HTTP 400) e di I_NASTOUTPUTMESSAGE (HTTP 400, probabilmente inesistente)."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "NOT_CHECKED",
+  "text": "Punto di estensione rilasciato della fatturazione per valorizzare l'assegnazione alla creazione della fattura (SD_BILLING_RUN): non cercato."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "NOT_CHECKED",
+  "text": "ID dei Simplification Item per la 2025 (Simplification List 2025 non leggibile): citate fonti precedenti e le note 2270544, 2267140 (non lette)."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "NOT_CHECKED",
+  "text": "Resolver runtime/resolve-plan.mjs non eseguito (nessuna shell per A-02): righe della matrice delle decisioni applicate a mano."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "ASSUMPTION",
+  "text": "H11 — FI_CREDIT_EXPOSURE e SD_CREDIT_CHECK: mappatura KNKK → categorie di esposizione standard (SAP Help «Liability Categories», 2025 FPS02): SKFOR ≈ 200, SSOBL ≈ 300, SAUFT ≈ 100, con 400/500 attribuiti al valore di vendita (SAUFT); mappatura non documentata da SAP, da confermare sul customizing del cliente."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "ASSUMPTION",
+  "text": "H12 — FI_YEAR_END_CLOSE: successore primario I_ParkedOplAcctgDocument (vista rilasciata dei documenti parcheggiati, repository SAP); nomi dei campi attesi, DDL e API_STATE non letti sul sistema; I_JournalEntry con AccountingDocumentCategory = 'V' resta alternativa."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "ASSUMPTION",
+  "text": "H13 — MM_UTIL: ripiego A consumer + B wrapper su CONVERSION_EXIT_MATN1_INPUT, classicAPI B nel repository ma C1 NOT_RELEASED sul sistema («conflitto» dichiarato); BADI_MATN1 non è un'API di conversione."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "NOT_CHECKED",
+  "text": "Valori di APOC_I_OBJ_TYPE e BAdI APOC_AUTHORITY (non nel repository dei rilasciati): il risultato di CL_APOC_OUTPUT_REQUEST_API per ordini e fatture non è provato; nota 2791338 non letta."
+ },
+ {
+  "step": "CC_POTENTIAL_REVIEW",
+  "kind": "NOT_CHECKED",
+  "text": "Nessuna fonte SAP risolve il «conflitto» sui parametri Post/Change di I_JournalEntryTP (secondo giro: solo il testo del contratto C1; repository riverificato solo per private_cloud)."
  }
 ]

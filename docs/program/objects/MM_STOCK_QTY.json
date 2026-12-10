@@ -249,7 +249,44 @@
     "Il livello C è provvisorio: l'accesso SQL nativo in lettura potrebbe essere classificato D da un'analisi ATC riuscita.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "EXEC SQL su MARD → somma di I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit con InventoryStockType '01' (valore ora confermato nel dominio NSDM_LBBSA); vista C1 RELEASED.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET."
+    ],
+    "sources": [
+      "[CR] I_InventoryStockType e dominio NSDM_LBBSA — letti sul sistema S4H il 2026-12-10",
+      "[SIMPLIFICATION_ITEM] MARD/MBEW (dati di stock e valorizzazione) — https://help.sap.com/docs/SUPPORT_CONTENT/erpscm/3362167795.html"
+    ],
+    "fieldMap": [
+      {
+        "from": "MARD-WERKS",
+        "to": "I_MaterialStock_2.Plant (chiave)",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md (I_MATERIALSTOCK_2)"
+      },
+      {
+        "from": "MARD-LABST",
+        "to": "SUM(I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit) con InventoryStockType = '01' e InventorySpecialStockType = '' (scorta propria; filtro da provare nei test)",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md; docs/program/research/CC_POTENTIAL_REVIEW/DOMA-NSDM_LBBSA.txt"
+      },
+      {
+        "from": "(unità di misura)",
+        "to": "I_MaterialStock_2.MaterialBaseUnit (chiave: somma per unità di base)",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/MM_STOCK_QTY.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A",

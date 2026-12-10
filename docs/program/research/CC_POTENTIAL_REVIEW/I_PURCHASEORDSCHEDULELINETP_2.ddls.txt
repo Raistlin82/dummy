@@ -1,0 +1,64 @@
+@EndUserText.label: 'PO Schedule Line Projection'
+@AccessControl.authorizationCheck: #CHECK
+//@AccessControl.privilegedAssociations: ['_SubcontractingComponent']
+@ObjectModel.modelingPattern: #TRANSACTIONAL_INTERFACE
+@ObjectModel.supportedCapabilities: [#TRANSACTIONAL_PROVIDER]
+@ObjectModel.usageType: {serviceQuality: #C, sizeCategory: #L, dataClass: #MASTER}
+@Metadata.ignorePropagatedAnnotations: true
+@VDM.lifecycle.contract.type: #PUBLIC_LOCAL_API
+@VDM.viewType: #TRANSACTIONAL
+define view entity I_PurchaseOrdScheduleLineTP_2
+  as projection on R_PurchaseOrderScheduleLineTP
+{
+  key PurchaseOrder,
+  key PurchaseOrderItem,
+  key ScheduleLine,
+
+      ScheduleLineDeliveryDate,
+      SchedLineStscDeliveryDate,
+      PerformancePeriodStartDate,
+      PerformancePeriodEndDate,
+      ScheduleLineDeliveryTime,
+      Batch,
+      BatchBySupplier,
+      @Semantics.quantity.unitOfMeasure: 'PurchaseOrderQuantityUnit'
+      ScheduleLineOrderQuantity,
+      //      @Semantics.quantity.unitOfMeasure: 'PurchaseOrderQuantityUnit'
+      //      RoughGoodsReceiptQty,
+      @Semantics.quantity.unitOfMeasure: 'PurchaseOrderQuantityUnit'
+      OpenPurchaseOrderQuantity,
+      PurchaseOrderQuantityUnit,
+      Currency,
+      @Semantics.amount.currencyCode: 'Currency'
+      OpenPurchaseOrderNetAmount,
+      PurchaseRequisition,
+      PurchaseRequisitionItem,
+      DelivDateCategory,
+      ScheduleLineOrderDate,
+      ProductAvailabilityDate,
+      LoadingDate,
+      LoadingTime,
+      TransportationPlanningDate,
+      TransportationPlanningTime,
+      GoodsIssueDate,
+      GoodsIssueTime,
+      RouteSchedule,
+      ProductAvailabilityTime,
+      //      GoodsReceiptEndDate,
+      //      GoodsReceiptEndTime,
+      //      CommittedDate,
+      //      HandoverDte,
+      //      HandoverTme,
+      //      GeographicalRoute,
+
+      /* Composition */
+      _PurchaseOrderItem       : redirected to parent I_PurchaseOrderItemTP_2,
+      _PurchaseOrder           : redirected to I_PurchaseOrderTP_2,
+      _SubcontractingComponent : redirected to composition child I_POSubcontractingCompTP_2,
+
+      /* Associations */
+      _Currency,
+      _PurchaseOrderQuantityUnit,
+      _PurchaseRequisition,
+      _PurchaseRequisitionItem
+}

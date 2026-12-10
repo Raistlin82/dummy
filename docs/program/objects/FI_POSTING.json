@@ -283,7 +283,158 @@
     "Il richiamo remoto del modulo non è verificato; i due tipi tabella non sono stati letti: il livello è quello dell'unità, non dell'oggetto.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "TO_CONFIRM",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "A con EML Post/Validate su I_JournalEntryTP (BDEF C1 RELEASED); i campi BAPI hanno tutti un campo nel parametro Post, ma il parametro D_JournalEntryPostParameter è in «conflitto» (sistema: NOT_TO_BE_RELEASED_STABLE utilizzabile in ABAP Cloud; repository: D «No API» on-premise). Nessuna B disponibile.",
+    "toVerify": [
+      "Conflitto sullo stato di D_JournalEntryPostParameter / D_JournalEntryPostGLItemP / D_JournalEntryPostCurrencyAmtP: provare che una classe in versione ABAP for Cloud Development nel pacchetto di D_ABAP_CLOUD_TARGET che chiama MODIFY ENTITIES OF I_JournalEntryTP … EXECUTE Post (e Validate) passi controllo di sintassi e ATC con la variante di Clean Core (decisione comune D_JE_ACTION_PARAMS).",
+      "Definizione dei tipi tabella ZNOVA_TT_ACCGL / ZNOVA_TT_ACCCR e campi BAPI effettivamente valorizzati dal modulo (sorgente del modulo non nella copia locale)."
+    ],
+    "commitment": "Evidenza da produrre in CRW_APPROVE/plan: esito del controllo di sintassi e dell'ATC (variante ABAP_CLEAN_CORE_DEVELOPMENT, risultato con complete=true) su una classe di prova; mappa dei campi realmente usati dal modulo.",
+    "decisions": [
+      "D_JE_ACTION_PARAMS (nuova): accettare EML Post/Change su I_JournalEntryTP con parametri «Not to be released, stable» come livello A dopo la prova di sintassi e ATC. L'unità entra in wave dopo questa decisione e D_ABAP_CLOUD_TARGET."
+    ],
+    "sources": [
+      "[CR] I_JournalEntryTP (BDEF interfaccia e DDLS), R_JournalEntryTP (BDEF base) — letti sul sistema S4H il 2026-12-10",
+      "[CR] D_JournalEntryPostParameter, D_JournalEntryPostGLItemP, D_JournalEntryPostCurrencyAmtP, D_JournalEntryChangeParameter, D_JournalEntryChangeAPARItemP, D_JournalEntryReverseParameter — API_STATE letto sul sistema S4H il 2026-12-10",
+      "[CR] Repository degli oggetti rilasciati SAP/abap-atc-cr-cv-s4hc: D_JOURNALENTRYPOSTPARAMETER, D_JOURNALENTRYPOSTCURRENCYAMTP, D_JOURNALENTRYPOSTGLITEMP, D_JOURNALENTRYCHANGEPARAMETER, D_JOURNALENTRYCHANGEAPARITEMP; BAPI_ACC_DOCUMENT_POST/CHECK; BAPI_ACC_DOCUMENT_REV_POST",
+      "[GUIDE] Community SAP (fonte NON ufficiale): https://community.sap.com/t5/technology-q-a/released-api-for-f-07-fb01-f-44-equivalent-posting-in-sap-s-4hana-public/qaq-p/14346227"
+    ],
+    "fieldMap": [
+      {
+        "from": "BAPIACHE09-COMP_CODE",
+        "to": "D_JournalEntryPostParameter.CompanyCode (bukrs)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt"
+      },
+      {
+        "from": "BAPIACHE09-DOC_DATE",
+        "to": "…PostParameter.DocumentDate (bldat)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt"
+      },
+      {
+        "from": "BAPIACHE09-PSTNG_DATE",
+        "to": "…PostParameter.PostingDate (budat)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt"
+      },
+      {
+        "from": "BAPIACHE09-DOC_TYPE",
+        "to": "…PostParameter.AccountingDocumentType (blart)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt"
+      },
+      {
+        "from": "BAPIACHE09-REF_DOC_NO",
+        "to": "…PostParameter.DocumentReferenceID (xblnr)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt"
+      },
+      {
+        "from": "BAPIACHE09-HEADER_TXT",
+        "to": "…PostParameter.AccountingDocumentHeaderText (bktxt)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt"
+      },
+      {
+        "from": "BAPIACHE09-USERNAME",
+        "to": "…PostParameter.CreatedByUser (usnam)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt"
+      },
+      {
+        "from": "BAPIACHE09-FIS_PERIOD",
+        "to": "…PostParameter.PostingFiscalPeriod (monat)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt"
+      },
+      {
+        "from": "BAPIACHE09-BUS_ACT",
+        "to": "…PostParameter.BusinessTransactionType (glvor)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt"
+      },
+      {
+        "from": "BAPIACHE09-OBJ_TYPE / OBJ_KEY / OBJ_SYS",
+        "to": "nessun campo: il riferimento al documento d'origine lo assegna il BO; EV_OBJ_KEY → chiave restituita da Post (mapped/AccountingDocument dopo il salvataggio)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt (assenza letta)"
+      },
+      {
+        "from": "BAPIACGL09-ITEMNO_ACC",
+        "to": "D_JournalEntryPostGLItemP.GLAccountLineItem (docln6)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTGLITEMP.ddls.txt"
+      },
+      {
+        "from": "BAPIACGL09-GL_ACCOUNT",
+        "to": "…GLItemP.GLAccount (hkont)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTGLITEMP.ddls.txt"
+      },
+      {
+        "from": "BAPIACGL09-ITEM_TEXT",
+        "to": "…GLItemP.DocumentItemText (sgtxt)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTGLITEMP.ddls.txt"
+      },
+      {
+        "from": "BAPIACGL09-ALLOC_NMBR",
+        "to": "…GLItemP.AssignmentReference",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTGLITEMP.ddls.txt"
+      },
+      {
+        "from": "BAPIACGL09-COSTCENTER / PROFIT_CTR / ORDERID / WBS_ELEMENT / PLANT / TAX_CODE / VALUE_DATE",
+        "to": "…GLItemP.CostCenter / ProfitCenter / OrderID / WBSElement / Plant / TaxCode / ValueDate",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTGLITEMP.ddls.txt"
+      },
+      {
+        "from": "BAPIACCR09-ITEMNO_ACC (legame importo↔posizione)",
+        "to": "nessun numero: gli importi sono annidati sotto la posizione (_CurrencyAmount della GL item): ristrutturazione, non lacuna",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTGLITEMP.ddls.txt (r. _CurrencyAmount)"
+      },
+      {
+        "from": "BAPIACCR09-CURR_TYPE",
+        "to": "D_JournalEntryPostCurrencyAmtP.CurrencyRole (curtp)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTCURRENCYAMTP.ddls.txt"
+      },
+      {
+        "from": "BAPIACCR09-CURRENCY",
+        "to": "…CurrencyAmtP.Currency (waers)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTCURRENCYAMTP.ddls.txt"
+      },
+      {
+        "from": "BAPIACCR09-AMT_DOCCUR",
+        "to": "…CurrencyAmtP.JournalEntryItemAmount (wrbtr)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTCURRENCYAMTP.ddls.txt"
+      },
+      {
+        "from": "BAPIACCR09-EXCH_RATE",
+        "to": "…CurrencyAmtP.ExchangeRate (kursf)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTCURRENCYAMTP.ddls.txt"
+      },
+      {
+        "from": "BAPIACCR09-AMT_BASE / TAX_AMT / DISC_BASE",
+        "to": "…CurrencyAmtP.TaxBaseAmount / TaxAmount / CashDiscountBaseAmount",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTCURRENCYAMTP.ddls.txt"
+      },
+      {
+        "from": "BAPI_ACC_DOCUMENT_CHECK (IV_TEST)",
+        "to": "static function Validate deep parameter D_JournalEntryPostParameter",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/R_JOURNALENTRYTP.bdef.txt (r. 36)"
+      },
+      {
+        "from": "BAPI_TRANSACTION_COMMIT",
+        "to": "COMMIT ENTITIES (LUW RAP)",
+        "evidence": "regola RAP; ipotesi di disegno"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/FI_POSTING.md",
+    "round2": {
+      "date": "2026-12-10",
+      "source": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md",
+      "answerChanged": false,
+      "note": "Secondo giro: nessun documento SAP conferma EML su Post/Change con parametri «notToBeReleasedStable»; il testo del contratto C1 citato parla di stabilità dell'interfaccia per uso interno al sistema, non di uso in ABAP Cloud. Il «conflitto» resta (sistema: NOT_TO_BE_RELEASED_STABLE con useInSAPCloudPlatform=true; repository: D «No API», riverificato solo per private_cloud). Risposta invariata: TO_CONFIRM, livello A; la prova di sintassi/ATC (D_JE_ACTION_PARAMS) resta l'unico modo di chiudere il punto; ASK_SAP diventa la strada parallela consigliata.",
+      "sources": [
+        "[HELP] ABAP Keyword Documentation, ABENABAP_RELEASE_CONTRACTS — https://help.sap.com/doc/abapdocu_cp_index_htm/CLOUD/en-US/ABENABAP_RELEASE_CONTRACTS.html (glossari ABENC1_CONTRACT_GLOSRY, ABENRAP_DERIVED_TYPE_GLOSRY)"
+      ]
+    }
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A",

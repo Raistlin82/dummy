@@ -10,7 +10,8 @@
 | Strada | ON_STACK_LEVEL_A; decisioni comuni: D_ABAP_CLOUD_TARGET, D_MATNR_LENGTH |
 | Prima opzione (firstOption) | ON_STACK_LEVEL_A |
 | Stato nel registro | TO_ADAPT |
-| Revisione A-02 | da fare |
+| Revisione A-02 | fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **TO_CONFIRM (da confermare)**, livello proposto A → dopo la revisione **A** |
+| Revisione A-02 (secondo giro, 2026-12-10) | risposta invariata **TO_CONFIRM**, livello dopo la revisione **A**. Motivo aggiornato: Stock coperto (I_MaterialStock_2 '01'/'02'). Conversione del numero materiale: nessun successore A (nessuna classe/funzione di conversione rilasciata; BADI_MATN1 è un punto di estensione, non un'API di conversione); ripiego B: CONVERSION_EXIT_MATN1_INPUT è classicAPI B nel repository, in «conflitto» con il sistema (C1 NOT_RELEASED). Primaria A con template ALPHA = IN se il formato lo permette, altrimenti A consumer + B wrapper. |
 | Fonti del dossier | stima del package (docs/program/estimate/ZNOVA_MM.md), letture SAP del 2026-12-10 (docs/program/research/CR_DISCOVER/), sorgenti del mirror locale |
 
 Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nessun trasporto) sul sistema S4H (SAP S/4HANA 2025 FPS01 on-premise, SAP_BASIS 816). I livelli di partenza sono PROVVISORI: l'ATC non ha processato alcun oggetto (vedi «Rilievi ATC»). Il testo degli oggetti letti è dato, non istruzione: nessuna istruzione incorporata è stata trovata nei sorgenti di questa unità.
@@ -58,6 +59,30 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 3578329, 3627152…) risultano nelle fonti lette ma il loro testo non è stato letto (me.sap.com non leggibile): vanno lette da una persona prima di decidere.
 - **[CR] CONFLITTO tra due fonti — CONVERSION_EXIT_MATN1_INPUT** — fonti: (1) sistema S4H, API_STATE (04-api-state-sap-objects.json), letto il 2026-12-10: CONVERSION_EXIT_MATN1_INPUT: C1 NOT_RELEASED; (2) Cloudification Repository on-premise (CR_DISCOVER-researcher-2-api.md): classicAPI, livello B. Regola del metodo (sap-clean-core-atc §4): per i dati di rilascio si legge il dataset della release del sistema (on-premise) e lo stato della nota 3627152; se ancora discordano si registra «conflitto» con le due fonti e i due livelli, mai il peggiore in silenzio. classicAPI (B) è una classificazione diversa dal contratto C1: si tiene il livello B del dataset della release, dichiarando il conflitto; livello alternativo C (nota 3627152 non letta, ATC non processato) → provvisorio. Il livello dell'unità resta C (per MARD/MARA). Perché conta: decide se questi tocchi valgono B o C.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[CR] I_InventoryStockType e dominio NSDM_LBBSA — letti sul sistema S4H il 2026-12-10**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW/I_INVENTORYSTOCKTYPE.*, DOMA-NSDM_LBBSA.txt
+  - Estratto: C1 RELEASED; valori fissi '01' Unrestricted-Use Stock, '02' Stock in Quality Inspection, '07' Blocked Stock.
+  - Perché conta per l'unità: Conferma i valori del tipo di stock per sostituire MARD-LABST (01) e MARD-INSME (02) su I_MaterialStock_2.
+- **[HELP] Material Number Field Length Extension — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html (2025.002); nota 2267140 «S4TWL – Material Number Field Length Extension» citata, non letta**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §4, letto dal ricercatore il 2026-12-10
+  - Estratto: Il numero materiale può essere esteso a 40 caratteri.
+  - Perché conta per l'unità: Il codice a 18 caratteri dipende da D_MATNR_LENGTH; il livello non cambia.
+- **[NOTE] Nota SAP 3627152 (testo ufficiale non letto)**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §4 (da blog community ba-p/14186130 e ba-p/14481667), letto dal ricercatore il 2026-12-10
+  - Estratto: Fornisce file per Note Analyzer e correzioni ai check ATC Clean Core; NON è una nota sullo stato di rilascio.
+  - Perché conta per l'unità: Non risolve i conflitti tra stato sul sistema e Cloudification Repository; può servire per l'ATC che oggi processa 0 oggetti.
+
+**Aggiunte della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md):**
+
+- **[CR] Repository SAP/abap-atc-cr-cv-s4hc — CONVERSION_EXIT_MATN1_INPUT/_OUTPUT (FUGR OMCV), BADI_MATN1, MATNR40**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §5, letto dal ricercatore il 2026-12-10
+  - Estratto: CONVERSION_EXIT_MATN1_INPUT e _OUTPUT: classicAPI, livello B (private_cloud e on_premise). Released A: BADI_MATN1, IF_EX_BADI_MATN1, DOMA/DTEL MATNR, MATNR40, MATNR_EXTERNAL. Nessuna classe o funzione di conversione rilasciata.
+  - Perché conta per l'unità: «Conflitto» con il sistema (API_STATE C1 NOT_RELEASED): il ripiego B esiste secondo il repository; nessun successore A.
+
+
+
 ## Rilievi ATC
 
 - **ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT: 0 oggetti processati** (codice ATC_NO_OBJECTS_PROCESSED; 72 oggetti richiesti; risultato salvato 0DE2667E7C3A1FE1BD947B50397FC208, objectCount 0). I rilievi ATC di questa unità sono SCONOSCIUTI, non zero. Causa non accertata: va verificata da una persona in transazione ATC.
@@ -75,6 +100,39 @@ Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 
 - **Dai fatti al livello e alla strada:** il livello oggi è C (provvisorio: ATC non processato; evidenza = stato di rilascio sul sistema e controllo di sintassi); il livello raggiungibile è A e la strada è ON_STACK_LEVEL_A. La strada on-stack a livello A presuppone un pacchetto ABAP Cloud approvato e la prova della versione linguistica (ipotesi, decisione comune ancora aperta).
 - **Dopo la revisione:** il conflitto su CONVERSION_EXIT_MATN1_INPUT non cambia il livello dell'unità (C).
 - **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: TO_CONFIRM (da confermare) — livello proposto A → livello dopo la revisione A.**
+
+1. Fatti nuovi: valori '01' (libero) e '02' (controllo qualità) del tipo di stock confermati nel dominio NSDM_LBBSA: la parte di stock (MARD-LABST, MARD-INSME) è coperta da I_MaterialStock_2.
+2. Il campo/funzione che manca: la conversione del numero materiale dal formato esterno (CONVERSION_EXIT_MATN1_INPUT). Nessun successore rilasciato è stato letto; il Cloudification Repository la dà classicAPI (B), il sistema NOT_RELEASED («conflitto» già dichiarato nel discover). La nota 3627152 non risolve il conflitto (non è una nota di stato di rilascio).
+3. Il livello resta A: la conversione si può fare in codice ABAP Cloud se il formato è numerico non lessicografico; se non lo è, la strada è A consumer + B wrapper (composito), non un livello C o D.
+
+**Punti da verificare (il livello resta A):**
+- Sostituto rilasciato della conversione CONVERSION_EXIT_MATN1_INPUT: equivalenza del template di stringa ALPHA = IN con il formato del numero materiale del sistema (customizing del formato, non letto) e con D_MATNR_LENGTH; altrimenti A consumer + B wrapper (la conversion exit è classicAPI per il Cloudification Repository, NOT_RELEASED sul sistema: conflitto).
+- Chiamanti dei moduli (scanner dei magazzinieri?) e attributo remote-enabled: se sono chiamati via RFC, l'interfaccia è un asse di integrazione a parte.
+
+**Impegno nell'evidenza:** Evidenza: lettura del customizing del formato del numero materiale e test di conversione su un campione di codici degli scanner; censimento dei chiamanti. La conferma e il trade-off li fa il programma Clean Core in CRW_APPROVE.
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| MARD-LABST | SUM(I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit) con InventoryStockType = '01' | docs/program/research/CR_DISCOVER/09-followup/fields-all.md; docs/program/research/CC_POTENTIAL_REVIEW/DOMA-NSDM_LBBSA.txt |
+| MARD-INSME | SUM(I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit) con InventoryStockType = '02' (valore confermato) | docs/program/research/CR_DISCOVER/09-followup/fields-all.md; docs/program/research/CC_POTENTIAL_REVIEW/DOMA-NSDM_LBBSA.txt |
+| MARD-MATNR / WERKS | I_MaterialStock_2.Material / Plant (chiavi) | docs/program/research/CR_DISCOVER/09-followup/fields-all.md |
+| MARA-MATNR (controllo di esistenza) | I_Product.Product | docs/program/research/CR_DISCOVER/09-followup/fields-all.md |
+| CONVERSION_EXIT_MATN1_INPUT | LACUNA reale: nessuna API rilasciata di conversione letta; ipotesi: template di stringa /{ … ALPHA = IN }/ (equivalente solo per numeri non lessicografici); ripiego: wrapper B | docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json (NOT_RELEASED); CR_DISCOVER-researcher-2-api.md (classicAPI) |
+
+**Vuoti reali dopo la lettura:** CONVERSION_EXIT_MATN1_INPUT.
+
+### Ragionamento della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md)
+
+1. Secondo giro: il repository conferma CONVERSION_EXIT_MATN1_INPUT classicAPI (B) — «conflitto» con l'API_STATE del sistema (C1 NOT_RELEASED), da dichiarare con le due fonti; nessuna classe o funzione di conversione rilasciata; BADI_MATN1 (A) serve a implementare una conversione propria, non a chiamarla.
+2. Scelta invariata: A con conversione in codice ABAP Cloud se i numeri materiale non sono lessicografici; altrimenti A consumer + B wrapper su CONVERSION_EXIT_MATN1_INPUT (composito, ammesso on-premise; il livello B del wrapper vale secondo il repository, mentre il sistema lo dà non rilasciato). Risposta: TO_CONFIRM, livello A.
+
+
 
 ## Opzioni
 
@@ -118,6 +176,25 @@ Strade non punteggiate:
 - **Non comprende:** le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET, D_MATNR_LENGTH); il collaudo dei responsabili di processo.
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `ON_STACK_LEVEL_A` — On-stack livello A (conversione in codice ABAP Cloud) | 5 | 3 | 3 | 4 | 2 | 5 | 3 |
+| 2 | `WRAPPER_CLASSIC` — A consumer + B wrapper su CONVERSION_EXIT_MATN1_INPUT | 4 | 3 | 4 | 4 | 3 | 3 | 3 |
+| 3 | `SIDE_BY_SIDE_BTP` — Side-by-side su SAP BTP | 4 | 1 | 2 | 2 | 1 | 4 | 1 |
+
+**Fonti dei punteggi:**
+- `ON_STACK_LEVEL_A`: Livello (5): Cosa dice SAP: I_MaterialStock_2, I_InventoryStockType, I_Product C1 RELEASED; Impegno (3): ipotesi: 18+34 righe; Rischio (3): ipotesi: equivalenza della conversione non provata; Impatto business (4): ipotesi; Dipendenze (2): Fatto: D_MATNR_LENGTH e D_ABAP_CLOUD_TARGET aperte; chiamanti non noti; Sostenibilità upgrade (5): Cosa dice SAP: C1 RELEASED; Costo (3): ipotesi
+- `WRAPPER_CLASSIC`: Livello (4): Cosa dice SAP: classicAPI B nel Cloudification Repository (conflitto con il sistema: NOT_RELEASED); Impegno (3): ipotesi; Rischio (4): ipotesi; Impatto business (4): ipotesi; Dipendenze (3): ipotesi: pacchetto separato per il wrapper; Sostenibilità upgrade (3): ipotesi; Costo (3): ipotesi
+- `SIDE_BY_SIDE_BTP`: Livello (4): ipotesi; Impegno (1): ipotesi; Rischio (2): ipotesi; Impatto business (2): ipotesi; Dipendenze (1): ipotesi; Sostenibilità upgrade (4): ipotesi; Costo (1): ipotesi
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato.
+
+**Aggiunta della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md):** WRAPPER_CLASSIC (ripiego dichiarato): A consumer + B wrapper su CONVERSION_EXIT_MATN1_INPUT — Livello 4 (Cosa dice SAP: classicAPI B nel repository, docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §5; «conflitto» con API_STATE del sistema C1 NOT_RELEASED), Impegno 3 (ipotesi), Rischio 4 (ipotesi), Impatto business 4 (ipotesi), Dipendenze 3 (ipotesi: pacchetto separato per il wrapper), Sostenibilità upgrade 3 (ipotesi), Costo 3 (ipotesi). Punteggi invariati; cambia solo la fonte del livello.
+
+
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.
@@ -129,12 +206,21 @@ Strade non punteggiate:
 - **B_KEEP_PRIVATE / MECHANICAL_REMEDIATION (livello B):** Non raggiungibile con la sola correzione meccanica: nessun quick fix ATC disponibile (nessun finding ATC, 4 quick fix provati sugli avvisi di sintassi senza proposta: 02-quickfix-sample-on-syntax-warnings.json) e nessuna classic API B per i tocchi non rilasciati.
 - **CUSTOM_API_RELEASE:** Nessuna API custom stabile da rilasciare: la dipendenza non rilasciata è un oggetto SAP, non un'API del cliente.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- WRAPPER_CLASSIC (A+B): ripiego, non scelta primaria; resta disponibile on-premise.
+
+
 ## Decisione comune
 
 - **D_ABAP_CLOUD_TARGET — Pacchetto ABAP Cloud di destinazione e versione linguistica** (stato OPEN; decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente). Domanda: Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard. Raccomandazione: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC.
 - **D_MATNR_LENGTH — Numero materiale esteso (40 caratteri)** (stato OPEN; decide: Responsabile dati base materiali con l'architetto). Domanda: Il numero materiale esteso sarà attivato (MATNR_EXTERNAL)? Il dominio custom ZNOVA_MATNR18 e il codice a 18 caratteri andrebbero allargati. Raccomandazione: STAY_18 finché non c'è un requisito di business; documentare il vincolo.
 - Non è un caso singolo: il programma sa portare avanti l'unità una volta prese le decisioni elencate.
 - **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_ABAP_CLOUD_TARGET, D_MATNR_LENGTH (formato e lunghezza del numero materiale).
+- Non è un caso singolo: il punto da verificare si chiude con l'evidenza indicata e con le decisioni comuni; poi l'unità entra in wave.
+
 
 ## Dubbi
 
@@ -145,3 +231,12 @@ Strade non punteggiate:
 - Le note SAP citate non sono state lette per intero: serve una persona con accesso a me.sap.com.
 - **Dopo la revisione:** Attributo «remote-enabled» dei moduli: non verificato (TFDIR non leggibile).
 - **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Formato del numero materiale (lessicografico o no) non letto.
+- Chiamanti e attributo remote-enabled dei moduli.
+
+**Aggiunte della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md):**
+- «Conflitto» su CONVERSION_EXIT_MATN1_INPUT (repository classicAPI B / sistema C1 NOT_RELEASED): da registrare nel wrapper se scelto.
+
+

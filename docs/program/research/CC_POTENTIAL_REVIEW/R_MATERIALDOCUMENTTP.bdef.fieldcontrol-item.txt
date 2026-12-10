@@ -1,0 +1,59 @@
+Lines 73-130 of 251 total:
+   73: define behavior for R_MaterialDocumentItemTP alias MaterialDocumentItem
+   74: draft table dmatdocitemdraft query R_MaterialDocumentItemDraft
+   75: late numbering
+   76: lock dependent by _MaterialDocumentHeader
+   77: etag dependent by _MaterialDocumentHeader
+   78: authorization dependent by _MaterialDocumentHeader
+   79: //etag master <field_name>
+   80: {
+   81: 
+   82:   determination fill_input_dependent_values on modify { field Plant, Material, QuantityInEntryUnit, EntryUnit; }
+   83:   determination fill_valuationtype on modify { field batch; }
+   84:   side effects { field Batch affects field InventoryValuationType; }
+   85: 
+   86:   validation validate_storagelocation on save { create; update; }
+   87:   validation validate_reasonformovement on save { create; update; }
+   88:   validation validate_valuationtype on save { create; update; }
+   89: 
+   90:   field ( readonly )
+   91:   MaterialDocument, MaterialDocumentYear, MaterialDocumentItem, //keys
+   92:   InventoryStockType,
+   93:   AccountAssignmentCategory,
+   94:   FiscalYearPeriod,
+   95:   FiscalYearVariant,
+   96:   IssgOrRcvgSpclStockInd,
+   97:   IsAutomaticallyCreated,
+   98:   GoodsMovementIsCancelled,
+   99:   ReversedMaterialDocument,
+  100:   ReversedMaterialDocumentItem,
+  101:   ReversedMaterialDocumentYear,
+  102:   OriginalMaterialDocumentItem;
+  103: 
+  104:   field ( features : instance )
+  105:   StorageLocation,
+  106:   Batch,
+  107:   GoodsMovementReasonCode,
+  108:   InventoryValuationType,
+  109:   CompanyCodeCurrency;
+  110: 
+  111:   association _MaterialDocumentHeader { with draft; }
+  112: 
+  113:   action ( authorization : none ) Cancel deep parameter D_MaterialDocumentCancelP  result [0..1] $self;
+  114: 
+  115:   update ( features : instance, precheck );
+  116:   delete ( features : instance, precheck );
+  117: 
+  118:   association _SerialNumber { with draft; create ( precheck ); }
+  119: 
+  120:   mapping for mseg corresponding
+  121:     {
+  122:       MaterialDocumentYear           = mjahr;
+  123:       MaterialDocument               = mblnr;
+  124:       MaterialDocumentItem           = zeile;
+  125:       Material                       = matnr;
+  126:       Plant                          = werks;
+  127:       StorageLocation                = lgort;
+  128:       Batch                          = charg;
+  129:       GoodsMovementType              = bwart;
+  130:       InventoryValuationType         = bwtar;

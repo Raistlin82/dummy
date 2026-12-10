@@ -1,0 +1,100 @@
+Lines 148-246 of 528 total:
+  148: define behavior for R_SalesOrderTP alias SalesOrder
+  149: 
+  150: late numbering
+  151: lock master
+  152: etag master LastChangeDateTime
+  153: authorization master ( global )
+  154: extensible
+  155: {
+  156: 
+  157:   create;
+  158:   static factory action CreateWithReference deep parameter D_SalesDocCreateWithRefDocP [1];
+  159:   action ( features : instance ) CreateItemWithReference deep parameter D_SalesDocItemCrteWithRefItemP;
+  160:   update ( features : instance );
+  161: 
+  162:   action ( features : instance ) ProposeItems;
+  163:   action ( features : instance ) SetBillingBlock parameter D_SalesDocSetBillingBlockP;
+  164:   action ( features : instance ) RemoveBillingBlock;
+  165:   action ( features : instance ) SetDeliveryBlock parameter D_SalesDocSetDeliveryBlockP;
+  166:   action ( features : instance ) RemoveDeliveryBlock;
+  167:   action ( features : instance ) SetRejectionReasonToAllItems deep parameter D_SalesOrdSetRejectionReasonP;
+  168:   action ( features : instance ) UpdatePrices parameter D_SalesDocUpdatePricesP;
+  169:   action ( features : instance ) ActivateIncompletenessInfo;
+  170:   action ( features : instance, lock : none ) WithdrawFromApproval;
+  171:   action ( features : instance ) DetermineOutputItems;
+  172:   save(finalize) action ( features : instance, lock : none ) RepeatCreditCheck;
+  173:   save(finalize) action ( features : instance, lock : none ) RemoveCreditBlock;
+  174:   save(finalize) action ( features : instance, lock : none ) ConfirmCreditBlock deep parameter D_SlsDocConfirmCreditBlockP;
+  175: 
+  176:   action ( features : instance ) ChkAvailyWithSvngOfIntmdResult deep parameter D_SlsDocCheckAvailabilityP deep result [0..1] D_SlsDocCheckAvailabilityR;
+  177:   action ( features : instance ) UpdateFrmChgdAvailyCheckResult;
+  178: 
+  179:   action ( features : instance ) StartVariantConfiguration deep parameter D_SlsDocStartVarConfigurationP;
+  180:   action ( features : instance ) ProcVarConfigurationChanges;
+  181: 
+  182:   function GetVariantConfigurationAppKeys deep parameter D_SlsDocGetVarConfignAppKeysP result [0..*] D_SlsDocGetVarConfignAppKeysR;
+  183:   //Events
+  184:   // Head events
+  185:   event Created parameter D_SalesOrderCreated;
+  186:   event Changed parameter D_SalesOrderChanged;
+  187:   event Deleted parameter D_SalesOrderDeleted;
+  188:   event ApprovalStsChanged parameter D_SalesOrderApprovalStsChanged;
+  189:   event OvrlBlgBlkStsChgd parameter D_SalesOrderOvrlBlgBlkStsChgd;
+  190:   event OvrlDlvConfStsChgd parameter D_SalesOrderOvrlDlvConfStsChgd;
+  191:   event OvrlDelivStsChgd parameter D_SalesOrderOvrlDelivStsChgd;
+  192:   event OvrlDlvBlkStsChgd parameter D_SalesOrderOvrlDlvBlkStsChgd;
+  193:   event OvrlRjcnStsChgd parameter D_SalesOrderOvrlRjcnStsChgd;
+  194:   event OvrlSDProcStsChgd parameter D_SalesOrderOvrlSDProcStsChgd;
+  195:   event TotCrdtChkStsChgd parameter D_SalesOrderTotCrdtChkStsChgd;
+  196: 
+  197:   // Item events
+  198:   event ItemCreated parameter D_SalesOrderItemCreated;
+  199:   event ItemChanged parameter D_SalesOrderItemChanged;
+  200:   event ItemDeleted parameter D_SalesOrderItemDeleted;
+  201:   event ItmBillgBlkStsChgd parameter D_SalesOrderItmBillgBlkStsChgd;
+  202:   event ItmDelivBlkStsChgd parameter D_SalesOrderItmDelivBlkStsChgd;
+  203:   event ItmDlvConfStsChgd parameter D_SalesOrderItmDlvConfStsChgd;
+  204:   event ItmDelivStsChgd parameter D_SalesOrderItmDelivStsChgd;
+  205:   event ItmGenIncplStsChgd parameter D_SalesOrderItmGenIncplStsChgd;
+  206:   event ItmPrftCtrChanged parameter D_SalesOrderItmPrftCtrChanged;
+  207:   event ItmRjcnStsChgd parameter D_SalesOrderItmRjcnStsChgd;
+  208:   event ItmSDProcStsChgd parameter D_SalesOrderItemSDProcStsChgd;
+  209:   event ItmWBSElmntChanged parameter D_SalesOrderItmWBSElmntChanged;
+  210: 
+  211:   field ( mandatory : create ) SalesOrderType;
+  212:   field ( readonly : update ) SalesOrder, SalesOrderType; //ER1 difference is because OP does not support Customer Projects
+  213: 
+  214:   field ( readonly ) ReferenceDistributionChannel, BillingCompanyCode, CustomerName, SDPricingProcedure, TotalNetAmount,
+  215:   CustomerCreditAccount, CreditControlArea, OverallSDProcessStatus, OverallDeliveryBlockStatus, TotalBlockStatus, OverallSDDocReferenceStatus,
+  216:   OverallBillingBlockStatus, OverallDeliveryStatus, TotalCreditCheckStatus, OverallSDDocumentRejectionSts,
+  217:   HdrGeneralIncompletionStatus, OvrlItmGeneralIncompletionSts, SalesDocApprovalStatus, ReferenceSDDocument, SalesOrderApprovalReason,
+  218:   OverallChmlCmplncStatus, OverallDangerousGoodsStatus, OverallSafetyDataSheetStatus, OvrlTrdCmplncLegalCtrlChkSts,
+  219:   OvrlTrdCmplncSnctndListChkSts, OverallTrdCmplncEmbargoSts, OverallOrdReltdBillgStatus, SalesOrderDownPaymentStatus, BusinessSolutionOrder, ControllingArea, CreationDate, CreationTime, LastChangeDate,
+  220:   CreatedByUser, SalesDocumentCreationDateTime, LastChangedByUser, LastChangeDateTime, SalesOrderProcessingType, OutputRequestUUID, ReferenceSDDocumentCategory, BillingPlan, ProposedBillingDocumentType ;
+  221: 
+  222:   field ( features : instance ) SalesOrderForEdit, SalesOrganization, DistributionChannel, OrganizationDivision, SoldToParty, SoldToPartyAddressID, TransactionCurrency, IncotermsClassification,
+  223:   IncotermsVersion, IncotermsLocation1, IncotermsLocation2, PaymentMethod, OrderCombinationIsAllowed, CustomerPaymentTerms, DeliveryDateTypeRule, HeaderBillingBlockReason, DeliveryBlockReason,
+  224:   AssignmentReference, AccountingDocExternalReference, SlsDocIsRlvtForProofOfDeliv, PricingDate, BillingDocumentDate, FixedValueDate, ServicesRenderedDate, ReceivingPoint, MeansOfTransportType,
+  225:   MeansOfTransportRefMaterial, SpecialProcessingCode, PurchaseOrderByShipToParty;
+  226: 
+  227:   association _Item abbreviation Item
+  228:   { create ( features : instance ); }
+  229: 
+  230:   association _Partner abbreviation Partner
+  231:   { create ( features : instance ); }
+  232: 
+  233:   association _Text abbreviation Text
+  234:   { create ( features : instance ); }
+  235: 
+  236:   association _PricingElement abbreviation PricingElement
+  237:   { create ( features : instance ); }
+  238: 
+  239:   association _BillingPlan abbreviation BillingPlan
+  240:   { create ( features : instance ); }
+  241: 
+  242:   association _ShipToParty abbreviation ShipToParty;
+  243: 
+  244:   association _OutputRequest abbreviation OutputRequest;
+  245: }
+  246: 

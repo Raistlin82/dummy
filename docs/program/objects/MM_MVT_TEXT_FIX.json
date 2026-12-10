@@ -298,7 +298,39 @@
     "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
     "I segnali di non uso sono deboli e non discriminanti: l'assenza di chiamanti statici vale per quasi tutto il perimetro, le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e il controllo di sintassi passa per tutti. L'unità è solo una candidata alla verifica nel programma di decommissioning, non un esito."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "Removed",
+    "levelAfter": "Removed",
+    "levelIfKept": "A (da confermare: update ( features : instance, precheck ) su documenti registrati)",
+    "reason": "Candidato al ritiro confermato (correzione una tantum del 2011, UPDATE diretto su MSEG): va al decommissioning (D_USAGE_DATA). Se mantenuto: A con EML update di I_MaterialDocumentItemTP (testo di posizione aggiornabile, controllo a runtime da provare).",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_USAGE_DATA (decommissioning con quarantena)."
+    ],
+    "sources": [
+      "[CR] I_MaterialDocumentTP (BDEF), I_MaterialDocumentItemTP (DDLS), R_MaterialDocumentTP (BDEF base) — letti sul sistema S4H il 2026-12-10",
+      "[SIMPLIFICATION_ITEM] MKPF/MSEG → MATDOC — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/75bcb6531de6b64ce10000000a174cb4.html (2025.002)"
+    ],
+    "fieldMap": [
+      {
+        "from": "MSEG-MBLNR / MJAHR / ZEILE",
+        "to": "I_MaterialDocumentItemTP.MaterialDocument / MaterialDocumentYear / MaterialDocumentItem (chiavi)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_MATERIALDOCUMENTITEMTP.ddls.txt"
+      },
+      {
+        "from": "MSEG-SGTXT (scrittura)",
+        "to": "I_MaterialDocumentItemTP.MaterialDocumentItemText (= sgtxt, non readonly; update ( features : instance, precheck ))",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/R_MATERIALDOCUMENTTP.bdef.grep.txt (r. 162), .fieldcontrol-item.txt (r. 90–116)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/MM_MVT_TEXT_FIX.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ANY_TO_REMOVED",

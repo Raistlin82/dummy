@@ -1,0 +1,51 @@
+Lines 625-674 of 1201 total:
+  625: define behavior for R_PurchaseOrderScheduleLineTP alias ScheduleLine
+  626: //implementation in class cl_mm_pur_po_bil_scheduleline unique
+  627: late numbering
+  628: lock dependent by _PurchaseOrder
+  629: etag dependent by _PurchaseOrder
+  630: authorization dependent by _PurchaseOrder
+  631: {
+  632:   //create;
+  633:   update;
+  634:   mapping for meposchedule control meposchedulex corresponding
+  635:     {
+  636:       PurchaseOrder              = ebeln;
+  637:       PurchaseOrderItem          = ebelp;
+  638:       ScheduleLine               = etenr;
+  639:       DelivDateCategory          = lpein;
+  640:       ScheduleLineDeliveryDate   = eindt;
+  641:       ScheduleLineOrderQuantity  = menge;
+  642:       ScheduleLineDeliveryTime   = uzeit;
+  643:       SchedLineStscDeliveryDate  = slfdt;
+  644:       PurchaseRequisition        = banfn;
+  645:       PurchaseRequisitionItem    = bnfpo;
+  646:       PerformancePeriodStartDate = startdate;
+  647:       PerformancePeriodEndDate   = enddate;
+  648:       Batch                      = charg;
+  649:       BatchBySupplier            = licha;
+  650:       //GeographicalRoute = geo_route;
+  651:       // Newly added mapping fields
+  652:       ScheduleLineOrderDate      = bedat;
+  653:       ProductAvailabilityDate    = mbdat;
+  654:       LoadingDate                = lddat;
+  655:       LoadingTime                = lduhr;
+  656:       TransportationPlanningDate = tddat;
+  657:       TransportationPlanningTime = tduhr;
+  658:       GoodsIssueDate             = wadat;
+  659:       GoodsIssueTime             = wauhr;
+  660:       RouteSchedule              = aulwe;
+  661:       ProductAvailabilityTime    = mbuhr;
+  662:     }
+  663: 
+  664: 
+  665:   field ( readonly : update ) PurchaseOrder;
+  666:   field ( readonly : update ) PurchaseOrderItem;
+  667:   field ( readonly : update ) ScheduleLine;
+  668:   field ( readonly ) PurchaseOrderQuantityUnit;
+  669: 
+  670:   association _PurchaseOrderItem { }
+  671:   association _PurchaseOrder abbreviation PURCHASEORDER { }
+  672:   association _SubcontractingComponent { create; }
+  673: }
+  674: 

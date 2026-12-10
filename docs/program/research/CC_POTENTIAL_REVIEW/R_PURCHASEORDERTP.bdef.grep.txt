@@ -1,0 +1,296 @@
+150 match(es) for /define behavior|readonly|mandatory|DeliveryDate|update/i:
+   120:   //--
+   121: }
+   122: 
+>  123: define behavior for R_PurchaseOrderTP alias PurchaseOrder
+   124: lock master
+   125: late numbering
+   126: etag master LastChangeDateTime
+   127: authorization master ( global )
+   128: {
+   129:   create ( precheck );
+>  130:   update ( features : instance, precheck );
+   131:   delete ( features : instance );
+   132: 
+   133:   // Supported funtions
+--
+   205:     }
+   206: 
+   207:   // Statical field control
+>  208:   field ( readonly : update ) PurchaseOrder;
+>  209:   field ( mandatory ) PurchaseOrderType;
+>  210:   field ( mandatory ) Supplier;
+>  211:   field ( readonly ) ManualSupplierAddressID;
+   212: 
+>  213:   field ( readonly ) PurchaseOrderDeletionCode;
+>  214:   field ( readonly ) PurchaseOrderSubtype;
+>  215:   field ( readonly ) PurchasingDocumentOrigin;
+>  216:   field ( readonly ) PurchasingProcessingStatus;
+   217: 
+>  218:   field ( readonly ) CreatedByUser;
+>  219:   field ( readonly ) CreationDate;
+>  220:   field ( readonly ) LastChangeDateTime;
+   221: 
+>  222:   // field ( readonly ) IsEndOfPurposeBlocked;
+>  223:   field ( readonly ) ReleaseIsNotCompleted;
+   224: 
+>  225:   field ( readonly ) PurgAggrgdProdCmplncSuplrSts;
+>  226:   field ( readonly ) PurgAggrgdProdMarketabilitySts;
+>  227:   field ( readonly ) PurgProdCmplncTotDngrsGoodsSts;
+>  228:   field ( readonly ) PurgAggrgdSftyDataSheetStatus;
+   229: 
+   230:   // associtiations
+   231:   association _PurchaseOrderItem { create (precheck); }
+--
+   246: 
+   247: }
+   248: 
+>  249: define behavior for R_PurchaseOrderItemTP alias PurchaseOrderItem
+   250: late numbering
+   251: lock dependent by _PurchaseOrder
+   252: etag dependent by _PurchaseOrder
+   253: authorization dependent by _PurchaseOrder
+   254: {
+   255:   //create;
+>  256:   update ( features : instance, precheck );
+   257:   delete ( features : instance );
+   258: 
+   259:   // Mapping for internal API structure
+--
+   344:       PurgProductMarketabilityStatus = status_pma;
+   345:       PurgProdCmplncDngrsGoodsStatus = status_dg;
+   346:       PurgSafetyDataSheetStatus      = status_sds;
+>  347:       PurchasingInfoRecordUpdateCode = spinf;
+   348:       PurgConfigurableItemNumber     = exlin;
+   349:       PurgDocAggrgdSubitemCategory   = upvor;
+   350:       PurgExternalSortNumber         = exsnr;
+--
+   443: 
+   444: 
+   445:   // Statical field control
+>  446:   field ( readonly : update ) PurchaseOrder;
+>  447:   field ( readonly : update ) PurchaseOrderItem;
+>  448:   field ( mandatory ) Plant;
+   449: 
+>  450:   //field ( readonly ) DocumentCurrency;
+   451:   field ( features : instance ) DocumentCurrency;
+   452: 
+   453:   field ( features : instance ) PurgConfigurableItemNumber;
+--
+   456:   field ( features : instance ) PurgExternalSortNumber;
+   457:   field ( features : instance ) PurchasingParentItem;
+   458: 
+>  459:   field ( readonly ) PurchasingDocumentDeletionCode;
+>  460:   field ( readonly ) ManualDeliveryAddressID;
+   461: 
+>  462:   //field ( readonly ) PurgDocSubitemCategory;
+>  463:   //field ( readonly ) PurgExternalSortNumber;
+>  464:   //field ( readonly ) PurgConfigurableItemNumber;
+>  465:   //field ( readonly ) PurchasingParentItem;
+>  466:   //field ( readonly ) PurgDocAggrgdSubitemCategory;
+   467: 
+>  468:   field ( readonly ) PurgProdCmplncSupplierStatus;
+>  469:   field ( readonly ) PurgProductMarketabilityStatus;
+>  470:   field ( readonly ) PurgProdCmplncDngrsGoodsStatus;
+>  471:   field ( readonly ) PurgSafetyDataSheetStatus;
+   472: 
+   473:   association _PurchaseOrderItemNote { create (precheck); }
+   474:   association _PurchaseOrderScheduleLineTP { create; }
+--
+   481:   association _POItemValueAddedService { create; }
+   482: }
+   483: 
+>  484: define behavior for R_POSubcontractingComponentTP alias SubcontractingComponent
+   485: late numbering
+   486: lock dependent by _PurchaseOrder
+   487: etag dependent by _PurchaseOrder
+   488: authorization dependent by _PurchaseOrder
+   489: {
+   490:   // create;
+>  491:   update;
+   492: 
+>  493:   field ( readonly : update ) PurchaseOrder;
+>  494:   field ( readonly : update ) PurchaseOrderItem;
+>  495:   field ( readonly : update ) ScheduleLine;
+>  496:   field ( readonly : update ) ReservationItem;
+>  497:   field ( readonly : update ) RecordType;
+>  498:   field ( readonly ) BOMItemDescription;
+>  499:   field ( readonly ) RequiredQuantity;
+>  500:   field ( readonly : update ) BaseUnit;
+>  501:   field ( readonly ) WithdrawnQuantity;
+>  502:   field ( readonly ) Batch;
+   503:   mapping for porder_component control porder_componentx corresponding
+   504:     {
+   505:       Material                       = matnr;
+--
+   604:   association _ScheduleLine { }
+   605: }
+   606: 
+>  607: define behavior for R_PurchaseOrderItemNoteTP alias PurchaseOrderItemNote
+   608: //implementation in class cl_mm_pur_po_bil_item_notes unique
+   609: late numbering
+   610: lock dependent by _PurchaseOrder
+--
+   613: {
+   614:   //create;
+   615: 
+>  616:   field ( readonly : update ) PurchaseOrder;
+>  617:   field ( readonly : update ) PurchaseOrderItem;
+>  618:   field ( readonly : update ) TextObjectType;
+>  619:   field ( readonly : update ) Language;
+   620: 
+   621:   association _PurchaseOrderItem { }
+   622:   association _PurchaseOrder abbreviation PURCHASEORDER { }
+   623: }
+   624: 
+>  625: define behavior for R_PurchaseOrderScheduleLineTP alias ScheduleLine
+   626: //implementation in class cl_mm_pur_po_bil_scheduleline unique
+   627: late numbering
+   628: lock dependent by _PurchaseOrder
+--
+   630: authorization dependent by _PurchaseOrder
+   631: {
+   632:   //create;
+>  633:   update;
+   634:   mapping for meposchedule control meposchedulex corresponding
+   635:     {
+   636:       PurchaseOrder              = ebeln;
+   637:       PurchaseOrderItem          = ebelp;
+   638:       ScheduleLine               = etenr;
+   639:       DelivDateCategory          = lpein;
+>  640:       ScheduleLineDeliveryDate   = eindt;
+   641:       ScheduleLineOrderQuantity  = menge;
+   642:       ScheduleLineDeliveryTime   = uzeit;
+>  643:       SchedLineStscDeliveryDate  = slfdt;
+   644:       PurchaseRequisition        = banfn;
+   645:       PurchaseRequisitionItem    = bnfpo;
+   646:       PerformancePeriodStartDate = startdate;
+--
+   662:     }
+   663: 
+   664: 
+>  665:   field ( readonly : update ) PurchaseOrder;
+>  666:   field ( readonly : update ) PurchaseOrderItem;
+>  667:   field ( readonly : update ) ScheduleLine;
+>  668:   field ( readonly ) PurchaseOrderQuantityUnit;
+   669: 
+   670:   association _PurchaseOrderItem { }
+   671:   association _PurchaseOrder abbreviation PURCHASEORDER { }
+   672:   association _SubcontractingComponent { create; }
+   673: }
+   674: 
+>  675: define behavior for R_PurchaseOrderItemReturnTP alias PurchaseOrderItemReturn
+   676: 
+   677: late numbering
+   678: lock dependent by _PurchaseOrder
+   679: etag dependent by _PurchaseOrder
+   680: authorization dependent by _PurchaseOrder
+   681: {
+>  682:   update;
+   683: 
+>  684:   field ( readonly : update ) PurchaseOrder;
+>  685:   field ( readonly : update ) PurchaseOrderItem;
+   686:   mapping for porder_return control porder_returnx corresponding
+   687:  {
+   688:    PurchaseOrder                  = ebeln;
+--
+   698:   association _PurOrdItmRetProcNxtPlant { create; }
+   699: }
+   700: 
+>  701: define behavior for R_PurOrdItmRetProcNxtPlantTP alias ItemReturnNextPlant
+   702: 
+   703: late numbering
+   704: lock dependent by _PurchaseOrder
+   705: etag dependent by _PurchaseOrder
+   706: authorization dependent by _PurchaseOrder
+   707: {
+>  708:   update;delete;
+   709: 
+   710: 
+>  711:   field ( readonly : update ) PurchaseOrder;
+>  712:   field ( readonly : update ) PurchaseOrderItem;
+>  713:   field ( readonly : update ) NumberOfNextPlants;
+   714:   mapping for mmpur_s_po_next_plant control mmpur_s_po_next_plantx corresponding
+   715:  {
+   716:    PurchaseOrder                  = ebeln;
+--
+   724: }
+   725: 
+   726: 
+>  727: define behavior for R_PurOrdItemDeliveryAddressTP alias DeliveryAddress
+   728: //implementation in class cl_mm_pur_po_bil_deliveryaddr unique
+   729: late numbering
+   730: lock dependent by _PurchaseOrder
+--
+   732: authorization dependent by _PurchaseOrder
+   733: {
+   734:   // create;
+>  735:   update;
+   736: 
+>  737:   field ( readonly : update ) DeliveryAddressID;
+>  738:   field ( readonly : update ) PurchaseOrder;
+>  739:   field ( readonly : update ) PurchaseOrderItem;
+   740:   mapping for mepoaddressdata control mepoaddressdatax corresponding
+   741:     {
+   742:       DeliveryAddressID            = addrnumber;
+--
+   795:   association _PurchaseOrder abbreviation PURCHASEORDER { }
+   796: }
+   797: 
+>  798: define behavior for R_PurOrdAccountAssignmentTP alias AccountAssignment
+   799: //implementation in class cl_mm_pur_po_bil_accountassign unique
+   800: late numbering
+   801: lock dependent by _PurchaseOrder
+--
+   803: authorization dependent by _PurchaseOrder
+   804: {
+   805:   // create;
+>  806:   update;
+   807: 
+>  808:   field ( readonly : update ) PurchaseOrder;
+>  809:   field ( readonly : update ) PurchaseOrderItem;
+>  810:   field ( readonly : update ) AccountAssignmentNumber;
+>  811:   field ( readonly ) IsDeleted;
+   812: 
+>  813:   //field ( readonly ) DocumentCurrency;
+   814:   //field ( features : instance ) DocumentCurrency;
+   815:   mapping for exkn control mepoaccounting_datax corresponding
+   816:     {
+--
+   860:   association _PurchaseOrder abbreviation PURCHASEORDER { }
+   861: }
+   862: 
+>  863: define behavior for R_PurOrderItemPricingElementTP alias PricingElement
+   864: //implementation in class cl_mm_pur_po_bil_pricing_elmnt unique
+   865: late numbering
+   866: lock dependent by _PurchaseOrder
+--
+   868: authorization dependent by _PurchaseOrder
+   869: {
+   870:   // create;
+>  871:   update ( features : instance );
+   872: 
+   873:   //  Static field control
+>  874:   field ( readonly : update ) PurchaseOrder;
+>  875:   field ( readonly : update ) PurchaseOrderItem;
+>  876:   field ( readonly : update ) PricingDocument;
+>  877:   field ( readonly : update ) PricingDocumentItem;
+>  878:   field ( readonly : update ) PricingProcedureStep;
+>  879:   field ( readonly : update ) PricingProcedureCounter;
+>  880:   field ( readonly ) PriceDetnExchangeRate;
+   881: 
+>  882:   //field ( readonly ) TransactionCurrency;
+   883:   field ( features : instance ) TransactionCurrency;
+   884: 
+>  885:   field ( readonly ) ConditionApplication;
+>  886:   field ( readonly ) PriceConditionDeterminationDte;
+>  887:   field ( readonly ) ConditionCalculationType;
+>  888:   field ( readonly ) ConditionBaseValue;
+>  889:   field ( readonly ) ConditionCategory;
+>  890:   field ( readonly ) ConditionIsForStatistics;
+>  891:   field ( readonly ) PricingScaleType;
+   892:   field ( readonly ) IsRelevantForAccrual;
+   893:   field ( readonly ) CndnIsRelevantForInvoiceList;
+   894:   field ( readonly ) ConditionOrigin;
+
+... showing first 100 of 150 matches. Narrow your pattern.

@@ -1,0 +1,52 @@
+
+
+interface;
+
+with privileged mode;
+use draft;
+define behavior for I_MATERIALDOCUMENTTP alias MaterialDocument
+
+{
+  use create;
+  use update;
+  use delete;
+
+  use action Edit;
+  use action Activate;
+  use action Discard;
+  use action Resume;
+
+  use action Cancel;
+  use action Prepare;
+
+  use association _MaterialDocumentItem { with draft; create; }
+
+  use event Created  deep parameter D_MaterialDocumentCreated_2;
+
+  use event Canceled deep parameter D_MaterialDocumentCanceled_2;
+}
+
+
+define behavior for I_MaterialDocumentItemTP alias MaterialDocumentItem
+{
+
+  use update;
+  use delete;
+
+  use action Cancel;
+
+  use association _MaterialDocumentHeader { with draft; }
+
+  use association _SerialNumber { with draft; create; }
+}
+define behavior for I_MaterialDocItemSerialNoTP alias MaterialDocumentItemSerialNo
+{
+
+  use update;
+  use delete;
+
+  use association _MaterialDocumentItem { with draft; }
+
+  use association _MaterialDocumentHeader { with draft; }
+
+}

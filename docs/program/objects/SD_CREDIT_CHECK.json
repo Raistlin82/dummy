@@ -368,7 +368,111 @@
     "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "TO_CONFIRM",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "A con I_CreditManagementAccount + somma di I_CreditExposureItem e application job (C1 RELEASED). Categorie standard documentate; mappatura non documentata: ipotesi SKFOR ≈ 200, SSOBL ≈ 300, SAUFT ≈ 100 (+400/500) — totale = somma delle categorie non statistiche; da confermare sul customizing.",
+    "toVerify": [
+      "Confermare sul customizing (Define Liability Categories / UKMCOMM_TYPES) l'ipotesi SKFOR ≈ 200, SSOBL ≈ 300, SAUFT ≈ 100 (+400/500), o direttamente l'equivalenza del totale con la somma delle categorie non statistiche; FSCM attivo; KKBER → CreditSegment."
+    ],
+    "commitment": "Evidenza: lettura del customizing UKMCOMM_TYPES; confronto dei totali con il credit management in sviluppo; conferma del responsabile credito.",
+    "decisions": [
+      "D_CREDIT_MGMT (aggiornata), D_ABAP_CLOUD_TARGET, D_UI_REPORTS."
+    ],
+    "sources": [
+      "[CR] I_CreditExposureItem (DDLS) — stato di rilascio e DDL letti sul sistema S4H il 2026-12-10",
+      "[CR] I_CreditExposureTotal, I_CreditExposureCategory(+Text), DTEL/DOMA UKM_COMM_TYP, TABL UKMCOMM_TYPES — letti sul sistema S4H il 2026-12-10",
+      "[SIMPLIFICATION_ITEM] Simplification List 1511 FPS02, Credit Management — https://help.sap.com/doc/pdfa4322f56824ae221e10000000a4450e5/1511%20002/en-US/SIMPL_OP1511_FPS02.pdf (nota 2270544 «S4TWL - Credit Management» citata, non letta); ID del SI per la 2025 non ottenuto",
+      "[HELP] CDS Views for Receivables Management — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/ef6799c84da64eb3aa51ba8b4eed8d3c.html?version=2025.002",
+      "[CR] IF_APJ_DT_EXEC_OBJECT, IF_APJ_RT_EXEC_OBJECT, CL_APJ_RT_API, CL_APJ_DT_CREATE_CONTENT — letti sul sistema S4H il 2026-12-10"
+    ],
+    "fieldMap": [
+      {
+        "from": "KNKK-KUNNR",
+        "to": "I_CreditExposureItem.BusinessPartner / I_CreditManagementAccount.BusinessPartner (cliente → BP: ipotesi CVI)",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md; docs/program/research/CC_POTENTIAL_REVIEW/I_CREDITEXPOSUREITEM.ddls.txt"
+      },
+      {
+        "from": "KNKK-KKBER (parametro p_kkber)",
+        "to": "CreditSegment (mappatura area → segmento da definire)",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md"
+      },
+      {
+        "from": "KNKK-KLIMK (> 0)",
+        "to": "I_CreditManagementAccount.CustomerCreditLimitAmount (CreditLimitIsZero disponibile)",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md"
+      },
+      {
+        "from": "KNKK-SKFOR",
+        "to": "SOMMA ExposureAmount con categoria «partite aperte» — LACUNA: valore non letto",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_CREDITEXPOSUREITEM.ddls.txt, TABL-UKMCOMM_TYPES.txt"
+      },
+      {
+        "from": "KNKK-SSOBL",
+        "to": "SOMMA ExposureAmount con categoria «impegni speciali» — LACUNA: valore non letto",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/TABL-UKMCOMM_TYPES.txt"
+      },
+      {
+        "from": "KNKK-SAUFT",
+        "to": "SOMMA ExposureAmount con categoria «ordini aperti» — LACUNA: valore non letto",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/TABL-UKMCOMM_TYPES.txt"
+      },
+      {
+        "from": "SKFOR+SSOBL+SAUFT (totale)",
+        "to": "candidato: SOMMA di ExposureAmount su tutte le categorie con statistical_val vuoto (da provare)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/TABL-UKMCOMM_TYPES.txt (campo statistical_val)"
+      },
+      {
+        "from": "job notturno (SM36/SM37)",
+        "to": "application job: IF_APJ_DT_EXEC_OBJECT / IF_APJ_RT_EXEC_OBJECT",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/INTF-IF_APJ_*.api-state.json"
+      },
+      {
+        "from": "KNKK-SKFOR (revisione, 2° giro)",
+        "to": "categoria '200' (ipotesi)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §2"
+      },
+      {
+        "from": "KNKK-SSOBL (revisione, 2° giro)",
+        "to": "categoria '300' (ipotesi)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §2"
+      },
+      {
+        "from": "KNKK-SAUFT (revisione, 2° giro)",
+        "to": "categoria '100' (+ '400', '500': ipotesi)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §2"
+      },
+      {
+        "from": "SKFOR+SSOBL+SAUFT",
+        "to": "somma di ExposureAmount su 100, 200, 300, 400, 500 (categorie non statistiche; ipotesi)",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §2"
+      }
+    ],
+    "realGaps": [
+      "KNKK-SKFOR/SSOBL/SAUFT → categorie: solo ipotesi (200 / 300 / 100 +400/500), non documentata"
+    ],
+    "dossier": "docs/program/objects/SD_CREDIT_CHECK.md",
+    "round2": {
+      "date": "2026-12-10",
+      "source": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md",
+      "answerChanged": false,
+      "note": "Secondo giro: categorie standard documentate (100, 200, 300, 400, 500); SAUFT non documentato. Ipotesi (ricercatore e mia, non documentata): SKFOR ≈ 200, SSOBL ≈ 300, SAUFT ≈ 100, con 400/500 più vicini al valore di vendita (SAUFT) che ai crediti. Per questa unità conta il totale SKFOR+SSOBL+SAUFT: la somma di tutte le categorie non statistiche resta il candidato più semplice. Risposta invariata: TO_CONFIRM, livello A.",
+      "sources": [
+        "[HELP] Liability Categories (S/4HANA on-premise 2025 FPS02) — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/7b24a64d9d0941bda1afa753263d9e39/c4cec0e941fb4163959cb7d9916c0256.html; Credit Exposure Category (S/4HANA Cloud 2608.500) — https://help.sap.com/docs/SAP_S4HANA_CLOUD/918bca53037f408f91a2295d04ac16bc/4afbe04131d54863868d5afd7c6d6ba3.html",
+        "[HELP] BI Content 7.57, campi KNKK — https://help.sap.com/docs/BI_CONTENT_757/a8bf810ad0e94bb4a6527e93881dab18/607d895360b93d58e10000000a174cb4.html"
+      ]
+    },
+    "reasonRound1": "KNKK → I_CreditManagementAccount (limite) + somma di I_CreditExposureItem (C1 RELEASED); il job notturno → application job (IF_APJ_*, C1 RELEASED). Vuoto reale: categorie di esposizione per SKFOR, SSOBL, SAUFT (customizing UKMCOMM_TYPES non letto).",
+    "toVerifyRound1": [
+      "Categorie (UKMCOMM_TYPES.comm_typ, flag statistical_val) che corrispondono a SKFOR, SSOBL e SAUFT; in alternativa somma di tutte le categorie non statistiche (equivalenza da provare).",
+      "FSCM attivo (D_CREDIT_MGMT) e mappatura KKBER → CreditSegment; soglia % per segmento."
+    ]
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",

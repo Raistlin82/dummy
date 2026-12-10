@@ -7,7 +7,8 @@
 - **Strada:** `ON_STACK_LEVEL_A`
 - **Stato nel registro:** TO_ADAPT
 - **Decisioni comuni:** D_ABAP_CLOUD_TARGET, D_UI_REPORTS
-- **Revisione A-02:** da fare
+- **Revisione A-02:** fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **TO_CONFIRM (da confermare)**, livello proposto A → livello dopo la revisione **A**. Motivo: BKPF → I_JournalEntry (C1 RELEASED); BSTAT 'V' (parcheggiato, letto nel dominio) → AccountingDocumentCategory = 'V'. Copertura da provare: che I_JournalEntry esponga le testate dei documenti parcheggiati (DDL completo non letto).
+- **Revisione A-02 (secondo giro, 2026-12-10):** risposta invariata **TO_CONFIRM**, livello dopo la revisione **A**. Motivo aggiornato: Successore cambiato: i documenti parcheggiati hanno una vista rilasciata dedicata (I_ParkedOplAcctgDocument, A nel repository) al posto di I_JournalEntry, la cui documentazione non cita i parcheggiati. Vuoto reale: campi e API_STATE di I_ParkedOplAcctgDocument non letti sul sistema (mappa per nomi attesi).
 - **Contesto:** analisi «WOLF - Analisi Dicembre RUN 1» (89db08dd-9c82-43ba-8b25-158f57b71039), sistema S4H (SAP S/4HANA 2025 FPS01 on-premise), simulazione in sola lettura, letture SAP del 2026-12-10. Scheda: `docs/program/objects/FI_YEAR_END_CLOSE.json`.
 
 ## Analisi funzionale (processo di business, chi la usa, quando, impatti)
@@ -70,6 +71,22 @@ Impatti: supporta la chiusura annuale: nella versione nuova serve il corrisponde
 **Aggiunte di CR_ESTIMATE (risposte del ricercatore: docs/program/research/CR_ESTIMATE-researcher.md, lette il 2026-12-10):**
 - **[GUIDE] abap2UI5 — installazione per la produzione: https://github.com/abap2UI5/docs/blob/main/docs/get_started/quickstart.md (release: https://github.com/abap2ui5/abap2ui5/releases/)** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: abapGit nel sistema; pull di una release (non main) in un pacchetto trasportabile «con Productive Usage»; classe handler che implementa if_http_service_extension e chiama z2ui5_cl_ui5_http_handler=>run (unico punto dove conta Standard/ABAP Cloud); nodo SICF nella Handler List, attivato e provato con «Test Service». Ruoli e SAP_BASIS minimo non documentati. Perché conta per l'unità: la UI primaria dell'unità dipende dall'installazione per la produzione da parte di Basis: attività preliminare una volta per sistema (framework 1,5–3,5 gg), fuori dall'impegno dell'unità.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[CR] Dominio BSTAT e I_JournalEntry.AccountingDocumentCategory — letti sul sistema S4H il 2026-12-10**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW/DOMA-BSTAT.txt; docs/program/research/CR_DISCOVER/05-successors/I_JOURNALENTRY.elements.txt (r. 49, 94)
+  - Estratto: Valore fisso V = «Vorerfaßter Beleg» (documento preacquisito/parcheggiato); W e Z altri stati di parcheggio; I_JournalEntry espone AccountingDocumentCategory e ParkedByUser.
+  - Perché conta per l'unità: BKPF-BSTAT = 'V' ha un campo nel successore rilasciato.
+
+**Aggiunte della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md):**
+
+- **[CR] Repository SAP/abap-atc-cr-cv-s4hc e SAP Help — I_ParkedOplAcctgDocument e viste di posizione — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/d339c2b9a6314e308e96e92635ef61f4.html; I_JournalEntry — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/bc3ccd578b90a856e10000000a44147b.html; Support Content «Parking tables overview» https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361880236.html**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §6, letto dal ricercatore il 2026-12-10
+  - Estratto: Released A (FI-FIO-GL-IS): I_PARKEDOPLACCTGDOCUMENT, I_PARKEDOPLACCTGDOCITEM, …GLITEM, …ASSETITEM, …PYBLSITEM, …RBLSITEM. I_JournalEntry: «all details of an accounting document header (database table BKPF)», i parcheggiati non sono citati. Parcheggiati: BKPF con BSTAT='V', dati in VBKPF/VBSEG*. I_ParkedJournalEntry non esiste.
+  - Perché conta per l'unità: Esiste una vista rilasciata dedicata ai documenti parcheggiati: diventa il successore primario di FI_YEAR_END_CLOSE.
+
+
+
 ## Rilievi ATC (check e messaggio, priorità, quick fix, soluzione progettata)
 
 **L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED, risultato salvato 0DE2667E7C3A1FE1BD947B50397FC208 con objectCount 0, 72 oggetti in 4 lotti più singoli, formati structured e legacy): i rilievi ATC di questa unità sono **sconosciuti, non zero**. Causa non accertata (possibili: la variante non si applica a oggetti in ABAP Standard, configurazione ATC): da far verificare a una persona in transazione ATC. Il controllo di sintassi non dà errori reali per questa unità. Quick fix: nessuno (nessun finding ATC; i quick fix provati sugli avvisi di sintassi di altre unità non hanno dato proposte).
@@ -99,6 +116,55 @@ Impatti: supporta la chiusura annuale: nella versione nuova serve il corrisponde
 4. **Strada.** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (lettura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json. (Percorso letto a mano dalla matrice delle decisioni: il resolver non è stato eseguito.)
 5. **Cosa lo rende provvisorio.** ATC non processato; nessun pacchetto ABAP Cloud approvato; nessun dato d'uso; owner non noto.
 - **Dopo la revisione:** lacuna BSTAT chiusa (BKPF-BSTAT → I_JournalEntry.AccountingDocumentCategory); semantica di 'V' da verificare.
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: TO_CONFIRM (da confermare) — livello proposto A → livello dopo la revisione A.**
+
+1. Fatti nuovi: dominio BSTAT letto: V = documento preacquisito (parcheggiato); I_JournalEntry espone AccountingDocumentCategory (e ParkedByUser): la lacuna di campo è chiusa.
+2. Resta una verifica di copertura (non di campo): se la vista filtra i documenti parcheggiati, il report non vede le righe. Il livello A non cambia: la fonte è rilasciata; cambierebbe solo la vista da usare.
+
+**Punti da verificare (il livello resta A):**
+- Copertura delle righe: I_JournalEntry restituisce i documenti con AccountingDocumentCategory = 'V' (parcheggiati)? Il DDL completo della vista non è stato letto (solo elenco elementi).
+
+**Impegno nell'evidenza:** Evidenza: lettura della DDLS I_JournalEntry o prova in sviluppo con un documento parcheggiato; in alternativa vista rilasciata dei documenti parcheggiati da cercare. La conferma e il trade-off li fa il programma Clean Core in CRW_APPROVE.
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| BKPF-BUKRS | I_JournalEntry.CompanyCode | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-GJAHR | I_JournalEntry.FiscalYear | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-BSTAT | [discover] nessun campo diretto — **chiusa dalla revisione**: vedi la riga «BKPF-BSTAT = 'V' (revisione)» | lacuna di campo chiusa (DOMA-BSTAT letto); resta la verifica di copertura delle righe |
+| BKPF-BLART | I_JournalEntry.AccountingDocumentType | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-BLDAT | I_JournalEntry.DocumentDate | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-USNAM | I_JournalEntry.AccountingDocCreatedByUser | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-BSTAT = 'V' (revisione) | I_JournalEntry.AccountingDocumentCategory = 'V' (valore fisso del dominio BSTAT: «Vorerfaßter Beleg»); copertura delle righe da provare | docs/program/research/CC_POTENTIAL_REVIEW/DOMA-BSTAT.txt; docs/program/research/CR_DISCOVER/05-successors/I_JOURNALENTRY.elements.txt |
+
+**Vuoti reali dopo la lettura:** nessun campo mancante; resta una verifica di copertura: che I_JournalEntry restituisca le testate con AccountingDocumentCategory = 'V'.
+
+### Ragionamento della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md)
+
+1. Secondo giro: la documentazione di I_JournalEntry parla della testata BKPF e non cita i parcheggiati; esistono viste rilasciate dedicate (I_ParkedOplAcctgDocument e posizioni, FI-FIO-GL-IS, A nel repository). Il successore primario passa a I_ParkedOplAcctgDocument: il report legge solo i parcheggiati, quindi la vista dedicata è la scelta naturale; I_JournalEntry con AccountingDocumentCategory = 'V' resta alternativa.
+2. Risposta invariata (TO_CONFIRM, livello A), ma il punto cambia: non più la copertura di I_JournalEntry, bensì la lettura dei campi e dello stato sul sistema della nuova vista (non letti: mappa per nomi attesi, ipotesi).
+
+**Punti da verificare aggiornati (il livello resta A):**
+- Leggere sul sistema S4H DDL e API_STATE di I_ParkedOplAcctgDocument (campi attesi: CompanyCode, FiscalYear, AccountingDocument, AccountingDocumentType, DocumentDate, utente che ha parcheggiato) e confermare che copra BKPF con BSTAT = 'V'.
+
+**Impegno nell'evidenza aggiornato:** Evidenza: SAPRead della DDLS I_ParkedOplAcctgDocument e del suo API_STATE su S4H; mappa campo per campo aggiornata.
+
+#### Mappa campo per campo — righe aggiunte nel secondo giro (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| BKPF (BSTAT = 'V') | I_ParkedOplAcctgDocument (vista dei soli documenti parcheggiati; filtro BSTAT implicito — da verificare nel DDL) | docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §6 |
+| BKPF-BUKRS / GJAHR | I_ParkedOplAcctgDocument.CompanyCode / FiscalYear — nome atteso, DDL non letto (ipotesi) | docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §6 |
+| BKPF-BELNR | …AccountingDocument — nome atteso (ipotesi) | docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §6 |
+| BKPF-BLART / BLDAT | …AccountingDocumentType / DocumentDate — nomi attesi (ipotesi) | docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §6 |
+| BKPF-USNAM | utente che ha parcheggiato — nome del campo non noto (LACUNA da chiudere con la lettura del DDL) | docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §6 |
+| (alternativa) BKPF-BSTAT = 'V' | I_JournalEntry.AccountingDocumentCategory = 'V' (copertura non documentata) | docs/program/research/CC_POTENTIAL_REVIEW/DOMA-BSTAT.txt |
+
+
 
 ## Opzioni (punteggi 1–5, 5 = migliore; nessun peso; ordinale: la prima è la firstOption)
 
@@ -153,6 +219,20 @@ Impatti: supporta la chiusura annuale: nella versione nuova serve il corrisponde
 - **Non comprende:** le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET, D_UI_REPORTS); l'installazione di abap2UI5 per la produzione da parte di Basis (attività preliminare a parte nel riepilogo, 2–5 gg una volta per sistema); il collaudo dei responsabili di processo.
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `ON_STACK_LEVEL_A_ABAP2UI5` — On-stack livello A con interfaccia abap2UI5 | 4 | 4 | 4 | 3 | 2 | 3 | 4 |
+| 2 | `ON_STACK_LEVEL_A_RAP_FIORI` — On-stack livello A con RAP e Fiori elements | 5 | 2 | 3 | 4 | 3 | 5 | 2 |
+| 3 | `SIDE_BY_SIDE_BTP` — Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma) | 4 | 1 | 2 | 2 | 1 | 4 | 1 |
+
+**Fonti dei punteggi:**
+- Punteggi invariati rispetto alla stima (tabella sopra). Fonti: Livello — Cosa dice SAP: stato di rilascio dei successori letto sul sistema (05-successors, 09-followup e, dove citato, CC_POTENTIAL_REVIEW), confermato da questa revisione; Impegno, Rischio, Impatto business, Dipendenze, Sostenibilità upgrade, Costo — ipotesi (invariati dalla stima CR_ESTIMATE).
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato.
+
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.
@@ -166,12 +246,21 @@ Impatti: supporta la chiusura annuale: nella versione nuova serve il corrisponde
 - **Interfaccia abap2UI5 / RAP e Fiori elements:** entrambe sono opzioni punteggiate qui sopra; non è una scelta scartata ma una decisione comune aperta sull'interfaccia dei report.
 - **SIDE_BY_SIDE_BTP:** punteggiata ma dietro: nessun requisito la richiede (utenti non SAP, più sistemi, ciclo indipendente).
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- STANDARD_FIRST (FBV0): non punteggiato, nessuna fonte.
+
+
 ## Decisione comune (la decisione di decisions.json da cui dipende, oppure perché resta un caso singolo)
 
 - **D_ABAP_CLOUD_TARGET** — Pacchetto ABAP Cloud di destinazione e versione linguistica (stato: OPEN). Domanda: Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard. Raccomandazione dell'analisi: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC. Chi decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente.
 - **D_UI_REPORTS** — Interfaccia dei report interni: abap2UI5 o RAP + Fiori elements (stato: OPEN). Domanda: Come si sostituiscono schermata di selezione, WRITE/ALV e dynpro dei report (ABAP Cloud non ammette report, WRITE, ALV classica né dynpro)? abap2UI5 è installato in sviluppo nei package locali $ABAP2UI5_* (non trasportabili); per la produzione serve l'installazione da parte di Basis. Raccomandazione dell'analisi: ABAP2UI5 per i report di utilità interna; RAP + Fiori elements per le app di business; STANDARD dove la parità è provata. Prima: Basis conferma la strada di installazione di abap2UI5 per la produzione. Chi decide: Architetto (A-02), Basis e responsabili di processo.
 
 L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori dal programma; va in wave dopo le decisioni indicate.
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_ABAP_CLOUD_TARGET, D_UI_REPORTS.
+- Non è un caso singolo: il punto da verificare si chiude con l'evidenza indicata e con le decisioni comuni; poi l'unità entra in wave.
+
 
 ## Dubbi (cosa non si è potuto verificare e cosa servirebbe)
 
@@ -184,3 +273,11 @@ L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori
 
 **Aggiornamento dopo le letture di follow-up (2026-12-10):** Lacuna invariata: nessun campo diretto [**superato:** BSTAT → I_JournalEntry.AccountingDocumentCategory] per BSTAT = V; I_JournalEntry espone ParkedByUser (letto). Semantica del documento parcheggiato da verificare.
 - **Dopo la revisione:** Semantica del valore 'V' (documento parcheggiato) e se i documenti parcheggiati sono esposti da I_JournalEntry.
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Copertura dei documenti parcheggiati in I_JournalEntry.
+
+**Aggiunte della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md):**
+- DDL e API_STATE di I_ParkedOplAcctgDocument non letti sul sistema S4H (solo repository e SAP Help).
+
+

@@ -252,7 +252,48 @@
     "Il richiamo remoto del modulo è dichiarato solo dal commento nel codice: l'attributo non è verificato.",
     "I segnali di non uso sono deboli e non discriminanti: l'assenza di chiamanti statici vale per quasi tutto il perimetro, le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e il controllo di sintassi passa per tutti. L'unità è solo una candidata alla verifica nel programma di decommissioning, non un esito."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "Removed",
+    "levelAfter": "Removed",
+    "levelIfKept": "A (tipo di stock '01' confermato)",
+    "reason": "Candidato al ritiro confermato, ma solo dopo D_RFC_CONSUMERS: è una RFC verso il vecchio WMS (ACME_WMS_OLD) e un'interfaccia esposta non si ritira sul solo livello di estensibilità. Se mantenuto: A con I_MaterialStock_2, InventoryStockType '01' ora confermato.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_USAGE_DATA, D_RFC_CONSUMERS."
+    ],
+    "sources": [
+      "[CR] I_InventoryStockType e dominio NSDM_LBBSA — letti sul sistema S4H il 2026-12-10"
+    ],
+    "fieldMap": [
+      {
+        "from": "MARD-LABST",
+        "to": "I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit da SOMMARE sulle chiavi d'interesse (la vista è granulare per data di registrazione) filtrando InventoryStockType (libero utilizzo)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MARD-MATNR",
+        "to": "I_ProductStorageLocationBasic.Product (associazione _Product)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MARD-WERKS",
+        "to": "I_ProductStorageLocationBasic.Plant (associazione _Plant)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MARD-LABST (revisione)",
+        "to": "SUM(I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit) con InventoryStockType = '01' (valore confermato) e InventorySpecialStockType = ''",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/DOMA-NSDM_LBBSA.txt"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/OB_UNUSED_RFC.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ANY_TO_REMOVED",

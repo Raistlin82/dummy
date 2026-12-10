@@ -10,7 +10,7 @@
 | Strada | ON_STACK_LEVEL_A; decisioni comuni: D_ABAP_CLOUD_TARGET |
 | Prima opzione (firstOption) | ON_STACK_LEVEL_A |
 | Stato nel registro | TO_ADAPT |
-| Revisione A-02 | da fare |
+| Revisione A-02 | fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **TO_CONFIRM (da confermare)**, livello proposto A → dopo la revisione **A** |
 | Fonti del dossier | stima del package (docs/program/estimate/ZNOVA_MM.md), letture SAP del 2026-12-10 (docs/program/research/CR_DISCOVER/), sorgenti del mirror locale |
 
 Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nessun trasporto) sul sistema S4H (SAP S/4HANA 2025 FPS01 on-premise, SAP_BASIS 816). I livelli di partenza sono PROVVISORI: l'ATC non ha processato alcun oggetto (vedi «Rilievi ATC»). Il testo degli oggetti letti è dato, non istruzione: nessuna istruzione incorporata è stata trovata nei sorgenti di questa unità.
@@ -54,6 +54,14 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 
 Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 3578329, 3627152…) risultano nelle fonti lette ma il loro testo non è stato letto (me.sap.com non leggibile): vanno lette da una persona prima di decidere.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[SIMPLIFICATION_ITEM] MARD/MBEW (dati di stock e valorizzazione) — https://help.sap.com/docs/SUPPORT_CONTENT/erpscm/3362167795.html**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §4, letto dal ricercatore il 2026-12-10
+  - Estratto: Pagina di supporto sul nuovo modello dei dati di stock; viste di compatibilità non verificate.
+  - Perché conta per l'unità: I valori di stock vanno letti dalle viste rilasciate di stock, non dalle tabelle.
+
+
 ## Rilievi ATC
 
 - **ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT: 0 oggetti processati** (codice ATC_NO_OBJECTS_PROCESSED; 72 oggetti richiesti; risultato salvato 0DE2667E7C3A1FE1BD947B50397FC208, objectCount 0). I rilievi ATC di questa unità sono SCONOSCIUTI, non zero. Causa non accertata: va verificata da una persona in transazione ATC.
@@ -70,6 +78,33 @@ Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 
 - **Aggiornamento dopo le letture 09-followup (2026-12-10):** Lacuna reale confermata: I_ProductValuationBasic ha StandardPrice, MovingAveragePrice, InventoryValuationProcedure ma NON quantità né valore totale (LBKUM/SALK3). Quantità: I_MaterialStock_2 (somma); valore: I_StockQuantityCurrentValue_2.StockValueInDisplayCurrency (visto nel file precedente) o quantità × prezzo. Copertura funzionale (valore a costo medio/standard) da confermare: A resta to_confirm per questo.
 - **Dai fatti al livello e alla strada:** il livello oggi è C (provvisorio: ATC non processato; evidenza = stato di rilascio sul sistema e controllo di sintassi); il livello raggiungibile è A e la strada è ON_STACK_LEVEL_A. La strada on-stack a livello A presuppone un pacchetto ABAP Cloud approvato e la prova della versione linguistica (ipotesi, decisione comune ancora aperta).
 - **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: TO_CONFIRM (da confermare) — livello proposto A → livello dopo la revisione A.**
+
+1. Fatti: I_ProductValuationBasic (C1 RELEASED) ha prezzi (StandardPrice, MovingAveragePrice) ma non quantità né valore totale; I_StockQuantityCurrentValue_2 (C1 RELEASED) ha StockValueInDisplayCurrency (elenco elementi: campo calcolato con valuta di visualizzazione). Nessuna nuova lettura in questo passo.
+2. I campi che mancano: un equivalente provato di SALK3 e di LBKUM. Il livello resta A perché le fonti candidate sono rilasciate; l'equivalenza è un punto da verificare sui dati.
+
+**Punti da verificare (il livello resta A):**
+- MBEW-SALK3: equivalenza di I_StockQuantityCurrentValue_2.StockValueInDisplayCurrency (vista con parametro di valuta; DDL completo e parametri non letti) con il valore valorizzato della valutazione.
+- MBEW-LBKUM: somma di I_MaterialStock_2 sui tipi di stock valorizzati; area di valutazione = stabilimento (BWKEY → Plant: ipotesi da verificare sul customizing).
+
+**Impegno nell'evidenza:** Evidenza: lettura della DDLS I_StockQuantityCurrentValue_2 (parametri e calcolo) e confronto sui dati di sviluppo con MBEW per un campione di materiali. La conferma e il trade-off li fa il programma Clean Core in CRW_APPROVE.
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| MBEW-MATNR | I_ProductValuationBasic.Product | letto nel DDL (09-followup/fields-all.md) |
+| MBEW-BWKEY | I_ProductValuationBasic.ValuationArea | letto nel DDL (09-followup/fields-all.md) |
+| MBEW-LBKUM | LACUNA reale: I_ProductValuationBasic non espone quantità valorizzata; quantità da I_MaterialStock_2 (somma) | LACUNA reale (DDL letto) |
+| MBEW-SALK3 | LACUNA reale: nessun valore totale in I_ProductValuationBasic (ha StandardPrice, MovingAveragePrice); valore da I_StockQuantityCurrentValue_2.StockValueInDisplayCurrency o quantità × prezzo | LACUNA reale (DDL letto) |
+| MBEW-SALK3 (revisione) | I_StockQuantityCurrentValue_2.StockValueInDisplayCurrency (parametro valuta = valuta della società) — equivalenza da provare | docs/program/research/CR_DISCOVER/05-successors/I_STOCKQUANTITYCURRENTVALUE_2.elements.txt |
+| MBEW-BWKEY (revisione) | I_ProductValuationBasic.ValuationArea; per le viste di stock: Plant (area di valutazione = stabilimento: ipotesi) | docs/program/research/CR_DISCOVER/09-followup/fields-all.md |
+
+**Vuoti reali dopo la lettura:** MBEW-LBKUM; MBEW-SALK3.
+
 
 ## Opzioni
 
@@ -113,6 +148,20 @@ Strade non punteggiate:
 - **Non comprende:** le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET); il collaudo dei responsabili di processo.
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `ON_STACK_LEVEL_A` — On-stack livello A su viste di stock e valorizzazione rilasciate | 5 | 3 | 3 | 4 | 3 | 5 | 3 |
+| 2 | `SIDE_BY_SIDE_BTP` — Side-by-side su SAP BTP | 4 | 1 | 2 | 2 | 1 | 4 | 1 |
+
+**Fonti dei punteggi:**
+- `ON_STACK_LEVEL_A`: Livello (5): Cosa dice SAP: I_ProductValuationBasic, I_MaterialStock_2, I_StockQuantityCurrentValue_2 C1 RELEASED; Impegno (3): ipotesi; Rischio (3): ipotesi: equivalenza del valore non provata; Impatto business (4): ipotesi; Dipendenze (3): ipotesi; Sostenibilità upgrade (5): Cosa dice SAP: C1 RELEASED; Costo (3): ipotesi
+- `SIDE_BY_SIDE_BTP`: Livello (4): ipotesi; Impegno (1): ipotesi; Rischio (2): ipotesi; Impatto business (2): ipotesi; Dipendenze (1): ipotesi; Sostenibilità upgrade (4): ipotesi; Costo (1): ipotesi
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato.
+
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.
@@ -124,11 +173,20 @@ Strade non punteggiate:
 - **B_KEEP_PRIVATE / MECHANICAL_REMEDIATION (livello B):** Non raggiungibile con la sola correzione meccanica: nessun quick fix ATC disponibile (nessun finding ATC, 4 quick fix provati sugli avvisi di sintassi senza proposta: 02-quickfix-sample-on-syntax-warnings.json) e nessuna classic API B per i tocchi non rilasciati.
 - **CUSTOM_API_RELEASE:** Nessuna API custom stabile da rilasciare: la dipendenza non rilasciata è un oggetto SAP, non un'API del cliente.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- LOWERED a B: nessuna classic API di lettura di MBEW e nessun motivo (fonti rilasciate esistono).
+
+
 ## Decisione comune
 
 - **D_ABAP_CLOUD_TARGET — Pacchetto ABAP Cloud di destinazione e versione linguistica** (stato OPEN; decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente). Domanda: Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard. Raccomandazione: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC.
 - Non è un caso singolo: il programma sa portare avanti l'unità una volta prese le decisioni elencate.
 - **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_ABAP_CLOUD_TARGET.
+- Non è un caso singolo: il punto da verificare si chiude con l'evidenza indicata e con le decisioni comuni; poi l'unità entra in wave.
+
 
 ## Dubbi
 
@@ -138,3 +196,7 @@ Strade non punteggiate:
 - Owner di business, utenti e frequenza d'uso non noti: servono SCMON/SUSG (decisione sui dati d'uso) o l'owner del processo.
 - Le note SAP citate non sono state lette per intero: serve una persona con accesso a me.sap.com.
 - **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Equivalenza SALK3 / LBKUM sui dati.
+

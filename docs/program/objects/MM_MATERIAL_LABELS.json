@@ -324,7 +324,60 @@
     "Numero materiale a 18 caratteri a colonne fisse: dipende dalla decisione sul numero materiale esteso (40 caratteri).",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "TO_CONFIRM",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "MARD/MAKT → I_ProductStorageLocationBasic / I_ProductDescription (C1 RELEASED): campi coperti. Vuoto reale sull'uscita: la stampa a colonne fisse su stampante ad aghi (WRITE/spool) non ha una strada rilasciata letta in ABAP Cloud.",
+    "toVerify": [
+      "Canale di stampa delle etichette in ABAP Cloud: popup di stampa del browser dell'addon abap2UI5 ui-toolkit (non verificato per spool/etichette) o output management/moduli; e se la stampante ad aghi è ancora in uso."
+    ],
+    "commitment": "Evidenza: prova di stampa in sviluppo con il canale scelto e conferma del processo di magazzino.",
+    "decisions": [
+      "D_UI_REPORTS (canale di stampa), D_MATNR_LENGTH, D_ABAP_CLOUD_TARGET."
+    ],
+    "sources": [
+      "[HELP] Material Number Field Length Extension — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html (2025.002); nota 2267140 «S4TWL – Material Number Field Length Extension» citata, non letta"
+    ],
+    "fieldMap": [
+      {
+        "from": "MARD-MATNR",
+        "to": "I_ProductStorageLocationBasic.Product (associazione _Product)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MARD-WERKS",
+        "to": "I_ProductStorageLocationBasic.Plant (associazione _Plant)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MARD-LGORT",
+        "to": "I_ProductStorageLocationBasic.StorageLocation (associazione _StorageLocation)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MAKT-MAKTX",
+        "to": "I_ProductDescription.ProductDescription",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "MAKT-SPRAS",
+        "to": "I_ProductDescription.Language",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "WRITE a colonne fisse (80 colonne, MATNR 18)",
+        "to": "nessun campo: canale di stampa da definire (D_UI_REPORTS; D_MATNR_LENGTH per la colonna del materiale)",
+        "evidence": "docs/program/research/CR_ESTIMATE-researcher.md punto 2"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/MM_MATERIAL_LABELS.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",

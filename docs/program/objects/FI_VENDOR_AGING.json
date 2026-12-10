@@ -337,7 +337,63 @@
     "Equivalenza semantica tra ZFBDT + ZBD1T e le date della vista (DueCalculationBaseDate, NetDueDate).",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "BSIK/BSAK → I_OperationalAcctgDocItem (C1 RELEASED); DueCalculationBaseDate e CashDiscount1Days riproducono ZFBDT + ZBD1T; l'Unknown di oggi sparisce con la riscrittura.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET, D_UI_REPORTS."
+    ],
+    "sources": [
+      "[GUIDE] Community SAP (fonte secondaria, NON ufficiale): https://community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/new-data-architecture-in-sap-fi-on-s-4hana-cloud-what-every-functional/ba-p/14129021"
+    ],
+    "fieldMap": [
+      {
+        "from": "BSIK-LIFNR",
+        "to": "I_OperationalAcctgDocItem.Supplier",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSIK-ZFBDT",
+        "to": "I_OperationalAcctgDocItem.DueCalculationBaseDate (anche NetDueDate)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSIK-ZBD1T",
+        "to": "I_OperationalAcctgDocItem.CashDiscount1Days",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSIK-DMBTR",
+        "to": "I_OperationalAcctgDocItem.AmountInCompanyCodeCurrency",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSIK-SHKZG",
+        "to": "I_OperationalAcctgDocItem.DebitCreditCode",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSAK-AUGDT",
+        "to": "I_OperationalAcctgDocItem.ClearingDate",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSIK-BUKRS",
+        "to": "I_OperationalAcctgDocItem.CompanyCode",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/FI_VENDOR_AGING.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",

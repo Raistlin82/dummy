@@ -7,7 +7,8 @@
 - **Strada:** `ON_STACK_LEVEL_A`
 - **Stato nel registro:** TO_ADAPT
 - **Decisioni comuni:** D_ABAP_CLOUD_TARGET, D_UI_REPORTS
-- **Revisione A-02:** da fare
+- **Revisione A-02:** fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **TO_CONFIRM (da confermare)**, livello proposto A → livello dopo la revisione **A**. Motivo: Oggi D (UPDATE diretto di BKPF-XBLNR). A con EML Change su I_JournalEntryTP: DocumentReferenceID (xblnr1) è nel parametro Change; resta il «conflitto» sullo stato di D_JournalEntryChangeParameter (sistema NTBR-S cloud / repository D) e la modificabilità a runtime del riferimento su documenti registrati.
+- **Revisione A-02 (secondo giro, 2026-12-10):** risposta invariata **TO_CONFIRM**, livello dopo la revisione **A**; motivo invariato, fonti aggiunte.
 - **Contesto:** analisi «WOLF - Analisi Dicembre RUN 1» (89db08dd-9c82-43ba-8b25-158f57b71039), sistema S4H (SAP S/4HANA 2025 FPS01 on-premise), simulazione in sola lettura, letture SAP del 2026-12-10. Scheda: `docs/program/objects/FI_DUNNING_NOTES.json`.
 
 ## Analisi funzionale (processo di business, chi la usa, quando, impatti)
@@ -81,6 +82,34 @@ Impatti: è l'unico oggetto del package che scrive direttamente su una tabella S
 - **[CR] I_JOURNALENTRYTP (BDEF), D_JOURNALENTRYPOSTPARAMETER, BAPI_ACC_DOCUMENT_POST — stato di rilascio on-premise** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: I_JOURNALENTRYTP released, Clean Core A (S4CORE, AC-INT); D_JOURNALENTRYPOSTPARAMETER on-premise (BDEF e CDS_STOB) notToBeReleasedStable, Clean Core D «No API» (su public cloud la DDLS è released A); BAPI_ACC_DOCUMENT_POST notToBeReleased, Clean Core C (FUGR ACC9). BAPIACHE09/BAPIACGL09/BAPIACCR09 non trovate: confronto campo per campo non fatto. Perché conta per l'unità: la scrittura rilasciata su I_JournalEntryTP usa un parametro non rilasciato on-premise: il livello A va confermato (nessuna classic API B), impegno e rischio più alti.
 - **[HELP] Journal Entry — Post (cloud): https://help.sap.com/docs/SAP_S4HANA_CLOUD/ee9ee0ca4c3942068ea584d2f929b5b1/3b7c47d7546642f094ecf6890e373845.html (2602.00)** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: documentazione dell'azione Post per S/4HANA Cloud (public): non vale come prova per on-premise. Perché conta per l'unità: mostra il contratto previsto dell'azione; la differenza di rilascio on-premise resta da verificare.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[CR] I_JournalEntryTP (BDEF interfaccia e DDLS), R_JournalEntryTP (BDEF base) — letti sul sistema S4H il 2026-12-10**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW/I_JOURNALENTRYTP.ddls.api-state.json, R_JOURNALENTRYTP.bdef.txt, R_JOURNALENTRYTP.bdef.api-state.json; docs/program/research/CR_DISCOVER/05-successors/I_JOURNALENTRYTP.bdef.txt
+  - Estratto: BDEF e vista I_JournalEntryTP C1 RELEASED (cloud); la BDEF interfaccia espone use action Post, Reverse, Change e use function Validate («with privileged mode»); la base R_JournalEntryTP è NOT_RELEASED (si usa l'interfaccia). Post = static factory action con deep parameter D_JournalEntryPostParameter; Change con deep parameter D_JournalEntryChangeParameter.
+  - Perché conta per l'unità: È la scrittura rilasciata dei documenti contabili, al posto delle BAPI e degli UPDATE diretti.
+- **[CR] D_JournalEntryPostParameter, D_JournalEntryPostGLItemP, D_JournalEntryPostCurrencyAmtP, D_JournalEntryChangeParameter, D_JournalEntryChangeAPARItemP, D_JournalEntryReverseParameter — API_STATE letto sul sistema S4H il 2026-12-10**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRY*.api-state.json e .ddls.txt
+  - Estratto: Post e Change: C1 NOT_TO_BE_RELEASED_STABLE con useInSAPCloudPlatform=true (stato «non da rilasciare, stabile», usabile come tipo del parametro dell'azione rilasciata); Reverse: C1 RELEASED.
+  - Perché conta per l'unità: Fonte 1 del «conflitto»: sul sistema dell'analisi i parametri sono utilizzabili in ABAP Cloud.
+- **[CR] Repository degli oggetti rilasciati SAP/abap-atc-cr-cv-s4hc: D_JOURNALENTRYPOSTPARAMETER, D_JOURNALENTRYPOSTCURRENCYAMTP, D_JOURNALENTRYPOSTGLITEMP, D_JOURNALENTRYCHANGEPARAMETER, D_JOURNALENTRYCHANGEAPARITEMP; BAPI_ACC_DOCUMENT_POST/CHECK; BAPI_ACC_DOCUMENT_REV_POST**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §1, letto dal ricercatore il 2026-12-10
+  - Estratto: Parametri di Post e Change: notToBeReleasedStable, livello D «No API» on-premise. BAPI_ACC_DOCUMENT_POST e _CHECK: notToBeReleased, C. BAPI_ACC_DOCUMENT_REV_POST: classicAPI, B. Nessuna nota SAP ufficiale sul posting da ABAP Cloud on-premise trovata.
+  - Perché conta per l'unità: Fonte 2 del «conflitto»: per il repository il parametro è D; non esiste una classic API B per registrare né per modificare il documento.
+- **[GUIDE] Community SAP (fonte secondaria, NON ufficiale): https://community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/new-data-architecture-in-sap-fi-on-s-4hana-cloud-what-every-functional/ba-p/14129021**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §4, letto dal ricercatore il 2026-12-10
+  - Estratto: BSID/BSAD/BSIK/BSAK/BSIS: nuovo modello dati FI; ID del SI non ottenuto.
+  - Perché conta per l'unità: Conferma secondaria che le tabelle indice FI vanno sostituite dalle viste rilasciate.
+
+**Aggiunte della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md):**
+
+- **[HELP] ABAP Keyword Documentation, ABENABAP_RELEASE_CONTRACTS — https://help.sap.com/doc/abapdocu_cp_index_htm/CLOUD/en-US/ABENABAP_RELEASE_CONTRACTS.html (glossari ABENC1_CONTRACT_GLOSRY, ABENRAP_DERIVED_TYPE_GLOSRY)**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §1, letto dal ricercatore il 2026-12-10
+  - Estratto: Contratto C1: «This contract ensures a technically stable public interface for system-internal use. Existing visible components, for example parameters, elements, or CDS associations, must not be changed in an incompatible way.» Nessuna definizione di «notToBeReleasedStable» e nessuna pagina che confermi EML su Post/Change; il repository dà i parametri D «No API» (private_cloud; on_premise non riverificato in questo giro).
+  - Perché conta per l'unità: Il «conflitto» resta aperto: nessuna fonte SAP lo risolve; vale la prova di sintassi/ATC (D_JE_ACTION_PARAMS).
+
+
+
 ## Rilievi ATC (check e messaggio, priorità, quick fix, soluzione progettata)
 
 **L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED, risultato salvato 0DE2667E7C3A1FE1BD947B50397FC208 con objectCount 0, 72 oggetti in 4 lotti più singoli, formati structured e legacy): i rilievi ATC di questa unità sono **sconosciuti, non zero**. Causa non accertata (possibili: la variante non si applica a oggetti in ABAP Standard, configurazione ATC): da far verificare a una persona in transazione ATC. Il controllo di sintassi non dà errori reali per questa unità (l'include TOP controllato da solo dà l'errore G46, atteso per un include), ma segnala gli avvisi riportati sotto. Quick fix: nessuno (nessun finding ATC; i quick fix provati sugli avvisi di sintassi di altre unità non hanno dato proposte).
@@ -109,6 +138,40 @@ Impatti: è l'unico oggetto del package che scrive direttamente su una tabella S
 4. **Strada.** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (scrittura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json. (Percorso letto a mano dalla matrice delle decisioni: il resolver non è stato eseguito.)
 5. **Cosa lo rende provvisorio.** ATC non processato; nessun pacchetto ABAP Cloud approvato; nessun dato d'uso; owner non noto.
 - **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: TO_CONFIRM (da confermare) — livello proposto A → livello dopo la revisione A.**
+
+1. Fatti nuovi: letto D_JournalEntryChangeAPARItemP (posizioni cliente/fornitore modificabili: LastDunningDate, DunningLevel, DunningKey, DunningBlockingReason, AssignmentReference…) e lo stato dei parametri di Change: C1 NOT_TO_BE_RELEASED_STABLE, useInSAPCloudPlatform=true. DocumentReferenceID (xblnr1) del parametro di testata era già letto (09-followup/03-extra3).
+2. Il dato scritto oggi (BKPF-XBLNR, CHAR 16, tipo XBLNR1 nel programma) ha lo stesso elemento di dati del campo DocumentReferenceID del parametro Change: copertura di campo completa.
+3. Regola dell'analisi per un D che scrive dati SAP: scelta primaria la scrittura rilasciata al livello A, con impegno e rischio alti dichiarati. Il «conflitto» sullo stato del parametro è lo stesso di FI_POSTING → decisione comune D_JE_ACTION_PARAMS. Nessuna B: nessuna classic API per modificare la testata del documento è stata trovata dal ricercatore.
+4. Alternativa di processo: se lo scopo è la tracciabilità del sollecito, la cronologia standard del sollecito sulla partita (LastDunningDate, DunningLevel su I_OperationalAcctgDocItem) potrebbe rendere inutile la marcatura: da verificare col team incassi (non punteggiata, nessuna fonte SAP).
+
+**Punti da verificare (il livello resta A):**
+- Conflitto sullo stato di D_JournalEntryChangeParameter / D_JournalEntryChangeAPARItemP: prova di sintassi e ATC su una classe ABAP Cloud che esegue l'azione Change (decisione comune D_JE_ACTION_PARAMS).
+- Modificabilità di DocumentReferenceID su documenti già registrati (regole di modifica dei documenti del customizing FI) e scopo della marcatura «DUN<data>» rispetto alla cronologia standard dei solleciti (team incassi).
+
+**Impegno nell'evidenza:** Evidenza: esito sintassi/ATC della classe di prova; prova in sviluppo di Change su un documento registrato; conferma scritta del team incassi sullo scopo della marcatura. La conferma e il trade-off li fa il programma Clean Core in CRW_APPROVE.
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| BSID-BUKRS / BELNR / GJAHR | I_OperationalAcctgDocItem.CompanyCode / AccountingDocument / FiscalYear (filtro: posizioni cliente, ClearingDate vuota) | docs/program/research/CR_DISCOVER/09-followup/fields-all.md |
+| BSID-MADAT (filtro = data del giro) | I_OperationalAcctgDocItem.LastDunningDate | docs/program/research/CR_DISCOVER/09-followup/fields-all.md |
+| BKPF-BUKRS / BELNR / GJAHR (chiave dell'UPDATE) | chiave dell'istanza I_JournalEntryTP (CompanyCode, FiscalYear, AccountingDocument: attese; DDL di I_JournalEntryTP non tra le letture grezze) | docs/program/research/CR_DISCOVER/05-successors/I_JOURNALENTRY.elements.txt (chiavi della vista di lettura) |
+| BKPF-XBLNR (scrittura) | D_JournalEntryChangeParameter.DocumentReferenceID (xblnr1), azione Change | docs/program/research/CR_DISCOVER/09-followup/03-extra3-ddls-D_JOURNALENTRYCHANGEPARAMETER.txt (r. 8) |
+| BKPF-XBLNR (lettura del valore attuale) | I_JournalEntry.DocumentReferenceID | docs/program/research/CR_DISCOVER/05-successors/I_JOURNALENTRY.elements.txt |
+| (alternativa: dati di sollecito sulla partita) | D_JournalEntryChangeAPARItemP.LastDunningDate / DunningLevel / DunningKey | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYCHANGEAPARITEMP.ddls.txt |
+
+**Vuoti reali dopo la lettura:** nessuno.
+
+### Ragionamento della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md)
+
+1. Secondo giro: come FI_POSTING, nessun documento SAP conferma EML su Change con D_JournalEntryChangeParameter; il «conflitto» resta. Risposta invariata: TO_CONFIRM, livello A.
+
+
 
 ## Opzioni (punteggi 1–5, 5 = migliore; nessun peso; ordinale: la prima è la firstOption)
 
@@ -164,6 +227,20 @@ Impatti: è l'unico oggetto del package che scrive direttamente su una tabella S
 - **Aggiornamento dopo le risposte del ricercatore** (docs/program/research/CR_ESTIMATE-researcher.md, punto 5): il parametro dell'azione Post di I_JournalEntryTP è notToBeReleasedStable on-premise; lo stato on-premise del parametro dell'azione Change (D_JournalEntryChangeParameter) non è stato letto e potrebbe avere lo stesso limite: estremo alto alzato da 10 a 12.
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `ON_STACK_LEVEL_A_ABAP2UI5` — On-stack livello A: EML Change su I_JournalEntryTP + UI abap2UI5 | 5 | 2 | 2 | 4 | 2 | 4 | 2 |
+| 2 | `SIDE_BY_SIDE_BTP` — Side-by-side su SAP BTP | 4 | 1 | 2 | 2 | 1 | 4 | 1 |
+
+**Fonti dei punteggi:**
+- `ON_STACK_LEVEL_A_ABAP2UI5`: Livello (5): Cosa dice SAP: BDEF I_JournalEntryTP C1 RELEASED; parametro Change in «conflitto»; Impegno (2): ipotesi: 36+12 righe, UI da rifare (5–12 gg); Rischio (2): ipotesi: scrittura contabile su documenti registrati; conflitto sul parametro; Impatto business (4): ipotesi; Dipendenze (2): Fatto: D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_JE_ACTION_PARAMS aperte; Sostenibilità upgrade (4): ipotesi: abbassato a 4 per il parametro «non da rilasciare, stabile»; Costo (2): ipotesi
+- `SIDE_BY_SIDE_BTP`: Livello (4): ipotesi; Impegno (1): ipotesi; Rischio (2): ipotesi; Impatto business (2): ipotesi; Dipendenze (1): ipotesi; Sostenibilità upgrade (4): ipotesi; Costo (1): ipotesi
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato.
+
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.
@@ -177,6 +254,12 @@ Impatti: è l'unico oggetto del package che scrive direttamente su una tabella S
 - **Interfaccia abap2UI5 / RAP e Fiori elements:** entrambe sono opzioni punteggiate qui sopra; non è una scelta scartata ma una decisione comune aperta sull'interfaccia dei report.
 - **SIDE_BY_SIDE_BTP:** punteggiata ma dietro: nessun requisito la richiede (utenti non SAP, più sistemi, ciclo indipendente).
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- UPDATE diretto mantenuto: D, non ammesso come obiettivo.
+- LOWERED a B: nessuna classic API per modificare XBLNR trovata (ricercatore §1).
+- STANDARD_FIRST (cronologia del sollecito standard): non punteggiato, ipotesi senza fonte.
+
+
 ## Decisione comune (la decisione di decisions.json da cui dipende, oppure perché resta un caso singolo)
 
 - **D_ABAP_CLOUD_TARGET** — Pacchetto ABAP Cloud di destinazione e versione linguistica (stato: OPEN). Domanda: Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard. Raccomandazione dell'analisi: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC. Chi decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente.
@@ -184,6 +267,11 @@ Impatti: è l'unico oggetto del package che scrive direttamente su una tabella S
 
 L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori dal programma; va in wave dopo le decisioni indicate.
 - **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_JE_ACTION_PARAMS (nuova), D_ABAP_CLOUD_TARGET, D_UI_REPORTS.
+- Non è un caso singolo: il punto da verificare si chiude con l'evidenza indicata e con le decisioni comuni; poi l'unità entra in wave.
+
 
 ## Dubbi (cosa non si è potuto verificare e cosa servirebbe)
 
@@ -195,3 +283,13 @@ L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori
 
 **Aggiornamento dopo le letture di follow-up (2026-12-10):** Letto D_JournalEntryChangeParameter (R_JournalEntryTP, azione Change): DocumentReferenceID (xblnr1) e DocumentHeaderText sono modificabili → la scrittura di XBLNR è coperta da I_JournalEntryTP Change (confermato, non più to_confirm). BSID-MADAT → I_OperationalAcctgDocItem.LastDunningDate (letto). Livello D e percorso invariati. Resta da vedere solo se serve scrivere sulle posizioni (qui no).
 - **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Conflitto sullo stato dei parametri di Change.
+- Regole di modifica dei documenti (customizing FI) per DocumentReferenceID su documenti registrati: non lette.
+- Scopo di business della marcatura XBLNR.
+
+**Aggiunte della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md):**
+- Nessuna fonte SAP risolve il «conflitto» sul parametro Change.
+
+

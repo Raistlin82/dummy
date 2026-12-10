@@ -1,0 +1,126 @@
+[CL_APOC_OUTPUT_REQUEST_API section=main]
+Lines 1-124 of 124 total (lineEnd clamped to 124, the last line):
+    1: "! <h1>Output Request API</h1>
+    2: "! This class-based API provides functionalities for the Output Request business object (APOC_OUTPUT_REQUEST).
+    3: CLASS cl_apoc_output_request_api DEFINITION
+    4:   PUBLIC
+    5:   FINAL
+    6:   CREATE PRIVATE GLOBAL FRIENDS cl_apoc_aunit_injector .
+    7: 
+    8:   PUBLIC SECTION.
+    9: 
+   10:     TYPES:
+   11:       "! This type defines the structure of an output request item.
+   12:       "!
+   13:       "! <ul>
+   14:       "! <li><strong>outputcontrolapplobjecttype</strong>: The output control application object type is a technical qualifier that is used to describe the business application (host) of the output request.</li>
+   15:       "! <li><strong>outputcontrolapplicationobject</strong>: The application object ID is the unique key of a business application instance (host instance) of the output request.</li>
+   16:       "! <li><strong>outputrequestitem</strong>: Identifier of an output request item.</li>
+   17:       "! <li><strong>outputrequestitemstatus</strong>: Status of an output request item.</li>
+   18:       "! <li><strong>outputdocumenttype</strong>: The output document type specifies the business document to be output.</li>
+   19:       "! <li><strong>outputchannel</strong>: The output channel determines how business documents are processed by the system. For example, they can be sent to a printer or delivered by email.</li>
+   20:       "! <li><strong>ischangedocument</strong>: This indicator is set by the business application (host) for output request items created due to changes in existing business documents.</li>
+   21:       "! <li><strong>lastchangedatetime</strong>: This timestamp indicates when the output request item was last changed.</li>
+   22:       "! </ul>
+   23:       BEGIN OF ts_output_request_item,
+   24:         outputcontrolapplobjecttype    TYPE apoc_appl_object_type,
+   25:         outputcontrolapplicationobject TYPE apoc_appl_object_id,
+   26:         outputrequestitem              TYPE apoc_or_item_id,
+   27:         outputrequestitemstatus        TYPE apoc_or_output_status,
+   28:         outputdocumenttype             TYPE apoc_output_type,
+   29:         outputchannel                  TYPE apoc_channel,
+   30:         ischangedocument               TYPE apoc_change_indicator,
+   31:         lastchangedatetime             TYPE apoc_lchanged_at.
+   32:     TYPES: END OF ts_output_request_item .
+   33:     TYPES:
+   34:       "! This type defines the return table of output request items. See {@link cl_apoc_output_request_api.ts_output_request_item} for more information.
+   35:       tt_output_request_item TYPE STANDARD TABLE OF ts_output_request_item WITH KEY outputcontrolapplobjecttype outputcontrolapplicationobject outputrequestitem.
+   36:     "! This type defines the application object type.
+   37:     TYPES ty_appl_object_type TYPE apoc_appl_object_type .
+   38:     "! This type defines the application object id.
+   39:     TYPES ty_appl_object_id TYPE apoc_appl_object_id .
+   40: 
+   41:     "! This method returns an instance of the output request api.
+   42:     "! @parameter ro_output_request_api | Output Request API
+   43:     CLASS-METHODS get_instance RETURNING VALUE(ro_output_request_api) TYPE REF TO cl_apoc_output_request_api .
+   44: 
+   45:     "! This method returns all output request items for the given application object type and application object id.
+   46:     "!
+   47:     "! @parameter outputcontrolapplobjecttype    | Application Object Type
+   48:     "! @parameter outputcontrolapplicationobject | Application Object ID
+   49:     "! @parameter outputrequestitems             | Output Request Items
+   50:     METHODS get_output_request_items
+   51:       IMPORTING
+   52:         !outputcontrolapplobjecttype    TYPE ty_appl_object_type
+   53:         !outputcontrolapplicationobject TYPE ty_appl_object_id
+   54:       EXPORTING
+   55:         !outputrequestitems             TYPE tt_output_request_item .
+   56:   PROTECTED SECTION.
+   57:   PRIVATE SECTION.
+   58:     CLASS-DATA mo_output_request_api TYPE REF TO cl_apoc_output_request_api .
+   59: ENDCLASS.
+   60: 
+   61: 
+   62: 
+   63: CLASS CL_APOC_OUTPUT_REQUEST_API IMPLEMENTATION.
+   64: 
+   65: 
+   66:   METHOD get_instance.
+   67:     IF mo_output_request_api IS NOT BOUND.
+   68:       mo_output_request_api = NEW cl_apoc_output_request_api( ).
+   69:     ENDIF.
+   70:     RETURN mo_output_request_api.
+   71:   ENDMETHOD.
+   72: 
+   73: 
+   74:   METHOD get_output_request_items.
+   75:     DATA: lv_root_key TYPE /bobf/conf_key,
+   76:           lt_item     TYPE STANDARD TABLE OF apoc_d_or_item.
+   77: 
+   78:     DATA(lo_fact_int) = cl_apoc_or_h_factory_internal=>get_helper_factory( ).
+   79:     DATA(lo_log)      = lo_fact_int->get_apoc_logger( ).
+   80: 
+   81:     CLEAR outputrequestitems.
+   82: 
+   83:     " Get output request for given application object type and application object id
+   84:     SELECT SINGLE db_key
+   85:            FROM  apoc_d_or_root
+   86:            INTO  @lv_root_key
+   87:            WHERE appl_object_type EQ @outputcontrolapplobjecttype
+   88:              AND appl_object_id   EQ @outputcontrolapplicationobject.
+   89: 
+   90:     IF sy-subrc NE 0.
+   91:       RETURN.
+   92:     ENDIF.
+   93: 
+   94:     " Authority Check with BAdI APOC_AUTHORITY
+   95:     " If this BAdI is not implemented by the host object, 'not authorized' is returned by the fallback implementation
+   96:     DATA(lv_authorized) = lo_fact_int->get_authorization_service( )->if_apoc_authority~check(
+   97:               is_data                   = VALUE #( appl_object_type = outputcontrolapplobjecttype
+   98:                                                    appl_object_id   = outputcontrolapplicationobject )
+   99:               iv_activity               = if_apoc_or_c=>gc_activity_display
+  100:               io_t100_message_collector = NEW cl_apoc_log_adapter( io_logger = lo_log
+  101:                                                                    is_key    = VALUE #( key        = lv_root_key
+  102:                                                                                         parent_key = lv_root_key
+  103:                                                                                         root_key   = lv_root_key  ) ) ).
+  104:     " If authorization check fails, an empty list is returned as result
+  105:     IF lv_authorized EQ abap_true.
+  106:       " Get output request items
+  107:       SELECT appl_object_type, appl_object_id, item_id, status, output_type, channel, change_indicator, lchg_date_time
+  108:              FROM  apoc_d_or_item
+  109:              INTO CORRESPONDING FIELDS OF TABLE @lt_item      ##TOO_MANY_ITAB_FIELDS
+  110:              WHERE parent_key = @lv_root_key.
+  111: 
+  112:       " Fill result table with items
+  113:       outputrequestitems = VALUE #( FOR ls_item IN lt_item
+  114:                                       ( outputcontrolapplobjecttype    = ls_item-appl_object_type
+  115:                                         outputcontrolapplicationobject = ls_item-appl_object_id
+  116:                                         outputrequestitem              = ls_item-item_id
+  117:                                         outputrequestitemstatus        = ls_item-status
+  118:                                         outputdocumenttype             = ls_item-output_type
+  119:                                         outputchannel                  = ls_item-channel
+  120:                                         ischangedocument               = ls_item-change_indicator
+  121:                                         lastchangedatetime             = ls_item-lchg_date_time ) ).
+  122:     ENDIF.
+  123:   ENDMETHOD.
+  124: ENDCLASS.

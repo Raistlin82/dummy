@@ -7,7 +7,7 @@
 - **Strada:** `ON_STACK_LEVEL_A`
 - **Prima opzione (firstOption):** Riscrittura in ABAP Cloud su viste e BDEF rilasciati (`ON_STACK_LEVEL_A`)
 - **Decisioni comuni:** D_ABAP_CLOUD_TARGET
-- **Revisione A-02:** da fare
+- **Revisione A-02:** fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **CONFIRMED (confermato)**, livello proposto A → livello dopo la revisione **A**. Motivo: BAPI_SALESORDER_CHANGE e READ_TEXT (B) → EML su I_SalesOrderTP: PurchaseOrderByCustomer aggiornabile; nota 0001 letta con READ BY _Text su I_SalesOrderTextTP (C1 RELEASED): la lacuna dei testi è chiusa.
 - **Fonti dei dati:** stima del package (docs/program/estimate/ZNOVA_SD.md), letture SAP del 2026-12-10 (docs/program/research/CR_DISCOVER/), risposte del ricercatore, sorgenti in .nova-work/abap-mirror/S4H/src/znova_sd/
 
 ## Analisi funzionale (processo di business, chi la usa, quando, impatti)
@@ -71,6 +71,18 @@ Note: le note SAP 3578329 e 3627152 non sono leggibili (me.sap.com): la sintesi 
 - **[CR] CONFLITTO tra due fonti — BAPI_SALESORDER_CHANGE e READ_TEXT** — fonti: (1) sistema S4H, API_STATE (04-api-state-sap-objects.json), letto il 2026-12-10: BAPI_SALESORDER_CHANGE: C0 RELEASED / C1 NOT_RELEASED; READ_TEXT: C1 NOT_RELEASED; (2) Cloudification Repository on-premise (CR_DISCOVER-researcher-2-api.md): classicAPI, livello B. Regola del metodo (sap-clean-core-atc §4): per i dati di rilascio si legge il dataset della release del sistema (on-premise) e lo stato della nota 3627152; se ancora discordano si registra «conflitto» con le due fonti e i due livelli, mai il peggiore in silenzio. classicAPI (B) è una classificazione diversa dal contratto C1: si tiene il livello B del dataset della release, dichiarando il conflitto; livello alternativo C (nota 3627152 non letta, ATC non processato) → provvisorio. Livello di partenza dell'unità: B con conflitto dichiarato (alternativo C). Perché conta: decide se questi tocchi valgono B o C.
 - **[CR] BAPI_SALESORDER_CREATEFROMDAT2 — fonti concordi su C** — sistema: C0 RELEASED / C1 NOT_TO_BE_RELEASED; Cloudification Repository: notToBeReleased (C). Nello stesso gruppo di funzioni di BAPI_SALESORDER_CHANGE: incoerenza di classificazione già segnalata dal ricercatore, non un conflitto tra fonti. Perché conta: qui nessun conflitto, livello C.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[CR] I_SalesOrderTP (DDLS e BDEF), I_SalesOrderTextTP, R_SalesOrderTP (BDEF base) — letti sul sistema S4H il 2026-12-10**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTP.*, BDEF-I_SALESORDERTP.api-state.json, I_SALESORDERTEXTTP.*, R_SALESORDERTP.bdef.fieldcontrol-header.txt (r. 148–246)
+  - Estratto: I_SalesOrderTP DDLS e BDEF C0/C1 RELEASED; PurchaseOrderByCustomer in testata, non readonly; update ( features : instance ). I_SalesOrderTextTP C1 RELEASED: chiavi SalesOrder, Language, LongTextID; campo LongText. Nessuna vista di sola lettura rilasciata dei testi trovata.
+  - Perché conta per l'unità: BAPI_SALESORDER_CHANGE e READ_TEXT sono sostituibili con EML (update e READ BY \_Text).
+- **[NOTE] Nota SAP 3627152 (testo ufficiale non letto)**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §4 (da blog community ba-p/14186130 e ba-p/14481667), letto dal ricercatore il 2026-12-10
+  - Estratto: Fornisce file per Note Analyzer e correzioni ai check ATC Clean Core; NON è una nota sullo stato di rilascio.
+  - Perché conta per l'unità: Non risolve i conflitti tra stato sul sistema e Cloudification Repository; può servire per l'ATC che oggi processa 0 oggetti.
+
+
 ## Rilievi ATC (check, messaggio, priorità, quick fix, soluzione progettata)
 
 **L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED): i rilievi ATC di questa unità sono SCONOSCIUTI, non zero. Priorità dei messaggi: non misurata. Quick fix: nessuna proposta (4 quick fix provati sugli avvisi di sintassi di altre unità, 02-quickfix-sample-on-syntax-warnings.json, senza proposta; per questa unità nessun finding su cui provarlo).
@@ -101,6 +113,28 @@ La mappa dei messaggi sul livello (info→B, warning→C o D, error→D) è una 
 3. **Livello raggiungibile (A):** A con EML modify su I_SalesOrderTP (campo PurchaseOrderByCustomer, update) + COMMIT ENTITIES; lettura nota via testi del documento (_Text; vista non letta)
 - **Dopo la revisione — livello di partenza:** B con conflitto dichiarato su BAPI_SALESORDER_CHANGE e READ_TEXT (si tiene B, alternativo C); BAPI_SALESORDER_CREATEFROMDAT2 concorde su C. Provvisorio.
 - **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: CONFIRMED (confermato) — livello proposto A → livello dopo la revisione A.**
+
+1. Fatti nuovi: I_SalesOrderTextTP rilasciata con chiavi SalesOrder, Language, LongTextID e il campo LongText: la lettura del testo 0001 (oggetto VBBK) è coperta. PurchaseOrderByCustomer è in testata e non è readonly (update con features : instance).
+2. Oggi B; l'obiettivo A è confermato. La modalità di simulazione si rende con EML senza COMMIT ENTITIES (ROLLBACK ENTITIES).
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| BAPI_SALESORDER_CHANGE salesdocument (VBELN) | I_SalesOrderTP.SalesOrder (chiave) | docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTP.ddls.txt (r. 37) |
+| order_header_in-purch_no_c (VBKD-BSTKD) | I_SalesOrderTP.PurchaseOrderByCustomer (aggiornabile) | docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTP.ddls.txt (r. 48); R_SALESORDERTP.bdef.fieldcontrol-header.txt |
+| simulation / BAPI_TRANSACTION_COMMIT | nessun COMMIT ENTITIES in prova / COMMIT ENTITIES | regola RAP |
+| READ_TEXT TDOBJECT 'VBBK', TDNAME = VBELN | I_SalesOrderTextTP.SalesOrder (READ ENTITIES … BY \_Text) | docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTEXTTP.ddls.txt (r. 26) |
+| READ_TEXT TDID '0001' | I_SalesOrderTextTP.LongTextID = '0001' | docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTEXTTP.ddls.txt (r. 29) |
+| READ_TEXT TDSPRAS | I_SalesOrderTextTP.Language | docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTEXTTP.ddls.txt (r. 28) |
+| TLINE-TDLINE (righe) | I_SalesOrderTextTP.LongText (testo unico: righe da ricomporre) | docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTEXTTP.ddls.txt (r. 37) |
+
+**Vuoti reali dopo la lettura:** nessuno.
+
 
 ## Opzioni
 
@@ -164,6 +198,20 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 - **Non comprende:** le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET); il collaudo dei responsabili di processo.
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `ON_STACK_LEVEL_A` — Riscrittura in ABAP Cloud su viste e BDEF rilasciati | 5 | 3 | 3 | 4 | 3 | 5 | 3 |
+| 2 | `B_KEEP_PRIVATE` — Resta com'è, classic API (livello B) | 3 | 5 | 5 | 5 | 5 | 3 | 5 |
+| 3 | `SIDE_BY_SIDE_BTP` — Estensione separata su SAP BTP (ABAP environment o CAP) | 4 | 1 | 2 | 2 | 1 | 4 | 1 |
+
+**Fonti dei punteggi:**
+- Punteggi invariati rispetto alla stima (tabella sopra). Fonti: Livello — Cosa dice SAP: stato di rilascio dei successori letto sul sistema (05-successors, 09-followup e, dove citato, CC_POTENTIAL_REVIEW), confermato da questa revisione; Impegno, Rischio, Impatto business, Dipendenze, Sostenibilità upgrade, Costo — ipotesi (invariati dalla stima CR_ESTIMATE).
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato.
+
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.
@@ -176,6 +224,10 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 
 Alternative scartate nel registro (objects.json): B_KEEP_PRIVATE: resta B (nessun lavoro) — alternativa valida e accettata dalla release on-premise; non è la prima perché l'obiettivo è A e il BDEF rilasciato copre l'aggiornamento. SIDE_BY_SIDE scartato (consistenza locale); WRAPPER non necessario (le BAPI sono già B).
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- B_KEEP_PRIVATE: valida on-premise ma non la prima: A raggiungibile e coperto.
+
+
 ## Decisione comune
 
 - **D_ABAP_CLOUD_TARGET — Pacchetto ABAP Cloud di destinazione e versione linguistica** (stato OPEN; decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente)
@@ -183,6 +235,11 @@ Alternative scartate nel registro (objects.json): B_KEEP_PRIVATE: resta B (nessu
   - Raccomandazione: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC.
 - Non è un caso singolo: dopo le decisioni sopra l'unità entra in una wave del programma.
 - **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_ABAP_CLOUD_TARGET.
+- Non è un caso singolo: entra in wave dopo le decisioni comuni indicate.
+
 
 ## Dubbi
 
@@ -195,6 +252,10 @@ Alternative scartate nel registro (objects.json): B_KEEP_PRIVATE: resta B (nessu
 
 Per le persone: confermare con il responsabile di processo che il report o la funzione sono ancora usati e da chi; confermare con Basis l'attivazione di SCMON/SUSG in produzione.
 - **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Formattazione del testo (righe TLINE contro stringa LongText): da trattare nella firma di get_header_note.
+
 
 ## Mappa campo per campo (tabella → successore)
 

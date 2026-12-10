@@ -7,7 +7,7 @@
 - **Strada:** `ON_STACK_LEVEL_A`
 - **Prima opzione (firstOption):** Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 (`ON_STACK_LEVEL_A_ABAP2UI5`)
 - **Decisioni comuni:** D_ABAP_CLOUD_TARGET, D_UI_REPORTS — **superato:** decisioni comuni ora: D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_MATNR_LENGTH
-- **Revisione A-02:** da fare
+- **Revisione A-02:** fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **CONFIRMED (confermato)**, livello proposto A → livello dopo la revisione **A**. Motivo: BAPI_SALESORDER_CREATEFROMDAT2 (C) → EML create su I_SalesOrderTP/_Item/_ScheduleLine (C1 RELEASED): tutti i campi passati alla BAPI hanno un campo; GUI_UPLOAD → upload abap2UI5.
 - **Fonti dei dati:** stima del package (docs/program/estimate/ZNOVA_SD.md), letture SAP del 2026-12-10 (docs/program/research/CR_DISCOVER/), risposte del ricercatore, sorgenti in .nova-work/abap-mirror/S4H/src/znova_sd/
 
 ## Analisi funzionale (processo di business, chi la usa, quando, impatti)
@@ -86,6 +86,26 @@ Note: le note SAP 3578329 e 3627152 non sono leggibili (me.sap.com): la sintesi 
 - **[GUIDE] abap2UI5 — installazione per la produzione: https://github.com/abap2UI5/docs/blob/main/docs/get_started/quickstart.md (release: https://github.com/abap2ui5/abap2ui5/releases/)** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: abapGit nel sistema; pull di una release (non main) in un pacchetto trasportabile «con Productive Usage»; classe handler che implementa if_http_service_extension e chiama z2ui5_cl_ui5_http_handler=>run (unico punto dove conta Standard/ABAP Cloud); nodo SICF nella Handler List, attivato e provato con «Test Service». Ruoli e SAP_BASIS minimo non documentati. Perché conta per l'unità: la UI primaria dell'unità dipende dall'installazione per la produzione da parte di Basis: attività preliminare una volta per sistema (framework 1,5–3,5 gg), fuori dall'impegno dell'unità.
 - **[GUIDE] abap2UI5-addons/ui-toolkit: https://github.com/abap2UI5-addons/ui-toolkit** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: z2ui5_cl_utk_pop_file_ul: caricamento di file dal browser (byte del file, anche binari, i_multiple, i_file_type); addon da installare con abapGit, non nel core. Perché conta per l'unità: l'addon va installato con il framework (attività preliminare, 0,5–1,5 gg, fuori dall'unità); toglie l'incertezza su come l'app gestisce il file o la stampa.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[CR] I_SalesOrderTP (DDLS e BDEF), I_SalesOrderTextTP, R_SalesOrderTP (BDEF base) — letti sul sistema S4H il 2026-12-10**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTP.*, BDEF-I_SALESORDERTP.api-state.json, I_SALESORDERTEXTTP.*, R_SALESORDERTP.bdef.fieldcontrol-header.txt (r. 148–246)
+  - Estratto: I_SalesOrderTP DDLS e BDEF C0/C1 RELEASED; PurchaseOrderByCustomer in testata, non readonly; update ( features : instance ). I_SalesOrderTextTP C1 RELEASED: chiavi SalesOrder, Language, LongTextID; campo LongText. Nessuna vista di sola lettura rilasciata dei testi trovata.
+  - Perché conta per l'unità: BAPI_SALESORDER_CHANGE e READ_TEXT sono sostituibili con EML (update e READ BY \_Text).
+- **[CR] I_SalesOrderItemTP, I_SalesOrderScheduleLineTP — letti sul sistema S4H il 2026-12-10**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERITEMTP.*, I_SALESORDERSCHEDULELINETP.*
+  - Estratto: Item C0/C1 RELEASED (Product, RequestedQuantity, RequestedQuantityUnit, Plant); schedule line C1 RELEASED (ScheduleLineOrderQuantity, RequestedDeliveryDate); testata: SalesOrderType, SoldToParty, SalesOrganization, DistributionChannel, OrganizationDivision.
+  - Perché conta per l'unità: Tutti i campi passati a BAPI_SALESORDER_CREATEFROMDAT2 hanno un campo nel BO rilasciato.
+- **[HELP] Material Number Field Length Extension — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html (2025.002); nota 2267140 «S4TWL – Material Number Field Length Extension» citata, non letta**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §4, letto dal ricercatore il 2026-12-10
+  - Estratto: Il numero materiale può essere esteso a 40 caratteri.
+  - Perché conta per l'unità: Il codice a 18 caratteri dipende da D_MATNR_LENGTH; il livello non cambia.
+- **[NOTE] Nota SAP 3627152 (testo ufficiale non letto)**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §4 (da blog community ba-p/14186130 e ba-p/14481667), letto dal ricercatore il 2026-12-10
+  - Estratto: Fornisce file per Note Analyzer e correzioni ai check ATC Clean Core; NON è una nota sullo stato di rilascio.
+  - Perché conta per l'unità: Non risolve i conflitti tra stato sul sistema e Cloudification Repository; può servire per l'ATC che oggi processa 0 oggetti.
+
+
 ## Rilievi ATC (check, messaggio, priorità, quick fix, soluzione progettata)
 
 **L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED): i rilievi ATC di questa unità sono SCONOSCIUTI, non zero. Priorità dei messaggi: non misurata. Quick fix: nessuna proposta (4 quick fix provati sugli avvisi di sintassi di altre unità, 02-quickfix-sample-on-syntax-warnings.json, senza proposta; per questa unità nessun finding su cui provarlo).
@@ -117,6 +137,30 @@ La mappa dei messaggi sul livello (info→B, warning→C o D, error→D) è una 
 3. **Livello raggiungibile (A):** A con EML create su I_SalesOrderTP (_Item, _Partner, _ScheduleLine nel BDEF); upload da file locale non ammesso in ABAP Cloud (abap2UI5 con caricamento file o app)
 - **Dopo la revisione:** il conflitto su GUI_UPLOAD non cambia il livello dell'unità (C, per BAPI_SALESORDER_CREATEFROMDAT2 con fonti concordi).
 - **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: CONFIRMED (confermato) — livello proposto A → livello dopo la revisione A.**
+
+1. Fatti nuovi: testata SalesOrderType, SalesOrganization, DistributionChannel, OrganizationDivision, SoldToParty; posizione Product, RequestedQuantity; linea di schedulazione ScheduleLineOrderQuantity: copertura completa della chiamata BAPI (doc_type, sales_org, distr_chan, division, partner AG, material, req_qty).
+2. La modalità di prova (testrun) si rende con EML senza COMMIT ENTITIES; i controlli del salvataggio si vedono solo al COMMIT: differenza di comportamento da accettare in plan, non lacuna di campo.
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| bapisdhd1-doc_type (AUART) | I_SalesOrderTP.SalesOrderType | docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTP.ddls.txt (r. 39) |
+| bapisdhd1-sales_org / distr_chan / division | I_SalesOrderTP.SalesOrganization / DistributionChannel / OrganizationDivision | docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTP.ddls.txt (r. 41–44) |
+| bapiparnr partn_role 'AG' / partn_numb (KUNNR) | I_SalesOrderTP.SoldToParty | docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERTP.ddls.txt (r. 40) |
+| bapisditm-itm_number '000010' | I_SalesOrderItemTP.SalesOrderItem (o numerazione interna) | docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERITEMTP.ddls.txt (r. 37) |
+| bapisditm-material (MATNR c18) | I_SalesOrderItemTP.Product (D_MATNR_LENGTH per la lunghezza nel file) | docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERITEMTP.ddls.txt (r. 42) |
+| bapischdl-req_qty | I_SalesOrderItemTP.RequestedQuantity (o I_SalesOrderScheduleLineTP.ScheduleLineOrderQuantity) | docs/program/research/CC_POTENTIAL_REVIEW/I_SALESORDERITEMTP.ddls.txt (r. 54); I_SALESORDERSCHEDULELINETP.ddls.txt (r. 32) |
+| salesdocument (uscita) | chiave restituita dopo COMMIT ENTITIES (late numbering) | regola RAP |
+| testrun / BAPI_TRANSACTION_COMMIT | nessun COMMIT ENTITIES in prova / COMMIT ENTITIES | regola RAP |
+| GUI_UPLOAD | upload dell'addon abap2UI5 ui-toolkit | docs/program/research/CR_ESTIMATE-researcher.md punto 2 |
+
+**Vuoti reali dopo la lettura:** nessuno.
+
 
 ## Opzioni
 
@@ -181,6 +225,20 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 - **Aggiornamento dopo le risposte del ricercatore** (docs/program/research/CR_ESTIMATE-researcher.md, punto 2): il caricamento del file c'è con l'addon ui-toolkit (z2ui5_cl_utk_pop_file_ul), da installare con il framework (attività preliminare): intervallo invariato 5–12 (incertezza principale: copertura dei campi di I_SalesOrderTP).
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `ON_STACK_LEVEL_A_ABAP2UI5` — Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 | 4 | 3 | 2 | 3 | 2 | 3 | 3 |
+| 2 | `ON_STACK_LEVEL_A_RAP_FIORI` — Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia RAP e Fiori elements | 5 | 1 | 2 | 4 | 3 | 5 | 1 |
+| 3 | `SIDE_BY_SIDE_BTP` — Estensione separata su SAP BTP (ABAP environment o CAP) | 4 | 1 | 2 | 2 | 1 | 4 | 1 |
+
+**Fonti dei punteggi:**
+- Punteggi invariati rispetto alla stima (tabella sopra). Fonti: Livello — Cosa dice SAP: stato di rilascio dei successori letto sul sistema (05-successors, 09-followup e, dove citato, CC_POTENTIAL_REVIEW), confermato da questa revisione; Impegno, Rischio, Impatto business, Dipendenze, Sostenibilità upgrade, Costo — ipotesi (invariati dalla stima CR_ESTIMATE).
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato.
+
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.
@@ -194,6 +252,10 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 
 Alternative scartate nel registro (objects.json): WRAPPER_CLASSIC non applicabile (BAPI C); B_KEEP_PRIVATE non raggiungibile (la BAPI è C); STANDARD_FIRST: API standard di creazione ordini dall'e-shop (non verificata); SIDE_BY_SIDE scartato.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- WRAPPER/B: non applicabile (BAPI C).
+
+
 ## Decisione comune
 
 - **D_ABAP_CLOUD_TARGET — Pacchetto ABAP Cloud di destinazione e versione linguistica** (stato OPEN; decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente)
@@ -206,6 +268,11 @@ Alternative scartate nel registro (objects.json): WRAPPER_CLASSIC non applicabil
 - **D_MATNR_LENGTH — Numero materiale esteso (40 caratteri)** (stato OPEN; decide: Responsabile dati base materiali con l'architetto). Domanda: Il numero materiale esteso sarà attivato (MATNR_EXTERNAL)? Il dominio custom ZNOVA_MATNR18 e il codice a 18 caratteri andrebbero allargati. Anche il codice di MM_PO_UPLOAD (ty_line-matnr c18), SD_ORDER_UPLOAD (matnr c18 passato alla BAPI) e MM_MATERIAL_LABELS (colonne fisse da 18) assume 18 caratteri. Raccomandazione: STAY_18 finché non c'è un requisito di business; documentare il vincolo. [aggiunta dopo la revisione]
 - **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_MATNR_LENGTH.
+- Non è un caso singolo: entra in wave dopo le decisioni comuni indicate.
+
+
 ## Dubbi
 
 - Copertura campi della BAPI nel BDEF (tipo ordine, org. commerciale, partner AG, posizioni, schedulazioni): da confermare in plan. Servirebbe: la lettura del BDEF I_SalesOrderTP e una prova in fase di piano.
@@ -216,6 +283,10 @@ Alternative scartate nel registro (objects.json): WRAPPER_CLASSIC non applicabil
 
 Per le persone: confermare con il responsabile di processo che il report o la funzione sono ancora usati e da chi; confermare con Basis l'attivazione di SCMON/SUSG in produzione.
 - **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Comportamento della modalità di prova (simulazione BAPI contro EML senza commit).
+
 
 ## Mappa campo per campo (tabella → successore)
 

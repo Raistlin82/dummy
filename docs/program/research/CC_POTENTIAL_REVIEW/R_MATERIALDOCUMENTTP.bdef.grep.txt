@@ -1,0 +1,32 @@
+4 match(es) for /MaterialDocumentItemText|define behavior/i:
+     3: with draft;
+     4: auxiliary class matdoc_rap_behavior_aux;
+     5: with privileged mode disabling NoCheckWhenPrivileged;
+>    6: define behavior for R_MaterialDocumentTP alias MaterialDocumentHeader
+     7: draft table dmatdocdraft
+     8: late numbering
+     9: lock master
+--
+    70: 
+    71: }
+    72: 
+>   73: define behavior for R_MaterialDocumentItemTP alias MaterialDocumentItem
+    74: draft table dmatdocitemdraft query R_MaterialDocumentItemDraft
+    75: late numbering
+    76: lock dependent by _MaterialDocumentHeader
+--
+   159:       IssgOrRcvgMaterial             = ummat;
+   160:       IssgOrRcvgBatch                = umcha;
+   161:       IsCompletelyDelivered          = elikz;
+>  162:       MaterialDocumentItemText       = sgtxt;
+   163:       UnloadingPointName             = ablad;
+   164:       ShelfLifeExpirationDate        = vfdat;
+   165:       IssgOrRcvgSpclStockInd         = umsok;
+--
+   201:       GoodsMovementIsCancelled = cancelled;
+   202:     }
+   203: }
+>  204: define behavior for R_MaterialDocItemSerialNoTP alias SerialNumber
+   205: draft table dmtdcitmsnrdraft query R_MatlDocItmSerialNumberDraft
+   206: late numbering
+   207: lock dependent by _MaterialDocumentHeader

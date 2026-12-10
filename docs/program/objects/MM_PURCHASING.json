@@ -221,7 +221,58 @@
     "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "EKKO → I_PurchaseOrderAPI01 (C0/C1 RELEASED), mappa completa; se «aperto» va a livello posizione, I_PurchaseOrderItemAPI01 (rilasciata) ha i campi.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET."
+    ],
+    "sources": [
+      "[CR] I_PurchaseOrderItemAPI01 — letto sul sistema S4H il 2026-12-10"
+    ],
+    "fieldMap": [
+      {
+        "from": "EKKO-EBELN",
+        "to": "I_PurchaseOrderAPI01.PurchaseOrder (chiave)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "EKKO-LIFNR",
+        "to": "I_PurchaseOrderAPI01.Supplier",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "EKKO-BEDAT",
+        "to": "I_PurchaseOrderAPI01.PurchaseOrderDate",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "EKKO-LOEKZ",
+        "to": "I_PurchaseOrderAPI01.PurchasingDocumentDeletionCode",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "EKKO-BSTYP",
+        "to": "non necessario: I_PurchaseOrderAPI01 contiene solo ordini d'acquisto",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "(se «aperto» a livello posizione)",
+        "to": "I_PurchaseOrderItemAPI01.IsCompletelyDelivered / IsFinallyInvoiced / PurchasingDocumentDeletionCode",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/I_PURCHASEORDERITEMAPI01.ddls.txt"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/MM_PURCHASING.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A",

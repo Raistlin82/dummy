@@ -7,7 +7,8 @@
 - **Strada:** `ON_STACK_LEVEL_A`
 - **Stato nel registro:** TO_ADAPT
 - **Decisioni comuni:** D_ABAP_CLOUD_TARGET
-- **Revisione A-02:** da fare
+- **Revisione A-02:** fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **TO_CONFIRM (da confermare)**, livello proposto A → livello dopo la revisione **A**. Motivo: A con EML Post/Validate su I_JournalEntryTP (BDEF C1 RELEASED); i campi BAPI hanno tutti un campo nel parametro Post, ma il parametro D_JournalEntryPostParameter è in «conflitto» (sistema: NOT_TO_BE_RELEASED_STABLE utilizzabile in ABAP Cloud; repository: D «No API» on-premise). Nessuna B disponibile.
+- **Revisione A-02 (secondo giro, 2026-12-10):** risposta invariata **TO_CONFIRM**, livello dopo la revisione **A**; motivo invariato, fonti aggiunte.
 - **Contesto:** analisi «WOLF - Analisi Dicembre RUN 1» (89db08dd-9c82-43ba-8b25-158f57b71039), sistema S4H (SAP S/4HANA 2025 FPS01 on-premise), simulazione in sola lettura, letture SAP del 2026-12-10. Scheda: `docs/program/objects/FI_POSTING.json`.
 
 ## Analisi funzionale (processo di business, chi la usa, quando, impatti)
@@ -78,6 +79,34 @@ Impatti: è l'unica unità del package che scrive documenti contabili; un errore
 - **[CR] I_JOURNALENTRYTP (BDEF), D_JOURNALENTRYPOSTPARAMETER, BAPI_ACC_DOCUMENT_POST — stato di rilascio on-premise** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: I_JOURNALENTRYTP released, Clean Core A (S4CORE, AC-INT); D_JOURNALENTRYPOSTPARAMETER on-premise (BDEF e CDS_STOB) notToBeReleasedStable, Clean Core D «No API» (su public cloud la DDLS è released A); BAPI_ACC_DOCUMENT_POST notToBeReleased, Clean Core C (FUGR ACC9). BAPIACHE09/BAPIACGL09/BAPIACCR09 non trovate: confronto campo per campo non fatto. Perché conta per l'unità: la scrittura rilasciata su I_JournalEntryTP usa un parametro non rilasciato on-premise: il livello A va confermato (nessuna classic API B), impegno e rischio più alti.
 - **[HELP] Journal Entry — Post (cloud): https://help.sap.com/docs/SAP_S4HANA_CLOUD/ee9ee0ca4c3942068ea584d2f929b5b1/3b7c47d7546642f094ecf6890e373845.html (2602.00)** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: documentazione dell'azione Post per S/4HANA Cloud (public): non vale come prova per on-premise. Perché conta per l'unità: mostra il contratto previsto dell'azione; la differenza di rilascio on-premise resta da verificare.
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[CR] I_JournalEntryTP (BDEF interfaccia e DDLS), R_JournalEntryTP (BDEF base) — letti sul sistema S4H il 2026-12-10**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW/I_JOURNALENTRYTP.ddls.api-state.json, R_JOURNALENTRYTP.bdef.txt, R_JOURNALENTRYTP.bdef.api-state.json; docs/program/research/CR_DISCOVER/05-successors/I_JOURNALENTRYTP.bdef.txt
+  - Estratto: BDEF e vista I_JournalEntryTP C1 RELEASED (cloud); la BDEF interfaccia espone use action Post, Reverse, Change e use function Validate («with privileged mode»); la base R_JournalEntryTP è NOT_RELEASED (si usa l'interfaccia). Post = static factory action con deep parameter D_JournalEntryPostParameter; Change con deep parameter D_JournalEntryChangeParameter.
+  - Perché conta per l'unità: È la scrittura rilasciata dei documenti contabili, al posto delle BAPI e degli UPDATE diretti.
+- **[CR] D_JournalEntryPostParameter, D_JournalEntryPostGLItemP, D_JournalEntryPostCurrencyAmtP, D_JournalEntryChangeParameter, D_JournalEntryChangeAPARItemP, D_JournalEntryReverseParameter — API_STATE letto sul sistema S4H il 2026-12-10**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRY*.api-state.json e .ddls.txt
+  - Estratto: Post e Change: C1 NOT_TO_BE_RELEASED_STABLE con useInSAPCloudPlatform=true (stato «non da rilasciare, stabile», usabile come tipo del parametro dell'azione rilasciata); Reverse: C1 RELEASED.
+  - Perché conta per l'unità: Fonte 1 del «conflitto»: sul sistema dell'analisi i parametri sono utilizzabili in ABAP Cloud.
+- **[CR] Repository degli oggetti rilasciati SAP/abap-atc-cr-cv-s4hc: D_JOURNALENTRYPOSTPARAMETER, D_JOURNALENTRYPOSTCURRENCYAMTP, D_JOURNALENTRYPOSTGLITEMP, D_JOURNALENTRYCHANGEPARAMETER, D_JOURNALENTRYCHANGEAPARITEMP; BAPI_ACC_DOCUMENT_POST/CHECK; BAPI_ACC_DOCUMENT_REV_POST**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §1, letto dal ricercatore il 2026-12-10
+  - Estratto: Parametri di Post e Change: notToBeReleasedStable, livello D «No API» on-premise. BAPI_ACC_DOCUMENT_POST e _CHECK: notToBeReleased, C. BAPI_ACC_DOCUMENT_REV_POST: classicAPI, B. Nessuna nota SAP ufficiale sul posting da ABAP Cloud on-premise trovata.
+  - Perché conta per l'unità: Fonte 2 del «conflitto»: per il repository il parametro è D; non esiste una classic API B per registrare né per modificare il documento.
+- **[GUIDE] Community SAP (fonte NON ufficiale): https://community.sap.com/t5/technology-q-a/released-api-for-f-07-fb01-f-44-equivalent-posting-in-sap-s-4hana-public/qaq-p/14346227**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §1, letto dal ricercatore il 2026-12-10
+  - Estratto: «I_JournalEntryTP is the correct business object … but its operations are limited in the public cloud».
+  - Perché conta per l'unità: Indizio non ufficiale che I_JournalEntryTP è la strada di registrazione in ABAP Cloud; non prova il comportamento on-premise.
+
+**Aggiunte della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md):**
+
+- **[HELP] ABAP Keyword Documentation, ABENABAP_RELEASE_CONTRACTS — https://help.sap.com/doc/abapdocu_cp_index_htm/CLOUD/en-US/ABENABAP_RELEASE_CONTRACTS.html (glossari ABENC1_CONTRACT_GLOSRY, ABENRAP_DERIVED_TYPE_GLOSRY)**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md §1, letto dal ricercatore il 2026-12-10
+  - Estratto: Contratto C1: «This contract ensures a technically stable public interface for system-internal use. Existing visible components, for example parameters, elements, or CDS associations, must not be changed in an incompatible way.» Nessuna definizione di «notToBeReleasedStable» e nessuna pagina che confermi EML su Post/Change; il repository dà i parametri D «No API» (private_cloud; on_premise non riverificato in questo giro).
+  - Perché conta per l'unità: Il «conflitto» resta aperto: nessuna fonte SAP lo risolve; vale la prova di sintassi/ATC (D_JE_ACTION_PARAMS).
+
+
+
 ## Rilievi ATC (check e messaggio, priorità, quick fix, soluzione progettata)
 
 **L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED, risultato salvato 0DE2667E7C3A1FE1BD947B50397FC208 con objectCount 0, 72 oggetti in 4 lotti più singoli, formati structured e legacy): i rilievi ATC di questa unità sono **sconosciuti, non zero**. Causa non accertata (possibili: la variante non si applica a oggetti in ABAP Standard, configurazione ATC): da far verificare a una persona in transazione ATC. Il controllo di sintassi non dà errori reali per questa unità. Quick fix: nessuno (nessun finding ATC; i quick fix provati sugli avvisi di sintassi di altre unità non hanno dato proposte).
@@ -97,6 +126,60 @@ Impatti: è l'unica unità del package che scrive documenti contabili; un errore
 4. **Strada.** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (scrittura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json. (Percorso letto a mano dalla matrice delle decisioni: il resolver non è stato eseguito.)
 5. **Cosa lo rende provvisorio.** ATC non processato; nessun pacchetto ABAP Cloud approvato; nessun dato d'uso; owner non noto.
 - **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: TO_CONFIRM (da confermare) — livello proposto A → livello dopo la revisione A.**
+
+1. Fatti nuovi: letti i DDL di D_JournalEntryPostParameter, D_JournalEntryPostGLItemP e D_JournalEntryPostCurrencyAmtP: ogni campo della testata BAPIACHE09, delle posizioni BAPIACGL09 e degli importi BAPIACCR09 usato per una scrittura di ratei su conto di mastro ha un campo di destinazione (mappa sotto). La modalità di prova (BAPI_ACC_DOCUMENT_CHECK) ha la funzione Validate con lo stesso parametro.
+2. «Conflitto» (da dichiarare, non risolto qui): il sistema S4H dà ai parametri C1 NOT_TO_BE_RELEASED_STABLE con useInSAPCloudPlatform=true (utilizzabili in ABAP Cloud come tipo del parametro dell'azione rilasciata); il repository SAP/abap-atc-cr-cv-s4hc (ricercatore) li dà notToBeReleasedStable = D «No API» on-premise. Regola seguita (sap-clean-core-atc): il disaccordo si registra come conflict con le due fonti; la lettura sul sistema dell'analisi è quella che l'ATC del sistema userà.
+3. Perché il livello resta A e non scende: (1) l'azione Post è nella BDEF interfaccia rilasciata; (2) non esiste una B (BAPI_ACC_DOCUMENT_POST è C: notToBeReleased), quindi abbassare a B non è possibile; (3) l'analisi non porta a C o D per un dubbio. Il punto da verificare è uno e tecnico: l'accettazione del parametro da parte di sintassi e ATC in ABAP Cloud su 2025 on-premise.
+4. Accesso ai dati e consistenza: la registrazione resta nello stesso sistema e nella stessa LUW RAP (COMMIT ENTITIES al posto di BAPI_TRANSACTION_COMMIT): on-stack prevale sul side-by-side.
+5. Dipendenze tra unità: stessa questione di FI_DUNNING_NOTES (azione Change) e della variante contabile di SD_BILLING_RUN → decisione comune D_JE_ACTION_PARAMS (nuova in decisions.json).
+
+**Punti da verificare (il livello resta A):**
+- Conflitto sullo stato di D_JournalEntryPostParameter / D_JournalEntryPostGLItemP / D_JournalEntryPostCurrencyAmtP: provare che una classe in versione ABAP for Cloud Development nel pacchetto di D_ABAP_CLOUD_TARGET che chiama MODIFY ENTITIES OF I_JournalEntryTP … EXECUTE Post (e Validate) passi controllo di sintassi e ATC con la variante di Clean Core (decisione comune D_JE_ACTION_PARAMS).
+- Definizione dei tipi tabella ZNOVA_TT_ACCGL / ZNOVA_TT_ACCCR e campi BAPI effettivamente valorizzati dal modulo (sorgente del modulo non nella copia locale).
+
+**Impegno nell'evidenza:** Evidenza da produrre in CRW_APPROVE/plan: esito del controllo di sintassi e dell'ATC (variante ABAP_CLEAN_CORE_DEVELOPMENT, risultato con complete=true) su una classe di prova; mappa dei campi realmente usati dal modulo. La conferma e il trade-off li fa il programma Clean Core in CRW_APPROVE.
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| BAPIACHE09-COMP_CODE | D_JournalEntryPostParameter.CompanyCode (bukrs) | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt |
+| BAPIACHE09-DOC_DATE | …PostParameter.DocumentDate (bldat) | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt |
+| BAPIACHE09-PSTNG_DATE | …PostParameter.PostingDate (budat) | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt |
+| BAPIACHE09-DOC_TYPE | …PostParameter.AccountingDocumentType (blart) | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt |
+| BAPIACHE09-REF_DOC_NO | …PostParameter.DocumentReferenceID (xblnr) | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt |
+| BAPIACHE09-HEADER_TXT | …PostParameter.AccountingDocumentHeaderText (bktxt) | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt |
+| BAPIACHE09-USERNAME | …PostParameter.CreatedByUser (usnam) | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt |
+| BAPIACHE09-FIS_PERIOD | …PostParameter.PostingFiscalPeriod (monat) | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt |
+| BAPIACHE09-BUS_ACT | …PostParameter.BusinessTransactionType (glvor) | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt |
+| BAPIACHE09-OBJ_TYPE / OBJ_KEY / OBJ_SYS | nessun campo: il riferimento al documento d'origine lo assegna il BO; EV_OBJ_KEY → chiave restituita da Post (mapped/AccountingDocument dopo il salvataggio) | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTPARAMETER.ddls.txt (assenza letta) |
+| BAPIACGL09-ITEMNO_ACC | D_JournalEntryPostGLItemP.GLAccountLineItem (docln6) | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTGLITEMP.ddls.txt |
+| BAPIACGL09-GL_ACCOUNT | …GLItemP.GLAccount (hkont) | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTGLITEMP.ddls.txt |
+| BAPIACGL09-ITEM_TEXT | …GLItemP.DocumentItemText (sgtxt) | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTGLITEMP.ddls.txt |
+| BAPIACGL09-ALLOC_NMBR | …GLItemP.AssignmentReference | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTGLITEMP.ddls.txt |
+| BAPIACGL09-COSTCENTER / PROFIT_CTR / ORDERID / WBS_ELEMENT / PLANT / TAX_CODE / VALUE_DATE | …GLItemP.CostCenter / ProfitCenter / OrderID / WBSElement / Plant / TaxCode / ValueDate | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTGLITEMP.ddls.txt |
+| BAPIACCR09-ITEMNO_ACC (legame importo↔posizione) | nessun numero: gli importi sono annidati sotto la posizione (_CurrencyAmount della GL item): ristrutturazione, non lacuna | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTGLITEMP.ddls.txt (r. _CurrencyAmount) |
+| BAPIACCR09-CURR_TYPE | D_JournalEntryPostCurrencyAmtP.CurrencyRole (curtp) | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTCURRENCYAMTP.ddls.txt |
+| BAPIACCR09-CURRENCY | …CurrencyAmtP.Currency (waers) | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTCURRENCYAMTP.ddls.txt |
+| BAPIACCR09-AMT_DOCCUR | …CurrencyAmtP.JournalEntryItemAmount (wrbtr) | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTCURRENCYAMTP.ddls.txt |
+| BAPIACCR09-EXCH_RATE | …CurrencyAmtP.ExchangeRate (kursf) | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTCURRENCYAMTP.ddls.txt |
+| BAPIACCR09-AMT_BASE / TAX_AMT / DISC_BASE | …CurrencyAmtP.TaxBaseAmount / TaxAmount / CashDiscountBaseAmount | docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYPOSTCURRENCYAMTP.ddls.txt |
+| BAPI_ACC_DOCUMENT_CHECK (IV_TEST) | static function Validate deep parameter D_JournalEntryPostParameter | docs/program/research/CC_POTENTIAL_REVIEW/R_JOURNALENTRYTP.bdef.txt (r. 36) |
+| BAPI_TRANSACTION_COMMIT | COMMIT ENTITIES (LUW RAP) | regola RAP; ipotesi di disegno |
+
+Nota: Nomi dei campi BAPI: struttura standard BAPIACHE09/BAPIACGL09/BAPIACCR09, non riletta sul sistema, e campi effettivamente valorizzati dal modulo non visibili (sorgente non nella copia locale): ipotesi. Lato successore: DDL letti. Nessun campo mancante per una registrazione di ratei su conti di mastro; resta aperto solo lo stato del parametro («conflitto»).
+
+**Vuoti reali dopo la lettura:** nessuno.
+
+### Ragionamento della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md)
+
+1. Secondo giro: nessun documento SAP conferma EML su Post/Change con parametri «notToBeReleasedStable»; il testo del contratto C1 citato parla di stabilità dell'interfaccia per uso interno al sistema, non di uso in ABAP Cloud. Il «conflitto» resta (sistema: NOT_TO_BE_RELEASED_STABLE con useInSAPCloudPlatform=true; repository: D «No API», riverificato solo per private_cloud). Risposta invariata: TO_CONFIRM, livello A; la prova di sintassi/ATC (D_JE_ACTION_PARAMS) resta l'unico modo di chiudere il punto; ASK_SAP diventa la strada parallela consigliata.
+
+
 
 ## Opzioni (punteggi 1–5, 5 = migliore; nessun peso; ordinale: la prima è la firstOption)
 
@@ -143,6 +226,23 @@ Impatti: è l'unica unità del package che scrive documenti contabili; un errore
 - **Aggiornamento dopo le risposte del ricercatore** (docs/program/research/CR_ESTIMATE-researcher.md, punto 5): I_JournalEntryTP è rilasciato (A) on-premise, ma il parametro dell'azione Post D_JournalEntryPostParameter è notToBeReleasedStable on-premise (D, «No API»); BAPI_ACC_DOCUMENT_POST è notToBeReleased (C), quindi non c'è una classic API B. La scelta primaria resta A da confermare: serve provare che EML Post con quel parametro passa il controllo ABAP Cloud su 2025 on-premise; estremo alto alzato da 12 a 15 per il rischio (eventuale soluzione alternativa da progettare).
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `ON_STACK_LEVEL_A` — On-stack livello A: EML Post/Validate su I_JournalEntryTP | 5 | 2 | 2 | 4 | 2 | 4 | 2 |
+| 2 | `WRAPPER_INTERNAL` — A consumer + C wrapper su BAPI_ACC_DOCUMENT_POST (eccezione a tempo) | 2 | 3 | 3 | 4 | 2 | 2 | 3 |
+| 3 | `SIDE_BY_SIDE_BTP` — Side-by-side su SAP BTP | 4 | 1 | 2 | 2 | 1 | 4 | 1 |
+
+**Fonti dei punteggi:**
+- `ON_STACK_LEVEL_A`: Livello (5): Cosa dice SAP: BDEF I_JournalEntryTP C1 RELEASED; parametro in «conflitto» (sistema NTBR-S cloud / repository D); Impegno (2): ipotesi: ~53 righe + ristrutturazione importi annidati; Rischio (2): ipotesi: scrittura contabile; conflitto sullo stato del parametro; Impatto business (4): ipotesi: owner e utenti non noti; Dipendenze (2): Fatto: D_ABAP_CLOUD_TARGET e D_JE_ACTION_PARAMS aperte; Sostenibilità upgrade (4): ipotesi: abbassato da 5 a 4 per il parametro «non da rilasciare, stabile»; Costo (2): ipotesi: segue l'impegno (5–15 gg)
+- `WRAPPER_INTERNAL`: Livello (2): Cosa dice SAP: BAPI_ACC_DOCUMENT_POST notToBeReleased, C (repository); Impegno (3): ipotesi; Rischio (3): ipotesi; Impatto business (4): ipotesi; Dipendenze (2): ipotesi: eccezione approvata con owner e scadenza; Sostenibilità upgrade (2): ipotesi; Costo (3): ipotesi
+- `SIDE_BY_SIDE_BTP`: Livello (4): ipotesi (prove BTP mancanti); Impegno (1): ipotesi; Rischio (2): ipotesi; Impatto business (2): ipotesi; Dipendenze (1): ipotesi; Sostenibilità upgrade (4): ipotesi; Costo (1): ipotesi
+- WRAPPER_INTERNAL è sotto B: resta solo come ripiego se D_JE_ACTION_PARAMS seguisse il repository (D); non è un obiettivo dell'analisi.
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato.
+
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.
@@ -155,12 +255,23 @@ Impatti: è l'unica unità del package che scrive documenti contabili; un errore
 - **CUSTOM_API_RELEASE:** Nessuna API custom stabile da rilasciare: la dipendenza non rilasciata è un oggetto SAP, non un'API del cliente.
 - **SIDE_BY_SIDE_BTP:** punteggiata ma dietro: nessun requisito la richiede (utenti non SAP, più sistemi, ciclo indipendente).
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- LOWERED a B: non possibile, nessuna classic API B per la registrazione (BAPI_ACC_DOCUMENT_POST è C; BAPI_ACC_DOCUMENT_REV_POST è B ma storna, non registra).
+- WRAPPER_INTERNAL (A+C): solo ripiego governato se D_JE_ACTION_PARAMS sceglie FOLLOW_REPOSITORY_D; sotto il livello obiettivo.
+- SIDE_BY_SIDE_BTP: scartato (consistenza di registrazione nella LUW di S/4, nessun requisito side-by-side).
+
+
 ## Decisione comune (la decisione di decisions.json da cui dipende, oppure perché resta un caso singolo)
 
 - **D_ABAP_CLOUD_TARGET** — Pacchetto ABAP Cloud di destinazione e versione linguistica (stato: OPEN). Domanda: Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard. Raccomandazione dell'analisi: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC. Chi decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente.
 
 L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori dal programma; va in wave dopo le decisioni indicate.
 - **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_JE_ACTION_PARAMS (nuova): accettare EML Post/Change su I_JournalEntryTP con parametri «Not to be released, stable» come livello A dopo la prova di sintassi e ATC. L'unità entra in wave dopo questa decisione e D_ABAP_CLOUD_TARGET.
+- Non è un caso singolo: il punto da verificare si chiude con l'evidenza indicata e con le decisioni comuni; poi l'unità entra in wave.
+
 
 ## Dubbi (cosa non si è potuto verificare e cosa servirebbe)
 
@@ -173,3 +284,13 @@ L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori
 - Il pacchetto ABAP Cloud di destinazione non esiste/non è approvato. **Per verificarlo:** decisione comune sul pacchetto, con Basis e responsabile sviluppo.
 - **Dopo la revisione:** Attributo «remote-enabled» non verificato; tipo di riga dei due tipi tabella non letto (livello dell'unità, non dell'oggetto).
 - **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Conflitto sullo stato dei parametri dell'azione Post (sistema contro repository): vedi decisione D_JE_ACTION_PARAMS.
+- Tipi tabella ZNOVA_TT_ACCGL / ZNOVA_TT_ACCCR non letti; campi BAPI realmente usati non visibili.
+- Attributo remote-enabled del modulo e chiamanti esterni (foglio di budget): non verificati; se è chiamato via RFC serve anche D_RFC_CONSUMERS (non incluso finché non provato).
+
+**Aggiunte della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md):**
+- Nessuna fonte SAP risolve il «conflitto» (secondo giro del ricercatore): resta da provare con ATC e, se serve, con una domanda a SAP.
+
+

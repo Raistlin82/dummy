@@ -292,7 +292,70 @@
     "Attributo «remote-enabled» dei moduli: non verificato (la tabella dei moduli non è leggibile).",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "TO_CONFIRM",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "Stock coperto (I_MaterialStock_2 '01'/'02'). Conversione del numero materiale: nessun successore A (nessuna classe/funzione di conversione rilasciata; BADI_MATN1 è un punto di estensione, non un'API di conversione); ripiego B: CONVERSION_EXIT_MATN1_INPUT è classicAPI B nel repository, in «conflitto» con il sistema (C1 NOT_RELEASED). Primaria A con template ALPHA = IN se il formato lo permette, altrimenti A consumer + B wrapper.",
+    "toVerify": [
+      "Sostituto rilasciato della conversione CONVERSION_EXIT_MATN1_INPUT: equivalenza del template di stringa ALPHA = IN con il formato del numero materiale del sistema (customizing del formato, non letto) e con D_MATNR_LENGTH; altrimenti A consumer + B wrapper (la conversion exit è classicAPI per il Cloudification Repository, NOT_RELEASED sul sistema: conflitto).",
+      "Chiamanti dei moduli (scanner dei magazzinieri?) e attributo remote-enabled: se sono chiamati via RFC, l'interfaccia è un asse di integrazione a parte."
+    ],
+    "commitment": "Evidenza: lettura del customizing del formato del numero materiale e test di conversione su un campione di codici degli scanner; censimento dei chiamanti.",
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET, D_MATNR_LENGTH (formato e lunghezza del numero materiale)."
+    ],
+    "sources": [
+      "[CR] I_InventoryStockType e dominio NSDM_LBBSA — letti sul sistema S4H il 2026-12-10",
+      "[HELP] Material Number Field Length Extension — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html (2025.002); nota 2267140 «S4TWL – Material Number Field Length Extension» citata, non letta",
+      "[NOTE] Nota SAP 3627152 (testo ufficiale non letto)"
+    ],
+    "fieldMap": [
+      {
+        "from": "MARD-LABST",
+        "to": "SUM(I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit) con InventoryStockType = '01'",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md; docs/program/research/CC_POTENTIAL_REVIEW/DOMA-NSDM_LBBSA.txt"
+      },
+      {
+        "from": "MARD-INSME",
+        "to": "SUM(I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit) con InventoryStockType = '02' (valore confermato)",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md; docs/program/research/CC_POTENTIAL_REVIEW/DOMA-NSDM_LBBSA.txt"
+      },
+      {
+        "from": "MARD-MATNR / WERKS",
+        "to": "I_MaterialStock_2.Material / Plant (chiavi)",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md"
+      },
+      {
+        "from": "MARA-MATNR (controllo di esistenza)",
+        "to": "I_Product.Product",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md"
+      },
+      {
+        "from": "CONVERSION_EXIT_MATN1_INPUT",
+        "to": "LACUNA reale: nessuna API rilasciata di conversione letta; ipotesi: template di stringa |{ … ALPHA = IN }| (equivalente solo per numeri non lessicografici); ripiego: wrapper B",
+        "evidence": "docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json (NOT_RELEASED); CR_DISCOVER-researcher-2-api.md (classicAPI)"
+      }
+    ],
+    "realGaps": [
+      "CONVERSION_EXIT_MATN1_INPUT"
+    ],
+    "dossier": "docs/program/objects/MM_UTIL.md",
+    "round2": {
+      "date": "2026-12-10",
+      "source": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md",
+      "answerChanged": false,
+      "note": "Secondo giro: il repository conferma CONVERSION_EXIT_MATN1_INPUT classicAPI (B) — «conflitto» con l'API_STATE del sistema (C1 NOT_RELEASED), da dichiarare con le due fonti; nessuna classe o funzione di conversione rilasciata; BADI_MATN1 (A) serve a implementare una conversione propria, non a chiamarla. Scelta invariata: A con conversione in codice ABAP Cloud se i numeri materiale non sono lessicografici; altrimenti A consumer + B wrapper su CONVERSION_EXIT_MATN1_INPUT (composito, ammesso on-premise; il livello B del wrapper vale secondo il repository, mentre il sistema lo dà non rilasciato). Risposta: TO_CONFIRM, livello A.",
+      "sources": [
+        "[CR] Repository SAP/abap-atc-cr-cv-s4hc — CONVERSION_EXIT_MATN1_INPUT/_OUTPUT (FUGR OMCV), BADI_MATN1, MATNR40"
+      ]
+    },
+    "reasonRound1": "MARD/MARA → I_MaterialStock_2 ('01' libero, '02' controllo qualità, valori ora confermati) e I_Product: coperti. Vuoto reale: CONVERSION_EXIT_MATN1_INPUT non ha un successore rilasciato letto; l'equivalente in codice (template ALPHA = IN) regge solo con numeri materiale non lessicografici."
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A",

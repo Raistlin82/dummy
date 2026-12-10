@@ -7,7 +7,7 @@
 - **Strada:** `ON_STACK_LEVEL_A`
 - **Prima opzione (firstOption):** Riscrittura in ABAP Cloud su viste e BDEF rilasciati (`ON_STACK_LEVEL_A`)
 - **Decisioni comuni:** D_ABAP_CLOUD_TARGET, D_RFC_CONSUMERS
-- **Revisione A-02:** da fare
+- **Revisione A-02:** fatta — revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10): **TO_CONFIRM (da confermare)**, livello proposto A → livello dopo la revisione **A**. Motivo: La logica (VBAK/KONV → I_SalesDocument + elementi di prezzo C1 RELEASED) è coperta campo per campo; il punto aperto è l'interfaccia esposta: una RFC verso il middleware dell'e-shop non si crea in ABAP Cloud e il consumatore esterno deve accettare un servizio rilasciato (D_RFC_CONSUMERS).
 - **Fonti dei dati:** stima del package (docs/program/estimate/ZNOVA_SD.md), letture SAP del 2026-12-10 (docs/program/research/CR_DISCOVER/), risposte del ricercatore, sorgenti in .nova-work/abap-mirror/S4H/src/znova_sd/
 
 ## Analisi funzionale (processo di business, chi la usa, quando, impatti)
@@ -66,6 +66,14 @@
 
 Note: le note SAP 3578329 e 3627152 non sono leggibili (me.sap.com): la sintesi viene dai blog SAP citati. I SAP Simplification Item sono indicati con le note della lista di preparazione; il testo dei SI non è stato letto (ID non letti).
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)** (letture SAP del 2026-12-10 in docs/program/research/CC_POTENTIAL_REVIEW/ e risposte del ricercatore in docs/program/research/CC_POTENTIAL_REVIEW-researcher.md):
+
+- **[SIMPLIFICATION_ITEM] KONV → PRCD_ELEMENTS — https://help.sap.com/docs/SLTOOLSET/a882504353b1407da13a271cf9dfcaf5/92b9d8271fcc4ca2b690b8579b702021.html (ID del SI per la 2025 non ottenuto)**
+  - Fonte e data: docs/program/research/CC_POTENTIAL_REVIEW-researcher.md §4, letto dal ricercatore il 2026-12-10
+  - Estratto: «KONV … in target release replaced by PRCD_ELEMENTS».
+  - Perché conta per l'unità: Spiega perché la lettura di KONV va riscritta sugli elementi di prezzo rilasciati.
+
+
 ## Rilievi ATC (check, messaggio, priorità, quick fix, soluzione progettata)
 
 **L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED): i rilievi ATC di questa unità sono SCONOSCIUTI, non zero. Priorità dei messaggi: non misurata. Quick fix: nessuna proposta (4 quick fix provati sugli avvisi di sintassi di altre unità, 02-quickfix-sample-on-syntax-warnings.json, senza proposta; per questa unità nessun finding su cui provarlo).
@@ -91,6 +99,36 @@ La mappa dei messaggi sul livello (info→B, warning→C o D, error→D) è una 
 3. **Aggiornamento dopo le letture di approfondimento (09-followup, 2026-12-10):** Letti i campi dei pricing element rilasciati (ConditionType, ConditionAmount presenti; chiave per SalesDocument, non per KNUMV). La lacuna sui campi è chiusa; restano aperti il consumatore esterno e il livello di integrazione dell'RFC.
 4. **Livello raggiungibile (A):** A con I_SalesDocument + I_SalesDocumentPricingElement; ma un modulo RFC non è ABAP Cloud: serve un servizio rilasciato (OData/RAP, sola lettura) e il middleware dell'e-shop va adeguato — impatto fuori dal perimetro (testo della stima scritto prima delle letture di approfondimento: dove dice «to_confirm» o «non letto» vale l'aggiornamento al punto 3)
 - **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
+
+### Ragionamento della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+**Risposta: TO_CONFIRM (da confermare) — livello proposto A → livello dopo la revisione A.**
+
+1. Fatti: mappa completa dei campi letti (09-followup): SalesDocument, TotalNetAmount, TransactionCurrency, elementi di prezzo per SalesDocument (+Item) con ConditionType, ConditionAmount.
+2. Il livello di estensibilità A regge per la logica. L'interfaccia esposta è un asse diverso (integrationLevel): non si riscrive né si ritira sul solo livello di estensibilità (DECISION_MATRIX, «Two clean core axes»).
+3. Dipendenza comune: D_RFC_CONSUMERS (con OB_UNUSED_RFC). L'unità entra in wave dopo quella decisione.
+
+**Punti da verificare (il livello resta A):**
+- Consumatore esterno (middleware e-shop): accetta un servizio rilasciato (RAP, OData) al posto della RFC? Attributo remote-enabled del modulo non verificato.
+- Livello di integrazione dell'interfaccia esposta (nota 3690029), asse separato dal livello di estensibilità.
+
+**Impegno nell'evidenza:** Evidenza: censimento dei consumatori (SM59, log RFC, owner e-shop) e accordo scritto sul cambio d'interfaccia. La conferma e il trade-off li fa il programma Clean Core in CRW_APPROVE.
+
+### Mappa campo per campo dopo la revisione (tabella → successore)
+
+| Tabella-campo | Successore (campo) | Evidenza |
+|---|---|---|
+| VBAK-VBELN | I_SalesDocument.SalesDocument (chiave) | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-NETWR | I_SalesDocument.TotalNetAmount | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-WAERK | I_SalesDocument.TransactionCurrency | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-KNUMV | I_SalesDocument.SalesDocumentCondition (= numero documento di pricing) | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KNUMV | nessun campo PricingDocument: chiave dei rilasciati = SalesDocument (+SalesDocumentItem) + PricingProcedureStep + PricingProcedureCounter; il legame è interno (PricingDocument = SalesDocumentCondition): si passa dal numero documento di vendita | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KPOSN | I_SalesDocItemPricingElement.SalesDocumentItem (vista di posizione; la vista di testata ha solo le condizioni di testata) | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KSCHL | ...PricingElement.ConditionType | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KWERT | ...PricingElement.ConditionAmount | letto nel DDL (09-followup/fields-all.md) |
+
+**Vuoti reali dopo la lettura:** nessuno.
+
 
 ## Opzioni
 
@@ -144,6 +182,20 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 - **Non comprende:** le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET, D_RFC_CONSUMERS); il cambio dei consumatori esterni dell'RFC (fuori perimetro); il collaudo dei responsabili di processo.
 - **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
+### Opzioni dopo la revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10)
+
+| # | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `ON_STACK_LEVEL_A` — Logica in ABAP Cloud + servizio rilasciato per l'e-shop | 5 | 2 | 3 | 3 | 2 | 5 | 2 |
+| 2 | `SIDE_BY_SIDE_BTP` — Side-by-side su SAP BTP | 4 | 1 | 2 | 2 | 1 | 4 | 1 |
+
+**Fonti dei punteggi:**
+- `ON_STACK_LEVEL_A`: Livello (5): Cosa dice SAP: I_SalesDocument e elementi di prezzo C1 RELEASED; Impegno (2): ipotesi: riscrittura + nuovo servizio (5–12 gg); Rischio (3): ipotesi: cambio d'interfaccia del consumatore; Impatto business (3): ipotesi: middleware e-shop esterno; Dipendenze (2): Fatto: D_RFC_CONSUMERS e D_ABAP_CLOUD_TARGET aperte; Sostenibilità upgrade (5): Cosa dice SAP: C1 RELEASED; Costo (2): ipotesi
+- `SIDE_BY_SIDE_BTP`: Livello (4): ipotesi; Impegno (1): ipotesi; Rischio (2): ipotesi; Impatto business (2): ipotesi; Dipendenze (1): ipotesi; Sostenibilità upgrade (4): ipotesi; Costo (1): ipotesi
+- **Back to standard:** non punteggiato — nessuna funzione SAP (app o transazione, release e fonte letta) che copra il bisogno è stata identificata.
+- **Ritiro:** mai punteggiato.
+
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.
@@ -157,6 +209,10 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 
 Alternative scartate nel registro (objects.json): WRAPPER non applicabile; B_KEEP_PRIVATE non raggiungibile (KONV è C); mantenere l'RFC che legge le viste rilasciate è una soluzione classica non ammessa come A; STANDARD_FIRST: API standard SAP per i dati d'ordine (non verificata) coprirebbe il middleware; SIDE_BY_SIDE scartato (nessuna nuova app, solo lettura).
 
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Mantenere la RFC che legge le viste rilasciate: soluzione classica, non è A per l'interfaccia; solo se il consumatore non può cambiare (eccezione governata sull'asse di integrazione).
+
+
 ## Decisione comune
 
 - **D_ABAP_CLOUD_TARGET — Pacchetto ABAP Cloud di destinazione e versione linguistica** (stato OPEN; decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente)
@@ -167,6 +223,11 @@ Alternative scartate nel registro (objects.json): WRAPPER non applicabile; B_KEE
   - Raccomandazione: INVENTORY_CONSUMERS prima di qualsiasi riscrittura; la RFC del WMS vecchio va al decommissioning se nessuno la usa.
 - Non è un caso singolo: dopo le decisioni sopra l'unità entra in una wave del programma.
 - **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- D_RFC_CONSUMERS, D_ABAP_CLOUD_TARGET.
+- Non è un caso singolo: il punto da verificare si chiude con l'evidenza indicata e con le decisioni comuni; poi l'unità entra in wave.
+
 
 ## Dubbi
 
@@ -180,6 +241,10 @@ Alternative scartate nel registro (objects.json): WRAPPER non applicabile; B_KEE
 Per le persone: confermare con il responsabile di processo che il report o la funzione sono ancora usati e da chi; confermare con Basis l'attivazione di SCMON/SUSG in produzione.
 - **Dopo la revisione:** Attributo «remote-enabled»: dichiarato solo dal commento, non verificato (TFDIR non leggibile).
 - **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
+
+**Aggiunte della revisione A-02 (CC_POTENTIAL_REVIEW, 2026-12-10):**
+- Consumatori dell'RFC e attributo remote-enabled.
+
 
 ## Mappa campo per campo (tabella → successore)
 

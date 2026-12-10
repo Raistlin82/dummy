@@ -262,7 +262,68 @@
     "Filtro sull'esercizio come anno solare (r. 18).",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "I_OperationalAcctgDocItem (C1 RELEASED) copre tutti i campi di BSID/BSAD; il livello di oggi Unknown dipende da BSID/BSAD, che la riscrittura elimina.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "Solo D_ABAP_CLOUD_TARGET."
+    ],
+    "sources": [
+      "[GUIDE] Community SAP (fonte secondaria, NON ufficiale): https://community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/new-data-architecture-in-sap-fi-on-s-4hana-cloud-what-every-functional/ba-p/14129021"
+    ],
+    "fieldMap": [
+      {
+        "from": "BSID-BUKRS",
+        "to": "I_OperationalAcctgDocItem.CompanyCode",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSID-KUNNR",
+        "to": "I_OperationalAcctgDocItem.Customer",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSID-BELNR",
+        "to": "I_OperationalAcctgDocItem.AccountingDocument",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSID-GJAHR",
+        "to": "I_OperationalAcctgDocItem.FiscalYear",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSID-BUZEI",
+        "to": "I_OperationalAcctgDocItem.AccountingDocumentItem",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSID-DMBTR",
+        "to": "I_OperationalAcctgDocItem.AmountInCompanyCodeCurrency",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSID-*",
+        "to": "I_OperationalAcctgDocItem con ClearingDate vuota (partite aperte); compensazione: ClearingJournalEntry (ClearingAccountingDocument è DEPRECATO)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSAD-*",
+        "to": "I_OperationalAcctgDocItem con ClearingDate valorizzata; usare ClearingJournalEntry e ClearingJournalEntryFiscalYear (i campi ClearingAccountingDocument/ClearingDocFiscalYear sono deprecati)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/FI_CUSTOMER_ITEMS.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A",

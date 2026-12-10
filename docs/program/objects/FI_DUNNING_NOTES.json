@@ -354,7 +354,73 @@
     "Se si dovessero modificare anche i testi delle posizioni: le entità D_JournalEntryChangeGLItemP e D_JournalEntryChangeAPARItemP non sono state lette (qui non serve).",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "TO_CONFIRM",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "Oggi D (UPDATE diretto di BKPF-XBLNR). A con EML Change su I_JournalEntryTP: DocumentReferenceID (xblnr1) è nel parametro Change; resta il «conflitto» sullo stato di D_JournalEntryChangeParameter (sistema NTBR-S cloud / repository D) e la modificabilità a runtime del riferimento su documenti registrati.",
+    "toVerify": [
+      "Conflitto sullo stato di D_JournalEntryChangeParameter / D_JournalEntryChangeAPARItemP: prova di sintassi e ATC su una classe ABAP Cloud che esegue l'azione Change (decisione comune D_JE_ACTION_PARAMS).",
+      "Modificabilità di DocumentReferenceID su documenti già registrati (regole di modifica dei documenti del customizing FI) e scopo della marcatura «DUN<data>» rispetto alla cronologia standard dei solleciti (team incassi)."
+    ],
+    "commitment": "Evidenza: esito sintassi/ATC della classe di prova; prova in sviluppo di Change su un documento registrato; conferma scritta del team incassi sullo scopo della marcatura.",
+    "decisions": [
+      "D_JE_ACTION_PARAMS (nuova), D_ABAP_CLOUD_TARGET, D_UI_REPORTS."
+    ],
+    "sources": [
+      "[CR] I_JournalEntryTP (BDEF interfaccia e DDLS), R_JournalEntryTP (BDEF base) — letti sul sistema S4H il 2026-12-10",
+      "[CR] D_JournalEntryPostParameter, D_JournalEntryPostGLItemP, D_JournalEntryPostCurrencyAmtP, D_JournalEntryChangeParameter, D_JournalEntryChangeAPARItemP, D_JournalEntryReverseParameter — API_STATE letto sul sistema S4H il 2026-12-10",
+      "[CR] Repository degli oggetti rilasciati SAP/abap-atc-cr-cv-s4hc: D_JOURNALENTRYPOSTPARAMETER, D_JOURNALENTRYPOSTCURRENCYAMTP, D_JOURNALENTRYPOSTGLITEMP, D_JOURNALENTRYCHANGEPARAMETER, D_JOURNALENTRYCHANGEAPARITEMP; BAPI_ACC_DOCUMENT_POST/CHECK; BAPI_ACC_DOCUMENT_REV_POST",
+      "[GUIDE] Community SAP (fonte secondaria, NON ufficiale): https://community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/new-data-architecture-in-sap-fi-on-s-4hana-cloud-what-every-functional/ba-p/14129021"
+    ],
+    "fieldMap": [
+      {
+        "from": "BSID-BUKRS / BELNR / GJAHR",
+        "to": "I_OperationalAcctgDocItem.CompanyCode / AccountingDocument / FiscalYear (filtro: posizioni cliente, ClearingDate vuota)",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md"
+      },
+      {
+        "from": "BSID-MADAT (filtro = data del giro)",
+        "to": "I_OperationalAcctgDocItem.LastDunningDate",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/fields-all.md"
+      },
+      {
+        "from": "BKPF-BUKRS / BELNR / GJAHR (chiave dell'UPDATE)",
+        "to": "chiave dell'istanza I_JournalEntryTP (CompanyCode, FiscalYear, AccountingDocument: attese; DDL di I_JournalEntryTP non tra le letture grezze)",
+        "evidence": "docs/program/research/CR_DISCOVER/05-successors/I_JOURNALENTRY.elements.txt (chiavi della vista di lettura)"
+      },
+      {
+        "from": "BKPF-XBLNR (scrittura)",
+        "to": "D_JournalEntryChangeParameter.DocumentReferenceID (xblnr1), azione Change",
+        "evidence": "docs/program/research/CR_DISCOVER/09-followup/03-extra3-ddls-D_JOURNALENTRYCHANGEPARAMETER.txt (r. 8)"
+      },
+      {
+        "from": "BKPF-XBLNR (lettura del valore attuale)",
+        "to": "I_JournalEntry.DocumentReferenceID",
+        "evidence": "docs/program/research/CR_DISCOVER/05-successors/I_JOURNALENTRY.elements.txt"
+      },
+      {
+        "from": "(alternativa: dati di sollecito sulla partita)",
+        "to": "D_JournalEntryChangeAPARItemP.LastDunningDate / DunningLevel / DunningKey",
+        "evidence": "docs/program/research/CC_POTENTIAL_REVIEW/D_JOURNALENTRYCHANGEAPARITEMP.ddls.txt"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/FI_DUNNING_NOTES.md",
+    "round2": {
+      "date": "2026-12-10",
+      "source": "docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md",
+      "answerChanged": false,
+      "note": "Secondo giro: come FI_POSTING, nessun documento SAP conferma EML su Change con D_JournalEntryChangeParameter; il «conflitto» resta. Risposta invariata: TO_CONFIRM, livello A.",
+      "sources": [
+        "[HELP] ABAP Keyword Documentation, ABENABAP_RELEASE_CONTRACTS — https://help.sap.com/doc/abapdocu_cp_index_htm/CLOUD/en-US/ABENABAP_RELEASE_CONTRACTS.html (glossari ABENC1_CONTRACT_GLOSRY, ABENRAP_DERIVED_TYPE_GLOSRY)"
+      ]
+    }
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",

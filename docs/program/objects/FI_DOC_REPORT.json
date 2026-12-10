@@ -334,7 +334,81 @@
     "Parità con FB03 o con un'app Fiori standard: ipotesi, nessuna fonte SAP letta.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "BKPF/BSEG → I_JournalEntry / I_OperationalAcctgDocItem (C1 RELEASED), mappa completa; la UI passa da WRITE a abap2UI5 o RAP (D_UI_REPORTS), senza effetto sul livello.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET, D_UI_REPORTS."
+    ],
+    "sources": [],
+    "fieldMap": [
+      {
+        "from": "BKPF-BUKRS",
+        "to": "I_JournalEntry.CompanyCode",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BKPF-BELNR",
+        "to": "I_JournalEntry.AccountingDocument",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BKPF-GJAHR",
+        "to": "I_JournalEntry.FiscalYear",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BKPF-BLART",
+        "to": "I_JournalEntry.AccountingDocumentType",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BKPF-BUDAT",
+        "to": "I_JournalEntry.PostingDate",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BKPF-WAERS",
+        "to": "I_JournalEntry.TransactionCurrency",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSEG-BUZEI",
+        "to": "I_OperationalAcctgDocItem.AccountingDocumentItem",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSEG-KOART",
+        "to": "I_OperationalAcctgDocItem.FinancialAccountType",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSEG-HKONT",
+        "to": "I_OperationalAcctgDocItem.GLAccount",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSEG-SHKZG",
+        "to": "I_OperationalAcctgDocItem.DebitCreditCode",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "BSEG-DMBTR",
+        "to": "I_OperationalAcctgDocItem.AmountInCompanyCodeCurrency",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/FI_DOC_REPORT.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",

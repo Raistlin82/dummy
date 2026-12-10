@@ -1,0 +1,22 @@
+@EndUserText.label : 'FSCM Credit Management: Einzelposten Daten'
+@AbapCatalog.enhancement.category : #EXTENSIBLE_CHARACTER_NUMERIC
+define structure ukm_s_item {
+
+  tmstmp      : timestamp;
+  comm_typ    : ukm_comm_typ;
+  sum_typ     : ukm_sum_typ;
+  @Semantics.amount.currencyCode : 'ukm_s_item.currency'
+  amount      : ukm_comm_actual_item;
+  @Semantics.amount.currencyCode : 'ukm_s_item.currency'
+  amount_sec  : ukm_comm_secured;
+  currency    : waers;
+  pmtyp       : ukm_partner_msg_type;
+  pmkey       : ukm_partner_msg_key;
+  pguid       : ukm_predec_guid;
+  sguid       : ukm_succeed_guid;
+  status      : j_status;
+  msg_partner : ukm_msg_partner;
+  msg_sgmnt   : ukm_msg_sgmnt;
+  log_hndl    : balloghndl;
+
+}

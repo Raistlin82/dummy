@@ -358,7 +358,68 @@
     "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null,
+  "review": {
+    "step": "CC_POTENTIAL_REVIEW",
+    "date": "2026-12-10",
+    "reviewer": "A-02",
+    "answer": "CONFIRMED",
+    "levelProposed": "A",
+    "levelAfter": "A",
+    "levelIfKept": null,
+    "reason": "VBAP/VBUP → I_SalesDocumentItem (C1 RELEASED): ABGRU e LFSTA hanno un campo diretto.",
+    "toVerify": [],
+    "commitment": null,
+    "decisions": [
+      "D_ABAP_CLOUD_TARGET, D_UI_REPORTS."
+    ],
+    "sources": [
+      "[SIMPLIFICATION_ITEM] Elimination of status tables VBUK, VBUP — Simplification List 1511 FPS02 (ID per la 2025 non ottenuto)"
+    ],
+    "fieldMap": [
+      {
+        "from": "VBAP-VBELN",
+        "to": "I_SalesDocumentItem.SalesDocument",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "VBAP-POSNR",
+        "to": "I_SalesDocumentItem.SalesDocumentItem",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "VBAP-MATNR",
+        "to": "I_SalesDocumentItem.Material",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "VBAP-KWMENG",
+        "to": "I_SalesDocumentItem.OrderQuantity",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "VBAP-VRKME",
+        "to": "I_SalesDocumentItem.OrderQuantityUnit",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "VBAP-WERKS",
+        "to": "I_SalesDocumentItem.Plant",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "VBAP-ABGRU",
+        "to": "I_SalesDocumentItem.SalesDocumentRjcnReason",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      },
+      {
+        "from": "VBUP-LFSTA",
+        "to": "I_SalesDocumentItem.DeliveryStatus (o TotalDeliveryStatus)",
+        "evidence": "letto nel DDL (09-followup/fields-all.md)"
+      }
+    ],
+    "realGaps": [],
+    "dossier": "docs/program/objects/SD_DELIVERY_DUE.md"
+  },
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",
