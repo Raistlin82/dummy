@@ -32,14 +32,14 @@ Existing development: ZNOVA*
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 1/6 steps closed. Next: CC_PERIMETER · Perimetro del programma (action, skill setup-abap-mirror, delegated to A-04). Run: node .claude/nova/install.mjs next
+Playbook: 2/6 steps closed. Next: CR_DISCOVER · Discover su tutto il perimetro (action, skill sap-erp-clean-core-refactor, challenge required, delegated to A-04). Run: node .claude/nova/install.mjs next
 
 ## A · Fondamenta
 
 - [x] **SOURCES_CHECK** · Fonti SAP raggiungibili · _gate_ · `mcp-sap-docs` — done 2026-12-10 in 1 min: sap-docs: search 'ABAP Cloud released API Clean Core level' k=5 -> 5 risultati (ABENRELEASED_API_GLOSRY) + fetch OK; nova-arc-1: SAPRead SYSTEM OK (utente KEY2_DEV), COMPONENTS SAP_BASIS 816 SP01 / S4CORE 109 SP01 (S/4HANA 2025, S4H), features systemType onprem. Rilievo: authProbe searchAccess/transportAccess false (HTTP 503). Prova: docs/program/research/SOURCES_CHECK.md
 ## B · Analisi e disegno
 
-- [ ] **CC_PERIMETER** · Perimetro del programma · _action_ · `setup-abap-mirror` · delegated to A-04
+- [x] **CC_PERIMETER** · Perimetro del programma · _action_ · `setup-abap-mirror` · delegated to A-04 — done 2026-12-10 in 24 min, decided by A-04 Discovery Agent: Perimetro ZNOVA* su S4H: ZNOVA_STR > ZNOVA > {ZNOVA_FI, ZNOVA_MM, ZNOVA_OBSOLETE, ZNOVA_SD, ZNOVA_TOOLS}; 75 oggetti in docs/program/objects.json (31 PROG, 18 CLAS, 6 FUGR, 5 INTF, 5 TABL, 4 DTEL, 3 DOMA, 3 TTYP) con le parti; esclusi ZNOVA_TOOLS (4, strumenti WOLF), CHKV Z_CLEAN_CORE, 22 altri package Z (ipotesi); ZNOVA_CLEAN nessun oggetto trovato (vuoto non provato). Mirror 90 sorgenti in .nova-work/abap-mirror/S4H/src. Tabelle TRNSPACE/TFRM/T80D/SWETYPECOU/T77S0 rifiutate (ambito data mancante): VOFM, exit GGB, workflow, HR non controllati. Nessun namespace non SAP. assumptions.json 11 voci (4 ASSUMPTION, 7 NOT_CHECKED). A-04 (sthr_01FvzZZ3eSvKBouSvMUVoB36) + letture SAP copia del Lead (sthr_01TR9gvdqqgeVTgWbz5qKQ63). Prova: docs/program/perimeter.md, docs/program/perimeter-raw/
 - [ ] **CR_DISCOVER** · Discover su tutto il perimetro · _action_ · `sap-erp-clean-core-refactor` · delegated to A-04 · challenge required
 - [ ] **CR_ESTIMATE** · Stima di tutto il perimetro · _action_ · `sap-erp-clean-core-refactor` · delegated to A-13
 - [ ] **CC_POTENTIAL_REVIEW** · Revisione dell'architetto del livello raggiungibile · _action_ · `sap-erp-clean-core-refactor` · delegated to A-02
