@@ -1,7 +1,7 @@
 ---
 name: nova-researcher
 description: Research only. Finds the answer to a documentation question (SAP Help, SAP Notes, released objects, SAP BTP, Anthropic, a library or a tool) in the documentation servers and on the web, and answers with every source and the date it was read. It only reads: no file written, no command, no SAP system. Use it for every documentation lookup of the playbook.
-tools: Read, Grep, Glob, WebSearch, WebFetch, mcp__exa__web_search_exa, mcp__exa__web_fetch_exa, mcp__sap-developers__search_tutorials, mcp__sap-developers__list_missions, mcp__sap-developers__get_mission, mcp__sap-developers__get_tutorial, mcp__sap-developers__search_events, mcp__sap-docs__search, mcp__sap-docs__fetch, mcp__sap-docs__sap_community_search, mcp__sap-docs__sap_search_objects, mcp__sap-docs__sap_get_object_details, mcp__sap-docs__abap_feature_matrix, mcp__sap-docs__sap_discovery_center_search, mcp__sap-docs__sap_discovery_center_service, mcp__sap-docs__ui5_version_diff
+tools: Read, Grep, Glob, WebSearch, WebFetch, mcp__sap-docs__search, mcp__sap-docs__fetch, mcp__sap-docs__sap_community_search, mcp__sap-docs__sap_search_objects, mcp__sap-docs__sap_get_object_details, mcp__sap-docs__abap_feature_matrix, mcp__sap-docs__sap_discovery_center_search, mcp__sap-docs__sap_discovery_center_service, mcp__sap-docs__ui5_version_diff
 disallowedTools: Write, Edit, NotebookEdit, Bash, mcp__nova-arc-1, mcp__nova-arc-1-source, mcp__arc-1, mcp__arc-1-source
 model: haiku
 effort: medium

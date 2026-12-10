@@ -998,9 +998,16 @@ export async function runPackageManager(pm, args, cwd, registries = {}) {
 }
 
 /** After package.json changed: the lockfile of the project brought in line, or why it was not. */
-async function updateLockfile(root, pkg, { log = console.log, runLockfile = runPackageManager, registries = {} } = {}) {
+async function updateLockfile(root, pkg, { log = console.log, runLockfile = runPackageManager, registries = {}, env = process.env } = {}) {
   const lock = await packageManager(root, pkg)
   if (!lock) return null
+  // NOVA_SKIP_LOCKFILE: the executor of Claude Managed Agents installs the plan on a branch the sessions wrote (decision
+  // of the product owner, 3/12/2026), so it never runs a package manager there, which would read the .npmrc or the
+  // .yarnrc.yml of the repository (independent review of 3/12/2026, B1): the lockfile is said, not updated
+  if (env.NOVA_SKIP_LOCKFILE) {
+    log(`Lockfile: ${lock.file} not updated here (NOVA_SKIP_LOCKFILE): run ${lock.command}, and commit both`)
+    return { ...lock, skipped: true }
+  }
   if (!lock.args) return { ...lock, error: `package.json changed: run ${lock.command} to update ${lock.file}, and commit both` }
   try {
     await runLockfile(lock.pm, lock.args, root, registries)
@@ -1298,8 +1305,15 @@ export async function preflight(manifest, root, { place, env = process.env, now 
   const overridden = owned.filter(r => r.shadows)
   const reached = connection(manifest, env)
   const without = (await readProgress(root)).noSystem
-  const ids = verifyBlocks({ results, overridden, reached, without })
-  const detailOf = id => results.find(r => r.entry.id === id)?.detail ?? overridden.find(r => r.entry.id === id)?.detail ??
+  // the commands of nova-config.mjs the steps name, on the copy of the toolkit installed (independent review of the variants,
+  // round 10, B1: before, checked only at the close of TOOLKIT_VERIFY, which the Clean Core programs do not have), for every type
+  const commands = await missingCommands(manifest, root).catch(() => [])
+  const unchecked = await uncheckedCommands(manifest, root)
+  const commandIds = commands.map(m => `${TOOLKIT_SKILL}:${m.command}`)
+  const ids = [...verifyBlocks({ results, overridden, reached, without }), ...commandIds]
+  const commandDetail = id => { const m = commands.find(c => `${TOOLKIT_SKILL}:${c.command}` === id)
+    return m ? `the installed nova-config.mjs has no command ${m.command}, named by ${m.steps.join(', ')}: install the toolkit again` : null }
+  const detailOf = id => commandDetail(id) ?? results.find(r => r.entry.id === id)?.detail ?? overridden.find(r => r.entry.id === id)?.detail ??
     reached.missing.find(m => m.entry.id === id)?.variables?.map(v => `${v} not set`).join(', ') ?? 'not ready'
   const blocking = ids.map(id => ({ id, detail: String(detailOf(id)).slice(0, 300) }))
   // the access of the CLIs (docs/wolf/38, decision 8): its own sentence; when it is not ready the start check stops too, and
@@ -1312,7 +1326,9 @@ export async function preflight(manifest, root, { place, env = process.env, now 
   const line = (blocking.length
     ? `Ambiente non pronto (${place}): ${blocking.length} missing, nothing runs until ${blocking.length === 1 ? 'it is' : 'they are'} there: ` +
       `${blocking.map(b => `${b.id} (${b.detail})`).join('; ')}. How to fix it here: ${PLACE_FIX[place]}.`
-    : `Ambiente pronto (${place}): nothing the plan needs is missing (${results.length} entries checked).`) + (cli ? ` ${cli.line}` : '')
+    : `Ambiente pronto (${place}): nothing the plan needs is missing (${results.length} entries checked).`) + (cli ? ` ${cli.line}` : '') +
+    (unchecked.length ? ` Warning: the commands ${unchecked.join(', ')} the steps name are not checked: the installed ${TOOLKIT_CONFIG} cannot be read ` +
+      '(install the toolkit again: node .claude/nova/install.mjs install).' : '')
   return { place, ready: !blocking.length && !cliBlocks, blocking: cliBlocks ? [...blocking, { id: 'cli-access', detail: cli.line.slice(0, 300) }] : blocking,
     line, report, ...(cli ? { cliAccess: cli } : {}) }
 }
@@ -1402,7 +1418,41 @@ function verifyBlocks({ results, overridden, reached, without }) {
 export async function verifyBlocking(manifest, root) {
   const results = await verify(manifest, root)
   const overridden = (await inventory(manifest, root).catch(() => [])).filter(r => r.shadows)
-  return verifyBlocks({ results, overridden, reached: connection(manifest), without: (await readProgress(root)).noSystem })
+  return [...verifyBlocks({ results, overridden, reached: connection(manifest), without: (await readProgress(root)).noSystem }),
+    ...(await missingCommands(manifest, root)).map(m => `${TOOLKIT_SKILL} (nova-config.mjs ${m.command}, named by ${m.steps.join(', ')})`)]
+}
+
+// the commands of nova-config.mjs the steps name, checked on the copy of the toolkit installed in the project (check of the
+// «Analisi Interna» of 4/12/2026: the copy had no command potential, and CC_PERIMETER and CC_POTENTIAL_REPORT closed done)
+export const TOOLKIT_CONFIG = '.claude/skills/nova-wolf/scripts/nova-config.mjs'
+/** The commands a copy of nova-config.mjs knows (its «case '<command>'»), or null when the project has no copy to read. */
+export async function toolkitCommands(root) {
+  const text = await readFile(join(root, TOOLKIT_CONFIG), 'utf8').catch(() => null)
+  return text === null ? null : new Set([...text.matchAll(/\bcase\s+'([a-z][a-z0-9-]*)'\s*:/g)].map(m => m[1]))
+}
+/** The commands of nova-config.mjs the instructions of the steps name, by command (pure): Map command → [step]. */
+export function namedCommands(manifest) {
+  const named = new Map()
+  for (const step of manifest?.playbook ?? [])
+    for (const m of String(step?.instruction ?? '').matchAll(/nova-config\.mjs\s+([a-z][a-z0-9-]*)/g))
+      named.set(m[1], [...new Set([...(named.get(m[1]) ?? []), step.id])])
+  return named
+}
+/**
+ * The commands the steps name that cannot be checked (independent review of round 10, S10): those named, when the installed
+ * copy of nova-config.mjs cannot be read or holds no command; [] when it can, or when no step names one.
+ */
+export async function uncheckedCommands(manifest, root) {
+  const named = [...namedCommands(manifest).keys()]
+  if (!named.length) return []
+  const known = await toolkitCommands(root).catch(() => null)
+  return known?.size ? [] : named
+}
+/** The commands the steps name that the installed copy of the toolkit does not have: [{ command, steps }] (none when unread). */
+export async function missingCommands(manifest, root) {
+  const known = await toolkitCommands(root)
+  if (!known?.size) return []
+  return [...namedCommands(manifest)].filter(([command]) => !known.has(command)).map(([command, steps]) => ({ command, steps }))
 }
 
 export async function verify(manifest, root, { env = process.env } = {}) {
@@ -1419,7 +1469,7 @@ export async function verify(manifest, root, { env = process.env } = {}) {
     if (holder && holder !== entry.id)
       Object.assign(found, { detail: clashText(manifest, entry, holder), clash: targetClashes(manifest).get(entry.target) })
     // a challenger not available here blocks only when no other challenger of that step is (decision of the product
-    // owner, 19/11/2026: exa missing never blocks SCENARIO_RESEARCH, SAP Docs and the other challengers review it)
+    // owner, 19/11/2026: a web search server missing never blocks SCENARIO_RESEARCH, the other challengers review it)
     const steps = awaited.get(entry.id)?.filter(stepId => !(manifest.playbook ?? []).find(step => step.id === stepId)?.challengers
       ?.some(c => c.id !== entry.id && c.method && !c.excluded && !c.team && inspected.has(c.id) &&
         !blocks({ ...c, required: true, method: c.method }, inspected.get(c.id).status)))
@@ -2748,6 +2798,7 @@ export async function apply(manifest, root, { force = false, log = console.log, 
   const installed = new Set(actions.filter(a => a.done || (a.action === 'keep' && a.status === 'AVAILABLE')).map(a => a.entry.id))
   await writeLock(root, manifest, previous, installed)
   await writeGitignore(root, manifest)
+  await writeLocalExclude(root).catch(error => { log(`exclude  ${WORK_DIR}/ is not in .git/info/exclude (${error.message}): git does not ignore the work files of the steps`); return false })
   // a session skill an earlier plan committed (the ATC dashboard of clean-core-extensibility-atc-assessment, a REPO_SKILL
   // until 18/11/2026): .gitignore alone does not take it out of git
   const untracked = await untrackSessionSkills(root, manifest)
@@ -3401,6 +3452,27 @@ async function writeLock(root, manifest, previous, installed) {
   await writeJson(root, FILES.lock, { ...lock, version: lock.version, skills: sortKeys(skills) })
 }
 
+/**
+ * The folder of the work files of the steps, in the folder of the development: the local mirror of the ABAP sources, the
+ * extractions too large to commit, what a step only works on (test of the PO of 4/12/2026: a copy of the Lead could not
+ * write in /workspace/work, outside the folder of the development, which no way allows). Never committed: git ignores it
+ * through .git/info/exclude, which stays on this clone and changes nothing in the repository. The raw data that are
+ * evidence go under docs/program/, committed.
+ */
+export const WORK_DIR = '.nova-work'
+
+/** Adds .nova-work/ to .git/info/exclude of the repository of `root`, once; outside a git repository, nothing. */
+export async function writeLocalExclude(root) {
+  const found = spawnSync('git', ['rev-parse', '--git-common-dir'], { cwd: root, encoding: 'utf8' })
+  if (found.status !== 0) return false
+  const file = join(resolve(root, found.stdout.trim()), 'info', 'exclude')
+  const text = await readFile(file, 'utf8').catch(() => '')
+  if (text.split('\n').some(line => line.trim() === `${WORK_DIR}/`)) return false
+  await mkdir(dirname(file), { recursive: true })
+  await writeFile(file, `${text}${text && !text.endsWith('\n') ? '\n' : ''}# the work files of the steps of Nova WOLF, never committed\n${WORK_DIR}/\n`)
+  return true
+}
+
 /** The block of .gitignore that keeps the session skills, the pinned data of the skills and the reports of the checkers out of git. */
 async function writeGitignore(root, manifest) {
   manifest = storedView(manifest)
@@ -4031,6 +4103,8 @@ export async function session(root, { manifestPath, log = console.log, where, pl
     if (cloud.failed.length) log(`NOVA cloud: plugins not installed: ${cloud.failed.map(f => f.name ?? f.reason).join(', ')}.`)
     results = await verify(manifest, root)
   }
+  // the folder of the work files never committed, in the clone of this session too (a sandbox of Managed Agents)
+  await writeLocalExclude(root).catch(error => { log(`exclude  ${WORK_DIR}/ is not in .git/info/exclude (${error.message}): git does not ignore the work files of the steps`); return false })
   // the pinned data of the committed skills (the graph of sap-erp-clean-core-refactor): kept out of git first, then fetched
   const verified = new Set(results.filter(r => r.status === 'AVAILABLE').map(r => r.entry.id))
   let data = []
@@ -4180,8 +4254,9 @@ export const heldStep = (s, state) => s.status === 'PENDING' && (Boolean(s.waiti
   (s.step.needs ?? []).some(id => state.some(o => o.step.id === id && o.status === 'PENDING')))
 
 /** The open steps that wait outside the run, with who for and why: [{ step, for, reason }]. */
+// `by`: who left it waiting when it was not an agent (a person's «Rimanda», or WOLF for a step it did and could not close)
 export const waitingSteps = state => state.filter(s => s.status === 'PENDING' && s.waiting)
-  .map(s => ({ step: s.step.id, for: s.waiting.for ?? null, reason: s.waiting.reason ?? null }))
+  .map(s => ({ step: s.step.id, for: s.waiting.for ?? null, reason: s.waiting.reason ?? null, ...(s.waiting.by ? { by: s.waiting.by } : {}) }))
 
 export const nextStep = state => state.find(s => s.status === 'PENDING' && !heldStep(s, state))
 
@@ -4190,26 +4265,30 @@ export function heldNote(state) {
   if (!state.some(s => s.status === 'PENDING')) return 'Every step of the playbook is closed.'
   const waiting = waitingSteps(state)
   const held = state.filter(s => heldStep(s, state) && !s.waiting).map(s => s.step.id)
-  return `Every step left waits for a person: ${waiting.map(w => `${w.step} (${w.for}: ${w.reason})`).join('; ')}` +
+  return `Every step left waits for a person: ${waiting.map(w => `${w.step} (${w.for}: ${w.reason}${w.by ? `; left waiting by ${w.by}` : ''})`).join('; ')}` +
     (held.length ? `; ${held.join(', ')} wait${held.length === 1 ? 's' : ''} for ${held.length === 1 ? 'it' : 'them'}` : '') +
     '. Stop here: the run ends, and the configurator puts what waits in «Da decidere».'
 }
 
 /**
- * Marks a parkable step as waiting for a person (`who`, `reason`), or (`clear`) takes every mark away. Returns the
- * steps that wait now.
+ * Marks a parkable step, or one WOLF does itself, as waiting for a person (`who`, `reason`; `by`, the person who decided to postpone it), or
+ * (`clear`) takes away every mark an agent put. Returns the steps that wait now.
  */
-export async function waitStep(manifest, root, id, { who, reason, clear = false, now = new Date() } = {}) {
+export async function waitStep(manifest, root, id, { who, reason, by = null, clear = false, now = new Date() } = {}) {
   const progress = await readProgress(root)
   if (clear) {
-    for (const key of Object.keys(progress.steps)) if (progress.steps[key]?.waiting) delete progress.steps[key].waiting
+    // a postponement a person decided («Rimanda» in the configurator, --by) stays until the person closes or skips the step
+    for (const key of Object.keys(progress.steps)) if (progress.steps[key]?.waiting && !progress.steps[key].waiting.by) delete progress.steps[key].waiting
   } else {
     const step = (manifest.playbook ?? []).find(s => s.id === id)
     if (!step) throw new Error(`there is no step ${id} in the playbook`)
-    if (!step.parkable) throw new Error(`${id} cannot wait while the others go on: when it needs a person, stop with HANDOFF`)
+    // a step WOLF does itself (performer WOLF, the catalog of the steps) waits for a person when WOLF did it and could not
+    // close it, or could not do it: the run goes on with the steps that do not need it (A4 of round 12, PO 7/12/2026)
+    if (!step.parkable && step.performer !== 'WOLF') throw new Error(`${id} cannot wait while the others go on: when it needs a person, stop with HANDOFF`)
     if (['DONE', 'SKIPPED'].includes(progress.steps[id]?.status)) throw new Error(`${id} is closed`)
     if (!who || !reason) throw new Error(`say who ${id} waits for with --for and what with --reason`)
-    progress.steps[id] = { ...progress.steps[id], waiting: { for: String(who).slice(0, 200), reason: String(reason).slice(0, 500), at: now.toISOString() } }
+    progress.steps[id] = { ...progress.steps[id], waiting: { for: String(who).slice(0, 200), reason: String(reason).slice(0, 500), at: now.toISOString(),
+      ...(by ? { by: String(by).slice(0, 200) } : {}) } }
   }
   await writeProgress(root, progress, manifest)
   await writeText(root, FILES.playbook, playbookMarkdown(manifest, progress))
@@ -4295,7 +4374,8 @@ async function changedFiles(root) {
     const prefix = await gitPrefix(root) ?? ''
     const { stdout } = await run('git', ['-C', root, 'status', '--porcelain', '--untracked-files=all'])
     return stdout.split('\n').filter(Boolean).map(line => line.slice(3).replace(/^"|"$/g, ''))
-      .filter(file => !playbookFile(file, prefix)).sort()
+      // the log of the calls of the steps, written at every call, is never a change of the work (review of e69d43a4, S4)
+      .filter(file => !playbookFile(file, prefix) && !file.startsWith(`${prefix}${CALLS_LOG}/`)).sort()
   } catch {
     return null
   }
@@ -4391,6 +4471,9 @@ export async function readyRound(manifest, root, { max = PARALLEL_MAX, now = new
  * the files of the playbook the installer writes as steps close. It is written with a copy of the index, so the
  * index of the project does not change. Two equal trees are the same code; null without git.
  */
+// the log of the calls of the steps of an analysis (written by the runtime at every call): never the code a gate checked nor a
+// change of the work (review of e69d43a4, S4)
+export const CALLS_LOG = 'docs/program/calls'
 export async function codeTree(root) {
   let dir
   try {
@@ -4400,7 +4483,7 @@ export async function codeTree(root) {
     await copyFile(resolve(root, index), env.GIT_INDEX_FILE).catch(() => {})
     await run('git', ['-C', root, 'add', '-A', '--', '.'], { env })
     await run('git', ['-C', root, 'rm', '-q', '-r', '--cached', '--ignore-unmatch', '--',
-      FILES.progress, FILES.playbook, '.claude/nova/challenges'], { env })
+      FILES.progress, FILES.playbook, '.claude/nova/challenges', CALLS_LOG], { env })
     return (await run('git', ['-C', root, 'write-tree'], { env })).stdout.trim()
   } catch {
     return null
@@ -4558,6 +4641,27 @@ export function volumesOf(list) {
   return volumes
 }
 
+// the dossiers of the units of a Clean Core analysis (request of the PO of 4/12/2026): the evidence of each unit, the base of
+// its card of the customer report (docs/program/objects/<UNIT>.json, skills/nova-wolf/references/client-report.md)
+export const DOSSIER_DIR = 'docs/program/objects'
+// the sections in their order, agreed with the card of the customer report (the session «Clean Core», 4/12/2026)
+export const DOSSIER_SECTIONS = Object.freeze(['## Analisi funzionale', '## Codice e where-used', '## Cosa dice SAP', '## Rilievi ATC',
+  '## Ragionamento', '## Opzioni', '## Alternative scartate', '## Decisione comune', '## Dubbi'])
+/**
+ * The digest of the content of the dossiers of the units (the files of DOSSIER_DIR whose name does not start with _): null
+ * when there is none. The content, not the time of the files: a clone, a checkout or a touch changes no digest (independent
+ * review of 4/12/2026, B2).
+ */
+export async function dossiersDigest(root) {
+  const dir = join(root, DOSSIER_DIR)
+  let names = []
+  try { names = (await readdir(dir)).filter(name => name.endsWith('.md') && !name.startsWith('_')).sort() } catch { return null }
+  if (!names.length) return null
+  const hash = createHash('sha256')
+  for (const name of names) hash.update(`${name}\0${await readFile(join(dir, name), 'utf8').catch(() => '')}\0`)
+  return hash.digest('hex')
+}
+
 export async function closeStep(manifest, root, id, { status = 'DONE', evidence, by, reason, fallback, force = false, now = new Date(),
   volumes = {}, here = null } = {}) {
   const progress = await readProgress(root)
@@ -4580,6 +4684,27 @@ export async function closeStep(manifest, root, id, { status = 'DONE', evidence,
   if (status === 'DONE' && step.decider !== 'TEAM' && step.coverage === 'PERSON' && agentBy)
     problems.push(`${id} is a person's decision: --by names the person who decided, not an agent`)
   if (status === 'SKIPPED' && !reason) problems.push(`say why ${id} is skipped with --reason`)
+  // a step of research and analysis of a Clean Core analysis closes with its dossiers (request of the PO of 4/12/2026):
+  // the sources, the code read, the reasoning and the doubts of each unit it worked on, in docs/program/objects/<UNIT>.md,
+  // written or updated since the step before closed; never left in the session
+  // the dossiers written or changed since the last close (their content), never for the decision of a person (review, S6)
+  const dossiers = await dossiersDigest(root)
+  if (status === 'DONE' && step.dossiers && step.decider !== 'PERSON' && step.coverage !== 'PERSON' &&
+    (!dossiers || dossiers === progress.dossiersDigest))
+    problems.push(`${id} closes with the dossiers of the units it worked on: write or update ${DOSSIER_DIR}/<UNIT>.md for each one ` +
+      `(${DOSSIER_SECTIONS.join(', ')}) and close it again`)
+  // a step of an analysis whose output the plan names closes with it (check of the «Analisi Interna» of 4/12/2026: steps closed
+  // done without their verification); an output with a part to fill in (<data>, <package>, *) is checked as a glob, never
+  // skipped (the deterministic procedures, rule 2: before, 39 steps closed without any of their outputs)
+  // every output it names, each one written or changed since the step before closed (verification of 6/12/2026, point 6:
+  // before, one of them was enough, and a file of a wave or a run before passed); «A o B» is one output with alternatives
+  const groups = status === 'DONE' && step.outputRequired && step.decider !== 'PERSON' && step.coverage !== 'PERSON' ? outputGroupsOf(step) : []
+  const seen = groups.length ? await outputDigests(root, groups.flat()) : null
+  const missingOutputs = groups.filter(group => ![...seen.entries()].some(([file, digest]) => group.some(re => re.test(file)) &&
+    (!progress.outputDigests || progress.outputDigests[file] !== digest)))
+  if (missingOutputs.length)
+    problems.push(`${id} closes with its output (${step.output}): ${missingOutputs.length === groups.length ? 'none' : `${missingOutputs.length} of ${groups.length}`} ` +
+      'written or changed since the step before closed; write it and close it again')
   const mandatorySkip = status === 'SKIPPED' && step.mandatory !== false
   // the review before the release is never skipped, not even with --force (S17 of the review of 26/11/2026)
   if (status === 'SKIPPED' && NEVER_SKIPPED_STEPS.has(id)) problems.push(`${id} is the review before the release: it is never skipped`)
@@ -4623,6 +4748,17 @@ export async function closeStep(manifest, root, id, { status = 'DONE', evidence,
   // the gate of the tools closes on its own check, run again here: verify exits 0 (decision of the product owner,
   // 21/11/2026); with --force it closes as a recorded deviation
   const verifyBlocked = status === 'DONE' && id === 'TOOLKIT_VERIFY' ? await verifyBlocking(manifest, root) : []
+  // a step whose command of nova-config.mjs the installed copy does not have never closes done (independent review of the
+  // variants, round 10, B1: CC_POTENTIAL_REPORT closed without the command potential); with --force, a recorded deviation
+  const missingHere = status === 'DONE' && id !== 'TOOLKIT_VERIFY'
+    ? (await missingCommands(manifest, root).catch(() => [])).filter(m => m.steps.includes(id)).map(m => m.command) : []
+  // the commands of the step that cannot be checked, the installed copy not readable: said on the step, never silent
+  // (independent review of round 10, S-E; as uncheckedCommands at the start check)
+  const uncheckedHere = status === 'DONE' && id !== 'TOOLKIT_VERIFY'
+    ? (await uncheckedCommands(manifest, root).catch(() => [...namedCommands(manifest).keys()])).filter(c => namedCommands(manifest).get(c)?.includes(id)) : []
+  if (missingHere.length && !force)
+    problems.push(`${id} names nova-config.mjs ${missingHere.join(', ')}, which the installed toolkit does not have (${TOOLKIT_CONFIG}): ` +
+      'install the toolkit again (node .claude/nova/install.mjs install) and do the step with it, or close it with --force, as a recorded deviation')
   if (verifyBlocked.length && !force)
     problems.push(`${id} closes when verify passes, and node .claude/nova/install.mjs verify exits 1 now (Blocking: ` +
       `${verifyBlocked.join(', ')}): solve them and run verify again, or close it with --force, as a recorded deviation`)
@@ -4630,6 +4766,7 @@ export async function closeStep(manifest, root, id, { status = 'DONE', evidence,
   const deviations = [
     ...force ? [
       verifyBlocked.length ? `closed while verify blocks: ${verifyBlocked.join(', ')}` : null,
+      missingHere.length ? `closed without the command ${missingHere.join(', ')} of nova-config.mjs in the installed toolkit` : null,
       open.length ? `closed before ${open.join(', ')}` : null,
       unapproved ? `closed with ${unapproved} change${unapproved === 1 ? '' : 's'} to the specification not approved again` : null,
       mandatorySkip ? 'mandatory step skipped' : null,
@@ -4637,6 +4774,7 @@ export async function closeStep(manifest, root, id, { status = 'DONE', evidence,
       absent.length && !reviewed.length && !unattended ? `closed without the review of ${absent.join(', ')}, installed` : null
     ] : [],
     // no challenger available in a run without a person: the deviation, with why each one could not review
+    uncheckedHere.length ? `command${uncheckedHere.length === 1 ? '' : 's'} ${uncheckedHere.join(', ')} of nova-config.mjs not checked: the installed copy cannot be read (${TOOLKIT_CONFIG})` : null,
     unattended ? `closed without an independent review: ${absent.map(c => `${c} not available in this run (${recorded[c].missing})`).join('; ')}` : null,
     // decided in the configurator, where the team sees it
     leftOut.length ? `challenge of ${leftOut.join(', ')} left out by the developer` : null
@@ -4650,6 +4788,11 @@ export async function closeStep(manifest, root, id, { status = 'DONE', evidence,
   })
   // the specification approved again, as it is now: the changes recorded since the last approval are in it
   if (status === 'DONE' && id === SPEC_APPROVAL) approveSpecChanges(progress, { by, at: now.toISOString() })
+  // the dossiers as they are at this close: the next step that needs them needs them changed
+  if (dossiers) progress.dossiersDigest = dossiers
+  // the outputs of the plan as they are at this close: the next step that names one needs it written or changed
+  const planned = state.filter(s => s.step.outputRequired).flatMap(s => outputPatternsOf(s.step))
+  if (planned.length) progress.outputDigests = Object.fromEntries(await outputDigests(root, planned))
   // the volumes the step measured: the latest value of each measure, which the configurator sums by program
   for (const [measure, value] of Object.entries(volumes))
     progress.volumes = { ...progress.volumes, [measure]: { value, step: id, at: now.toISOString() } }
@@ -4781,11 +4924,92 @@ export async function amendStep(manifest, root, id, { evidence, by, note, diff, 
   return { step, amendment, amendments: progress.steps[id].amendments.length, approved }
 }
 
-/** The paths an output of the playbook names: `docs/audit/<data>-x.md, docs/x/` → patterns, `<…>` and `*` as wildcards. */
-export function outputPatterns(output) {
+/** The pattern of one path of an output (pure), or null when the term names no file (a branch, a project, a URL). */
+// `contract`: a path of an outputSpec, which the configurator decided is a file: a name with no folder nor extension
+// (Jenkinsfile) is one too; in the text such a word is not taken for a file
+function outputPattern(term, { contract = false } = {}) {
+  const t = String(term ?? '').trim().split(/\s+/)[0]?.replace(/\/?…$/, '/')
+  if (!t || (!contract && !/[/.]/.test(t)) || /^https?:/.test(t)) return null
+  const re = new RegExp((t.includes('/') ? '^' : '(^|/)') + t.replace(/<[^>]*>/g, '*').replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*') +
+    (t.endsWith('/') ? '' : '$'))
+  // a path with no part to fill in, which git may ignore (gen/mta.tar): looked for on the disk too
+  if (!/[<*…]/.test(t) && !t.endsWith('/')) re.literal = t
+  return re
+}
+// a term about a branch or a pull request names no file (BRANCH_AND_PR: «branch feature/*», «feature/* branch»)
+const NOT_A_FILE = /\b(branch|ramo|pull request)\b/i
+
+/**
+ * The outputs of a step of the playbook (pure): one group for each output it names (separated by «,», «;», « e », « and »),
+ * each group the patterns of its alternatives («A o B», «A or B»: any of them); an output with an alternative that names no
+ * file («mta.yaml o chart») is not checked. `<…>` and `*` are wildcards of one name; a trailing `…` is the rest of a folder;
+ * a name without a folder (`*.command.json`) is in any folder.
+ */
+export function outputGroups(output) {
   return String(output ?? '').replace(/\([^)]*\)/g, ' ').split(/,\s*|;\s*|\s+e\s+|\s+and\s+/)
-    .map(t => t.trim().split(/\s+/)[0]).filter(t => t && /[/.]/.test(t) && !/^https?:/.test(t))
-    .map(t => new RegExp('^' + t.replace(/<[^>]*>/g, '*').replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*') + (t.endsWith('/') ? '' : '$')))
+    .filter(term => term.trim() && !NOT_A_FILE.test(term))
+    .map(term => term.split(/\s+(?:o|or)\s+/).map(outputPattern))
+    .filter(group => group.length && group.every(Boolean))
+}
+
+/** The paths an output of the playbook names, every alternative (pure): what the amendments and the cascade compare. */
+export const outputPatterns = output => outputGroups(output).flat()
+
+/**
+ * The outputs of a step of the plan (pure; A5 of round 12, the outputs as a contract): the structured ones the configurator
+ * sends (`outputSpec`: [{ anyOf: [paths], required, text? }], read once there), each required one a group of its
+ * alternatives; only a plan of before, without outputSpec, has its text read (outputGroups, frozen as it was). What is not
+ * required (a branch, a pull request, an address) is never checked; a path that names no file is left out of its group.
+ */
+export function outputGroupsOf(step) {
+  if (!Array.isArray(step?.outputSpec)) return outputGroups(step?.output)
+  return step.outputSpec.filter(item => item?.required !== false && Array.isArray(item?.anyOf))
+    .map(item => item.anyOf.map(path => outputPattern(path, { contract: true })).filter(Boolean))
+    .filter(group => group.length)
+}
+
+/** Every path of the outputs of a step, every alternative (pure): what the amendments, the cascade and the digests compare. */
+export const outputPatternsOf = step => outputGroupsOf(step).flat()
+
+/**
+ * The files of the project that match `patterns`, with the digest of their content (a Map): git's ids of the files as they
+ * are on the disk, or a sha256 without git; a literal path git ignores (gen/mta.tar) found on the disk too.
+ */
+export async function outputDigests(root, patterns) {
+  const files = new Set((await trackedFiles(root)).filter(file => patterns.some(re => re.test(file))))
+  for (const re of patterns) if (re.literal && (await stat(join(root, re.literal)).catch(() => null))?.isFile()) files.add(re.literal)
+  const list = [...files].sort()
+  const out = new Map()
+  if (!list.length) return out
+  try {
+    const ids = await new Promise((done, fail) => {
+      const child = execFile('git', ['-C', root, 'hash-object', '--stdin-paths'], { maxBuffer: 64 * 1024 * 1024 }, (error, stdout) => (error ? fail(error) : done(stdout)))
+      child.stdin.end(list.join('\n') + '\n')
+    })
+    const lines = String(ids).trim().split('\n')
+    if (lines.length === list.length) { list.forEach((file, i) => out.set(file, lines[i])); return out }
+  } catch { /* without git: the content read */ }
+  for (const file of list) out.set(file, createHash('sha256').update(await readFile(join(root, file)).catch(() => Buffer.alloc(0))).digest('hex'))
+  return out
+}
+
+/** The files of the project, relative: those git knows and the new ones it does not ignore; without git, the folder read. */
+export async function trackedFiles(root) {
+  try {
+    const { stdout } = await run('git', ['-C', root, 'ls-files', '--cached', '--others', '--exclude-standard'], { maxBuffer: 64 * 1024 * 1024 })
+    return stdout.split('\n').filter(Boolean)
+  } catch { /* not a repository: the folder read */ }
+  const out = []
+  const walk = async dir => {
+    for (const e of await readdir(join(root, dir), { withFileTypes: true }).catch(() => [])) {
+      if (out.length > 20000 || ['.git', 'node_modules'].includes(e.name)) continue
+      const rel = dir ? `${dir}/${e.name}` : e.name
+      if (e.isDirectory()) await walk(rel)
+      else out.push(rel)
+    }
+  }
+  await walk('')
+  return out
 }
 
 /** The files changed since a commit: committed, staged, in the working tree, and new ones git does not ignore. */
@@ -4794,7 +5018,8 @@ export async function changedSince(root, since) {
   const changed = (await run('git', ['-C', root, 'diff', '--name-only', base, '--'])).stdout.split('\n')
   const added = (await run('git', ['-C', root, 'ls-files', '--others', '--exclude-standard'])).stdout.split('\n')
   const ignore = new Set([FILES.progress, FILES.playbook])
-  return { base, files: [...new Set([...changed, ...added])].filter(f => f && !ignore.has(f) && !f.startsWith('.claude/nova/challenges')).sort() }
+  return { base, files: [...new Set([...changed, ...added])].filter(f => f && !ignore.has(f) && !f.startsWith('.claude/nova/challenges') &&
+    !f.startsWith(`${CALLS_LOG}/`)).sort() }
 }
 
 /**
@@ -4818,7 +5043,7 @@ export async function amendSteps(manifest, root, ids, { since, report, force, no
     if (!files.length) throw new Error(`nothing changed since ${since}: there is nothing to amend`)
     diff = { since: base, files }
     const cascade = state.filter(s => ['DONE'].includes(s.status) && !ids.includes(s.step.id))
-      .map(s => ({ id: s.step.id, touched: files.filter(f => outputPatterns(s.step.output).some(re => re.test(f))) }))
+      .map(s => ({ id: s.step.id, touched: files.filter(f => outputPatternsOf(s.step).some(re => re.test(f))) }))
       .filter(s => s.touched.length)
     if (cascade.length && !force)
       throw new Error('the change also touches the output of ' + cascade.map(s => `${s.id} (${s.touched.slice(0, 3).join(', ')})`).join('; ') +
@@ -4855,7 +5080,10 @@ export async function reopenStep(manifest, root, id) {
   if (step.coverage === 'SKIPPED')
     throw new Error(`${id} is not done in this development, as the developer chose in the configurator: ` +
       'to do it, change the choice on the function there (choose <ID> --function ' + id + ' --reset), then install again')
+  // open again, and said so in the report: the configurator does not keep a closing it made for the project (a step of a
+  // refactoring closed from its Clean Core analysis, review of giro 9)
   delete progress.steps[id]
+  progress.reopened = { ...(progress.reopened ?? {}), [id]: new Date().toISOString() }
   await writeProgress(root, progress, manifest)
   await writeText(root, FILES.playbook, playbookMarkdown(manifest, progress))
 }
@@ -4934,9 +5162,17 @@ export function specChangesNote(progress, { full = false } = {}) {
 /**
  * Where the configurator answers and with which authorization, without logging in: NOVA_CONFIG_URL, or the one of
  * the last browser login, with the token of that login while it is valid; a local configurator with
- * NOVA_CONFIG_AUTHORIZATION. { api, authorization }, or { why } when there is none to use.
+ * NOVA_CONFIG_AUTHORIZATION, and over https too when the caller turned the browser login off (NOVA_CONFIG_LOGIN=none,
+ * the executor of Claude Managed Agents). { api, authorization }, or { why } when there is none to use.
  */
 export async function configuratorSession({ env = process.env, now = Date.now } = {}) {
+  // the caller turned the browser login off and gave its authorization (the executor of Claude Managed Agents: its
+  // technical user, NOVA_CONFIG_LOGIN=none): that one goes to NOVA_CONFIG_URL, over https too, as in nova-config.mjs.
+  // With the browser login on (by default over https: a person's PC) a variable left over from a local configurator
+  // is ignored, and the login kept is used as before
+  const given = (env.NOVA_CONFIG_URL || '').replace(/\/+$/, '')
+  if (given && env.NOVA_CONFIG_AUTHORIZATION && !wantsBrowserLogin(given, env))
+    return { api: given, authorization: env.NOVA_CONFIG_AUTHORIZATION }
   const logins = await readLogins(loginCacheFile(env))
   const kept = Object.entries(logins).filter(([base]) => /^https:\/\//i.test(base))
     .sort(([, a], [, b]) => String(b?.expiresAt ?? '').localeCompare(String(a?.expiresAt ?? '')))
@@ -5201,6 +5437,7 @@ export function progressReport(manifest, progress, root) {
         ? [reportNote(s), `${pending.length} change${pending.length === 1 ? '' : 's'} to the specification wait for re-approval`]
           .filter(Boolean).join(' · ') : reportNote(s),
       deviation: s.deviation,
+      reopened: s.status === 'PENDING' ? progress.reopened?.[s.step.id] : undefined,
       amended: s.amendments?.at(-1)?.at
     }).filter(([, value]) => value !== undefined && value !== null)))
   }
@@ -5387,6 +5624,32 @@ export function modelNote(step, { fresh = false } = {}) {
     `${workerName(step.model)}.`
 }
 
+// what each work inside a step does (workModels, B4 of the phase B, 5/12/2026; runtime/src/work-models.js WHAT)
+const WORK_WHAT = {
+  SEARCH: 'searches SAP for the objects, the uses and the data of the step, and reads them; it writes nothing',
+  CARD: 'writes the card and the dossier of each unit of the step from what was read',
+  REVIEW: 'reviews the cards and the dossiers of the step against the evidence, and says what is wrong'
+}
+/**
+ * The models of the works inside a step (workModels: SEARCH, CARD, REVIEW, written by the configurator; B4 of the phase B
+ * of the analysis at scale, 5/12/2026): who does each work in Claude Code (a subagent with the alias), with the Agent SDK
+ * (the subagent nova-work-<work>) and on Claude Managed Agents (the developer; Haiku there has no SAP: Sonnet medium), the
+ * same words as runtime/src/work-models.js workNote. null without works.
+ */
+export function workNote(step) {
+  const works = ['SEARCH', 'CARD', 'REVIEW'].map(work => [work, step?.workModels?.[work]]).filter(([, m]) => m?.tier)
+  if (!works.length) return null
+  const managed = m => m.tier === 'HAIKU' ? 'nova-wolf-sonnet-medium'
+    : workerName({ tier: m.tier, reasoning: ['LOW', 'MEDIUM', undefined, null].includes(m.reasoning) ? 'MEDIUM' : m.reasoning })
+  return 'Models by work inside this step: ' + works.map(([work, m]) =>
+    `the ${work.toLowerCase()} (${WORK_WHAT[work]}) on ${String(m.tier).toLowerCase()} reasoning ${String(m.reasoning ?? 'MEDIUM').toLowerCase()}: ` +
+    `in Claude Code a subagent with the alias ${aliasOf(m)} (the model parameter of the Agent tool), with the Agent SDK the subagent ` +
+    `nova-work-${work.toLowerCase()}, ` + (work === 'SEARCH'
+      // the search has an agent of its own on Managed, which only reads (the runtime, work-models.js SEARCH_WORKER)
+      ? 'on Claude Managed Agents the agent nova-wolf-search, only it (it changes nothing)'
+      : `on Claude Managed Agents the agent ${managed(m)} (when the Lead has it, else the developer of the step)`)).join('; ') + '. Give each work to its model, never all of them to one.'
+}
+
 /**
  * A step a person would decide that the agent of the team with the authority decides instead (ADR-026): the Lead, the
  * Technical Architect, the Independent Verifier, the release authority. It decides on the evidence, as the person
@@ -5570,6 +5833,71 @@ export async function installClis(manifest, { license = null, dir, fetchImpl = f
   return outcome
 }
 
+// ---------------------------------------------------------------------------
+// draw.io desktop for the reports in a sandbox of Claude Managed Agents (decision of the product owner of 6/12/2026): the
+// executor attaches the pinned package as a read-only file of the session (/mnt/session/uploads/, platform.claude.com/docs/
+// en/managed-agents/files, read 6/12/2026); this installer, never the agent, checks its sha256 against the pin (DRAWIO_PIN
+// repeats tools/cli-pins.json, documentTools.drawio: the test of the installer keeps them equal) and extracts it with
+// dpkg-deb -x into a folder of the session, without root; its libraries and xvfb come from the apt packages of the
+// environment. A wrapper drawio on the PATH runs it under xvfb-run when there is no display, with --no-sandbox (here only:
+// the sandbox of the session has no user namespaces for the sandbox of Electron).
+// ---------------------------------------------------------------------------
+
+/** The pinned package of draw.io: a copy of tools/cli-pins.json (documentTools.drawio). */
+export const DRAWIO_PIN = { version: '31.7.0', sha256: 'eb9695e208fcc5ccfbfc496aa8ab2f52a273297d83715de2177b231c172c13de' }
+/** Where the executor mounts it in the session. */
+export const DRAWIO_MOUNTED = `/mnt/session/uploads/drawio-amd64-${DRAWIO_PIN.version}.deb`
+
+/**
+ * Installs draw.io from the package the executor mounted, when this sandbox lacks it: { installed, present, failure, dir }.
+ * A package whose sha256 is not the pin is never extracted.
+ */
+export async function installDrawio({ mounted = DRAWIO_MOUNTED, dir, into = join(homedir(), '.nova', 'drawio'), has = onPath, env = process.env, exec = run, pin = DRAWIO_PIN } = {}) {
+  // already extracted here from the same pin (its mark): never a drawio found on the PATH, which may be anything
+  // (verification of 6/12/2026, point 11)
+  const mark = join(into, '.nova-drawio-sha256')
+  if ((await readFile(mark, 'utf8').catch(() => '')).trim() === pin.sha256 && (await stat(join(into, 'opt', 'drawio', 'drawio')).catch(() => null))) {
+    if (dir && !(env.PATH ?? '').split(':').includes(dir)) env.PATH = `${dir}:${env.PATH ?? ''}`
+    return { present: true }
+  }
+  let bytes
+  try { bytes = await readFile(mounted) } catch {
+    return { failure: `the package of draw.io is not in ${mounted}: the executor attaches it to the session (wolf managed-probe says why it is missing)` }
+  }
+  const got = sha256Of(bytes)
+  if (got !== pin.sha256) return { failure: `sha256 ${got.slice(0, 12)}… of ${mounted} is not the pinned ${pin.sha256.slice(0, 12)}…: nothing extracted` }
+  if (!(await has('dpkg-deb'))) return { failure: 'dpkg-deb is not in this sandbox: draw.io cannot be extracted (wolf managed-probe says it)' }
+  if (!dir) {
+    dir = '/usr/local/bin'
+    try { await writeFile(join(dir, '.nova-write-test'), ''); await rm(join(dir, '.nova-write-test')) } catch { dir = join(homedir(), '.local', 'bin') }
+  }
+  // extracted from a private copy of the bytes just checked, never from the mounted file read again (TOCTOU)
+  const copyDir = await mkdtemp(join(tmpdir(), 'nova-drawio-'))
+  const copy = join(copyDir, 'drawio.deb')
+  try {
+    await writeFile(copy, bytes, { mode: 0o600 })
+    await rm(into, { recursive: true, force: true })
+    await mkdir(into, { recursive: true })
+    await exec('dpkg-deb', ['-x', copy, into], { timeout: 300000 })
+    const binary = join(into, 'opt', 'drawio', 'drawio')
+    await stat(binary)
+    await writeFile(mark, `${pin.sha256}\n`)
+    await mkdir(dir, { recursive: true })
+    await writeFile(join(dir, 'drawio'), `#!/bin/sh\n# draw.io ${pin.version} extracted by install.mjs from the package the executor attached (sha256 checked)\n` +
+      `if [ -z "\${DISPLAY:-}" ] && command -v xvfb-run >/dev/null 2>&1; then exec xvfb-run -a "${binary}" --no-sandbox "$@"; fi\n` +
+      `exec "${binary}" --no-sandbox "$@"\n`)
+    await chmod(join(dir, 'drawio'), 0o755)
+    if (!(env.PATH ?? '').split(':').includes(dir)) env.PATH = `${dir}:${env.PATH ?? ''}`
+    return { installed: true, dir }
+  } catch (error) {
+    return { failure: `draw.io could not be extracted: ${String(error?.message ?? error).slice(0, 300)}` }
+  } finally { await rm(copyDir, { recursive: true, force: true }) }
+}
+
+/** The line of session --managed about draw.io. */
+export const drawioLine = outcome => outcome.present ? 'draw.io: already here' : outcome.installed ? `draw.io ${DRAWIO_PIN.version}: installed in ${outcome.dir} (sha256 checked)`
+  : `draw.io not installed: ${outcome.failure}. The reports keep their steps open until it is`
+
 /** The line of session --managed about the command-line tools. */
 export const clisLine = outcome => !outcome.dir ? '' : `Command-line tools in ${outcome.dir}: ` + [
   outcome.installed.length ? `installed ${outcome.installed.join(', ')} (sha256 verified)` : '',
@@ -5734,9 +6062,11 @@ export function describeStep(step, progress = { steps: {} }, { fresh = false } =
   return [
     `${step.id} · ${step.title}`,
     `Phase ${step.phaseName ?? step.phase ?? ''} · category ${step.categoryName ?? step.category ?? ''} · ${KIND_NAMES[step.kind]}` +
-      (step.mandatory === false ? ' · optional' : '') + (step.parallel ? ' · parallel check' : ''),
+      // no step of the plan is «optional» (decision 7-ter of docs/wolf/28): each is closed or skipped with its reason
+      (step.parallel ? ' · parallel check' : ''),
     ...(effortNote(step, { fresh }) ? [effortNote(step, { fresh })] : []),
     ...(modelNote(step, { fresh }) ? [modelNote(step, { fresh })] : []),
+    ...(workNote(step) ? [workNote(step)] : []),
     ...(agentNote(step) ? [agentNote(step)] : []),
     ...(step.parallel && byHand(step, progress) ? ['Parallel check done by hand: no checker can run it, so it comes ' +
       'before the round of the other parallel checks, alone, in this session.']
@@ -5850,14 +6180,14 @@ export function playbookMarkdown(manifest, progress) {
         : s.step.coverage === 'TOOLKIT' ? ' · NOVA toolkit' : s.step.coverage === 'SKIPPED' ? ' · not done'
           : s.step.coverage ? ' · by hand' : '') +
       (agentOf(s.step) ? ` · delegated to ${agentOf(s.step)}` : '') +
-      (s.step.mandatory === false ? ' · optional' : '') + (s.step.parallel ? ' · parallel check' : '') +
+      (s.step.parallel ? ' · parallel check' : '') +
       (s.step.challenge === 'REQUIRED' ? ' · challenge required'
       : s.step.challengeUnavailable ? ' · challenge required, no challenger applies' : '') + note(s))
   }
   out.push('', '## Steps in full', '')
   for (const s of state) {
     out.push(`### ${s.step.id} · ${s.step.title}`, '')
-    out.push(`${KIND_NAMES[s.step.kind]}${s.step.mandatory === false ? ', optional' : ''} · category ` +
+    out.push(`${KIND_NAMES[s.step.kind]} · category ` +
       `${s.step.categoryName ?? s.step.category ?? ''}` +
       (s.step.skill ? ` · ${(TOOL_LABELS[s.step.skillKind] ?? 'Skill').toLowerCase()} \`${toolOf(s.step)}\`` : '') +
       (!s.step.skill && manualNote(s.step) ? ` · skill ${manualNote(s.step)}` : '') +
@@ -6187,7 +6517,7 @@ export function workerAgent() {
 
 /**
  * The tools of the documentation servers the researcher may use: only those that read the documentation, never Nova ARC-1 or
- * another server on a system (track W12). Exa's tools as its server lists them.
+ * another server on a system (track W12).
  */
 export const RESEARCH_TOOLS = {
   'sap-docs': READ_ONLY_TOOLS['sap-docs'],
@@ -6195,8 +6525,7 @@ export const RESEARCH_TOOLS = {
   'cap-js': ['search_docs'],
   'ui5-mcp-server': ['get_api_reference', 'get_guidelines', 'get_version_info'],
   'fiori-mcp': ['search_docs'],
-  'ui5-webcomponents': ['get_component_api', 'get_doc', 'get_guidelines', 'list_docs'],
-  exa: ['web_search_exa', 'web_fetch_exa']
+  'ui5-webcomponents': ['get_component_api', 'get_doc', 'get_guidelines', 'list_docs']
 }
 
 /** The version the alias of a family resolves to today, as the configurator had it: "Haiku 5.5 (claude-haiku-5-5)". */
@@ -6770,10 +7099,11 @@ The playbook, the standard procedure of the development:
                                                   arguments, what is staged now. A folder another session of the
                                                   runtime holds (--owner, --holder) is refused; --force takes it
   node install.mjs done    <step> [--evidence <text>] [--by <who>] [--fallback <skill>] [--force]
-  node install.mjs skip    <step> --reason <text> [--force]
-  node install.mjs wait    <step> --for <who> --reason <text>   a step that may wait for a person while the steps after
-                                                  it that do not need it go on (a release); wait --clear takes
-                                                  every mark away (a run starts: the steps are tried again)
+  node install.mjs skip    <step> --reason <text> [--by <who>] [--force]
+  node install.mjs wait    <step> --for <who> --reason <text> [--by <who decided>]   a step that may wait for a person
+                                                  while the steps after it that do not need it go on (a release);
+                                                  wait --clear takes away the marks of the agents (a run starts: the
+                                                  steps are tried again); a person's (--by) stays until they decide
   node install.mjs ask     <step> --for <who> --what <text>     a task for a person that stops nothing (business tests,
                                                   a quality gate): the run reports it to «Da decidere»
   node install.mjs reopen  <step>
@@ -6912,6 +7242,8 @@ export async function main(argv, { log = console.log } = {}) {
       // the command-line tools of the plan, before the start check that looks for them (docs/wolf/38, item 7)
       const clis = await installClis(manifest, { license: options['sap-developer-license'] ?? null })
       if (clis.dir) log(clisLine(clis))
+      // draw.io for the reports, from the package the executor attached, when the session has it (PO 6/12/2026)
+      if (await stat(DRAWIO_MOUNTED).then(() => true, () => false)) log(drawioLine(await installDrawio()))
       // the start check of the sandbox (docs/wolf/38, item 4): its report stays in the folder, the executor sends it
       const check = await preflight(manifest, root, { place: 'MANAGED', cliAccess: options['cli-access'] ?? null })
       await writeJson(root, PREFLIGHT_FILE, check.report)
@@ -7152,7 +7484,7 @@ async function playbookCommand(manifest, root, options, log) {
   if (!changes) await pendingReport(root, { log, resend: report }).catch(() => {})
   // a step that waits outside the run, and a task for a person that stops nothing (docs/wolf/23)
   if (options.command === 'wait') {
-    const waiting = await waitStep(manifest, root, options.step, { who: options.for, reason: options.reason, clear: options.clear })
+    const waiting = await waitStep(manifest, root, options.step, { who: options.for, reason: options.reason, by: options.by, clear: options.clear })
     const next = nextStep(playbookState(manifest, await readProgress(root)))
     log((options.clear ? 'No step waits outside the run now.' : `${options.step} waits for ${options.for}: ${options.reason}.`) +
       (next ? ` Next: ${next.step.id} · ${next.step.title}.`
@@ -7339,7 +7671,9 @@ async function playbookCommand(manifest, root, options, log) {
     // the agent of the team the step is delegated to (docs/wolf/18): none, the Lead
     ...(agentOf(s.step) ? { agent: agentOf(s.step) } : {}),
     // a step that may wait outside the run, and those it holds (docs/wolf/23)
-    ...(s.step.parkable ? { parkable: true } : {}), ...(s.step.needs?.length ? { needs: s.step.needs } : {}), ...s, step: undefined })), stale,
+    ...(s.step.parkable ? { parkable: true } : {}), ...(s.step.needs?.length ? { needs: s.step.needs } : {}),
+    // who does it, from the catalog of the steps: WOLF itself (wolf-steps.js of the runtime, A4 of round 12)
+    ...(s.step.performer ? { performer: s.step.performer } : {}), ...s, step: undefined })), stale,
     specChanges: pendingSpecChanges(progress), asks: progress.asks ?? [] }, null, 2))
   else log(playbookSummary(manifest, progress) +
     // the changes themselves, under the line of the summary that counts them

@@ -10,6 +10,7 @@ import { loadBrand } from '../guide/lib/brand.mjs'
 import { CONTENT, docxKit, fixBookmarkIds, officePdf } from '../guide/lib/docx-kit.mjs'
 import { LABELS, requireInstalled } from '../guide/lib/model.mjs'
 import { programOf } from './program-data.mjs'
+import { resolvePlaceholders } from './client-report.mjs'
 
 const sha = data => createHash('sha256').update(data).digest('hex')
 
@@ -35,6 +36,8 @@ export function inlineOf(text) {
   return runs.map(run => run.t === undefined ? run : { ...run, t: run.t.replace(/\\([|*_`\\[\]()#])/g, '$1') })
 }
 const plainOf = text => inlineOf(text).map(run => run.t ?? run.alt ?? '').join('')
+/** A line that introduces what follows it: all bold, or ending with a colon (kept with the next block in the Word). */
+export const leadLine = text => /^\*\*[^*]+\*\*:?$/.test(String(text).trim()) || /:\s*(\*\*)?$/.test(String(text).trim())
 
 /**
  * The blocks of a Markdown document: { type: heading | paragraph | list | table | code | image | quote, ... }.
@@ -48,11 +51,11 @@ export function blocksOf(markdown) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
     if (!line.trim()) continue
-    const fence = /^\s*(`{3,}|~{3,})/.exec(line)
+    const fence = /^\s*(`{3,}|~{3,})\s*([\w-]+)?/.exec(line)
     if (fence) {
       const code = []
       for (i++; i < lines.length && !lines[i].trim().startsWith(fence[1]); i++) code.push(lines[i])
-      blocks.push({ type: 'code', lines: code })
+      blocks.push({ type: 'code', lines: code, ...(fence[2] ? { lang: fence[2] } : {}) })
       continue
     }
     const heading = /^(#{1,6})\s+(.*?)\s*#*$/.exec(line)
@@ -104,7 +107,7 @@ export function coverOf(blocks) {
 // ---- the Word
 
 /** The Word of a Markdown document as a buffer, and what could not be put in it (images that are missing or not PNG). */
-export async function wordOf(markdown, { dir, brand, title, program, version, date, lang }) {
+export async function wordOf(markdown, { dir, brand, title, program, version, date, lang, fit = file => file }) {
   const docx = requireInstalled('docx')
   const JSZip = requireInstalled('jszip')
   const { AlignmentType, Bookmark, HeadingLevel, LevelFormat, PageReference, Packer, Paragraph, Tab, Table, TableRow, TabStopType, TextRun,
@@ -123,7 +126,8 @@ export async function wordOf(markdown, { dir, brand, title, program, version, da
     const path = resolve(dir, file)
     if (!existsSync(path)) { warnings.push(`image not found: ${file}`); return null }
     if (extname(path).toLowerCase() !== '.png') { warnings.push(`image not embedded, only PNG is: ${file}`); return null }
-    return kit.image(path, maxW, maxH, { title: alt || basename(file), description: alt || basename(file), name: basename(file) })
+    // a copy at the size of the print (lib/print-images.mjs): maxW is in pixels at 96 per inch
+    return kit.image(fit(path, maxW / 96), maxW, maxH, { title: alt || basename(file), description: alt || basename(file), name: basename(file) })
   }
   const inline = (text, extra, maxW = 200) => inlineOf(text).map(r => r.image ? picture(r.image, maxW, 400, r.alt) ?? new TextRun({ text: `[${r.alt || r.image}]`, font: brand.font, size: extra?.size ?? 19, color: K.muted })
     : run(r, extra))
@@ -168,9 +172,12 @@ export async function wordOf(markdown, { dir, brand, title, program, version, da
     rows: [new TableRow({ children: [kit.cell(children, CONTENT, { fill, borders: kit.borders(K.rule) })] })] })
 
   // the body: the contents with their pages, then the blocks; a section of the document starts a page
-  const body = [], contents = []
+  // the body in segments: «::: landscape» … «:::» put the pages between them in A4 landscape (the diagrams of a report)
+  const segments = [{ landscape: false, children: [] }]
+  let body = segments[0].children
+  const contents = []
   let bookmarks = 0, lead = null
-  for (const block of cover.blocks) {
+  for (const [index, block] of cover.blocks.entries()) {
     if (block.type === 'heading') {
       lead ??= body.length
       const level = Math.max(1, block.level - cover.shift)
@@ -180,20 +187,38 @@ export async function wordOf(markdown, { dir, brand, title, program, version, da
       if (level <= 2) contents.push({ text, id, level: level - 1 })
       body.push(new Paragraph({ heading: [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3][level - 1], keepNext: true,
         pageBreakBefore: level === 1, children: [new Bookmark({ id, children: [new TextRun({ text, font: brand.font })] })] }))
-    } else if (block.type === 'paragraph') body.push(paragraph(block.text, { maxW: 642 }))
+    // a lead line (all bold, or ending with a colon: «**Prerequisiti:**», «**Le strade possibili**») stays with what follows it
+    } else if (block.type === 'paragraph' && /^:::\s*(landscape)?\s*$/.test(block.text.trim())) {
+      segments.push({ landscape: /landscape/.test(block.text), children: [] })
+      body = segments[segments.length - 1].children
+    } else if (block.type === 'paragraph') body.push(paragraph(block.text, { maxW: 642, keepNext: leadLine(block.text) || cover.blocks[index + 1]?.type === 'table' }))
     else if (block.type === 'quote') body.push(boxed([paragraph(block.text, { after: 0, size: 18 })], K.note), kit.gap(140))
     else if (block.type === 'list') body.push(...listOf(block), kit.gap(80))
     else if (block.type === 'table') body.push(tableOf(block), kit.gap(160))
+    // the key figures of a document (a fence «figures», lines «value | label»): large numbers side by side
+    else if (block.type === 'code' && block.lang === 'figures') {
+      const items = block.lines.map(l => l.split('|').map(x => x.trim())).filter(([v]) => v)
+      const width = Math.floor(CONTENT / Math.max(1, items.length))
+      const widths = kit.widthsOf(items.map(() => width))
+      body.push(new Table({ width: { size: CONTENT, type: WidthType.DXA }, columnWidths: widths, layout: TableLayoutType.FIXED,
+        rows: [new TableRow({ children: items.map(([value, label], n) => kit.cell([
+          new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: value, bold: true, font: brand.font, size: value.length > 9 ? 30 : 44, color: K.accentText })] }),
+          new Paragraph({ spacing: { after: 0 }, children: [new TextRun({ text: label ?? '', font: brand.font, size: 17, color: K.muted })] })],
+        widths[n], { fill: K.tint, borders: kit.borders('FFFFFF') })) })] }), kit.gap(200))
+    }
     else if (block.type === 'code') body.push(boxed(block.lines.map(line => new Paragraph({ spacing: { after: 0, line: 252 },
       children: [new TextRun({ text: line || ' ', font: brand.mono, size: 16, color: K.ink })] })), K.codeFill), kit.gap(140))
     else if (block.type === 'image') {
-      const shown = picture(block.file, 642, 600, block.alt)
+      // on a landscape page the image takes the whole page under its heading
+      const landscape = segments[segments.length - 1].landscape
+      const shown = landscape ? picture(block.file, 962, 540, block.alt) : picture(block.file, 642, 600, block.alt)
       if (shown) body.push(new Paragraph({ keepNext: Boolean(block.alt), spacing: { before: 80, after: block.alt ? 0 : 200 }, alignment: AlignmentType.CENTER, children: [shown] }),
         ...(block.alt ? [new Paragraph({ spacing: { before: 60, after: 200 }, alignment: AlignmentType.CENTER, children: [new TextRun({ text: block.alt, font: brand.font, size: 17, color: K.muted })] })] : []))
       else body.push(paragraph(`[${block.alt || block.file}]`, { color: K.muted }))
     }
   }
-  lead ??= body.length
+  const first = segments[0].children
+  lead ??= first.length
   const front = [new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: L.contents, font: brand.font })] }),
     ...contents.map(c => new Paragraph({
       tabStops: [{ type: TabStopType.RIGHT, position: CONTENT, leader: 'dot' }], spacing: { after: c.level === 0 ? 60 : 20, before: c.level === 0 ? 120 : 0 },
@@ -207,7 +232,7 @@ export async function wordOf(markdown, { dir, brand, title, program, version, da
     creator: vendorLegal || documentTitle, title: [programName, documentTitle].filter(Boolean).join(' · '), description: '', numbering,
     cover: kit.cover({ eyebrow: programName ?? vendor ?? '', title: documentTitle, subtitle: null, line, vendor }),
     // what the document says before its first section comes before the contents
-    body: [...body.slice(0, lead), ...(contents.length ? front : []), ...body.slice(lead)],
+    segments: [{ landscape: false, children: [...first.slice(0, lead), ...(contents.length ? front : []), ...first.slice(lead)] }, ...segments.slice(1)],
     header: kit.header({ left: programName ?? vendor ?? documentTitle, right: documentTitle, vendor }),
     footer: kit.footer({ text: [vendorLegal, `${L.version} ${version}`, date].filter(Boolean).join(' · '), page: L.page, of: L.of, vendor })
   })
@@ -220,16 +245,46 @@ export async function wordOf(markdown, { dir, brand, title, program, version, da
 /** What a delivered document was made from: the hashes of its Markdown, of its images and of the brand. */
 function stampOf(markdownFile, images, brand) {
   const dir = dirname(markdownFile)
-  return { source: sha(readFileSync(markdownFile)), brand: brand.neutral ? 'neutral' : sha(readFileSync(join(brand.dir, 'brand.json'))),
+  const dataFile = join(dir, `${basename(markdownFile, extname(markdownFile))}.json`)
+  return { source: sha(readFileSync(markdownFile)), ...(existsSync(dataFile) ? { data: sha(readFileSync(dataFile)) } : {}), brand: brand.neutral ? 'neutral' : sha(readFileSync(join(brand.dir, 'brand.json'))),
     images: Object.fromEntries([...new Set(images)].sort().map(file => [file, existsSync(resolve(dir, file)) ? sha(readFileSync(resolve(dir, file))) : null])) }
 }
 
-/** program-docs.mjs deliver: the exit code. */
-export async function deliver({ root, file, brand: brandDir, out, title, program, version = '1.0', date, lang, pdf = true, check = false, log, env = process.env,
-  shown = f => f }) {
+/**
+ * program-docs.mjs deliver: the exit code. The client report of a large analysis in volumes (D5, lotto 6): delivering
+ * the summary delivers every volume its data lists, and the check checks them all.
+ */
+export async function deliver(options) {
+  const { root, file, check = false, log, shown = f => f } = options
+  const source = existsSync(resolve(file)) ? resolve(file) : resolve(root, file)
+  const result = await deliverOne(options)
+  const dataFile = join(dirname(source), `${basename(source, extname(source))}.json`)
+  const data = existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, 'utf8')) : null
+  const volumes = (Array.isArray(data?.volumes) ? data.volumes : []).map(v => join(dirname(source), basename(String(v.file))))
+  if (!check) {
+    for (const volume of volumes) await deliverOne({ ...options, file: volume, title: undefined })
+    return result
+  }
+  const problems = [...result]
+  for (const volume of volumes)
+    problems.push(...(existsSync(volume) ? await deliverOne({ ...options, file: volume, title: undefined }) : [`${shown(volume)}: the volume is not written: run program-docs.mjs client`]))
+  for (const problem of problems) log(problem)
+  log(`problems: ${problems.length}`)
+  return problems.length ? 1 : 0
+}
+
+/** One document: 0, or in a check its problems. */
+async function deliverOne({ root, file, brand: brandDir, out, title, program, version = '1.0', date, lang, pdf = true, pptx = false, check = false, log,
+  env = process.env, shown = f => f }) {
   const source = existsSync(resolve(file)) ? resolve(file) : resolve(root, file)
   if (!existsSync(source)) throw new Error(`${file}: no such file`)
-  const markdown = readFileSync(source, 'utf8')
+  // the data beside a document (docs/program/client-report.json beside client-report.md): its placeholders {{...}} are
+  // resolved from them, so the Word, the PDF and the PowerPoint show the figures of the data and no other
+  const dataFile = join(dirname(source), `${basename(source, extname(source))}.json`)
+  const data = existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, 'utf8')) : null
+  const resolved = resolvePlaceholders(readFileSync(source, 'utf8'), data?.values ?? {})
+  if (resolved.unknown.length) throw new Error(`${file}: placeholders without a value in the data: ${[...new Set(resolved.unknown)].map(k => `{{${k}}}`).join(', ')}`)
+  const markdown = resolved.text
   const language = lang ?? /^<!-- program-docs\.mjs [a-z-]+ · ([a-z]{2}) · /.exec(markdown)?.[1] ?? env.NOVA_CONFIG_LANGUAGE ?? 'it'
   if (!LABELS[language]) throw new Error(`--lang is ${Object.keys(LABELS).sort().join(' or ')}, not ${language}`)
   const brand = loadBrand(resolve(root, brandDir ?? 'docs/brand'))
@@ -245,17 +300,21 @@ export async function deliver({ root, file, brand: brandDir, out, title, program
     else {
       const now = stampOf(source, images, brand)
       if (stamp.source !== now.source) problems.push(`${shown(target)}: not up to date: ${shown(source)} changed since the Word was made`)
+      if ((stamp.data ?? null) !== (now.data ?? null)) problems.push(`${shown(target)}: not up to date: the data of the document changed since the Word was made`)
       if (stamp.brand !== now.brand) problems.push(`${shown(target)}: not up to date: the brand changed since the Word was made`)
       for (const [image, hash] of Object.entries(now.images)) if (stamp.images?.[image] !== hash) problems.push(`${shown(target)}: not up to date: the image ${image} changed since the Word was made`)
       if (stamp.documents?.includes(`${name}.pdf`) && !existsSync(pdfFile)) problems.push(`${shown(pdfFile)}: the PDF is gone`)
+      if (pptx && !stamp.documents?.includes(`${name}.pptx`)) problems.push(`${shown(join(folder, `${name}.pptx`))}: not made: run program-docs.mjs deliver ${file} --pptx`)
+      if (stamp.documents?.includes(`${name}.pptx`) && !existsSync(join(folder, `${name}.pptx`))) problems.push(`${shown(join(folder, `${name}.pptx`))}: the PowerPoint is gone`)
     }
-    for (const problem of problems) log(problem)
-    log(`problems: ${problems.length}`)
-    return problems.length ? 1 : 0
+    return problems
   }
 
+  // the images at the size of the print, so that the documents go by mail (Main, 4/12/2026: under 5 MB each)
+  const { printImages } = await import('./print-images.mjs')
+  const prints = printImages({ env })
   const word = await wordOf(markdown, { dir: dirname(source), brand, title, program: program ?? programOf(root).title ?? undefined, version,
-    date: date ?? new Date().toISOString().slice(0, 10), lang: language })
+    date: date ?? new Date().toISOString().slice(0, 10), lang: language, fit: prints.fit })
   mkdirSync(folder, { recursive: true })
   writeFileSync(target, word.buffer)
   log(`wrote ${shown(target)} · "${word.title}"${word.program ? ` of ${word.program}` : ''} · brand ${brand.neutral ? 'neutral (no docs/brand/brand.json)' : brand.company}`)
@@ -269,6 +328,20 @@ export async function deliver({ root, file, brand: brandDir, out, title, program
     else if (/ENOENT/.test(String(made.reason))) log('PDF not made: LibreOffice (soffice) is not installed; the Word file is complete')
     else log(`PDF not made: LibreOffice (soffice) failed: ${String(made.reason).trim().split('\n')[0]}; the Word file is complete`)
   }
+  if (pptx) {
+    if (!data) throw new Error(`--pptx needs the data of the document, ${shown(dataFile)} (program-docs.mjs client writes it)`)
+    const { deckOf } = await import('./client-deck.mjs')
+    const { authoredOf } = await import('../program-docs.mjs')
+    const parts = Object.fromEntries([...authoredOf(markdown)].map(([k, v]) => [k, v]))
+    const deck = await deckOf({ data, parts, brand, title: word.title, program: word.program, version, date: date ?? new Date().toISOString().slice(0, 10), dir: dirname(source),
+      fit: prints.fit })
+    writeFileSync(join(folder, `${name}.pptx`), deck.buffer)
+    documents.push(`${name}.pptx`)
+    log(`wrote ${shown(join(folder, `${name}.pptx`))} · ${deck.slides} slides`)
+  }
+  prints.done()
+  if (prints.made) log(`images at the size of the print: ${prints.made}`)
+  if (prints.kept) log(`  ! ${prints.kept} image(s) embedded at full size: neither python3 with Pillow nor ImageMagick could make the copy for the print`)
   writeFileSync(stampFile, JSON.stringify({ ...stampOf(source, word.images, brand), from: relative(root, source).split('\\').join('/'), documents }, null, 2) + '\n')
   return 0
 }
