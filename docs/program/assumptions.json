@@ -97,7 +97,7 @@
  {
   "step": "CR_DISCOVER",
   "kind": "ASSUMPTION",
-  "text": "Casi singoli (ANY_TO_RESEARCH): SD_BILLING_RUN (nessuna scrittura rilasciata su fattura letta), MM_MASS_CHANGE (batch input MM02: nessun BDEF prodotto letto), SD_OUTPUT_MONITOR (NAST senza successore rilasciato). Livello raggiungibile A (to_confirm), non C/D."
+  "text": "Casi singoli (ANY_TO_RESEARCH): solo SD_OUTPUT_MONITOR (NAST senza successore rilasciato; dipende dall'adozione di Output Control). SD_BILLING_RUN e MM_MASS_CHANGE sono passati a ON_STACK_LEVEL_A dopo le letture 09-followup (I_BillingDocumentTP e I_ProductTP_2 rilasciate). Livello raggiungibile A (to_confirm), non C/D."
  },
  {
   "step": "CR_DISCOVER",
@@ -142,17 +142,17 @@
  {
   "step": "CR_DISCOVER",
   "kind": "NOT_CHECKED",
-  "text": "Stato di rilascio della transazione MM02 (API_STATE TRAN non tentato) e degli elementi di dati SAP usati nei tipi custom (WERKS_D, LGORT_D): non letti."
+  "text": "Stato di rilascio della transazione MM02: lettura rifiutata da SAP (HTTP 400), non riprovata: resta non controllato (MM_MASS_CHANGE rimane Unknown). WERKS_D e LGORT_D: letti, C1 RELEASED (punto chiuso)."
  },
  {
   "step": "CR_DISCOVER",
   "kind": "NOT_CHECKED",
-  "text": "Campi non visibili nelle viste successore: header di I_SalesDocument (chiavi, TotalNetAmount, stati di testata solo come associazioni), ConditionType/ConditionAmount dei pricing element rilasciati, quantità di I_MaterialStock_2 e I_ProductValuationBasic, I_MaterialDocumentItem_2 (quantità, stabilimento), I_SlsPrcgConditionRecord, I_PurchaseOrderAPI01 (chiavi); esposizione del credito (SKFOR/SSOBL/SAUFT) assente in I_CreditManagementAccount."
+  "text": "Campi dei successori: letti dai DDL (09-followup/fields-all.md). Lacune reali rimaste: esposizione del credito (SKFOR/SSOBL/SAUFT) assente in I_CreditManagementAccount (altra fonte rilasciata non cercata); valore/quantità totali MBEW-SALK3/LBKUM assenti in I_ProductValuationBasic (da I_MaterialStock_2 e I_StockQuantityCurrentValue_2); chiave di accesso A004 assente in I_SlsPrcgConditionRecord; BKPF-BSTAT senza campo diretto; I_SalesDocument senza OverallBillingStatus (c'è OverallOrdReltdBillgStatus); i pricing element rilasciati non hanno PricingDocument (chiave SalesDocument+Item+step/counter)."
  },
  {
   "step": "CR_DISCOVER",
   "kind": "NOT_CHECKED",
-  "text": "Scritture rilasciate non lette: BDEF/API di scrittura sulla fattura (VBRK), sul prodotto (MM02), righe di programmazione di I_PurchaseOrderTP_2, campo modificabile DocumentReferenceID in I_JournalEntryTP (azione Change), vista dei testi documento di vendita."
+  "text": "Scritture rilasciate: ora lette I_BillingDocumentTP (update, azioni CreateFromSDDocument/CreateCancellationDocument/PostToAccounting), I_ProductTP_2 (create/update con nodi Plant, StorageLocation, Valuation), I_JournalEntryTP Change (DocumentReferenceID e DocumentHeaderText modificabili). Restano non controllati: campi aggiornabili di I_PurchaseOrderTP_2 (BDEF base R_PurchaseOrderTP non letta), aggiornabilità di AssignmentReference su I_BillingDocumentTP e di ProductGroup su I_ProductTP_2 (controlli campo non letti), testo di posizione di I_JournalEntryTP (D_JournalEntryChangeGLItemP/APARItemP non letti), vista dei testi documento di vendita."
  },
  {
   "step": "CR_DISCOVER",
@@ -168,5 +168,15 @@
   "step": "CR_DISCOVER",
   "kind": "NOT_CHECKED",
   "text": "Owner di business e utenti di ogni unità: non noti (nessun dato nel repository); solo l'utente di caricamento KEY2_ADMIN. Applicazione di abap2UI5 come Clean Core A (framework Z2UI5_* non rilasciato): da provare con ATC."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Dopo le letture 09-followup: SD_BILLING_RUN (livello D) e MM_MASS_CHANGE (Unknown) passano da ANY_TO_RESEARCH a ON_STACK_LEVEL_A (TO_ADAPT). Livelli di partenza e raggiungibili invariati. Ipotesi: i campi VBRK-ZUONR (AssignmentReference) e MARA-MATKL (ProductGroup) siano aggiornabili con EML; da confermare in plan."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "I_MaterialStock_2 va sommata (granulare per data di registrazione) con filtro InventoryStockType; il valore di InventoryStockType per libero utilizzo e controllo qualità è un'ipotesi da confermare."
  }
 ]

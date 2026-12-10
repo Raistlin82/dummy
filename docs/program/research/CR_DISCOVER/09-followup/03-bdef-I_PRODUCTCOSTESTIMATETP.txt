@@ -1,0 +1,14 @@
+interface;
+with privileged mode;
+
+define behavior for I_ProductCostEstimateTP alias ProductCostEstimate
+{
+  use function GetBreakdownByCompView;
+
+  use association _Item;
+}
+
+define behavior for I_ProductCostEstimateItemTP alias ProductCostEstimateItem
+{
+  use association _ProductCostEstimate;
+}

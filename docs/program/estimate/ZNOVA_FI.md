@@ -125,12 +125,12 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| KNKK-KLIMK | I_CreditManagementAccount.CustomerCreditLimitAmount (livello conto crediti per segmento, non per area di controllo KKBER) | nome letto nel file della vista |
-| KNKK-KKBER | I_CreditManagementAccount.CreditSegment (mappatura area→segmento da definire) | nome letto nel file della vista |
-| KNKK-SKFOR | LACUNA: nessun campo di esposizione in I_CreditManagementAccount | LACUNA / da verificare |
-| KNKK-SSOBL | LACUNA: nessun campo di esposizione in I_CreditManagementAccount | LACUNA / da verificare |
+| KNKK-KLIMK | I_CreditManagementAccount.CustomerCreditLimitAmount (livello conto crediti per segmento, non per area di controllo KKBER) | letto nel DDL (09-followup/fields-all.md) |
+| KNKK-KKBER | I_CreditManagementAccount.CreditSegment (mappatura area→segmento da definire) | letto nel DDL (09-followup/fields-all.md) |
+| KNKK-SKFOR | LACUNA reale: nessun campo di esposizione in I_CreditManagementAccount; altra fonte rilasciata non ancora cercata | LACUNA reale (DDL letto) |
+| KNKK-SSOBL | LACUNA reale: come sopra | LACUNA reale (DDL letto) |
 
-**Lacune di campo (to_confirm):** KNKK-SKFOR → LACUNA: nessun campo di esposizione in I_CreditManagementAccount; KNKK-SSOBL → LACUNA: nessun campo di esposizione in I_CreditManagementAccount.
+**Lacune di campo reali (dopo le letture 09-followup):** KNKK-SKFOR → LACUNA reale: nessun campo di esposizione in I_CreditManagementAccount; altra fonte rilasciata non ancora cercata; KNKK-SSOBL → LACUNA reale: come sopra.
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] SAP Credit Management (FIN-FSCM-CR) — nota 2270544 (testo non letto) — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/1a8702ed544f46be9b339b44d4580b6b/0652d1579b2bc37de10000000a4450e5.html — letta 2026-12-10. Estratto/sintesi: Il credit management classico (KNKK) è sostituito da SAP Credit Management FSCM (UKMBP_CMS_SGM, conto crediti per business partner e segmento); collegamento KNKK→FIN-FSCM come SI non trovato esplicitamente Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -138,6 +138,8 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
 
 **Dubbi:** Vista rilasciata per l'esposizione (SKFOR/SSOBL/SAUFT): nessuna letta (SAPSearch I_CREDITMANAGEMENT*, I_CRDTMGMT*); Se il cliente usa SAP Credit Management FSCM.
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Confermata la lacuna reale: I_CreditManagementAccount ha il limite (CustomerCreditLimitAmount) ma NON l'esposizione; un'altra fonte rilasciata non è stata cercata. Raggiungibile A resta to_confirm per questo solo motivo; resta in attesa di D_CREDIT_MGMT.
 
 ### Unità FI_CUSTOMER_ITEMS
 
@@ -183,14 +185,14 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| BSID-BUKRS | I_OperationalAcctgDocItem.CompanyCode | nome letto nel file della vista |
-| BSID-KUNNR | I_OperationalAcctgDocItem.Customer | nome letto nel file della vista |
-| BSID-BELNR | I_OperationalAcctgDocItem.AccountingDocument | nome letto nel file della vista |
-| BSID-GJAHR | I_OperationalAcctgDocItem.FiscalYear | nome letto nel file della vista |
-| BSID-BUZEI | I_OperationalAcctgDocItem.AccountingDocumentItem | nome letto nel file della vista |
-| BSID-DMBTR | I_OperationalAcctgDocItem.AmountInCompanyCodeCurrency | nome letto nel file della vista |
-| BSID-* | I_OperationalAcctgDocItem con ClearingDate vuota (partite aperte) | nome letto nel file della vista |
-| BSAD-* | I_OperationalAcctgDocItem con ClearingDate valorizzata (partite compensate) | nome letto nel file della vista |
+| BSID-BUKRS | I_OperationalAcctgDocItem.CompanyCode | letto nel DDL (09-followup/fields-all.md) |
+| BSID-KUNNR | I_OperationalAcctgDocItem.Customer | letto nel DDL (09-followup/fields-all.md) |
+| BSID-BELNR | I_OperationalAcctgDocItem.AccountingDocument | letto nel DDL (09-followup/fields-all.md) |
+| BSID-GJAHR | I_OperationalAcctgDocItem.FiscalYear | letto nel DDL (09-followup/fields-all.md) |
+| BSID-BUZEI | I_OperationalAcctgDocItem.AccountingDocumentItem | letto nel DDL (09-followup/fields-all.md) |
+| BSID-DMBTR | I_OperationalAcctgDocItem.AmountInCompanyCodeCurrency | letto nel DDL (09-followup/fields-all.md) |
+| BSID-* | I_OperationalAcctgDocItem con ClearingDate vuota (partite aperte); compensazione: ClearingJournalEntry (ClearingAccountingDocument è DEPRECATO) | letto nel DDL (09-followup/fields-all.md) |
+| BSAD-* | I_OperationalAcctgDocItem con ClearingDate valorizzata; usare ClearingJournalEntry e ClearingJournalEntryFiscalYear (i campi ClearingAccountingDocument/ClearingDocFiscalYear sono deprecati) | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Simplified data model in Financials (partite aperte/compensate BSID, BSAD, BSIK, BSAK, BSIS) — nota 2332030 citata (contenuto non letto); 2270333 e 2221298 NON confermate — https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361879265.html — letta 2026-12-10. Estratto/sintesi: ID e testo del SI non letti; il controllo di sintassi del sistema suggerisce le entità BSID_VIEW … BSIS_VIEW; successore rilasciato I_OperationalAcctgDocItem (C1 RELEASED sul sistema) Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -199,6 +201,8 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
 
 **Dubbi:** API_STATE di BSID_VIEW/BSAD_VIEW come DDLS (HTTP 400) e come TABL (nessun contratto): livello di BSID/BSAD non determinabile; Comportamento di una SELECT su BSID/BSAD in 2025 (viste di compatibilità su ACDOCA): non verificato.
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Partite compensate: usare ClearingJournalEntry/ClearingJournalEntryFiscalYear; ClearingAccountingDocument e ClearingDocFiscalYear sono DEPRECATI nella vista. Il livello di partenza resta Unknown (BSID/BSAD senza contratti API).
 
 ### Unità FI_GL_ACCOUNTS
 
@@ -244,11 +248,11 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| SKB1-XOPVW | I_GLAccountInCompanyCode.IsOpenItemManaged | nome letto nel file della vista |
-| SKAT-TXT50 | I_GLAccountText.GLAccountName | nome letto nel file della vista |
-| SKAT-SPRAS | I_GLAccountText.Language | nome letto nel file della vista |
-| SKAT-KTOPL | I_GLAccountText.ChartOfAccounts | nome letto nel file della vista |
-| SKAT-SAKNR | I_GLAccountText.GLAccount | nome letto nel file della vista |
+| SKB1-XOPVW | I_GLAccountInCompanyCode.IsOpenItemManaged | letto nel DDL (09-followup/fields-all.md) |
+| SKAT-TXT50 | I_GLAccountText.GLAccountName | letto nel DDL (09-followup/fields-all.md) |
+| SKAT-SPRAS | I_GLAccountText.Language | letto nel DDL (09-followup/fields-all.md) |
+| SKAT-KTOPL | I_GLAccountText.ChartOfAccounts | letto nel DDL (09-followup/fields-all.md) |
+| SKAT-SAKNR | I_GLAccountText.GLAccount | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] SKB1 — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_GLAccountInCompanyCode Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
@@ -349,17 +353,17 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| BKPF-BUKRS | I_JournalEntry.CompanyCode | nome letto nel file della vista |
-| BKPF-BELNR | I_JournalEntry.AccountingDocument | nome letto nel file della vista |
-| BKPF-GJAHR | I_JournalEntry.FiscalYear | nome letto nel file della vista |
-| BKPF-BLART | I_JournalEntry.AccountingDocumentType | nome letto nel file della vista |
-| BKPF-BUDAT | I_JournalEntry.PostingDate | nome letto nel file della vista |
-| BKPF-WAERS | I_JournalEntry.TransactionCurrency | nome letto nel file della vista |
-| BSEG-BUZEI | I_OperationalAcctgDocItem.AccountingDocumentItem | nome letto nel file della vista |
-| BSEG-KOART | I_OperationalAcctgDocItem.FinancialAccountType | nome letto nel file della vista |
-| BSEG-HKONT | I_OperationalAcctgDocItem.GLAccount | nome letto nel file della vista |
-| BSEG-SHKZG | I_OperationalAcctgDocItem.DebitCreditCode | nome letto nel file della vista |
-| BSEG-DMBTR | I_OperationalAcctgDocItem.AmountInCompanyCodeCurrency | nome letto nel file della vista |
+| BKPF-BUKRS | I_JournalEntry.CompanyCode | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-BELNR | I_JournalEntry.AccountingDocument | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-GJAHR | I_JournalEntry.FiscalYear | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-BLART | I_JournalEntry.AccountingDocumentType | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-BUDAT | I_JournalEntry.PostingDate | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-WAERS | I_JournalEntry.TransactionCurrency | letto nel DDL (09-followup/fields-all.md) |
+| BSEG-BUZEI | I_OperationalAcctgDocItem.AccountingDocumentItem | letto nel DDL (09-followup/fields-all.md) |
+| BSEG-KOART | I_OperationalAcctgDocItem.FinancialAccountType | letto nel DDL (09-followup/fields-all.md) |
+| BSEG-HKONT | I_OperationalAcctgDocItem.GLAccount | letto nel DDL (09-followup/fields-all.md) |
+| BSEG-SHKZG | I_OperationalAcctgDocItem.DebitCreditCode | letto nel DDL (09-followup/fields-all.md) |
+| BSEG-DMBTR | I_OperationalAcctgDocItem.AmountInCompanyCodeCurrency | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Simplified data model in Financials (partite aperte/compensate BSID, BSAD, BSIK, BSAK, BSIS) — nota 2332030 citata (contenuto non letto); 2270333 e 2221298 NON confermate — https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361879265.html — letta 2026-12-10. Estratto/sintesi: ID e testo del SI non letti; il controllo di sintassi del sistema suggerisce le entità BSID_VIEW … BSIS_VIEW; successore rilasciato I_OperationalAcctgDocItem (C1 RELEASED sul sistema) Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -370,6 +374,8 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 - [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** Parità con FB03 (ipotesi, non verificata).
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Campi di I_OperationalAcctgDocItem e I_JournalEntry letti; nessuna lacuna.
 
 ### Unità FI_DUNNING_NOTES
 
@@ -398,6 +404,7 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 | Opzione | Livello | Impegno | Rischio | Impatto business | Dipendenze | Sostenibilità upgrade | Costo | Fonte |
 |---|---|---|---|---|---|---|---|---|
+
 | ON_STACK_LEVEL_A + UI abap2UI5 (riscrittura in ABAP Cloud su viste/BDEF rilasciati) | 4 | 3 | 2 | 3 | 2 | 3 | 3 | livello: stato di rilascio dei successori (05-successors, api-state) (il framework Z2UI5 in $ABAP2UI5_* non è rilasciato: A dell'app da provare con ATC); dipendenze: installazione Basis per la produzione; altri criteri: ipotesi dell'analisi su dimensione (37 + 13 righe) e dipendenze |
 | ON_STACK_LEVEL_A + UI RAP/Fiori elements (riscrittura in ABAP Cloud su viste/BDEF rilasciati) | 5 | 1 | 2 | 4 | 3 | 5 | 1 | livello: stato di rilascio dei successori (05-successors, api-state); altri criteri: ipotesi dell'analisi su dimensione (37 + 13 righe) e dipendenze |
 | STANDARD_FIRST (ritorno allo standard) | 5 | 3 | 2 | 2 | 3 | 5 | 4 | ipotesi: parità non provata, nessuna fonte letta sull'app standard |
@@ -417,11 +424,11 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| BSID-BUKRS | I_OperationalAcctgDocItem.CompanyCode | nome letto nel file della vista |
-| BSID-BELNR | I_OperationalAcctgDocItem.AccountingDocument | nome letto nel file della vista |
-| BSID-GJAHR | I_OperationalAcctgDocItem.FiscalYear | nome letto nel file della vista |
-| BSID-MADAT | I_OperationalAcctgDocItem.LastDunningDate | nome letto nel file della vista |
-| BKPF-XBLNR | I_JournalEntry.DocumentReferenceID | nome letto nel file della vista |
+| BSID-BUKRS | I_OperationalAcctgDocItem.CompanyCode | letto nel DDL (09-followup/fields-all.md) |
+| BSID-BELNR | I_OperationalAcctgDocItem.AccountingDocument | letto nel DDL (09-followup/fields-all.md) |
+| BSID-GJAHR | I_OperationalAcctgDocItem.FiscalYear | letto nel DDL (09-followup/fields-all.md) |
+| BSID-MADAT | I_OperationalAcctgDocItem.LastDunningDate | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-XBLNR | I_JournalEntry.DocumentReferenceID | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Simplified data model in Financials (partite aperte/compensate BSID, BSAD, BSIK, BSAK, BSIS) — nota 2332030 citata (contenuto non letto); 2270333 e 2221298 NON confermate — https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361879265.html — letta 2026-12-10. Estratto/sintesi: ID e testo del SI non letti; il controllo di sintassi del sistema suggerisce le entità BSID_VIEW … BSIS_VIEW; successore rilasciato I_OperationalAcctgDocItem (C1 RELEASED sul sistema) Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -432,6 +439,8 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 - [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** Campi modificabili dell'azione Change di I_JOURNALENTRYTP (BDEF letto, limiti non verificati); Ragione di business della marcatura XBLNR (team incassi).
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letto D_JournalEntryChangeParameter (R_JournalEntryTP, azione Change): DocumentReferenceID (xblnr1) e DocumentHeaderText sono modificabili → la scrittura di XBLNR è coperta da I_JournalEntryTP Change (confermato, non più to_confirm). BSID-MADAT → I_OperationalAcctgDocItem.LastDunningDate (letto). Livello D e percorso invariati. Resta da vedere solo se serve scrivere sulle posizioni (qui no).
 
 ### Unità FI_OPEN_ITEMS
 
@@ -479,13 +488,13 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| BSIS-HKONT | I_OperationalAcctgDocItem.GLAccount (o I_GLAccountLineItem) | nome letto nel file della vista |
-| BSIS-BUDAT | I_OperationalAcctgDocItem.PostingDate | nome letto nel file della vista |
-| BSID-BELNR | I_OperationalAcctgDocItem.AccountingDocument | nome letto nel file della vista |
-| BSID-GJAHR | I_OperationalAcctgDocItem.FiscalYear | nome letto nel file della vista |
-| BSID-BUZEI | I_OperationalAcctgDocItem.AccountingDocumentItem | nome letto nel file della vista |
-| BSEG-SHKZG | I_OperationalAcctgDocItem.DebitCreditCode | nome letto nel file della vista |
-| BSID-DMBTR | I_OperationalAcctgDocItem.AmountInCompanyCodeCurrency | nome letto nel file della vista |
+| BSIS-HKONT | I_OperationalAcctgDocItem.GLAccount (o I_GLAccountLineItem) | letto nel DDL (09-followup/fields-all.md) |
+| BSIS-BUDAT | I_OperationalAcctgDocItem.PostingDate | letto nel DDL (09-followup/fields-all.md) |
+| BSID-BELNR | I_OperationalAcctgDocItem.AccountingDocument | letto nel DDL (09-followup/fields-all.md) |
+| BSID-GJAHR | I_OperationalAcctgDocItem.FiscalYear | letto nel DDL (09-followup/fields-all.md) |
+| BSID-BUZEI | I_OperationalAcctgDocItem.AccountingDocumentItem | letto nel DDL (09-followup/fields-all.md) |
+| BSEG-SHKZG | I_OperationalAcctgDocItem.DebitCreditCode | letto nel DDL (09-followup/fields-all.md) |
+| BSID-DMBTR | I_OperationalAcctgDocItem.AmountInCompanyCodeCurrency | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Simplified data model in Financials (partite aperte/compensate BSID, BSAD, BSIK, BSAK, BSIS) — nota 2332030 citata (contenuto non letto); 2270333 e 2221298 NON confermate — https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361879265.html — letta 2026-12-10. Estratto/sintesi: ID e testo del SI non letti; il controllo di sintassi del sistema suggerisce le entità BSID_VIEW … BSIS_VIEW; successore rilasciato I_OperationalAcctgDocItem (C1 RELEASED sul sistema) Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -496,6 +505,8 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 - [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** Stato di BSIS_VIEW come DDLS (HTTP 400).
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** I_OperationalAcctgDocItem ha GLAccount, PostingDate, DebitCreditCode, ClearingDate (letti). Livello di partenza invariato (BSIS senza contratti: Unknown).
 
 ### Unità FI_PAYMENT_LIST
 
@@ -542,9 +553,9 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| BKPF-BUKRS | I_JournalEntry.CompanyCode | nome letto nel file della vista |
-| BKPF-BLART | I_JournalEntry.AccountingDocumentType | nome letto nel file della vista |
-| BKPF-BUDAT | I_JournalEntry.PostingDate | nome letto nel file della vista |
+| BKPF-BUKRS | I_JournalEntry.CompanyCode | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-BLART | I_JournalEntry.AccountingDocumentType | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-BUDAT | I_JournalEntry.PostingDate | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] BKPF — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_JournalEntry Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
@@ -599,13 +610,13 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| BSIK-LIFNR | I_OperationalAcctgDocItem.Supplier | nome letto nel file della vista |
-| BSIK-ZFBDT | I_OperationalAcctgDocItem.DueCalculationBaseDate | nome letto nel file della vista |
-| BSIK-ZBD1T | I_OperationalAcctgDocItem.CashDiscount1Days | nome letto nel file della vista |
-| BSID-DMBTR | I_OperationalAcctgDocItem.AmountInCompanyCodeCurrency | nome letto nel file della vista |
-| BSIK-SHKZG | I_OperationalAcctgDocItem.DebitCreditCode | nome letto nel file della vista |
-| BSAK-AUGDT | I_OperationalAcctgDocItem.ClearingDate | nome letto nel file della vista |
-| BSID-BUKRS | I_OperationalAcctgDocItem.CompanyCode | nome letto nel file della vista |
+| BSIK-LIFNR | I_OperationalAcctgDocItem.Supplier | letto nel DDL (09-followup/fields-all.md) |
+| BSIK-ZFBDT | I_OperationalAcctgDocItem.DueCalculationBaseDate (anche NetDueDate) | letto nel DDL (09-followup/fields-all.md) |
+| BSIK-ZBD1T | I_OperationalAcctgDocItem.CashDiscount1Days | letto nel DDL (09-followup/fields-all.md) |
+| BSID-DMBTR | I_OperationalAcctgDocItem.AmountInCompanyCodeCurrency | letto nel DDL (09-followup/fields-all.md) |
+| BSIK-SHKZG | I_OperationalAcctgDocItem.DebitCreditCode | letto nel DDL (09-followup/fields-all.md) |
+| BSAK-AUGDT | I_OperationalAcctgDocItem.ClearingDate | letto nel DDL (09-followup/fields-all.md) |
+| BSID-BUKRS | I_OperationalAcctgDocItem.CompanyCode | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Simplified data model in Financials (partite aperte/compensate BSID, BSAD, BSIK, BSAK, BSIS) — nota 2332030 citata (contenuto non letto); 2270333 e 2221298 NON confermate — https://help.sap.com/docs/SUPPORT_CONTENT/fiaccounting/3361879265.html — letta 2026-12-10. Estratto/sintesi: ID e testo del SI non letti; il controllo di sintassi del sistema suggerisce le entità BSID_VIEW … BSIS_VIEW; successore rilasciato I_OperationalAcctgDocItem (C1 RELEASED sul sistema) Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -616,6 +627,8 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 - [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** Stato di BSIK_VIEW/BSAK_VIEW come DDLS.
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letti: Supplier, DueCalculationBaseDate, NetDueDate, ClearingDate, DebitCreditCode. Livello di partenza invariato (BSIK/BSAK senza contratti: Unknown).
 
 ### Unità FI_YEAR_END_CLOSE
 
@@ -663,14 +676,14 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| BKPF-BUKRS | I_JournalEntry.CompanyCode | nome letto nel file della vista |
-| BKPF-GJAHR | I_JournalEntry.FiscalYear | nome letto nel file della vista |
-| BKPF-BSTAT | nessun campo diretto: I_JournalEntry espone ParkedByUser e JournalEntryReprocessingStatus; semantica del documento parcheggiato da verificare | LACUNA / da verificare |
-| BKPF-BLART | I_JournalEntry.AccountingDocumentType | nome letto nel file della vista |
-| BKPF-BLDAT | I_JournalEntry.DocumentDate | nome letto nel file della vista |
-| BKPF-USNAM | I_JournalEntry.AccountingDocCreatedByUser | nome letto nel file della vista |
+| BKPF-BUKRS | I_JournalEntry.CompanyCode | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-GJAHR | I_JournalEntry.FiscalYear | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-BSTAT | nessun campo diretto: I_JournalEntry espone ParkedByUser e JournalEntryReprocessingStatus; semantica del documento parcheggiato da verificare | LACUNA reale (DDL letto) |
+| BKPF-BLART | I_JournalEntry.AccountingDocumentType | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-BLDAT | I_JournalEntry.DocumentDate | letto nel DDL (09-followup/fields-all.md) |
+| BKPF-USNAM | I_JournalEntry.AccountingDocCreatedByUser | letto nel DDL (09-followup/fields-all.md) |
 
-**Lacune di campo (to_confirm):** BKPF-BSTAT → nessun campo diretto: I_JournalEntry espone ParkedByUser e JournalEntryReprocessingStatus; semantica del documento parcheggiato da verificare.
+**Lacune di campo reali (dopo le letture 09-followup):** BKPF-BSTAT → nessun campo diretto: I_JournalEntry espone ParkedByUser e JournalEntryReprocessingStatus; semantica del documento parcheggiato da verificare.
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] BKPF — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_JournalEntry Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
@@ -679,3 +692,5 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 - [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** Dove vivono i documenti parcheggiati in S/4HANA 2025 e quale vista li espone.
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Lacuna invariata: nessun campo diretto per BSTAT = V; I_JournalEntry espone ParkedByUser (letto). Semantica del documento parcheggiato da verificare.

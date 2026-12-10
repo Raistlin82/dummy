@@ -1,0 +1,137 @@
+interface;
+with privileged mode;
+
+define behavior for I_ProductionRoutingTP_2 alias ProductionRouting
+{
+  use create;
+  use association _MatlAssgmt { }
+  use association _NonSqnc { }
+  use association _Header { create; }
+}
+
+define behavior for I_ProductionRoutingHeaderTP_2 alias ProductionRoutingHeader
+{
+  use update;
+  use delete;
+  use association _ProdnRtgTP { }
+  use association _Sequence { create; }
+  use association _MatlAssgmt { create; }
+  use action DeleteViaChangeNumber as DeleteHeaderViaChangeNumber;
+}
+
+define behavior for I_ProdnRoutingMatlAssgmtTP_2 alias ProductionRoutingMatlAssgmt
+{
+//  use update;
+  use delete;
+  use association _ProdnRtgTP { }
+  use action DeleteViaChangeNumber as DeleteMatlAssgmtViaChangeNmbr;
+}
+
+define behavior for I_ProdnRtgNonHistoricSqncTP_2 alias ProductionRoutingNonHistSqnc
+{
+
+  use association _ProdnRtgTP { }
+  use association _OpCompAlloc { }
+  use association _Operation { }
+  use association _Sequence { }
+  use association _OpInspCharcsAssgmt { }
+  use association _OpDocPRTAssgmt { }
+  use association _OpEquipPRTAssgmt { }
+  use association _OpMatlPRTAssgmt { }
+  use association _OpMiscPRTAssgmt { }
+  use association _SubOp { }
+}
+
+define behavior for I_ProdnRoutingSequenceTP_2 alias ProductionRoutingSequence
+{
+
+  use association _ProdnRtgTP { }
+  use association _NonSqnc { }
+  use association _Operation { create; }
+  use update;
+  use delete;
+  use action DeleteViaChangeNumber as DeleteSequenceViaChangeNmbr;
+}
+
+define behavior for I_ProdnRoutingOperationTP_2 alias ProductionRoutingOperation
+{
+
+  use association _ProdnRtgTP { }
+  use association _NonSqncTP { }
+  use association _OpCompAlloc { create; }
+  use association _OpDocPRTAssgmt { create; }
+  use association _OpMiscPRTAssgmt { create; }
+  use association _OpEquipPRTAssgmt { create; }
+  use association _OpMatlPRTAssgmt { create; }
+  use association _OpInspCharcsAssgmt { create; }
+  use association _SubOp { create; }
+  use update;
+  use delete;
+  use action DeleteViaChangeNumber as DeleteOperationViaChangeNmbr;
+  field ( suppress ) employeewagegroup, employeewagetype, numberofemployees;
+}
+
+define behavior for I_ProductionRoutingSubopTP_2 alias ProductionRoutingSubordOp
+{
+  use association _ProdnRtgTP { }
+  use association _NonSqncTP { }
+  use update;
+  use delete;
+  use action DeleteViaChangeNumber as DeleteSubordOpViaChangeNmbr;
+  field ( suppress ) employeewagetype, employeewagegroup, numberofemployees;
+}
+
+define behavior for I_ProdnRoutingOpCompAllocTP_2 alias ProductionRoutingCompAlloc
+{
+
+  use association _ProdnRtgTP { }
+  use association _NonSqncTP { }
+  use delete;
+  use action DeleteViaChangeNumber as DeleteCompAllocViaChangeNmbr;
+}
+
+define behavior for I_ProdnRtgInspCharcsAssgmtTP_2 alias ProductionRtgInspCharcsAssgmt
+{
+
+  use association _ProdnRtgTP { }
+  use association _NonSqncTP { }
+  use update;
+  use delete;
+  use action DeleteViaChangeNumber as DelInspCharcsAssgmtViaChgNmbr;
+}
+
+define behavior for I_ProdnRtgOpDocPRTAssgmtTP_2 alias ProductionRoutingDocPRTAssgmt
+{
+  use update;
+  use association _ProdnRtgTP { }
+  use association _NonSqncTP { }
+  use delete;
+  use action DeleteViaChangeNumber as DeleteDocPRTAssgmtViaChgNmbr;
+}
+
+define behavior for I_ProdnRtgOpEquipPRTAssgmtTP_2 alias ProductionRtgEquipPRTAssgmt
+{
+  use update;
+  use association _ProdnRtgTP { }
+  use association _NonSqncTP { }
+  use delete;
+  use action DeleteViaChangeNumber as DeleteEquipPRTAssgmtViaChgNmbr;
+}
+
+define behavior for I_ProdnRtgOpMatlPRTAssgmtTP_2 alias ProductionRoutingMatlPRTAssgmt
+{
+  use update;
+  use association _ProdnRtgTP { }
+  use association _NonSqncTP { }
+  use delete;
+  use action DeleteViaChangeNumber as DeleteMatlPRTAssgmtViaChgNmbr;
+}
+
+define behavior for I_ProdnRtgOpMiscPRTAssgmtTP_2 alias ProductionRoutingMiscPRTAssgmt
+{
+  use update;
+  use association _ProdnRtgTP { }
+  use association _NonSqncTP { }
+  use delete;
+  use action DeleteViaChangeNumber as DeleteMiscPRTAssgmtViaChgNmbr;
+}

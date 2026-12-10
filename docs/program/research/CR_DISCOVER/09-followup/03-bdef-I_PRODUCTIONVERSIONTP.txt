@@ -1,0 +1,13 @@
+interface;
+with privileged mode;
+
+define behavior for  I_ProductionVersionTP alias ProductionVersion
+{
+  use create;
+  use update;
+  use delete;
+
+  use action SetProductionVersionLockStatus;
+  use action CheckProdnVersConstcy;
+
+}

@@ -1,0 +1,16 @@
+4 match(es) for /projection|define|provider contract/i:
+     1: @VDM.viewType: #TRANSACTIONAL
+>    2: @EndUserText.label: 'Journal Entry Projection - TP'
+     3: @AccessControl.authorizationCheck: #CHECK
+     4: @Metadata.ignorePropagatedAnnotations: true
+     5: @VDM.lifecycle.contract.type: #PUBLIC_LOCAL_API
+--
+    15:    }
+    16:  }
+    17: 
+>   18: define root view entity I_JournalEntryTP
+>   19:   provider contract transactional_interface
+>   20:   as projection on R_JournalEntryTP
+    21: {
+    22:   key CompanyCode,
+    23:   key FiscalYear,

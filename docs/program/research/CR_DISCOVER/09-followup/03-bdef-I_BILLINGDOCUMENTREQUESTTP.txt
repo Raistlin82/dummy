@@ -1,0 +1,43 @@
+interface;
+
+with privileged mode;
+
+define behavior for I_BillingDocumentRequestTP alias BillingDocumentRequest
+{
+  use action CreateFromExternalData deep parameter D_BDRCrteFrmExtDataP;
+  use action Reject;
+  use delete;
+
+  use association _Item;
+  use association _Partner;
+  use association _Text;
+}
+
+define behavior for I_BillgDocRequestPartnerTP alias BillingDocumentRequestPartner
+{
+  use association _BillingDocumentRequest;
+}
+
+define behavior for I_BillingDocumentRequestTextTP alias BillingDocumentRequestText
+{
+  use association _BillingDocumentRequest;
+}
+
+define behavior for I_BillingDocumentRequestItemTP alias BillingDocumentRequestItem
+{
+  use association _BillingDocumentRequest;
+  use association _ItemPartner;
+  use association _ItemText;
+}
+
+define behavior for I_BillgDocRequestItemPartnerTP alias BillgDocRequestItemPartner
+{
+  use association _BillingDocumentRequest;
+  use association _Item;
+}
+
+define behavior for I_BillgDocRequestItemTextTP alias BillingDocumentRequestItemText
+{
+  use association _BillingDocumentRequest;
+  use association _Item;
+}

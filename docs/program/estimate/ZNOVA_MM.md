@@ -19,12 +19,12 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 | MM_VALUATION | 1 | C | A | ON_STACK_LEVEL_A | TO_ADAPT |
 | MM_GOODS_MVT_LIST | 1 | C | A | ON_STACK_LEVEL_A | TO_ADAPT |
 | MM_INVENTORY_LIST | 1 | C | A | ON_STACK_LEVEL_A | TO_ADAPT |
-| MM_MASS_CHANGE | 2 | Unknown | A | ANY_TO_RESEARCH | — |
+| MM_MASS_CHANGE | 2 | Unknown | A | ON_STACK_LEVEL_A | TO_ADAPT |
 | MM_MATERIAL_LABELS | 1 | C | A | ON_STACK_LEVEL_A | TO_ADAPT |
 | MM_MVT_TEXT_FIX | 1 | D | Removed | ANY_TO_REMOVED | — |
 | MM_PO_UPLOAD | 1 | B | A | ON_STACK_LEVEL_A | TO_ADAPT |
 
-**Casi singoli:** MM_MASS_CHANGE (Nessuna API di scrittura rilasciata sul prodotto letta; il successore va cercato (lettura mancante) prima di poterla mettere in wave).
+**Casi singoli:** nessuno.
 
 **Candidati al ritiro (segnale di non uso, per il decommissioning):** MM_MVT_TEXT_FIX.
 
@@ -74,10 +74,9 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| MARD-LABST | quantità libera: I_MaterialStock_2 / I_StockQuantityCurrentValue_2 (campo quantità non visibile nei file); I_ProductStorageLocationBasic NON ha quantità | LACUNA / da verificare |
-| MARD-WERKS | I_ProductStorageLocationBasic.Plant (associazione _Plant) | nome letto nel file della vista |
+| MARD-LABST | I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit da SOMMARE sulle chiavi d'interesse (la vista è granulare per data di registrazione) filtrando InventoryStockType (libero utilizzo) | letto nel DDL (09-followup/fields-all.md) |
+| MARD-WERKS | I_ProductStorageLocationBasic.Plant (associazione _Plant) | letto nel DDL (09-followup/fields-all.md) |
 
-**Lacune di campo (to_confirm):** MARD-LABST → quantità libera: I_MaterialStock_2 / I_StockQuantityCurrentValue_2 (campo quantità non visibile nei file); I_ProductStorageLocationBasic NON ha quantità.
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Simplified Data Model in Inventory Management (MM-IM) — nota 2206980, 2238690, 2236753 (testi non letti) — https://help.sap.com/docs/SUPPORT_CONTENT/erpscm/3362167285.html — NSDM 1.0, letta 2026-12-10. Estratto/sintesi: MATDOC contiene testata e posizioni dei documenti materiale; la compatibilità con le tabelle MKPF/MSEG/MARD è data da viste di compatibilità CDS (SAP Help «Archiving Material Documents», 2025.002); MBEW con storico MBEWH Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -85,6 +84,8 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
 
 **Dubbi:** Nome del campo quantità libera in I_MaterialStock_2 (SAPRead DDLS dei sorgenti, non il parser); Ragione prestazionale originale (Oracle) non più valida su HANA: ipotesi.
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letto I_MaterialStock_2: la quantità è MatlWrhsStkQtyInMatlBaseUnit, la vista è granulare per data di registrazione (chiavi Material, Plant, StorageLocation, Batch, … MatlDocLatestPostgDate): va SOMMATA filtrando InventoryStockType (libero utilizzo). La lacuna «campo quantità» è chiusa; resta da confermare il valore di InventoryStockType per il libero utilizzo.
 
 ### Unità MM_UTIL
 
@@ -130,13 +131,12 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| MARD-LABST | quantità libera: I_MaterialStock_2 / I_StockQuantityCurrentValue_2 (campo quantità non visibile nei file); I_ProductStorageLocationBasic NON ha quantità | LACUNA / da verificare |
-| MARD-INSME | quantità in controllo qualità: come sopra | LACUNA / da verificare |
-| MARD-MATNR | I_ProductStorageLocationBasic.Product (associazione _Product) | nome letto nel file della vista |
-| MARD-WERKS | I_ProductStorageLocationBasic.Plant (associazione _Plant) | nome letto nel file della vista |
-| MARA-MATNR | I_Product.Product | nome letto nel file della vista |
+| MARD-LABST | I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit da SOMMARE sulle chiavi d'interesse (la vista è granulare per data di registrazione) filtrando InventoryStockType (libero utilizzo) | letto nel DDL (09-followup/fields-all.md) |
+| MARD-INSME | I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit con InventoryStockType = controllo qualità (valore del tipo di stock da confermare) | letto nel DDL (09-followup/fields-all.md) |
+| MARD-MATNR | I_ProductStorageLocationBasic.Product (associazione _Product) | letto nel DDL (09-followup/fields-all.md) |
+| MARD-WERKS | I_ProductStorageLocationBasic.Plant (associazione _Plant) | letto nel DDL (09-followup/fields-all.md) |
+| MARA-MATNR | I_Product.Product | letto nel DDL (09-followup/fields-all.md) |
 
-**Lacune di campo (to_confirm):** MARD-LABST → quantità libera: I_MaterialStock_2 / I_StockQuantityCurrentValue_2 (campo quantità non visibile nei file); I_ProductStorageLocationBasic NON ha quantità; MARD-INSME → quantità in controllo qualità: come sopra.
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Simplified Data Model in Inventory Management (MM-IM) — nota 2206980, 2238690, 2236753 (testi non letti) — https://help.sap.com/docs/SUPPORT_CONTENT/erpscm/3362167285.html — NSDM 1.0, letta 2026-12-10. Estratto/sintesi: MATDOC contiene testata e posizioni dei documenti materiale; la compatibilità con le tabelle MKPF/MSEG/MARD è data da viste di compatibilità CDS (SAP Help «Archiving Material Documents», 2025.002); MBEW con storico MBEWH Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -147,6 +147,8 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
 
 **Dubbi:** Chi chiama i moduli (scanner dei magazzinieri? commento del 2º modulo: «formato esterno degli scanner»); Comportamento di CONVERSION_EXIT_MATN1_INPUT con MATNR a 18/40 (SI long material number).
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letto I_MaterialStock_2 (MatlWrhsStkQtyInMatlBaseUnit, da sommare, filtro InventoryStockType per libero e qualità): lacuna quantità chiusa. WERKS_D/LGORT_D rilasciati. Livello e percorso invariati.
 
 ### Unità MM_MATERIAL
 
@@ -192,8 +194,8 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| MARA-MATNR | I_Product.Product | nome letto nel file della vista |
-| MARA-MTART | I_Product.ProductType | nome letto nel file della vista |
+| MARA-MATNR | I_Product.Product | letto nel DDL (09-followup/fields-all.md) |
+| MARA-MTART | I_Product.ProductType | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Long material number (MATNR a 40 caratteri) — nota 2267461, 2270396 (2267140 non confermata) — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html — 2025 FPS02, letta 2026-12-10. Estratto/sintesi: Il numero materiale standard è di 18 caratteri; il formato esteso fino a 40 si attiva con MATNR_EXTERNAL (business function DIMP_SDUD/MGV_LAMA/IS_AD_MPN e report ENLM). Un dominio custom a 18 resta a 18: da verificare il comportamento di CONVERSION_EXIT_MATN1_INPUT Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -246,17 +248,19 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| EKKO-EBELN | I_PurchaseOrderAPI01.PurchaseOrder | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| EKKO-LIFNR | I_PurchaseOrderAPI01.Supplier | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| EKKO-BEDAT | I_PurchaseOrderAPI01.PurchaseOrderDate | nome letto nel file della vista |
-| EKKO-LOEKZ | I_PurchaseOrderAPI01.PurchasingDocumentDeletionCode | nome letto nel file della vista |
-| EKKO-BSTYP | nessun campo letto (la vista è degli ordini d'acquisto) | atteso: non visibile nel file, da confermare con SAPRead DDLS |
+| EKKO-EBELN | I_PurchaseOrderAPI01.PurchaseOrder (chiave) | letto nel DDL (09-followup/fields-all.md) |
+| EKKO-LIFNR | I_PurchaseOrderAPI01.Supplier | letto nel DDL (09-followup/fields-all.md) |
+| EKKO-BEDAT | I_PurchaseOrderAPI01.PurchaseOrderDate | letto nel DDL (09-followup/fields-all.md) |
+| EKKO-LOEKZ | I_PurchaseOrderAPI01.PurchasingDocumentDeletionCode | letto nel DDL (09-followup/fields-all.md) |
+| EKKO-BSTYP | non necessario: I_PurchaseOrderAPI01 contiene solo ordini d'acquisto | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] EKKO — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_PurchaseOrderAPI01 Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
 
 **Dubbi:** Nomi dei campi chiave di I_PurchaseOrderAPI01 (il parser li omette).
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letti PurchaseOrder (chiave), Supplier, PurchaseOrderDate, PurchasingDocumentDeletionCode. La vista contiene solo ordini d'acquisto: il filtro BSTYP non serve. Nessuna lacuna.
 
 ### Unità MM_VALUATION
 
@@ -302,12 +306,12 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| MBEW-MATNR | I_ProductValuationBasic.Product | nome letto nel file della vista |
-| MBEW-BWKEY | I_ProductValuationBasic.ValuationArea | nome letto nel file della vista |
-| MBEW-LBKUM | I_ProductValuationBasic: campo quantità non visibile | LACUNA / da verificare |
-| MBEW-SALK3 | I_ProductValuationBasic: campo valore non visibile | LACUNA / da verificare |
+| MBEW-MATNR | I_ProductValuationBasic.Product | letto nel DDL (09-followup/fields-all.md) |
+| MBEW-BWKEY | I_ProductValuationBasic.ValuationArea | letto nel DDL (09-followup/fields-all.md) |
+| MBEW-LBKUM | LACUNA reale: I_ProductValuationBasic non espone quantità valorizzata; quantità da I_MaterialStock_2 (somma) | LACUNA reale (DDL letto) |
+| MBEW-SALK3 | LACUNA reale: nessun valore totale in I_ProductValuationBasic (ha StandardPrice, MovingAveragePrice); valore da I_StockQuantityCurrentValue_2.StockValueInDisplayCurrency o quantità × prezzo | LACUNA reale (DDL letto) |
 
-**Lacune di campo (to_confirm):** MBEW-LBKUM → I_ProductValuationBasic: campo quantità non visibile; MBEW-SALK3 → I_ProductValuationBasic: campo valore non visibile.
+**Lacune di campo reali (dopo le letture 09-followup):** MBEW-LBKUM → LACUNA reale: I_ProductValuationBasic non espone quantità valorizzata; quantità da I_MaterialStock_2 (somma); MBEW-SALK3 → LACUNA reale: nessun valore totale in I_ProductValuationBasic (ha StandardPrice, MovingAveragePrice); valore da I_StockQuantityCurrentValue_2.StockValueInDisplayCurrency o quantità × prezzo.
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Simplified Data Model in Inventory Management (MM-IM) — nota 2206980, 2238690, 2236753 (testi non letti) — https://help.sap.com/docs/SUPPORT_CONTENT/erpscm/3362167285.html — NSDM 1.0, letta 2026-12-10. Estratto/sintesi: MATDOC contiene testata e posizioni dei documenti materiale; la compatibilità con le tabelle MKPF/MSEG/MARD è data da viste di compatibilità CDS (SAP Help «Archiving Material Documents», 2025.002); MBEW con storico MBEWH Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -315,6 +319,8 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
 
 **Dubbi:** Campi quantità e valore di I_ProductValuationBasic; Note 2206980/2238690 non lette: validità di MBEW-LBKUM/SALK3.
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Lacuna reale confermata: I_ProductValuationBasic ha StandardPrice, MovingAveragePrice, InventoryValuationProcedure ma NON quantità né valore totale (LBKUM/SALK3). Quantità: I_MaterialStock_2 (somma); valore: I_StockQuantityCurrentValue_2.StockValueInDisplayCurrency (visto nel file precedente) o quantità × prezzo. Copertura funzionale (valore a costo medio/standard) da confermare: A resta to_confirm per questo.
 
 ### Unità MM_GOODS_MVT_LIST
 
@@ -362,15 +368,15 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| MKPF-MBLNR | I_MaterialDocumentHeader_2.MaterialDocument | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| MKPF-MJAHR | I_MaterialDocumentHeader_2.MaterialDocumentYear | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| MKPF-BUDAT | I_MaterialDocumentHeader_2.PostingDate | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| MSEG-ZEILE | I_MaterialDocumentItem_2.MaterialDocumentItem | nome letto nel file della vista |
-| MSEG-MATNR | I_MaterialDocumentItem_2.Material | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| MSEG-MENGE | I_MaterialDocumentItem_2.QuantityInBaseUnit / QuantityInEntryUnit (non visibile nel file) | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| MSEG-MEINS | I_MaterialDocumentItem_2.MaterialBaseUnit | nome letto nel file della vista |
-| MSEG-BWART | I_MaterialDocumentItem_2.GoodsMovementType | nome letto nel file della vista |
-| MSEG-WERKS | I_MaterialDocumentItem_2.Plant | atteso: non visibile nel file, da confermare con SAPRead DDLS |
+| MKPF-MBLNR | I_MaterialDocumentHeader_2.MaterialDocument | letto nel DDL (09-followup/fields-all.md) |
+| MKPF-MJAHR | I_MaterialDocumentHeader_2.MaterialDocumentYear | letto nel DDL (09-followup/fields-all.md) |
+| MKPF-BUDAT | I_MaterialDocumentHeader_2.PostingDate | letto nel DDL (09-followup/fields-all.md) |
+| MSEG-ZEILE | I_MaterialDocumentItem_2.MaterialDocumentItem | letto nel DDL (09-followup/fields-all.md) |
+| MSEG-MATNR | I_MaterialDocumentItem_2.Material | letto nel DDL (09-followup/fields-all.md) |
+| MSEG-MENGE | I_MaterialDocumentItem_2.QuantityInBaseUnit (anche QuantityInEntryUnit) | letto nel DDL (09-followup/fields-all.md) |
+| MSEG-MEINS | I_MaterialDocumentItem_2.MaterialBaseUnit | letto nel DDL (09-followup/fields-all.md) |
+| MSEG-BWART | I_MaterialDocumentItem_2.GoodsMovementType | letto nel DDL (09-followup/fields-all.md) |
+| MSEG-WERKS | I_MaterialDocumentItem_2.Plant | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Simplified Data Model in Inventory Management (MM-IM) — nota 2206980, 2238690, 2236753 (testi non letti) — https://help.sap.com/docs/SUPPORT_CONTENT/erpscm/3362167285.html — NSDM 1.0, letta 2026-12-10. Estratto/sintesi: MATDOC contiene testata e posizioni dei documenti materiale; la compatibilità con le tabelle MKPF/MSEG/MARD è data da viste di compatibilità CDS (SAP Help «Archiving Material Documents», 2025.002); MBEW con storico MBEWH Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -380,6 +386,8 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 - [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** Parità con MB51 (ipotesi).
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letti i campi: MaterialDocument, MaterialDocumentYear, PostingDate (testata e posizione), MaterialDocumentItem, Material, Plant, GoodsMovementType, QuantityInBaseUnit, MaterialBaseUnit. Mappa completa, nessuna lacuna.
 
 ### Unità MM_INVENTORY_LIST
 
@@ -399,6 +407,7 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 **Owner ed evidenze mancanti:** owner di business non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20); utenti e frequenza d'uso non noti (nessun SCMON/SUSG). Mancano: nessuna evidenza tecnica ulteriore.
 
 **Livello di partenza (C) — evidenza:** MARA: C1 NOT_TO_BE_RELEASED, successore I_Product. Nessun errore di sintassi.
+
 
 **Percorso — giustificazione:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (lettura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json.
 
@@ -426,10 +435,10 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| MARA-MATKL | I_Product.ProductGroup | nome letto nel file della vista |
-| MARA-MATNR | I_Product.Product | nome letto nel file della vista |
-| MARA-MTART | I_Product.ProductType | nome letto nel file della vista |
-| MARA-LVORM | I_Product.IsMarkedForDeletion | nome letto nel file della vista |
+| MARA-MATKL | I_Product.ProductGroup | letto nel DDL (09-followup/fields-all.md) |
+| MARA-MATNR | I_Product.Product | letto nel DDL (09-followup/fields-all.md) |
+| MARA-MTART | I_Product.ProductType | letto nel DDL (09-followup/fields-all.md) |
+| MARA-LVORM | I_Product.IsMarkedForDeletion | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] MARA — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_Product, I_ProductProcurement, I_ProductQM, I_ProductSales, I_ProductStorage_2 Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
@@ -442,8 +451,8 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 - **Oggetti:** `PROG ZNOVA_MM_MASS_CHANGE`, `PROG ZNOVA_MM_MASS_CHANGE_TOP`
 - **Livello oggi → raggiungibile:** Unknown → A — A solo se esiste un business object rilasciato di scrittura sul prodotto: NON letto → to_confirm; il batch input non è ammesso in ABAP Cloud
-- **Percorso:** `ANY_TO_RESEARCH` (caso singolo: Nessuna API di scrittura rilasciata sul prodotto letta; il successore va cercato (lettura mancante) prima di poterla mettere in wave); decisioni comuni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS
-- **Stato nel registro:** nessuno (lo decide il percorso)
+- **Percorso:** `ON_STACK_LEVEL_A` (era ANY_TO_RESEARCH prima delle letture 09-followup); decisioni comuni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS
+- **Stato nel registro:** TO_ADAPT
 
 **Funzione (dal codice):** Report di aggiornamento del gruppo merce di un materiale tramite batch input sulla transazione MM02 (dynpro SAPLMGMM 0060/0070/4004); modalità prova di default.
 
@@ -457,7 +466,7 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 **Livello di partenza (Unknown) — evidenza:** CALL TRANSACTION 'MM02' USING bdcdata: dipendenza da dynpro SAP; stato di rilascio della transazione MM02 NON letto (API_STATE per TRAN non tentato) → evidenza mancante. Tipi BDCDATA/BDCMSGCOLL: C1 NOT_RELEASED. Provvisorio: C. ATC non processato.
 
-**Percorso — giustificazione:** Riga ANY_TO_RESEARCH (999): evidenza mancante per le righe precedenti: Nessuna API di scrittura rilasciata sul prodotto letta; il successore va cercato (lettura mancante) prima di poterla mettere in wave. Segnali AEM per quando l'evidenza ci sarà: on-stack (stessa transazione S/4, dati locali, nessun utente non SAP). Nel livello raggiungibile resta A (to_confirm), mai C o D per il dubbio.
+**Percorso — giustificazione:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (scrittura locale); dati S/4 in locale; estensione di un'applicazione S/4; nessun utente non SAP; nessun hub multi-sistema; nessuna cadenza di rilascio indipendente → on-stack. Prima di 60: STANDARD_FIRST (parità non provata), ANY_TO_REMOVED (nessuna prova di non uso), KEY_USER_LEVEL_A (nessun punto di estensione), A_RETAIN (non è A), CUSTOM_API_RELEASE (no). La scrittura rilasciata ora è evidenziata (09-followup); restano ipotesi il pacchetto ABAP Cloud (D_ABAP_CLOUD_TARGET) e il resolver non eseguito.
 
 **Rilievi dal codice / ATC:** Batch input MM02; stato transazione non letto. ATC con variante ABAP_CLEAN_CORE_DEVELOPMENT: oggetti processati 0 → finding SCONOSCIUTI (ATC_NO_OBJECTS_PROCESSED), non zero. Controllo di sintassi: nessun errore reale (03-syntax-*.json). Quick fix: nessuna proposta.
 
@@ -484,8 +493,8 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| MARA-MATKL | I_Product.ProductGroup | nome letto nel file della vista |
-| MARA-MATNR | I_Product.Product | nome letto nel file della vista |
+| MARA-MATKL | I_Product.ProductGroup | letto nel DDL (09-followup/fields-all.md) |
+| MARA-MATNR | I_Product.Product | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] MARA — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_Product, I_ProductProcurement, I_ProductQM, I_ProductSales, I_ProductStorage_2 Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
@@ -493,6 +502,8 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 - [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** API_STATE della transazione MM02; BDEF rilasciato del prodotto per la scrittura del gruppo merce (nessuna lettura); Modifica in massa standard che copra il bisogno.
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** AGGIORNAMENTO DI PERCORSO. Letta I_PRODUCTTP_2 (C1 RELEASED): create/update su Product e update su tutti i nodi figli (Plant, ProductPlantStorageLocation, Valuation, MRP…). Il gruppo merce (MARA-MATKL → ProductGroup) si scrive con EML update su I_ProductTP_2: il batch input su MM02 si sostituisce. Percorso da ANY_TO_RESEARCH a ON_STACK_LEVEL_A (TO_ADAPT); non è più un caso singolo. Livello di partenza resta Unknown: API_STATE della transazione MM02 rifiutata da SAP (HTTP 400), non riprovata. Resta to_confirm: che ProductGroup sia aggiornabile (controllo campo non letto) e la parità dei dati di vista. Decisioni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS.
 
 ### Unità MM_MATERIAL_LABELS
 
@@ -539,11 +550,11 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| MARD-MATNR | I_ProductStorageLocationBasic.Product (associazione _Product) | nome letto nel file della vista |
-| MARD-WERKS | I_ProductStorageLocationBasic.Plant (associazione _Plant) | nome letto nel file della vista |
-| MARD-LGORT | I_ProductStorageLocationBasic.StorageLocation (associazione _StorageLocation) | nome letto nel file della vista |
-| MAKT-MAKTX | I_ProductDescription.ProductDescription | nome letto nel file della vista |
-| MAKT-SPRAS | I_ProductDescription.Language | nome letto nel file della vista |
+| MARD-MATNR | I_ProductStorageLocationBasic.Product (associazione _Product) | letto nel DDL (09-followup/fields-all.md) |
+| MARD-WERKS | I_ProductStorageLocationBasic.Plant (associazione _Plant) | letto nel DDL (09-followup/fields-all.md) |
+| MARD-LGORT | I_ProductStorageLocationBasic.StorageLocation (associazione _StorageLocation) | letto nel DDL (09-followup/fields-all.md) |
+| MAKT-MAKTX | I_ProductDescription.ProductDescription | letto nel DDL (09-followup/fields-all.md) |
+| MAKT-SPRAS | I_ProductDescription.Language | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Simplified Data Model in Inventory Management (MM-IM) — nota 2206980, 2238690, 2236753 (testi non letti) — https://help.sap.com/docs/SUPPORT_CONTENT/erpscm/3362167285.html — NSDM 1.0, letta 2026-12-10. Estratto/sintesi: MATDOC contiene testata e posizioni dei documenti materiale; la compatibilità con le tabelle MKPF/MSEG/MARD è data da viste di compatibilità CDS (SAP Help «Archiving Material Documents», 2025.002); MBEW con storico MBEWH Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -599,8 +610,8 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| MSEG-SGTXT | I_MaterialDocumentItem_2.MaterialDocumentItemText (sola lettura: nessuna scrittura rilasciata letta) | nome letto nel file della vista |
-| MSEG-MBLNR | I_MaterialDocumentItem_2.MaterialDocument (chiave, associazione _MaterialDocumentYear) | atteso: non visibile nel file, da confermare con SAPRead DDLS |
+| MSEG-SGTXT | I_MaterialDocumentItem_2.MaterialDocumentItemText (sola lettura: nessuna scrittura rilasciata letta) | letto nel DDL (09-followup/fields-all.md) |
+| MSEG-MBLNR | I_MaterialDocumentItem_2.MaterialDocument | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Simplified Data Model in Inventory Management (MM-IM) — nota 2206980, 2238690, 2236753 (testi non letti) — https://help.sap.com/docs/SUPPORT_CONTENT/erpscm/3362167285.html — NSDM 1.0, letta 2026-12-10. Estratto/sintesi: MATDOC contiene testata e posizioni dei documenti materiale; la compatibilità con le tabelle MKPF/MSEG/MARD è data da viste di compatibilità CDS (SAP Help «Archiving Material Documents», 2025.002); MBEW con storico MBEWH Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -659,7 +670,7 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| EKKO-EBELN | I_PurchaseOrderAPI01.PurchaseOrder | atteso: non visibile nel file, da confermare con SAPRead DDLS |
+| EKKO-EBELN | I_PurchaseOrderAPI01.PurchaseOrder (chiave) | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] EKKO — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_PurchaseOrderAPI01 Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
@@ -671,3 +682,5 @@ Oggetti del package nel perimetro: 13; unità logiche con oggetto principale in 
 - [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** BDEF I_PURCHASEORDERTP_2: gestione delle righe di programmazione (schedule line) non verificata; Upload file: sostituto (app di upload/abap2UI5).
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** I_PURCHASEORDERTP_2: ScheduleLine ha update, creata via PurchaseOrderItem; il controllo dei campi aggiornabili (es. delivery date) è nella BDEF base R_PurchaseOrderTP, NON letta: A resta to_confirm per questo. B_KEEP_PRIVATE resta il ripiego.

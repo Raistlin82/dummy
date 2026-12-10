@@ -1,0 +1,123 @@
+interface;
+with privileged mode;
+
+define behavior for I_PurchaseOrderTP_2 alias PurchaseOrder
+{
+  use create;
+  use update;
+  use delete;
+
+  use association _PurchaseOrderItem { create; }
+  use association _PurchaseOrderNote { create; }
+  use association _SupplierAddress { create; }
+  use association _PurchaseOrderPartner { }
+}
+
+define behavior for I_PurchaseOrderItemTP_2 alias PurchaseOrderItem
+{
+ // use create;
+  use update;
+  use delete;
+
+  use association _PurchaseOrderItemNote { create; }
+  use association _PurchaseOrderScheduleLineTP { create; }
+  use association _DeliveryAddress { create; }
+  use association _PurOrdAccountAssignment { create; }
+  use association _PurOrdPricingElement { create; }
+  use association _PurchaseOrderInvoicingPlan { create; }
+  use association _PurchaseOrder;
+}
+
+define behavior for I_PurchaseOrderItemNoteTP_2 alias PurchaseOrderItemNote
+{
+  //use create;
+
+  use association _PurchaseOrderItem;
+  use association _PurchaseOrder;
+}
+
+define behavior for I_PurchaseOrdScheduleLineTP_2 alias PurchaseOrderScheduleLine
+{
+ // use create;
+  use update;
+
+  use association _PurchaseOrderItem;
+  use association _PurchaseOrder;
+  use association _SubcontractingComponent { create; }
+}
+
+define behavior for I_POSubcontractingCompTP_2 alias POSubcontractingComponent
+{
+  //use create;
+  use update;
+
+  use association _PurchaseOrder;
+  use association _PurchaseOrderItem;
+  use association _ScheduleLine;
+}
+
+define behavior for I_PurOrdAccountAssignmentTP_2 alias PurchaseOrderAccountAssignment
+{
+ // use create;
+  use update;
+
+  use association _PurchaseOrderItem;
+  use association _PurchaseOrder;
+}
+
+define behavior for I_PurOrdItmDeliveryAddressTP_2 alias PurOrderItemDeliveryAddress
+{
+ // use create;
+  use update;
+
+  use association _PurchaseOrderItem;
+  use association _PurchaseOrder;
+}
+
+define behavior for I_PurOrdPricingElementTP_2 alias PurOrderItemPricingElement
+{
+ // use create;
+  use update;
+
+  use association _PurchaseOrderItem;
+  use association _PurchaseOrder;
+}
+
+define behavior for I_PurchaseOrderNoteTP_2 alias PurchaseOrderNote
+{
+ // use create;
+
+  use association _PurchaseOrder;
+}
+
+define behavior for I_PurchaseOrderPartnerTP_2 alias PurchaseOrderPartner
+{
+
+  use association _PurchaseOrderTP;
+}
+
+define behavior for I_PurchaseOrdSupplierAddrTP_2 alias PurchaseOrderSupplierAddress
+{
+ // use create;
+  use update;
+
+  use association _PurchaseOrderTP;
+}
+
+define behavior for  I_PurOrderInvoicingPlanTP_2  alias PurchaseOrderInvoicingPlan
+{
+  use update;
+
+  use association _PurchaseOrderItem;
+  use association _PurchaseOrder;
+  use association _POInvoicingPlanItem { create; }
+}
+
+define behavior for I_POInvoicingPlanItemTP_2  alias PurchaseOrderInvoicingPlanItem
+{
+  use update;
+
+  use association _PurchaseOrder;
+  use association _PurchaseOrderItem;
+  use association _PurchaseOrderInvoicingPlan;
+}

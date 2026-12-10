@@ -1,0 +1,32 @@
+interface;
+
+with privileged mode;
+
+define behavior for I_ProductionSupplyAreaTP_2 alias ProductionSupplyArea
+use etag
+{
+  use create;
+  use update;
+  use delete;
+
+  use association _ProductionSupplyAreaAddress { create; }
+  use association _ProductionSupplyAreaText { create; }
+}
+
+define behavior for I_ProductionSupplyAreaAddrTP_2 alias ProductionSupplyAreaAddress
+use etag
+{
+  use update;
+  use delete;
+
+  use association _ProductionSupplyArea;
+}
+
+define behavior for I_ProductionSupplyAreaTextTP_2 alias ProductionSupplyAreaText
+use etag
+{
+  use update;
+  use delete;
+
+  use association _ProductionSupplyArea;
+}

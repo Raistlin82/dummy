@@ -21,7 +21,7 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 | SD_DOC_FLOW | 1 | C | A | ON_STACK_LEVEL_A | TO_ADAPT |
 | SD_PRICING | 2 | C | A | ON_STACK_LEVEL_A | TO_ADAPT |
 | SD_TOP_CUSTOMERS | 1 | C | A | ON_STACK_LEVEL_A | TO_ADAPT |
-| SD_BILLING_RUN | 2 | D | A | ANY_TO_RESEARCH | — |
+| SD_BILLING_RUN | 2 | D | A | ON_STACK_LEVEL_A | TO_ADAPT |
 | SD_CREDIT_CHECK | 1 | C | A | ON_STACK_LEVEL_A | TO_ADAPT |
 | SD_DELIVERY_DUE | 1 | C | A | ON_STACK_LEVEL_A | TO_ADAPT |
 | SD_ORDER_ENTRY | 1 | C | A | ON_STACK_LEVEL_A | TO_ADAPT |
@@ -32,7 +32,7 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 | SD_PRICE_LIST | 2 | C | A | ON_STACK_LEVEL_A | TO_ADAPT |
 | SD_PRICING_REPORT | 1 | C | A | ON_STACK_LEVEL_A | TO_ADAPT |
 
-**Casi singoli:** SD_BILLING_RUN (Scrittura rilasciata sulla fattura non evidenziata: la ricerca del successore (o il ritorno allo standard) è un lavoro di una persona prima di poter mettere l'unità in wave); SD_OUTPUT_MONITOR (Nessun successore rilasciato per NAST e la scelta dipende dall'adozione di Output Control: lavoro di una persona prima della wave).
+**Casi singoli:** SD_OUTPUT_MONITOR (Nessun successore rilasciato per NAST e la scelta dipende dall'adozione di Output Control: lavoro di una persona prima della wave).
 
 **Candidati al ritiro (segnale di non uso, per il decommissioning):** SD_CHECK_ORDER_EXIT.
 
@@ -82,8 +82,8 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| KNA1-KUNNR | I_Customer.Customer | nome letto nel file della vista |
-| KNA1-AUFSD | I_Customer.OrderIsBlockedForCustomer | nome letto nel file della vista |
+| KNA1-KUNNR | I_Customer.Customer | letto nel DDL (09-followup/fields-all.md) |
+| KNA1-AUFSD | I_Customer.OrderIsBlockedForCustomer | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] VBAK — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_SalesDocument Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
@@ -142,14 +142,14 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| VBAK-VBELN | I_SalesDocument.SalesDocument | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-NETWR | I_SalesDocument.TotalNetAmount | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-WAERK | I_SalesDocument.TransactionCurrency | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-KNUMV | I_SalesDocument.SalesDocumentCondition (campo presente nel file) | nome letto nel file della vista |
-| KONV-KNUMV | nessun campo: la chiave dei rilasciati è SalesDocument (+SalesDocumentItem); il legame è I_SalesDocument.SalesDocumentCondition | nome letto nel file della vista |
-| KONV-KPOSN | I_SalesDocItemPricingElement.SalesDocumentItem | nome letto nel file della vista |
-| KONV-KSCHL | ...PricingElement.ConditionType (presente in I_PRICINGELEMENT non rilasciata; nei rilasciati non visibile nel file) | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| KONV-KWERT | ...PricingElement.ConditionAmount (presente in I_PRICINGELEMENT non rilasciata; nei rilasciati non visibile) | atteso: non visibile nel file, da confermare con SAPRead DDLS |
+| VBAK-VBELN | I_SalesDocument.SalesDocument (chiave) | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-NETWR | I_SalesDocument.TotalNetAmount | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-WAERK | I_SalesDocument.TransactionCurrency | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-KNUMV | I_SalesDocument.SalesDocumentCondition (= numero documento di pricing) | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KNUMV | nessun campo PricingDocument: chiave dei rilasciati = SalesDocument (+SalesDocumentItem) + PricingProcedureStep + PricingProcedureCounter; il legame è interno (PricingDocument = SalesDocumentCondition): si passa dal numero documento di vendita | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KPOSN | I_SalesDocItemPricingElement.SalesDocumentItem (vista di posizione; la vista di testata ha solo le condizioni di testata) | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KSCHL | ...PricingElement.ConditionType | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KWERT | ...PricingElement.ConditionAmount | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] SD Pricing: Data Model Changes — nota 2267308 (ID del SI non letto); 2198647, 2224436 — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/1a8702ed544f46be9b339b44d4580b6b/0652d1579b2bc37de10000000a4450e5.html — lista di preparazione 1709.latest; letta 2026-12-10. Estratto/sintesi: KONV sostituita da PRCD_ELEMENTS come tabella dei dati di pricing del documento (dedotto: la tabella esiste in 2025.002 nella pagina «API CDS Views for Purchase Order»; testo del SI non letto) Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -158,6 +158,8 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
 
 **Dubbi:** Chi è il consumatore dell'RFC e se accetta un servizio OData (fuori perimetro); Livello di integrazione dell'RFC (nota 3690029) con sap-migration-dossier; Campi ConditionType/ConditionAmount dei rilasciati (non visibili nel file).
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letti i campi dei pricing element rilasciati (ConditionType, ConditionAmount presenti; chiave per SalesDocument, non per KNUMV). La lacuna sui campi è chiusa; restano aperti il consumatore esterno e il livello di integrazione dell'RFC.
 
 ### Unità SD_ORDER_DAO
 
@@ -203,12 +205,12 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| VBAP-VBELN | I_SalesDocumentItem.SalesDocument | nome letto nel file della vista |
-| VBAP-POSNR | I_SalesDocumentItem.SalesDocumentItem | nome letto nel file della vista |
-| VBAP-MATNR | I_SalesDocumentItem.Material | nome letto nel file della vista |
-| VBAP-KWMENG | I_SalesDocumentItem.OrderQuantity | nome letto nel file della vista |
-| VBAP-VRKME | I_SalesDocumentItem.OrderQuantityUnit | nome letto nel file della vista |
-| VBAP-WERKS | I_SalesDocumentItem.Plant | nome letto nel file della vista |
+| VBAP-VBELN | I_SalesDocumentItem.SalesDocument | letto nel DDL (09-followup/fields-all.md) |
+| VBAP-POSNR | I_SalesDocumentItem.SalesDocumentItem | letto nel DDL (09-followup/fields-all.md) |
+| VBAP-MATNR | I_SalesDocumentItem.Material | letto nel DDL (09-followup/fields-all.md) |
+| VBAP-KWMENG | I_SalesDocumentItem.OrderQuantity | letto nel DDL (09-followup/fields-all.md) |
+| VBAP-VRKME | I_SalesDocumentItem.OrderQuantityUnit | letto nel DDL (09-followup/fields-all.md) |
+| VBAP-WERKS | I_SalesDocumentItem.Plant | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] VBAK — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_SalesDocument Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
@@ -217,6 +219,8 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
 
 **Dubbi:** nessuno oltre ai limiti generali (ATC non processato, nessun dato d'uso).
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letti i campi di testata di I_SalesDocument (SalesDocument, SoldToParty, TotalNetAmount, TransactionCurrency, SalesOrganization, CreationDate).
 
 ### Unità SD_ORDER_READER
 
@@ -308,9 +312,9 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| TLINE-TDLINE | testi del documento di vendita: associazione _Text di I_SalesOrderTP (scrittura) / lettura via vista testi non letta | LACUNA / da verificare |
+| TLINE-TDLINE | testi del documento di vendita: associazione _Text di I_SalesOrderTP (scrittura) / lettura via vista testi non letta | LACUNA reale (DDL letto) |
 
-**Lacune di campo (to_confirm):** TLINE-TDLINE → testi del documento di vendita: associazione _Text di I_SalesOrderTP (scrittura) / lettura via vista testi non letta.
+**Lacune di campo reali (dopo le letture 09-followup):** TLINE-TDLINE → testi del documento di vendita: associazione _Text di I_SalesOrderTP (scrittura) / lettura via vista testi non letta.
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] BAPI_SALESORDER_CHANGE — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C0 RELEASED, C1 NOT_RELEASED (CR: classicAPI, B) Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
@@ -365,12 +369,12 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| KNA1-KUNNR | I_Customer.Customer | nome letto nel file della vista |
-| KNA1-NAME1 | I_Customer.CustomerName (o OrganizationBPName1) | nome letto nel file della vista |
-| KNA1-ORT01 | I_Customer.CityName | nome letto nel file della vista |
-| KNA1-LAND1 | I_Customer.Country | nome letto nel file della vista |
-| KNA1-AUFSD | I_Customer.OrderIsBlockedForCustomer | nome letto nel file della vista |
-| KNA1-SPERR | I_Customer.PostingIsBlocked | nome letto nel file della vista |
+| KNA1-KUNNR | I_Customer.Customer | letto nel DDL (09-followup/fields-all.md) |
+| KNA1-NAME1 | I_Customer.CustomerName (o OrganizationBPName1) | letto nel DDL (09-followup/fields-all.md) |
+| KNA1-ORT01 | I_Customer.CityName | letto nel DDL (09-followup/fields-all.md) |
+| KNA1-LAND1 | I_Customer.Country | letto nel DDL (09-followup/fields-all.md) |
+| KNA1-AUFSD | I_Customer.OrderIsBlockedForCustomer | letto nel DDL (09-followup/fields-all.md) |
+| KNA1-SPERR | I_Customer.PostingIsBlocked | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] KNA1 — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_Customer Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
@@ -399,6 +403,8 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 **Percorso — giustificazione:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (lettura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json.
 
+
+
 **Rilievi dal codice / ATC:** VBFA non rilasciata. ATC con variante ABAP_CLEAN_CORE_DEVELOPMENT: oggetti processati 0 → finding SCONOSCIUTI (ATC_NO_OBJECTS_PROCESSED), non zero. Controllo di sintassi: nessun errore reale (03-syntax-*.json). Quick fix: nessuna proposta.
 
 **Opzioni** (punteggi 1–5, 5 = migliore: livello Clean Core più alto, impegno minore, rischio minore, impatto sul business minore, meno dipendenze, più sostenibile negli upgrade, costo minore; nessun peso):
@@ -422,10 +428,10 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| VBFA-VBELV | I_SDDocumentMultiLevelProcFlow.PrecedingDocument | nome letto nel file della vista |
-| VBFA-VBELN | I_SDDocumentMultiLevelProcFlow.SubsequentDocument | nome letto nel file della vista |
-| VBFA-POSNN | I_SDDocumentMultiLevelProcFlow.SubsequentDocumentItem | nome letto nel file della vista |
-| VBFA-VBTYP_N | I_SDDocumentMultiLevelProcFlow.SubsequentDocumentCategory (la vista è multilivello: filtrare ProcessFlowLevel) | nome letto nel file della vista |
+| VBFA-VBELV | I_SDDocumentMultiLevelProcFlow.PrecedingDocument | letto nel DDL (09-followup/fields-all.md) |
+| VBFA-VBELN | I_SDDocumentMultiLevelProcFlow.SubsequentDocument | letto nel DDL (09-followup/fields-all.md) |
+| VBFA-POSNN | I_SDDocumentMultiLevelProcFlow.SubsequentDocumentItem | letto nel DDL (09-followup/fields-all.md) |
+| VBFA-VBTYP_N | I_SDDocumentMultiLevelProcFlow.SubsequentDocumentCategory (la vista è multilivello: filtrare ProcessFlowLevel) | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] VBFA — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_SDDocumentMultiLevelProcFlow Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
@@ -477,12 +483,12 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| VBAK-KNUMV | I_SalesDocument.SalesDocumentCondition (campo presente nel file) | nome letto nel file della vista |
-| KONV-KNUMV | nessun campo: la chiave dei rilasciati è SalesDocument (+SalesDocumentItem); il legame è I_SalesDocument.SalesDocumentCondition | nome letto nel file della vista |
-| KONV-KPOSN | I_SalesDocItemPricingElement.SalesDocumentItem | nome letto nel file della vista |
-| KONV-KSCHL | ...PricingElement.ConditionType (presente in I_PRICINGELEMENT non rilasciata; nei rilasciati non visibile nel file) | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| KONV-KWERT | ...PricingElement.ConditionAmount (presente in I_PRICINGELEMENT non rilasciata; nei rilasciati non visibile) | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| KONV-KINAK | ...PricingElement.ConditionInactiveReason (associazione _ConditionInactiveReason presente) | nome letto nel file della vista |
+| VBAK-KNUMV | I_SalesDocument.SalesDocumentCondition (= numero documento di pricing) | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KNUMV | nessun campo PricingDocument: chiave dei rilasciati = SalesDocument (+SalesDocumentItem) + PricingProcedureStep + PricingProcedureCounter; il legame è interno (PricingDocument = SalesDocumentCondition): si passa dal numero documento di vendita | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KPOSN | I_SalesDocItemPricingElement.SalesDocumentItem (vista di posizione; la vista di testata ha solo le condizioni di testata) | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KSCHL | ...PricingElement.ConditionType | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KWERT | ...PricingElement.ConditionAmount | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KINAK | ...PricingElement.ConditionInactiveReason | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] SD Pricing: Data Model Changes — nota 2267308 (ID del SI non letto); 2198647, 2224436 — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/1a8702ed544f46be9b339b44d4580b6b/0652d1579b2bc37de10000000a4450e5.html — lista di preparazione 1709.latest; letta 2026-12-10. Estratto/sintesi: KONV sostituita da PRCD_ELEMENTS come tabella dei dati di pricing del documento (dedotto: la tabella esiste in 2025.002 nella pagina «API CDS Views for Purchase Order»; testo del SI non letto) Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -491,6 +497,8 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
 
 **Dubbi:** Nome del campo importo condizione nei rilasciati (SAPRead DDLS dei sorgenti).
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letti i pricing element rilasciati: ConditionType, ConditionAmount, ConditionRateValue, ConditionInactiveReason presenti. Attenzione: NON hanno PricingDocument; chiave = SalesDocument (+SalesDocumentItem nella vista di posizione) + PricingProcedureStep + PricingProcedureCounter: il join vbak–konv per KNUMV si riscrive per numero documento di vendita. Lacuna ConditionType/ConditionAmount chiusa.
 
 ### Unità SD_TOP_CUSTOMERS
 
@@ -536,10 +544,10 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| VBAK-KUNNR | I_SalesDocument.SoldToParty | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-NETWR | I_SalesDocument.TotalNetAmount | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-VKORG | I_SalesDocument.SalesOrganization (associazione _SalesOrganization presente) | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-ERDAT | I_SalesDocument.CreationDate | atteso: non visibile nel file, da confermare con SAPRead DDLS |
+| VBAK-KUNNR | I_SalesDocument.SoldToParty | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-NETWR | I_SalesDocument.TotalNetAmount | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-VKORG | I_SalesDocument.SalesOrganization | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-ERDAT | I_SalesDocument.CreationDate | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] VBAK — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_SalesDocument Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
@@ -547,12 +555,14 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 **Dubbi:** nessuno oltre ai limiti generali (ATC non processato, nessun dato d'uso).
 
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letti I_SalesDocument.SoldToParty, TotalNetAmount, SalesOrganization, CreationDate: lacuna sui nomi chiusa.
+
 ### Unità SD_BILLING_RUN
 
 - **Oggetti:** `PROG ZNOVA_SD_BILLING_RUN`, `PROG ZNOVA_SD_BILLING_RUN_F01`
 - **Livello oggi → raggiungibile:** D → A — A solo se esiste un oggetto rilasciato che permetta di scrivere l'assegnazione sulla fattura: NESSUNA scrittura rilasciata letta sulla fatturazione (solo vista di lettura I_BillingDocumentBasic, campo AssignmentReference) → to_confirm
-- **Percorso:** `ANY_TO_RESEARCH` (caso singolo: Scrittura rilasciata sulla fattura non evidenziata: la ricerca del successore (o il ritorno allo standard) è un lavoro di una persona prima di poter mettere l'unità in wave); decisioni comuni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS
-- **Stato nel registro:** nessuno (lo decide il percorso)
+- **Percorso:** `ON_STACK_LEVEL_A` (era ANY_TO_RESEARCH prima delle letture 09-followup); decisioni comuni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS
+- **Stato nel registro:** TO_ADAPT
 
 **Funzione (dal codice):** Assegna il numero di assegnazione (ZUONR = org. commerciale + numero fattura) alle fatture del giorno senza riferimento: UPDATE diretto su VBRK con checkbox di aggiornamento; le fatture sono già contabilizzate.
 
@@ -566,7 +576,7 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 **Livello di partenza (D) — evidenza:** UPDATE vbrk SET zuonr (include F01 r. 22) su fatture già contabilizzate: scrittura diretta su tabella SAP (VBRK C1 NOT_TO_BE_RELEASED, successore I_BillingDocumentBasic). Regola ATC scrittura→errore (deduzione D). Rischio funzionale: il campo non viene propagato alla registrazione contabile (ipotesi). ATC non processato.
 
-**Percorso — giustificazione:** Riga ANY_TO_RESEARCH (999): evidenza mancante per le righe precedenti: Scrittura rilasciata sulla fattura non evidenziata: la ricerca del successore (o il ritorno allo standard) è un lavoro di una persona prima di poter mettere l'unità in wave. Segnali AEM per quando l'evidenza ci sarà: on-stack (stessa transazione S/4, dati locali, nessun utente non SAP). Nel livello raggiungibile resta A (to_confirm), mai C o D per il dubbio.
+**Percorso — giustificazione:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (scrittura locale); dati S/4 in locale; estensione di un'applicazione S/4; nessun utente non SAP; nessun hub multi-sistema; nessuna cadenza di rilascio indipendente → on-stack. Prima di 60: STANDARD_FIRST (parità non provata), ANY_TO_REMOVED (nessuna prova di non uso), KEY_USER_LEVEL_A (nessun punto di estensione), A_RETAIN (non è A), CUSTOM_API_RELEASE (no). La scrittura rilasciata ora è evidenziata (09-followup); restano ipotesi il pacchetto ABAP Cloud (D_ABAP_CLOUD_TARGET) e il resolver non eseguito.
 
 **Rilievi dal codice / ATC:** UPDATE diretto su VBRK (D). ATC con variante ABAP_CLEAN_CORE_DEVELOPMENT: oggetti processati 0 → finding SCONOSCIUTI (ATC_NO_OBJECTS_PROCESSED), non zero. Controllo di sintassi: nessun errore reale (03-syntax-*.json). Quick fix: nessuna proposta.
 
@@ -593,11 +603,11 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| VBRK-VBELN | I_BillingDocumentBasic.BillingDocument | nome letto nel file della vista |
-| VBRK-FKDAT | I_BillingDocumentBasic.BillingDocumentDate | nome letto nel file della vista |
-| VBRK-VKORG | I_BillingDocumentBasic.SalesOrganization | nome letto nel file della vista |
-| VBRK-FKSTO | I_BillingDocumentBasic.BillingDocumentIsCancelled | nome letto nel file della vista |
-| VBRK-ZUONR | I_BillingDocumentBasic.AssignmentReference (semantica da confermare) | nome letto nel file della vista |
+| VBRK-VBELN | I_BillingDocumentBasic.BillingDocument | letto nel DDL (09-followup/fields-all.md) |
+| VBRK-FKDAT | I_BillingDocumentBasic.BillingDocumentDate | letto nel DDL (09-followup/fields-all.md) |
+| VBRK-VKORG | I_BillingDocumentBasic.SalesOrganization | letto nel DDL (09-followup/fields-all.md) |
+| VBRK-FKSTO | I_BillingDocumentBasic.BillingDocumentIsCancelled | letto nel DDL (09-followup/fields-all.md) |
+| VBRK-ZUONR | I_BillingDocumentBasic.AssignmentReference (semantica da confermare) | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] VBRK — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_BillingDocumentBasic Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
@@ -605,6 +615,8 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 - [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** BDEF/API rilasciata di scrittura sulla fattura (nessuna lettura); Parità del processo standard (ipotesi).
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** AGGIORNAMENTO DI PERCORSO. Letta I_BILLINGDOCUMENTTP (C1 RELEASED): update (BillingDocument readonly), azioni CreateFromSDDocument, CreateCancellationDocument, PostToAccounting; I_BILLINGDOCUMENTREQUESTTP: CreateFromExternalData, Reject. Esiste quindi una scrittura rilasciata sulla fattura: percorso da ANY_TO_RESEARCH a ON_STACK_LEVEL_A (TO_ADAPT); non è più un caso singolo. Resta to_confirm che il campo di assegnazione (VBRK-ZUONR → AssignmentReference, letto in I_BillingDocumentBasic) sia aggiornabile con update di I_BillingDocumentTP: il controllo campo non è stato letto. Il livello D di partenza non cambia. Alternativa STANDARD_FIRST (valorizzare l'assegnazione alla creazione della fattura) resta ipotesi. Decisioni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS.
 
 ### Unità SD_CREDIT_CHECK
 
@@ -651,13 +663,13 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| KNKK-KKBER | I_CreditManagementAccount.CreditSegment (mappatura area→segmento da definire) | nome letto nel file della vista |
-| KNKK-KLIMK | I_CreditManagementAccount.CustomerCreditLimitAmount (livello conto crediti per segmento, non per area di controllo KKBER) | nome letto nel file della vista |
-| KNKK-SKFOR | LACUNA: nessun campo di esposizione in I_CreditManagementAccount | LACUNA / da verificare |
-| KNKK-SSOBL | LACUNA: nessun campo di esposizione in I_CreditManagementAccount | LACUNA / da verificare |
-| KNKK-SAUFT | LACUNA: nessun campo di esposizione in I_CreditManagementAccount | LACUNA / da verificare |
+| KNKK-KKBER | I_CreditManagementAccount.CreditSegment (mappatura area→segmento da definire) | letto nel DDL (09-followup/fields-all.md) |
+| KNKK-KLIMK | I_CreditManagementAccount.CustomerCreditLimitAmount (livello conto crediti per segmento, non per area di controllo KKBER) | letto nel DDL (09-followup/fields-all.md) |
+| KNKK-SKFOR | LACUNA reale: nessun campo di esposizione in I_CreditManagementAccount; altra fonte rilasciata non ancora cercata | LACUNA reale (DDL letto) |
+| KNKK-SSOBL | LACUNA reale: come sopra | LACUNA reale (DDL letto) |
+| KNKK-SAUFT | LACUNA reale: come sopra | LACUNA reale (DDL letto) |
 
-**Lacune di campo (to_confirm):** KNKK-SKFOR → LACUNA: nessun campo di esposizione in I_CreditManagementAccount; KNKK-SSOBL → LACUNA: nessun campo di esposizione in I_CreditManagementAccount; KNKK-SAUFT → LACUNA: nessun campo di esposizione in I_CreditManagementAccount.
+**Lacune di campo reali (dopo le letture 09-followup):** KNKK-SKFOR → LACUNA reale: nessun campo di esposizione in I_CreditManagementAccount; altra fonte rilasciata non ancora cercata; KNKK-SSOBL → LACUNA reale: come sopra; KNKK-SAUFT → LACUNA reale: come sopra.
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] SAP Credit Management (FIN-FSCM-CR) — nota 2270544 (testo non letto) — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/1a8702ed544f46be9b339b44d4580b6b/0652d1579b2bc37de10000000a4450e5.html — letta 2026-12-10. Estratto/sintesi: Il credit management classico (KNKK) è sostituito da SAP Credit Management FSCM (UKMBP_CMS_SGM, conto crediti per business partner e segmento); collegamento KNKK→FIN-FSCM come SI non trovato esplicitamente Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -666,6 +678,8 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 - [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** Vista di esposizione rilasciata; Se il cliente usa SAP Credit Management FSCM; Job schedulato: non letto.
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Confermata la lacuna reale: I_CreditManagementAccount non espone SKFOR/SSOBL/SAUFT (esposizione); fonte rilasciata alternativa non ancora cercata. A resta to_confirm per questo; in attesa di D_CREDIT_MGMT.
 
 ### Unità SD_DELIVERY_DUE
 
@@ -712,14 +726,14 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| VBAP-VBELN | I_SalesDocumentItem.SalesDocument | nome letto nel file della vista |
-| VBAP-POSNR | I_SalesDocumentItem.SalesDocumentItem | nome letto nel file della vista |
-| VBAP-MATNR | I_SalesDocumentItem.Material | nome letto nel file della vista |
-| VBAP-KWMENG | I_SalesDocumentItem.OrderQuantity | nome letto nel file della vista |
-| VBAP-VRKME | I_SalesDocumentItem.OrderQuantityUnit | nome letto nel file della vista |
-| VBAP-WERKS | I_SalesDocumentItem.Plant | nome letto nel file della vista |
-| VBAP-ABGRU | I_SalesDocumentItem.SalesDocumentRjcnReason | nome letto nel file della vista |
-| VBUP-LFSTA | I_SalesDocumentItem.DeliveryStatus (o TotalDeliveryStatus) | nome letto nel file della vista |
+| VBAP-VBELN | I_SalesDocumentItem.SalesDocument | letto nel DDL (09-followup/fields-all.md) |
+| VBAP-POSNR | I_SalesDocumentItem.SalesDocumentItem | letto nel DDL (09-followup/fields-all.md) |
+| VBAP-MATNR | I_SalesDocumentItem.Material | letto nel DDL (09-followup/fields-all.md) |
+| VBAP-KWMENG | I_SalesDocumentItem.OrderQuantity | letto nel DDL (09-followup/fields-all.md) |
+| VBAP-VRKME | I_SalesDocumentItem.OrderQuantityUnit | letto nel DDL (09-followup/fields-all.md) |
+| VBAP-WERKS | I_SalesDocumentItem.Plant | letto nel DDL (09-followup/fields-all.md) |
+| VBAP-ABGRU | I_SalesDocumentItem.SalesDocumentRjcnReason | letto nel DDL (09-followup/fields-all.md) |
+| VBUP-LFSTA | I_SalesDocumentItem.DeliveryStatus (o TotalDeliveryStatus) | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Simplified Data Models in Sales and Distribution (SD) — nota 2198647 (testo non letto) — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/1a8702ed544f46be9b339b44d4580b6b/0652d1579b2bc37de10000000a4450e5.html — letta 2026-12-10. Estratto/sintesi: VBUK/VBUP non nel Cloudification Repository; spostamento degli stati verso VBAK/VBAP NON confermato da fonti lette (pagine BW-BCT elencano ancora VBUK/VBUP come sorgenti): da verificare Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -778,10 +792,10 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| VBAK-VBELN | I_SalesDocument.SalesDocument | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-KUNNR | I_SalesDocument.SoldToParty | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-NETWR | I_SalesDocument.TotalNetAmount | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-WAERK | I_SalesDocument.TransactionCurrency | atteso: non visibile nel file, da confermare con SAPRead DDLS |
+| VBAK-VBELN | I_SalesDocument.SalesDocument (chiave) | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-KUNNR | I_SalesDocument.SoldToParty | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-NETWR | I_SalesDocument.TotalNetAmount | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-WAERK | I_SalesDocument.TransactionCurrency | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] VBAK — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_SalesDocument Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
@@ -797,7 +811,9 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 - **Percorso:** `ON_STACK_LEVEL_A`; decisioni comuni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS
 - **Stato nel registro:** TO_ADAPT
 
+
 **Funzione (dal codice):** Lista ALV (CL_SALV_TABLE): intake ordini per cliente (numero e valore) in un periodo e organizzazione commerciale; sostituisce la vecchia lista ZSDL001 (non nel perimetro). Rilievo: READ TABLE … BINARY SEARCH su tabella clienti non ordinata.
+
 
 **Dimensione:** 58 righe. Cloni: nessuno (cloneOf = null).
 
@@ -835,14 +851,14 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| VBAK-KUNNR | I_SalesDocument.SoldToParty | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-NETWR | I_SalesDocument.TotalNetAmount | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-WAERK | I_SalesDocument.TransactionCurrency | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-ERDAT | I_SalesDocument.CreationDate | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-VKORG | I_SalesDocument.SalesOrganization (associazione _SalesOrganization presente) | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| KNA1-KUNNR | I_Customer.Customer | nome letto nel file della vista |
-| KNA1-NAME1 | I_Customer.CustomerName (o OrganizationBPName1) | nome letto nel file della vista |
-| KNA1-LOEVM | I_Customer.DeletionIndicator | nome letto nel file della vista |
+| VBAK-KUNNR | I_SalesDocument.SoldToParty | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-NETWR | I_SalesDocument.TotalNetAmount | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-WAERK | I_SalesDocument.TransactionCurrency | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-ERDAT | I_SalesDocument.CreationDate | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-VKORG | I_SalesDocument.SalesOrganization | letto nel DDL (09-followup/fields-all.md) |
+| KNA1-KUNNR | I_Customer.Customer | letto nel DDL (09-followup/fields-all.md) |
+| KNA1-NAME1 | I_Customer.CustomerName (o OrganizationBPName1) | letto nel DDL (09-followup/fields-all.md) |
+| KNA1-LOEVM | I_Customer.DeletionIndicator | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [API_HUB] VBAK — stato di rilascio sul sistema S4H — docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json — S4H, S/4HANA 2025 FPS01, letto 2026-12-10. Estratto/sintesi: C1 NOT_TO_BE_RELEASED → I_SalesDocument Perché conta: definisce il livello del tocco (C=non rilasciato con successore, B=classic API, A=rilasciato).
@@ -898,15 +914,14 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| VBAK-VBELN | I_SalesDocument.SalesDocument | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-ERDAT | I_SalesDocument.CreationDate | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-KUNNR | I_SalesDocument.SoldToParty | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-VKORG | I_SalesDocument.SalesOrganization (associazione _SalesOrganization presente) | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBUK-GBSTK | I_SalesDocument: solo associazione _OverallSDProcessStatus (elemento di stato non visibile nel file) | LACUNA / da verificare |
-| VBUK-LFSTK | I_SalesDocument: solo associazione _OverallDeliveryStatus (elemento non visibile) | LACUNA / da verificare |
-| VBUP-GBSTA | I_SalesDocumentItem.SDProcessStatus | nome letto nel file della vista |
+| VBAK-VBELN | I_SalesDocument.SalesDocument (chiave) | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-ERDAT | I_SalesDocument.CreationDate | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-KUNNR | I_SalesDocument.SoldToParty | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-VKORG | I_SalesDocument.SalesOrganization | letto nel DDL (09-followup/fields-all.md) |
+| VBUK-GBSTK | I_SalesDocument.OverallSDProcessStatus (campo diretto) | letto nel DDL (09-followup/fields-all.md) |
+| VBUK-LFSTK | I_SalesDocument.OverallDeliveryStatus (campo diretto; anche OverallTotalDeliveryStatus) | letto nel DDL (09-followup/fields-all.md) |
+| VBUP-GBSTA | I_SalesDocumentItem.SDProcessStatus | letto nel DDL (09-followup/fields-all.md) |
 
-**Lacune di campo (to_confirm):** VBUK-GBSTK → I_SalesDocument: solo associazione _OverallSDProcessStatus (elemento di stato non visibile nel file); VBUK-LFSTK → I_SalesDocument: solo associazione _OverallDeliveryStatus (elemento non visibile).
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Simplified Data Models in Sales and Distribution (SD) — nota 2198647 (testo non letto) — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/1a8702ed544f46be9b339b44d4580b6b/0652d1579b2bc37de10000000a4450e5.html — letta 2026-12-10. Estratto/sintesi: VBUK/VBUP non nel Cloudification Repository; spostamento degli stati verso VBAK/VBAP NON confermato da fonti lette (pagine BW-BCT elencano ancora VBUK/VBUP come sorgenti): da verificare Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -919,6 +934,8 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 - [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** Valore dello stato di testata (vista associata non letta).
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letto I_SALESDOCUMENT: gli stati di testata sono campi diretti (OverallSDProcessStatus ← GBSTK, OverallDeliveryStatus ← LFSTK, OverallTotalDeliveryStatus). Lacuna chiusa. Stato di posizione: I_SalesDocumentItem.SDProcessStatus. Raggiungibile A senza to_confirm sui campi.
 
 ### Unità SD_ORDER_UPLOAD
 
@@ -1020,9 +1037,9 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| NAST-* | nessuna vista rilasciata trovata (I_NastOutputMessage, I_OutputRequest non presenti nel Cloudification Repository; ricerca I_CREDIT… non pertinente) | LACUNA / da verificare |
+| NAST-* | nessuna vista rilasciata trovata (I_NastOutputMessage, I_OutputRequest non presenti nel Cloudification Repository; ricerca I_CREDIT… non pertinente) | LACUNA reale (DDL letto) |
 
-**Lacune di campo (to_confirm):** NAST-* → nessuna vista rilasciata trovata (I_NastOutputMessage, I_OutputRequest non presenti nel Cloudification Repository; ricerca I_CREDIT… non pertinente).
+**Lacune di campo reali (dopo le letture 09-followup):** NAST-* → nessuna vista rilasciata trovata (I_NastOutputMessage, I_OutputRequest non presenti nel Cloudification Repository; ricerca I_CREDIT… non pertinente).
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] S/4HANA Output Control (output management) — nota 2228611 (citata; 2470711 non confermata) — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/8308e6d301d54584a33cd04a9861bc52/d736578415a340cba84b944798a699b5.html — 2023.latest, letta 2026-12-10. Estratto/sintesi: Output management sostituisce NAST; testo del SI su NAST non letto; NAST ancora presente sul sistema (API_STATE NOT_RELEASED) Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -1077,8 +1094,8 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| MARA-MATNR | I_Product.Product | nome letto nel file della vista |
-| MARA-ERSDA | I_Product.CreationDate | nome letto nel file della vista |
+| MARA-MATNR | I_Product.Product | letto nel DDL (09-followup/fields-all.md) |
+| MARA-ERSDA | I_Product.CreationDate | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] Long material number (MATNR a 40 caratteri) — nota 2267461, 2270396 (2267140 non confermata) — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html — 2025 FPS02, letta 2026-12-10. Estratto/sintesi: Il numero materiale standard è di 18 caratteri; il formato esteso fino a 40 si attiva con MATNR_EXTERNAL (business function DIMP_SDUD/MGV_LAMA/IS_AD_MPN e report ENLM). Un dominio custom a 18 resta a 18: da verificare il comportamento di CONVERSION_EXIT_MATN1_INPUT Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -1133,15 +1150,15 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
-| VBAK-VBELN | I_SalesDocument.SalesDocument | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-ERDAT | I_SalesDocument.CreationDate | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| VBAK-KNUMV | I_SalesDocument.SalesDocumentCondition (campo presente nel file) | nome letto nel file della vista |
-| VBAK-WAERK | I_SalesDocument.TransactionCurrency | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| KONV-KNUMV | nessun campo: la chiave dei rilasciati è SalesDocument (+SalesDocumentItem); il legame è I_SalesDocument.SalesDocumentCondition | nome letto nel file della vista |
-| KONV-KPOSN | I_SalesDocItemPricingElement.SalesDocumentItem | nome letto nel file della vista |
-| KONV-KSCHL | ...PricingElement.ConditionType (presente in I_PRICINGELEMENT non rilasciata; nei rilasciati non visibile nel file) | atteso: non visibile nel file, da confermare con SAPRead DDLS |
-| KONV-KBETR | ...PricingElement.ConditionRateValue (visto in I_SalesOrderItemPricingElement) | nome letto nel file della vista |
-| KONV-KWERT | ...PricingElement.ConditionAmount (presente in I_PRICINGELEMENT non rilasciata; nei rilasciati non visibile) | atteso: non visibile nel file, da confermare con SAPRead DDLS |
+| VBAK-VBELN | I_SalesDocument.SalesDocument (chiave) | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-ERDAT | I_SalesDocument.CreationDate | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-KNUMV | I_SalesDocument.SalesDocumentCondition (= numero documento di pricing) | letto nel DDL (09-followup/fields-all.md) |
+| VBAK-WAERK | I_SalesDocument.TransactionCurrency | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KNUMV | nessun campo PricingDocument: chiave dei rilasciati = SalesDocument (+SalesDocumentItem) + PricingProcedureStep + PricingProcedureCounter; il legame è interno (PricingDocument = SalesDocumentCondition): si passa dal numero documento di vendita | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KPOSN | I_SalesDocItemPricingElement.SalesDocumentItem (vista di posizione; la vista di testata ha solo le condizioni di testata) | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KSCHL | ...PricingElement.ConditionType | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KBETR | ...PricingElement.ConditionRateValue (anche ConditionRateAmount) | letto nel DDL (09-followup/fields-all.md) |
+| KONV-KWERT | ...PricingElement.ConditionAmount | letto nel DDL (09-followup/fields-all.md) |
 
 **Simplification Item e fonti SAP:**
 - [SIMPLIFICATION_ITEM] SD Pricing: Data Model Changes — nota 2267308 (ID del SI non letto); 2198647, 2224436 — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/1a8702ed544f46be9b339b44d4580b6b/0652d1579b2bc37de10000000a4450e5.html — lista di preparazione 1709.latest; letta 2026-12-10. Estratto/sintesi: KONV sostituita da PRCD_ELEMENTS come tabella dei dati di pricing del documento (dedotto: la tabella esiste in 2025.002 nella pagina «API CDS Views for Purchase Order»; testo del SI non letto) Perché conta: spiega perché la tabella/il dato usato dall'unità cambia in S/4HANA.
@@ -1151,3 +1168,5 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 - [GUIDE] abap2UI5 — app UI5 interamente in ABAP, una classe per app — https://github.com/abap2UI5/abap2UI5 — README letto 2026-12-10. Estratto/sintesi: Licenza MIT secondo il README; installazione non verificata. Sul sistema S4H è INSTALLATO nei package locali $ABAP2UI5_* (50 oggetti, 10-abap2ui5-search-Z2UI5.json): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis (i package locali non sono trasportabili) Perché conta: alternativa di UI per i report piccoli e interni; il livello lo misura l'ATC sul codice dell'app.
 
 **Dubbi:** Campi ConditionType/ConditionAmount dei rilasciati.
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** Letti ConditionType, ConditionAmount, ConditionRateValue nei pricing element rilasciati; il join per KNUMV diventa per SalesDocument (nessun PricingDocument). Lacuna chiusa; il SELECT in LOOP si trasforma in un solo SELECT.

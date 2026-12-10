@@ -114,3 +114,5 @@ Oggetti di questo package che fanno parte di unità di altri package: `TABL ZNOV
 - [GUIDE] Livelli Clean Core A/B/C/D e variante ABAP_CLEAN_CORE_DEVELOPMENT — https://community.sap.com/t5/technology-blog-posts-by-sap/abap-extensibility-guide-clean-core-for-sap-s-4hana-cloud-august-2025-update/ba-p/14175399 — blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10. Estratto/sintesi: A = sviluppo cloud con API rilasciate; B = classic API; C = oggetti interni; D = modifiche e oggetti non raccomandati. Mappa «Usage of APIs»: lettura di tabella DDIC = warning, scrittura = errore. Perché conta: base del livello di partenza (le note 3578329 e 3627152 non sono leggibili: sintesi da blog).
 
 **Dubbi:** API_STATE di WERKS_D e LGORT_D; Se il numero materiale esteso (40) sarà attivato: decisione D_MATNR_LENGTH.
+
+**Aggiornamento dopo le letture 09-followup (2026-12-10) (docs/program/research/CR_DISCOVER/09-followup/summary.md, fields-all.md):** WERKS_D e LGORT_D sono C1 RELEASED (02-api-state-DTEL-WERKS_D.txt, 02-api-state-DTEL-LGORT_D.txt): il punto mancante «API_STATE di WERKS_D/LGORT_D» è chiuso. Livello e percorso invariati.

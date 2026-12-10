@@ -397,10 +397,11 @@
     "levelStart": "Unknown",
     "levelReachable": "A",
     "unit": "MM_MASS_CHANGE",
-    "route": "ANY_TO_RESEARCH",
-    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: app standard di modifica in massa dei materiali (nome non verificato): ipotesi. UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
-    "findings": "Batch input MM02; stato transazione non letto; ATC_NO_OBJECTS_PROCESSED",
-    "packageFile": "docs/program/estimate/ZNOVA_MM.md"
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (consistenza locale), HYBRID, WRAPPER/B (il batch input non è un'API). STANDARD_FIRST: modifica in massa standard (ipotesi, nessuna fonte). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori. Scrittura: EML update su I_ProductTP_2 (ProductGroup da confermare).",
+    "findings": "Batch input MM02; I_ProductTP_2 letta; stato MM02 non letto (rifiutato); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_MM.md",
+    "status": "TO_ADAPT"
   },
   {
     "type": "CLAS",
@@ -503,10 +504,11 @@
     "levelStart": "Unknown",
     "levelReachable": "A",
     "unit": "MM_MASS_CHANGE",
-    "route": "ANY_TO_RESEARCH",
-    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: app standard di modifica in massa dei materiali (nome non verificato): ipotesi. UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
-    "findings": "Batch input MM02; stato transazione non letto; ATC_NO_OBJECTS_PROCESSED",
-    "packageFile": "docs/program/estimate/ZNOVA_MM.md"
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (consistenza locale), HYBRID, WRAPPER/B (il batch input non è un'API). STANDARD_FIRST: modifica in massa standard (ipotesi, nessuna fonte). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori. Scrittura: EML update su I_ProductTP_2 (ProductGroup da confermare).",
+    "findings": "Batch input MM02; I_ProductTP_2 letta; stato MM02 non letto (rifiutato); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_MM.md",
+    "status": "TO_ADAPT"
   },
   {
     "type": "PROG",
@@ -756,10 +758,11 @@
     "levelStart": "D",
     "levelReachable": "A",
     "unit": "SD_BILLING_RUN",
-    "route": "ANY_TO_RESEARCH",
-    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: l'assegnazione si può valorizzare nel processo di creazione della fattura (configurazione di copia/assegnazione) invece di correggerla dopo — ipotesi, nessuna fonte letta. UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
-    "findings": "UPDATE diretto su VBRK (D); ATC_NO_OBJECTS_PROCESSED",
-    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (consistenza locale), HYBRID, WRAPPER/B (nessuna classic API). STANDARD_FIRST: valorizzare l'assegnazione alla creazione della fattura (ipotesi, nessuna fonte). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori. Scrittura: EML update su I_BillingDocumentTP (campo da confermare).",
+    "findings": "UPDATE diretto su VBRK (D); scrittura rilasciata I_BillingDocumentTP letta; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md",
+    "status": "TO_ADAPT"
   },
   {
     "type": "CLAS",
@@ -875,10 +878,11 @@
     "levelStart": "D",
     "levelReachable": "A",
     "unit": "SD_BILLING_RUN",
-    "route": "ANY_TO_RESEARCH",
-    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: l'assegnazione si può valorizzare nel processo di creazione della fattura (configurazione di copia/assegnazione) invece di correggerla dopo — ipotesi, nessuna fonte letta. UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
-    "findings": "UPDATE diretto su VBRK (D); ATC_NO_OBJECTS_PROCESSED",
-    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (consistenza locale), HYBRID, WRAPPER/B (nessuna classic API). STANDARD_FIRST: valorizzare l'assegnazione alla creazione della fattura (ipotesi, nessuna fonte). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori. Scrittura: EML update su I_BillingDocumentTP (campo da confermare).",
+    "findings": "UPDATE diretto su VBRK (D); scrittura rilasciata I_BillingDocumentTP letta; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md",
+    "status": "TO_ADAPT"
   },
   {
     "type": "PROG",

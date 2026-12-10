@@ -1,0 +1,94 @@
+interface;
+extensible;
+
+with privileged mode;
+
+define behavior for I_ProductionOrderTP alias ProductionOrder
+{
+  use create;
+  use update;
+
+  use event Created;
+  use event Changed;
+
+  use action Release;
+  use action ReexplodeMasterData;
+  use action ScheduleProductionOrder;
+  use action CheckMaterialAvailability;
+  use action CompleteTechnically;
+  use action RevokeTechnicalCompletion;
+  use action SetDeletionFlag;
+  use action RemoveDeletionFlag;
+  use action CloseProductionOrder;
+  use action RevokeProductionOrderClose;
+  use action Lock;
+  use action Unlock;
+  use action PrintProductionOrder;
+  use action CostProductionOrder;
+  use action ExecuteMaterialStaging;
+
+  use function GetMissingParts;
+
+  use association _Item { create; }
+  use association _SerialNumber;
+  use association _Sequence { create; }
+  use association _Operation { create; }
+  use association _Component; // create component-by-order not supported
+  use association _PostingRule { create; } //#PPRAP-CROSSPORT
+}
+
+define behavior for I_ProductionOrderItemTP alias ProductionOrderItem
+{
+
+  use update;
+
+  use action Delete;
+  use action GenerateSerialNumber result entity I_ProdnOrderItemSerialNumberTP;
+
+  use association _ProductionOrder;
+  use association _SerialNumber { create; }
+  use association _PostingRule  { create; } //#PPRAP-CROSSPORT
+}
+
+define behavior for I_ProdnOrderItemSerialNumberTP alias ProductionOrderSerialNumber
+{
+  use delete;
+
+  use association _ProductionOrder;
+  use association _ProductionOrderItem;
+}
+
+define behavior for I_ProductionOrderOpComponentTP alias ProductionOrderComponent
+{
+  use update;
+
+  use action Delete;
+
+  use association _ProductionOrder;
+}
+
+define behavior for I_ProductionOrderSequenceTP alias ProductionOrderSequence
+{
+  use update;
+
+  use action Delete;
+
+  use association _ProductionOrder;
+  use association _Operation { create; }
+}
+
+define behavior for I_ProductionOrderOperationTP alias ProductionOrderOperation
+{
+  use update;
+
+  use action Release;
+  use action Delete;
+  use action DispatchOrderOperation;
+  use action DeallocateOrderOperation;
+
+  use association _ProductionOrder;
+  use association _Sequence;
+  use association _OperationComponent { create; }
+}
+
+foreign entity I_EventBasedOrderPostingRuleTP alias EventBasedOrderPostingRule; //#PPRAP-CROSSPORT

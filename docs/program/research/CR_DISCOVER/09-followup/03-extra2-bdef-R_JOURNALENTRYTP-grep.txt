@@ -1,0 +1,23 @@
+9 match(es) for /action|Change|parameter/i:
+    21:   //  create;
+    22:   //  update;
+    23:   //  delete;
+>   24:   //  change
+    25: 
+    26:   field ( readonly : update ) CompanyCode, FiscalYear, AccountingDocument;
+    27: 
+>   28:   event Created parameter D_JournalEntryCreated;
+    29: 
+>   30:   static factory save (finalize, adjustnumbers) action (authorization: none) Post
+>   31:   deep parameter D_JournalEntryPostParameter [1];
+    32: 
+>   33:   action ( authorization:none ) Reverse
+>   34:   parameter D_JournalEntryReverseParameter result [1] $self;
+    35: 
+    36:   static function Validate
+>   37:   deep parameter D_JournalEntryPostParameter result [1] $self;
+    38: 
+>   39:   action ( authorization:none ) Change
+>   40:   deep parameter D_JournalEntryChangeParameter result [1] $self;
+    41: 
+    42: }

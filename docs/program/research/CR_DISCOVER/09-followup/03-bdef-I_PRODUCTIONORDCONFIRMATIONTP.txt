@@ -1,0 +1,20 @@
+interface;
+with privileged mode;
+
+define behavior for I_ProductionOrdConfirmationTP alias ProductionOrderConfirmation
+{
+  use create;
+
+  //use association _ProdnOrdConfMatlDocItm { create; } "For testing - Still in development "RAP_BO_CROSSPORT_CONFIRMATION
+  use association _ProdnOrdConfMatlDocItm ;
+  use action CancelProdnOrdConf;
+  use function GetConfProposal;
+  use function GetGdsMvtProposal;
+
+  field ( readonly:update ) ConfirmationGroup;
+}
+
+define behavior for I_ProdnOrdConfMatlDocItemTP alias ProdOrderConfMatlDocItem
+{
+  use association _ProdnOrdConf;
+}
