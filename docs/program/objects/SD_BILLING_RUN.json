@@ -25,7 +25,8 @@
     "priority": "media (ipotesi)",
     "prerequisites": [
       "Decisione D_ABAP_CLOUD_TARGET",
-      "Decisione D_UI_REPORTS"
+      "Decisione D_UI_REPORTS",
+      "Decisione D_JE_ACTION_PARAMS"
     ]
   },
   "approaches": [
@@ -268,7 +269,8 @@
   ],
   "decisions": [
     "D_ABAP_CLOUD_TARGET",
-    "D_UI_REPORTS"
+    "D_UI_REPORTS",
+    "D_JE_ACTION_PARAMS"
   ],
   "alternatives": "Scartate: KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (consistenza locale), HYBRID, WRAPPER/B (nessuna classic API). STANDARD_FIRST: valorizzare l'assegnazione alla creazione della fattura (ipotesi, nessuna fonte). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori. Scrittura: EML update su I_BillingDocumentTP (campo da confermare).",
   "firstOption": "Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5",
@@ -422,8 +424,8 @@
   "estimate": {
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",
-    "effortLowPd": 5,
-    "effortHighPd": 12,
+    "effortLowPd": 6,
+    "effortHighPd": 14,
     "unitOfMeasure": "giorni persona",
     "confidence": "bassa",
     "cluster": "K5",
@@ -433,6 +435,18 @@
     "excludes": "le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET, D_UI_REPORTS); l'installazione di abap2UI5 per la produzione da parte di Basis (attività preliminare a parte nel riepilogo, 2–5 gg una volta per sistema); il collaudo dei responsabili di processo",
     "rate": "cleancore.personDayRate non impostata: solo giorni persona",
     "source": "docs/program/estimate/summary.md; PATTERNS.md §13",
-    "researchSource": "docs/program/research/CR_ESTIMATE-researcher.md"
+    "researchSource": "docs/program/research/CR_ESTIMATE-researcher.md",
+    "revisedFromLowPd": 5,
+    "revisedFromHighPd": 12,
+    "reviewUpdate": "Ricalcolo dopo la revisione dell'architetto (2026-12-10): 5–12 → 6–14 giorni persona. La scrittura passa dalla fattura SD (AssignmentReference non aggiornabile in I_BillingDocumentTP) alla posizione cliente del documento contabile della fattura: ricerca del documento (CompanyCode, FiscalYear, AccountingDocument di I_BillingDocumentTP), EML Change su I_JournalEntryTP (_APARItems.AssignmentReference), conferma dello scopo di business e collaudo congiunto vendite/contabilità (+1 sul minimo, +2 sul massimo, come FI_DUNNING_NOTES più il passaggio tra i moduli). La prova sui parametri dell'azione Change resta un'attività della decisione comune."
+  },
+  "potentialReport": {
+    "date": "2026-12-10",
+    "author": "architetto Clean Core",
+    "changes": [
+      "decisions: aggiunta D_JE_ACTION_PARAMS, già elencata per l'unità nel registro delle decisioni comuni",
+      "estimate: 5–12 → 6–14 giorni persona (revisedFromLowPd/HighPd, reviewUpdate)",
+      "toBe.prerequisites: aggiunta Decisione D_JE_ACTION_PARAMS"
+    ]
   }
 }

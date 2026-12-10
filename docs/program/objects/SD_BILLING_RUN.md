@@ -303,3 +303,9 @@ Per le persone: confermare con il responsabile di processo che il report o la fu
 | VBRK-VKORG | I_BillingDocumentBasic.SalesOrganization | letto nel DDL (09-followup/fields-all.md) |
 | VBRK-FKSTO | I_BillingDocumentBasic.BillingDocumentIsCancelled | letto nel DDL (09-followup/fields-all.md) |
 | VBRK-ZUONR | I_BillingDocumentBasic.AssignmentReference (semantica da confermare) | letto nel DDL (09-followup/fields-all.md) |
+
+## Allineamento del potenziale (CC_POTENTIAL_REPORT, 2026-12-10, A-07 architetto Clean Core)
+
+- **Decisioni comuni:** aggiunta D_JE_ACTION_PARAMS nella scheda (campo decisions e prerequisiti): era già in docs/program/decisions.json per la variante contabile scelta dalla revisione.
+- **Stima ricalcolata dopo la revisione:** 5–12 → **6–14 giorni persona** (confidenza bassa). Motivo: la scrittura passa dalla fattura SD (AssignmentReference readonly in I_BillingDocumentTP) alla posizione cliente del documento contabile della fattura: ricerca del documento (CompanyCode, FiscalYear, AccountingDocument di I_BillingDocumentTP), EML Change su I_JournalEntryTP (_APARItems.AssignmentReference), conferma dello scopo di business, collaudo congiunto vendite/contabilità. Base: FI_DUNNING_NOTES (5–12, stessa azione Change) più il passaggio tra moduli (+1/+2). La prova sui parametri dell'azione resta un'attività di D_JE_ACTION_PARAMS, fuori dall'unità.
+- **Potenziale:** livello oggi D → raggiungibile A, revisione TO_CONFIRM, percorso ON_STACK_LEVEL_A (docs/program/potential.json; scheda: estimate.revisedFromLowPd/HighPd, estimate.reviewUpdate).

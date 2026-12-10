@@ -23,7 +23,8 @@
     "prerequisites": [
       "Decisione sul pacchetto ABAP Cloud di destinazione e sulla versione linguistica",
       "ATC funzionante sul sistema per misurare il livello",
-      "Decisione sull'interfaccia dei report e conferma di Basis sull'installazione trasportabile di abap2UI5"
+      "Decisione sull'interfaccia dei report e conferma di Basis sull'installazione trasportabile di abap2UI5",
+      "Decisione sull'uso di EML sulle azioni Post e Change del documento contabile (prova di sintassi e ATC su una classe ABAP Cloud)"
     ]
   },
   "approaches": [
@@ -303,7 +304,8 @@
   "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: la cronologia solleciti è già tenuta dal processo standard (F150, storico sollecito per partita): marcare XBLNR potrebbe non servire — ipotesi da verificare col team incassi.",
   "decisions": [
     "D_ABAP_CLOUD_TARGET",
-    "D_UI_REPORTS"
+    "D_UI_REPORTS",
+    "D_JE_ACTION_PARAMS"
   ],
   "firstOption": "On-stack livello A con interfaccia abap2UI5",
   "firstOptionCode": "ON_STACK_LEVEL_A_ABAP2UI5",
@@ -439,5 +441,13 @@
     "revisedFromHighPd": 10,
     "researchSource": "docs/program/research/CR_ESTIMATE-researcher.md",
     "researchUpdate": "Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, punto 5): il parametro dell'azione Post di I_JournalEntryTP è notToBeReleasedStable on-premise; lo stato on-premise del parametro dell'azione Change (D_JournalEntryChangeParameter) non è stato letto e potrebbe avere lo stesso limite: estremo alto alzato da 10 a 12."
+  },
+  "potentialReport": {
+    "date": "2026-12-10",
+    "author": "architetto Clean Core",
+    "changes": [
+      "decisions: aggiunta D_JE_ACTION_PARAMS, già elencata per l'unità nel registro delle decisioni comuni",
+      "toBe.prerequisites: aggiunta la decisione sui parametri delle azioni del documento contabile"
+    ]
   }
 }

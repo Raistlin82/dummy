@@ -7,7 +7,7 @@
   ],
   "levelNow": "C",
   "levelReachable": "A",
-  "route": "ANY_TO_RESEARCH",
+  "route": "ON_STACK_LEVEL_A",
   "status": null,
   "functional": "Monitor dei messaggi di output (NAST) in errore per applicazione V1 negli ultimi N giorni: conferme d'ordine e fatture non emesse. Chi la usa: Non noto; nessuna transazione o SUBMIT trovati. Quando: Non noto.",
   "technical": "Oggetti: PROG ZNOVA_SD_OUTPUT_MONITOR. Report: record di output (NAST) in errore (VSTAT = 2) per applicazione (V1) negli ultimi N giorni — conferme d'ordine e fatture non emesse. 31 righe. Cloni: nessuno (cloneOf = null). Tocchi: NAST: C (NOT_RELEASED). Chiamanti: Nessuna transazione/SUBMIT.",
@@ -24,7 +24,8 @@
     "priority": "media (ipotesi)",
     "prerequisites": [
       "Decisione D_ABAP_CLOUD_TARGET",
-      "Decisione D_UI_REPORTS"
+      "Decisione D_UI_REPORTS",
+      "Decisione D_OUTPUT_MGMT"
     ]
   },
   "approaches": [
@@ -188,9 +189,9 @@
   "reversal": "Cambierebbe se D_ABAP_CLOUD_TARGET non fissa un pacchetto ABAP Cloud (il livello A non sarebbe dimostrabile), se si trova una funzione standard SAP che copre il bisogno (ritorno allo standard) o se compaiono dati d'uso che indicano il non uso (ritiro).",
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Prima della classifica: Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 (ON_STACK_LEVEL_A_ABAP2UI5). Resta un caso singolo: la raccomandazione vale solo se il cliente adotta Output Control o se si trova una vista rilasciata."
+    "why": "Prima della classifica: riscrittura in ABAP Cloud con le viste e le API rilasciate e interfaccia abap2UI5. Dopo la revisione dell'architetto non è più un caso singolo: con Output Control la lettura rilasciata delle richieste di output esiste (classe CL_APOC_OUTPUT_REQUEST_API, posizioni con stato Errore per documento) e l'unità entra in wave dopo la decisione sulla gestione dell'output; resta da provare sul sistema che l'API restituisca le posizioni di ordini e fatture.",
+    "whyBeforeReview": "Prima della classifica: Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 (ON_STACK_LEVEL_A_ABAP2UI5). Resta un caso singolo: la raccomandazione vale solo se il cliente adotta Output Control o se si trova una vista rilasciata."
   },
-  "singleReason": "Nessun successore rilasciato per NAST e la scelta dipende dall'adozione di Output Control: lavoro di una persona prima della wave Dopo la decisione sulla gestione dell'output il caso resta singolo: con Output Control la strada è tornare allo standard in due tempi (lavoro di una persona); restando su NAST non esiste né una vista rilasciata di lettura né una classic API.",
   "sap": [
     {
       "type": "SIMPLIFICATION_ITEM",
@@ -265,7 +266,7 @@
       "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
     }
   ],
-  "reasoning": "NAST: C1 NOT_RELEASED, nessun successore dal sistema; I_NastOutputMessage e I_OutputRequest non trovate nel Cloudification Repository (CR_DISCOVER-researcher-1b-simplification.md §6). SI Output Control (nota 2228611). Riga ANY_TO_RESEARCH (999): evidenza mancante per le righe precedenti: Nessun successore rilasciato per NAST e la scelta dipende dall'adozione di Output Control: lavoro di una persona prima della wave. Segnali AEM per quando l'evidenza ci sarà: on-stack (stessa transazione S/4, dati locali, nessun utente non SAP). Nel livello raggiungibile resta A (to_confirm), mai C o D per il dubbio. Dopo la revisione: è un caso singolo anche dopo la decisione sulla gestione dell'output. Con Output Control la strada è tornare allo standard in due tempi (lavoro di una persona); restando su NAST non esiste né una vista rilasciata né una classic API. I punteggi di livello delle due riscritture sono ipotesi, non letture dello stato di rilascio.",
+  "reasoning": "NAST: C1 NOT_RELEASED, nessun successore dal sistema; I_NastOutputMessage e I_OutputRequest non trovate nel Cloudification Repository (CR_DISCOVER-researcher-1b-simplification.md §6). SI Output Control (nota 2228611). Riga ANY_TO_RESEARCH (999): evidenza mancante per le righe precedenti: Nessun successore rilasciato per NAST e la scelta dipende dall'adozione di Output Control: lavoro di una persona prima della wave. Segnali AEM per quando l'evidenza ci sarà: on-stack (stessa transazione S/4, dati locali, nessun utente non SAP). Nel livello raggiungibile resta A (to_confirm), mai C o D per il dubbio. Dopo la revisione: è un caso singolo anche dopo la decisione sulla gestione dell'output. Con Output Control la strada è tornare allo standard in due tempi (lavoro di una persona); restando su NAST non esiste né una vista rilasciata né una classic API. I punteggi di livello delle due riscritture sono ipotesi, non letture dello stato di rilascio. Aggiornamento dopo la revisione dell'architetto (2026-12-10), che supera la conclusione precedente sul caso singolo: con Output Control esiste una lettura rilasciata (CL_APOC_OUTPUT_REQUEST_API, stato 5 = Errore), quindi la strada è la riscrittura sullo stack al livello A in wave dopo la decisione sulla gestione dell'output, da confermare con la prova su un documento in errore; resterebbe un caso singolo solo restando su NAST.",
   "unverified": [
     "Se il cliente usa Output Control o NAST",
     "Vista rilasciata di lettura dei messaggi di output (nessuna trovata)",
@@ -435,7 +436,7 @@
     "step": "CR_ESTIMATE",
     "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",
     "effortLowPd": 4,
-    "effortHighPd": 12,
+    "effortHighPd": 10,
     "unitOfMeasure": "giorni persona",
     "confidence": "bassa",
     "cluster": "K6",
@@ -446,6 +447,25 @@
     "rate": "cleancore.personDayRate non impostata: solo giorni persona",
     "source": "docs/program/estimate/summary.md; PATTERNS.md §13",
     "researchSource": "docs/program/research/CR_ESTIMATE-researcher.md",
-    "researchUpdate": "Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, punto 4): nessuna CDS rilasciata delle richieste di Output Control on-premise; la classe CL_APOC_OUTPUT_REQUEST_API è rilasciata (A) on-premise (CA-GTF-OC), ma i suoi metodi e la lettura degli item in errore non sono verificati. Con OUTPUT_CONTROL sarebbe la fonte candidata; con NAST resta senza fonte: intervallo invariato 4–12, caso singolo."
+    "researchUpdate": "Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, punto 4): nessuna CDS rilasciata delle richieste di Output Control on-premise; la classe CL_APOC_OUTPUT_REQUEST_API è rilasciata (A) on-premise (CA-GTF-OC), ma i suoi metodi e la lettura degli item in errore non sono verificati. Con OUTPUT_CONTROL sarebbe la fonte candidata; con NAST resta senza fonte: intervallo invariato 4–12, caso singolo.",
+    "revisedFromLowPd": 4,
+    "revisedFromHighPd": 12,
+    "clusterAfterReview": "K4",
+    "clusterNameAfterReview": "Report di lettura → classe ABAP Cloud + UI abap2UI5",
+    "reviewUpdate": "Ricalcolo dopo la revisione dell'architetto (2026-12-10): 4–12 → 4–10 giorni persona. La ricerca di una fonte (1–3 giorni nella stima) non serve più: la fonte rilasciata è CL_APOC_OUTPUT_REQUEST_API. Restano: prova sul sistema su un documento con output in errore e lettura dei tipi oggetto applicativo (0,5–2), selezione dei documenti da I_SalesDocument / I_BillingDocumentBasic con una chiamata per documento (0,5–2), riscrittura con interfaccia abap2UI5 (3–6). L'adozione di Output Control resta un'attività della decisione comune, fuori dall'unità."
+  },
+  "routeBeforeReview": "ANY_TO_RESEARCH",
+  "singleReasonBeforeReview": "Nessun successore rilasciato per NAST e la scelta dipende dall'adozione di Output Control: lavoro di una persona prima della wave Dopo la decisione sulla gestione dell'output il caso resta singolo: con Output Control la strada è tornare allo standard in due tempi (lavoro di una persona); restando su NAST non esiste né una vista rilasciata di lettura né una classic API.",
+  "potentialReport": {
+    "date": "2026-12-10",
+    "author": "architetto Clean Core",
+    "changes": [
+      "route: ANY_TO_RESEARCH → ON_STACK_LEVEL_A (routeBeforeReview)",
+      "singleReason spostato in singleReasonBeforeReview: non è più un caso singolo",
+      "recommendation.why aggiornato (testo precedente in whyBeforeReview)",
+      "reasoning: aggiunto l'aggiornamento dopo la revisione",
+      "estimate: 4–12 → 4–10 giorni persona (revisedFromLowPd/HighPd, reviewUpdate, clusterAfterReview K4)",
+      "toBe.prerequisites: aggiunta Decisione D_OUTPUT_MGMT"
+    ]
   }
 }

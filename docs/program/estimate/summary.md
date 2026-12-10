@@ -232,3 +232,37 @@ Nessun nuovo testo nei dati letti chiede di fare qualcosa. Resta valido il rilie
 - docs/program/research/CR_ESTIMATE-researcher.md: risposte del ricercatore a questo passo (abap2UI5 e ui-toolkit, I_CreditExposureItem, CL_APOC_OUTPUT_REQUEST_API, I_JournalEntryTP / D_JournalEntryPostParameter, application job), lette il 2026-12-10.
 - .claude/skills/sap-erp-clean-core-refactor/PATTERNS.md §13 (bande d'impegno), SKILL.md «Assessment target», WORKFLOW.md §2.
 - Lavoro del passo (non versionato): .nova-work/CR_ESTIMATE/estimate-units.json (modello per unità).
+
+## Aggiornamento CC_POTENTIAL_REPORT (2026-12-10, A-07)
+
+Allineamento dei volumi al potenziale registrato (docs/program/potential.json) dopo la revisione dell'architetto (docs/program/potential-review.md). Le sezioni sopra restano come erano; dove differiscono, valgono questi numeri.
+
+| Volume | Valore | Prima |
+|---|---|---|
+| UNITS_PLANNED | **51** | 51 |
+| EFFORT_LOW_PD | **127,9** | 126,9 |
+| EFFORT_HIGH_PD | **293** | 293 |
+
+- **Ricalcolo** solo dove la revisione ha cambiato la scelta primaria: **SD_BILLING_RUN 5–12 → 6–14** (la scrittura dell'assegnazione passa alla posizione cliente del documento contabile della fattura, EML Change su I_JournalEntryTP, decisione D_JE_ACTION_PARAMS; conferma dello scopo e collaudo vendite/contabilità); **SD_OUTPUT_MONITOR 4–12 → 4–10** (fonte rilasciata individuata, CL_APOC_OUTPUT_REQUEST_API: niente più ricerca della fonte). Le altre 49 unità invariate. Base nelle schede (estimate.revisedFromLowPd/HighPd, estimate.reviewUpdate) e nei dossier delle due unità.
+- **Nessun caso singolo:** SD_OUTPUT_MONITOR passa a ON_STACK_LEVEL_A ed entra in wave dopo D_OUTPUT_MGMT (Output Control); con KEEP_NAST tornerebbe caso singolo.
+- L'attività preliminare abap2UI5 (2–5 giorni persona) resta fuori dai totali.
+
+**Somma per percorso (dopo la revisione)**
+
+| Percorso | Unità | Oggetti | Impegno (gg persona) |
+|---|---|---|---|
+| Wave dopo le decisioni comuni (ON_STACK_LEVEL_A) | 37 | 47 | 121–268 |
+| Casi singoli (ANY_TO_RESEARCH) | 0 | 0 | 0 |
+| Ritiro → decommissioning (ANY_TO_REMOVED) | 10 | 14 | 6,5–23 |
+| Già A (A_RETAIN) | 4 | 14 | 0,4–2 |
+| **Totale** | **51** | **75** | **127,9–293** |
+
+**Somma per livello di oggi:** A 14 oggetti 0,4–2 · B 2 oggetti 8–20 · C 46 oggetti 93–210 · D 6 oggetti 12–30 · Unknown 7 oggetti 14,5–31 · totale 127,9–293.
+
+**Livello raggiungibile:** A 41 unità / 61 oggetti 121,4–270 (16 oggetti da confermare) · ritiro 10 unità / 14 oggetti 6,5–23. Nel registro (objects.json) e nel potenziale il codice da ritirare porta il livello di oggi (nessun livello obiettivo), come lo registra il configuratore; in units.json resta «Removed».
+
+**Somma per cluster:** K1 0,4–2 · K2 32–69 · K3 13–35 · K4 16 unità / 17 oggetti 51–104 (con SD_OUTPUT_MONITOR, prima K6) · K5 25–60 · K6 0 · K7 6,5–23.
+
+**Somma per package:** ZNOVA 0,2–1 · ZNOVA_FI 34,1–78,5 · ZNOVA_MM 32,5–71 · **ZNOVA_SD 56,1–124,5** (era 55,1–124,5) · ZNOVA_OBSOLETE 5–18.
+
+**Somma per confidenza:** media 29 unità 50,9–106 · bassa 22 unità 77–187.

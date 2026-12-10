@@ -1284,3 +1284,17 @@ Aggiunta dal passo CR_ESTIMATE (A-13, skill sap-erp-clean-core-refactor in modal
 
 Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, lette il 2026-12-10): intervalli rivisti per SD_PRICE_LIST, SD_CREDIT_CHECK; motivi nel dossier di ogni unità e in docs/program/estimate/summary.md.
 
+## Aggiornamento CC_POTENTIAL_REPORT (2026-12-10, A-07)
+
+Allineamento al potenziale (docs/program/potential.json) dopo la revisione dell'architetto; le righe sopra restano come erano, dove differiscono valgono queste.
+
+| Unità | Percorso | Impegno (gg persona) | Prima |
+|---|---|---|---|
+| SD_BILLING_RUN | ON_STACK_LEVEL_A (decisioni D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_JE_ACTION_PARAMS) | **6–14** | 5–12 |
+| SD_OUTPUT_MONITOR | **ON_STACK_LEVEL_A** in wave dopo D_OUTPUT_MGMT (era ANY_TO_RESEARCH) | **4–10** | 4–12 |
+| **Totale package** | | **56,1–124,5** | 55,1–124,5 |
+
+- **Nessun caso singolo nel package:** con Output Control la lettura rilasciata è CL_APOC_OUTPUT_REQUEST_API (stato 5 = Errore); SD_OUTPUT_MONITOR è una riscrittura on-stack A (cluster K4) da confermare (TO_CONFIRM) con la prova su un documento in errore; con KEEP_NAST tornerebbe caso singolo. Superata la riga «Casi singoli» sopra.
+- SD_BILLING_RUN: la scrittura passa dalla fattura SD (AssignmentReference readonly) alla posizione cliente del documento contabile (EML Change su I_JournalEntryTP), con conferma dello scopo e collaudo vendite/contabilità.
+- SD_CHECK_ORDER_EXIT (ritiro): nel registro e nel potenziale porta il livello di oggi C (nessun livello obiettivo), non «Removed»; in units.json resta «Removed».
+- Programma: 127,9–293 giorni persona (docs/program/estimate/summary.md, sezione «Aggiornamento CC_POTENTIAL_REPORT»).

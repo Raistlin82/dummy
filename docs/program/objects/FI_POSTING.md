@@ -293,4 +293,7 @@ L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori
 **Aggiunte della revisione A-02, secondo giro (CC_POTENTIAL_REVIEW, 2026-12-10, risposte in docs/program/research/CC_POTENTIAL_REVIEW-researcher-2.md):**
 - Nessuna fonte SAP risolve il «conflitto» (secondo giro del ricercatore): resta da provare con ATC e, se serve, con una domanda a SAP.
 
+## Allineamento del potenziale (CC_POTENTIAL_REPORT, 2026-12-10, A-07 architetto Clean Core)
 
+- **Decisioni comuni:** aggiunta D_JE_ACTION_PARAMS nella scheda (campo decisions e prerequisiti): era già elencata per l'unità in docs/program/decisions.json e nella revisione, mancava solo nella scheda.
+- **Potenziale:** livello oggi C → raggiungibile A, revisione TO_CONFIRM, percorso ON_STACK_LEVEL_A, impegno 5–15 giorni persona invariato (docs/program/potential.json).

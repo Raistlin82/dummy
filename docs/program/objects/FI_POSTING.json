@@ -23,7 +23,8 @@
     "priority": "media",
     "prerequisites": [
       "Decisione sul pacchetto ABAP Cloud di destinazione e sulla versione linguistica",
-      "ATC funzionante sul sistema per misurare il livello"
+      "ATC funzionante sul sistema per misurare il livello",
+      "Decisione sull'uso di EML sulle azioni Post e Change del documento contabile (prova di sintassi e ATC su una classe ABAP Cloud)"
     ]
   },
   "approaches": [
@@ -242,7 +243,8 @@
   "status": "TO_ADAPT",
   "alternatives": "WRAPPER_CLASSIC non applicabile (la BAPI è C, non B: sarebbe A+C con eccezione a tempo); SIDE_BY_SIDE_BTP scartato (consistenza di registrazione in LUW con S/4); B_KEEP_PRIVATE non raggiungibile (nessuna classic API per la registrazione); STANDARD_FIRST non verificato (nessuna app SAP letta per i ratei da foglio).",
   "decisions": [
-    "D_ABAP_CLOUD_TARGET"
+    "D_ABAP_CLOUD_TARGET",
+    "D_JE_ACTION_PARAMS"
   ],
   "firstOption": "On-stack livello A: riscrittura in ABAP Cloud su viste e behavior definition rilasciate",
   "firstOptionCode": "ON_STACK_LEVEL_A",
@@ -453,5 +455,13 @@
     "revisedFromHighPd": 12,
     "researchSource": "docs/program/research/CR_ESTIMATE-researcher.md",
     "researchUpdate": "Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, punto 5): I_JournalEntryTP è rilasciato (A) on-premise, ma il parametro dell'azione Post D_JournalEntryPostParameter è notToBeReleasedStable on-premise (D, «No API»); BAPI_ACC_DOCUMENT_POST è notToBeReleased (C), quindi non c'è una classic API B. La scelta primaria resta A da confermare: serve provare che EML Post con quel parametro passa il controllo ABAP Cloud su 2025 on-premise; estremo alto alzato da 12 a 15 per il rischio (eventuale soluzione alternativa da progettare)."
+  },
+  "potentialReport": {
+    "date": "2026-12-10",
+    "author": "architetto Clean Core",
+    "changes": [
+      "decisions: aggiunta D_JE_ACTION_PARAMS, già elencata per l'unità nel registro delle decisioni comuni",
+      "toBe.prerequisites: aggiunta la decisione sui parametri delle azioni del documento contabile"
+    ]
   }
 }

@@ -408,5 +408,50 @@
   "step": "CC_POTENTIAL_REVIEW",
   "kind": "NOT_CHECKED",
   "text": "Nessuna fonte SAP risolve il «conflitto» sui parametri Post/Change di I_JournalEntryTP (secondo giro: solo il testo del contratto C1; repository riverificato solo per private_cloud)."
+ },
+ {
+  "step": "CC_POTENTIAL_REPORT",
+  "kind": "ASSUMPTION",
+  "text": "Impegno ricalcolato dopo la revisione dell'architetto solo dove la revisione ha cambiato la scelta primaria: SD_BILLING_RUN da 5–12 a 6–14 giorni persona (la scrittura dell'assegnazione passa dalla fattura SD alla posizione cliente del documento contabile, EML Change su I_JournalEntryTP, con la conferma dello scopo e un collaudo vendite/contabilità) e SD_OUTPUT_MONITOR da 4–12 a 4–10 (fonte rilasciata individuata, CL_APOC_OUTPUT_REQUEST_API: restano la prova su un documento in errore, la selezione per documento e l'interfaccia). Le altre 49 unità restano come stimate. Totale 127,9–293 giorni persona (prima 126,9–293), senza l'attività preliminare abap2UI5 (2–5 giorni persona, una volta per sistema)."
+ },
+ {
+  "step": "CC_POTENTIAL_REPORT",
+  "kind": "ASSUMPTION",
+  "text": "SD_OUTPUT_MONITOR: percorso allineato alla revisione dell'architetto, da caso singolo a riscrittura sullo stack al livello A in wave dopo la decisione sulla gestione dell'output (Output Control per ordini e fatture). Se il cliente resta su NAST l'unità torna un caso singolo (nessuna vista rilasciata né API classica) e l'impegno va rivisto."
+ },
+ {
+  "step": "CC_POTENTIAL_REPORT",
+  "kind": "ASSUMPTION",
+  "text": "Candidati al ritiro: nel potenziale e nel registro degli oggetti il livello raggiungibile è quello di oggi (il codice da ritirare non ha livello obiettivo); il ritiro è nel percorso e il livello «se mantenuto» (A) è nell'evidenza di ogni oggetto. È il valore che il configuratore registra per il ritiro, così il registro e il potenziale coincidono."
+ },
+ {
+  "step": "CC_POTENTIAL_REPORT",
+  "kind": "ASSUMPTION",
+  "text": "Impegno per oggetto: l'impegno dell'unità è diviso tra i suoi oggetti in decimi di giorno persona e il resto va all'oggetto principale; la somma per unità è quella della scheda dell'unità (ricalcolata per SD_BILLING_RUN e SD_OUTPUT_MONITOR)."
+ },
+ {
+  "step": "CC_POTENTIAL_REPORT",
+  "kind": "ASSUMPTION",
+  "text": "Decisione comune per oggetto: è indicata la decisione più specifica dell'unità (in quest'ordine: parametri delle azioni del documento contabile, gestione dell'output, credit management, consumatori delle RFC, interfaccia dei report, numero materiale esteso, dati d'uso, pacchetto ABAP Cloud); per i candidati al ritiro i dati d'uso. Le altre decisioni dell'unità sono nell'evidenza; il pacchetto ABAP Cloud di destinazione vale per tutte le 41 unità da mantenere."
+ },
+ {
+  "step": "CC_POTENTIAL_REPORT",
+  "kind": "ASSUMPTION",
+  "text": "Prima opzione: è quella della scheda dell'unità, su cui è fatta la stima. Per le 21 unità con un report la classifica pesata mette RAP con Fiori elements da 1 a 4 punti sopra abap2UI5 (casi vicini): la stima resta su abap2UI5 e la scelta definitiva è della decisione sull'interfaccia dei report."
+ },
+ {
+  "step": "CC_POTENTIAL_REPORT",
+  "kind": "ASSUMPTION",
+  "text": "MM_PO_UPLOAD e SD_ORDER_API (oggi B con API classiche): nella classifica pesata della scheda «resta B» ha il punteggio più alto (86 contro 64 e 77) per impegno e rischio minimi; il potenziale tiene A come scelta primaria perché è raggiungibile e confermata dalla revisione (un impegno più alto non abbassa l'obiettivo); il compromesso si decide nell'approvazione delle unità del programma."
+ },
+ {
+  "step": "CC_POTENTIAL_REPORT",
+  "kind": "NOT_CHECKED",
+  "text": "Oggetti già al livello A (LOGGER, LEGACY_MATNR_TYPES, FI_JOURNAL_READER, SD_ORDER_READER): non si è trovata un'istruzione non ammessa in ABAP Cloud nelle letture dell'analisi, ma ZCL_NOVA_LOGGER usa SY-UZEIT, SY-UNAME e GET TIME STAMP: se in ABAP for Cloud Development su S/4HANA 2025 danno un avviso (accesso consigliato con CL_ABAP_CONTEXT_INFO) non è verificato. Il livello A dei quattro resta da provare con il controllo di sintassi e l'ATC nel pacchetto ABAP Cloud di destinazione."
+ },
+ {
+  "step": "CC_POTENTIAL_REPORT",
+  "kind": "NOT_CHECKED",
+  "text": "Tempo e costo dei programmi: la tariffa di un giorno persona e la durata di una wave non sono impostate; l'impegno resta in giorni persona e il tempo in giri di wave (gli oggetti da adeguare stanno in una wave di al massimo 150 oggetti), senza giorni di calendario né costo in valuta."
  }
 ]

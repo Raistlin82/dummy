@@ -565,3 +565,7 @@ Aggiunta dal passo CR_ESTIMATE (A-13, skill sap-erp-clean-core-refactor in modal
 | OB_TEST_JSB | K7 · Candidati al ritiro (decommissioning) | 1 | Unknown → Removed | ANY_TO_REMOVED | ANY_TO_REMOVED | 0,5–1 | media |
 | **Totale package** | | **12** | | | | **5–18** | |
 
+## Aggiornamento CC_POTENTIAL_REPORT (2026-12-10, A-07)
+
+- Livello raggiungibile dei candidati al ritiro: nel registro degli oggetti (docs/program/objects.json) e nel potenziale (docs/program/potential.json) porta il livello di oggi (C; ZNOVA_OB_KONV_FIX_2014 D; ZNOVA_OB_TEST_JSB Unknown) al posto di «Removed», perché il codice da ritirare non ha livello obiettivo e il configuratore registra così il ritiro. Il ritiro resta nel percorso ANY_TO_REMOVED (decommissioning, D_USAGE_DATA); il livello «se mantenuto» è nell'evidenza. In units.json resta «Removed».
+- Impegno del package invariato: 5–18 giorni persona.
