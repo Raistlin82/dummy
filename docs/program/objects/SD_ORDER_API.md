@@ -30,6 +30,7 @@
 - Where-used di CLAS ZCL_NOVA_SD_ORDER_API (07-usages, 7 riferimenti, non un inventario completo): CLAS/OC ZCL_NOVA_SD_ORDER_API [ZNOVA_SD]; DEVC/K ZNOVA [ZNOVA]; DEVC/K ZNOVA_SD [ZNOVA_SD]; DEVC/K ZNOVA_STR [ZNOVA_STR]
 - **Versioni:** Per gli altri oggetti non è stato letto un file di versioni; l'autore di tutte le versioni noti è KEY2_ADMIN (stima del package).
 - **Limiti della ricerca:** la ricerca nel sorgente non è supportata dal backend (SADT_REST 020): chiamanti dentro modifiche o programmi del cliente non sono esclusi; cloni dello standard: nessuno (cloneOf = null).
+- **Strumento dell'analisi (uso non reale):** oggetto nel piano di uno strumento dell'analisi che lo esegue dinamicamente (ZNOVA_USAGE_DRIVER, package ZNOVA_TOOLS, escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale. I dati d'uso vanno letti escludendo i job NOVA_USAGE_* e l'utente di prova (D_USAGE_DATA).
 
 ## Cosa dice SAP (una voce per fonte)
 
@@ -67,6 +68,8 @@
    - Perché conta per l'unità: Conferma da una seconda fonte (repository SAP) dello stato e del successore letti sul sistema.
 
 Note: le note SAP 3578329 e 3627152 non sono leggibili (me.sap.com): la sintesi viene dai blog SAP citati. I SAP Simplification Item sono indicati con le note della lista di preparazione; il testo dei SI non è stato letto (ID non letti).
+- **[CR] CONFLITTO tra due fonti — BAPI_SALESORDER_CHANGE e READ_TEXT** — fonti: (1) sistema S4H, API_STATE (04-api-state-sap-objects.json), letto il 2026-12-10: BAPI_SALESORDER_CHANGE: C0 RELEASED / C1 NOT_RELEASED; READ_TEXT: C1 NOT_RELEASED; (2) Cloudification Repository on-premise (CR_DISCOVER-researcher-2-api.md): classicAPI, livello B. Regola del metodo (sap-clean-core-atc §4): per i dati di rilascio si legge il dataset della release del sistema (on-premise) e lo stato della nota 3627152; se ancora discordano si registra «conflitto» con le due fonti e i due livelli, mai il peggiore in silenzio. classicAPI (B) è una classificazione diversa dal contratto C1: si tiene il livello B del dataset della release, dichiarando il conflitto; livello alternativo C (nota 3627152 non letta, ATC non processato) → provvisorio. Livello di partenza dell'unità: B con conflitto dichiarato (alternativo C). Perché conta: decide se questi tocchi valgono B o C.
+- **[CR] BAPI_SALESORDER_CREATEFROMDAT2 — fonti concordi su C** — sistema: C0 RELEASED / C1 NOT_TO_BE_RELEASED; Cloudification Repository: notToBeReleased (C). Nello stesso gruppo di funzioni di BAPI_SALESORDER_CHANGE: incoerenza di classificazione già segnalata dal ricercatore, non un conflitto tra fonti. Perché conta: qui nessun conflitto, livello C.
 
 ## Rilievi ATC (check, messaggio, priorità, quick fix, soluzione progettata)
 
@@ -89,12 +92,15 @@ Note: le note SAP 3578329 e 3627152 non sono leggibili (me.sap.com): la sintesi 
 | TABL BAPIRET2 | C0=NOT_RELEASED; C1=RELEASED | nessun rilievo (rilasciato) | già rilasciata (A) | Nessuna azione |
 
 La mappa dei messaggi sul livello (info→B, warning→C o D, error→D) è una deduzione dal blog SAP sull'ATC (ba-p/14186130, letto il 2026-12-10): il capitolo 5.1.2 della ABAP Extensibility Guide non è stato letto.
+- **Tipi DDIC NOT_RELEASED (BAPI*, TLINE, RLGRAP, BDCDATA, BDCMSGCOLL…):** criterio uniforme in tutte le unità: l'ATC «Usage of APIs» non controlla i tipi DDIC (blog SAP ATC ba-p/14186130); lo stato è registrato ma NON determina il livello dell'unità (né B né C): il livello viene dagli oggetti eseguibili. (BAPISDH1/X, TLINE).
 
 ## Ragionamento (dai fatti e dalle fonti al livello e alla strada)
 
 1. **Livello di partenza (B):** BAPI_SALESORDER_CHANGE: classicAPI B (Cloudification Repository; sul sistema C0 RELEASED, C1 NOT_RELEASED: coerente con una classic API); READ_TEXT: classicAPI B; BAPI_TRANSACTION_COMMIT: A; BAPISDH1/BAPISDH1X/TLINE: NOT_RELEASED (tipi DDIC, non controllati dall'ATC). Livello peggiore B.
 2. **Strada:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (scrittura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json.
 3. **Livello raggiungibile (A):** A con EML modify su I_SalesOrderTP (campo PurchaseOrderByCustomer, update) + COMMIT ENTITIES; lettura nota via testi del documento (_Text; vista non letta)
+- **Dopo la revisione — livello di partenza:** B con conflitto dichiarato su BAPI_SALESORDER_CHANGE e READ_TEXT (si tiene B, alternativo C); BAPI_SALESORDER_CREATEFROMDAT2 concorde su C. Provvisorio.
+- **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
 
 ## Opzioni
 
@@ -165,6 +171,7 @@ Alternative scartate nel registro (objects.json): B_KEEP_PRIVATE: resta B (nessu
   - Domanda: Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard.
   - Raccomandazione: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC.
 - Non è un caso singolo: dopo le decisioni sopra l'unità entra in una wave del programma.
+- **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
 
 ## Dubbi
 
@@ -176,6 +183,7 @@ Alternative scartate nel registro (objects.json): B_KEEP_PRIVATE: resta B (nessu
 - Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET). Servirebbe: la decisione D_ABAP_CLOUD_TARGET.
 
 Per le persone: confermare con il responsabile di processo che il report o la funzione sono ancora usati e da chi; confermare con Basis l'attivazione di SCMON/SUSG in produzione.
+- **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
 
 ## Mappa campo per campo (tabella → successore)
 

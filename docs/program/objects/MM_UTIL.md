@@ -18,7 +18,7 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 ## Analisi funzionale (processo di business, chi la usa, quando, impatti)
 
 - **Che cosa fa (dal codice):** Due moduli funzione: Z_NOVA_MM_PLANT_STOCK (stock libero e in controllo qualità di materiale+stabilimento da MARD) e Z_NOVA_MM_MATNR_INPUT (conversione numero materiale dal formato dei lettori, controllo su MARA).
-- **Processo di business, uso e impatti:** Processo: magazzino con lettori/scanner. Z_NOVA_MM_PLANT_STOCK restituisce giacenza libera e in controllo qualità di un materiale in uno stabilimento; Z_NOVA_MM_MATNR_INPUT converte il numero materiale dal formato esterno degli scanner (18 cifre) e verifica che esista in MARA. Chi li chiama: non noto (nessun chiamante statico; i moduli non sono remote-enabled nel sorgente letto, ma chiamanti dinamici o esterni non sono visibili). Impatto: il formato del numero materiale (18 contro 40 caratteri) dipende dalla decisione D_MATNR_LENGTH.
+- **Processo di business, uso e impatti:** Processo: magazzino con lettori/scanner. Z_NOVA_MM_PLANT_STOCK restituisce giacenza libera e in controllo qualità di un materiale in uno stabilimento; Z_NOVA_MM_MATNR_INPUT converte il numero materiale dal formato esterno degli scanner (18 cifre) e verifica che esista in MARA. Chi li chiama: non noto (nessun chiamante statico; i moduli non sono remote-enabled nel sorgente letto [**superato:** l'attributo di richiamo remoto dei moduli non è verificato (TFDIR non leggibile, il sorgente non lo riporta)], ma chiamanti dinamici o esterni non sono visibili). Impatto: il formato del numero materiale (18 contro 40 caratteri) dipende dalla decisione D_MATNR_LENGTH.
 - **Owner e utenti:** owner di business non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20); utenti e frequenza d'uso non noti (nessun SCMON/SUSG). Mancano: Chi chiama i moduli (scanner dei magazzinieri? commento del 2º modulo: «formato esterno degli scanner»); Comportamento di CONVERSION_EXIT_MATN1_INPUT con MATNR a 18/40 (SI long material number).
 
 ## Codice e where-used (struttura, tabelle, chiamate, dipendenze, chiamanti, righe lette)
@@ -28,7 +28,7 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
   - FUGR ZNOVA_MM_UTIL: znova_mm_util.fugr.lznova_mm_utiltop.abap (3 righe); znova_mm_util.fugr.lznova_mm_utiluxx.abap (8 righe); z_nova_mm_plant_stock.func.abap (18 righe); z_nova_mm_matnr_input.func.abap (34 righe)
 - **Tabelle e oggetti SAP toccati:** MARD, MARA; CONVERSION_EXIT_MATN1_INPUT; tipo ZNOVA_MATNR18
 - **Touchpoint (stato di rilascio):** MARD, MARA: C; CONVERSION_EXIT_MATN1_INPUT: B (classic API); ZNOVA_MATNR18: tipo custom.
-- **Chiamanti e dipendenze (where-used, docs/program/research/CR_DISCOVER/07-usages/):** Nessun chiamante statico dei due moduli (07-usages); non sono remote-enabled nel sorgente letto: chiamanti dinamici/RFC non visibili. Il where-used non è un inventario completo: chiamate dinamiche, RFC esterne, job e transazioni non compaiono; la ricerca nel sorgente non è supportata dal backend (SADT_REST 020).
+- **Chiamanti e dipendenze (where-used, docs/program/research/CR_DISCOVER/07-usages/):** Nessun chiamante statico dei due moduli (07-usages); non sono remote-enabled nel sorgente letto [**superato:** l'attributo di richiamo remoto dei moduli non è verificato (TFDIR non leggibile, il sorgente non lo riporta)]: chiamanti dinamici/RFC non visibili. Il where-used non è un inventario completo: chiamate dinamiche, RFC esterne, job e transazioni non compaiono; la ricerca nel sorgente non è supportata dal backend (SADT_REST 020).
 - **Versioni sul sistema:** campione letto per alcuni oggetti del package: una sola versione del 2026-11-20 (caricamento in blocco, utente KEY2_ADMIN, trasporti S4HK903412/S4HK903413), nessun segnale di uso o manutenzione. Cloni dello standard: nessuno (cloneOf = null).
 
 ### Mappa campo per campo (tabella → successore)
@@ -40,6 +40,7 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 | MARD-MATNR | I_ProductStorageLocationBasic.Product (associazione _Product) | letto nel DDL (09-followup/fields-all.md) |
 | MARD-WERKS | I_ProductStorageLocationBasic.Plant (associazione _Plant) | letto nel DDL (09-followup/fields-all.md) |
 | MARA-MATNR | I_Product.Product | letto nel DDL (09-followup/fields-all.md) |
+- **Strumento dell'analisi (uso non reale):** oggetto nel piano di uno strumento dell'analisi che lo esegue dinamicamente (ZNOVA_USAGE_DRIVER, package ZNOVA_TOOLS, escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale. I dati d'uso vanno letti escludendo i job NOVA_USAGE_* e l'utente di prova (D_USAGE_DATA).
 
 ## Cosa dice SAP
 
@@ -55,6 +56,7 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 - **[CR] DTEL WERKS_D e LGORT_D — C1 RELEASED (09-followup/02-api-state-DTEL-*.txt)** — fonte: letto sul sistema S4H il 2026-12-10. Estratto: Utilizzabili in sviluppo cloud e key user, nessun successore. Perché conta per l'unità: i tipi di stabilimento e magazzino usati dai moduli sono rilasciati.
 
 Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 3578329, 3627152…) risultano nelle fonti lette ma il loro testo non è stato letto (me.sap.com non leggibile): vanno lette da una persona prima di decidere.
+- **[CR] CONFLITTO tra due fonti — CONVERSION_EXIT_MATN1_INPUT** — fonti: (1) sistema S4H, API_STATE (04-api-state-sap-objects.json), letto il 2026-12-10: CONVERSION_EXIT_MATN1_INPUT: C1 NOT_RELEASED; (2) Cloudification Repository on-premise (CR_DISCOVER-researcher-2-api.md): classicAPI, livello B. Regola del metodo (sap-clean-core-atc §4): per i dati di rilascio si legge il dataset della release del sistema (on-premise) e lo stato della nota 3627152; se ancora discordano si registra «conflitto» con le due fonti e i due livelli, mai il peggiore in silenzio. classicAPI (B) è una classificazione diversa dal contratto C1: si tiene il livello B del dataset della release, dichiarando il conflitto; livello alternativo C (nota 3627152 non letta, ATC non processato) → provvisorio. Il livello dell'unità resta C (per MARD/MARA). Perché conta: decide se questi tocchi valgono B o C.
 
 ## Rilievi ATC
 
@@ -71,6 +73,8 @@ Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 
 - **Strada — giustificazione:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (lettura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json.
 - **Aggiornamento dopo le letture 09-followup (2026-12-10):** Letto I_MaterialStock_2 (MatlWrhsStkQtyInMatlBaseUnit, da sommare, filtro InventoryStockType per libero e qualità): lacuna quantità chiusa. WERKS_D/LGORT_D rilasciati. Livello e percorso invariati.
 - **Dai fatti al livello e alla strada:** il livello oggi è C (provvisorio: ATC non processato; evidenza = stato di rilascio sul sistema e controllo di sintassi); il livello raggiungibile è A e la strada è ON_STACK_LEVEL_A. La strada on-stack a livello A presuppone un pacchetto ABAP Cloud approvato e la prova della versione linguistica (ipotesi, decisione comune ancora aperta).
+- **Dopo la revisione:** il conflitto su CONVERSION_EXIT_MATN1_INPUT non cambia il livello dell'unità (C).
+- **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
 
 ## Opzioni
 
@@ -119,6 +123,7 @@ Strade non punteggiate:
 - **D_ABAP_CLOUD_TARGET — Pacchetto ABAP Cloud di destinazione e versione linguistica** (stato OPEN; decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente). Domanda: Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard. Raccomandazione: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC.
 - **D_MATNR_LENGTH — Numero materiale esteso (40 caratteri)** (stato OPEN; decide: Responsabile dati base materiali con l'architetto). Domanda: Il numero materiale esteso sarà attivato (MATNR_EXTERNAL)? Il dominio custom ZNOVA_MATNR18 e il codice a 18 caratteri andrebbero allargati. Raccomandazione: STAY_18 finché non c'è un requisito di business; documentare il vincolo.
 - Non è un caso singolo: il programma sa portare avanti l'unità una volta prese le decisioni elencate.
+- **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
 
 ## Dubbi
 
@@ -127,3 +132,5 @@ Strade non punteggiate:
 - ATC non processato (ATC_NO_OBJECTS_PROCESSED): una persona deve verificare in transazione ATC perché la variante non processa oggetti.
 - Owner di business, utenti e frequenza d'uso non noti: servono SCMON/SUSG (decisione sui dati d'uso) o l'owner del processo.
 - Le note SAP citate non sono state lette per intero: serve una persona con accesso a me.sap.com.
+- **Dopo la revisione:** Attributo «remote-enabled» dei moduli: non verificato (TFDIR non leggibile).
+- **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).

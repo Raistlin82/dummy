@@ -9,7 +9,7 @@
   "levelReachable": "A",
   "route": "ON_STACK_LEVEL_A",
   "status": "TO_ADAPT",
-  "functional": "Processo: magazzino con lettori/scanner. Z_NOVA_MM_PLANT_STOCK restituisce giacenza libera e in controllo qualità di un materiale in uno stabilimento; Z_NOVA_MM_MATNR_INPUT converte il numero materiale dal formato esterno degli scanner (18 cifre) e verifica che esista in MARA. Chi li chiama: non noto (nessun chiamante statico; i moduli non sono remote-enabled nel sorgente letto, ma chiamanti dinamici o esterni non sono visibili). Impatto: il formato del numero materiale (18 contro 40 caratteri) dipende dalla (Numero materiale esteso (40 caratteri)).",
+  "functional": "Processo: magazzino con lettori/scanner. Z_NOVA_MM_PLANT_STOCK restituisce giacenza libera e in controllo qualità di un materiale in uno stabilimento; Z_NOVA_MM_MATNR_INPUT converte il numero materiale dal formato esterno degli scanner (18 cifre) e verifica che esista in MARA. Chi li chiama: non noto (nessun chiamante statico; i moduli non sono remote-enabled nel sorgente letto [superato: l'attributo di richiamo remoto dei moduli non è verificato (TFDIR non leggibile, il sorgente non lo riporta)], ma chiamanti dinamici o esterni non sono visibili). Impatto: il formato del numero materiale (18 contro 40 caratteri) dipende dalla (Numero materiale esteso (40 caratteri)).",
   "technical": "Due moduli funzione: Z_NOVA_MM_PLANT_STOCK (stock libero e in controllo qualità di materiale+stabilimento da MARD) e Z_NOVA_MM_MATNR_INPUT (conversione numero materiale dal formato dei lettori, controllo su MARA). 18 + 34 righe. Cloni: nessuno (cloneOf = null). Tocca: MARD, MARA; CONVERSION_EXIT_MATN1_INPUT; tipo ZNOVA_MATNR18.",
   "asIs": {
     "why": "Il livello di oggi è provvisorio: deriva dallo stato di rilascio degli oggetti SAP usati, letto sul sistema, e dal controllo di sintassi, perché l'analisi di qualità del codice non ha processato oggetti.",
@@ -124,12 +124,15 @@
     "kind": "ON_STACK",
     "why": "È la prima della classifica: Riscrittura in ABAP Cloud su viste e BDEF rilasciati."
   },
-  "reasoning": "Processo: magazzino con lettori/scanner. Z_NOVA_MM_PLANT_STOCK restituisce giacenza libera e in controllo qualità di un materiale in uno stabilimento; Z_NOVA_MM_MATNR_INPUT converte il numero materiale dal formato esterno degli scanner (18 cifre) e verifica che esista in MARA. Chi li chiama: non noto (nessun chiamante statico; i moduli non sono remote-enabled nel sorgente letto, ma chiamanti dinamici o esterni non sono visibili). Impatto: il formato del numero materiale (18 contro 40 caratteri) dipende dalla (Numero materiale esteso (40 caratteri)). Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte.",
+  "reasoning": "Processo: magazzino con lettori/scanner. Z_NOVA_MM_PLANT_STOCK restituisce giacenza libera e in controllo qualità di un materiale in uno stabilimento; Z_NOVA_MM_MATNR_INPUT converte il numero materiale dal formato esterno degli scanner (18 cifre) e verifica che esista in MARA. Chi li chiama: non noto (nessun chiamante statico; i moduli non sono remote-enabled nel sorgente letto [superato: l'attributo di richiamo remoto dei moduli non è verificato (TFDIR non leggibile, il sorgente non lo riporta)], ma chiamanti dinamici o esterni non sono visibili). Impatto: il formato del numero materiale (18 contro 40 caratteri) dipende dalla (Numero materiale esteso (40 caratteri)). Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte. Dopo la revisione: il conflitto su CONVERSION_EXIT_MATN1_INPUT non cambia il livello dell'unità, che resta C.",
   "unverified": [
     "Chi chiama i moduli (scanner dei magazzinieri? commento del 2º modulo: «formato esterno degli scanner»)",
     "Comportamento di CONVERSION_EXIT_MATN1_INPUT con MATNR a 18/40 (SI long material number)",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Conflitto tra fonti su CONVERSION_EXIT_MATN1_INPUT (sistema: non rilasciato; Cloudification Repository: classic API B): il livello dell'unità resta C.",
+    "Attributo «remote-enabled» dei moduli: non verificato (la tabella dei moduli non è leggibile).",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "sources": [
     "INVENTORY",
@@ -216,6 +219,14 @@
       "why": "i tipi di stabilimento e magazzino usati dai moduli sono rilasciati",
       "reread": false,
       "source": "letto sul sistema S4H il 2026-12-10"
+    },
+    {
+      "type": "CR",
+      "ref": "CONVERSION_EXIT_MATN1_INPUT — conflitto tra due fonti",
+      "says": "Sistema S4H (stato di rilascio letto): CONVERSION_EXIT_MATN1_INPUT: C1 NOT_RELEASED. Cloudification Repository (release on-premise): classic API, livello B. Conflitto dichiarato: per la regola del metodo si tiene il livello B della release; livello alternativo C. La nota SAP 3627152 non è stata letta e l'analisi ATC non ha processato oggetti: provvisorio. Il livello dell'unità resta C (per MARD/MARA).",
+      "why": "decide se questi tocchi valgono B o C.",
+      "reread": false,
+      "source": "letto sul sistema S4H il 2026-12-10; Cloudification Repository on-premise"
     }
   ],
   "alternatives": [
@@ -267,13 +278,19 @@
     "docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json",
     "docs/program/research/CR_DISCOVER/09-followup/fields-all.md",
     "docs/program/research/CR_DISCOVER/sap-reads-summary.md",
-    "docs/program/objects/MM_UTIL.md"
+    "docs/program/objects/MM_UTIL.md",
+    "docs/program/units.json",
+    "docs/program/objects.json",
+    "docs/program/assumptions.json"
   ],
   "doubts": [
     "Chi chiama i moduli (scanner dei magazzinieri? commento del 2º modulo: «formato esterno degli scanner»)",
     "Comportamento di CONVERSION_EXIT_MATN1_INPUT con MATNR a 18/40 (SI long material number)",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Conflitto tra fonti su CONVERSION_EXIT_MATN1_INPUT (sistema: non rilasciato; Cloudification Repository: classic API B): il livello dell'unità resta C.",
+    "Attributo «remote-enabled» dei moduli: non verificato (la tabella dei moduli non è leggibile).",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "review": null
 }

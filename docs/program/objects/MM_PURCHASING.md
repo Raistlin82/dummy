@@ -40,6 +40,7 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 | EKKO-BEDAT | I_PurchaseOrderAPI01.PurchaseOrderDate | letto nel DDL (09-followup/fields-all.md) |
 | EKKO-LOEKZ | I_PurchaseOrderAPI01.PurchasingDocumentDeletionCode | letto nel DDL (09-followup/fields-all.md) |
 | EKKO-BSTYP | non necessario: I_PurchaseOrderAPI01 contiene solo ordini d'acquisto | letto nel DDL (09-followup/fields-all.md) |
+- **Strumento dell'analisi (uso non reale):** oggetto nel piano di uno strumento dell'analisi che lo esegue dinamicamente (ZNOVA_USAGE_DRIVER, package ZNOVA_TOOLS, escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale. I dati d'uso vanno letti escludendo i job NOVA_USAGE_* e l'utente di prova (D_USAGE_DATA).
 
 ## Cosa dice SAP
 
@@ -57,6 +58,7 @@ Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 
 - **Priorità:** non disponibile (nessun finding ATC). La mappa «Usage of APIs» del blog SAP (community.sap.com ba-p/14186130) dice: lettura di tabella non rilasciata = warning, scrittura = errore, classic API = info; i livelli di questa unità sono dedotti da quella mappa.
 - **Quick fix SAP:** nessuna proposta (4 quick fix provati sugli avvisi di sintassi di altre unità, nessuna proposta: 02-quickfix-sample-on-syntax-warnings.json).
 - **Soluzione progettata (modello, successore o API rilasciata):** Lettura di EKKO non rilasciata: successore I_PurchaseOrderAPI01.
+- **Rilievo di codice (revisione):** SELECT … FOR ALL ENTRIES IN @it_vendors senza guardia (r. 22–27): con it_vendors vuota SAP ignora la condizione e legge tutti gli ordini aperti (comportamento e prestazioni). Nella riscrittura usare WHERE lifnr IN (SELECT…) / JOIN sulla vista rilasciata e trattare l'elenco vuoto esplicitamente.
 
 ## Ragionamento
 
@@ -64,6 +66,8 @@ Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 
 - **Strada — giustificazione:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (lettura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json.
 - **Aggiornamento dopo le letture 09-followup (2026-12-10):** Letti PurchaseOrder (chiave), Supplier, PurchaseOrderDate, PurchasingDocumentDeletionCode. La vista contiene solo ordini d'acquisto: il filtro BSTYP non serve. Nessuna lacuna.
 - **Dai fatti al livello e alla strada:** il livello oggi è C (provvisorio: ATC non processato; evidenza = stato di rilascio sul sistema e controllo di sintassi); il livello raggiungibile è A e la strada è ON_STACK_LEVEL_A. La strada on-stack a livello A presuppone un pacchetto ABAP Cloud approvato e la prova della versione linguistica (ipotesi, decisione comune ancora aperta).
+- **Dopo la revisione:** il rilievo FOR ALL ENTRIES senza guardia va gestito nella riscrittura (non cambia livello né strada).
+- **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
 
 ## Opzioni
 
@@ -111,6 +115,7 @@ Strade non punteggiate:
 
 - **D_ABAP_CLOUD_TARGET — Pacchetto ABAP Cloud di destinazione e versione linguistica** (stato OPEN; decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente). Domanda: Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard. Raccomandazione: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC.
 - Non è un caso singolo: il programma sa portare avanti l'unità una volta prese le decisioni elencate.
+- **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
 
 ## Dubbi
 
@@ -118,3 +123,4 @@ Strade non punteggiate:
 - ATC non processato (ATC_NO_OBJECTS_PROCESSED): una persona deve verificare in transazione ATC perché la variante non processa oggetti.
 - Owner di business, utenti e frequenza d'uso non noti: servono SCMON/SUSG (decisione sui dati d'uso) o l'owner del processo.
 - Le note SAP citate non sono state lette per intero: serve una persona con accesso a me.sap.com.
+- **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).

@@ -96,12 +96,13 @@
   },
   "firstVsSecond": "È l'unica opzione applicabile: l'unità è già a livello A, quindi mantenerla non costa nulla; le altre strade non portano un livello migliore.",
   "reversal": "Se il numero materiale esteso fosse attivato, i tipi a 18 caratteri andrebbero allargati insieme al codice che li usa; se l'ATC o la prova della versione linguistica trovassero rilievi, l'unità passerebbe all'on-stack.",
-  "reasoning": "Il livello di partenza viene dallo stato di rilascio degli oggetti usati, letto sul sistema, e dal controllo di sintassi, perché l'ATC non ha processato oggetti. Solo tipi DDIC custom e elementi di dati SAP generici (WERKS_D, LGORT_D) che l'ATC «Usage of APIs» non controlla (blog SAP ATC ba-p/14186130, letto 2026-12-10). WERKS_D e LGORT_D sono stati letti nel follow-up del 2026-12-10: C1 RELEASED (non più ipotesi). Provvisorio: ATC non processato; TTYP non accettato dall'ATC di ARC-1 nella lista oggetti. Nessun tocco non rilasciato: l'unità resta com'è.",
+  "reasoning": "Il livello di partenza viene dallo stato di rilascio degli oggetti usati, letto sul sistema, e dal controllo di sintassi, perché l'ATC non ha processato oggetti. Solo tipi DDIC custom e elementi di dati SAP generici (WERKS_D, LGORT_D) che l'ATC «Usage of APIs» non controlla (blog SAP ATC ba-p/14186130, letto 2026-12-10). WERKS_D e LGORT_D sono stati letti nel follow-up del 2026-12-10: C1 RELEASED (non più ipotesi). Provvisorio: ATC non processato; TTYP non accettato dall'ATC di ARC-1 nella lista oggetti. Nessun tocco non rilasciato: l'unità resta com'è. Dopo la revisione: l'unità dipende anche dalla decisione sul pacchetto ABAP Cloud (come le altre che restano a livello A): il livello A è provvisorio finché non si prova la versione linguistica.",
   "unverified": [
     "Se il numero materiale esteso (40 caratteri) sarà attivato: comportamento del dominio custom a 18 e di CONVERSION_EXIT_MATN1_INPUT non verificato.",
     "ATC non processato; il tipo tabella ZNOVA_TT_MATKEY non è accettato dall'ATC di ARC-1 nella lista oggetti (provato da solo).",
     "ATC con la variante di valutazione: 0 oggetti processati, rilievi sconosciuti (non zero)",
-    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)"
+    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)",
+    "Il tipo di riga dei tipi tabella non è stato letto e gli elementi di dati classici (mandante, ecc.) non sono verificati: il livello A è quello dell'unità ed è provvisorio."
   ],
   "sources": [
     "INVENTORY",
@@ -140,7 +141,8 @@
   "status": "NO_CHANGE",
   "alternatives": "Nessuna: già A. Da provare con ATC e versione linguistica.",
   "decisions": [
-    "D_MATNR_LENGTH"
+    "D_MATNR_LENGTH",
+    "D_ABAP_CLOUD_TARGET"
   ],
   "firstOption": "Mantenere com'è (già livello A, nessuna azione)",
   "firstOptionCode": "A_RETAIN",
@@ -159,10 +161,11 @@
       }
     }
   ],
-  "evidence": "Solo tipi DDIC custom e elementi di dati SAP generici (WERKS_D, LGORT_D) che l'ATC «Usage of APIs» non controlla (blog SAP ATC ba-p/14186130, letto 2026-12-10). WERKS_D e LGORT_D sono stati letti nel follow-up del 2026-12-10: C1 RELEASED (non più ipotesi). Provvisorio: ATC non processato; TTYP non accettato dall'ATC di ARC-1 nella lista oggetti. Fonti: docs/program/estimate/ZNOVA.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova/znova_matnr18.doma.xml, znova/znova_matnr18.dtel.xml, znova/znova_doc_key.doma.xml, znova/znova_doc_key.dtel.xml, znova/znova_s_matkey.tabl.xml, TTYP ZNOVA_TT_MATKEY",
+  "evidence": "Solo tipi DDIC custom e elementi di dati SAP generici (WERKS_D, LGORT_D) che l'ATC «Usage of APIs» non controlla (blog SAP ATC ba-p/14186130, letto 2026-12-10). WERKS_D e LGORT_D sono stati letti nel follow-up del 2026-12-10: C1 RELEASED (non più ipotesi). Provvisorio: ATC non processato; TTYP non accettato dall'ATC di ARC-1 nella lista oggetti. Fonti: docs/program/estimate/ZNOVA.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova/znova_matnr18.doma.xml, znova/znova_matnr18.dtel.xml, znova/znova_doc_key.doma.xml, znova/znova_doc_key.dtel.xml, znova/znova_s_matkey.tabl.xml, TTYP ZNOVA_TT_MATKEY; correzioni dopo la revisione: docs/program/units.json; docs/program/objects.json; docs/program/decisions.json",
   "doubts": [
     "Se il numero materiale esteso (40 caratteri) sarà attivato: comportamento del dominio custom a 18 e di CONVERSION_EXIT_MATN1_INPUT non verificato.",
-    "ATC non processato; il tipo tabella ZNOVA_TT_MATKEY non è accettato dall'ATC di ARC-1 nella lista oggetti (provato da solo)."
+    "ATC non processato; il tipo tabella ZNOVA_TT_MATKEY non è accettato dall'ATC di ARC-1 nella lista oggetti (provato da solo).",
+    "Il tipo di riga dei tipi tabella non è stato letto e gli elementi di dati classici (mandante, ecc.) non sono verificati: il livello A è quello dell'unità ed è provvisorio."
   ],
   "review": null
 }

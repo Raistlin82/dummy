@@ -14,7 +14,8 @@
   "asIs": {
     "why": "BAPI_SALESORDER_CREATEFROMDAT2: C1 NOT_TO_BE_RELEASED, successore BDEF I_SALESORDERTP (04-api-state; Cloudification Repository: C); GUI_UPLOAD: B; BAPI_TRANSACTION_COMMIT: A. Livello peggiore C. Nota: BAPI_SALESORDER_CHANGE (stesso gruppo) è B: classificazione diversa nello stesso gruppo funzioni, già segnalata dal ricercatore.",
     "findings": [
-      "BAPI C (notToBeReleased); GUI_UPLOAD B."
+      "BAPI C (notToBeReleased); GUI_UPLOAD B.",
+      "I tipi di dati SAP non rilasciati usati (strutture BAPI, tipi di testo e di file) sono registrati ma non determinano il livello: il controllo di qualità del codice non li verifica; il livello viene dagli oggetti eseguibili."
     ]
   },
   "toBe": {
@@ -278,15 +279,26 @@
       "why": "Spiega perché la UI del report va riprogettata e non solo la lettura dei dati.",
       "reread": false,
       "source": "letto dal ricercatore il 2026-12-10 (researcher-1 §3 e researcher-3 §1); riferimento a D_UI_REPORTS: da verificare nella pagina"
+    },
+    {
+      "type": "CR",
+      "ref": "GUI_UPLOAD — conflitto tra due fonti",
+      "says": "Sistema S4H (stato di rilascio letto): GUI_UPLOAD: C1 NOT_RELEASED. Cloudification Repository (release on-premise): classic API, livello B. Conflitto dichiarato: per la regola del metodo si tiene il livello B della release; livello alternativo C. La nota SAP 3627152 non è stata letta e l'analisi ATC non ha processato oggetti: provvisorio. Il livello dell'unità resta C per BAPI_SALESORDER_CREATEFROMDAT2 (sistema C1 NOT_TO_BE_RELEASED e Cloudification Repository notToBeReleased: fonti concordi).",
+      "why": "decide se questi tocchi valgono B o C.",
+      "reread": false,
+      "source": "letto sul sistema S4H il 2026-12-10; Cloudification Repository on-premise"
     }
   ],
-  "reasoning": "BAPI_SALESORDER_CREATEFROMDAT2: C1 NOT_TO_BE_RELEASED, successore BDEF I_SALESORDERTP (04-api-state; Cloudification Repository: C); GUI_UPLOAD: B; BAPI_TRANSACTION_COMMIT: A. Livello peggiore C. Nota: BAPI_SALESORDER_CHANGE (stesso gruppo) è B: classificazione diversa nello stesso gruppo funzioni, già segnalata dal ricercatore. Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (scrittura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi.",
+  "reasoning": "BAPI_SALESORDER_CREATEFROMDAT2: C1 NOT_TO_BE_RELEASED, successore BDEF I_SALESORDERTP (04-api-state; Cloudification Repository: C); GUI_UPLOAD: B; BAPI_TRANSACTION_COMMIT: A. Livello peggiore C. Nota: BAPI_SALESORDER_CHANGE (stesso gruppo) è B: classificazione diversa nello stesso gruppo funzioni, già segnalata dal ricercatore. Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (scrittura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Dopo la revisione: il conflitto su GUI_UPLOAD non cambia il livello dell'unità, che resta C per la BAPI di creazione ordine (fonti concordi).",
   "unverified": [
     "Copertura campi della BAPI nel BDEF (tipo ordine, org. commerciale, partner AG, posizioni, schedulazioni): da confermare in plan",
     "ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT: 0 oggetti processati (ATC_NO_OBJECTS_PROCESSED): rilievi sconosciuti, livello di partenza provvisorio; serve un ATC riuscito",
     "Dati d'uso (SCMON/SUSG non attivi): utenti e frequenza non noti",
     "Owner di business non noto",
-    "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)"
+    "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)",
+    "Conflitto su GUI_UPLOAD (sistema: non rilasciato; Cloudification Repository: classic API B): il livello dell'unità resta C per la BAPI di creazione ordine, concorde.",
+    "Numero materiale a 18 caratteri passato alla BAPI: dipende dalla decisione sul numero materiale esteso (40 caratteri).",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "sources": [
     "INVENTORY",
@@ -297,7 +309,8 @@
   ],
   "decisions": [
     "D_ABAP_CLOUD_TARGET",
-    "D_UI_REPORTS"
+    "D_UI_REPORTS",
+    "D_MATNR_LENGTH"
   ],
   "alternatives": "WRAPPER_CLASSIC non applicabile (BAPI C); B_KEEP_PRIVATE non raggiungibile (la BAPI è C); STANDARD_FIRST: API standard di creazione ordini dall'e-shop (non verificata); SIDE_BY_SIDE scartato.",
   "firstOption": "Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5",
@@ -347,14 +360,21 @@
     "docs/program/estimate/ZNOVA_SD.md",
     "docs/program/research/CR_DISCOVER/04-sap-objects-by-custom-object.json",
     "docs/program/research/CR_DISCOVER/09-followup/fields-all.md",
-    ".nova-work/abap-mirror/S4H/src/znova_sd/znova_sd_order_upload.prog.abap"
+    ".nova-work/abap-mirror/S4H/src/znova_sd/znova_sd_order_upload.prog.abap",
+    "docs/program/units.json",
+    "docs/program/objects.json",
+    "docs/program/decisions.json",
+    "docs/program/assumptions.json"
   ],
   "doubts": [
     "Copertura campi della BAPI nel BDEF (tipo ordine, org. commerciale, partner AG, posizioni, schedulazioni): da confermare in plan",
     "ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT: 0 oggetti processati (ATC_NO_OBJECTS_PROCESSED): rilievi sconosciuti, livello di partenza provvisorio; serve un ATC riuscito",
     "Dati d'uso (SCMON/SUSG non attivi): utenti e frequenza non noti",
     "Owner di business non noto",
-    "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)"
+    "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)",
+    "Conflitto su GUI_UPLOAD (sistema: non rilasciato; Cloudification Repository: classic API B): il livello dell'unità resta C per la BAPI di creazione ordine, concorde.",
+    "Numero materiale a 18 caratteri passato alla BAPI: dipende dalla decisione sul numero materiale esteso (40 caratteri).",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "review": null
 }

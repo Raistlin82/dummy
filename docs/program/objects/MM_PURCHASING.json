@@ -14,7 +14,8 @@
   "asIs": {
     "why": "Il livello di oggi è provvisorio: deriva dallo stato di rilascio degli oggetti SAP usati, letto sul sistema, e dal controllo di sintassi, perché l'analisi di qualità del codice non ha processato oggetti.",
     "findings": [
-      "EKKO non rilasciata."
+      "EKKO non rilasciata.",
+      "Rilievo di codice: la lettura per elenco di fornitori non ha una guardia per l'elenco vuoto; con l'elenco vuoto legge tutti gli ordini aperti (comportamento e prestazioni). Nella riscrittura va trattato esplicitamente."
     ]
   },
   "toBe": {
@@ -122,11 +123,12 @@
     "kind": "ON_STACK",
     "why": "È la prima della classifica: Riscrittura in ABAP Cloud su viste e BDEF rilasciati."
   },
-  "reasoning": "Processo: acquisti. La classe restituisce gli ordini d'acquisto aperti (non cancellati, categoria F) di un elenco di fornitori, letti da EKKO con FOR ALL ENTRIES. Chi la usa: non noto (nessun chiamante statico). Impatto: lettura sola, nessuna scrittura sui dati di acquisto. Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte.",
+  "reasoning": "Processo: acquisti. La classe restituisce gli ordini d'acquisto aperti (non cancellati, categoria F) di un elenco di fornitori, letti da EKKO con FOR ALL ENTRIES. Chi la usa: non noto (nessun chiamante statico). Impatto: lettura sola, nessuna scrittura sui dati di acquisto. Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte. Dopo la revisione: il rilievo sulla lettura senza guardia va gestito nella riscrittura; non cambia livello né strada.",
   "unverified": [
     "Nomi dei campi chiave di I_PurchaseOrderAPI01 (il parser li omette)",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "sources": [
     "INVENTORY",
@@ -209,12 +211,15 @@
     "docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json",
     "docs/program/research/CR_DISCOVER/09-followup/fields-all.md",
     "docs/program/research/CR_DISCOVER/sap-reads-summary.md",
-    "docs/program/objects/MM_PURCHASING.md"
+    "docs/program/objects/MM_PURCHASING.md",
+    "docs/program/units.json",
+    "docs/program/objects.json"
   ],
   "doubts": [
     "Nomi dei campi chiave di I_PurchaseOrderAPI01 (il parser li omette)",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "review": null
 }

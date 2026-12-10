@@ -3,7 +3,7 @@
 - **Unità:** FI_CUSTOMER_ITEMS
 - **Oggetti:** `CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS`, `INTF ZIF_NOVA_FI_ITEMS`
 - **Package:** ZNOVA_FI
-- **Livello oggi → raggiungibile:** Unknown → A (A con I_OperationalAcctgDocItem (ClearingDate, Customer, AmountInCompanyCodeCurrency)) — livello di partenza provvisorio (ATC non processato)
+- **Livello oggi → raggiungibile:** Unknown → A (A con I_OperationalAcctgDocItem (ClearingDate, Customer, AmountInCompanyCodeCurrency)) — livello di partenza provvisorio (ATC non processato) — **Dopo la revisione:** Unknown con peggiore noto provvisorio C (regola unica per i 4 Unknown).
 - **Strada:** `ON_STACK_LEVEL_A`
 - **Stato nel registro:** TO_ADAPT
 - **Decisioni comuni:** D_ABAP_CLOUD_TARGET
@@ -31,6 +31,7 @@ Impatti: la lettura delle partite compensate usa l'anno solare (SY-DATUM meno un
 - **Chiamanti e dipendenze (where-used):** L'interfaccia ZIF_NOVA_FI_ITEMS ha come unica implementazione la classe; nessun chiamante della classe (07-usages). Il where-used non è un inventario completo (chiamate dinamiche, RFC esterne, job e transazioni non compaiono; la ricerca nel sorgente non è supportata dal backend).
 - **Righe lette:** `znova_fi/zcl_nova_fi_customer_items.clas.abap` (26 righe); `znova_fi/zif_nova_fi_items.intf.abap` (15 righe) (copia locale in `.nova-work/abap-mirror/S4H/src/`).
 - **Cloni dello standard:** nessuno (cloneOf = null).
+- **Strumento dell'analisi (uso non reale):** oggetto nel piano di uno strumento dell'analisi che lo esegue dinamicamente (ZNOVA_USAGE_DRIVER, package ZNOVA_TOOLS, escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale. I dati d'uso vanno letti escludendo i job NOVA_USAGE_* e l'utente di prova (D_USAGE_DATA).
 
 ## Cosa dice SAP (una voce per fonte)
 
@@ -66,6 +67,7 @@ Impatti: la lettura delle partite compensate usa l'anno solare (SY-DATUM meno un
   - Fonte e data: letto dal ricercatore il 2026-12-10
   - Estratto: La versione linguistica «ABAP for Cloud Development» limita le istruzioni e gli oggetti utilizzabili.
   - Perché conta per l'unità: Il codice del cliente è in ABAP Standard: il livello A on-stack richiede un pacchetto con questa versione linguistica.
+- **[CR] BSID/BSAD — nessuna evidenza di stato di rilascio** — fonte: sistema S4H (nessun contratto API) e Cloudification Repository (nessun record), letto il 2026-12-10. L'avviso SELECT(533) non è uno stato di rilascio. Perché conta: livello Unknown, peggiore noto provvisorio C.
 
 ## Rilievi ATC (check e messaggio, priorità, quick fix, soluzione progettata)
 
@@ -87,6 +89,7 @@ Impatti: la lettura delle partite compensate usa l'anno solare (SY-DATUM meno un
 | BSID-DMBTR | I_OperationalAcctgDocItem.AmountInCompanyCodeCurrency | letto nel DDL (09-followup/fields-all.md) |
 | BSID-* | I_OperationalAcctgDocItem con ClearingDate vuota (partite aperte); compensazione: ClearingJournalEntry (ClearingAccountingDocument è DEPRECATO) | letto nel DDL (09-followup/fields-all.md) |
 | BSAD-* | I_OperationalAcctgDocItem con ClearingDate valorizzata; usare ClearingJournalEntry e ClearingJournalEntryFiscalYear (i campi ClearingAccountingDocument/ClearingDocFiscalYear sono deprecati) | letto nel DDL (09-followup/fields-all.md) |
+- **Livello di partenza:** Unknown con peggiore noto provvisorio C; SELECT(533) non è uno stato di rilascio.
 
 
 ## Ragionamento (dai fatti e dalle fonti al livello e alla strada)
@@ -96,6 +99,8 @@ Impatti: la lettura delle partite compensate usa l'anno solare (SY-DATUM meno un
 3. **Livello raggiungibile: A.** A con I_OperationalAcctgDocItem (ClearingDate, Customer, AmountInCompanyCodeCurrency). Aggiornamento dopo le letture di follow-up: Partite compensate: usare ClearingJournalEntry/ClearingJournalEntryFiscalYear; ClearingAccountingDocument e ClearingDocFiscalYear sono DEPRECATI nella vista. Il livello di partenza resta Unknown (BSID/BSAD senza contratti API).
 4. **Strada.** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (lettura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json. (Percorso letto a mano dalla matrice delle decisioni: il resolver non è stato eseguito.)
 5. **Cosa lo rende provvisorio.** ATC non processato; nessun pacchetto ABAP Cloud approvato; nessun dato d'uso; owner non noto.
+- **Dopo la revisione (regola unica per i 4 Unknown: FI_CUSTOMER_ITEMS, FI_OPEN_ITEMS, FI_VENDOR_AGING, MM_MASS_CHANGE):** «Unknown (peggiore noto provvisorio C)». BSxx senza contratto API sul sistema e senza record nel Cloudification Repository = nessuna evidenza di stato di rilascio; l'avviso di sintassi SELECT(533) «Use the associated entity X_VIEW» non è uno stato di rilascio. Diverso da MKPF/MSEG/MARD/MBEW (avviso G2L): lì il sistema dà uno stato esplicito → C.
+- **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
 
 ## Opzioni (punteggi 1–5, 5 = migliore; nessun peso; ordinale: la prima è la firstOption)
 
@@ -147,6 +152,7 @@ Impatti: la lettura delle partite compensate usa l'anno solare (SY-DATUM meno un
 - **D_ABAP_CLOUD_TARGET** — Pacchetto ABAP Cloud di destinazione e versione linguistica (stato: OPEN). Domanda: Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard. Raccomandazione dell'analisi: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC. Chi decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente.
 
 L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori dal programma; va in wave dopo le decisioni indicate.
+- **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
 
 ## Dubbi (cosa non si è potuto verificare e cosa servirebbe)
 
@@ -158,3 +164,4 @@ L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori
 - Il pacchetto ABAP Cloud di destinazione non esiste/non è approvato. **Per verificarlo:** decisione comune sul pacchetto, con Basis e responsabile sviluppo.
 
 **Aggiornamento dopo le letture di follow-up (2026-12-10):** Partite compensate: usare ClearingJournalEntry/ClearingJournalEntryFiscalYear; ClearingAccountingDocument e ClearingDocFiscalYear sono DEPRECATI nella vista. Il livello di partenza resta Unknown (BSID/BSAD senza contratti API).
+- **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).

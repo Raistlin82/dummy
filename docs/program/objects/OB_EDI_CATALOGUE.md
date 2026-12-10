@@ -21,6 +21,8 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 - **Processo di business, uso e impatti:** Processo: vendite, invio del catalogo prezzi al portale di un gruppo d'acquisto (2006). Il commento dell'intestazione dice: «2019-01-31 portal switched off (do not schedule)». Il report costruisce il catalogo (prezzi da A004+KONP mappati dalla classe), scrive il file con GUI_DOWNLOAD e registra l'esecuzione in ZNOVA_OBEDILOG; legge anche KONV per le maggiorazioni. Chi lo usava: non noto. Impatto: se il portale è davvero spento nessun processo dipende da questo catalogo (segnale di non uso, non prova).
 - **Owner e utenti:** owner di business non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20); utenti e frequenza d'uso non noti (nessun SCMON/SUSG). Mancano: Dati d'uso (SUSG) e job schedulati (non visibili).
 - **Segnali di non uso (non prova):** Segnali di non uso: commento del report «2019-01-31 portal switched off (do not schedule)»; commento del modulo «switched off in 2019»; Z_NOVA_OB_EDI_BUILD/SEND chiamati solo dal report dell'unità, il report non ha chiamanti (07-usages, parts-raw); versione unica 2026-11-20 (06-versions/PROG-ZNOVA_OB_EDI_EXPORT.json); controllo di sintassi senza errori; nessun SCMON/SUSG. Il package ZNOVA_OBSOLETE descrive «old programs, never executed»: è solo la descrizione, non una prova.
+- **Findings per oggetto:** ZNOVA_OBEDILOG è una tabella custom i cui elementi di dati (MANDT, ecc.) non sono verificati: il livello C è quello dell'unità, non dell'oggetto.
+- **Segnali di non uso — correzione dopo la revisione:** i segnali sono DEBOLI e non discriminanti: «nessun chiamante statico» vale per quasi tutto il perimetro (tutti i 28 report e le 15 classi applicative) e non contribuisce; le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e non sono prova; il controllo di sintassi passa per tutti. Resta un'ipotesi da verificare nel decommissioning, non un esito. Segnali specifici veri: commento «2019-01-31 portal switched off (do not schedule)» (testo del codice, non verificato altrove).
 
 ## Codice e where-used (struttura, tabelle, chiamate, dipendenze, chiamanti, righe lette)
 
@@ -63,6 +65,8 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 - **[GUIDE] SAP Custom Code Migration Guide for SAP S/4HANA 2025.000 (help.sap.com, PDF 2025-10-08) e learning.sap.com «Collecting Usage Data for Custom Code»** — fonte: letto il 2026-12-10 (solo snippet di ricerca: il PDF non è stato aperto). Estratto: Lo scope del custom code si basa su dati d'uso (SUSG, oppure Solution Manager 7.2 SP8+); SAP raccomanda di attivare SUSG in produzione; l'app Custom Code Migration può generare il trasporto di cancellazione. Perché conta per l'unità: senza dati d'uso non c'è prova di non uso: il ritiro si decide con lo scope, non dall'assenza di dati.
 
 Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 3578329, 3627152…) risultano nelle fonti lette ma il loro testo non è stato letto (me.sap.com non leggibile): vanno lette da una persona prima di decidere.
+- **[CR] CONFLITTO tra due fonti — GUI_DOWNLOAD** — fonti: (1) sistema S4H, API_STATE (04-api-state-sap-objects.json), letto il 2026-12-10: GUI_DOWNLOAD: C1 NOT_RELEASED; (2) Cloudification Repository on-premise (CR_DISCOVER-researcher-2-api.md): classicAPI, livello B. Regola del metodo (sap-clean-core-atc §4): per i dati di rilascio si legge il dataset della release del sistema (on-premise) e lo stato della nota 3627152; se ancora discordano si registra «conflitto» con le due fonti e i due livelli, mai il peggiore in silenzio. classicAPI (B) è una classificazione diversa dal contratto C1: si tiene il livello B del dataset della release, dichiarando il conflitto; livello alternativo C (nota 3627152 non letta, ATC non processato) → provvisorio. Il livello dell'unità resta C (per KONV/A004/KONP). Perché conta: decide se questi tocchi valgono B o C.
+- **Segnale specifico:** commento «2019-01-31 portal switched off (do not schedule)» (testo del codice, non verificato altrove).
 
 ## Rilievi ATC
 
@@ -81,6 +85,8 @@ Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 
 - **Se mantenuto:** livello raggiungibile A (vedi sopra); i tocchi e la mappa campi valgono come piano di riserva.
 - **Aggiornamento dopo le letture 09-followup (2026-12-10):** I_SlsPrcgConditionRecord non espone i campi della chiave di accesso (cliente, materiale, org. commerciale come in A004): lacuna reale per il piano di riserva (se mantenuto); ConditionType e ConditionRateValue ci sono.
 - **Dai fatti al livello e alla strada:** il livello oggi è C (provvisorio: ATC non processato; evidenza = stato di rilascio sul sistema e controllo di sintassi); il livello raggiungibile è Removed e la strada è ANY_TO_REMOVED. Il ritiro è un candidato alla verifica nel programma di decommissioning: i segnali di non uso non sono una prova e nessun dato d'uso (SCMON/SUSG) è disponibile.
+- **Dopo la revisione:** il conflitto su GUI_DOWNLOAD non cambia il livello dell'unità (C).
+- **Dopo la revisione:** candidato al ritiro con segnali deboli esplicitati; l'elenco dei candidati è un'ipotesi da verificare nel decommissioning.
 
 ## Opzioni
 
@@ -145,3 +151,4 @@ Strade non punteggiate:
 - ATC non processato (ATC_NO_OBJECTS_PROCESSED): una persona deve verificare in transazione ATC perché la variante non processa oggetti.
 - Owner di business, utenti e frequenza d'uso non noti: servono SCMON/SUSG (decisione sui dati d'uso) o l'owner del processo.
 - Le note SAP citate non sono state lette per intero: serve una persona con accesso a me.sap.com.
+- **Dopo la revisione:** Segnali di non uso deboli e non discriminanti (vedi la correzione dopo la revisione): il candidato al ritiro è un'ipotesi da verificare.

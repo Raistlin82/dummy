@@ -10,7 +10,7 @@
   "asIs": {
     "why": "Oggi è a livello C. Legge o scrive oggetti SAP non rilasciati (tabelle o funzioni interne), per i quali SAP indica un successore. Il livello è provvisorio: l'ATC non ha processato oggetti.",
     "findings": [
-      "PROG ZNOVA_FI_YEAR_END_CLOSE, r. 17–23: Lettura di BKPF: C1 NOT_TO_BE_RELEASED, successore I_JOURNALENTRY; livello C. BSTAT non ha un campo diretto nel successore. Interfaccia classica (PARAMETERS, WRITE)."
+      "PROG ZNOVA_FI_YEAR_END_CLOSE, r. 17–23: Lettura di BKPF: C1 NOT_TO_BE_RELEASED, successore I_JOURNALENTRY; livello C. BSTAT non ha un campo diretto nel successore [superato: BKPF-BSTAT → I_JournalEntry.AccountingDocumentCategory (lacuna chiusa come mappatura); resta da verificare la semantica del valore 'V' (documento parcheggiato)]. Interfaccia classica (PARAMETERS, WRITE)."
     ]
   },
   "toBe": {
@@ -182,13 +182,14 @@
   },
   "firstVsSecond": "abap2UI5 passa avanti perché costa meno (impegno e costo migliori) per un report interno piccolo, in linea con la raccomandazione della decisione sull'interfaccia dei report; RAP e Fiori elements è migliore sul livello, sulla sostenibilità e sull'impatto per il business. La distanza tra le due è corta: con i pesi fissi del metodo la seconda può superare la prima. Il side-by-side è dietro su impegno, dipendenze e costo.",
   "reversal": "Se Basis non potesse installare abap2UI5 in un pacchetto trasportabile, o se l'ATC sul codice dell'app non lo desse a livello A, RAP e Fiori elements passerebbe avanti. Se una funzione standard SAP che copre il bisogno fosse provata con una fonte, il ritorno allo standard diventerebbe valutabile e il codice custom andrebbe al decommissioning. Se nascessero requisiti di utenti non SAP, più sistemi o cadenza indipendente, il side-by-side diventerebbe confrontabile.",
-  "reasoning": "Il livello di partenza viene dallo stato di rilascio degli oggetti usati, letto sul sistema, e dal controllo di sintassi, perché l'ATC non ha processato oggetti. BKPF: C1 NOT_TO_BE_RELEASED, successore I_JOURNALENTRY. Lettura → C. Nessun errore di sintassi. La strada on-stack a livello A è la prima perché i dati sono in S/4HANA e i successori sono rilasciati.",
+  "reasoning": "Il livello di partenza viene dallo stato di rilascio degli oggetti usati, letto sul sistema, e dal controllo di sintassi, perché l'ATC non ha processato oggetti. BKPF: C1 NOT_TO_BE_RELEASED, successore I_JOURNALENTRY. Lettura → C. Nessun errore di sintassi. La strada on-stack a livello A è la prima perché i dati sono in S/4HANA e i successori sono rilasciati. Dopo la revisione: la lacuna sul campo di stato è chiusa come mappatura (AccountingDocumentCategory); resta da verificare il significato del valore «parcheggiato».",
   "unverified": [
     "Dove vivono i documenti parcheggiati in S/4HANA 2025 e quale vista li espone (lacuna su BSTAT = V).",
     "Parità con FBV0 (gestione documenti parcheggiati): ipotesi, nessuna fonte letta.",
     "Uso annuale dichiarato nel commento del 2004: nessun dato d'uso lo conferma.",
     "ATC con la variante di valutazione: 0 oggetti processati, rilievi sconosciuti (non zero)",
-    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)"
+    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)",
+    "Significato del valore «parcheggiato» del campo di stato e se i documenti parcheggiati sono esposti dalla vista rilasciata."
   ],
   "sources": [
     "INVENTORY",
@@ -237,7 +238,7 @@
     {
       "type": "CR",
       "ref": "I_JOURNALENTRY, campi dei documenti parcheggiati (DDL letto nel follow-up) — letto sul sistema S4H il 2026-12-10",
-      "says": "Espone ParkedByUser e JournalEntryReprocessingStatus; nessun campo diretto per BKPF-BSTAT = V.",
+      "says": "Espone ParkedByUser e JournalEntryReprocessingStatus; nessun campo diretto [superato: BSTAT → I_JournalEntry.AccountingDocumentCategory] per BKPF-BSTAT = V.",
       "why": "Mostra la lacuna di campo da chiudere prima della riscrittura.",
       "reread": false
     },
@@ -254,6 +255,14 @@
       "says": "La versione linguistica «ABAP for Cloud Development» limita le istruzioni e gli oggetti utilizzabili.",
       "why": "Il codice del cliente è in ABAP Standard: il livello A on-stack richiede un pacchetto con questa versione linguistica.",
       "reread": false
+    },
+    {
+      "type": "CR",
+      "ref": "BKPF-BSTAT → I_JournalEntry.AccountingDocumentCategory",
+      "says": "Il campo di stato del documento ha un corrispondente nella vista rilasciata (AccountingDocumentCategory): la lacuna «nessun campo diretto» è chiusa come mappatura.",
+      "why": "copertura del campo di stato nella riscrittura; resta da verificare la semantica del valore «parcheggiato» e se i documenti parcheggiati sono esposti.",
+      "reread": false,
+      "source": "letto sul sistema S4H il 2026-12-10"
     }
   ],
   "levelNow": "C",
@@ -308,11 +317,12 @@
       }
     }
   ],
-  "evidence": "BKPF: C1 NOT_TO_BE_RELEASED, successore I_JOURNALENTRY. Lettura → C. Nessun errore di sintassi. Fonti: docs/program/estimate/ZNOVA_FI.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova_fi/znova_fi_year_end_close.prog.abap",
+  "evidence": "BKPF: C1 NOT_TO_BE_RELEASED, successore I_JOURNALENTRY. Lettura → C. Nessun errore di sintassi. Fonti: docs/program/estimate/ZNOVA_FI.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova_fi/znova_fi_year_end_close.prog.abap; correzioni dopo la revisione: docs/program/units.json; docs/program/objects.json",
   "doubts": [
     "Dove vivono i documenti parcheggiati in S/4HANA 2025 e quale vista li espone (lacuna su BSTAT = V).",
     "Parità con FBV0 (gestione documenti parcheggiati): ipotesi, nessuna fonte letta.",
-    "Uso annuale dichiarato nel commento del 2004: nessun dato d'uso lo conferma."
+    "Uso annuale dichiarato nel commento del 2004: nessun dato d'uso lo conferma.",
+    "Significato del valore «parcheggiato» del campo di stato e se i documenti parcheggiati sono esposti dalla vista rilasciata."
   ],
   "review": null
 }

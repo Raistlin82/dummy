@@ -55,7 +55,7 @@ Impatti: supporta la chiusura annuale: nella versione nuova serve il corrisponde
   - Perché conta per l'unità: Conferma che la tabella usata dall'unità non è rilasciata e indica il successore da usare.
 - **[CR] I_JOURNALENTRY, campi dei documenti parcheggiati (DDL letto nel follow-up)**
   - Fonte e data: letto sul sistema S4H il 2026-12-10
-  - Estratto: Espone ParkedByUser e JournalEntryReprocessingStatus; nessun campo diretto per BKPF-BSTAT = V.
+  - Estratto: Espone ParkedByUser e JournalEntryReprocessingStatus; nessun campo diretto [**superato:** BSTAT → I_JournalEntry.AccountingDocumentCategory] per BKPF-BSTAT = V.
   - Perché conta per l'unità: Mostra la lacuna di campo da chiudere prima della riscrittura.
 - **[NOTE] Nota SAP 3752345 (richiede 3762392), quick fix del check «Usage of APIs»**
   - Fonte e data: citata nel blog ATC ba-p/14186130 del 26/08/2025, letta dal ricercatore il 2026-12-10; la nota su me.sap.com non è leggibile
@@ -65,6 +65,7 @@ Impatti: supporta la chiusura annuale: nella versione nuova serve il corrisponde
   - Fonte e data: letto dal ricercatore il 2026-12-10
   - Estratto: La versione linguistica «ABAP for Cloud Development» limita le istruzioni e gli oggetti utilizzabili.
   - Perché conta per l'unità: Il codice del cliente è in ABAP Standard: il livello A on-stack richiede un pacchetto con questa versione linguistica.
+- **[CR] BKPF-BSTAT → I_JournalEntry.AccountingDocumentCategory** — fonte: letto sul sistema S4H (elenco campi di I_JOURNALENTRY; in I_OperationalAcctgDocItem l'alias AccountingDocumentCategory ← P_BSEG_COM.h_bstat). Lacuna BSTAT chiusa come mappatura (SUPERATO «nessun campo diretto»); da verificare la semantica del valore 'V' e se i documenti parcheggiati sono esposti da I_JournalEntry. Perché conta: copertura del campo di stato nella riscrittura.
 
 ## Rilievi ATC (check e messaggio, priorità, quick fix, soluzione progettata)
 
@@ -72,7 +73,7 @@ Impatti: supporta la chiusura annuale: nella versione nuova serve il corrisponde
 
 | Dove | Check e messaggio (rilievo dal codice, non ATC) | Priorità | Quick fix | Soluzione progettata |
 |---|---|---|---|---|
-| PROG ZNOVA_FI_YEAR_END_CLOSE, r. 17–23 | Lettura di BKPF: C1 NOT_TO_BE_RELEASED, successore I_JOURNALENTRY; livello C. BSTAT non ha un campo diretto nel successore. Interfaccia classica (PARAMETERS, WRITE). | non assegnata (ATC non eseguito) | nessuno proposto | Pattern: SELECT su I_JournalEntry filtrando i documenti parcheggiati con ParkedByUser / JournalEntryReprocessingStatus (semantica da confermare). Successore: I_JournalEntry (C1 RELEASED). |
+| PROG ZNOVA_FI_YEAR_END_CLOSE, r. 17–23 | Lettura di BKPF: C1 NOT_TO_BE_RELEASED, successore I_JOURNALENTRY; livello C. BSTAT non ha un campo diretto nel successore [**superato:** BKPF-BSTAT → I_JournalEntry.AccountingDocumentCategory (lacuna chiusa come mappatura); resta da verificare la semantica del valore 'V' (documento parcheggiato)]. Interfaccia classica (PARAMETERS, WRITE). | non assegnata (ATC non eseguito) | nessuno proposto | Pattern: SELECT su I_JournalEntry filtrando i documenti parcheggiati con ParkedByUser / JournalEntryReprocessingStatus (semantica da confermare). Successore: I_JournalEntry (C1 RELEASED). |
 
 ### Mappa campo per campo (tabella → successore)
 
@@ -80,20 +81,21 @@ Impatti: supporta la chiusura annuale: nella versione nuova serve il corrisponde
 |---|---|---|
 | BKPF-BUKRS | I_JournalEntry.CompanyCode | letto nel DDL (09-followup/fields-all.md) |
 | BKPF-GJAHR | I_JournalEntry.FiscalYear | letto nel DDL (09-followup/fields-all.md) |
-| BKPF-BSTAT | nessun campo diretto: I_JournalEntry espone ParkedByUser e JournalEntryReprocessingStatus; semantica del documento parcheggiato da verificare | LACUNA reale (DDL letto) |
+| BKPF-BSTAT | nessun campo diretto [**superato:** BSTAT → I_JournalEntry.AccountingDocumentCategory]: I_JournalEntry espone ParkedByUser e JournalEntryReprocessingStatus; semantica del documento parcheggiato da verificare | LACUNA reale (DDL letto) |
 | BKPF-BLART | I_JournalEntry.AccountingDocumentType | letto nel DDL (09-followup/fields-all.md) |
 | BKPF-BLDAT | I_JournalEntry.DocumentDate | letto nel DDL (09-followup/fields-all.md) |
 | BKPF-USNAM | I_JournalEntry.AccountingDocCreatedByUser | letto nel DDL (09-followup/fields-all.md) |
 
-**Lacune di campo reali:** BKPF-BSTAT → nessun campo diretto: I_JournalEntry espone ParkedByUser e JournalEntryReprocessingStatus; semantica del documento parcheggiato da verificare.
+**Lacune di campo reali:** BKPF-BSTAT → nessun campo diretto [**superato:** BSTAT → I_JournalEntry.AccountingDocumentCategory]: I_JournalEntry espone ParkedByUser e JournalEntryReprocessingStatus; semantica del documento parcheggiato da verificare.
 
 ## Ragionamento (dai fatti e dalle fonti al livello e alla strada)
 
 1. **Fatti.** BKPF: C1 NOT_TO_BE_RELEASED, successore I_JOURNALENTRY. Lettura → C. Nessun errore di sintassi.
 2. **Livello oggi: C.** Regola usata: lettura di tabella non rilasciata = C, scrittura diretta su tabella SAP = D (mappa «Usage of APIs» del blog SAP ATC ba-p/14186130; mappa errore→D è una deduzione), tocco senza contratto API = Unknown con peggiore provvisorio C, solo API rilasciate o oggetti propri = A. Provvisorio fino a un ATC riuscito.
-3. **Livello raggiungibile: A.** A con I_JournalEntry (ParkedByUser, JournalEntryReprocessingStatus) — semantica del documento parcheggiato da confermare (lacuna BSTAT). Aggiornamento dopo le letture di follow-up: Lacuna invariata: nessun campo diretto per BSTAT = V; I_JournalEntry espone ParkedByUser (letto). Semantica del documento parcheggiato da verificare.
+3. **Livello raggiungibile: A.** A con I_JournalEntry (ParkedByUser, JournalEntryReprocessingStatus) — semantica del documento parcheggiato da confermare (lacuna BSTAT). Aggiornamento dopo le letture di follow-up: Lacuna invariata: nessun campo diretto [**superato:** BSTAT → I_JournalEntry.AccountingDocumentCategory] per BSTAT = V; I_JournalEntry espone ParkedByUser (letto). Semantica del documento parcheggiato da verificare.
 4. **Strada.** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (lettura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json. (Percorso letto a mano dalla matrice delle decisioni: il resolver non è stato eseguito.)
 5. **Cosa lo rende provvisorio.** ATC non processato; nessun pacchetto ABAP Cloud approvato; nessun dato d'uso; owner non noto.
+- **Dopo la revisione:** lacuna BSTAT chiusa (BKPF-BSTAT → I_JournalEntry.AccountingDocumentCategory); semantica di 'V' da verificare.
 
 ## Opzioni (punteggi 1–5, 5 = migliore; nessun peso; ordinale: la prima è la firstOption)
 
@@ -166,4 +168,5 @@ L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori
 - Owner di business, utenti e frequenza d'uso non noti. **Per verificarlo:** attivare SCMON/SUSG in produzione (Basis) e chiedere al responsabile di processo.
 - Il pacchetto ABAP Cloud di destinazione non esiste/non è approvato. **Per verificarlo:** decisione comune sul pacchetto, con Basis e responsabile sviluppo.
 
-**Aggiornamento dopo le letture di follow-up (2026-12-10):** Lacuna invariata: nessun campo diretto per BSTAT = V; I_JournalEntry espone ParkedByUser (letto). Semantica del documento parcheggiato da verificare.
+**Aggiornamento dopo le letture di follow-up (2026-12-10):** Lacuna invariata: nessun campo diretto [**superato:** BSTAT → I_JournalEntry.AccountingDocumentCategory] per BSTAT = V; I_JournalEntry espone ParkedByUser (letto). Semantica del documento parcheggiato da verificare.
+- **Dopo la revisione:** Semantica del valore 'V' (documento parcheggiato) e se i documenti parcheggiati sono esposti da I_JournalEntry.

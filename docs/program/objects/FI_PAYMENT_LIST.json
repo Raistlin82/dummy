@@ -182,12 +182,14 @@
   },
   "firstVsSecond": "abap2UI5 passa avanti perché costa meno (impegno e costo migliori) per un report interno piccolo, in linea con la raccomandazione della decisione sull'interfaccia dei report; RAP e Fiori elements è migliore sul livello, sulla sostenibilità e sull'impatto per il business. La distanza tra le due è corta: con i pesi fissi del metodo la seconda può superare la prima. Il side-by-side è dietro su impegno, dipendenze e costo.",
   "reversal": "Se Basis non potesse installare abap2UI5 in un pacchetto trasportabile, o se l'ATC sul codice dell'app non lo desse a livello A, RAP e Fiori elements passerebbe avanti. Se una funzione standard SAP che copre il bisogno fosse provata con una fonte, il ritorno allo standard diventerebbe valutabile e il codice custom andrebbe al decommissioning. Se nascessero requisiti di utenti non SAP, più sistemi o cadenza indipendente, il side-by-side diventerebbe confrontabile.",
-  "reasoning": "Il livello di partenza viene dallo stato di rilascio degli oggetti usati, letto sul sistema, e dal controllo di sintassi, perché l'ATC non ha processato oggetti. EXEC SQL su BKPF (r. 24–40): BKPF C1 NOT_TO_BE_RELEASED, successore I_JOURNALENTRY. Lettura di tabella non rilasciata: warning → C (blog SAP ATC). SQL nativo = istruzione critica dell'ATC (Critical Statements): livello non verificato (ATC non processato). Provvisorio C. La strada on-stack a livello A è la prima perché i dati sono in S/4HANA e i successori sono rilasciati.",
+  "reasoning": "Il livello di partenza viene dallo stato di rilascio degli oggetti usati, letto sul sistema, e dal controllo di sintassi, perché l'ATC non ha processato oggetti. EXEC SQL su BKPF (r. 24–40) [superato: righe corrette r. 18–45 (non 24–40)]: BKPF C1 NOT_TO_BE_RELEASED, successore I_JOURNALENTRY. Lettura di tabella non rilasciata: warning → C (blog SAP ATC). SQL nativo = istruzione critica dell'ATC (Critical Statements): livello non verificato (ATC non processato). Provvisorio C. La strada on-stack a livello A è la prima perché i dati sono in S/4HANA e i successori sono rilasciati. Dopo la revisione: livello C provvisorio (l'accesso SQL nativo in lettura potrebbe risultare D con l'ATC); righe corrette: r. 18–45 (non 24–40).",
   "unverified": [
     "Livello dell'istruzione EXEC SQL secondo l'ATC: non eseguito.",
     "Tipo documento ZP: significato e se resta valido dopo la migrazione dei tipi di documento.",
     "ATC con la variante di valutazione: 0 oggetti processati, rilievi sconosciuti (non zero)",
-    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)"
+    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)",
+    "Il livello C è provvisorio: l'accesso SQL nativo in lettura potrebbe essere classificato D da un'analisi ATC riuscita.",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "sources": [
     "INVENTORY",
@@ -293,10 +295,12 @@
       }
     }
   ],
-  "evidence": "EXEC SQL su BKPF (r. 24–40): BKPF C1 NOT_TO_BE_RELEASED, successore I_JOURNALENTRY. Lettura di tabella non rilasciata: warning → C (blog SAP ATC). SQL nativo = istruzione critica dell'ATC (Critical Statements): livello non verificato (ATC non processato). Provvisorio C. Fonti: docs/program/estimate/ZNOVA_FI.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova_fi/znova_fi_payment_list.prog.abap",
+  "evidence": "EXEC SQL su BKPF (r. 24–40) [superato: righe corrette r. 18–45 (non 24–40)]: BKPF C1 NOT_TO_BE_RELEASED, successore I_JOURNALENTRY. Lettura di tabella non rilasciata: warning → C (blog SAP ATC). SQL nativo = istruzione critica dell'ATC (Critical Statements): livello non verificato (ATC non processato). Provvisorio C. Fonti: docs/program/estimate/ZNOVA_FI.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova_fi/znova_fi_payment_list.prog.abap; correzioni dopo la revisione: docs/program/units.json; docs/program/objects.json",
   "doubts": [
     "Livello dell'istruzione EXEC SQL secondo l'ATC: non eseguito.",
-    "Tipo documento ZP: significato e se resta valido dopo la migrazione dei tipi di documento."
+    "Tipo documento ZP: significato e se resta valido dopo la migrazione dei tipi di documento.",
+    "Il livello C è provvisorio: l'accesso SQL nativo in lettura potrebbe essere classificato D da un'analisi ATC riuscita.",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "review": null
 }

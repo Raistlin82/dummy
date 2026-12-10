@@ -122,12 +122,14 @@
     "kind": "RETIRE",
     "why": "Ritiro: segnali di non uso (non prova); la verifica d'uso decide. Piano di riserva: riscrittura sullo stack."
   },
-  "reasoning": "Processo: integrazione con il vecchio sistema di magazzino. Il modulo Z_NOVA_OB_GET_STOCK_OLD restituisce la giacenza libera (somma LABST da MARD); il commento cita la destinazione RFC ACME_WMS_OLD come chiamante esterno. Chi lo chiama: non noto, un sistema esterno non è visibile al where-used. Impatto: un ritiro senza aver censito i consumatori potrebbe interrompere un'integrazione. Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte.",
+  "reasoning": "Processo: integrazione con il vecchio sistema di magazzino. Il modulo Z_NOVA_OB_GET_STOCK_OLD restituisce la giacenza libera (somma LABST da MARD); il commento cita la destinazione RFC ACME_WMS_OLD come chiamante esterno. Chi lo chiama: non noto, un sistema esterno non è visibile al where-used. Impatto: un ritiro senza aver censito i consumatori potrebbe interrompere un'integrazione. Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte. Dopo la revisione: il ritiro resta un'ipotesi da verificare (segnali deboli e non discriminanti), non un esito.",
   "unverified": [
     "Esistenza e uso della destinazione RFC ACME_WMS_OLD (SM59, non letta)",
     "Dati d'uso SUSG",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Il richiamo remoto del modulo è dichiarato solo dal commento nel codice: l'attributo non è verificato.",
+    "I segnali di non uso sono deboli e non discriminanti: l'assenza di chiamanti statici vale per quasi tutto il perimetro, le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e il controllo di sintassi passa per tutti. L'unità è solo una candidata alla verifica nel programma di decommissioning, non un esito."
   ],
   "sources": [
     "INVENTORY",
@@ -238,13 +240,17 @@
     "docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json",
     "docs/program/research/CR_DISCOVER/09-followup/fields-all.md",
     "docs/program/research/CR_DISCOVER/sap-reads-summary.md",
-    "docs/program/objects/OB_UNUSED_RFC.md"
+    "docs/program/objects/OB_UNUSED_RFC.md",
+    "docs/program/units.json",
+    "docs/program/objects.json"
   ],
   "doubts": [
     "Esistenza e uso della destinazione RFC ACME_WMS_OLD (SM59, non letta)",
     "Dati d'uso SUSG",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Il richiamo remoto del modulo è dichiarato solo dal commento nel codice: l'attributo non è verificato.",
+    "I segnali di non uso sono deboli e non discriminanti: l'assenza di chiamanti statici vale per quasi tutto il perimetro, le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e il controllo di sintassi passa per tutti. L'unità è solo una candidata alla verifica nel programma di decommissioning, non un esito."
   ],
   "review": null
 }

@@ -189,7 +189,8 @@
     "Ragione di business della marcatura XBLNR e se il processo standard di sollecito (F150, storico per partita) rende la marcatura inutile: ipotesi, nessuna fonte SAP letta.",
     "Se si dovessero modificare anche i testi delle posizioni: le entità D_JournalEntryChangeGLItemP e D_JournalEntryChangeAPARItemP non sono state lette (qui non serve).",
     "ATC con la variante di valutazione: 0 oggetti processati, rilievi sconosciuti (non zero)",
-    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)"
+    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "sources": [
     "INVENTORY",
@@ -323,10 +324,11 @@
       }
     }
   ],
-  "evidence": "UPDATE bkpf SET xblnr (r. 30): scrittura diretta su tabella SAP non rilasciata (C1 NOT_TO_BE_RELEASED). La regola «Usage of APIs» dell'ATC classifica la scrittura come errore (blog SAP ATC ba-p/14186130, letto 2026-12-10; mappa errore→D è una deduzione, CR_DISCOVER-researcher-3-concetti.md §3). BSID: nessun contratto (Unknown), ma D già determinato dalla scrittura. ATC non processato: conferma pendente. Fonti: docs/program/estimate/ZNOVA_FI.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova_fi/znova_fi_dunning_notes.prog.abap, znova_fi/znova_fi_dunning_notes_top.prog.abap",
+  "evidence": "UPDATE bkpf SET xblnr (r. 30): scrittura diretta su tabella SAP non rilasciata (C1 NOT_TO_BE_RELEASED). La regola «Usage of APIs» dell'ATC classifica la scrittura come errore (blog SAP ATC ba-p/14186130, letto 2026-12-10; mappa errore→D è una deduzione, CR_DISCOVER-researcher-3-concetti.md §3). BSID: nessun contratto (Unknown), ma D già determinato dalla scrittura. ATC non processato: conferma pendente. Fonti: docs/program/estimate/ZNOVA_FI.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova_fi/znova_fi_dunning_notes.prog.abap, znova_fi/znova_fi_dunning_notes_top.prog.abap; correzioni dopo la revisione: docs/program/units.json; docs/program/objects.json",
   "doubts": [
     "Ragione di business della marcatura XBLNR e se il processo standard di sollecito (F150, storico per partita) rende la marcatura inutile: ipotesi, nessuna fonte SAP letta.",
-    "Se si dovessero modificare anche i testi delle posizioni: le entità D_JournalEntryChangeGLItemP e D_JournalEntryChangeAPARItemP non sono state lette (qui non serve)."
+    "Se si dovessero modificare anche i testi delle posizioni: le entità D_JournalEntryChangeGLItemP e D_JournalEntryChangeAPARItemP non sono state lette (qui non serve).",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "review": null
 }

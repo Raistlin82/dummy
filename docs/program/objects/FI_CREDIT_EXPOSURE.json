@@ -140,7 +140,8 @@
     "Il cliente usa SAP Credit Management FSCM o i dati classici di KNKK?",
     "Mappatura area di controllo crediti (KKBER) → segmento di credito (CreditSegment).",
     "ATC con la variante di valutazione: 0 oggetti processati, rilievi sconosciuti (non zero)",
-    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)"
+    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "sources": [
     "INVENTORY",
@@ -247,11 +248,12 @@
       }
     }
   ],
-  "evidence": "KNKK: C1 NOT_RELEASED, nessun successore dal sistema; assente nel Cloudification Repository (CR_DISCOVER-researcher-1-tabelle.md). Il Simplification Item sul credit management (nota 2270544) segnala il passaggio a SAP Credit Management FSCM. Nessun errore di sintassi. Fonti: docs/program/estimate/ZNOVA_FI.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova_fi/zcl_nova_fi_credit_exposure.clas.abap",
+  "evidence": "KNKK: C1 NOT_RELEASED, nessun successore dal sistema; assente nel Cloudification Repository (CR_DISCOVER-researcher-1-tabelle.md). Il Simplification Item sul credit management (nota 2270544) segnala il passaggio a SAP Credit Management FSCM. Nessun errore di sintassi. Fonti: docs/program/estimate/ZNOVA_FI.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova_fi/zcl_nova_fi_credit_exposure.clas.abap; correzioni dopo la revisione: docs/program/units.json; docs/program/objects.json",
   "doubts": [
     "Vista o API rilasciata che espone l'esposizione di credito (SKFOR, SSOBL, SAUFT): in I_CreditManagementAccount non c'è e un'altra fonte non è stata cercata (ricerche SAPSearch I_CREDITMANAGEMENT* e I_CRDTMGMT* fatte una volta).",
     "Il cliente usa SAP Credit Management FSCM o i dati classici di KNKK?",
-    "Mappatura area di controllo crediti (KKBER) → segmento di credito (CreditSegment)."
+    "Mappatura area di controllo crediti (KKBER) → segmento di credito (CreditSegment).",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "review": null
 }

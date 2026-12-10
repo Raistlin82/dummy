@@ -18,6 +18,7 @@
 - **Quando:** Al salvataggio di un ordine di vendita, se la user exit lo chiamasse (non confermato).
 - **Impatti:** Nessun chiamante trovato: oggi il modulo non sembra influire su nessun processo. Se l'avviso sul blocco ordini serve davvero, va ricostruito con un punto di estensione rilasciato; se non serve, si ritira.
 - **Owner di business:** non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20). Utenti e frequenza d'uso: non noti (nessun SCMON/SUSG, vedi docs/program/usage.md).
+- **Segnali di non uso — correzione dopo la revisione:** i segnali sono DEBOLI e non discriminanti: «nessun chiamante statico» vale per quasi tutto il perimetro (tutti i 28 report e le 15 classi applicative) e non contribuisce; le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e non sono prova; il controllo di sintassi passa per tutti. Resta un'ipotesi da verificare nel decommissioning, non un esito. Segnali specifici veri: la user exit MV45AFZZ non lo chiama (letta sul sistema); ricerca nel sorgente non supportata, altri chiamanti non esclusi.
 
 ## Codice e where-used (struttura, tabelle, chiamate, dipendenze, chiamanti, righe lette)
 
@@ -32,6 +33,8 @@
 - Where-used di Z_NOVA_SD_CHECK_ORDER (modulo funzione del gruppo): 0 riferimenti (07-usages/FUNC-Z_NOVA_SD_CHECK_ORDER.json). Il modulo usa ZCL_NOVA_LOGGER (unità LOGGER, livello A; fuori dai package di questo dossier). La FORM USEREXIT_SAVE_DOCUMENT_PREPARE di MV45AFZZ (r. 260–263) è vuota e non contiene Z_NOVA (08-mv45afzz-grep-incl.txt); anche MV45AFZB, MV45AFZA, RV60AFZZ, MV50AFZ1 senza occorrenze (08-other-exit-includes-grep.json).
 - **Versioni:** Per gli altri oggetti non è stato letto un file di versioni; l'autore di tutte le versioni noti è KEY2_ADMIN (stima del package).
 - **Limiti della ricerca:** la ricerca nel sorgente non è supportata dal backend (SADT_REST 020): chiamanti dentro modifiche o programmi del cliente non sono esclusi; cloni dello standard: nessuno (cloneOf = null).
+- **CHIAMANTE DINAMICO NON VISIBILE:** ZNOVA_USAGE_DRIVER (ZNOVA_TOOLS, strumento dell'analisi escluso dal perimetro) chiama Z_NOVA_SD_CHECK_ORDER con CALL FUNCTION dinamico (passo kind = 'FUNC', scenario SD) per farlo «risultare usato» in SCMON/SUSG; il where-used statico non lo mostra. Non è un uso reale: una traccia SCMON/SUSG dell'oggetto sarebbe falsata dai job NOVA_USAGE_* (znova_usage_job, JOB_OPEN/JOB_CLOSE). Il candidato al ritiro resta; i dati d'uso futuri vanno letti escludendo quei job e l'utente di prova.
+- **Strumento dell'analisi (uso non reale):** oggetto nel piano di uno strumento dell'analisi che lo esegue dinamicamente (ZNOVA_USAGE_DRIVER, package ZNOVA_TOOLS, escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale. I dati d'uso vanno letti escludendo i job NOVA_USAGE_* e l'utente di prova (D_USAGE_DATA).
 
 ## Cosa dice SAP (una voce per fonte)
 
@@ -98,6 +101,9 @@ La mappa dei messaggi sul livello (info→B, warning→C o D, error→D) è una 
 3. **Livello raggiungibile (Removed):** ritiro (candidato). Se serve il controllo: A con la BAdI rilasciata SD_SLS_CHECK_BEFORE_SAVE (released A on-premise, ES_SD_SLS_EXTEND) e I_Customer.OrderIsBlockedForCustomer
 4. **Candidato al ritiro:** Segnali di non uso: nessun chiamante statico (07-usages: FUNC-Z_NOVA_SD_CHECK_ORDER.json); la user exit MV45AFZZ che il commento indica non lo chiama (letta sul sistema il 2026-12-10); versione unica 2026-11-20; nessun dato SCMON/SUSG. Limite: la ricerca nel sorgente non è supportata dal backend (SADT_REST 020), quindi chiamate da altre modifiche non sono escluse. Ipotesi (da verificare): lo standard SD blocca già la creazione dell'ordine per un cliente con blocco ordini; l'avviso del modulo avrebbe senso solo se la regola serve in modalità «solo avviso».
 5. **Se mantenuto:** livello raggiungibile A (vedi sopra); i tocchi e la mappa campi valgono come piano di riserva.
+- **Dopo la revisione:** candidato al ritiro invariato, con segnali deboli. Segnali specifici veri: la user exit MV45AFZZ non lo chiama (letta sul sistema); la ricerca nel sorgente non è supportata, altri chiamanti non esclusi.
+- **Dopo la revisione:** candidato al ritiro con segnali deboli esplicitati; l'elenco dei candidati è un'ipotesi da verificare nel decommissioning.
+- **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
 
 ## Opzioni
 
@@ -158,6 +164,7 @@ Alternative scartate nel registro (objects.json): Se il decommissioning non conf
   - Domanda: Senza SCMON/SUSG nessun candidato al ritiro è provato. Si attivano la raccolta d'uso in produzione e il confronto prima del decommissioning?
   - Raccomandazione: ACTIVATE_SUSG, poi decommissioning con quarantena; mai ritiro sulla sola assenza di dati.
 - Non è un caso singolo: dopo le decisioni sopra l'unità entra in una wave del programma.
+- **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
 
 ## Dubbi
 
@@ -169,6 +176,8 @@ Alternative scartate nel registro (objects.json): Se il decommissioning non conf
 - Owner di business non noto. Servirebbe: la risposta del responsabile di processo.
 
 Per le persone: confermare con il responsabile di processo che il report o la funzione sono ancora usati e da chi; confermare con Basis l'attivazione di SCMON/SUSG in produzione.
+- **Dopo la revisione:** Segnali di non uso deboli e non discriminanti (vedi la correzione dopo la revisione): il candidato al ritiro è un'ipotesi da verificare.
+- **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
 
 ## Mappa campo per campo (tabella → successore)
 

@@ -6,7 +6,7 @@
 - **Livello oggi → raggiungibile:** C → A (provvisorio: l'ATC con ABAP_CLEAN_CORE_DEVELOPMENT non ha processato oggetti)
 - **Strada:** `ON_STACK_LEVEL_A`
 - **Prima opzione (firstOption):** Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 (`ON_STACK_LEVEL_A_ABAP2UI5`)
-- **Decisioni comuni:** D_ABAP_CLOUD_TARGET, D_UI_REPORTS
+- **Decisioni comuni:** D_ABAP_CLOUD_TARGET, D_UI_REPORTS — **superato:** decisioni comuni ora: D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_MATNR_LENGTH
 - **Revisione A-02:** da fare
 - **Fonti dei dati:** stima del package (docs/program/estimate/ZNOVA_SD.md), letture SAP del 2026-12-10 (docs/program/research/CR_DISCOVER/), risposte del ricercatore, sorgenti in .nova-work/abap-mirror/S4H/src/znova_sd/
 
@@ -18,6 +18,7 @@
 - **Quando:** Non noto.
 - **Impatti:** Il caricamento da file locale non è ammesso in ABAP Cloud: serve una UI con upload (abap2UI5 o app); la creazione passa a EML su I_SalesOrderTP.
 - **Owner di business:** non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20). Utenti e frequenza d'uso: non noti (nessun SCMON/SUSG, vedi docs/program/usage.md).
+- **MATNR a 18 caratteri** (ty_line-matnr c LENGTH 18, r. 22) passato alla BAPI: aggiunta a D_MATNR_LENGTH.
 
 ## Codice e where-used (struttura, tabelle, chiamate, dipendenze, chiamanti, righe lette)
 
@@ -29,6 +30,7 @@
 - **Chiamanti e dipendenze:** Nessuna transazione/SUBMIT. Versione unica 2026-11-20 (06-versions/PROG-ZNOVA_SD_ORDER_UPLOAD.json).
 - **Versioni:** letta la storia di PROG ZNOVA_SD_ORDER_UPLOAD (06-versions): versione unica del 2026-11-20, caricamento «NOVA - Setup package», trasporto S4HK903413, autore KEY2_ADMIN. Per gli altri oggetti non è stato letto un file di versioni; l'autore di tutte le versioni noti è KEY2_ADMIN (stima del package).
 - **Limiti della ricerca:** la ricerca nel sorgente non è supportata dal backend (SADT_REST 020): chiamanti dentro modifiche o programmi del cliente non sono esclusi; cloni dello standard: nessuno (cloneOf = null).
+- **Strumento dell'analisi (uso non reale):** oggetto nel piano di uno strumento dell'analisi che lo esegue dinamicamente (ZNOVA_USAGE_DRIVER, package ZNOVA_TOOLS, escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale. I dati d'uso vanno letti escludendo i job NOVA_USAGE_* e l'utente di prova (D_USAGE_DATA).
 
 ## Cosa dice SAP (una voce per fonte)
 
@@ -78,6 +80,7 @@
    - Perché conta per l'unità: Spiega perché la UI del report va riprogettata e non solo la lettura dei dati.
 
 Note: le note SAP 3578329 e 3627152 non sono leggibili (me.sap.com): la sintesi viene dai blog SAP citati. I SAP Simplification Item sono indicati con le note della lista di preparazione; il testo dei SI non è stato letto (ID non letti).
+- **[CR] CONFLITTO tra due fonti — GUI_UPLOAD** — fonti: (1) sistema S4H, API_STATE (04-api-state-sap-objects.json), letto il 2026-12-10: GUI_UPLOAD: C1 NOT_RELEASED; (2) Cloudification Repository on-premise (CR_DISCOVER-researcher-2-api.md): classicAPI, livello B. Regola del metodo (sap-clean-core-atc §4): per i dati di rilascio si legge il dataset della release del sistema (on-premise) e lo stato della nota 3627152; se ancora discordano si registra «conflitto» con le due fonti e i due livelli, mai il peggiore in silenzio. classicAPI (B) è una classificazione diversa dal contratto C1: si tiene il livello B del dataset della release, dichiarando il conflitto; livello alternativo C (nota 3627152 non letta, ATC non processato) → provvisorio. Il livello dell'unità resta C per BAPI_SALESORDER_CREATEFROMDAT2 (sistema C1 NOT_TO_BE_RELEASED e Cloudification Repository notToBeReleased: fonti concordi). Perché conta: decide se questi tocchi valgono B o C.
 
 ## Rilievi ATC (check, messaggio, priorità, quick fix, soluzione progettata)
 
@@ -101,12 +104,15 @@ Note: le note SAP 3578329 e 3627152 non sono leggibili (me.sap.com): la sintesi 
 | TABL BAPIRET2 | C0=NOT_RELEASED; C1=RELEASED | nessun rilievo (rilasciato) | già rilasciata (A) | Nessuna azione |
 
 La mappa dei messaggi sul livello (info→B, warning→C o D, error→D) è una deduzione dal blog SAP sull'ATC (ba-p/14186130, letto il 2026-12-10): il capitolo 5.1.2 della ABAP Extensibility Guide non è stato letto.
+- **Tipi DDIC NOT_RELEASED (BAPI*, TLINE, RLGRAP, BDCDATA, BDCMSGCOLL…):** criterio uniforme in tutte le unità: l'ATC «Usage of APIs» non controlla i tipi DDIC (blog SAP ATC ba-p/14186130); lo stato è registrato ma NON determina il livello dell'unità (né B né C): il livello viene dagli oggetti eseguibili.
 
 ## Ragionamento (dai fatti e dalle fonti al livello e alla strada)
 
 1. **Livello di partenza (C):** BAPI_SALESORDER_CREATEFROMDAT2: C1 NOT_TO_BE_RELEASED, successore BDEF I_SALESORDERTP (04-api-state; Cloudification Repository: C); GUI_UPLOAD: B; BAPI_TRANSACTION_COMMIT: A. Livello peggiore C. Nota: BAPI_SALESORDER_CHANGE (stesso gruppo) è B: classificazione diversa nello stesso gruppo funzioni, già segnalata dal ricercatore.
 2. **Strada:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (scrittura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json.
 3. **Livello raggiungibile (A):** A con EML create su I_SalesOrderTP (_Item, _Partner, _ScheduleLine nel BDEF); upload da file locale non ammesso in ABAP Cloud (abap2UI5 con caricamento file o app)
+- **Dopo la revisione:** il conflitto su GUI_UPLOAD non cambia il livello dell'unità (C, per BAPI_SALESORDER_CREATEFROMDAT2 con fonti concordi).
+- **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
 
 ## Opzioni
 
@@ -181,6 +187,8 @@ Alternative scartate nel registro (objects.json): WRAPPER_CLASSIC non applicabil
   - Domanda: Come si sostituiscono schermata di selezione, WRITE/ALV e dynpro dei report (ABAP Cloud non ammette report, WRITE, ALV classica né dynpro)? abap2UI5 è installato in sviluppo nei package locali $ABAP2UI5_* (non trasportabili); per la produzione serve l'installazione da parte di Basis.
   - Raccomandazione: ABAP2UI5 per i report di utilità interna; RAP + Fiori elements per le app di business; STANDARD dove la parità è provata. Prima: Basis conferma la strada di installazione di abap2UI5 per la produzione.
 - Non è un caso singolo: dopo le decisioni sopra l'unità entra in una wave del programma.
+- **D_MATNR_LENGTH — Numero materiale esteso (40 caratteri)** (stato OPEN; decide: Responsabile dati base materiali con l'architetto). Domanda: Il numero materiale esteso sarà attivato (MATNR_EXTERNAL)? Il dominio custom ZNOVA_MATNR18 e il codice a 18 caratteri andrebbero allargati. Anche il codice di MM_PO_UPLOAD (ty_line-matnr c18), SD_ORDER_UPLOAD (matnr c18 passato alla BAPI) e MM_MATERIAL_LABELS (colonne fisse da 18) assume 18 caratteri. Raccomandazione: STAY_18 finché non c'è un requisito di business; documentare il vincolo. [aggiunta dopo la revisione]
+- **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
 
 ## Dubbi
 
@@ -191,6 +199,7 @@ Alternative scartate nel registro (objects.json): WRAPPER_CLASSIC non applicabil
 - Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET). Servirebbe: la decisione D_ABAP_CLOUD_TARGET.
 
 Per le persone: confermare con il responsabile di processo che il report o la funzione sono ancora usati e da chi; confermare con Basis l'attivazione di SCMON/SUSG in produzione.
+- **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
 
 ## Mappa campo per campo (tabella → successore)
 

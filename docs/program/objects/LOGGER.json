@@ -95,12 +95,13 @@
   },
   "firstVsSecond": "È l'unica opzione applicabile: l'unità è già a livello A, quindi mantenerla non costa nulla; le altre strade non portano un livello migliore.",
   "reversal": "Se l'ATC (quando funzionerà) o la prova della versione linguistica ABAP for Cloud Development trovassero rilievi, l'unità passerebbe all'on-stack.",
-  "reasoning": "Il livello di partenza viene dallo stato di rilascio degli oggetti usati, letto sul sistema, e dal controllo di sintassi, perché l'ATC non ha processato oggetti. Tocca solo oggetti propri (ZNOVA_RUNLOG) e CL_SYSTEM_UUID / CX_UUID_ERROR. Nessun finding di sintassi. Provvisorio: ATC non processato (ATC_NO_OBJECTS_PROCESSED), versione linguistica ABAP for Cloud Development non provata (classe in ABAP Standard); sy-uname/sy-uzeit non verificati contro la versione Cloud. Nessun tocco non rilasciato: l'unità resta com'è.",
+  "reasoning": "Il livello di partenza viene dallo stato di rilascio degli oggetti usati, letto sul sistema, e dal controllo di sintassi, perché l'ATC non ha processato oggetti. Tocca solo oggetti propri (ZNOVA_RUNLOG) e CL_SYSTEM_UUID / CX_UUID_ERROR. Nessun finding di sintassi. Provvisorio: ATC non processato (ATC_NO_OBJECTS_PROCESSED), versione linguistica ABAP for Cloud Development non provata (classe in ABAP Standard); sy-uname/sy-uzeit non verificati contro la versione Cloud. Nessun tocco non rilasciato: l'unità resta com'è. Dopo la revisione: il livello A resta provvisorio finché gli elementi di dati classici non sono verificati.",
   "unverified": [
     "Livello A non provato: ATC non processato; classe in ABAP Standard, versione linguistica ABAP for Cloud Development non provata; SY-UNAME e SY-UZEIT non verificati rispetto alla versione Cloud.",
     "Uso reale della tabella di log e chi la legge.",
     "ATC con la variante di valutazione: 0 oggetti processati, rilievi sconosciuti (non zero)",
-    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)"
+    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)",
+    "Gli elementi di dati classici usati nelle definizioni (mandante, tipi base, timestamp) non sono verificati: il livello A è provvisorio; ZNOVA_RUNLOG ha il livello dell'unità."
   ],
   "sources": [
     "INVENTORY",
@@ -165,10 +166,11 @@
       }
     }
   ],
-  "evidence": "Tocca solo oggetti propri (ZNOVA_RUNLOG) e CL_SYSTEM_UUID / CX_UUID_ERROR (C1 RELEASED sul sistema, 04-api-state-sap-objects.json). Nessun finding di sintassi (03-syntax-batch*). Provvisorio: ATC non processato (ATC_NO_OBJECTS_PROCESSED), versione linguistica ABAP for Cloud Development non provata (classe in ABAP Standard); sy-uname/sy-uzeit non verificati contro la versione Cloud. Fonti: docs/program/estimate/ZNOVA.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova/zcl_nova_logger.clas.abap, znova/zif_nova_logger.intf.abap, znova/znova_runlog.tabl.xml, znova/znova_run_id.dtel.xml, znova/znova_run_status.dtel.xml, znova/znova_run_status.doma.xml",
+  "evidence": "Tocca solo oggetti propri (ZNOVA_RUNLOG) e CL_SYSTEM_UUID / CX_UUID_ERROR (C1 RELEASED sul sistema, 04-api-state-sap-objects.json). Nessun finding di sintassi (03-syntax-batch*). Provvisorio: ATC non processato (ATC_NO_OBJECTS_PROCESSED), versione linguistica ABAP for Cloud Development non provata (classe in ABAP Standard); sy-uname/sy-uzeit non verificati contro la versione Cloud. Fonti: docs/program/estimate/ZNOVA.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova/zcl_nova_logger.clas.abap, znova/zif_nova_logger.intf.abap, znova/znova_runlog.tabl.xml, znova/znova_run_id.dtel.xml, znova/znova_run_status.dtel.xml, znova/znova_run_status.doma.xml; correzioni dopo la revisione: docs/program/units.json; docs/program/objects.json",
   "doubts": [
     "Livello A non provato: ATC non processato; classe in ABAP Standard, versione linguistica ABAP for Cloud Development non provata; SY-UNAME e SY-UZEIT non verificati rispetto alla versione Cloud.",
-    "Uso reale della tabella di log e chi la legge."
+    "Uso reale della tabella di log e chi la legge.",
+    "Gli elementi di dati classici usati nelle definizioni (mandante, tipi base, timestamp) non sono verificati: il livello A è provvisorio; ZNOVA_RUNLOG ha il livello dell'unità."
   ],
   "review": null
 }

@@ -164,13 +164,15 @@
     "kind": "ON_STACK",
     "why": "È la prima della classifica: Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5."
   },
-  "reasoning": "Processo: gestione anagrafica materiali (team dati base, 2008). Il report aggiorna il gruppo merce di un materiale con batch input sulla transazione MM02 (dynpro SAPLMGMM 0060/0070/4004); modalità prova di default. Chi lo usa e quando: non noto. Impatto: scrive sui dati base materiale: il batch input non è ammesso in ABAP Cloud e dipende dalle schermate SAP. Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte.",
+  "reasoning": "Processo: gestione anagrafica materiali (team dati base, 2008). Il report aggiorna il gruppo merce di un materiale con batch input sulla transazione MM02 (dynpro SAPLMGMM 0060/0070/4004); modalità prova di default. Chi lo usa e quando: non noto. Impatto: scrive sui dati base materiale: il batch input non è ammesso in ABAP Cloud e dipende dalle schermate SAP. Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte. Dopo la revisione: livello di partenza sconosciuto con «peggiore noto provvisorio C» (lo stato di rilascio della transazione MM02 è stato rifiutato dal sistema e i tipi di dati del batch input non determinano il livello).",
   "unverified": [
     "API_STATE della transazione MM02",
-    "BDEF rilasciato del prodotto per la scrittura del gruppo merce (nessuna lettura)",
+    "BDEF rilasciato del prodotto per la scrittura del gruppo merce (nessuna lettura) [superato: I_PRODUCTTP_2 è stata letta (C1 RELEASED; update su tutti i nodi); resta da confermare solo che ProductGroup sia aggiornabile]",
     "Modifica in massa standard che copra il bisogno",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "La transazione MM02 non ha uno stato di rilascio letto (lettura rifiutata dal sistema): il livello resta sconosciuto, peggiore noto provvisorio C.",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "sources": [
     "INVENTORY",
@@ -290,14 +292,19 @@
     "docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json",
     "docs/program/research/CR_DISCOVER/09-followup/fields-all.md",
     "docs/program/research/CR_DISCOVER/sap-reads-summary.md",
-    "docs/program/objects/MM_MASS_CHANGE.md"
+    "docs/program/objects/MM_MASS_CHANGE.md",
+    "docs/program/units.json",
+    "docs/program/objects.json",
+    "docs/program/assumptions.json"
   ],
   "doubts": [
     "API_STATE della transazione MM02",
-    "BDEF rilasciato del prodotto per la scrittura del gruppo merce (nessuna lettura)",
+    "BDEF rilasciato del prodotto per la scrittura del gruppo merce (nessuna lettura) [superato: I_PRODUCTTP_2 è stata letta (C1 RELEASED; update su tutti i nodi); resta da confermare solo che ProductGroup sia aggiornabile]",
     "Modifica in massa standard che copra il bisogno",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "La transazione MM02 non ha uno stato di rilascio letto (lettura rifiutata dal sistema): il livello resta sconosciuto, peggiore noto provvisorio C.",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "review": null
 }

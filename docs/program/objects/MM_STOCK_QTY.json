@@ -124,12 +124,14 @@
     "kind": "ON_STACK",
     "why": "È la prima della classifica: Riscrittura in ABAP Cloud su viste e BDEF rilasciati."
   },
-  "reasoning": "Processo: gestione scorte di magazzino. La classe somma la giacenza libera di tutti i materiali di uno stabilimento e la restituisce a chi la chiama; il commento dice che nel 2016 si leggeva dal database con SQL nativo perché la versione in ABAP SQL era lenta su un vecchio sistema Oracle (ipotesi: oggi su HANA non vale più). Chi la usa e quando: non noto (nessun chiamante statico, nessun dato d'uso). Impatto: un cambio di fonte dati cambia i totali di giacenza letti da chi la chiama; nessun processo noto dipende da una scrittura. Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte.",
+  "reasoning": "Processo: gestione scorte di magazzino. La classe somma la giacenza libera di tutti i materiali di uno stabilimento e la restituisce a chi la chiama; il commento dice che nel 2016 si leggeva dal database con SQL nativo perché la versione in ABAP SQL era lenta su un vecchio sistema Oracle (ipotesi: oggi su HANA non vale più). Chi la usa e quando: non noto (nessun chiamante statico, nessun dato d'uso). Impatto: un cambio di fonte dati cambia i totali di giacenza letti da chi la chiama; nessun processo noto dipende da una scrittura. Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte. Dopo la revisione: livello C provvisorio (l'accesso SQL nativo in lettura potrebbe risultare D con l'ATC); righe corrette: r. 14–19 (non 13–17).",
   "unverified": [
     "Nome del campo quantità libera in I_MaterialStock_2 (SAPRead DDLS dei sorgenti, non il parser)",
     "Ragione prestazionale originale (Oracle) non più valida su HANA: ipotesi",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Il livello C è provvisorio: l'accesso SQL nativo in lettura potrebbe essere classificato D da un'analisi ATC riuscita.",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "sources": [
     "INVENTORY",
@@ -235,13 +237,17 @@
     "docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json",
     "docs/program/research/CR_DISCOVER/09-followup/fields-all.md",
     "docs/program/research/CR_DISCOVER/sap-reads-summary.md",
-    "docs/program/objects/MM_STOCK_QTY.md"
+    "docs/program/objects/MM_STOCK_QTY.md",
+    "docs/program/units.json",
+    "docs/program/objects.json"
   ],
   "doubts": [
     "Nome del campo quantità libera in I_MaterialStock_2 (SAPRead DDLS dei sorgenti, non il parser)",
     "Ragione prestazionale originale (Oracle) non più valida su HANA: ipotesi",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Il livello C è provvisorio: l'accesso SQL nativo in lettura potrebbe essere classificato D da un'analisi ATC riuscita.",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "review": null
 }

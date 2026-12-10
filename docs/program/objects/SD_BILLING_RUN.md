@@ -30,6 +30,7 @@
 - **Chiamanti e dipendenze:** Nessuna transazione/SUBMIT.
 - **Versioni:** Per gli altri oggetti non è stato letto un file di versioni; l'autore di tutte le versioni noti è KEY2_ADMIN (stima del package).
 - **Limiti della ricerca:** la ricerca nel sorgente non è supportata dal backend (SADT_REST 020): chiamanti dentro modifiche o programmi del cliente non sono esclusi; cloni dello standard: nessuno (cloneOf = null).
+- **Strumento dell'analisi (uso non reale):** oggetto nel piano di uno strumento dell'analisi che lo esegue dinamicamente (ZNOVA_USAGE_DRIVER, package ZNOVA_TOOLS, escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale. I dati d'uso vanno letti escludendo i job NOVA_USAGE_* e l'utente di prova (D_USAGE_DATA).
 
 ## Cosa dice SAP (una voce per fonte)
 
@@ -55,6 +56,7 @@
    - Perché conta per l'unità: Spiega perché la UI del report va riprogettata e non solo la lettura dei dati.
 
 Note: le note SAP 3578329 e 3627152 non sono leggibili (me.sap.com): la sintesi viene dai blog SAP citati. I SAP Simplification Item sono indicati con le note della lista di preparazione; il testo dei SI non è stato letto (ID non letti).
+- **[CR] I_BILLINGDOCUMENTTP — letta (aggiornamento dopo la revisione)** — fonte: letto sul sistema S4H il 2026-12-10. update e PostToAccounting; SUPERATO «nessuna scrittura rilasciata». Perché conta: scrittura rilasciata sulla fattura.
 
 ## Rilievi ATC (check, messaggio, priorità, quick fix, soluzione progettata)
 
@@ -79,7 +81,8 @@ La mappa dei messaggi sul livello (info→B, warning→C o D, error→D) è una 
 1. **Livello di partenza (D):** UPDATE vbrk SET zuonr (include F01 r. 22) su fatture già contabilizzate: scrittura diretta su tabella SAP (VBRK C1 NOT_TO_BE_RELEASED, successore I_BillingDocumentBasic). Regola ATC scrittura→errore (deduzione D). Rischio funzionale: il campo non viene propagato alla registrazione contabile (ipotesi). ATC non processato.
 2. **Strada:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (scrittura locale); dati S/4 in locale; estensione di un'applicazione S/4; nessun utente non SAP; nessun hub multi-sistema; nessuna cadenza di rilascio indipendente → on-stack. Prima di 60: STANDARD_FIRST (parità non provata), ANY_TO_REMOVED (nessuna prova di non uso), KEY_USER_LEVEL_A (nessun punto di estensione), A_RETAIN (non è A), CUSTOM_API_RELEASE (no). La scrittura rilasciata ora è evidenziata (09-followup); restano ipotesi il pacchetto ABAP Cloud (D_ABAP_CLOUD_TARGET) e il resolver non eseguito.
 3. **Aggiornamento dopo le letture di approfondimento (09-followup, 2026-12-10):** AGGIORNAMENTO DI PERCORSO. Letta I_BILLINGDOCUMENTTP (C1 RELEASED): update (BillingDocument readonly), azioni CreateFromSDDocument, CreateCancellationDocument, PostToAccounting; I_BILLINGDOCUMENTREQUESTTP: CreateFromExternalData, Reject. Esiste quindi una scrittura rilasciata sulla fattura: percorso da ANY_TO_RESEARCH a ON_STACK_LEVEL_A (TO_ADAPT); non è più un caso singolo. Resta to_confirm che il campo di assegnazione (VBRK-ZUONR → AssignmentReference, letto in I_BillingDocumentBasic) sia aggiornabile con update di I_BillingDocumentTP: il controllo campo non è stato letto. Il livello D di partenza non cambia. Alternativa STANDARD_FIRST (valorizzare l'assegnazione alla creazione della fattura) resta ipotesi. Decisioni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS.
-4. **Livello raggiungibile (A):** A solo se esiste un oggetto rilasciato che permetta di scrivere l'assegnazione sulla fattura: NESSUNA scrittura rilasciata letta sulla fatturazione (solo vista di lettura I_BillingDocumentBasic, campo AssignmentReference) → to_confirm (testo della stima scritto prima delle letture di approfondimento: dove dice «to_confirm» o «non letto» vale l'aggiornamento al punto 3)
+4. **Livello raggiungibile (A):** A solo se esiste un oggetto rilasciato che permetta di scrivere l'assegnazione sulla fattura: NESSUNA scrittura rilasciata letta sulla fatturazione [**superato:** I_BILLINGDOCUMENTTP è stata letta (update, PostToAccounting)] (solo vista di lettura I_BillingDocumentBasic, campo AssignmentReference) → to_confirm (testo della stima scritto prima delle letture di approfondimento: dove dice «to_confirm» o «non letto» vale l'aggiornamento al punto 3)
+- **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
 
 ## Opzioni
 
@@ -155,6 +158,7 @@ Alternative scartate nel registro (objects.json): Scartate: KEY_USER (nessun pun
   - Domanda: Come si sostituiscono schermata di selezione, WRITE/ALV e dynpro dei report (ABAP Cloud non ammette report, WRITE, ALV classica né dynpro)? abap2UI5 è installato in sviluppo nei package locali $ABAP2UI5_* (non trasportabili); per la produzione serve l'installazione da parte di Basis.
   - Raccomandazione: ABAP2UI5 per i report di utilità interna; RAP + Fiori elements per le app di business; STANDARD dove la parità è provata. Prima: Basis conferma la strada di installazione di abap2UI5 per la produzione.
 - Non è un caso singolo: dopo le decisioni sopra l'unità entra in una wave del programma.
+- **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
 
 ## Dubbi
 
@@ -166,6 +170,7 @@ Alternative scartate nel registro (objects.json): Scartate: KEY_USER (nessun pun
 - Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET). Servirebbe: la decisione D_ABAP_CLOUD_TARGET.
 
 Per le persone: confermare con il responsabile di processo che il report o la funzione sono ancora usati e da chi; confermare con Basis l'attivazione di SCMON/SUSG in produzione.
+- **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
 
 ## Mappa campo per campo (tabella → successore)
 

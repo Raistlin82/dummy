@@ -166,7 +166,9 @@
   "unverified": [
     "Se la stampante ad aghi è ancora in uso (processo di magazzino)",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Numero materiale a 18 caratteri a colonne fisse: dipende dalla decisione sul numero materiale esteso (40 caratteri).",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "sources": [
     "INVENTORY",
@@ -243,7 +245,8 @@
   ],
   "decisions": [
     "D_ABAP_CLOUD_TARGET",
-    "D_UI_REPORTS"
+    "D_UI_REPORTS",
+    "D_MATNR_LENGTH"
   ],
   "firstOption": "Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5",
   "firstOptionCode": "ON_STACK_LEVEL_A_ABAP2UI5",
@@ -293,12 +296,17 @@
     "docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json",
     "docs/program/research/CR_DISCOVER/09-followup/fields-all.md",
     "docs/program/research/CR_DISCOVER/sap-reads-summary.md",
-    "docs/program/objects/MM_MATERIAL_LABELS.md"
+    "docs/program/objects/MM_MATERIAL_LABELS.md",
+    "docs/program/units.json",
+    "docs/program/objects.json",
+    "docs/program/decisions.json"
   ],
   "doubts": [
     "Se la stampante ad aghi è ancora in uso (processo di magazzino)",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Numero materiale a 18 caratteri a colonne fisse: dipende dalla decisione sul numero materiale esteso (40 caratteri).",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "review": null
 }

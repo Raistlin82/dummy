@@ -11,7 +11,7 @@
   "route": "ON_STACK_LEVEL_A",
   "status": "TO_ADAPT",
   "functional": "Integrazione con l'e-shop: il middleware chiede il prezzo di un ordine (valore netto, valuta e condizioni). Chi la usa: Il middleware dell'e-shop (dal commento nel codice; consumatore esterno, non verificabile dal sistema). Quando: Ogni volta che l'e-shop richiede il prezzo di un ordine (frequenza non nota).",
-  "technical": "Oggetti: FUGR ZNOVA_SD_RFC, TABL ZNOVA_S_COND. Modulo funzione remote-enabled Z_NOVA_SD_GET_ORDER_PRICE chiamato dal middleware dell'e-shop: valore netto, valuta e condizioni (KONV) di un ordine; la struttura ZNOVA_S_COND tipizza le condizioni. 31 righe + struttura. Cloni: nessuno (cloneOf = null). Tocchi: VBAK, KONV: C; RFC verso e-shop middleware (integrazione); ZNOVA_S_COND: tipo custom. Chiamanti: Nessun chiamante nel sistema (07-usages); chiamante dichiarato dal commento: middleware e-shop, esterno e non verificabile.",
+  "technical": "Oggetti: FUGR ZNOVA_SD_RFC, TABL ZNOVA_S_COND. Modulo funzione remote-enabled [superato: «remote-enabled» è solo dichiarato dal commento, non verificato] Z_NOVA_SD_GET_ORDER_PRICE chiamato dal middleware dell'e-shop: valore netto, valuta e condizioni (KONV) di un ordine; la struttura ZNOVA_S_COND tipizza le condizioni. 31 righe + struttura. Cloni: nessuno (cloneOf = null). Tocchi: VBAK, KONV: C; RFC verso e-shop middleware (integrazione); ZNOVA_S_COND: tipo custom. Chiamanti: Nessun chiamante nel sistema (07-usages); chiamante dichiarato dal commento: middleware e-shop, esterno e non verificabile.",
   "asIs": {
     "why": "VBAK e KONV: C1 NOT_TO_BE_RELEASED (successori I_SalesDocument, I_SlsPrcgConditionRecord; condizioni di documento: I_SalesDocItemPricingElement). Cloudification Repository: C. Esposizione RFC: asse integrazione separato (nota 3690029), non classificato qui.",
     "findings": [
@@ -198,7 +198,10 @@
     "ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT: 0 oggetti processati (ATC_NO_OBJECTS_PROCESSED): rilievi sconosciuti, livello di partenza provvisorio; serve un ATC riuscito",
     "Dati d'uso (SCMON/SUSG non attivi): utenti e frequenza non noti",
     "Owner di business non noto",
-    "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)"
+    "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)",
+    "Il richiamo remoto del modulo è dichiarato solo dal commento nel codice: l'attributo non è verificato.",
+    "ZNOVA_S_COND ha il livello dell'unità (C), non un livello misurato sull'oggetto: non referenzia VBAK/KONV e usa elementi di dati non verificati.",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "sources": [
     "INVENTORY",
@@ -249,7 +252,9 @@
     ".nova-work/abap-mirror/S4H/src/znova_sd/znova_sd_rfc.fugr.lznova_sd_rfctop.abap",
     ".nova-work/abap-mirror/S4H/src/znova_sd/znova_sd_rfc.fugr.lznova_sd_rfcuxx.abap",
     ".nova-work/abap-mirror/S4H/src/znova_sd/z_nova_sd_get_order_price.func.abap",
-    ".nova-work/abap-mirror/S4H/src/znova_sd/znova_s_cond.tabl.xml"
+    ".nova-work/abap-mirror/S4H/src/znova_sd/znova_s_cond.tabl.xml",
+    "docs/program/units.json",
+    "docs/program/objects.json"
   ],
   "doubts": [
     "Chi è il consumatore dell'RFC e se accetta un servizio OData (fuori perimetro)",
@@ -257,7 +262,10 @@
     "ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT: 0 oggetti processati (ATC_NO_OBJECTS_PROCESSED): rilievi sconosciuti, livello di partenza provvisorio; serve un ATC riuscito",
     "Dati d'uso (SCMON/SUSG non attivi): utenti e frequenza non noti",
     "Owner di business non noto",
-    "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)"
+    "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)",
+    "Il richiamo remoto del modulo è dichiarato solo dal commento nel codice: l'attributo non è verificato.",
+    "ZNOVA_S_COND ha il livello dell'unità (C), non un livello misurato sull'oggetto: non referenzia VBAK/KONV e usa elementi di dati non verificati.",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "review": null
 }

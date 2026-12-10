@@ -29,6 +29,7 @@
 - **Chiamanti e dipendenze:** Nessuna transazione/SUBMIT.
 - **Versioni:** Per gli altri oggetti non è stato letto un file di versioni; l'autore di tutte le versioni noti è KEY2_ADMIN (stima del package).
 - **Limiti della ricerca:** la ricerca nel sorgente non è supportata dal backend (SADT_REST 020): chiamanti dentro modifiche o programmi del cliente non sono esclusi; cloni dello standard: nessuno (cloneOf = null).
+- **Parte non letta:** la dynpro 0100 e lo status GUI NON sono nel mirror locale né registrati come parti: «dynpro custom 0100» è dedotto da CALL SCREEN 100 (r. 16).
 
 ## Cosa dice SAP (una voce per fonte)
 
@@ -162,6 +163,7 @@ Alternative scartate nel registro (objects.json): Scartate: KEY_USER (nessun pun
 - Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET). Servirebbe: la decisione D_ABAP_CLOUD_TARGET.
 
 Per le persone: confermare con il responsabile di processo che il report o la funzione sono ancora usati e da chi; confermare con Basis l'attivazione di SCMON/SUSG in produzione.
+- **Dopo la revisione:** Dynpro 0100 e status GUI: non letti, dedotti da CALL SCREEN 100 (r. 16); non nel mirror né registrati come parti dell'unità.
 
 ## Mappa campo per campo (tabella → successore)
 

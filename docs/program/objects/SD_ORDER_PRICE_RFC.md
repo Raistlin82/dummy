@@ -13,7 +13,7 @@
 ## Analisi funzionale (processo di business, chi la usa, quando, impatti)
 
 - **Processo di business:** Integrazione con l'e-shop: il middleware chiede il prezzo di un ordine (valore netto, valuta e condizioni). (descrizione del package: «Vendite: ordini, prezzi, fatturazione, credito, consegne, output, integrazioni e-shop»)
-- **Cosa fa il codice:** Modulo funzione remote-enabled Z_NOVA_SD_GET_ORDER_PRICE chiamato dal middleware dell'e-shop: valore netto, valuta e condizioni (KONV) di un ordine; la struttura ZNOVA_S_COND tipizza le condizioni.
+- **Cosa fa il codice:** Modulo funzione remote-enabled [**superato:** «remote-enabled» è solo dichiarato dal commento, non verificato] Z_NOVA_SD_GET_ORDER_PRICE chiamato dal middleware dell'e-shop: valore netto, valuta e condizioni (KONV) di un ordine; la struttura ZNOVA_S_COND tipizza le condizioni.
 - **Chi la usa:** Il middleware dell'e-shop (dal commento nel codice; consumatore esterno, non verificabile dal sistema).
 - **Quando:** Ogni volta che l'e-shop richiede il prezzo di un ordine (frequenza non nota).
 - **Impatti:** Cambiare l'interfaccia (da RFC a servizio rilasciato) impone un adeguamento del middleware: impatto fuori dal perimetro, da concordare con il responsabile dell'e-shop.
@@ -34,6 +34,8 @@
 - Where-used di Z_NOVA_SD_GET_ORDER_PRICE: nessun chiamante nel sistema (07-usages/FUNC-Z_NOVA_SD_GET_ORDER_PRICE.json); il chiamante dichiarato dal commento è il middleware dell'e-shop, esterno e non verificabile. La struttura ZNOVA_S_COND (TABL, 10 righe di XML) tipizza le condizioni.
 - **Versioni:** Per gli altri oggetti non è stato letto un file di versioni; l'autore di tutte le versioni noti è KEY2_ADMIN (stima del package).
 - **Limiti della ricerca:** la ricerca nel sorgente non è supportata dal backend (SADT_REST 020): chiamanti dentro modifiche o programmi del cliente non sono esclusi; cloni dello standard: nessuno (cloneOf = null).
+- **Dopo la revisione:** «Remote-enabled» è dichiarato dal COMMENTO del modulo («Remote-enabled: called by the e-shop middleware»); l'attributo di richiamo remoto non è verificato (TFDIR non leggibile). **Findings per oggetto:** ZNOVA_S_COND non referenzia VBAK/KONV (usa elementi di dati KPOSN, KSCHA, KWERT, WAERK non verificati): C è il livello dell'unità, non dell'oggetto.
+- **Strumento dell'analisi (uso non reale):** oggetto nel piano di uno strumento dell'analisi che lo esegue dinamicamente (ZNOVA_USAGE_DRIVER, package ZNOVA_TOOLS, escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale. I dati d'uso vanno letti escludendo i job NOVA_USAGE_* e l'utente di prova (D_USAGE_DATA).
 
 ## Cosa dice SAP (una voce per fonte)
 
@@ -88,6 +90,7 @@ La mappa dei messaggi sul livello (info→B, warning→C o D, error→D) è una 
 2. **Strada:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (lettura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza) — eccetto il consumatore esterno dell'RFC (fuori perimetro); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json.
 3. **Aggiornamento dopo le letture di approfondimento (09-followup, 2026-12-10):** Letti i campi dei pricing element rilasciati (ConditionType, ConditionAmount presenti; chiave per SalesDocument, non per KNUMV). La lacuna sui campi è chiusa; restano aperti il consumatore esterno e il livello di integrazione dell'RFC.
 4. **Livello raggiungibile (A):** A con I_SalesDocument + I_SalesDocumentPricingElement; ma un modulo RFC non è ABAP Cloud: serve un servizio rilasciato (OData/RAP, sola lettura) e il middleware dell'e-shop va adeguato — impatto fuori dal perimetro (testo della stima scritto prima delle letture di approfondimento: dove dice «to_confirm» o «non letto» vale l'aggiornamento al punto 3)
+- **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
 
 ## Opzioni
 
@@ -152,6 +155,7 @@ Alternative scartate nel registro (objects.json): WRAPPER non applicabile; B_KEE
   - Domanda: Chi chiama Z_NOVA_SD_GET_ORDER_PRICE (middleware e-shop) e Z_NOVA_OB_GET_STOCK_OLD (destinazione ACME_WMS_OLD)? Un servizio rilasciato richiede che il consumatore cambi: è fuori dal perimetro.
   - Raccomandazione: INVENTORY_CONSUMERS prima di qualsiasi riscrittura; la RFC del WMS vecchio va al decommissioning se nessuno la usa.
 - Non è un caso singolo: dopo le decisioni sopra l'unità entra in una wave del programma.
+- **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
 
 ## Dubbi
 
@@ -163,6 +167,8 @@ Alternative scartate nel registro (objects.json): WRAPPER non applicabile; B_KEE
 - Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET). Servirebbe: la decisione D_ABAP_CLOUD_TARGET.
 
 Per le persone: confermare con il responsabile di processo che il report o la funzione sono ancora usati e da chi; confermare con Basis l'attivazione di SCMON/SUSG in produzione.
+- **Dopo la revisione:** Attributo «remote-enabled»: dichiarato solo dal commento, non verificato (TFDIR non leggibile).
+- **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
 
 ## Mappa campo per campo (tabella → successore)
 

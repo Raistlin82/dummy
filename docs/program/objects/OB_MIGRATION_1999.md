@@ -21,6 +21,7 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 - **Processo di business, uso e impatti:** Processo: migrazione dati da AS/400 a R/3 4.5B (1999). Il report cerca il cliente per vecchio numero nel campo SORTL con SQL nativo su KNA1. Chi lo usava: non noto. Impatto: lettura sola.
 - **Owner e utenti:** owner di business non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20); utenti e frequenza d'uso non noti (nessun SCMON/SUSG). Mancano: SUSG.
 - **Segnali di non uso (non prova):** Segnali di non uso: intestazione «1999-10-04 data migration R/3 4.5B»; nessun chiamante; versione unica 2026-11-20 (06-versions/PROG-ZNOVA_OB_MIGRATION_1999.json); nessun dato SCMON/SUSG (docs/program/usage.md); versione unica 2026-11-20 da caricamento in blocco: non è un segnale di manutenzione né di uso.
+- **Segnali di non uso — correzione dopo la revisione:** i segnali sono DEBOLI e non discriminanti: «nessun chiamante statico» vale per quasi tutto il perimetro (tutti i 28 report e le 15 classi applicative) e non contribuisce; le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e non sono prova; il controllo di sintassi passa per tutti. Resta un'ipotesi da verificare nel decommissioning, non un esito. Segnali specifici veri: scopo «data migration R/3 4.5B» (migrazione una tantum, 1999) nel commento.
 
 ## Codice e where-used (struttura, tabelle, chiamate, dipendenze, chiamanti, righe lette)
 
@@ -58,14 +59,17 @@ Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 
 - **Priorità:** non disponibile (nessun finding ATC). La mappa «Usage of APIs» del blog SAP (community.sap.com ba-p/14186130) dice: lettura di tabella non rilasciata = warning, scrittura = errore, classic API = info; i livelli di questa unità sono dedotti da quella mappa.
 - **Quick fix SAP:** nessuna proposta (4 quick fix provati sugli avvisi di sintassi di altre unità, nessuna proposta: 02-quickfix-sample-on-syntax-warnings.json).
 - **Soluzione progettata (modello, successore o API rilasciata):** EXEC SQL su KNA1 (istruzione critica) e SELECT su tabella non rilasciata: I_Customer.
+- **EXEC SQL in sola lettura:** C provvisorio; in ABAP Cloud EXEC SQL è vietato (Critical Statements): se l'ATC lo classifica D l'unità passa a D (volumi da confermare con un ATC riuscito). Righe corrette: r. 20–25 (non 24–28).
 
 ## Ragionamento
 
-- **Livello di partenza — evidenza:** EXEC SQL su KNA1 (r. 24–28) e SELECT su KNA1: KNA1 C1 NOT_TO_BE_RELEASED, successore I_Customer; SQL nativo istruzione critica (livello non verificato). Provvisorio C.
+- **Livello di partenza — evidenza:** EXEC SQL su KNA1 (r. 24–28) [**superato:** righe corrette r. 20–25 (non 24–28)] e SELECT su KNA1: KNA1 C1 NOT_TO_BE_RELEASED, successore I_Customer; SQL nativo istruzione critica (livello non verificato). Provvisorio C.
 - **Strada — giustificazione:** Riga ANY_TO_REMOVED (20): segnali di non uso (non prova): vedi «Candidato al ritiro». Passa dal programma di decommissioning (verifica d'uso, quarantena, ripristino). Se la verifica li smentisce: riga ON_STACK_LEVEL_A (60) con gli stessi segnali AEM on-stack (stessa transazione S/4, dati locali, estensione di applicazione S/4, nessun utente non SAP, nessun hub multi-sistema, nessuna cadenza di rilascio indipendente).
 - **Segnali di non uso:** Segnali di non uso: intestazione «1999-10-04 data migration R/3 4.5B»; nessun chiamante; versione unica 2026-11-20 (06-versions/PROG-ZNOVA_OB_MIGRATION_1999.json); nessun dato SCMON/SUSG (docs/program/usage.md); versione unica 2026-11-20 da caricamento in blocco: non è un segnale di manutenzione né di uso.
 - **Se mantenuto:** livello raggiungibile A (vedi sopra); i tocchi e la mappa campi valgono come piano di riserva.
 - **Dai fatti al livello e alla strada:** il livello oggi è C (provvisorio: ATC non processato; evidenza = stato di rilascio sul sistema e controllo di sintassi); il livello raggiungibile è Removed e la strada è ANY_TO_REMOVED. Il ritiro è un candidato alla verifica nel programma di decommissioning: i segnali di non uso non sono una prova e nessun dato d'uso (SCMON/SUSG) è disponibile.
+- **Dopo la revisione:** livello C provvisorio per EXEC SQL in lettura (potrebbe risultare D con l'ATC); righe corrette r. 20–25 (non 24–28).
+- **Dopo la revisione:** candidato al ritiro con segnali deboli esplicitati; l'elenco dei candidati è un'ipotesi da verificare nel decommissioning.
 
 ## Opzioni
 
@@ -130,3 +134,5 @@ Strade non punteggiate:
 - ATC non processato (ATC_NO_OBJECTS_PROCESSED): una persona deve verificare in transazione ATC perché la variante non processa oggetti.
 - Owner di business, utenti e frequenza d'uso non noti: servono SCMON/SUSG (decisione sui dati d'uso) o l'owner del processo.
 - Le note SAP citate non sono state lette per intero: serve una persona con accesso a me.sap.com.
+- **Dopo la revisione:** Livello C provvisorio: l'ATC potrebbe classificare EXEC SQL come D.
+- **Dopo la revisione:** Segnali di non uso deboli e non discriminanti (vedi la correzione dopo la revisione): il candidato al ritiro è un'ipotesi da verificare.

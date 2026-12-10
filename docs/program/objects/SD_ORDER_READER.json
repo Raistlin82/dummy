@@ -109,14 +109,16 @@
       "source": "blog 12/08/2025; ATC blog ba-p/14186130 26/08/2025; letti 2026-12-10"
     }
   ],
-  "reasoning": "Tocca solo I_SalesDocumentItem (C0 e C1 RELEASED). Nessun errore di sintassi. Provvisorio: ATC non processato; versione linguistica ABAP Cloud non provata. Riga A_RETAIN (40): tecnologia ammessa e tocchi rilasciati (provvisorio: ATC pendente). Righe 10 (STANDARD_FIRST), 20 (ANY_TO_REMOVED) e 30 (KEY_USER_LEVEL_A) non applicabili: nessuna prova di parità standard, nessuna prova di non uso, nessun punto di estensione key user pertinente. Segnali AEM: tutti on-stack (stessa transazione S/4, accesso dati locale).",
+  "reasoning": "Tocca solo I_SalesDocumentItem (C0 e C1 RELEASED). Nessun errore di sintassi. Provvisorio: ATC non processato; versione linguistica ABAP Cloud non provata. Riga A_RETAIN (40): tecnologia ammessa e tocchi rilasciati (provvisorio: ATC pendente). Righe 10 (STANDARD_FIRST), 20 (ANY_TO_REMOVED) e 30 (KEY_USER_LEVEL_A) non applicabili: nessuna prova di parità standard, nessuna prova di non uso, nessun punto di estensione key user pertinente. Segnali AEM: tutti on-stack (stessa transazione S/4, accesso dati locale). Dopo la revisione: il livello A resta provvisorio finché gli elementi di dati classici non sono verificati.",
   "unverified": [
     "ATC sull'unità",
     "Prova della versione linguistica ABAP for Cloud Development",
     "ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT: 0 oggetti processati (ATC_NO_OBJECTS_PROCESSED): rilievi sconosciuti, livello di partenza provvisorio; serve un ATC riuscito",
     "Dati d'uso (SCMON/SUSG non attivi): utenti e frequenza non noti",
     "Owner di business non noto",
-    "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)"
+    "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)",
+    "Gli elementi di dati classici usati come tipi (numero documento di vendita, posizione, materiale) non sono verificati: il livello A resta provvisorio.",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "sources": [
     "INVENTORY",
@@ -150,7 +152,9 @@
     "docs/program/estimate/ZNOVA_SD.md",
     "docs/program/research/CR_DISCOVER/04-sap-objects-by-custom-object.json",
     "docs/program/research/CR_DISCOVER/09-followup/fields-all.md",
-    ".nova-work/abap-mirror/S4H/src/znova_sd/zcl_nova_sd_order_reader.clas.abap"
+    ".nova-work/abap-mirror/S4H/src/znova_sd/zcl_nova_sd_order_reader.clas.abap",
+    "docs/program/units.json",
+    "docs/program/objects.json"
   ],
   "doubts": [
     "ATC sull'unità",
@@ -158,7 +162,9 @@
     "ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT: 0 oggetti processati (ATC_NO_OBJECTS_PROCESSED): rilievi sconosciuti, livello di partenza provvisorio; serve un ATC riuscito",
     "Dati d'uso (SCMON/SUSG non attivi): utenti e frequenza non noti",
     "Owner di business non noto",
-    "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)"
+    "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)",
+    "Gli elementi di dati classici usati come tipi (numero documento di vendita, posizione, materiale) non sono verificati: il livello A resta provvisorio.",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "review": null
 }

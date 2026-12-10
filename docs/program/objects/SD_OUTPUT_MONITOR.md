@@ -6,7 +6,7 @@
 - **Livello oggi → raggiungibile:** C → A (provvisorio: l'ATC con ABAP_CLEAN_CORE_DEVELOPMENT non ha processato oggetti)
 - **Strada:** `ANY_TO_RESEARCH` — caso singolo: Nessun successore rilasciato per NAST e la scelta dipende dall'adozione di Output Control: lavoro di una persona prima della wave
 - **Prima opzione (firstOption):** Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 (`ON_STACK_LEVEL_A_ABAP2UI5`)
-- **Decisioni comuni:** D_ABAP_CLOUD_TARGET, D_UI_REPORTS
+- **Decisioni comuni:** D_ABAP_CLOUD_TARGET, D_UI_REPORTS — **superato:** decisioni comuni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_OUTPUT_MGMT (nuova)
 - **Revisione A-02:** da fare
 - **Fonti dei dati:** stima del package (docs/program/estimate/ZNOVA_SD.md), letture SAP del 2026-12-10 (docs/program/research/CR_DISCOVER/), risposte del ricercatore, sorgenti in .nova-work/abap-mirror/S4H/src/znova_sd/
 
@@ -29,6 +29,7 @@
 - **Chiamanti e dipendenze:** Nessuna transazione/SUBMIT.
 - **Versioni:** Per gli altri oggetti non è stato letto un file di versioni; l'autore di tutte le versioni noti è KEY2_ADMIN (stima del package).
 - **Limiti della ricerca:** la ricerca nel sorgente non è supportata dal backend (SADT_REST 020): chiamanti dentro modifiche o programmi del cliente non sono esclusi; cloni dello standard: nessuno (cloneOf = null).
+- **Strumento dell'analisi (uso non reale):** oggetto nel piano di uno strumento dell'analisi che lo esegue dinamicamente (ZNOVA_USAGE_DRIVER, package ZNOVA_TOOLS, escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale. I dati d'uso vanno letti escludendo i job NOVA_USAGE_* e l'utente di prova (D_USAGE_DATA).
 
 ## Cosa dice SAP (una voce per fonte)
 
@@ -81,6 +82,8 @@ La mappa dei messaggi sul livello (info→B, warning→C o D, error→D) è una 
 1. **Livello di partenza (C):** NAST: C1 NOT_RELEASED, nessun successore dal sistema; I_NastOutputMessage e I_OutputRequest non trovate nel Cloudification Repository (CR_DISCOVER-researcher-1b-simplification.md §6). SI Output Control (nota 2228611).
 2. **Strada:** Riga ANY_TO_RESEARCH (999): evidenza mancante per le righe precedenti: Nessun successore rilasciato per NAST e la scelta dipende dall'adozione di Output Control: lavoro di una persona prima della wave. Segnali AEM per quando l'evidenza ci sarà: on-stack (stessa transazione S/4, dati locali, nessun utente non SAP). Nel livello raggiungibile resta A (to_confirm), mai C o D per il dubbio.
 3. **Livello raggiungibile (A):** A solo se si adotta l'output management S/4HANA (monitor standard dei messaggi di output) o una vista rilasciata: nessuna vista letta → to_confirm
+- **Dopo la revisione — perché resta un caso singolo (ANY_TO_RESEARCH) anche dopo D_OUTPUT_MGMT:** (1) con Output Control il percorso è STANDARD_FIRST in due tempi (adozione dell'app/monitor standard, poi il codice custom al decommissioning): lo fa una persona, non una wave; (2) restando su NAST non esiste una vista rilasciata di lettura (I_NastOutputMessage e I_OutputRequest non trovate nel Cloudification Repository: lacuna reale) né una classic API B, quindi non c'è un successore su cui riscrivere automaticamente. **I punteggi di livello 5/4 di RAP+Fiori e abap2UI5 sono ipotesi, non «CR»:** valgono solo con Output Control o se si trova una vista rilasciata; SUPERATA la fonte «05-successors, api-state» in quelle righe.
+- **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
 
 ## Opzioni
 
@@ -97,7 +100,7 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 **Fonti dei punteggi** (le sezioni citate sono di questo dossier):
 
 - **Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 (ON_STACK_LEVEL_A_ABAP2UI5)**
-  - Livello = 4 — CR: stato di rilascio dei successori (05-successors, api-state) (il framework Z2UI5 in $ABAP2UI5_* non è rilasciato: A dell'app da provare con ATC) (sezione Cosa dice SAP)
+  - Livello = 4 — CR: stato di rilascio dei successori (05-successors, api-state) [**superato:** ipotesi, non «CR» (per NAST nessun successore rilasciato)] (il framework Z2UI5 in $ABAP2UI5_* non è rilasciato: A dell'app da provare con ATC) (sezione Cosa dice SAP)
   - Impegno = 4 — ipotesi da confermare: ipotesi dell'analisi su dimensione (31 righe) e dipendenze (sezione Codice e where-used)
   - Rischio = 4 — ipotesi da confermare
   - Impatto business = 3 — ipotesi da confermare (UI nuova per gli utenti)
@@ -106,7 +109,7 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
   - Costo = 4 — ipotesi da confermare: ipotesi dell'analisi su dimensione (31 righe) e dipendenze (sezione Codice e where-used)
 
 - **Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia RAP e Fiori elements (ON_STACK_LEVEL_A_RAP_FIORI)**
-  - Livello = 5 — CR: stato di rilascio dei successori (05-successors, api-state) (sezione Cosa dice SAP)
+  - Livello = 5 — CR: stato di rilascio dei successori (05-successors, api-state) [**superato:** ipotesi, non «CR» (per NAST nessun successore rilasciato)] (sezione Cosa dice SAP)
   - Impegno = 2 — ipotesi da confermare: ipotesi dell'analisi su dimensione (31 righe) e dipendenze (sezione Codice e where-used)
   - Rischio = 3 — ipotesi da confermare
   - Impatto business = 4 — ipotesi da confermare (UI nuova per gli utenti)
@@ -158,6 +161,8 @@ Alternative scartate nel registro (objects.json): Scartate: KEY_USER (nessun pun
   - Domanda: Come si sostituiscono schermata di selezione, WRITE/ALV e dynpro dei report (ABAP Cloud non ammette report, WRITE, ALV classica né dynpro)? abap2UI5 è installato in sviluppo nei package locali $ABAP2UI5_* (non trasportabili); per la produzione serve l'installazione da parte di Basis.
   - Raccomandazione: ABAP2UI5 per i report di utilità interna; RAP + Fiori elements per le app di business; STANDARD dove la parità è provata. Prima: Basis conferma la strada di installazione di abap2UI5 per la produzione.
 - **Caso singolo:** Nessun successore rilasciato per NAST e la scelta dipende dall'adozione di Output Control: lavoro di una persona prima della wave. Oltre alle decisioni comuni, serve il lavoro di una persona prima della wave.
+- **D_OUTPUT_MGMT — Gestione dell'output: Output Control o NAST** (stato OPEN; decide: Basis e responsabile output/processo con l'architetto). Domanda: Il cliente ha adottato (o adotterà) SAP Output Control (output management S/4HANA) o gestisce ancora i messaggi con la condition technique NAST? SD_OUTPUT_MONITOR legge NAST (messaggi in errore). Raccomandazione: OUTPUT_CONTROL se il processo lo permette (SI nota 2228611, non letta); l'unità resta un caso singolo in entrambi i casi perché il programma non ha un successore automatico. [aggiunta dopo la revisione]
+- **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
 
 ## Dubbi
 
@@ -169,6 +174,8 @@ Alternative scartate nel registro (objects.json): Scartate: KEY_USER (nessun pun
 - Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET). Servirebbe: la decisione D_ABAP_CLOUD_TARGET.
 
 Per le persone: confermare con il responsabile di processo che il report o la funzione sono ancora usati e da chi; confermare con Basis l'attivazione di SCMON/SUSG in produzione.
+- **Dopo la revisione:** Gestione dell'output (Output Control o NAST): decisione D_OUTPUT_MGMT aperta; con NAST nessuna vista rilasciata di lettura e nessuna classic API.
+- **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).
 
 ## Mappa campo per campo (tabella → successore)
 

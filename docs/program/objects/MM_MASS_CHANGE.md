@@ -5,8 +5,8 @@
 | Unità | MM_MASS_CHANGE |
 | Oggetti | PROG ZNOVA_MM_MASS_CHANGE, PROG ZNOVA_MM_MASS_CHANGE_TOP |
 | Package | ZNOVA_MM |
-| Livello oggi → raggiungibile | Unknown → A |
-| Dettaglio del livello | A solo se esiste un business object rilasciato di scrittura sul prodotto: NON letto → to_confirm; il batch input non è ammesso in ABAP Cloud |
+| Livello oggi → raggiungibile | Unknown → A — **Dopo la revisione:** Unknown con peggiore noto provvisorio C (regola unica per i 4 Unknown). |
+| Dettaglio del livello | A solo se esiste un business object rilasciato di scrittura sul prodotto: NON letto [**superato:** il business object I_PRODUCTTP_2 è stato letto (C1 RELEASED); resta da confermare che ProductGroup sia aggiornabile] → to_confirm; il batch input non è ammesso in ABAP Cloud |
 | Strada | ON_STACK_LEVEL_A (era ANY_TO_RESEARCH prima delle letture 09-followup); decisioni comuni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS |
 | Prima opzione (firstOption) | ON_STACK_LEVEL_A_ABAP2UI5 |
 | Stato nel registro | TO_ADAPT |
@@ -19,7 +19,7 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 
 - **Che cosa fa (dal codice):** Report di aggiornamento del gruppo merce di un materiale tramite batch input sulla transazione MM02 (dynpro SAPLMGMM 0060/0070/4004); modalità prova di default.
 - **Processo di business, uso e impatti:** Processo: gestione anagrafica materiali (team dati base, 2008). Il report aggiorna il gruppo merce di un materiale con batch input sulla transazione MM02 (dynpro SAPLMGMM 0060/0070/4004); modalità prova di default. Chi lo usa e quando: non noto. Impatto: scrive sui dati base materiale: il batch input non è ammesso in ABAP Cloud e dipende dalle schermate SAP.
-- **Owner e utenti:** owner di business non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20); utenti e frequenza d'uso non noti (nessun SCMON/SUSG). Mancano: API_STATE della transazione MM02; BDEF rilasciato del prodotto per la scrittura del gruppo merce (nessuna lettura); Modifica in massa standard che copra il bisogno.
+- **Owner e utenti:** owner di business non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20); utenti e frequenza d'uso non noti (nessun SCMON/SUSG). Mancano: API_STATE della transazione MM02; BDEF rilasciato del prodotto per la scrittura del gruppo merce (nessuna lettura) [**superato:** I_PRODUCTTP_2 è stata letta (C1 RELEASED; update su tutti i nodi); resta da confermare solo che ProductGroup sia aggiornabile]; Modifica in massa standard che copra il bisogno.
 
 ## Codice e where-used (struttura, tabelle, chiamate, dipendenze, chiamanti, righe lette)
 
@@ -38,6 +38,8 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 |---|---|---|
 | MARA-MATKL | I_Product.ProductGroup | letto nel DDL (09-followup/fields-all.md) |
 | MARA-MATNR | I_Product.Product | letto nel DDL (09-followup/fields-all.md) |
+- **Superato:** «BDEF prodotto non letta»: I_PRODUCTTP_2 è stata letta (C1 RELEASED).
+- **Strumento dell'analisi (uso non reale):** oggetto nel piano di uno strumento dell'analisi che lo esegue dinamicamente (ZNOVA_USAGE_DRIVER, package ZNOVA_TOOLS, escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale. I dati d'uso vanno letti escludendo i job NOVA_USAGE_* e l'utente di prova (D_USAGE_DATA).
 
 ## Cosa dice SAP
 
@@ -49,6 +51,7 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 - **[CR] TRAN MM02 — API_STATE non letto (09-followup/02-api-state-TRAN-MM02.txt)** — fonte: letto sul sistema S4H il 2026-12-10. Estratto: Lettura rifiutata da SAP (HTTP 400, dettaglio nascosto): stato di rilascio NON controllato. Perché conta per l'unità: il livello di partenza resta Unknown.
 
 Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 3578329, 3627152…) risultano nelle fonti lette ma il loro testo non è stato letto (me.sap.com non leggibile): vanno lette da una persona prima di decidere.
+- **[CR] I_PRODUCTTP_2 — letta (aggiornamento dopo la revisione)** — fonte: letto sul sistema S4H il 2026-12-10. Update su tutti i nodi; nessuna azione. Perché conta: la scrittura rilasciata esiste; superato «BDEF non letta».
 
 ## Rilievi ATC
 
@@ -58,13 +61,16 @@ Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 
 - **Priorità:** non disponibile (nessun finding ATC). La mappa «Usage of APIs» del blog SAP (community.sap.com ba-p/14186130) dice: lettura di tabella non rilasciata = warning, scrittura = errore, classic API = info; i livelli di questa unità sono dedotti da quella mappa.
 - **Quick fix SAP:** nessuna proposta (4 quick fix provati sugli avvisi di sintassi di altre unità, nessuna proposta: 02-quickfix-sample-on-syntax-warnings.json).
 - **Soluzione progettata (modello, successore o API rilasciata):** Batch input MM02 (stato di rilascio della transazione non letto): EML su I_ProductTP_2; BDCDATA e BDCMSGCOLL non rilasciati.
+- **Livello di partenza:** Unknown con peggiore noto provvisorio C; BDCDATA/BDCMSGCOLL non determinano il livello (criterio uniforme: l'ATC non controlla i tipi DDIC).
 
 ## Ragionamento
 
-- **Livello di partenza — evidenza:** CALL TRANSACTION 'MM02' USING bdcdata: dipendenza da dynpro SAP; stato di rilascio della transazione MM02 NON letto (API_STATE per TRAN non tentato) → evidenza mancante. Tipi BDCDATA/BDCMSGCOLL: C1 NOT_RELEASED. Provvisorio: C. ATC non processato.
+- **Livello di partenza — evidenza:** CALL TRANSACTION 'MM02' USING bdcdata: dipendenza da dynpro SAP; stato di rilascio della transazione MM02 NON letto (API_STATE per TRAN non tentato) → evidenza mancante. Tipi BDCDATA/BDCMSGCOLL: C1 NOT_RELEASED. Provvisorio: C. ATC non processato [**superato:** BDCDATA/BDCMSGCOLL non determinano il livello; il livello è Unknown con peggiore noto provvisorio C perché la transazione MM02 non è stata letta (rifiutata da SAP, HTTP 400)].
 - **Strada — giustificazione:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (scrittura locale); dati S/4 in locale; estensione di un'applicazione S/4; nessun utente non SAP; nessun hub multi-sistema; nessuna cadenza di rilascio indipendente → on-stack. Prima di 60: STANDARD_FIRST (parità non provata), ANY_TO_REMOVED (nessuna prova di non uso), KEY_USER_LEVEL_A (nessun punto di estensione), A_RETAIN (non è A), CUSTOM_API_RELEASE (no). La scrittura rilasciata ora è evidenziata (09-followup); restano ipotesi il pacchetto ABAP Cloud (D_ABAP_CLOUD_TARGET) e il resolver non eseguito.
 - **Aggiornamento dopo le letture 09-followup (2026-12-10):** AGGIORNAMENTO DI PERCORSO. Letta I_PRODUCTTP_2 (C1 RELEASED): create/update su Product e update su tutti i nodi figli (Plant, ProductPlantStorageLocation, Valuation, MRP…). Il gruppo merce (MARA-MATKL → ProductGroup) si scrive con EML update su I_ProductTP_2: il batch input su MM02 si sostituisce. Percorso da ANY_TO_RESEARCH a ON_STACK_LEVEL_A (TO_ADAPT); non è più un caso singolo. Livello di partenza resta Unknown: API_STATE della transazione MM02 rifiutata da SAP (HTTP 400), non riprovata. Resta to_confirm: che ProductGroup sia aggiornabile (controllo campo non letto) e la parità dei dati di vista. Decisioni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS.
 - **Dai fatti al livello e alla strada:** il livello oggi è Unknown (provvisorio: ATC non processato; evidenza = stato di rilascio sul sistema e controllo di sintassi); il livello raggiungibile è A e la strada è ON_STACK_LEVEL_A. La strada on-stack a livello A presuppone un pacchetto ABAP Cloud approvato e la prova della versione linguistica (ipotesi, decisione comune ancora aperta).
+- **Dopo la revisione (regola unica per i 4 Unknown: FI_CUSTOMER_ITEMS, FI_OPEN_ITEMS, FI_VENDOR_AGING, MM_MASS_CHANGE):** «Unknown (peggiore noto provvisorio C)». L'Unknown poggia sul fatto che l'API_STATE della transazione MM02 è stato rifiutato (HTTP 400); i tipi BDCDATA/BDCMSGCOLL non contribuiscono (criterio uniforme sui tipi DDIC).
+- **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
 
 ## Opzioni
 
@@ -122,12 +128,14 @@ Strade non punteggiate:
 - **D_ABAP_CLOUD_TARGET — Pacchetto ABAP Cloud di destinazione e versione linguistica** (stato OPEN; decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente). Domanda: Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard. Raccomandazione: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC.
 - **D_UI_REPORTS — Interfaccia dei report interni: abap2UI5 o RAP + Fiori elements** (stato OPEN; decide: Architetto (A-02), Basis e responsabili di processo). Domanda: Come si sostituiscono schermata di selezione, WRITE/ALV e dynpro dei report (ABAP Cloud non ammette report, WRITE, ALV classica né dynpro)? abap2UI5 è installato in sviluppo nei package locali $ABAP2UI5_* (non trasportabili); per la produzione serve l'installazione da parte di Basis. Raccomandazione: ABAP2UI5 per i report di utilità interna; RAP + Fiori elements per le app di business; STANDARD dove la parità è provata. Prima: Basis conferma la strada di installazione di abap2UI5 per la produzione.
 - Non è un caso singolo: il programma sa portare avanti l'unità una volta prese le decisioni elencate.
+- **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
 
 ## Dubbi
 
 - API_STATE della transazione MM02.
-- BDEF rilasciato del prodotto per la scrittura del gruppo merce (nessuna lettura).
+- BDEF rilasciato del prodotto per la scrittura del gruppo merce (nessuna lettura) [**superato:** I_PRODUCTTP_2 è stata letta (C1 RELEASED; update su tutti i nodi); resta da confermare solo che ProductGroup sia aggiornabile].
 - Modifica in massa standard che copra il bisogno.
 - ATC non processato (ATC_NO_OBJECTS_PROCESSED): una persona deve verificare in transazione ATC perché la variante non processa oggetti.
 - Owner di business, utenti e frequenza d'uso non noti: servono SCMON/SUSG (decisione sui dati d'uso) o l'owner del processo.
 - Le note SAP citate non sono state lette per intero: serve una persona con accesso a me.sap.com.
+- **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).

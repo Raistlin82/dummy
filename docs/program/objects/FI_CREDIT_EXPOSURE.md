@@ -30,6 +30,7 @@ Impatti: dipende dalla scelta del cliente tra credit management classico (KNKK) 
 - **Chiamanti e dipendenze (where-used):** Nessun chiamante statico (07-usages). Il where-used non è un inventario completo (chiamate dinamiche, RFC esterne, job e transazioni non compaiono; la ricerca nel sorgente non è supportata dal backend).
 - **Righe lette:** `znova_fi/zcl_nova_fi_credit_exposure.clas.abap` (25 righe) (copia locale in `.nova-work/abap-mirror/S4H/src/`).
 - **Cloni dello standard:** nessuno (cloneOf = null).
+- **Strumento dell'analisi (uso non reale):** oggetto nel piano di uno strumento dell'analisi che lo esegue dinamicamente (ZNOVA_USAGE_DRIVER, package ZNOVA_TOOLS, escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale. I dati d'uso vanno letti escludendo i job NOVA_USAGE_* e l'utente di prova (D_USAGE_DATA).
 
 ## Cosa dice SAP (una voce per fonte)
 
@@ -92,6 +93,7 @@ Impatti: dipende dalla scelta del cliente tra credit management classico (KNKK) 
 3. **Livello raggiungibile: A.** A con I_CreditManagementAccount (C1 RELEASED); LACUNA: campi di esposizione (SKFOR, SSOBL) non presenti nella vista → to_confirm. Aggiornamento dopo le letture di follow-up: Confermata la lacuna reale: I_CreditManagementAccount ha il limite (CustomerCreditLimitAmount) ma NON l'esposizione; un'altra fonte rilasciata non è stata cercata. Raggiungibile A resta to_confirm per questo solo motivo; resta in attesa di D_CREDIT_MGMT.
 4. **Strada.** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (lettura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json. (Percorso letto a mano dalla matrice delle decisioni: il resolver non è stato eseguito.)
 5. **Cosa lo rende provvisorio.** ATC non processato; nessun pacchetto ABAP Cloud approvato; nessun dato d'uso; owner non noto.
+- **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
 
 ## Opzioni (punteggi 1–5, 5 = migliore; nessun peso; ordinale: la prima è la firstOption)
 
@@ -144,6 +146,7 @@ Impatti: dipende dalla scelta del cliente tra credit management classico (KNKK) 
 - **D_CREDIT_MGMT** — Credit management: KNKK o SAP Credit Management (FIN-FSCM-CR) (stato: OPEN). Domanda: Il cliente gestisce il credito con SAP Credit Management FSCM (conto crediti per business partner e segmento) o i dati classici di KNKK sono ancora la fonte? Le due unità che leggono KNKK dipendono da questa risposta. Raccomandazione dell'analisi: FSCM_CR: è il modello SAP di S/4HANA (SI nota 2270544); l'analisi non può confermarlo dai dati del sistema. Chi decide: Responsabile credito/finanza del cliente con l'architetto.
 
 L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori dal programma; va in wave dopo le decisioni indicate.
+- **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
 
 ## Dubbi (cosa non si è potuto verificare e cosa servirebbe)
 
@@ -155,3 +158,4 @@ L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori
 - Il pacchetto ABAP Cloud di destinazione non esiste/non è approvato. **Per verificarlo:** decisione comune sul pacchetto, con Basis e responsabile sviluppo.
 
 **Aggiornamento dopo le letture di follow-up (2026-12-10):** Confermata la lacuna reale: I_CreditManagementAccount ha il limite (CustomerCreditLimitAmount) ma NON l'esposizione; un'altra fonte rilasciata non è stata cercata. Raggiungibile A resta to_confirm per questo solo motivo; resta in attesa di D_CREDIT_MGMT.
+- **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).

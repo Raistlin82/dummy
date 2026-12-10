@@ -7,7 +7,7 @@
 | Package | ZNOVA_MM |
 | Livello oggi → raggiungibile | B → A |
 | Dettaglio del livello | A con EML su I_PurchaseOrderTP_2 (create/update/delete, _PurchaseOrderItem) — LACUNA da confermare: aggiornamento delle righe di programmazione (date di consegna); upload da file locale non ammesso in ABAP Cloud |
-| Strada | ON_STACK_LEVEL_A; decisioni comuni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS |
+| Strada | ON_STACK_LEVEL_A; decisioni comuni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS — **superato:** decisioni comuni ora: D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_MATNR_LENGTH |
 | Prima opzione (firstOption) | ON_STACK_LEVEL_A_ABAP2UI5 |
 | Stato nel registro | TO_ADAPT |
 | Revisione A-02 | da fare |
@@ -20,6 +20,7 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 - **Che cosa fa (dal codice):** Report: carica da file CSV del portale fornitori le nuove date di consegna su righe d'ordine d'acquisto, con BAPI_PO_CHANGE (modalità prova di default) e commit.
 - **Processo di business, uso e impatti:** Processo: acquisti, conferme dei fornitori (2015). Il report carica da un file CSV del portale fornitori (ordine;posizione;materiale;nuova data) le nuove date di consegna sulle righe d'ordine con BAPI_PO_CHANGE; modalità prova di default, commit finale. Chi lo usa e quando: non noto. Impatto: scrive sugli ordini d'acquisto; il caricamento da file locale non è ammesso in ABAP Cloud.
 - **Owner e utenti:** owner di business non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20); utenti e frequenza d'uso non noti (nessun SCMON/SUSG). Mancano: BDEF I_PURCHASEORDERTP_2: gestione delle righe di programmazione (schedule line) non verificata; Upload file: sostituto (app di upload/abap2UI5).
+- **MATNR a 18 caratteri nel codice** (ty_line-matnr c LENGTH 18, r. 14): aggiunta a D_MATNR_LENGTH.
 
 ## Codice e where-used (struttura, tabelle, chiamate, dipendenze, chiamanti, righe lette)
 
@@ -36,6 +37,7 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 | Tabella-campo | Successore (campo) | Evidenza |
 |---|---|---|
 | EKKO-EBELN | I_PurchaseOrderAPI01.PurchaseOrder (chiave) | letto nel DDL (09-followup/fields-all.md) |
+- **Strumento dell'analisi (uso non reale):** oggetto nel piano di uno strumento dell'analisi che lo esegue dinamicamente (ZNOVA_USAGE_DRIVER, package ZNOVA_TOOLS, escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale. I dati d'uso vanno letti escludendo i job NOVA_USAGE_* e l'utente di prova (D_USAGE_DATA).
 
 ## Cosa dice SAP
 
@@ -49,6 +51,7 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 - **[CR] I_PurchaseOrderAPI01 — C0 e C1 RELEASED; BASIC su R_PurchaseOrder (05-successors e 09-followup)** — fonte: letto sul sistema S4H il 2026-12-10. Estratto: PurchaseOrder (chiave), Supplier, PurchaseOrderDate, PurchasingDocumentDeletionCode, PurchasingProcessingStatus. Perché conta per l'unità: successore di EKKO.
 
 Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 3578329, 3627152…) risultano nelle fonti lette ma il loro testo non è stato letto (me.sap.com non leggibile): vanno lette da una persona prima di decidere.
+- **[CR] CONFLITTO tra due fonti — BAPI_PO_CHANGE e GUI_UPLOAD** — fonti: (1) sistema S4H, API_STATE (04-api-state-sap-objects.json), letto il 2026-12-10: BAPI_PO_CHANGE e GUI_UPLOAD: C0/C1 NOT_RELEASED (nessun contratto C1); (2) Cloudification Repository on-premise (CR_DISCOVER-researcher-2-api.md): classicAPI, livello B. Regola del metodo (sap-clean-core-atc §4): per i dati di rilascio si legge il dataset della release del sistema (on-premise) e lo stato della nota 3627152; se ancora discordano si registra «conflitto» con le due fonti e i due livelli, mai il peggiore in silenzio. classicAPI (B) è una classificazione diversa dal contratto C1: si tiene il livello B del dataset della release, dichiarando il conflitto; livello alternativo C (nota 3627152 non letta, ATC non processato) → provvisorio. Livello di partenza dell'unità: B con conflitto dichiarato (alternativo C). Perché conta: decide se questi tocchi valgono B o C.
 
 ## Rilievi ATC
 
@@ -58,6 +61,7 @@ Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 
 - **Priorità:** non disponibile (nessun finding ATC). La mappa «Usage of APIs» del blog SAP (community.sap.com ba-p/14186130) dice: lettura di tabella non rilasciata = warning, scrittura = errore, classic API = info; i livelli di questa unità sono dedotti da quella mappa.
 - **Quick fix SAP:** nessuna proposta (4 quick fix provati sugli avvisi di sintassi di altre unità, nessuna proposta: 02-quickfix-sample-on-syntax-warnings.json).
 - **Soluzione progettata (modello, successore o API rilasciata):** BAPI_PO_CHANGE e GUI_UPLOAD sono classic API (livello B), strutture BAPIMEPOSCHEDULE non rilasciate: EML su I_PurchaseOrderTP_2; ripiego: mantenere il report classico.
+- **Tipi DDIC NOT_RELEASED (BAPI*, TLINE, RLGRAP, BDCDATA, BDCMSGCOLL…):** criterio uniforme in tutte le unità: l'ATC «Usage of APIs» non controlla i tipi DDIC (blog SAP ATC ba-p/14186130); lo stato è registrato ma NON determina il livello dell'unità (né B né C): il livello viene dagli oggetti eseguibili. (BAPIMEPOSCHEDULE/X, RLGRAP).
 
 ## Ragionamento
 
@@ -65,6 +69,8 @@ Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 
 - **Strada — giustificazione:** Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (scrittura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Il resolver runtime/resolve-plan.mjs non è stato eseguito (nessuna shell per A-04): percorso letto a mano da DECISION_MATRIX e aem-model.json.
 - **Aggiornamento dopo le letture 09-followup (2026-12-10):** I_PURCHASEORDERTP_2: ScheduleLine ha update, creata via PurchaseOrderItem; il controllo dei campi aggiornabili (es. delivery date) è nella BDEF base R_PurchaseOrderTP, NON letta: A resta to_confirm per questo. B_KEEP_PRIVATE resta il ripiego.
 - **Dai fatti al livello e alla strada:** il livello oggi è B (provvisorio: ATC non processato; evidenza = stato di rilascio sul sistema e controllo di sintassi); il livello raggiungibile è A e la strada è ON_STACK_LEVEL_A. La strada on-stack a livello A presuppone un pacchetto ABAP Cloud approvato e la prova della versione linguistica (ipotesi, decisione comune ancora aperta).
+- **Dopo la revisione — livello di partenza:** B con conflitto dichiarato (sistema C1 NOT_RELEASED, Cloudification Repository classicAPI B); si tiene B, alternativo C; provvisorio (nota 3627152 non letta, ATC non processato).
+- **Dopo la revisione:** oggetto nel piano dello strumento dell'analisi: nessuna conseguenza su livello e strada; riguarda solo i dati d'uso.
 
 ## Opzioni
 
@@ -130,6 +136,8 @@ Strade non punteggiate:
 - **D_ABAP_CLOUD_TARGET — Pacchetto ABAP Cloud di destinazione e versione linguistica** (stato OPEN; decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente). Domanda: Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard. Raccomandazione: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC.
 - **D_UI_REPORTS — Interfaccia dei report interni: abap2UI5 o RAP + Fiori elements** (stato OPEN; decide: Architetto (A-02), Basis e responsabili di processo). Domanda: Come si sostituiscono schermata di selezione, WRITE/ALV e dynpro dei report (ABAP Cloud non ammette report, WRITE, ALV classica né dynpro)? abap2UI5 è installato in sviluppo nei package locali $ABAP2UI5_* (non trasportabili); per la produzione serve l'installazione da parte di Basis. Raccomandazione: ABAP2UI5 per i report di utilità interna; RAP + Fiori elements per le app di business; STANDARD dove la parità è provata. Prima: Basis conferma la strada di installazione di abap2UI5 per la produzione.
 - Non è un caso singolo: il programma sa portare avanti l'unità una volta prese le decisioni elencate.
+- **D_MATNR_LENGTH — Numero materiale esteso (40 caratteri)** (stato OPEN; decide: Responsabile dati base materiali con l'architetto). Domanda: Il numero materiale esteso sarà attivato (MATNR_EXTERNAL)? Il dominio custom ZNOVA_MATNR18 e il codice a 18 caratteri andrebbero allargati. Anche il codice di MM_PO_UPLOAD (ty_line-matnr c18), SD_ORDER_UPLOAD (matnr c18 passato alla BAPI) e MM_MATERIAL_LABELS (colonne fisse da 18) assume 18 caratteri. Raccomandazione: STAY_18 finché non c'è un requisito di business; documentare il vincolo. [aggiunta dopo la revisione]
+- **Nota dopo la revisione:** l'unità è nel piano di uno strumento dell'analisi che la esegue dinamicamente; per i dati d'uso vale D_USAGE_DATA (stato OPEN, decide: Basis e responsabili di processo): escludere dall'analisi d'uso i job NOVA_USAGE_* e l'utente di prova. L'unità non è tra quelle elencate nella decisione (non è un candidato al ritiro).
 
 ## Dubbi
 
@@ -138,3 +146,4 @@ Strade non punteggiate:
 - ATC non processato (ATC_NO_OBJECTS_PROCESSED): una persona deve verificare in transazione ATC perché la variante non processa oggetti.
 - Owner di business, utenti e frequenza d'uso non noti: servono SCMON/SUSG (decisione sui dati d'uso) o l'owner del processo.
 - Le note SAP citate non sono state lette per intero: serve una persona con accesso a me.sap.com.
+- **Dopo la revisione:** Uso reale non valutabile: oggetto nel piano di uno strumento dell'analisi (vedi «Codice e where-used»).

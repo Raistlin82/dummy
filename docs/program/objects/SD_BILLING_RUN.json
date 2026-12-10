@@ -19,7 +19,7 @@
     ]
   },
   "toBe": {
-    "where": "D → A — A solo se esiste un oggetto rilasciato che permetta di scrivere l'assegnazione sulla fattura: NESSUNA scrittura rilasciata letta sulla fatturazione (solo vista di lettura I_BillingDocumentBasic, campo AssignmentReference) → to_confirm [testo della stima anteriore alle letture di approfondimento: vale l'aggiornamento riportato nel ragionamento]",
+    "where": "D → A — A solo se esiste un oggetto rilasciato che permetta di scrivere l'assegnazione sulla fattura: NESSUNA scrittura rilasciata letta sulla fatturazione [superato: I_BILLINGDOCUMENTTP è stata letta (update, PostToAccounting)] (solo vista di lettura I_BillingDocumentBasic, campo AssignmentReference) → to_confirm [testo della stima anteriore alle letture di approfondimento: vale l'aggiornamento riportato nel ragionamento]",
     "how": "Riscrittura con le API rilasciate indicate nella mappa dei campi; prima opzione: Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5 (ON_STACK_LEVEL_A_ABAP2UI5)",
     "when": "Dopo le decisioni comuni (D_ABAP_CLOUD_TARGET, D_UI_REPORTS); wave non assegnata da questa scheda.",
     "priority": "media (ipotesi)",
@@ -231,6 +231,14 @@
       "why": "Spiega perché la UI del report va riprogettata e non solo la lettura dei dati.",
       "reread": false,
       "source": "letto dal ricercatore il 2026-12-10 (researcher-1 §3 e researcher-3 §1); riferimento a D_UI_REPORTS: da verificare nella pagina"
+    },
+    {
+      "type": "CR",
+      "ref": "BDEF I_BILLINGDOCUMENTTP",
+      "says": "Business object di fatturazione letto: update e PostToAccounting disponibili. Superato «nessuna scrittura rilasciata».",
+      "why": "scrittura rilasciata sulla fattura.",
+      "reread": false,
+      "source": "letto sul sistema S4H il 2026-12-10"
     }
   ],
   "reasoning": "UPDATE vbrk SET zuonr (include F01 r. 22) su fatture già contabilizzate: scrittura diretta su tabella SAP (VBRK C1 NOT_TO_BE_RELEASED, successore I_BillingDocumentBasic). Regola ATC scrittura→errore (deduzione D). Rischio funzionale: il campo non viene propagato alla registrazione contabile (ipotesi). ATC non processato. Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (scrittura locale); dati S/4 in locale; estensione di un'applicazione S/4; nessun utente non SAP; nessun hub multi-sistema; nessuna cadenza di rilascio indipendente → on-stack. Prima di 60: STANDARD_FIRST (parità non provata), ANY_TO_REMOVED (nessuna prova di non uso), KEY_USER_LEVEL_A (nessun punto di estensione), A_RETAIN (non è A), CUSTOM_API_RELEASE (no). La scrittura rilasciata ora è evidenziata (09-followup); restano ipotesi il pacchetto ABAP Cloud (D_ABAP_CLOUD_TARGET) e il resolver non eseguito. Aggiornamento dopo le letture di approfondimento: AGGIORNAMENTO DI PERCORSO. Letta I_BILLINGDOCUMENTTP (C1 RELEASED): update (BillingDocument readonly), azioni CreateFromSDDocument, CreateCancellationDocument, PostToAccounting; I_BILLINGDOCUMENTREQUESTTP: CreateFromExternalData, Reject. Esiste quindi una scrittura rilasciata sulla fattura: percorso da ANY_TO_RESEARCH a ON_STACK_LEVEL_A (TO_ADAPT); non è più un caso singolo. Resta to_confirm che il campo di assegnazione (VBRK-ZUONR → AssignmentReference, letto in I_BillingDocumentBasic) sia aggiornabile con update di I_BillingDocumentTP: il controllo campo non è stato letto. Il livello D di partenza non cambia. Alternativa STANDARD_FIRST (valorizzare l'assegnazione alla creazione della fattura) resta ipotesi. Decisioni: D_ABAP_CLOUD_TARGET, D_UI_REPORTS.",
@@ -240,7 +248,8 @@
     "ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT: 0 oggetti processati (ATC_NO_OBJECTS_PROCESSED): rilievi sconosciuti, livello di partenza provvisorio; serve un ATC riuscito",
     "Dati d'uso (SCMON/SUSG non attivi): utenti e frequenza non noti",
     "Owner di business non noto",
-    "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)"
+    "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "sources": [
     "INVENTORY",
@@ -302,7 +311,9 @@
     "docs/program/research/CR_DISCOVER/04-sap-objects-by-custom-object.json",
     "docs/program/research/CR_DISCOVER/09-followup/fields-all.md",
     ".nova-work/abap-mirror/S4H/src/znova_sd/znova_sd_billing_run.prog.abap",
-    ".nova-work/abap-mirror/S4H/src/znova_sd/znova_sd_billing_run_f01.prog.abap"
+    ".nova-work/abap-mirror/S4H/src/znova_sd/znova_sd_billing_run_f01.prog.abap",
+    "docs/program/units.json",
+    "docs/program/objects.json"
   ],
   "doubts": [
     "Parità del processo standard (ipotesi)",
@@ -310,7 +321,8 @@
     "ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT: 0 oggetti processati (ATC_NO_OBJECTS_PROCESSED): rilievi sconosciuti, livello di partenza provvisorio; serve un ATC riuscito",
     "Dati d'uso (SCMON/SUSG non attivi): utenti e frequenza non noti",
     "Owner di business non noto",
-    "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)"
+    "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "review": null
 }

@@ -90,11 +90,13 @@
   },
   "firstVsSecond": "È l'unica opzione applicabile: l'unità è già a livello A, quindi mantenerla non costa nulla; le altre strade non portano un livello migliore.",
   "reversal": "Se l'ATC (quando funzionerà) o la prova della versione linguistica ABAP for Cloud Development trovassero rilievi, l'unità passerebbe all'on-stack.",
-  "reasoning": "Il livello di partenza viene dallo stato di rilascio degli oggetti usati, letto sul sistema, e dal controllo di sintassi, perché l'ATC non ha processato oggetti. Tocca solo I_JournalEntry (C1 RELEASED sul sistema). Nessun errore di sintassi. Provvisorio: ATC non processato; versione linguistica ABAP Cloud non provata. Nessun tocco non rilasciato: l'unità resta com'è.",
+  "reasoning": "Il livello di partenza viene dallo stato di rilascio degli oggetti usati, letto sul sistema, e dal controllo di sintassi, perché l'ATC non ha processato oggetti. Tocca solo I_JournalEntry (C1 RELEASED sul sistema). Nessun errore di sintassi. Provvisorio: ATC non processato; versione linguistica ABAP Cloud non provata. Nessun tocco non rilasciato: l'unità resta com'è. Dopo la revisione: il livello A resta provvisorio finché gli elementi di dati classici non sono verificati.",
   "unverified": [
     "Livello A non provato: l'ATC non ha processato oggetti e la classe è in ABAP Standard, non in ABAP for Cloud Development.",
     "ATC con la variante di valutazione: 0 oggetti processati, rilievi sconosciuti (non zero)",
-    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)"
+    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)",
+    "Gli elementi di dati classici usati come tipi (numero documento, tipo documento, data di registrazione, società, esercizio) non sono verificati: il livello A resta provvisorio.",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "sources": [
     "INVENTORY",
@@ -152,9 +154,11 @@
       }
     }
   ],
-  "evidence": "Tocca solo I_JournalEntry (C1 RELEASED sul sistema). Nessun errore di sintassi. Provvisorio: ATC non processato; versione linguistica ABAP Cloud non provata. Fonti: docs/program/estimate/ZNOVA_FI.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova_fi/zcl_nova_fi_journal_reader.clas.abap",
+  "evidence": "Tocca solo I_JournalEntry (C1 RELEASED sul sistema). Nessun errore di sintassi. Provvisorio: ATC non processato; versione linguistica ABAP Cloud non provata. Fonti: docs/program/estimate/ZNOVA_FI.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova_fi/zcl_nova_fi_journal_reader.clas.abap; correzioni dopo la revisione: docs/program/units.json; docs/program/objects.json",
   "doubts": [
-    "Livello A non provato: l'ATC non ha processato oggetti e la classe è in ABAP Standard, non in ABAP for Cloud Development."
+    "Livello A non provato: l'ATC non ha processato oggetti e la classe è in ABAP Standard, non in ABAP for Cloud Development.",
+    "Gli elementi di dati classici usati come tipi (numero documento, tipo documento, data di registrazione, società, esercizio) non sono verificati: il livello A resta provvisorio.",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "review": null
 }

@@ -5,7 +5,7 @@
   "objects": [
     "PROG ZNOVA_OB_TEST_JSB"
   ],
-  "levelNow": "B",
+  "levelNow": "Unknown",
   "levelReachable": "Removed",
   "route": "ANY_TO_REMOVED",
   "status": "nessuno (lo decide il percorso)",
@@ -14,7 +14,8 @@
   "asIs": {
     "why": "Il livello di oggi è provvisorio: deriva dallo stato di rilascio degli oggetti SAP usati, letto sul sistema, e dal controllo di sintassi, perché l'analisi di qualità del codice non ha processato oggetti.",
     "findings": [
-      "Programma di prova."
+      "Programma di prova. [superato: il livello di partenza è Unknown, non B]",
+      "Livello di partenza corretto a Unknown (prima B): nessun tocco SAP e nessuna misura ATC."
     ]
   },
   "toBe": {
@@ -160,11 +161,13 @@
     "kind": "RETIRE",
     "why": "Ritiro: segnali di non uso (non prova); la verifica d'uso decide. Piano di riserva: riscrittura sullo stack."
   },
-  "reasoning": "Processo: nessuno di business. Il programma scrive «Hello from <sid>/<client>, <utente>»; l'intestazione dice «test program - do not transport». Chi lo usava: non noto. Impatto: nessuno (nessun oggetto SAP toccato). Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte.",
+  "reasoning": "Processo: nessuno di business. Il programma scrive «Hello from <sid>/<client>, <utente>»; l'intestazione dice «test program - do not transport». Chi lo usava: non noto. Impatto: nessuno (nessun oggetto SAP toccato). Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte. Dopo la revisione il livello di partenza è Unknown (non B): il programma non tocca oggetti SAP e nessuna misura ATC lo conferma. Il percorso non cambia (candidata al ritiro). Dopo la revisione: il ritiro resta un'ipotesi da verificare (segnali deboli e non discriminanti), non un esito.",
   "unverified": [
     "SUSG",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Il livello di partenza è sconosciuto: il programma non usa oggetti SAP e l'analisi di qualità del codice non ha misurato nulla (il livello sarà A o B secondo l'ATC).",
+    "I segnali di non uso sono deboli e non discriminanti: l'assenza di chiamanti statici vale per quasi tutto il perimetro, le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e il controllo di sintassi passa per tutti. L'unità è solo una candidata alla verifica nel programma di decommissioning, non un esito."
   ],
   "sources": [
     "INVENTORY",
@@ -255,12 +258,17 @@
     "docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json",
     "docs/program/research/CR_DISCOVER/09-followup/fields-all.md",
     "docs/program/research/CR_DISCOVER/sap-reads-summary.md",
-    "docs/program/objects/OB_TEST_JSB.md"
+    "docs/program/objects/OB_TEST_JSB.md",
+    "docs/program/units.json",
+    "docs/program/objects.json",
+    "docs/program/assumptions.json"
   ],
   "doubts": [
     "SUSG",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Il livello di partenza è sconosciuto: il programma non usa oggetti SAP e l'analisi di qualità del codice non ha misurato nulla (il livello sarà A o B secondo l'ATC).",
+    "I segnali di non uso sono deboli e non discriminanti: l'assenza di chiamanti statici vale per quasi tutto il perimetro, le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e il controllo di sintassi passa per tutti. L'unità è solo una candidata alla verifica nel programma di decommissioning, non un esito."
   ],
   "review": null
 }

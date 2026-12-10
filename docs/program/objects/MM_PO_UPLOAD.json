@@ -14,7 +14,8 @@
   "asIs": {
     "why": "Il livello di oggi è provvisorio: deriva dallo stato di rilascio degli oggetti SAP usati, letto sul sistema, e dal controllo di sintassi, perché l'analisi di qualità del codice non ha processato oggetti.",
     "findings": [
-      "BAPI e GUI_UPLOAD classic API (B)."
+      "BAPI e GUI_UPLOAD classic API (B).",
+      "I tipi di dati SAP non rilasciati usati (strutture BAPI, tipi di testo e di file) sono registrati ma non determinano il livello: il controllo di qualità del codice non li verifica; il livello viene dagli oggetti eseguibili."
     ]
   },
   "toBe": {
@@ -202,12 +203,15 @@
     "kind": "ON_STACK",
     "why": "È la prima della classifica: Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5."
   },
-  "reasoning": "Processo: acquisti, conferme dei fornitori (2015). Il report carica da un file CSV del portale fornitori (ordine;posizione;materiale;nuova data) le nuove date di consegna sulle righe d'ordine con BAPI_PO_CHANGE; modalità prova di default, commit finale. Chi lo usa e quando: non noto. Impatto: scrive sugli ordini d'acquisto; il caricamento da file locale non è ammesso in ABAP Cloud. Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte.",
+  "reasoning": "Processo: acquisti, conferme dei fornitori (2015). Il report carica da un file CSV del portale fornitori (ordine;posizione;materiale;nuova data) le nuove date di consegna sulle righe d'ordine con BAPI_PO_CHANGE; modalità prova di default, commit finale. Chi lo usa e quando: non noto. Impatto: scrive sugli ordini d'acquisto; il caricamento da file locale non è ammesso in ABAP Cloud. Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte. Dopo la revisione: livello di partenza B con conflitto dichiarato tra lo stato di rilascio letto sul sistema (non rilasciato) e il Cloudification Repository (classic API, B); si tiene B, alternativo C; provvisorio.",
   "unverified": [
     "BDEF I_PURCHASEORDERTP_2: gestione delle righe di programmazione (schedule line) non verificata",
     "Upload file: sostituto (app di upload/abap2UI5)",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Conflitto tra fonti su BAPI_PO_CHANGE e GUI_UPLOAD (sistema: non rilasciato; Cloudification Repository: classic API B): livello B tenuto, C alternativo; nota SAP 3627152 non letta.",
+    "Numero materiale a 18 caratteri nel codice: dipende dalla decisione sul numero materiale esteso (40 caratteri).",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "sources": [
     "INVENTORY",
@@ -279,6 +283,14 @@
       "why": "successore di EKKO",
       "reread": false,
       "source": "letto sul sistema S4H il 2026-12-10"
+    },
+    {
+      "type": "CR",
+      "ref": "BAPI_PO_CHANGE e GUI_UPLOAD — conflitto tra due fonti",
+      "says": "Sistema S4H (stato di rilascio letto): BAPI_PO_CHANGE e GUI_UPLOAD: C0/C1 NOT_RELEASED (nessun contratto C1). Cloudification Repository (release on-premise): classic API, livello B. Conflitto dichiarato: per la regola del metodo si tiene il livello B della release; livello alternativo C. La nota SAP 3627152 non è stata letta e l'analisi ATC non ha processato oggetti: provvisorio. Livello di partenza dell'unità: B con conflitto dichiarato (alternativo C).",
+      "why": "decide se questi tocchi valgono B o C.",
+      "reread": false,
+      "source": "letto sul sistema S4H il 2026-12-10; Cloudification Repository on-premise"
     }
   ],
   "alternatives": [
@@ -292,7 +304,8 @@
   ],
   "decisions": [
     "D_ABAP_CLOUD_TARGET",
-    "D_UI_REPORTS"
+    "D_UI_REPORTS",
+    "D_MATNR_LENGTH"
   ],
   "firstOption": "Riscrittura in ABAP Cloud su viste e BDEF rilasciati, con interfaccia abap2UI5",
   "firstOptionCode": "ON_STACK_LEVEL_A_ABAP2UI5",
@@ -355,13 +368,20 @@
     "docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json",
     "docs/program/research/CR_DISCOVER/09-followup/fields-all.md",
     "docs/program/research/CR_DISCOVER/sap-reads-summary.md",
-    "docs/program/objects/MM_PO_UPLOAD.md"
+    "docs/program/objects/MM_PO_UPLOAD.md",
+    "docs/program/units.json",
+    "docs/program/objects.json",
+    "docs/program/decisions.json",
+    "docs/program/assumptions.json"
   ],
   "doubts": [
     "BDEF I_PURCHASEORDERTP_2: gestione delle righe di programmazione (schedule line) non verificata",
     "Upload file: sostituto (app di upload/abap2UI5)",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Conflitto tra fonti su BAPI_PO_CHANGE e GUI_UPLOAD (sistema: non rilasciato; Cloudification Repository: classic API B): livello B tenuto, C alternativo; nota SAP 3627152 non letta.",
+    "Numero materiale a 18 caratteri nel codice: dipende dalla decisione sul numero materiale esteso (40 caratteri).",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "review": null
 }

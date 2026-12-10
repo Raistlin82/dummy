@@ -57,6 +57,7 @@ Impatti: se l'unità SD_CHECK_ORDER_EXIT fosse ritirata dal decommissioning, il 
 **L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED, risultato salvato 0DE2667E7C3A1FE1BD947B50397FC208 con objectCount 0, 72 oggetti in 4 lotti più singoli, formati structured e legacy): i rilievi ATC di questa unità sono **sconosciuti, non zero**. Causa non accertata (possibili: la variante non si applica a oggetti in ABAP Standard, configurazione ATC): da far verificare a una persona in transazione ATC. Il controllo di sintassi non dà errori reali per questa unità. Quick fix: nessuno (nessun finding ATC; i quick fix provati sugli avvisi di sintassi di altre unità non hanno dato proposte).
 
 Nessun rilievo dal codice: l'unità usa solo oggetti propri e API rilasciate (livello A provvisorio).
+- **Elementi di dati classici non verificati:** i tipi usati nelle definizioni (MANDT, abap.*, timestampl) non sono stati letti con API_STATE; il livello A è provvisorio. ZNOVA_RUNLOG: livello dell'unità.
 
 ## Ragionamento (dai fatti e dalle fonti al livello e alla strada)
 
@@ -65,6 +66,7 @@ Nessun rilievo dal codice: l'unità usa solo oggetti propri e API rilasciate (li
 3. **Livello raggiungibile: A.** già A.
 4. **Strada.** Riga A_RETAIN (40): tecnologia ammessa e tocchi rilasciati (provvisorio: ATC pendente). Righe 10 (STANDARD_FIRST), 20 (ANY_TO_REMOVED) e 30 (KEY_USER_LEVEL_A) non applicabili: nessuna prova di parità standard, nessuna prova di non uso, nessun punto di estensione key user pertinente. Segnali AEM: tutti on-stack (stessa transazione S/4, accesso dati locale). (Percorso letto a mano dalla matrice delle decisioni: il resolver non è stato eseguito.)
 5. **Cosa lo rende provvisorio.** ATC non processato; nessun pacchetto ABAP Cloud approvato; nessun dato d'uso; owner non noto.
+- **Dopo la revisione:** livello A provvisorio (elementi di dati classici non verificati).
 
 ## Opzioni (punteggi 1–5, 5 = migliore; nessun peso; ordinale: la prima è la firstOption)
 
@@ -113,3 +115,4 @@ L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori
 - ATC non processato (0 oggetti): rilievi sconosciuti. **Per verificarlo:** una persona controlla l'ATC in transazione ATC (variante ABAP_CLEAN_CORE_DEVELOPMENT, nota SAP 3627152 sul sistema non letta) e si rilancia.
 - Owner di business, utenti e frequenza d'uso non noti. **Per verificarlo:** attivare SCMON/SUSG in produzione (Basis) e chiedere al responsabile di processo.
 - Il pacchetto ABAP Cloud di destinazione non esiste/non è approvato. **Per verificarlo:** decisione comune sul pacchetto, con Basis e responsabile sviluppo.
+- **Dopo la revisione:** Elementi di dati classici non verificati: livello A provvisorio.

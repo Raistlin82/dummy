@@ -160,11 +160,13 @@
     "kind": "RETIRE",
     "why": "Ritiro: segnali di non uso (non prova); la verifica d'uso decide. Piano di riserva: riscrittura sullo stack."
   },
-  "reasoning": "Processo: migrazione dati da AS/400 a R/3 4.5B (1999). Il report cerca il cliente per vecchio numero nel campo SORTL con SQL nativo su KNA1. Chi lo usava: non noto. Impatto: lettura sola. Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte.",
+  "reasoning": "Processo: migrazione dati da AS/400 a R/3 4.5B (1999). Il report cerca il cliente per vecchio numero nel campo SORTL con SQL nativo su KNA1. Chi lo usava: non noto. Impatto: lettura sola. Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte. Dopo la revisione: livello C provvisorio (l'accesso SQL nativo in lettura potrebbe risultare D con l'ATC); righe corrette: r. 20–25 (non 24–28). Dopo la revisione: il ritiro resta un'ipotesi da verificare (segnali deboli e non discriminanti), non un esito.",
   "unverified": [
     "SUSG",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Il livello C è provvisorio: l'accesso SQL nativo in lettura potrebbe essere classificato D da un'analisi ATC riuscita.",
+    "I segnali di non uso sono deboli e non discriminanti: l'assenza di chiamanti statici vale per quasi tutto il perimetro, le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e il controllo di sintassi passa per tutti. L'unità è solo una candidata alla verifica nel programma di decommissioning, non un esito."
   ],
   "sources": [
     "INVENTORY",
@@ -279,12 +281,16 @@
     "docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json",
     "docs/program/research/CR_DISCOVER/09-followup/fields-all.md",
     "docs/program/research/CR_DISCOVER/sap-reads-summary.md",
-    "docs/program/objects/OB_MIGRATION_1999.md"
+    "docs/program/objects/OB_MIGRATION_1999.md",
+    "docs/program/units.json",
+    "docs/program/objects.json"
   ],
   "doubts": [
     "SUSG",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Il livello C è provvisorio: l'accesso SQL nativo in lettura potrebbe essere classificato D da un'analisi ATC riuscita.",
+    "I segnali di non uso sono deboli e non discriminanti: l'assenza di chiamanti statici vale per quasi tutto il perimetro, le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e il controllo di sintassi passa per tutti. L'unità è solo una candidata alla verifica nel programma di decommissioning, non un esito."
   ],
   "review": null
 }

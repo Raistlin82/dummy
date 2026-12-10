@@ -5,7 +5,7 @@
 | Unità | OB_TEST_JSB |
 | Oggetti | PROG ZNOVA_OB_TEST_JSB |
 | Package | ZNOVA_OBSOLETE |
-| Livello oggi → raggiungibile | B → Removed |
+| Livello oggi → raggiungibile | B → Removed **superato:** Unknown → Removed (livello di partenza corretto dopo la revisione: nessun tocco SAP e nessuna misura ATC; peggiore noto provvisorio non determinabile, A o B da stabilire con l'ATC) |
 | Dettaglio del livello | ritiro (candidato) |
 | Strada | ANY_TO_REMOVED (candidato al ritiro, per il decommissioning); decisioni comuni: D_USAGE_DATA |
 | Prima opzione (firstOption) | ANY_TO_REMOVED |
@@ -21,6 +21,7 @@ Contesto: analisi Clean Core in SIMULAZIONE (sola lettura, nessuna modifica, nes
 - **Processo di business, uso e impatti:** Processo: nessuno di business. Il programma scrive «Hello from <sid>/<client>, <utente>»; l'intestazione dice «test program - do not transport». Chi lo usava: non noto. Impatto: nessuno (nessun oggetto SAP toccato).
 - **Owner e utenti:** owner di business non noto (nessun dato nel repository; l'autore di tutte le versioni è KEY2_ADMIN, utente del caricamento del 2026-11-20); utenti e frequenza d'uso non noti (nessun SCMON/SUSG). Mancano: SUSG.
 - **Segnali di non uso (non prova):** Segnali di non uso: intestazione «test program - do not transport»; nessun chiamante; nessun dato SCMON/SUSG (docs/program/usage.md); versione unica 2026-11-20 da caricamento in blocco: non è un segnale di manutenzione né di uso.
+- **Segnali di non uso — correzione dopo la revisione:** i segnali sono DEBOLI e non discriminanti: «nessun chiamante statico» vale per quasi tutto il perimetro (tutti i 28 report e le 15 classi applicative) e non contribuisce; le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e non sono prova; il controllo di sintassi passa per tutti. Resta un'ipotesi da verificare nel decommissioning, non un esito. Segnali specifici veri: commento «test program - do not transport».
 
 ## Codice e where-used (struttura, tabelle, chiamate, dipendenze, chiamanti, righe lette)
 
@@ -51,6 +52,7 @@ Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 
 - **Priorità:** non disponibile (nessun finding ATC). La mappa «Usage of APIs» del blog SAP (community.sap.com ba-p/14186130) dice: lettura di tabella non rilasciata = warning, scrittura = errore, classic API = info; i livelli di questa unità sono dedotti da quella mappa.
 - **Quick fix SAP:** nessuna proposta (4 quick fix provati sugli avvisi di sintassi di altre unità, nessuna proposta: 02-quickfix-sample-on-syntax-warnings.json).
 - **Soluzione progettata (modello, successore o API rilasciata):** Nessun rilievo Clean Core: nessun oggetto SAP toccato; tecnologia classica (WRITE) non ammessa in ABAP Cloud.
+- **Livello di partenza:** nessuna misura ATC e nessun tocco SAP: Unknown (SUPERATO «B»). Il peggiore noto provvisorio non è determinabile: nessun tocco SAP noto (A se la tecnologia WRITE risulta ammessa, B se «classica»: da stabilire con l'ATC).
 
 ## Ragionamento
 
@@ -59,6 +61,8 @@ Nota: le note SAP citate (2206980, 2238690, 2236753, 2267308, 2198647, 2224436, 
 - **Segnali di non uso:** Segnali di non uso: intestazione «test program - do not transport»; nessun chiamante; nessun dato SCMON/SUSG (docs/program/usage.md); versione unica 2026-11-20 da caricamento in blocco: non è un segnale di manutenzione né di uso.
 - **Se mantenuto:** livello raggiungibile A (vedi sopra).
 - **Dai fatti al livello e alla strada:** il livello oggi è B (provvisorio: ATC non processato; evidenza = stato di rilascio sul sistema e controllo di sintassi); il livello raggiungibile è Removed e la strada è ANY_TO_REMOVED. Il ritiro è un candidato alla verifica nel programma di decommissioning: i segnali di non uso non sono una prova e nessun dato d'uso (SCMON/SUSG) è disponibile.
+- **Livello di partenza corretto dopo la revisione: Unknown (era B, SUPERATO).** Il programma non tocca oggetti SAP (solo sy-sysid/sy-mandt/sy-uname e WRITE). La regola «report classico con WRITE = B» non ha una fonte letta (il blog SAP definisce B come uso di classic API); la skill dà A solo con tecnologia ammessa e tocchi rilasciati e l'ATC (0 oggetti processati) non ha misurato nulla → evidenza mancante = Unknown. Nessun impatto sul percorso (candidato al ritiro). Volumi: livello B = 2, Unknown = 5.
+- **Dopo la revisione:** candidato al ritiro con segnali deboli esplicitati; l'elenco dei candidati è un'ipotesi da verificare nel decommissioning.
 
 ## Opzioni
 
@@ -122,3 +126,5 @@ Strade non punteggiate:
 - ATC non processato (ATC_NO_OBJECTS_PROCESSED): una persona deve verificare in transazione ATC perché la variante non processa oggetti.
 - Owner di business, utenti e frequenza d'uso non noti: servono SCMON/SUSG (decisione sui dati d'uso) o l'owner del processo.
 - Le note SAP citate non sono state lette per intero: serve una persona con accesso a me.sap.com.
+- **Dopo la revisione:** Livello di partenza Unknown: nessun tocco SAP e nessuna misura ATC; da stabilire con un ATC riuscito (A o B).
+- **Dopo la revisione:** Segnali di non uso deboli e non discriminanti (vedi la correzione dopo la revisione): il candidato al ritiro è un'ipotesi da verificare.

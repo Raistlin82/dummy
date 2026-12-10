@@ -165,11 +165,14 @@
     "kind": "RETIRE",
     "why": "Ritiro: segnali di non uso (non prova); la verifica d'uso decide. Piano di riserva: riscrittura sullo stack."
   },
-  "reasoning": "Processo: vendite, invio del catalogo prezzi al portale di un gruppo d'acquisto (2006). Il commento dell'intestazione dice: «2019-01-31 portal switched off (do not schedule)». Il report costruisce il catalogo (prezzi da A004+KONP mappati dalla classe), scrive il file con GUI_DOWNLOAD e registra l'esecuzione in ZNOVA_OBEDILOG; legge anche KONV per le maggiorazioni. Chi lo usava: non noto. Impatto: se il portale è davvero spento nessun processo dipende da questo catalogo (segnale di non uso, non prova). Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte.",
+  "reasoning": "Processo: vendite, invio del catalogo prezzi al portale di un gruppo d'acquisto (2006). Il commento dell'intestazione dice: «2019-01-31 portal switched off (do not schedule)». Il report costruisce il catalogo (prezzi da A004+KONP mappati dalla classe), scrive il file con GUI_DOWNLOAD e registra l'esecuzione in ZNOVA_OBEDILOG; legge anche KONV per le maggiorazioni. Chi lo usava: non noto. Impatto: se il portale è davvero spento nessun processo dipende da questo catalogo (segnale di non uso, non prova). Il livello raggiungibile e la strada nascono dallo stato di rilascio dei successori letto sul sistema e dalle decisioni comuni ancora aperte. Dopo la revisione: il conflitto su GUI_DOWNLOAD non cambia il livello dell'unità, che resta C. Dopo la revisione: il ritiro resta un'ipotesi da verificare (segnali deboli e non discriminanti), non un esito.",
   "unverified": [
     "Dati d'uso (SUSG) e job schedulati (non visibili)",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Conflitto tra fonti su GUI_DOWNLOAD (sistema: non rilasciato; Cloudification Repository: classic API B): il livello dell'unità resta C.",
+    "La tabella custom ZNOVA_OBEDILOG ha il livello dell'unità (C), non un livello misurato sull'oggetto; i suoi elementi di dati non sono verificati.",
+    "I segnali di non uso sono deboli e non discriminanti: l'assenza di chiamanti statici vale per quasi tutto il perimetro, le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e il controllo di sintassi passa per tutti. L'unità è solo una candidata alla verifica nel programma di decommissioning, non un esito."
   ],
   "sources": [
     "INVENTORY",
@@ -256,6 +259,14 @@
       "why": "senza dati d'uso non c'è prova di non uso: il ritiro si decide con lo scope, non dall'assenza di dati",
       "reread": false,
       "source": "letto il 2026-12-10 (solo snippet di ricerca: il PDF non è stato aperto)"
+    },
+    {
+      "type": "CR",
+      "ref": "GUI_DOWNLOAD — conflitto tra due fonti",
+      "says": "Sistema S4H (stato di rilascio letto): GUI_DOWNLOAD: C1 NOT_RELEASED. Cloudification Repository (release on-premise): classic API, livello B. Conflitto dichiarato: per la regola del metodo si tiene il livello B della release; livello alternativo C. La nota SAP 3627152 non è stata letta e l'analisi ATC non ha processato oggetti: provvisorio. Il livello dell'unità resta C (per KONV/A004/KONP).",
+      "why": "decide se questi tocchi valgono B o C.",
+      "reread": false,
+      "source": "letto sul sistema S4H il 2026-12-10; Cloudification Repository on-premise"
     }
   ],
   "alternatives": [
@@ -323,12 +334,18 @@
     "docs/program/research/CR_DISCOVER/04-api-state-sap-objects.json",
     "docs/program/research/CR_DISCOVER/09-followup/fields-all.md",
     "docs/program/research/CR_DISCOVER/sap-reads-summary.md",
-    "docs/program/objects/OB_EDI_CATALOGUE.md"
+    "docs/program/objects/OB_EDI_CATALOGUE.md",
+    "docs/program/units.json",
+    "docs/program/objects.json",
+    "docs/program/assumptions.json"
   ],
   "doubts": [
     "Dati d'uso (SUSG) e job schedulati (non visibili)",
     "L'analisi di qualità del codice non ha processato alcun oggetto: i rilievi sono sconosciuti, non assenti.",
-    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile."
+    "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
+    "Conflitto tra fonti su GUI_DOWNLOAD (sistema: non rilasciato; Cloudification Repository: classic API B): il livello dell'unità resta C.",
+    "La tabella custom ZNOVA_OBEDILOG ha il livello dell'unità (C), non un livello misurato sull'oggetto; i suoi elementi di dati non sono verificati.",
+    "I segnali di non uso sono deboli e non discriminanti: l'assenza di chiamanti statici vale per quasi tutto il perimetro, le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e il controllo di sintassi passa per tutti. L'unità è solo una candidata alla verifica nel programma di decommissioning, non un esito."
   ],
   "review": null
 }

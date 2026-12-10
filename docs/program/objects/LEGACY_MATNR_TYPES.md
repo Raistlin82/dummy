@@ -6,7 +6,7 @@
 - **Livello oggi → raggiungibile:** A → A (già A sul piano Clean Core; rischio funzionale: il dominio a 18 caratteri non segue il numero materiale esteso (vedi D_MATNR_LENGTH)) — livello di partenza provvisorio (ATC non processato)
 - **Strada:** `A_RETAIN` (mantenere com'è)
 - **Stato nel registro:** NO_CHANGE
-- **Decisioni comuni:** D_MATNR_LENGTH
+- **Decisioni comuni:** D_MATNR_LENGTH — **superato:** decisioni comuni: D_MATNR_LENGTH, D_ABAP_CLOUD_TARGET
 - **Revisione A-02:** da fare
 - **Contesto:** analisi «WOLF - Analisi Dicembre RUN 1» (89db08dd-9c82-43ba-8b25-158f57b71039), sistema S4H (SAP S/4HANA 2025 FPS01 on-premise), simulazione in sola lettura, letture SAP del 2026-12-10. Scheda: `docs/program/objects/LEGACY_MATNR_TYPES.json`.
 
@@ -51,6 +51,7 @@ Impatti: sul piano Clean Core non c'è nulla da fare; il rischio è funzionale. 
 **L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED, risultato salvato 0DE2667E7C3A1FE1BD947B50397FC208 con objectCount 0, 72 oggetti in 4 lotti più singoli, formati structured e legacy): i rilievi ATC di questa unità sono **sconosciuti, non zero**. Causa non accertata (possibili: la variante non si applica a oggetti in ABAP Standard, configurazione ATC): da far verificare a una persona in transazione ATC. Il controllo di sintassi non dà errori reali per questa unità. Quick fix: nessuno (nessun finding ATC; i quick fix provati sugli avvisi di sintassi di altre unità non hanno dato proposte).
 
 Nessun rilievo dal codice: l'unità usa solo oggetti propri e API rilasciate (livello A provvisorio).
+- **Elementi di dati e tipo di riga:** MANDT, KSCHA, KWERT, ZNOVA_MATNR18… non verificati (solo WERKS_D e LGORT_D letti, C1 RELEASED); i 3 TTYP non sono nel mirror (tipo di riga non letto): livello dell'unità, non dell'oggetto.
 
 ## Ragionamento (dai fatti e dalle fonti al livello e alla strada)
 
@@ -59,6 +60,7 @@ Nessun rilievo dal codice: l'unità usa solo oggetti propri e API rilasciate (li
 3. **Livello raggiungibile: A.** già A sul piano Clean Core; rischio funzionale: il dominio a 18 caratteri non segue il numero materiale esteso (vedi D_MATNR_LENGTH). Aggiornamento dopo le letture di follow-up: WERKS_D e LGORT_D sono C1 RELEASED (02-api-state-DTEL-WERKS_D.txt, 02-api-state-DTEL-LGORT_D.txt): il punto mancante «API_STATE di WERKS_D/LGORT_D» è chiuso. Livello e percorso invariati.
 4. **Strada.** Riga A_RETAIN (40): tecnologia ammessa e tocchi rilasciati (provvisorio: ATC pendente). Righe 10 (STANDARD_FIRST), 20 (ANY_TO_REMOVED) e 30 (KEY_USER_LEVEL_A) non applicabili: nessuna prova di parità standard, nessuna prova di non uso, nessun punto di estensione key user pertinente. Segnali AEM: tutti on-stack (stessa transazione S/4, accesso dati locale). (Percorso letto a mano dalla matrice delle decisioni: il resolver non è stato eseguito.)
 5. **Cosa lo rende provvisorio.** ATC non processato; nessun pacchetto ABAP Cloud approvato; nessun dato d'uso; owner non noto.
+- **Dopo la revisione:** LEGACY_MATNR_TYPES aggiunta a D_ABAP_CLOUD_TARGET (come le altre A_RETAIN): il livello A è provvisorio finché non si prova la versione linguistica.
 
 ## Opzioni (punteggi 1–5, 5 = migliore; nessun peso; ordinale: la prima è la firstOption)
 
@@ -99,6 +101,7 @@ Nessun rilievo dal codice: l'unità usa solo oggetti propri e API rilasciate (li
 - **D_MATNR_LENGTH** — Numero materiale esteso (40 caratteri) (stato: OPEN). Domanda: Il numero materiale esteso sarà attivato (MATNR_EXTERNAL)? Il dominio custom ZNOVA_MATNR18 e il codice a 18 caratteri andrebbero allargati. Raccomandazione dell'analisi: STAY_18 finché non c'è un requisito di business; documentare il vincolo. Chi decide: Responsabile dati base materiali con l'architetto.
 
 L'unità non è un caso singolo: non ha un motivo individuale che la tenga fuori dal programma; dipende dalla decisione solo per provare il livello A.
+- **D_ABAP_CLOUD_TARGET — Pacchetto ABAP Cloud di destinazione e versione linguistica** (stato OPEN; decide: Architetto (A-02) con Basis e responsabile sviluppo del cliente). Domanda: Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard. Raccomandazione: NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC. [aggiunta dopo la revisione]
 
 ## Dubbi (cosa non si è potuto verificare e cosa servirebbe)
 

@@ -182,12 +182,13 @@
   },
   "firstVsSecond": "abap2UI5 passa avanti perché costa meno (impegno e costo migliori) per un report interno piccolo, in linea con la raccomandazione della decisione sull'interfaccia dei report; RAP e Fiori elements è migliore sul livello, sulla sostenibilità e sull'impatto per il business. La distanza tra le due è corta: con i pesi fissi del metodo la seconda può superare la prima. Il side-by-side è dietro su impegno, dipendenze e costo.",
   "reversal": "Se Basis non potesse installare abap2UI5 in un pacchetto trasportabile, o se l'ATC sul codice dell'app non lo desse a livello A, RAP e Fiori elements passerebbe avanti. Se una funzione standard SAP che copre il bisogno fosse provata con una fonte, il ritorno allo standard diventerebbe valutabile e il codice custom andrebbe al decommissioning. Se nascessero requisiti di utenti non SAP, più sistemi o cadenza indipendente, il side-by-side diventerebbe confrontabile.",
-  "reasoning": "Il livello di partenza viene dallo stato di rilascio degli oggetti usati, letto sul sistema, e dal controllo di sintassi, perché l'ATC non ha processato oggetti. BSIK e BSAK: nessun contratto API sul sistema, assenti nel Cloudification Repository → stato mancante. Avvisi SELECT(533) BSIK_VIEW e BSAK_VIEW (r. 23, 44) e G5C/G5I su P(8,0) implicito (r. 28). Provvisorio C. ATC non processato. La strada on-stack a livello A è la prima perché i dati sono in S/4HANA e i successori sono rilasciati.",
+  "reasoning": "Il livello di partenza viene dallo stato di rilascio degli oggetti usati, letto sul sistema, e dal controllo di sintassi, perché l'ATC non ha processato oggetti. BSIK e BSAK: nessun contratto API sul sistema, assenti nel Cloudification Repository → stato mancante. Avvisi SELECT(533) BSIK_VIEW e BSAK_VIEW (r. 23, 44) e G5C/G5I su P(8,0) implicito (r. 28). Provvisorio C. ATC non processato. La strada on-stack a livello A è la prima perché i dati sono in S/4HANA e i successori sono rilasciati. Dopo la revisione: livello di partenza sconosciuto con «peggiore noto provvisorio C» (per BSIK/BSAK manca ogni stato di rilascio; l'avviso di sintassi sulla tabella non è uno stato di rilascio).",
   "unverified": [
     "Stato di BSIK_VIEW/BSAK_VIEW come DDLS e livello di BSIK/BSAK: non determinabili.",
     "Equivalenza semantica tra ZFBDT + ZBD1T e le date della vista (DueCalculationBaseDate, NetDueDate).",
     "ATC con la variante di valutazione: 0 oggetti processati, rilievi sconosciuti (non zero)",
-    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)"
+    "Owner di business, utenti e frequenza d'uso: non noti, nessun dato d'uso (SCMON/SUSG non attivi)",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "sources": [
     "INVENTORY",
@@ -260,6 +261,14 @@
       "says": "La versione linguistica «ABAP for Cloud Development» limita le istruzioni e gli oggetti utilizzabili.",
       "why": "Il codice del cliente è in ABAP Standard: il livello A on-stack richiede un pacchetto con questa versione linguistica.",
       "reread": false
+    },
+    {
+      "type": "CR",
+      "ref": "BSIK/BSAK, nessuna evidenza di stato di rilascio",
+      "says": "Nessun contratto API sul sistema e nessun record nel Cloudification Repository: lo stato di rilascio manca. L'avviso di sintassi sulla tabella non è uno stato di rilascio.",
+      "why": "livello Unknown, peggiore noto provvisorio C.",
+      "reread": false,
+      "source": "letto sul sistema S4H il 2026-12-10"
     }
   ],
   "levelNow": "Unknown",
@@ -314,10 +323,11 @@
       }
     }
   ],
-  "evidence": "BSIK e BSAK: nessun contratto API sul sistema, assenti nel Cloudification Repository → stato mancante. Avvisi SELECT(533) BSIK_VIEW e BSAK_VIEW (r. 23, 44) e G5C/G5I su P(8,0) implicito (r. 28). Provvisorio C. ATC non processato. Fonti: docs/program/estimate/ZNOVA_FI.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova_fi/znova_fi_vendor_aging.prog.abap",
+  "evidence": "BSIK e BSAK: nessun contratto API sul sistema, assenti nel Cloudification Repository → stato mancante. Avvisi SELECT(533) BSIK_VIEW e BSAK_VIEW (r. 23, 44) e G5C/G5I su P(8,0) implicito (r. 28). Provvisorio C. ATC non processato. Fonti: docs/program/estimate/ZNOVA_FI.md; docs/program/research/CR_DISCOVER/sap-reads-summary.md; 09-followup/summary.md; sorgenti znova_fi/znova_fi_vendor_aging.prog.abap; correzioni dopo la revisione: docs/program/units.json; docs/program/objects.json; docs/program/assumptions.json",
   "doubts": [
     "Stato di BSIK_VIEW/BSAK_VIEW come DDLS e livello di BSIK/BSAK: non determinabili.",
-    "Equivalenza semantica tra ZFBDT + ZBD1T e le date della vista (DueCalculationBaseDate, NetDueDate)."
+    "Equivalenza semantica tra ZFBDT + ZBD1T e le date della vista (DueCalculationBaseDate, NetDueDate).",
+    "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
   "review": null
 }
