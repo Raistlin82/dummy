@@ -1,0 +1,53 @@
+=== PROG ZNOVA_FI_DUNNING_NOTES ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_FI_DUNNING_NOTES
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - reference of the dunning letter on the document
+*& 2011-10-03  collections team
+*&---------------------------------------------------------------------*
+REPORT znova_fi_dunning_notes.
+
+INCLUDE znova_fi_dunning_notes_top.
+
+PARAMETERS: p_bukrs TYPE bukrs DEFAULT '1000',
+            p_laufd TYPE laufd DEFAULT sy-datum,
+            p_upd   AS CHECKBOX DEFAULT space.
+
+START-OF-SELECTION.
+  PERFORM read_dunned_items.
+  PERFORM mark_documents.
+
+FORM read_dunned_items.
+  SELECT bukrs belnr gjahr madat FROM bsid
+    INTO CORRESPONDING FIELDS OF TABLE gt_dunned
+    WHERE bukrs = p_bukrs
+      AND madat = p_laufd.
+ENDFORM.
+
+FORM mark_documents.
+  LOOP AT gt_dunned INTO gs_dunned.
+    gv_xblnr = |DUN{ gs_dunned-madat }|.
+    IF p_upd = 'X'.
+      UPDATE bkpf SET xblnr = gv_xblnr
+        WHERE bukrs = gs_dunned-bukrs
+          AND belnr = gs_dunned-belnr
+          AND gjahr = gs_dunned-gjahr.
+    ENDIF.
+    WRITE: / gs_dunned-belnr, gs_dunned-gjahr, gv_xblnr.
+  ENDLOOP.
+ENDFORM.
+
+=== znova_fi_dunning_notes_top (ZNOVA_FI_DUNNING_NOTES line 9) ===
+*&---------------------------------------------------------------------*
+*& Include ZNOVA_FI_DUNNING_NOTES_TOP
+*&---------------------------------------------------------------------*
+TYPES: BEGIN OF ty_dunned,
+         bukrs TYPE bukrs,
+         belnr TYPE belnr_d,
+         gjahr TYPE gjahr,
+         madat TYPE madat,
+       END OF ty_dunned.
+
+DATA: gt_dunned TYPE STANDARD TABLE OF ty_dunned,
+      gs_dunned TYPE ty_dunned,
+      gv_xblnr  TYPE xblnr1.

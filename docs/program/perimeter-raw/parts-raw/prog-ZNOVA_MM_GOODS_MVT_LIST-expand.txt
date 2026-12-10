@@ -1,0 +1,30 @@
+=== PROG ZNOVA_MM_GOODS_MVT_LIST ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_MM_GOODS_MVT_LIST
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - goods movements of a plant (warehouse audit)
+*& 2009-08-21  first version
+*&---------------------------------------------------------------------*
+REPORT znova_mm_goods_mvt_list.
+
+PARAMETERS: p_werks TYPE werks_d DEFAULT '1000',
+            p_bwart TYPE bwart DEFAULT '101',
+            p_days  TYPE i DEFAULT 7.
+
+DATA gv_from TYPE budat.
+
+START-OF-SELECTION.
+  gv_from = sy-datum - p_days.
+
+  SELECT h~mblnr, h~mjahr, h~budat, i~zeile, i~matnr, i~menge, i~meins
+    FROM mkpf AS h
+    INNER JOIN mseg AS i ON i~mblnr = h~mblnr AND i~mjahr = h~mjahr
+    WHERE h~budat >= @gv_from
+      AND i~werks = @p_werks
+      AND i~bwart = @p_bwart
+    INTO TABLE @DATA(lt_mvt).
+
+  LOOP AT lt_mvt INTO DATA(ls_mvt).
+    WRITE: / ls_mvt-mblnr, ls_mvt-mjahr, ls_mvt-budat, ls_mvt-zeile,
+             ls_mvt-matnr, ls_mvt-menge UNIT ls_mvt-meins, ls_mvt-meins.
+  ENDLOOP.

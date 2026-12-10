@@ -1,0 +1,79 @@
+=== PROG ZNOVA_USAGE_JOB ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_USAGE_JOB
+*&---------------------------------------------------------------------*
+*& Nova WOLF pilot: schedules ZNOVA_USAGE_DRIVER as periodic background
+*& jobs, one per scenario, so that SCMON/SUSG see the USED subset on
+*& several days. Jobs are named NOVA_USAGE_<scenario>.
+*&---------------------------------------------------------------------*
+REPORT znova_usage_job.
+
+PARAMETERS: p_sd    AS CHECKBOX DEFAULT 'X',
+            p_mm    AS CHECKBOX DEFAULT 'X',
+            p_fi    AS CHECKBOX DEFAULT 'X',
+            p_clean AS CHECKBOX DEFAULT 'X',
+            p_days  TYPE i DEFAULT 1,
+            p_vkorg TYPE c LENGTH 4 DEFAULT '1010',
+            p_werks TYPE c LENGTH 4 DEFAULT '1010',
+            p_bukrs TYPE c LENGTH 4 DEFAULT '1010'.
+
+DATA gt_scenarios TYPE STANDARD TABLE OF char10 WITH EMPTY KEY.
+
+START-OF-SELECTION.
+  IF p_sd = abap_true.
+    APPEND 'SD' TO gt_scenarios.
+  ENDIF.
+  IF p_mm = abap_true.
+    APPEND 'MM' TO gt_scenarios.
+  ENDIF.
+  IF p_fi = abap_true.
+    APPEND 'FI' TO gt_scenarios.
+  ENDIF.
+  IF p_clean = abap_true.
+    APPEND 'CLEAN' TO gt_scenarios.
+  ENDIF.
+
+  LOOP AT gt_scenarios INTO DATA(gv_scenario).
+    PERFORM schedule USING gv_scenario.
+  ENDLOOP.
+
+FORM schedule USING iv_scenario TYPE char10.
+  DATA: lv_jobname  TYPE btcjob,
+        lv_jobcount TYPE btcjobcnt.
+
+  lv_jobname = |NOVA_USAGE_{ iv_scenario }|.
+
+  CALL FUNCTION 'JOB_OPEN'
+    EXPORTING
+      jobname          = lv_jobname
+    IMPORTING
+      jobcount         = lv_jobcount
+    EXCEPTIONS
+      OTHERS           = 1.
+  IF sy-subrc <> 0.
+    WRITE: / lv_jobname, 'JOB_OPEN failed'.
+    RETURN.
+  ENDIF.
+
+  SUBMIT znova_usage_driver
+    WITH p_scen  = iv_scenario
+    WITH p_vkorg = p_vkorg
+    WITH p_werks = p_werks
+    WITH p_bukrs = p_bukrs
+    VIA JOB lv_jobname NUMBER lv_jobcount
+    AND RETURN.
+
+  CALL FUNCTION 'JOB_CLOSE'
+    EXPORTING
+      jobcount  = lv_jobcount
+      jobname   = lv_jobname
+      strtimmed = abap_true
+      prddays   = p_days
+    EXCEPTIONS
+      OTHERS    = 1.
+  IF sy-subrc <> 0.
+    WRITE: / lv_jobname, 'JOB_CLOSE failed'.
+  ELSE.
+    WRITE: / lv_jobname, lv_jobcount, 'scheduled, every', p_days, 'day(s)'.
+  ENDIF.
+ENDFORM.

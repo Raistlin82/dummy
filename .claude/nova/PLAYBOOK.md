@@ -32,11 +32,11 @@ Existing development: ZNOVA*
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 0/6 steps closed. Next: SOURCES_CHECK · Fonti SAP raggiungibili (gate, skill mcp-sap-docs). Run: node .claude/nova/install.mjs next
+Playbook: 1/6 steps closed. Next: CC_PERIMETER · Perimetro del programma (action, skill setup-abap-mirror, delegated to A-04). Run: node .claude/nova/install.mjs next
 
 ## A · Fondamenta
 
-- [ ] **SOURCES_CHECK** · Fonti SAP raggiungibili · _gate_ · `mcp-sap-docs`
+- [x] **SOURCES_CHECK** · Fonti SAP raggiungibili · _gate_ · `mcp-sap-docs` — done 2026-12-10 in 1 min: sap-docs: search 'ABAP Cloud released API Clean Core level' k=5 -> 5 risultati (ABENRELEASED_API_GLOSRY) + fetch OK; nova-arc-1: SAPRead SYSTEM OK (utente KEY2_DEV), COMPONENTS SAP_BASIS 816 SP01 / S4CORE 109 SP01 (S/4HANA 2025, S4H), features systemType onprem. Rilievo: authProbe searchAccess/transportAccess false (HTTP 503). Prova: docs/program/research/SOURCES_CHECK.md
 ## B · Analisi e disegno
 
 - [ ] **CC_PERIMETER** · Perimetro del programma · _action_ · `setup-abap-mirror` · delegated to A-04

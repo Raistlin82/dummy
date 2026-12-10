@@ -1,0 +1,65 @@
+=== PROG ZNOVA_SD_PRICING_REPORT ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_SD_PRICING_REPORT
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - condition values per sales order
+*& 2009-03-12  first version (sales controlling)
+*& 2016-11-02  added condition type filter
+*&---------------------------------------------------------------------*
+REPORT znova_sd_pricing_report.
+
+TABLES vbak.
+
+SELECT-OPTIONS: s_vbeln FOR vbak-vbeln,
+                s_erdat FOR vbak-erdat.
+PARAMETERS:     p_kschl TYPE kscha DEFAULT 'PR00',
+                p_max   TYPE i DEFAULT 200.
+
+TYPES: BEGIN OF ty_cond,
+         vbeln TYPE vbak-vbeln,
+         kposn TYPE kposn,
+         kschl TYPE kscha,
+         kbetr TYPE kbetr,
+         kwert TYPE kwert,
+         waerk TYPE waerk,
+       END OF ty_cond.
+
+DATA: gt_cond TYPE STANDARD TABLE OF ty_cond,
+      gs_cond TYPE ty_cond.
+
+START-OF-SELECTION.
+
+  SELECT vbeln, knumv, waerk
+    FROM vbak
+    WHERE vbeln IN @s_vbeln
+      AND erdat IN @s_erdat
+    INTO TABLE @DATA(lt_orders)
+    UP TO @p_max ROWS.
+
+  LOOP AT lt_orders INTO DATA(ls_order).
+*   read the pricing result of the order
+    SELECT kposn, kschl, kbetr, kwert
+      FROM konv
+      WHERE knumv = @ls_order-knumv
+        AND kschl = @p_kschl
+      INTO TABLE @DATA(lt_konv).
+
+    LOOP AT lt_konv INTO DATA(ls_konv).
+      gs_cond-vbeln = ls_order-vbeln.
+      gs_cond-kposn = ls_konv-kposn.
+      gs_cond-kschl = ls_konv-kschl.
+      gs_cond-kbetr = ls_konv-kbetr.
+      gs_cond-kwert = ls_konv-kwert.
+      gs_cond-waerk = ls_order-waerk.
+      APPEND gs_cond TO gt_cond.
+    ENDLOOP.
+  ENDLOOP.
+
+END-OF-SELECTION.
+
+  WRITE: / 'Condition values', p_kschl.
+  ULINE.
+  LOOP AT gt_cond INTO gs_cond.
+    WRITE: / gs_cond-vbeln, gs_cond-kposn, gs_cond-kschl,
+             gs_cond-kbetr, gs_cond-kwert CURRENCY gs_cond-waerk, gs_cond-waerk.
+  ENDLOOP.

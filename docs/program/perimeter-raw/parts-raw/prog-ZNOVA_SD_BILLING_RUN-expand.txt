@@ -1,0 +1,62 @@
+=== PROG ZNOVA_SD_BILLING_RUN ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_SD_BILLING_RUN
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - assignment number on invoices of the day
+*& 2008-10-01  first version (consulting team)
+*& 2015-03-30  fallback for invoices without reference
+*&---------------------------------------------------------------------*
+REPORT znova_sd_billing_run.
+
+PARAMETERS: p_fkdat TYPE fkdat DEFAULT sy-datum,
+            p_vkorg TYPE vkorg DEFAULT '1000',
+            p_upd   AS CHECKBOX DEFAULT space.
+
+DATA: gt_vbrk TYPE STANDARD TABLE OF vbrk,
+      gs_vbrk TYPE vbrk.
+
+START-OF-SELECTION.
+  PERFORM read_invoices.
+  PERFORM set_assignment.
+  PERFORM write_log.
+
+  INCLUDE znova_sd_billing_run_f01.
+
+=== znova_sd_billing_run_f01 (ZNOVA_SD_BILLING_RUN line 22) ===
+*&---------------------------------------------------------------------*
+*& Include ZNOVA_SD_BILLING_RUN_F01
+*&---------------------------------------------------------------------*
+
+FORM read_invoices.
+  SELECT * FROM vbrk INTO TABLE gt_vbrk
+    WHERE fkdat = p_fkdat
+      AND vkorg = p_vkorg
+      AND fksto = space.
+ENDFORM.
+
+FORM set_assignment.
+  DATA lv_zuonr TYPE ordnr_v.
+
+  LOOP AT gt_vbrk INTO gs_vbrk.
+    IF gs_vbrk-zuonr IS NOT INITIAL.
+      CONTINUE.
+    ENDIF.
+    CONCATENATE gs_vbrk-vkorg gs_vbrk-vbeln INTO lv_zuonr.
+    IF p_upd = 'X'.
+*     the invoice is already posted: set the field directly
+      UPDATE vbrk SET zuonr = lv_zuonr
+        WHERE vbeln = gs_vbrk-vbeln.
+    ENDIF.
+    gs_vbrk-zuonr = lv_zuonr.
+    MODIFY gt_vbrk FROM gs_vbrk.
+  ENDLOOP.
+  IF p_upd = 'X'.
+    COMMIT WORK.
+  ENDIF.
+ENDFORM.
+
+FORM write_log.
+  LOOP AT gt_vbrk INTO gs_vbrk.
+    WRITE: / gs_vbrk-vbeln, gs_vbrk-fkdat, gs_vbrk-zuonr.
+  ENDLOOP.
+ENDFORM.

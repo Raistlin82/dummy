@@ -1,0 +1,57 @@
+[
+ {
+  "step": "CC_PERIMETER",
+  "kind": "ASSUMPTION",
+  "text": "Il perimetro è lo sviluppo esistente ZNOVA*: package ZNOVA_STR e sottopackage (ZNOVA, ZNOVA_FI, ZNOVA_MM, ZNOVA_OBSOLETE, ZNOVA_SD, ZNOVA_TOOLS). Gli altri 22 package Z del sistema (es. ZDPR_*, ZAIF_DEMO, ZLOCAL) non appartengono a questo sviluppo e restano fuori (elenco in perimeter-raw/search-devc-Z.json)."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "ASSUMPTION",
+  "text": "Il package ZNOVA_TOOLS (4 oggetti: ZCL_NOVA_USAGE_DRIVER, ZNOVA_PILOT_PREFLIGHT, ZNOVA_USAGE_DRIVER, ZNOVA_USAGE_JOB) è strumento di WOLF, non codice del cliente: escluso da objects.json."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "ASSUMPTION",
+  "text": "La variante di controllo ATC Z_CLEAN_CORE (CHKV, package ZNOVA) è configurazione del controllo, non codice da adeguare: esclusa da objects.json; resta documentata nel perimetro."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "ASSUMPTION",
+  "text": "I tipi tabella ZNOVA_TT_MATKEY, ZNOVA_TT_ACCCR, ZNOVA_TT_ACCGL (TTYP) sono in objects.json ma senza sorgente nella copia locale (tipo non previsto dalla skill di copia)."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "NOT_CHECKED",
+  "text": "ZNOVA_CLEAN: il package esiste (descrizione «Clean Test») ma nessun oggetto trovato; la lettura non prova che sia vuoto. Non incluso nel perimetro per mancanza di oggetti."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "NOT_CHECKED",
+  "text": "Tabelle TRNSPACE, TFRM, T80D, SWETYPECOU, T77S0 non lette (ambito 'data' mancante sulla connessione): spazi dei nomi registrati, routine VOFM 600-999 (le 600-899 le controlla una persona in VOFM), exit di validazione/sostituzione (copie Z/Y di RGGBR000/RGGBS000), collegamenti workflow-eventi, HR attivo e codice HR custom: non controllati. Le ricerche per nome (include VOFM, ZGGBR*/ZGGBS*/YGGBR*/YGGBS*, PA9*/HRP9*) hanno dato 0 risultati ma per VOFM non sono affidabili."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "NOT_CHECKED",
+  "text": "Workflow custom (PDWS, PDTS) e SWE2: non letti."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "NOT_CHECKED",
+  "text": "Spazi dei nomi non Z: nei package /…/ letti (tetto di 1000 righe, da /1BS/ a /CPD/) nessuno spazio dei nomi del cliente o di partner individuato; i package /…/ dopo /CPD/ non sono stati controllati."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "NOT_CHECKED",
+  "text": "Z_NOVA_SD_CHECK_ORDER (gruppo ZNOVA_SD_EXIT) dichiara nel codice di essere chiamato da USEREXIT_SAVE_DOCUMENT_PREPARE (MV45AFZZ, oggetto SAP modificato): punto di contatto con una modifica a oggetto SAP, non verificato."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "NOT_CHECKED",
+  "text": "Rilievo: ZNOVA_USAGE_DRIVER / ZNOVA_USAGE_JOB (strumenti WOLF) eseguono codice in modo dinamico affinché gli oggetti «risultino usati» in SCMON/SUSG: i dati d'uso di quegli oggetti non sono prova di uso reale. Inoltre le 8 classi ZCL_NOVA_CC_* / ZCX_NOVA_CC_ERROR citate nel driver non esistono sul sistema."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "NOT_CHECKED",
+  "text": "Parti degli oggetti: transazioni ed enhancement cercati con where-used (SAPContext usages), che non è un inventario completo; chiamate dinamiche non emergono. Nessuna TRAN/ENHO trovata. "
+ }
+]

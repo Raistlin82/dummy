@@ -1,0 +1,29 @@
+=== PROG ZNOVA_MM_MATERIAL_LABELS ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_MM_MATERIAL_LABELS
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - shelf labels (fixed columns, dot matrix printer)
+*& 2005-04-04  first version
+*&---------------------------------------------------------------------*
+REPORT znova_mm_material_labels NO STANDARD PAGE HEADING LINE-SIZE 80.
+
+PARAMETERS: p_werks TYPE werks_d DEFAULT '1000',
+            p_lgort TYPE lgort_d DEFAULT '0001'.
+
+START-OF-SELECTION.
+
+  SELECT d~matnr, t~maktx
+    FROM mard AS d
+    INNER JOIN makt AS t ON t~matnr = d~matnr AND t~spras = @sy-langu
+    WHERE d~werks = @p_werks
+      AND d~lgort = @p_lgort
+    INTO TABLE @DATA(lt_labels)
+    UP TO 100 ROWS.
+
+  LOOP AT lt_labels INTO DATA(ls_label).
+    WRITE: /1 sy-vline,
+            2(18) ls_label-matnr,
+           21 sy-vline,
+           22(40) ls_label-maktx,
+           63 sy-vline.
+  ENDLOOP.

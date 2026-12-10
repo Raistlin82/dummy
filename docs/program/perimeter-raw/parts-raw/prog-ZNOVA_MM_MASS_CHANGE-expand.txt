@@ -1,0 +1,60 @@
+=== PROG ZNOVA_MM_MASS_CHANGE ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_MM_MASS_CHANGE
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - change the material group with batch input (MM02)
+*& 2008-02-11  master data team
+*&---------------------------------------------------------------------*
+REPORT znova_mm_mass_change.
+
+INCLUDE znova_mm_mass_change_top.
+
+PARAMETERS: p_matnr TYPE matnr,
+            p_matkl TYPE matkl,
+            p_test  AS CHECKBOX DEFAULT 'X'.
+
+START-OF-SELECTION.
+  IF p_matnr IS INITIAL OR p_test = 'X'.
+    WRITE / 'Test mode: no change'.
+    RETURN.
+  ENDIF.
+
+  PERFORM bdc_dynpro USING 'SAPLMGMM' '0060'.
+  PERFORM bdc_field  USING 'RMMG1-MATNR' p_matnr.
+  PERFORM bdc_field  USING 'BDC_OKCODE' '=ENTR'.
+  PERFORM bdc_dynpro USING 'SAPLMGMM' '0070'.
+  PERFORM bdc_field  USING 'MSICHTAUSW-KZSEL(01)' 'X'.
+  PERFORM bdc_field  USING 'BDC_OKCODE' '=ENTR'.
+  PERFORM bdc_dynpro USING 'SAPLMGMM' '4004'.
+  PERFORM bdc_field  USING 'MARA-MATKL' p_matkl.
+  PERFORM bdc_field  USING 'BDC_OKCODE' '=BU'.
+
+  CALL TRANSACTION 'MM02' USING gt_bdcdata MODE 'N' UPDATE 'S'
+       MESSAGES INTO gt_messages.
+
+  LOOP AT gt_messages INTO DATA(gs_message).
+    WRITE: / gs_message-msgtyp, gs_message-msgid, gs_message-msgnr.
+  ENDLOOP.
+
+FORM bdc_dynpro USING iv_program TYPE clike iv_dynpro TYPE clike.
+  CLEAR gs_bdcdata.
+  gs_bdcdata-program  = iv_program.
+  gs_bdcdata-dynpro   = iv_dynpro.
+  gs_bdcdata-dynbegin = 'X'.
+  APPEND gs_bdcdata TO gt_bdcdata.
+ENDFORM.
+
+FORM bdc_field USING iv_fnam TYPE clike iv_fval TYPE any.
+  CLEAR gs_bdcdata.
+  gs_bdcdata-fnam = iv_fnam.
+  gs_bdcdata-fval = iv_fval.
+  APPEND gs_bdcdata TO gt_bdcdata.
+ENDFORM.
+
+=== znova_mm_mass_change_top (ZNOVA_MM_MASS_CHANGE line 9) ===
+*&---------------------------------------------------------------------*
+*& Include ZNOVA_MM_MASS_CHANGE_TOP
+*&---------------------------------------------------------------------*
+DATA: gt_bdcdata  TYPE STANDARD TABLE OF bdcdata,
+      gs_bdcdata  TYPE bdcdata,
+      gt_messages TYPE STANDARD TABLE OF bdcmsgcoll.

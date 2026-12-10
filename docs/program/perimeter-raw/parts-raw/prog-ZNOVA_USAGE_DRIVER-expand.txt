@@ -1,0 +1,30 @@
+=== PROG ZNOVA_USAGE_DRIVER ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_USAGE_DRIVER
+*&---------------------------------------------------------------------*
+*& Nova WOLF pilot: runs the subset of the Acme custom code that must
+*& look USED in SCMON/SUSG. Run it in background (SM36 or
+*& ZNOVA_USAGE_JOB), one job per scenario. It calls the objects
+*& dynamically, so it adds no static where-used reference to them.
+*&---------------------------------------------------------------------*
+REPORT znova_usage_driver.
+
+PARAMETERS: p_scen   TYPE c LENGTH 10 DEFAULT 'ALL' OBLIGATORY,
+            p_rounds TYPE i DEFAULT 1,
+            p_vkorg  TYPE c LENGTH 4 DEFAULT '1010',
+            p_werks  TYPE c LENGTH 4 DEFAULT '1010',
+            p_bukrs  TYPE c LENGTH 4 DEFAULT '1010',
+            p_dryrun AS CHECKBOX DEFAULT space.
+
+START-OF-SELECTION.
+  DATA(go_driver) = NEW zcl_nova_usage_driver( iv_vkorg = p_vkorg
+                                               iv_werks = p_werks
+                                               iv_bukrs = p_bukrs ).
+  DATA(gt_result) = go_driver->run( iv_scenario = to_upper( p_scen )
+                                    iv_rounds   = p_rounds
+                                    iv_dry_run  = p_dryrun ).
+
+  LOOP AT gt_result INTO DATA(gs_result).
+    WRITE: / gs_result-scenario, gs_result-kind, gs_result-object,
+             gs_result-member, gs_result-outcome.
+  ENDLOOP.

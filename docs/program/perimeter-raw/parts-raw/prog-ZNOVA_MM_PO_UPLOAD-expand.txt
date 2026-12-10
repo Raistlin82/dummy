@@ -1,0 +1,74 @@
+=== PROG ZNOVA_MM_PO_UPLOAD ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_MM_PO_UPLOAD
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - new delivery dates on purchase order items
+*& 2015-05-05  purchasing, file from the suppliers' portal
+*&---------------------------------------------------------------------*
+REPORT znova_mm_po_upload.
+
+PARAMETERS: p_file TYPE rlgrap-filename LOWER CASE,
+            p_test AS CHECKBOX DEFAULT 'X'.
+
+* one line: purchase order;item;material;new date (YYYYMMDD)
+TYPES: BEGIN OF ty_line,
+         ebeln TYPE ebeln,
+         ebelp TYPE ebelp,
+         matnr TYPE c LENGTH 18,
+         eindt TYPE c LENGTH 8,
+       END OF ty_line.
+
+DATA: gt_raw   TYPE STANDARD TABLE OF string,
+      gt_lines TYPE STANDARD TABLE OF ty_line.
+
+START-OF-SELECTION.
+  IF p_file IS INITIAL.
+    WRITE / 'No file given'.
+    RETURN.
+  ENDIF.
+
+  DATA(gv_file) = CONV string( p_file ).
+  CALL FUNCTION 'GUI_UPLOAD'
+    EXPORTING
+      filename = gv_file
+      filetype = 'ASC'
+    TABLES
+      data_tab = gt_raw
+    EXCEPTIONS
+      OTHERS   = 1.
+  IF sy-subrc <> 0.
+    RETURN.
+  ENDIF.
+
+  LOOP AT gt_raw INTO DATA(gv_raw).
+    DATA(gs_line) = VALUE ty_line( ).
+    SPLIT gv_raw AT ';' INTO gs_line-ebeln gs_line-ebelp gs_line-matnr gs_line-eindt.
+    APPEND gs_line TO gt_lines.
+  ENDLOOP.
+
+  LOOP AT gt_lines INTO gs_line.
+    DATA: lt_sched  TYPE STANDARD TABLE OF bapimeposchedule,
+          lt_schedx TYPE STANDARD TABLE OF bapimeposchedulx,
+          lt_return TYPE STANDARD TABLE OF bapiret2.
+
+    CLEAR: lt_sched, lt_schedx, lt_return.
+    APPEND VALUE #( po_item = gs_line-ebelp sched_line = '0001' delivery_date = gs_line-eindt ) TO lt_sched.
+    APPEND VALUE #( po_item = gs_line-ebelp sched_line = '0001'
+                    po_itemx = 'X' sched_linex = 'X' delivery_date = 'X' ) TO lt_schedx.
+
+    CALL FUNCTION 'BAPI_PO_CHANGE'
+      EXPORTING
+        purchaseorder = gs_line-ebeln
+        testrun       = p_test
+      TABLES
+        return        = lt_return
+        poschedule    = lt_sched
+        poschedulex   = lt_schedx.
+
+    IF p_test IS INITIAL.
+      CALL FUNCTION 'BAPI_TRANSACTION_COMMIT'
+        EXPORTING
+          wait = abap_true.
+    ENDIF.
+    WRITE: / gs_line-ebeln, gs_line-ebelp, gs_line-matnr, gs_line-eindt.
+  ENDLOOP.

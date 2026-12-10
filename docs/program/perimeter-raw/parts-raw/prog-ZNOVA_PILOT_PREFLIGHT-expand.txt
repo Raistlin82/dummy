@@ -1,0 +1,95 @@
+=== PROG ZNOVA_PILOT_PREFLIGHT ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_PILOT_PREFLIGHT
+*&---------------------------------------------------------------------*
+*& Nova WOLF pilot: before loading the Acme objects, checks that the SAP
+*& objects they reference exist on this S/4HANA release, and shows the
+*& replacement object (DD02L-VIEWREF) of the tables that have one.
+*& Load this report first (package ZNOVA_TOOLS): it references no
+*& other pilot object.
+*&---------------------------------------------------------------------*
+REPORT znova_pilot_preflight.
+
+TYPES: BEGIN OF ty_check,
+         kind TYPE c LENGTH 4,
+         name TYPE c LENGTH 40,
+       END OF ty_check.
+
+DATA: gt_checks TYPE STANDARD TABLE OF ty_check WITH EMPTY KEY,
+      gv_missing TYPE i.
+
+START-OF-SELECTION.
+
+  gt_checks = VALUE #(
+    ( kind = 'TABL' name = 'KONV' )   ( kind = 'TABL' name = 'PRCD_ELEMENTS' )
+    ( kind = 'TABL' name = 'VBUK' )   ( kind = 'TABL' name = 'VBUP' )
+    ( kind = 'TABL' name = 'VBFA' )   ( kind = 'TABL' name = 'NAST' )
+    ( kind = 'TABL' name = 'KNKK' )   ( kind = 'TABL' name = 'A004' )
+    ( kind = 'TABL' name = 'MKPF' )   ( kind = 'TABL' name = 'MSEG' )
+    ( kind = 'TABL' name = 'MATDOC' ) ( kind = 'TABL' name = 'MARD' )
+    ( kind = 'TABL' name = 'MBEW' )   ( kind = 'TABL' name = 'BSIS' )
+    ( kind = 'TABL' name = 'BSID' )   ( kind = 'TABL' name = 'BSAD' )
+    ( kind = 'TABL' name = 'BSIK' )   ( kind = 'TABL' name = 'BSAK' )
+    ( kind = 'TABL' name = 'BSEG' )   ( kind = 'TABL' name = 'ACDOCA' )
+    ( kind = 'FUNC' name = 'BAPI_SALESORDER_CREATEFROMDAT2' )
+    ( kind = 'FUNC' name = 'BAPI_SALESORDER_CHANGE' )
+    ( kind = 'FUNC' name = 'BAPI_PO_CHANGE' )
+    ( kind = 'FUNC' name = 'BAPI_ACC_DOCUMENT_POST' )
+    ( kind = 'FUNC' name = 'BAPI_ACC_DOCUMENT_CHECK' )
+    ( kind = 'FUNC' name = 'CONVERSION_EXIT_MATN1_INPUT' )
+    ( kind = 'DDLS' name = 'I_PRODUCT' )
+    ( kind = 'DDLS' name = 'I_SALESDOCUMENT' )
+    ( kind = 'DDLS' name = 'I_SALESDOCUMENTITEM' )
+    ( kind = 'DDLS' name = 'I_JOURNALENTRY' ) ).
+
+  LOOP AT gt_checks INTO DATA(gs_check).
+    CASE gs_check-kind.
+      WHEN 'TABL'.
+        SELECT SINGLE tabname, tabclass, viewref
+          FROM dd02l
+          WHERE tabname = @gs_check-name
+            AND as4local = 'A'
+          INTO @DATA(gs_table).
+        IF sy-subrc = 0.
+          WRITE: / gs_check-kind, gs_check-name, 'OK', gs_table-tabclass, gs_table-viewref.
+        ELSE.
+          WRITE: / gs_check-kind, gs_check-name, 'MISSING' COLOR COL_NEGATIVE.
+          gv_missing = gv_missing + 1.
+        ENDIF.
+      WHEN 'FUNC'.
+        SELECT COUNT(*) FROM tfdir
+          WHERE funcname = @gs_check-name.
+        IF sy-subrc = 0.
+          WRITE: / gs_check-kind, gs_check-name, 'OK'.
+        ELSE.
+          WRITE: / gs_check-kind, gs_check-name, 'MISSING' COLOR COL_NEGATIVE.
+          gv_missing = gv_missing + 1.
+        ENDIF.
+      WHEN 'DDLS'.
+        SELECT COUNT(*) FROM tadir
+          WHERE pgmid = 'R3TR'
+            AND object = 'DDLS'
+            AND obj_name = @gs_check-name.
+        IF sy-subrc = 0.
+          WRITE: / gs_check-kind, gs_check-name, 'OK'.
+        ELSE.
+          WRITE: / gs_check-kind, gs_check-name, 'MISSING' COLOR COL_NEGATIVE.
+          gv_missing = gv_missing + 1.
+        ENDIF.
+    ENDCASE.
+  ENDLOOP.
+
+  ULINE.
+  WRITE: / 'Missing SAP objects:', gv_missing.
+
+* the pilot objects already on the system, per package
+  SELECT devclass, COUNT( * ) AS objects
+    FROM tadir
+    WHERE pgmid = 'R3TR'
+      AND devclass LIKE 'ZNOVA%'
+    GROUP BY devclass
+    ORDER BY devclass
+    INTO TABLE @DATA(gt_packages).
+  LOOP AT gt_packages INTO DATA(gs_package).
+    WRITE: / gs_package-devclass, gs_package-objects.
+  ENDLOOP.

@@ -1,0 +1,39 @@
+=== PROG ZNOVA_OB_EDI_EXPORT ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_OB_EDI_EXPORT
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - price catalogue for the buying group portal
+*& 2006-05-02  first version
+*& 2019-01-31  portal switched off (do not schedule)
+*&---------------------------------------------------------------------*
+REPORT znova_ob_edi_export.
+
+PARAMETERS: p_kschl TYPE kscha DEFAULT 'PR00',
+            p_file  TYPE rlgrap-filename LOWER CASE DEFAULT 'C:\temp\catalogue.txt'.
+
+DATA: gt_records TYPE zif_nova_ob_edi_format=>ty_records,
+      gv_file    TYPE string,
+      gv_count   TYPE i.
+
+START-OF-SELECTION.
+
+  CALL FUNCTION 'Z_NOVA_OB_EDI_BUILD'
+    EXPORTING
+      iv_kschl   = p_kschl
+    IMPORTING
+      et_records = gt_records.
+
+* surcharge lines from the pricing of the last orders
+  SELECT knumv, kposn, kbetr
+    FROM konv
+    WHERE kschl = 'ZPOR'
+    INTO TABLE @DATA(lt_surcharges)
+    UP TO 100 ROWS.
+  gv_count = lines( lt_surcharges ).
+  WRITE: / 'Surcharges:', gv_count.
+
+  gv_file = p_file.
+  CALL FUNCTION 'Z_NOVA_OB_EDI_SEND'
+    EXPORTING
+      it_records = gt_records
+      iv_file    = gv_file.

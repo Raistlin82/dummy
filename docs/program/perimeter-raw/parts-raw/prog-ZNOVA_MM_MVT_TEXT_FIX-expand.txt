@@ -1,0 +1,28 @@
+=== PROG ZNOVA_MM_MVT_TEXT_FIX ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_MM_MVT_TEXT_FIX
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - correct the item text of a material document
+*& 2011-02-09  one-off correction after the inventory 2010
+*&---------------------------------------------------------------------*
+REPORT znova_mm_mvt_text_fix.
+
+PARAMETERS: p_mblnr TYPE mblnr OBLIGATORY,
+            p_mjahr TYPE mjahr OBLIGATORY,
+            p_sgtxt TYPE sgtxt,
+            p_upd   AS CHECKBOX DEFAULT space.
+
+START-OF-SELECTION.
+
+  SELECT COUNT(*) FROM mseg
+    WHERE mblnr = @p_mblnr
+      AND mjahr = @p_mjahr.
+  WRITE: / 'Items found:', sy-dbcnt.
+
+  IF p_upd = abap_true.
+    UPDATE mseg SET sgtxt = @p_sgtxt
+      WHERE mblnr = @p_mblnr
+        AND mjahr = @p_mjahr.
+    WRITE: / 'Items changed:', sy-dbcnt.
+    COMMIT WORK.
+  ENDIF.

@@ -1,0 +1,39 @@
+=== PROG ZNOVA_SD_DELIVERY_DUE ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_SD_DELIVERY_DUE
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - order items not yet delivered
+*& 2010-07-07  warehouse planning
+*&---------------------------------------------------------------------*
+REPORT znova_sd_delivery_due.
+
+PARAMETERS p_werks TYPE werks_d DEFAULT '1000'.
+
+START-OF-SELECTION.
+
+  SELECT vbeln, posnr, matnr, kwmeng, vrkme
+    FROM vbap
+    WHERE werks = @p_werks
+      AND abgru = @space
+    INTO TABLE @DATA(lt_items)
+    UP TO 1000 ROWS.
+
+  IF lt_items IS INITIAL.
+    RETURN.
+  ENDIF.
+
+* delivery status of the items: A not delivered, B partially
+  SELECT vbeln, posnr, lfsta
+    FROM vbup
+    FOR ALL ENTRIES IN @lt_items
+    WHERE vbeln = @lt_items-vbeln
+      AND posnr = @lt_items-posnr
+      AND lfsta IN ('A', 'B')
+    INTO TABLE @DATA(lt_open).
+
+  LOOP AT lt_open INTO DATA(ls_open).
+    READ TABLE lt_items INTO DATA(ls_item)
+         WITH KEY vbeln = ls_open-vbeln posnr = ls_open-posnr.
+    WRITE: / ls_item-vbeln, ls_item-posnr, ls_item-matnr,
+             ls_item-kwmeng UNIT ls_item-vrkme, ls_open-lfsta.
+  ENDLOOP.

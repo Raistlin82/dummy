@@ -1,0 +1,33 @@
+=== PROG ZNOVA_FI_YEAR_END_CLOSE ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_FI_YEAR_END_CLOSE
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - year-end check of unposted parked documents
+*& 2004-12-20  run once a year by the accounting team (December 31)
+*&---------------------------------------------------------------------*
+REPORT znova_fi_year_end_close.
+
+PARAMETERS: p_bukrs TYPE bukrs DEFAULT '1000',
+            p_gjahr TYPE gjahr.
+
+INITIALIZATION.
+  p_gjahr = sy-datum(4).
+
+START-OF-SELECTION.
+
+  SELECT belnr, blart, bldat, usnam
+    FROM bkpf
+    WHERE bukrs = @p_bukrs
+      AND gjahr = @p_gjahr
+      AND bstat = 'V'
+    ORDER BY belnr
+    INTO TABLE @DATA(lt_parked).
+
+  IF lt_parked IS INITIAL.
+    WRITE / 'No parked documents: the year can be closed.'.
+    RETURN.
+  ENDIF.
+
+  LOOP AT lt_parked INTO DATA(ls_parked).
+    WRITE: / ls_parked-belnr, ls_parked-blart, ls_parked-bldat, ls_parked-usnam.
+  ENDLOOP.

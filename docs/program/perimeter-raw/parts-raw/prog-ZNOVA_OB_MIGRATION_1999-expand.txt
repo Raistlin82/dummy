@@ -1,0 +1,33 @@
+=== PROG ZNOVA_OB_MIGRATION_1999 ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_OB_MIGRATION_1999
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - customer number mapping from the AS/400 system
+*& 1999-10-04  data migration R/3 4.5B
+*&---------------------------------------------------------------------*
+REPORT znova_ob_migration_1999.
+
+PARAMETERS p_oldnr TYPE c LENGTH 8.
+
+DATA: gv_kunnr TYPE kunnr,
+      gv_name1 TYPE name1_gp.
+
+START-OF-SELECTION.
+  PERFORM find_customer USING p_oldnr CHANGING gv_kunnr.
+  PERFORM show_customer USING gv_kunnr.
+
+FORM find_customer USING iv_oldnr TYPE c CHANGING cv_kunnr TYPE kunnr.
+* the old number is in the search term field (SORTL)
+  EXEC SQL.
+    SELECT kunnr INTO :cv_kunnr
+      FROM kna1
+      WHERE mandt = :sy-mandt
+        AND sortl = :iv_oldnr
+  ENDEXEC.
+ENDFORM.
+
+FORM show_customer USING iv_kunnr TYPE kunnr.
+  SELECT SINGLE name1 FROM kna1 INTO gv_name1
+    WHERE kunnr = iv_kunnr.
+  WRITE: / iv_kunnr, gv_name1.
+ENDFORM.

@@ -1,0 +1,22 @@
+=== PROG ZNOVA_OB_KONV_FIX_2014 ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_OB_KONV_FIX_2014
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - repair of the freight condition after the
+*& wrong price upload of March 2014 (ticket 2014-0311). One-off.
+*&---------------------------------------------------------------------*
+REPORT znova_ob_konv_fix_2014.
+
+PARAMETERS: p_knumv TYPE knumv OBLIGATORY,
+            p_kschl TYPE kscha DEFAULT 'ZFRA',
+            p_kbetr TYPE kbetr,
+            p_upd   AS CHECKBOX DEFAULT space.
+
+START-OF-SELECTION.
+  IF p_upd = abap_true.
+    UPDATE konv SET kbetr = p_kbetr
+      WHERE knumv = p_knumv
+        AND kschl = p_kschl.
+    WRITE: / 'Conditions changed:', sy-dbcnt.
+    COMMIT WORK.
+  ENDIF.

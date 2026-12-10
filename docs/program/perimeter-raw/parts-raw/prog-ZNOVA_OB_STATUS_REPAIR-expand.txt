@@ -1,0 +1,23 @@
+=== PROG ZNOVA_OB_STATUS_REPAIR ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_OB_STATUS_REPAIR
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - list of orders with inconsistent status
+*& 2003-07-15  support tool
+*&---------------------------------------------------------------------*
+REPORT znova_ob_status_repair.
+
+PARAMETERS p_erdat TYPE erdat DEFAULT sy-datum.
+
+START-OF-SELECTION.
+
+  SELECT k~vbeln, k~erdat, s~gbstk
+    FROM vbak AS k
+    INNER JOIN vbuk AS s ON s~vbeln = k~vbeln
+    WHERE k~erdat = @p_erdat
+      AND s~gbstk = @space
+    INTO TABLE @DATA(lt_wrong).
+
+  LOOP AT lt_wrong INTO DATA(ls_wrong).
+    WRITE: / ls_wrong-vbeln, ls_wrong-erdat, 'status missing'.
+  ENDLOOP.

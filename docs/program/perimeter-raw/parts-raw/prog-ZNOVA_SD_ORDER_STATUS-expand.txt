@@ -1,0 +1,53 @@
+=== PROG ZNOVA_SD_ORDER_STATUS ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_SD_ORDER_STATUS
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - open sales orders by overall status
+*& 2011-05-20  customer service dashboard
+*&---------------------------------------------------------------------*
+REPORT znova_sd_order_status.
+
+PARAMETERS: p_vkorg TYPE vkorg OBLIGATORY DEFAULT '1000',
+            p_days  TYPE i DEFAULT 30.
+
+DATA: gv_from TYPE sy-datum.
+
+START-OF-SELECTION.
+
+  gv_from = sy-datum - p_days.
+
+  SELECT vbeln, erdat, kunnr
+    FROM vbak
+    WHERE vkorg = @p_vkorg
+      AND erdat >= @gv_from
+    INTO TABLE @DATA(lt_orders).
+
+  IF lt_orders IS INITIAL.
+    WRITE / 'No orders found'.
+    RETURN.
+  ENDIF.
+
+* overall processing and delivery status of the header
+  SELECT vbeln, gbstk, lfstk
+    FROM vbuk
+    FOR ALL ENTRIES IN @lt_orders
+    WHERE vbeln = @lt_orders-vbeln
+    INTO TABLE @DATA(lt_status).
+
+* item status, to count open items
+  SELECT vbeln, posnr, gbsta
+    FROM vbup
+    FOR ALL ENTRIES IN @lt_orders
+    WHERE vbeln = @lt_orders-vbeln
+      AND gbsta <> 'C'
+    INTO TABLE @DATA(lt_items).
+
+  LOOP AT lt_orders INTO DATA(ls_order).
+    READ TABLE lt_status INTO DATA(ls_status) WITH KEY vbeln = ls_order-vbeln.
+    IF sy-subrc <> 0 OR ls_status-gbstk = 'C'.
+      CONTINUE.
+    ENDIF.
+    DATA(lv_open) = REDUCE i( INIT n = 0 FOR item IN lt_items WHERE ( vbeln = ls_order-vbeln ) NEXT n = n + 1 ).
+    WRITE: / ls_order-vbeln, ls_order-erdat, ls_order-kunnr,
+             ls_status-gbstk, ls_status-lfstk, lv_open.
+  ENDLOOP.

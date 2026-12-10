@@ -1,0 +1,39 @@
+=== PROG ZNOVA_FI_DOC_REPORT ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_FI_DOC_REPORT
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - accounting document with its line items
+*& 2007-03-19  first version
+*&---------------------------------------------------------------------*
+REPORT znova_fi_doc_report.
+
+PARAMETERS: p_bukrs TYPE bukrs OBLIGATORY DEFAULT '1000',
+            p_belnr TYPE belnr_d OBLIGATORY,
+            p_gjahr TYPE gjahr OBLIGATORY.
+
+DATA: gs_bkpf TYPE bkpf,
+      gt_bseg TYPE STANDARD TABLE OF bseg,
+      gs_bseg TYPE bseg.
+
+START-OF-SELECTION.
+
+  SELECT SINGLE * FROM bkpf INTO gs_bkpf
+    WHERE bukrs = p_bukrs
+      AND belnr = p_belnr
+      AND gjahr = p_gjahr.
+  IF sy-subrc <> 0.
+    WRITE / 'Document not found'.
+    RETURN.
+  ENDIF.
+
+  SELECT * FROM bseg INTO TABLE gt_bseg
+    WHERE bukrs = p_bukrs
+      AND belnr = p_belnr
+      AND gjahr = p_gjahr.
+
+  WRITE: / gs_bkpf-belnr, gs_bkpf-blart, gs_bkpf-budat, gs_bkpf-waers.
+  ULINE.
+  LOOP AT gt_bseg INTO gs_bseg.
+    WRITE: / gs_bseg-buzei, gs_bseg-koart, gs_bseg-hkont,
+             gs_bseg-shkzg, gs_bseg-dmbtr.
+  ENDLOOP.

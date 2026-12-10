@@ -1,0 +1,52 @@
+=== PROG ZNOVA_FI_VENDOR_AGING ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_FI_VENDOR_AGING
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - vendor open items by due date bucket
+*& 2012-09-10  treasury
+*&---------------------------------------------------------------------*
+REPORT znova_fi_vendor_aging.
+
+PARAMETERS p_bukrs TYPE bukrs OBLIGATORY DEFAULT '1000'.
+
+TYPES: BEGIN OF ty_bucket,
+         lifnr TYPE lifnr,
+         due30 TYPE dmbtr,
+         due60 TYPE dmbtr,
+         older TYPE dmbtr,
+       END OF ty_bucket.
+
+DATA gt_buckets TYPE SORTED TABLE OF ty_bucket WITH UNIQUE KEY lifnr.
+
+START-OF-SELECTION.
+
+  SELECT lifnr, zfbdt, zbd1t, dmbtr, shkzg
+    FROM bsik
+    WHERE bukrs = @p_bukrs
+    INTO TABLE @DATA(lt_open).
+
+  LOOP AT lt_open INTO DATA(ls_open).
+    DATA(lv_days) = sy-datum - ( ls_open-zfbdt + ls_open-zbd1t ).
+    DATA(lv_amount) = COND dmbtr( WHEN ls_open-shkzg = 'H' THEN ls_open-dmbtr ELSE 0 - ls_open-dmbtr ).
+    READ TABLE gt_buckets ASSIGNING FIELD-SYMBOL(<ls_bucket>) WITH TABLE KEY lifnr = ls_open-lifnr.
+    IF sy-subrc <> 0.
+      INSERT VALUE #( lifnr = ls_open-lifnr ) INTO TABLE gt_buckets ASSIGNING <ls_bucket>.
+    ENDIF.
+    IF lv_days <= 30.
+      <ls_bucket>-due30 = <ls_bucket>-due30 + lv_amount.
+    ELSEIF lv_days <= 60.
+      <ls_bucket>-due60 = <ls_bucket>-due60 + lv_amount.
+    ELSE.
+      <ls_bucket>-older = <ls_bucket>-older + lv_amount.
+    ENDIF.
+  ENDLOOP.
+
+* payments of the last month, from the cleared items
+  SELECT COUNT(*) FROM bsak
+    WHERE bukrs = @p_bukrs
+      AND augdt >= @( sy-datum - 30 ).
+  WRITE: / 'Cleared items last 30 days:', sy-dbcnt.
+
+  LOOP AT gt_buckets INTO DATA(ls_bucket).
+    WRITE: / ls_bucket-lifnr, ls_bucket-due30, ls_bucket-due60, ls_bucket-older.
+  ENDLOOP.

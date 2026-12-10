@@ -1,0 +1,28 @@
+=== PROG ZNOVA_OB_MATNR_CONVERT ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_OB_MATNR_CONVERT
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - old material numbers for the 2002 catalogue
+*& 2002-03-01  marketing
+*&---------------------------------------------------------------------*
+REPORT znova_ob_matnr_convert.
+
+PARAMETERS p_prefix TYPE c LENGTH 3 DEFAULT 'ACM'.
+
+DATA: gv_old   TYPE c LENGTH 21,
+      gv_short TYPE c LENGTH 18.
+
+START-OF-SELECTION.
+
+  SELECT matnr, bismt FROM mara
+    WHERE bismt <> @space
+    INTO TABLE @DATA(lt_mara)
+    UP TO 200 ROWS.
+
+  LOOP AT lt_mara INTO DATA(ls_mara).
+    gv_short = ls_mara-matnr.
+    CONCATENATE p_prefix gv_short INTO gv_old.
+    IF gv_old+3(18) <> ls_mara-bismt.
+      WRITE: / ls_mara-matnr, ls_mara-bismt, gv_old.
+    ENDIF.
+  ENDLOOP.

@@ -1,0 +1,59 @@
+=== PROG ZNOVA_SD_ORDER_MONITOR ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_SD_ORDER_MONITOR
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - order intake per customer, ALV list
+*& 2014-02-27  replaces the old list ZSDL001
+*&---------------------------------------------------------------------*
+REPORT znova_sd_order_monitor.
+
+TABLES vbak.
+SELECT-OPTIONS s_erdat FOR vbak-erdat DEFAULT sy-datum.
+PARAMETERS p_vkorg TYPE vkorg DEFAULT '1000'.
+
+TYPES: BEGIN OF ty_out,
+         kunnr TYPE kunnr,
+         name1 TYPE name1_gp,
+         count TYPE i,
+         netwr TYPE netwr_ak,
+         waerk TYPE waerk,
+       END OF ty_out.
+
+DATA: gt_out TYPE STANDARD TABLE OF ty_out,
+      gt_cust TYPE STANDARD TABLE OF kna1.
+
+START-OF-SELECTION.
+
+  SELECT * FROM kna1 INTO TABLE gt_cust
+    WHERE loevm = space.
+
+  SELECT kunnr, netwr, waerk
+    FROM vbak
+    WHERE erdat IN @s_erdat
+      AND vkorg = @p_vkorg
+    INTO TABLE @DATA(lt_orders).
+
+  LOOP AT lt_orders INTO DATA(ls_order).
+    READ TABLE gt_cust INTO DATA(ls_cust)
+         WITH KEY kunnr = ls_order-kunnr BINARY SEARCH.
+    IF sy-subrc <> 0.
+      CLEAR ls_cust.
+    ENDIF.
+    READ TABLE gt_out ASSIGNING FIELD-SYMBOL(<ls_out>)
+         WITH KEY kunnr = ls_order-kunnr.
+    IF sy-subrc <> 0.
+      APPEND VALUE #( kunnr = ls_order-kunnr name1 = ls_cust-name1 waerk = ls_order-waerk ) TO gt_out
+             ASSIGNING <ls_out>.
+    ENDIF.
+    <ls_out>-count = <ls_out>-count + 1.
+    <ls_out>-netwr = <ls_out>-netwr + ls_order-netwr.
+  ENDLOOP.
+
+  TRY.
+      cl_salv_table=>factory( IMPORTING r_salv_table = DATA(lo_alv)
+                              CHANGING  t_table      = gt_out ).
+      lo_alv->get_functions( )->set_all( abap_true ).
+      lo_alv->display( ).
+    CATCH cx_salv_msg.
+      WRITE / 'ALV error'.
+  ENDTRY.

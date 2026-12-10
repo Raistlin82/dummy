@@ -1,0 +1,40 @@
+=== PROG ZNOVA_SD_ORDER_ENTRY ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_SD_ORDER_ENTRY
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - quick display of a sales order (screen 0100)
+*& 2007-06-14  call center
+*&---------------------------------------------------------------------*
+REPORT znova_sd_order_entry.
+
+DATA: gv_vbeln  TYPE vbeln_va,
+      gv_kunnr  TYPE kunnr,
+      gv_netwr  TYPE netwr_ak,
+      gv_waerk  TYPE waerk,
+      gv_okcode TYPE sy-ucomm.
+
+START-OF-SELECTION.
+  CALL SCREEN 100.
+
+*&---------------------------------------------------------------------*
+*& Module STATUS_0100 OUTPUT
+*&---------------------------------------------------------------------*
+MODULE status_0100 OUTPUT.
+  IF gv_vbeln IS NOT INITIAL.
+    SELECT SINGLE kunnr netwr waerk
+      FROM vbak
+      INTO (gv_kunnr, gv_netwr, gv_waerk)
+      WHERE vbeln = gv_vbeln.
+  ENDIF.
+ENDMODULE.
+
+*&---------------------------------------------------------------------*
+*& Module USER_COMMAND_0100 INPUT
+*&---------------------------------------------------------------------*
+MODULE user_command_0100 INPUT.
+  CASE gv_okcode.
+    WHEN 'BACK' OR 'EXIT' OR 'CANC'.
+      LEAVE TO SCREEN 0.
+  ENDCASE.
+  CLEAR gv_okcode.
+ENDMODULE.

@@ -1,0 +1,28 @@
+=== PROG ZNOVA_SD_CREDIT_CHECK ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_SD_CREDIT_CHECK
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - customers over their credit limit
+*& 2010-01-18  credit department, nightly job
+*&---------------------------------------------------------------------*
+REPORT znova_sd_credit_check.
+
+PARAMETERS: p_kkber TYPE kkber OBLIGATORY DEFAULT '1000',
+            p_pct   TYPE p DECIMALS 2 DEFAULT '90.00'.
+
+START-OF-SELECTION.
+
+* classic credit master data of the control area
+  SELECT kunnr, klimk, skfor, ssobl, sauft
+    FROM knkk
+    WHERE kkber = @p_kkber
+      AND klimk > 0
+    INTO TABLE @DATA(lt_credit).
+
+  LOOP AT lt_credit INTO DATA(ls_credit).
+    DATA(lv_used) = ls_credit-skfor + ls_credit-ssobl + ls_credit-sauft.
+    DATA(lv_pct) = lv_used * 100 / ls_credit-klimk.
+    IF lv_pct >= p_pct.
+      WRITE: / ls_credit-kunnr, ls_credit-klimk, lv_used, lv_pct.
+    ENDIF.
+  ENDLOOP.

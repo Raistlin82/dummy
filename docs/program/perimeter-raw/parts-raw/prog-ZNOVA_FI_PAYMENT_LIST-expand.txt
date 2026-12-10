@@ -1,0 +1,52 @@
+=== PROG ZNOVA_FI_PAYMENT_LIST ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_FI_PAYMENT_LIST
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - number of payment documents per day
+*& 2013-06-17  native SQL for speed (DBA request)
+*&---------------------------------------------------------------------*
+REPORT znova_fi_payment_list.
+
+PARAMETERS: p_bukrs TYPE bukrs DEFAULT '1000',
+            p_blart TYPE blart DEFAULT 'ZP'.
+
+DATA: gv_budat TYPE budat,
+      gv_last  TYPE budat,
+      gv_count TYPE i.
+
+START-OF-SELECTION.
+
+  EXEC SQL.
+    OPEN c_days FOR
+      SELECT budat FROM bkpf
+        WHERE mandt = :sy-mandt
+          AND bukrs = :p_bukrs
+          AND blart = :p_blart
+        ORDER BY budat
+  ENDEXEC.
+
+  DO.
+    EXEC SQL.
+      FETCH NEXT c_days INTO :gv_budat
+    ENDEXEC.
+    IF sy-subrc <> 0.
+      PERFORM write_line.
+      EXIT.
+    ENDIF.
+    IF gv_budat <> gv_last AND gv_count > 0.
+      PERFORM write_line.
+      CLEAR gv_count.
+    ENDIF.
+    gv_last = gv_budat.
+    gv_count = gv_count + 1.
+  ENDDO.
+
+  EXEC SQL.
+    CLOSE c_days
+  ENDEXEC.
+
+FORM write_line.
+  IF gv_count > 0.
+    WRITE: / gv_last, gv_count.
+  ENDIF.
+ENDFORM.

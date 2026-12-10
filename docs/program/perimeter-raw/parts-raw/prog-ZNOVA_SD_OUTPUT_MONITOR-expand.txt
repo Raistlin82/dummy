@@ -1,0 +1,32 @@
+=== PROG ZNOVA_SD_OUTPUT_MONITOR ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_SD_OUTPUT_MONITOR
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - failed order confirmations and invoices
+*& 2013-09-02  helpdesk request 4711
+*&---------------------------------------------------------------------*
+REPORT znova_sd_output_monitor.
+
+PARAMETERS: p_kappl TYPE nast-kappl DEFAULT 'V1',
+            p_days  TYPE i DEFAULT 7.
+
+DATA gv_from TYPE sy-datum.
+
+START-OF-SELECTION.
+  gv_from = sy-datum - p_days.
+
+* output records in error (processing status 2)
+  SELECT objky, kschl, nacha, erdat, vstat
+    FROM nast
+    WHERE kappl = @p_kappl
+      AND vstat = '2'
+      AND erdat >= @gv_from
+    INTO TABLE @DATA(lt_nast).
+
+  LOOP AT lt_nast INTO DATA(ls_nast).
+    WRITE: / ls_nast-objky, ls_nast-kschl, ls_nast-nacha, ls_nast-erdat.
+  ENDLOOP.
+
+  IF sy-subrc <> 0.
+    WRITE / 'No output in error'.
+  ENDIF.

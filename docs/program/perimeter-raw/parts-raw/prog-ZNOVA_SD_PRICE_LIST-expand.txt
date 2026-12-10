@@ -1,0 +1,50 @@
+=== PROG ZNOVA_SD_PRICE_LIST ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_SD_PRICE_LIST
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - price list for the agents (fixed-format file)
+*& 2006-12-01  first version
+*& 2012-02-14  price cache table ZNOVA_PRCACHE
+*&---------------------------------------------------------------------*
+REPORT znova_sd_price_list.
+
+PARAMETERS: p_vkorg TYPE vkorg DEFAULT '1000',
+            p_max   TYPE i DEFAULT 500.
+
+* record of the agents' file: material(18) + sales org(4) + price(15)
+DATA: gv_record TYPE c LENGTH 37,
+      gv_matnr  TYPE c LENGTH 18,
+      gv_price  TYPE c LENGTH 15,
+      gt_file   TYPE STANDARD TABLE OF string.
+
+START-OF-SELECTION.
+
+  SELECT matnr18, vkorg, kbetr
+    FROM znova_prcache
+    WHERE vkorg = @p_vkorg
+    INTO TABLE @DATA(lt_cache)
+    UP TO @p_max ROWS.
+
+  LOOP AT lt_cache INTO DATA(ls_cache).
+    CLEAR gv_record.
+    gv_record+0(18)  = ls_cache-matnr18.
+    gv_record+18(4)  = ls_cache-vkorg.
+    WRITE ls_cache-kbetr TO gv_price.
+    gv_record+22(15) = gv_price.
+    APPEND gv_record TO gt_file.
+  ENDLOOP.
+
+* materials created today, added at the end of the file
+  SELECT matnr FROM mara
+    WHERE ersda = @sy-datum
+    INTO TABLE @DATA(lt_new).
+
+  LOOP AT lt_new INTO DATA(ls_new).
+    WRITE ls_new-matnr TO gv_matnr.
+    CONCATENATE gv_matnr p_vkorg '0' INTO gv_record RESPECTING BLANKS.
+    APPEND gv_record TO gt_file.
+  ENDLOOP.
+
+  LOOP AT gt_file INTO DATA(lv_line).
+    WRITE / lv_line.
+  ENDLOOP.

@@ -1,0 +1,31 @@
+=== PROG ZNOVA_MM_INVENTORY_LIST ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_MM_INVENTORY_LIST
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - material groups with stock, for the inventory
+*& 2010-11-15  first version
+*&---------------------------------------------------------------------*
+REPORT znova_mm_inventory_list.
+
+PARAMETERS p_mtart TYPE mtart DEFAULT 'HAWA'.
+
+TYPES: BEGIN OF ty_group,
+         matkl TYPE matkl,
+         matnr TYPE matnr,
+       END OF ty_group.
+
+DATA gt_groups TYPE STANDARD TABLE OF ty_group.
+
+START-OF-SELECTION.
+
+  SELECT matkl matnr FROM mara
+    INTO TABLE gt_groups
+    WHERE mtart = p_mtart
+      AND lvorm = space.
+
+* one line per material group: the list comes sorted by group
+  DELETE ADJACENT DUPLICATES FROM gt_groups COMPARING matkl.
+
+  LOOP AT gt_groups INTO DATA(gs_group).
+    WRITE: / gs_group-matkl, gs_group-matnr.
+  ENDLOOP.

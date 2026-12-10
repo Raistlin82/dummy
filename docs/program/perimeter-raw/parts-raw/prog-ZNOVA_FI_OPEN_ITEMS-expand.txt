@@ -1,0 +1,30 @@
+=== PROG ZNOVA_FI_OPEN_ITEMS ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_FI_OPEN_ITEMS
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - open items of the GL clearing accounts
+*& 2009-01-26  closing checklist, step 14
+*&---------------------------------------------------------------------*
+REPORT znova_fi_open_items.
+
+PARAMETERS: p_bukrs TYPE bukrs OBLIGATORY DEFAULT '1000',
+            p_hkont TYPE hkont OBLIGATORY.
+
+START-OF-SELECTION.
+
+  SELECT belnr, gjahr, buzei, budat, shkzg, dmbtr
+    FROM bsis
+    WHERE bukrs = @p_bukrs
+      AND hkont = @p_hkont
+    INTO TABLE @DATA(lt_items).
+
+  DATA(lv_balance) = REDUCE dmbtr( INIT b = CONV dmbtr( 0 )
+                                   FOR item IN lt_items
+                                   NEXT b = COND #( WHEN item-shkzg = 'S' THEN b + item-dmbtr ELSE b - item-dmbtr ) ).
+
+  LOOP AT lt_items INTO DATA(ls_item).
+    WRITE: / ls_item-belnr, ls_item-gjahr, ls_item-buzei, ls_item-budat,
+             ls_item-shkzg, ls_item-dmbtr.
+  ENDLOOP.
+  ULINE.
+  WRITE: / 'Balance of open items:', lv_balance.

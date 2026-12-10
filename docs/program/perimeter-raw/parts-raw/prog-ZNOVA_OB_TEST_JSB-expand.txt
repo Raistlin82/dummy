@@ -1,0 +1,13 @@
+=== PROG ZNOVA_OB_TEST_JSB ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_OB_TEST_JSB
+*&---------------------------------------------------------------------*
+*& test program - do not transport
+*&---------------------------------------------------------------------*
+REPORT znova_ob_test_jsb.
+
+DATA gv_text TYPE string.
+
+START-OF-SELECTION.
+  gv_text = |Hello from { sy-sysid }/{ sy-mandt }, { sy-uname }|.
+  WRITE / gv_text.

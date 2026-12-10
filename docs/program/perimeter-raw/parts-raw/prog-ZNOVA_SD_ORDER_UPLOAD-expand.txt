@@ -1,0 +1,94 @@
+=== PROG ZNOVA_SD_ORDER_UPLOAD ===
+*&---------------------------------------------------------------------*
+*& Report ZNOVA_SD_ORDER_UPLOAD
+*&---------------------------------------------------------------------*
+*& Acme Distribuzione - sales orders from the e-shop CSV file
+*& 2012-04-03  first version
+*& 2018-06-11  test mode
+*&---------------------------------------------------------------------*
+REPORT znova_sd_order_upload.
+
+PARAMETERS: p_file TYPE rlgrap-filename LOWER CASE,
+            p_auart TYPE auart DEFAULT 'TA',
+            p_vkorg TYPE vkorg DEFAULT '1000',
+            p_vtweg TYPE vtweg DEFAULT '10',
+            p_spart TYPE spart DEFAULT '00',
+            p_test  AS CHECKBOX DEFAULT 'X'.
+
+* one line of the e-shop file: customer;material;quantity
+TYPES: BEGIN OF ty_line,
+         kunnr TYPE c LENGTH 10,
+         matnr TYPE c LENGTH 18,
+         menge TYPE c LENGTH 13,
+       END OF ty_line.
+
+DATA: gt_raw   TYPE STANDARD TABLE OF string,
+      gt_lines TYPE STANDARD TABLE OF ty_line.
+
+START-OF-SELECTION.
+
+  IF p_file IS INITIAL.
+    WRITE / 'No file given'.
+    RETURN.
+  ENDIF.
+
+  DATA(lv_file) = CONV string( p_file ).
+  CALL FUNCTION 'GUI_UPLOAD'
+    EXPORTING
+      filename = lv_file
+      filetype = 'ASC'
+    TABLES
+      data_tab = gt_raw
+    EXCEPTIONS
+      OTHERS   = 1.
+  IF sy-subrc <> 0.
+    WRITE / 'Upload failed'.
+    RETURN.
+  ENDIF.
+
+  LOOP AT gt_raw INTO DATA(lv_raw).
+    DATA(ls_line) = VALUE ty_line( ).
+    SPLIT lv_raw AT ';' INTO ls_line-kunnr ls_line-matnr ls_line-menge.
+    APPEND ls_line TO gt_lines.
+  ENDLOOP.
+
+  LOOP AT gt_lines INTO ls_line.
+    PERFORM create_order USING ls_line.
+  ENDLOOP.
+
+FORM create_order USING is_line TYPE ty_line.
+  DATA: ls_header  TYPE bapisdhd1,
+        lt_items   TYPE STANDARD TABLE OF bapisditm,
+        lt_partner TYPE STANDARD TABLE OF bapiparnr,
+        lt_sched   TYPE STANDARD TABLE OF bapischdl,
+        lt_return  TYPE STANDARD TABLE OF bapiret2,
+        lv_vbeln   TYPE vbeln_va.
+
+  ls_header-doc_type   = p_auart.
+  ls_header-sales_org  = p_vkorg.
+  ls_header-distr_chan = p_vtweg.
+  ls_header-division   = p_spart.
+
+  APPEND VALUE #( itm_number = '000010' material = is_line-matnr ) TO lt_items.
+  APPEND VALUE #( itm_number = '000010' req_qty = is_line-menge ) TO lt_sched.
+  APPEND VALUE #( partn_role = 'AG' partn_numb = is_line-kunnr ) TO lt_partner.
+
+  CALL FUNCTION 'BAPI_SALESORDER_CREATEFROMDAT2'
+    EXPORTING
+      order_header_in    = ls_header
+      testrun            = p_test
+    IMPORTING
+      salesdocument      = lv_vbeln
+    TABLES
+      return             = lt_return
+      order_items_in     = lt_items
+      order_partners     = lt_partner
+      order_schedules_in = lt_sched.
+
+  IF p_test IS INITIAL AND lv_vbeln IS NOT INITIAL.
+    CALL FUNCTION 'BAPI_TRANSACTION_COMMIT'
+      EXPORTING
+        wait = abap_true.
+  ENDIF.
+  WRITE: / is_line-kunnr, is_line-matnr, lv_vbeln.
+ENDFORM.
