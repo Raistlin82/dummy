@@ -32,7 +32,7 @@ Existing development: ZNOVA*
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 2/6 steps closed. Next: CR_DISCOVER · Discover su tutto il perimetro (action, skill sap-erp-clean-core-refactor, challenge required, delegated to A-04). Run: node .claude/nova/install.mjs next
+Playbook: 3/6 steps closed. Next: CR_ESTIMATE · Stima di tutto il perimetro (action, skill sap-erp-clean-core-refactor, delegated to A-13). Run: node .claude/nova/install.mjs next
 
 ## A · Fondamenta
 
@@ -40,7 +40,7 @@ Playbook: 2/6 steps closed. Next: CR_DISCOVER · Discover su tutto il perimetro 
 ## B · Analisi e disegno
 
 - [x] **CC_PERIMETER** · Perimetro del programma · _action_ · `setup-abap-mirror` · delegated to A-04 — done 2026-12-10 in 24 min, decided by A-04 Discovery Agent: Perimetro ZNOVA* su S4H: ZNOVA_STR > ZNOVA > {ZNOVA_FI, ZNOVA_MM, ZNOVA_OBSOLETE, ZNOVA_SD, ZNOVA_TOOLS}; 75 oggetti in docs/program/objects.json (31 PROG, 18 CLAS, 6 FUGR, 5 INTF, 5 TABL, 4 DTEL, 3 DOMA, 3 TTYP) con le parti; esclusi ZNOVA_TOOLS (4, strumenti WOLF), CHKV Z_CLEAN_CORE, 22 altri package Z (ipotesi); ZNOVA_CLEAN nessun oggetto trovato (vuoto non provato). Mirror 90 sorgenti in .nova-work/abap-mirror/S4H/src. Tabelle TRNSPACE/TFRM/T80D/SWETYPECOU/T77S0 rifiutate (ambito data mancante): VOFM, exit GGB, workflow, HR non controllati. Nessun namespace non SAP. assumptions.json 11 voci (4 ASSUMPTION, 7 NOT_CHECKED). A-04 (sthr_01FvzZZ3eSvKBouSvMUVoB36) + letture SAP copia del Lead (sthr_01TR9gvdqqgeVTgWbz5qKQ63). Prova: docs/program/perimeter.md, docs/program/perimeter-raw/
-- [ ] **CR_DISCOVER** · Discover su tutto il perimetro · _action_ · `sap-erp-clean-core-refactor` · delegated to A-04 · challenge required
+- [x] **CR_DISCOVER** · Discover su tutto il perimetro · _action_ · `sap-erp-clean-core-refactor` · delegated to A-04 · challenge required — done 2026-12-10 in 1 min: Discover di sap-erp-clean-core-refactor su ZNOVA, ZNOVA_FI, ZNOVA_MM, ZNOVA_SD, ZNOVA_OBSOLETE (75 oggetti, 51 unità): docs/program/estimate/<package>.md (5), units.json, objects.json (registro: status/levelStart/levelReachable/route/alternatives/findings), decisions.json (7 decisioni comuni), 51 dossier docs/program/objects/<UNITÀ>.md+.json, letture SAP grezze in docs/program/research/CR_DISCOVER/. Percorsi: ON_STACK_LEVEL_A 36, ANY_TO_REMOVED 10 (decommissioning), A_RETAIN 4, ANY_TO_RESEARCH 1 (SD_OUTPUT_MONITOR). Raggiungibile: A 41, ritiro 10. ATC ABAP_CLEAN_CORE_DEVELOPMENT: variante presente, 0 oggetti processati (ATC_NO_OBJECTS_PROCESSED): livelli provvisori da API_STATE + sintassi (assumptions.json). Revisione explain-abap-code: 22 rilievi accettati e corretti (docs/program/challenges/CR_DISCOVER-explain-abap-code.md). Registro objects.json sul branch (il configuratore lo registra a fine run). · reviewed by explain-abap-code
 - [ ] **CR_ESTIMATE** · Stima di tutto il perimetro · _action_ · `sap-erp-clean-core-refactor` · delegated to A-13
 - [ ] **CC_POTENTIAL_REVIEW** · Revisione dell'architetto del livello raggiungibile · _action_ · `sap-erp-clean-core-refactor` · delegated to A-02
 - [ ] **CC_POTENTIAL_REPORT** · Potenziale Clean Core registrato · _action_ · `sap-erp-clean-core-refactor` · delegated to A-07
@@ -103,6 +103,8 @@ Se c'è docs/adaptation/, l'analisi eredita dall'adeguamento dello stesso sistem
 Gli oggetti che l'adeguamento ha segnato «da rifattorizzare» (refactor in docs/adaptation/inherited.json, con la nota della persona) entrano nel risultato con la loro unità, con la scheda e il dossier: il banco li propone per il refactoring, e la nota dice perché.
 
 **Challengers:** explain-abap-code (challenge required)
+
+- Review of explain-abap-code: 22 accepted, 0 rejected (docs/program/challenges/CR_DISCOVER-explain-abap-code.md)
 
 **Output:** docs/program/estimate/<package>.md
 
