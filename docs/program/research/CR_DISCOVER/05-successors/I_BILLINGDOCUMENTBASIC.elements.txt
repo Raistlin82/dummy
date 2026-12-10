@@ -1,0 +1,197 @@
+=== I_BILLINGDOCUMENTBASIC elements ===
+    authorizationCheck:           
+    personalData                  
+    privilegedAssociations:       
+    '_DunningAreaText'            
+    '_CreditControlAreaText'      
+    compiler                      
+    BillingDocument               
+    SDDocumentCategory            
+    BillingDocumentCategory       
+    BillingDocumentType           
+    ProposedBillingDocumentType   
+    CreatedByUser                 
+    CreationDate                  
+    CreationTime                  
+    LastChangeDate                
+    LastChangeDateTime            
+    LogicalSystem                 
+    SalesOrganization             
+    DistributionChannel           
+    Division                      
+    BillingDocumentDate           
+    BillingDocumentIsCancelled    
+    //--[                         
+    CancelledBillingDocument      
+    BillingDocCombinationCriteria 
+    ManualInvoiceMaintIsRelevant  
+    NmbrOfPages                   
+    IsIntrastatReportingRelevant  
+    IsIntrastatReportingExcluded  
+    BillingDocumentIsTemporary    
+    TotalNetAmount                
+    TransactionCurrency           
+    StatisticsCurrency            
+    ForeignTradeStstclCurrency    
+    TotalTaxAmount                
+    CustomerPriceGroup            
+    PriceListType                 
+    TaxDepartureCountry           
+    VATRegistration               
+    VATRegistrationOrigin         
+    VATRegistrationCountry        
+    HierarchyTypePricing          
+    CustomerTaxClassification1    
+    CustomerTaxClassification2    
+    CustomerTaxClassification3    
+    CustomerTaxClassification4    
+    CustomerTaxClassification5    
+    CustomerTaxClassification6    
+    CustomerTaxClassification7    
+    CustomerTaxClassification8    
+    CustomerTaxClassification9    
+    IsEUTriangularDeal            
+    SDPricingProcedure            
+    ShippingCondition             
+    PlantSupplier                 
+    IncotermsVersion              
+    IncotermsClassification       
+    IncotermsTransferLocation     
+    IncotermsLocation1            
+    IncotermsLocation2            
+    //payment                     
+    PayerParty                    
+    ContractAccount               
+    CustomerPaymentTerms          
+    PaymentMethod                 
+    PaymentReference              
+    FixedValueDate                
+    AdditionalValueDays           
+    SEPAMandate                   
+    //accounting                  
+    CompanyCode                   
+    FiscalYear                    
+    @Consumption                  
+    element:                      
+    additionalBinding:            
+    element:                      
+    {                             
+    AccountingDocument            
+    FiscalPeriod                  
+    CustomerAccountAssignmentGroup
+    AccountingExchangeRateIsSet   
+    AccountingExchangeRate         [cast]
+    ExchangeRateDate              
+    ExchangeRateType              
+    DocumentReferenceID           
+    AssignmentReference           
+    ReversalReason                
+    //--[                         
+    element:                      
+    additionalBinding:            
+    DunningArea                   
+    DunningBlockingReason         
+    DunningKey                    
+    InternalFinancialDocument     
+    IsRelevantForAccrual          
+    InvoiceListType               
+    InvoiceListBillingDate        
+    BillingDocRequestReference    
+    BillgDocReqRefLgclSyst        
+    BillgDocReqRefSDDocCategory   
+    //sales                       
+    SoldToParty                   
+    PartnerCompany                
+    PurchaseOrderByCustomer       
+    CustomerGroup                 
+    Country                       
+    CityCode                      
+    SalesDistrict                 
+    Region                        
+    County                        
+    //--[                         
+    CreditControlArea             
+    CustomerRebateAgreement       
+    PricingDocument               
+    OverallSDProcessStatus        
+    OverallBillingStatus          
+    AccountingPostingStatus       
+    AccountingTransferStatus      
+    BillingIssueType              
+    OverallBillingDocReqStatus    
+    InvoiceListStatus             
+    OvrlItmGeneralIncompletionSts 
+    OverallPricingIncompletionSts 
+    //                            
+    OverallDocumentBillingStatus  
+    PrelimBillingDocumentStatus   
+    InvoiceClearingStatus         
+    BillgProcDocApprovalStatus    
+    BillgProcDocApprovalReason    
+    //                            
+    @ObjectModel                  
+    @ObjectModel                  
+    _SDDocumentCategory            [association]
+    _BillgDocReqRefSDDocCategory   [association]
+    _BillingDocumentCategory       [association]
+    _BillingDocumentType           [association]
+    _ProposedBillingDocumentType   [association]
+    _CreatedByUser                 [association]
+    _LogicalSystem                 [association]
+    _SalesOrganization             [association]
+    _DistributionChannel           [association]
+    _Division                      [association]
+    _CancelledBillingDocumentBasic [association]
+    _TransactionCurrency           [association]
+    _StatisticsCurrency            [association]
+    _ForeignTradeStstclCurrency    [association]
+    _CustomerPriceGroup            [association]
+    _PriceListType                 [association]
+    _TaxDepartureCountry           [association]
+    _VATRegistrationOrigin         [association]
+    _VATRegistrationCountry        [association]
+    _SDPricingProcedure            [association]
+    _ShippingCondition             [association]
+    _IncotermsClassification       [association]
+    _IncotermsVersion              [association]
+    _PayerParty                    [association]
+    _CustomerPaymentTerms          [association]
+    _PaymentMethod                 [association]
+    _CompanyCode                   [association]
+    _FiscalYear                    [association]
+    _AccountingDocument            [association]
+    //_FiscalPeriod               
+    _CustomerAccountAssgmtGroup    [association]
+    _ExchangeRateType              [association]
+    _ReversalReason                [association]
+    _DunningArea                   [association]
+    _DunningBlockingReason         [association]
+    _DunningKey                    [association]
+    _InvoiceListType               [association]
+    _SoldToParty                   [association]
+    _CustomerGroup                 [association]
+    _Country                       [association]
+    _CityCode                      [association]
+    _SalesDistrict                 [association]
+    _Region                        [association]
+    @API                          
+    successor:                    
+    _County_2                      [association]
+    _CreditControlArea             [association]
+    _OverallSDProcessStatus        [association]
+    _OverallBillingStatus          [association]
+    _OvrlBillingDocReqStatus       [association]
+    _PrelimBillingDocumentStatus   [association]
+    _AccountingPostingStatus       [association]
+    _AccountingTransferStatus      [association]
+    _BillingIssueType              [association]
+    _InvoiceListStatus             [association]
+    _OvrlItmGeneralIncompletionSts [association]
+    _OverallPricingIncompletionSts [association]
+    _BillgProcDocApprovalReason    [association]
+    _BillgProcDocApprovalStatus    [association]
+    _BillgProcDocApprovalStatusT   [association]
+    _BillgProcDocApprovalReasonT   [association]
+    _InvoiceClearingStatus         [association]
+    @Consumption                  
+    @Consumption                  

@@ -1,0 +1,463 @@
+=== I_SALESDOCUMENTITEM elements ===
+    viewType:                     
+    lifecycle                     
+    personalData                  
+    privilegedAssociations:       
+    '_BusinessAreaText'           
+    '_MaterialText'               
+    '_ProductText'                
+    '_OrigMaterialText'           
+    '_ShippingPointText'          
+    '_PrecedingDocument'          
+    '_SubsequentDocument'         
+    compiler                      
+    sapObjectNodeType             
+    usageType:                    
+    serviceQuality:               
+    sizeCategory:                 
+    supportedCapabilities:        
+    #CDS_MODELING_ASSOCIATION_TARGET
+    #SQL_DATA_SOURCE              
+    #CDS_MODELING_DATA_SOURCE     
+    SalesDocument                 
+    SalesDocumentItem             
+    SalesDocumentItemUUID         
+    SDDocumentCategory            
+    SalesDocumentItemCategory     
+    SalesDocumentItemType         
+    IsReturnsItem                 
+    CompletionRule                
+    CreatedByUser                 
+    CreationDate                  
+    CreationTime                   [cast]
+    LastChangeDate                
+    Division                      
+    //Product                     
+    Material                      
+    @Consumption                  
+    Product                        [cast]
+    //--[                         
+    OriginallyRequestedMaterial   
+    MaterialByCustomer            
+    InternationalArticleNumber    
+    //--[                         
+    element:                      
+    additionalBinding:            
+    element:                      
+    {                             
+    Batch                         
+    ProductHierarchyNode          
+    ProductCatalog                
+    MaterialSubstitutionReason    
+    MaterialGroup                 
+    ProductGroup                   [cast]
+    AdditionalMaterialGroup1      
+    AdditionalMaterialGroup2      
+    AdditionalMaterialGroup3      
+    AdditionalMaterialGroup4      
+    AdditionalMaterialGroup5      
+    ProductConfiguration          
+    MaterialDeterminationType     
+    HigherLevelItemUsage          
+    MRPArea                       
+    BillOfMaterial                
+    BOMExplosionDate              
+    ProdAvailabilityCheckGroup    
+    IndependentRequirementType     [cast]
+    SalesDocumentItemText         
+    PurchaseOrderByCustomer       
+    PurchaseOrderByShipToParty     [cast]
+    CustomerPurchaseOrderDate     
+    UnderlyingPurchaseOrderItem   
+    UndrlgPurOrdItmByShipToParty  
+    ExternalItemID                
+    OrderQuantity                 
+    OrderQuantityUnit             
+    OrderToBaseQuantityDnmntr     
+    OrderToBaseQuantityNmrtr      
+    TargetQuantity                
+    TargetQuantityUnit            
+    TargetToBaseQuantityDnmntr    
+    TargetToBaseQuantityNmrtr     
+    ConfdDelivQtyInOrderQtyUnit    [cast]
+    TargetDelivQtyInOrderQtyUnit  
+    ConfdDeliveryQtyInBaseUnit    
+    BaseUnit                      
+    MDSubstnConversionNumerator   
+    MDSubstnConversionDenominator 
+    CommittedDelivQtyInOrdQtyUnit  [cast]
+    CommittedDelivCreationDate     [cast]
+    CommittedDeliveryDate          [cast]
+    RequestedQuantity              [case]
+    RequestedQuantityUnit          [case]
+    RequestedQuantityInBaseUnit   
+    ItemGrossWeight               
+    ItemNetWeight                 
+    ItemWeightUnit                
+    ItemVolume                    
+    ItemVolumeUnit                
+    ServicesRenderedDate           [cast]
+    SalesDistrict                 
+    //--[                         
+    SalesDeal                     
+    SalesPromotion                
+    RetailPromotion               
+    CustomerGroup                 
+    SlsDocIsRlvtForProofOfDeliv   
+    SalesDocumentRjcnReason       
+    AlternativeToItem             
+    ReturnReason                  
+    ReturnsRefundExtent           
+    RetsMgmtProcessingBlock       
+    RequirementSegment            
+    QuantityIsFixed               
+    ItemOrderProbabilityInPercent 
+    OutlineAgreementTargetAmount  
+    SalesContractValidityStartDate
+    SalesContractValidityEndDate  
+    NmbrOfSalesContractValdtyPerd 
+    SalesContractValidityPerdUnit 
+    SalesContractValidityPerdCat  
+    SalesContractSignedDate       
+    EquipmentInstallationDate     
+    EquipmentDeliveryAccptcDate   
+    EquipmentDismantlingDate      
+    SalesContractCanclnProcedure  
+    RequestedCancellationDate     
+    SlsContractCanclnReqRcptDate  
+    CanclnDocByContrPartner       
+    ContractPartnerCanclnDocDate  
+    SalesContractCanclnParty      
+    SalesContractCanclnReason     
+    SalesContractFollowUpAction   
+    SlsContractFollowUpActionDate 
+    SalesDocumentItemProcgCode    
+    PlngDelivSchedInstrn          
+    NetAmount                     
+    TransactionCurrency           
+    @Consumption                  
+    PricingReferenceMaterial      
+    MaterialPricingGroup           [cast]
+    ProductTaxClassification1     
+    ProductTaxClassification2     
+    ProductTaxClassification3     
+    ProductTaxClassification4     
+    ProductTaxClassification5     
+    ProductTaxClassification6     
+    ProductTaxClassification7     
+    ProductTaxClassification8     
+    ProductTaxClassification9     
+    MatlAccountAssignmentGroup    
+    PricingDate                   
+    ExchangeRateDate              
+    PriceDetnExchangeRate          [cast]
+    NetPriceAmount                
+    NetPriceQuantity              
+    NetPriceQuantityUnit          
+    StatisticalValueControl       
+    TaxAmount                     
+    CostAmount                    
+    Subtotal1Amount               
+    Subtotal2Amount               
+    Subtotal3Amount               
+    Subtotal4Amount               
+    Subtotal5Amount               
+    Subtotal6Amount               
+    SalesDocumentCondition        
+    MainItemPricingRefProduct      [cast]
+    CustomerPriceGroup            
+    //Shipping                    
+    ShippingPoint                 
+    ShippingType                  
+    InventorySpecialStockType     
+    InventorySpecialStockValnType 
+    DeliveryPriority              
+    Plant                         
+    OriginalPlant                 
+    TransitPlant                  
+    StorageLocation               
+    Route                         
+    DeliveryGroup                 
+    DeliveryDateQuantityIsFixed   
+    PartialDeliveryIsAllowed       [cast]
+    MaxNmbrOfPartialDelivery       [cast]
+    UnlimitedOverdeliveryIsAllowed
+    OverdelivTolrtdLmtRatioInPct  
+    UnderdelivTolrtdLmtRatioInPct 
+    MinDeliveryQtyInBaseUnit      
+    OpenDeliveryLeadingUnitCode   
+    ItemIsDeliveryRelevant        
+    BatchManagementIsSalesInternal
+    ReceivingPoint                
+    MeansOfTransportType          
+    MeansOfTransportRefMaterial   
+    SpecialProcessingCode         
+    ProductSeasonYear             
+    ProductSeason                 
+    ProductCollection             
+    ProductTheme                  
+    FashionCancelDate             
+    ProductCharacteristic1        
+    ProductCharacteristic2        
+    ProductCharacteristic3        
+    ShippingGroupNumber           
+    ShippingGroupRule             
+    ARunPriorityValue             
+    ARunDemandGroupPriority       
+    BillingDocumentDate           
+    ItemIsBillingRelevant         
+    ItemBillingBlockReason        
+    BillingPlan                   
+    ReferenceBillingPlan          
+    ReferenceBillingPlanItem      
+    IncotermsVersion              
+    IncotermsClassification       
+    IncotermsTransferLocation     
+    IncotermsLocation1            
+    IncotermsLocation2            
+    OrderCombinationIsAllowed      [cast]
+    CustomerPaymentTerms          
+    PaymentMethod                 
+    FixedValueDate                
+    AdditionalValueDays           
+    ContractAccount               
+    FiscalYear                    
+    FiscalPeriod                  
+    CustomerAccountAssignmentGroup
+    //--[                         
+    BusinessArea                  
+    ControllingArea               
+    ProfitCenter                  
+    WBSElement                    
+    WBSElementInternalID           [cast]
+    OrderID                       
+    ControllingObject             
+    ProfitabilitySegment           [case]
+    ProfitabilitySegment_2         [cast]
+    OriginSDDocument              
+    OriginSDDocumentItem          
+    AccountingExchangeRate        
+    SlsDocItmRevnAcctgRlvnceType  
+    ReferenceSDDocument           
+    ReferenceSDDocumentItem       
+    ReferenceSDDocumentCategory    [cast]
+    HigherLevelItem               
+    ValueContract                 
+    ValueContractItem             
+    BusinessSolutionOrder         
+    BusinessSolutionOrderItem     
+    CorrespncExternalReference     [cast]
+    POCorrespncExternalReference   [cast]
+    CustomerConditionGroup1       
+    CustomerConditionGroup2       
+    CustomerConditionGroup3       
+    CustomerConditionGroup4       
+    CustomerConditionGroup5       
+    SDProcessStatus               
+    DeliveryConfirmationStatus    
+    DeliveryDateTypeRule          
+    PurchaseConfirmationStatus    
+    TotalDeliveryStatus           
+    DeliveryStatus                
+    DeliveryBlockStatus            [cast]
+    OrderRelatedBillingStatus      [cast]
+    BillingBlockStatus            
+    ItemGeneralIncompletionStatus  [cast]
+    ItemBillingIncompletionStatus 
+    PricingIncompletionStatus     
+    ItemDeliveryIncompletionStatus
+    SDDocumentRejectionStatus     
+    TotalSDDocReferenceStatus     
+    SDDocReferenceStatus          
+    ChmlCmplncStatus               [cast]
+    DangerousGoodsStatus           [cast]
+    SafetyDataSheetStatus          [cast]
+    TrdCmplncEmbargoSts            [cast]
+    TrdCmplncSnctndListChkSts      [cast]
+    OvrlTrdCmplncLegalCtrlChkSts   [cast]
+    AltvBsdConfSubstitutionStatus 
+    ContractItemDownPaymentStatus 
+    ValueChainCategory            
+    FinancialChain                
+    CappedNetAmount               
+    CappedNetAmtAlertThldInPct    
+    TotalStandAloneSellingPrice   
+    ResultAnalysisInternalID      
+    ServiceDocumentType           
+    ServiceDocument               
+    ServiceDocumentItem           
+    SalesDocumentType             
+    SalesOrganization             
+    DistributionChannel           
+    OrganizationDivision          
+    SalesOffice                   
+    SalesGroup                    
+    @Consumption                  
+    SoldToParty                   
+    AdditionalCustomerGroup1      
+    AdditionalCustomerGroup2      
+    AdditionalCustomerGroup3      
+    AdditionalCustomerGroup4      
+    AdditionalCustomerGroup5      
+    SalesDocumentDate             
+    SDDocumentReason              
+    RequestedDeliveryDate          [cast]
+    ShippingCondition             
+    ShipToParty                   
+    PayerParty                    
+    BillToParty                   
+    SalesEmployee                 
+    ResponsibleEmployee           
+    SalesEmployeeWorkAgreement     [cast]
+    ResponsibleEmployeeWorkAgrmt   [cast]
+    OmniChannelSalesPromotion     
+    OmniChannelSalesPromotionRule 
+    ConsumptionPosting            
+    PlanningMaterial              
+    PlanningPlant                 
+    ProductBaseUnit               
+    ProdPlntPlngMatlConversionFctr
+    _SlsDocItemEnhancedFields      [association]
+    @ObjectModel                  
+    #TO_COMPOSITION_ROOT]         
+    @ObjectModel                  
+    @ObjectModel                  
+    @ObjectModel                  
+    @ObjectModel                  
+    @VDM                          
+    _SubsequentProcFlowDocItem     [association]
+    @VDM                          
+    _PrecedingProcFlowDocItem      [association]
+    _SDDocumentCategory            [association]
+    _ItemCategory                  [association]
+    _HigherLevelItem               [association]
+    _CreatedByUser                 [association]
+    _Division                      [association]
+    _Material                      [association]
+    _Product                       [association]
+    _OriginallyRequestedMaterial   [association]
+    _PricingReferenceMaterial      [association]
+    _MaterialPlant                 [association]
+    _Batch                         [association]
+    _ProductHierarchyNode          [association]
+    _MaterialSubstitutionReason    [association]
+    _MaterialGroup                 [association]
+    _ProductGroup                  [association]
+    _MaterialPricingGroup          [association]
+    _AdditionalMaterialGroup1      [association]
+    _AdditionalMaterialGroup2      [association]
+    _AdditionalMaterialGroup3      [association]
+    _AdditionalMaterialGroup4      [association]
+    _AdditionalMaterialGroup5      [association]
+    _IndependentRequirementType    [association]
+    _MatlAccountAssignmentGroup    [association]
+    _OrderQuantityUnit             [association]
+    _TargetQuantityUnit            [association]
+    _BaseUnit                      [association]
+    _RequestedQuantityUnit         [association]
+    _ItemWeightUnit                [association]
+    _ItemVolumeUnit                [association]
+    _SalesDistrict                 [association]
+    _SalesDeal                     [association]
+    _CustomerGroup                 [association]
+    _CustomerPriceGroup            [association]
+    _SalesDocumentRjcnReason       [association]
+    _ReturnReason                  [association]
+    _ReturnsRefundExtent           [association]
+    _SalesContractValidityPerdUnit [association]
+    _SalesContractCanclnParty      [association]
+    _SalesContractCanclnReason     [association]
+    _ContractItemDownPaymentStatus [association]
+    _SalesDocumentItemProcgCode    [association]
+    _NetPriceQuantityUnit          [association]
+    _StatisticalValueControl       [association]
+    _TransactionCurrency           [association]
+    _ShippingPoint                 [association]
+    _ShippingType                  [association]
+    _DeliveryPriority              [association]
+    _PartialDeliveryItem           [association]
+    _Plant                         [association]
+    _OriginalPlant                 [association]
+    _TransitPlant                  [association]
+    _StorageLocation               [association]
+    _Route                         [association]
+    _ItemIsBillingRelevant         [association]
+    _ItemBillingBlockReason        [association]
+    @VDM                          
+    _CustomerPaymentTerms          [association]
+    _IncotermsVersion              [association]
+    _IncotermsClassification       [association]
+    _CustomerAccountAssgmtGroup    [association]
+    _BusinessArea                  [association]
+    @Consumption                  
+    _ControllingArea               [association]
+    @VDM                          
+    _WBSElementBasicData_2         [association]
+    _SlsDocItmRARlvnceType         [association]
+    _ReferenceSDDocument           [association]
+    _ReferenceSDDocumentItem       [association]
+    _ReferenceSDDocumentCategory   [association]
+    _PlngDelivSchedInstrn          [association]
+    _SolutionOrder                 [association]
+    _SolutionOrderItem             [association]
+    _SalesValueChainCategory       [association]
+    _SDProcessStatus               [association]
+    _PurchaseConfirmationStatus    [association]
+    _TotalDeliveryStatus           [association]
+    _DeliveryStatus                [association]
+    _DeliveryBlockStatus           [association]
+    _DeliveryConfirmationStatus    [association]
+    _DeliveryDateTypeRule          [association]
+    _OrderRelatedBillingStatus     [association]
+    _BillingBlockStatus            [association]
+    _SDDocumentRejectionStatus     [association]
+    _ItemGeneralIncompletionStatus [association]
+    _ItemBillingIncompletionStatus [association]
+    _PricingIncompletionStatus     [association]
+    _ItemDelivIncompletionSts      [association]
+    _TotalSDDocReferenceStatus     [association]
+    _SDDocReferenceStatus          [association]
+    _AltvBsdConfSubstitutionSts    [association]
+    _ChmlCmplncStatus              [association]
+    _DangerousGoodsStatus          [association]
+    _SafetyDataSheetStatus         [association]
+    _TrdCmplncEmbargoSts           [association]
+    _TrdCmplncSnctndListChkSts     [association]
+    _OvrlTrdCmplncLegalCtrlChkSts  [association]
+    _ConsumptionPosting            [association]
+    _PlanningPlant                 [association]
+    _PlanningProduct               [association]
+    _MainItemPricingRefProduct     [association]
+    _ProductUnit                   [association]
+    _ConditionGroup1               [association]
+    _ConditionGroup2               [association]
+    _ConditionGroup3               [association]
+    _ConditionGroup4               [association]
+    _ConditionGroup5               [association]
+    //                            
+    _SalesOrganization             [association]
+    _DistributionChannel           [association]
+    _OrganizationDivision          [association]
+    _SalesGroup                    [association]
+    _SalesOffice                   [association]
+    _SoldToParty                   [association]
+    _AdditionalCustomerGroup1      [association]
+    _AdditionalCustomerGroup2      [association]
+    _AdditionalCustomerGroup3      [association]
+    _AdditionalCustomerGroup4      [association]
+    _AdditionalCustomerGroup5      [association]
+    _SDDocumentReason              [association]
+    _ShippingCondition             [association]
+    _ShipToParty                   [association]
+    _BillToParty                   [association]
+    _PayerParty                    [association]
+    _SalesEmployee                 [association]
+    _ResponsibleEmployee           [association]
+    _FinChainText                  [association]
+    _ServiceDocumentType           [association]
+    //--[                         
+    @Consumption                  
+    @Consumption                  
+    @Consumption                  
+    @Consumption                  
+    @Consumption                  

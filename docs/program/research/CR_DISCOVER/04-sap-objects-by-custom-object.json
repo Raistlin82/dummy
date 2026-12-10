@@ -1,0 +1,741 @@
+{
+ "CLAS ZCL_NOVA_LOGGER": {
+  "files": [
+   "znova/zcl_nova_logger.clas.abap"
+  ],
+  "sapObjects": {
+   "CLAS CL_SYSTEM_UUID": "C1=RELEASED; C4=NOT_RELEASED",
+   "CLAS CX_UUID_ERROR": "C1=RELEASED; C4=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "INTF ZIF_NOVA_LOGGER": {
+  "files": [
+   "znova/zif_nova_logger.intf.abap"
+  ],
+  "sapObjects": {},
+  "statements": []
+ },
+ "DOMA ZNOVA_DOC_KEY": {
+  "files": [
+   "znova/znova_doc_key.doma.xml"
+  ],
+  "sapObjects": {},
+  "statements": []
+ },
+ "DTEL ZNOVA_DOC_KEY": {
+  "files": [
+   "znova/znova_doc_key.dtel.xml"
+  ],
+  "sapObjects": {},
+  "statements": []
+ },
+ "DOMA ZNOVA_MATNR18": {
+  "files": [
+   "znova/znova_matnr18.doma.xml"
+  ],
+  "sapObjects": {},
+  "statements": []
+ },
+ "DTEL ZNOVA_MATNR18": {
+  "files": [
+   "znova/znova_matnr18.dtel.xml"
+  ],
+  "sapObjects": {},
+  "statements": []
+ },
+ "TABL ZNOVA_PRCACHE": {
+  "files": [
+   "znova/znova_prcache.tabl.xml"
+  ],
+  "sapObjects": {},
+  "statements": []
+ },
+ "DTEL ZNOVA_RUN_ID": {
+  "files": [
+   "znova/znova_run_id.dtel.xml"
+  ],
+  "sapObjects": {},
+  "statements": []
+ },
+ "DOMA ZNOVA_RUN_STATUS": {
+  "files": [
+   "znova/znova_run_status.doma.xml"
+  ],
+  "sapObjects": {},
+  "statements": []
+ },
+ "DTEL ZNOVA_RUN_STATUS": {
+  "files": [
+   "znova/znova_run_status.dtel.xml"
+  ],
+  "sapObjects": {},
+  "statements": []
+ },
+ "TABL ZNOVA_RUNLOG": {
+  "files": [
+   "znova/znova_runlog.tabl.xml"
+  ],
+  "sapObjects": {},
+  "statements": []
+ },
+ "TABL ZNOVA_S_MATKEY": {
+  "files": [
+   "znova/znova_s_matkey.tabl.xml"
+  ],
+  "sapObjects": {},
+  "statements": []
+ },
+ "FUGR ZNOVA_FI_POSTING": {
+  "files": [
+   "znova_fi/z_nova_fi_post_document.func.abap",
+   "znova_fi/znova_fi_posting.fugr.lznova_fi_postingtop.abap",
+   "znova_fi/znova_fi_posting.fugr.lznova_fi_postinguxx.abap"
+  ],
+  "sapObjects": {
+   "FUNC BAPI_ACC_DOCUMENT_CHECK": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED",
+   "FUNC BAPI_ACC_DOCUMENT_POST": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED",
+   "FUNC BAPI_TRANSACTION_COMMIT": "C0=NOT_RELEASED; C1=RELEASED",
+   "TABL BAPIACHE09": "C0=NOT_RELEASED; C1=NOT_RELEASED",
+   "TABL BAPIRET2": "C0=NOT_RELEASED; C1=RELEASED"
+  },
+  "statements": []
+ },
+ "CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE": {
+  "files": [
+   "znova_fi/zcl_nova_fi_credit_exposure.clas.abap"
+  ],
+  "sapObjects": {
+   "TABL KNKK": "C0=NOT_RELEASED; C1=NOT_RELEASED; C3=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS": {
+  "files": [
+   "znova_fi/zcl_nova_fi_customer_items.clas.abap"
+  ],
+  "sapObjects": {
+   "TABL BSAD": "nessun contratto API (nessuno stato di rilascio)",
+   "TABL BSID": "nessun contratto API (nessuno stato di rilascio)"
+  },
+  "statements": []
+ },
+ "CLAS ZCL_NOVA_FI_GL_ACCOUNTS": {
+  "files": [
+   "znova_fi/zcl_nova_fi_gl_accounts.clas.abap"
+  ],
+  "sapObjects": {
+   "TABL SKAT": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_GLACCOUNTTEXT; C3=NOT_RELEASED",
+   "TABL SKB1": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_GLACCOUNTINCOMPANYCODE; C3=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "CLAS ZCL_NOVA_FI_JOURNAL_READER": {
+  "files": [
+   "znova_fi/zcl_nova_fi_journal_reader.clas.abap"
+  ],
+  "sapObjects": {
+   "DDLS I_JOURNALENTRY": "C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "INTF ZIF_NOVA_FI_ITEMS": {
+  "files": [
+   "znova_fi/zif_nova_fi_items.intf.abap"
+  ],
+  "sapObjects": {},
+  "statements": []
+ },
+ "PROG ZNOVA_FI_DOC_REPORT": {
+  "files": [
+   "znova_fi/znova_fi_doc_report.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL BKPF": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_JOURNALENTRY; C3=NOT_RELEASED",
+   "TABL BSEG": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_OPERATIONALACCTGDOCITEM; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_FI_DUNNING_NOTES": {
+  "files": [
+   "znova_fi/znova_fi_dunning_notes.prog.abap",
+   "znova_fi/znova_fi_dunning_notes_top.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL BKPF": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_JOURNALENTRY; C3=NOT_RELEASED",
+   "TABL BSID": "nessun contratto API (nessuno stato di rilascio)"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_FI_OPEN_ITEMS": {
+  "files": [
+   "znova_fi/znova_fi_open_items.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL BSIS": "nessun contratto API (nessuno stato di rilascio)"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_FI_PAYMENT_LIST": {
+  "files": [
+   "znova_fi/znova_fi_payment_list.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL BKPF": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_JOURNALENTRY; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "EXEC SQL",
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_FI_VENDOR_AGING": {
+  "files": [
+   "znova_fi/znova_fi_vendor_aging.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL BSAK": "nessun contratto API (nessuno stato di rilascio)",
+   "TABL BSIK": "nessun contratto API (nessuno stato di rilascio)"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_FI_YEAR_END_CLOSE": {
+  "files": [
+   "znova_fi/znova_fi_year_end_close.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL BKPF": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_JOURNALENTRY; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "FUGR ZNOVA_MM_UTIL": {
+  "files": [
+   "znova_mm/z_nova_mm_matnr_input.func.abap",
+   "znova_mm/z_nova_mm_plant_stock.func.abap",
+   "znova_mm/znova_mm_util.fugr.lznova_mm_utiltop.abap",
+   "znova_mm/znova_mm_util.fugr.lznova_mm_utiluxx.abap"
+  ],
+  "sapObjects": {
+   "TABL MARA": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_PRODUCT,I_PRODUCTPROCUREMENT,I_PRODUCTQM,I_PRODUCTSALES,I_PRODUCTSTORAGE_2; C3=NOT_RELEASED",
+   "FUNC CONVERSION_EXIT_MATN1_INPUT": "C0=NOT_RELEASED; C1=NOT_RELEASED",
+   "TABL MARD": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_PRODUCTSTORAGELOCATIONBASIC; C3=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "CLAS ZCL_NOVA_MM_MATERIAL": {
+  "files": [
+   "znova_mm/zcl_nova_mm_material.clas.abap"
+  ],
+  "sapObjects": {
+   "TABL MARA": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_PRODUCT,I_PRODUCTPROCUREMENT,I_PRODUCTQM,I_PRODUCTSALES,I_PRODUCTSTORAGE_2; C3=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "CLAS ZCL_NOVA_MM_PURCHASING": {
+  "files": [
+   "znova_mm/zcl_nova_mm_purchasing.clas.abap"
+  ],
+  "sapObjects": {
+   "TABL EKKO": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_PURCHASEORDERAPI01; C3=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "CLAS ZCL_NOVA_MM_STOCK": {
+  "files": [
+   "znova_mm/zcl_nova_mm_stock.clas.abap"
+  ],
+  "sapObjects": {
+   "TABL MARD": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_PRODUCTSTORAGELOCATIONBASIC; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "EXEC SQL"
+  ]
+ },
+ "CLAS ZCL_NOVA_MM_VALUATION": {
+  "files": [
+   "znova_mm/zcl_nova_mm_valuation.clas.abap"
+  ],
+  "sapObjects": {
+   "TABL MBEW": "C0=NOT_RELEASED; C1=NOT_RELEASED; C3=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "INTF ZIF_NOVA_MM_STOCK": {
+  "files": [
+   "znova_mm/zif_nova_mm_stock.intf.abap"
+  ],
+  "sapObjects": {},
+  "statements": []
+ },
+ "PROG ZNOVA_MM_GOODS_MVT_LIST": {
+  "files": [
+   "znova_mm/znova_mm_goods_mvt_list.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL MKPF": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_MATERIALDOCUMENTHEADER_2; C3=NOT_RELEASED",
+   "TABL MSEG": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_MATERIALDOCUMENTITEM_2; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_MM_INVENTORY_LIST": {
+  "files": [
+   "znova_mm/znova_mm_inventory_list.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL MARA": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_PRODUCT,I_PRODUCTPROCUREMENT,I_PRODUCTQM,I_PRODUCTSALES,I_PRODUCTSTORAGE_2; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_MM_MASS_CHANGE": {
+  "files": [
+   "znova_mm/znova_mm_mass_change.prog.abap",
+   "znova_mm/znova_mm_mass_change_top.prog.abap"
+  ],
+  "sapObjects": {
+   "TRAN MM02": "non letto (transazione, chiamata con batch input CALL TRANSACTION)",
+   "TABL BDCDATA": "C0=NOT_RELEASED; C1=NOT_RELEASED",
+   "TABL BDCMSGCOLL": "C0=NOT_RELEASED; C1=NOT_RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_MM_MATERIAL_LABELS": {
+  "files": [
+   "znova_mm/znova_mm_material_labels.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL MAKT": "C0=NOT_RELEASED; C1=NOT_RELEASED; C3=NOT_RELEASED",
+   "TABL MARD": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_PRODUCTSTORAGELOCATIONBASIC; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_MM_MVT_TEXT_FIX": {
+  "files": [
+   "znova_mm/znova_mm_mvt_text_fix.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL MSEG": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_MATERIALDOCUMENTITEM_2; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "COMMIT WORK",
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_MM_PO_UPLOAD": {
+  "files": [
+   "znova_mm/znova_mm_po_upload.prog.abap"
+  ],
+  "sapObjects": {
+   "FUNC BAPI_PO_CHANGE": "C0=NOT_RELEASED; C1=NOT_RELEASED",
+   "FUNC BAPI_TRANSACTION_COMMIT": "C0=NOT_RELEASED; C1=RELEASED",
+   "FUNC GUI_UPLOAD": "C0=NOT_RELEASED; C1=NOT_RELEASED",
+   "TABL RLGRAP": "C0=NOT_RELEASED; C1=NOT_RELEASED",
+   "TABL BAPIMEPOSCHEDULE": "C0=NOT_RELEASED; C1=NOT_RELEASED",
+   "TABL BAPIRET2": "C0=NOT_RELEASED; C1=RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "FUGR ZNOVA_OB_EDI": {
+  "files": [
+   "znova_obsolete/z_nova_ob_edi_build.func.abap",
+   "znova_obsolete/z_nova_ob_edi_send.func.abap",
+   "znova_obsolete/znova_ob_edi.fugr.lznova_ob_editop.abap",
+   "znova_obsolete/znova_ob_edi.fugr.lznova_ob_ediuxx.abap"
+  ],
+  "sapObjects": {
+   "TABL A004": "C0=NOT_RELEASED; C1=NOT_RELEASED; C3=NOT_RELEASED",
+   "TABL KONP": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SLSPRCGCONDITIONRECORD; C3=NOT_RELEASED",
+   "FUNC GUI_DOWNLOAD": "C0=NOT_RELEASED; C1=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "FUGR ZNOVA_OB_UNUSED_RFC": {
+  "files": [
+   "znova_obsolete/z_nova_ob_get_stock_old.func.abap",
+   "znova_obsolete/znova_ob_unused_rfc.fugr.lznova_ob_unused_rfctop.abap",
+   "znova_obsolete/znova_ob_unused_rfc.fugr.lznova_ob_unused_rfcuxx.abap"
+  ],
+  "sapObjects": {
+   "TABL MARD": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_PRODUCTSTORAGELOCATIONBASIC; C3=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "CLAS ZCL_NOVA_OB_EDI_MAPPER": {
+  "files": [
+   "znova_obsolete/zcl_nova_ob_edi_mapper.clas.abap"
+  ],
+  "sapObjects": {},
+  "statements": [
+   "WRITE"
+  ]
+ },
+ "CLAS ZCL_NOVA_OB_OLD_PRICING": {
+  "files": [
+   "znova_obsolete/zcl_nova_ob_old_pricing.clas.abap"
+  ],
+  "sapObjects": {
+   "TABL KONV": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SLSPRCGCONDITIONRECORD; C3=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "INTF ZIF_NOVA_OB_EDI_FORMAT": {
+  "files": [
+   "znova_obsolete/zif_nova_ob_edi_format.intf.abap"
+  ],
+  "sapObjects": {},
+  "statements": []
+ },
+ "PROG ZNOVA_OB_EDI_EXPORT": {
+  "files": [
+   "znova_obsolete/znova_ob_edi_export.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL KONV": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SLSPRCGCONDITIONRECORD; C3=NOT_RELEASED",
+   "TABL RLGRAP": "C0=NOT_RELEASED; C1=NOT_RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_OB_KONV_FIX_2014": {
+  "files": [
+   "znova_obsolete/znova_ob_konv_fix_2014.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL KONV": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SLSPRCGCONDITIONRECORD; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "COMMIT WORK",
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_OB_MATNR_CONVERT": {
+  "files": [
+   "znova_obsolete/znova_ob_matnr_convert.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL MARA": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_PRODUCT,I_PRODUCTPROCUREMENT,I_PRODUCTQM,I_PRODUCTSALES,I_PRODUCTSTORAGE_2; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_OB_MIGRATION_1999": {
+  "files": [
+   "znova_obsolete/znova_ob_migration_1999.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL KNA1": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_CUSTOMER; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "EXEC SQL",
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_OB_STATUS_REPAIR": {
+  "files": [
+   "znova_obsolete/znova_ob_status_repair.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL VBAK": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT; C3=NOT_RELEASED",
+   "TABL VBUK": "C0=NOT_RELEASED; C1=NOT_RELEASED; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_OB_TEST_JSB": {
+  "files": [
+   "znova_obsolete/znova_ob_test_jsb.prog.abap"
+  ],
+  "sapObjects": {},
+  "statements": [
+   "WRITE"
+  ]
+ },
+ "TABL ZNOVA_OBEDILOG": {
+  "files": [
+   "znova_obsolete/znova_obedilog.tabl.xml"
+  ],
+  "sapObjects": {},
+  "statements": []
+ },
+ "FUGR ZNOVA_SD_EXIT": {
+  "files": [
+   "znova_sd/z_nova_sd_check_order.func.abap",
+   "znova_sd/znova_sd_exit.fugr.lznova_sd_exittop.abap",
+   "znova_sd/znova_sd_exit.fugr.lznova_sd_exituxx.abap"
+  ],
+  "sapObjects": {
+   "TABL KNA1": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_CUSTOMER; C3=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "FUGR ZNOVA_SD_RFC": {
+  "files": [
+   "znova_sd/z_nova_sd_get_order_price.func.abap",
+   "znova_sd/znova_sd_rfc.fugr.lznova_sd_rfctop.abap",
+   "znova_sd/znova_sd_rfc.fugr.lznova_sd_rfcuxx.abap"
+  ],
+  "sapObjects": {
+   "TABL KONV": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SLSPRCGCONDITIONRECORD; C3=NOT_RELEASED",
+   "TABL VBAK": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT; C3=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "CLAS ZCL_NOVA_SD_CUSTOMER": {
+  "files": [
+   "znova_sd/zcl_nova_sd_customer.clas.abap"
+  ],
+  "sapObjects": {
+   "TABL KNA1": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_CUSTOMER; C3=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "CLAS ZCL_NOVA_SD_DOC_FLOW": {
+  "files": [
+   "znova_sd/zcl_nova_sd_doc_flow.clas.abap"
+  ],
+  "sapObjects": {
+   "TABL VBFA": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SDDOCUMENTMULTILEVELPROCFLOW; C3=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "CLAS ZCL_NOVA_SD_ORDER_API": {
+  "files": [
+   "znova_sd/zcl_nova_sd_order_api.clas.abap"
+  ],
+  "sapObjects": {
+   "FUNC BAPI_SALESORDER_CHANGE": "C0=RELEASED; C1=NOT_RELEASED",
+   "FUNC BAPI_TRANSACTION_COMMIT": "C0=NOT_RELEASED; C1=RELEASED",
+   "FUNC READ_TEXT": "C0=NOT_RELEASED; C1=NOT_RELEASED",
+   "TABL BAPISDH1": "C0=NOT_RELEASED; C1=NOT_RELEASED",
+   "TABL TLINE": "C0=NOT_RELEASED; C1=NOT_RELEASED",
+   "TABL BAPIRET2": "C0=NOT_RELEASED; C1=RELEASED"
+  },
+  "statements": []
+ },
+ "CLAS ZCL_NOVA_SD_ORDER_DAO": {
+  "files": [
+   "znova_sd/zcl_nova_sd_order_dao.clas.abap"
+  ],
+  "sapObjects": {
+   "TABL VBAK": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT; C3=NOT_RELEASED",
+   "TABL VBAP": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENTITEM; C3=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "CLAS ZCL_NOVA_SD_ORDER_READER": {
+  "files": [
+   "znova_sd/zcl_nova_sd_order_reader.clas.abap"
+  ],
+  "sapObjects": {
+   "DDLS I_SALESDOCUMENTITEM": "C0=RELEASED; C1=RELEASED; C2=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "CLAS ZCL_NOVA_SD_PRICING": {
+  "files": [
+   "znova_sd/zcl_nova_sd_pricing.clas.abap"
+  ],
+  "sapObjects": {
+   "TABL KONV": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SLSPRCGCONDITIONRECORD; C3=NOT_RELEASED",
+   "TABL VBAK": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT; C3=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "CLAS ZCL_NOVA_SD_TOP_CUSTOMERS": {
+  "files": [
+   "znova_sd/zcl_nova_sd_top_customers.clas.abap"
+  ],
+  "sapObjects": {
+   "TABL VBAK": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT; C3=NOT_RELEASED"
+  },
+  "statements": []
+ },
+ "INTF ZIF_NOVA_SD_PRICING": {
+  "files": [
+   "znova_sd/zif_nova_sd_pricing.intf.abap"
+  ],
+  "sapObjects": {},
+  "statements": []
+ },
+ "TABL ZNOVA_S_COND": {
+  "files": [
+   "znova_sd/znova_s_cond.tabl.xml"
+  ],
+  "sapObjects": {},
+  "statements": []
+ },
+ "PROG ZNOVA_SD_BILLING_RUN": {
+  "files": [
+   "znova_sd/znova_sd_billing_run.prog.abap",
+   "znova_sd/znova_sd_billing_run_f01.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL VBRK": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_BILLINGDOCUMENTBASIC; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "COMMIT WORK",
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_SD_CREDIT_CHECK": {
+  "files": [
+   "znova_sd/znova_sd_credit_check.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL KNKK": "C0=NOT_RELEASED; C1=NOT_RELEASED; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_SD_DELIVERY_DUE": {
+  "files": [
+   "znova_sd/znova_sd_delivery_due.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL VBAP": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENTITEM; C3=NOT_RELEASED",
+   "TABL VBUP": "C0=NOT_RELEASED; C1=NOT_RELEASED; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_SD_ORDER_ENTRY": {
+  "files": [
+   "znova_sd/znova_sd_order_entry.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL VBAK": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "CALL SCREEN"
+  ]
+ },
+ "PROG ZNOVA_SD_ORDER_MONITOR": {
+  "files": [
+   "znova_sd/znova_sd_order_monitor.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL KNA1": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_CUSTOMER; C3=NOT_RELEASED",
+   "TABL VBAK": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT; C3=NOT_RELEASED",
+   "CLAS CL_SALV_TABLE": "C1=NOT_RELEASED; C4=NOT_RELEASED",
+   "CLAS CX_SALV_MSG": "C1=NOT_RELEASED; C4=NOT_RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "SELECT-OPTIONS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_SD_ORDER_STATUS": {
+  "files": [
+   "znova_sd/znova_sd_order_status.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL VBAK": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT; C3=NOT_RELEASED",
+   "TABL VBUK": "C0=NOT_RELEASED; C1=NOT_RELEASED; C3=NOT_RELEASED",
+   "TABL VBUP": "C0=NOT_RELEASED; C1=NOT_RELEASED; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_SD_ORDER_UPLOAD": {
+  "files": [
+   "znova_sd/znova_sd_order_upload.prog.abap"
+  ],
+  "sapObjects": {
+   "FUNC BAPI_SALESORDER_CREATEFROMDAT2": "C0=RELEASED->I_SALESORDERTP; C1=NOT_TO_BE_RELEASED->I_SALESORDERTP",
+   "FUNC BAPI_TRANSACTION_COMMIT": "C0=NOT_RELEASED; C1=RELEASED",
+   "FUNC GUI_UPLOAD": "C0=NOT_RELEASED; C1=NOT_RELEASED",
+   "TABL RLGRAP": "C0=NOT_RELEASED; C1=NOT_RELEASED",
+   "TABL BAPISDHD1": "C0=NOT_RELEASED; C1=NOT_RELEASED",
+   "TABL BAPISDITM": "C0=NOT_RELEASED; C1=NOT_RELEASED",
+   "TABL BAPIRET2": "C0=NOT_RELEASED; C1=RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_SD_OUTPUT_MONITOR": {
+  "files": [
+   "znova_sd/znova_sd_output_monitor.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL NAST": "C0=NOT_RELEASED; C1=NOT_RELEASED; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_SD_PRICE_LIST": {
+  "files": [
+   "znova_sd/znova_sd_price_list.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL MARA": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_PRODUCT,I_PRODUCTPROCUREMENT,I_PRODUCTQM,I_PRODUCTSALES,I_PRODUCTSTORAGE_2; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "WRITE"
+  ]
+ },
+ "PROG ZNOVA_SD_PRICING_REPORT": {
+  "files": [
+   "znova_sd/znova_sd_pricing_report.prog.abap"
+  ],
+  "sapObjects": {
+   "TABL KONV": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SLSPRCGCONDITIONRECORD; C3=NOT_RELEASED",
+   "TABL VBAK": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT; C3=NOT_RELEASED"
+  },
+  "statements": [
+   "PARAMETERS",
+   "SELECT-OPTIONS",
+   "WRITE"
+  ]
+ }
+}

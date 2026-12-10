@@ -1,0 +1,76 @@
+=== I_SALESORDERITEMPRICINGELEMENT elements ===
+    viewType:                     
+    lifecycle                     
+    personalData                  
+    compiler                      
+    serviceQuality:               
+    sizeCategory:                 
+    supportedCapabilities:        
+    #CDS_MODELING_DATA_SOURCE     
+    SalesOrder                     [cast]
+    SalesOrderItem                 [cast]
+key PricingProcedureStep          
+key PricingProcedureCounter       
+    @ObjectModel                  
+    @ObjectModel                  
+    @VDM                          
+    PriceConditionDeterminationDte
+    @ObjectModel                  
+    ConditionBaseValue            
+    ConditionRateValue            
+    @ObjectModel                  
+    @DefaultAggregation:#NONE     
+    @Semantics                    
+    @ObjectModel                  
+    ConditionIsForStatistics      
+    PricingScaleType              
+    IsRelevantForAccrual          
+    CndnIsRelevantForInvoiceList  
+    @ObjectModel                  
+    IsGroupCondition              
+    ConditionRecord               
+    ConditionSequentialNumber     
+    TaxCode                       
+    WithholdingTaxCode            
+    @DefaultAggregation:#NONE     
+    @DefaultAggregation:#NONE     
+    @Semantics                    
+    @ObjectModel                  
+    @ObjectModel                  
+    @ObjectModel                  
+    PrcgProcedureCounterForHeader 
+    FactorForConditionBasisValue  
+    @ObjectModel                  
+    PeriodFactorForCndnBasisValue 
+    @ObjectModel                  
+    ConditionScaleBasisValue      
+    @Semantics                    
+    @Semantics                    
+    CndnIsRelevantForIntcoBilling 
+    ConditionIsManuallyChanged    
+    ConditionIsForConfiguration   
+    VariantCondition              
+    @Semantics                    
+    @Semantics                    
+    @Semantics                    
+    @Semantics                    
+    @Semantics                    
+    //Association                 
+    @ObjectModel                  
+    _ConditionApplication          [association]
+    _PricingConditionType          [association]
+    _ConditionCalculationType      [association]
+    _ConditionCurrency             [association]
+    _Currency                      [association]
+    _ConditionQuantityUnit         [association]
+    _ConditionCategory             [association]
+    _ConditionOrigin               [association]
+    _ConditionControl              [association]
+    _ConditionInactiveReason       [association]
+    _ConditionClass                [association]
+    _PricingScaleBasis             [association]
+    _ScaleUnitOfMeasure            [association]
+    _ScaleCurrency                 [association]
+    _VariantCondition              [association]
+    _StructureCondition            [association]
+    _ConditionRateRatioUnit        [association]

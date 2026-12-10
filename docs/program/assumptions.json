@@ -53,5 +53,120 @@
   "step": "CC_PERIMETER",
   "kind": "NOT_CHECKED",
   "text": "Parti degli oggetti: transazioni ed enhancement cercati con where-used (SAPContext usages), che non è un inventario completo; chiamate dinamiche non emergono. Nessuna TRAN/ENHO trovata. "
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Livello di partenza stimato: l'ATC (ABAP_CLEAN_CORE_DEVELOPMENT) non ha processato oggetti (ATC_NO_OBJECTS_PROCESSED), quindi i livelli di ogni unità derivano dallo stato di rilascio sul sistema (API_STATE) e dal controllo di sintassi, e sono provvisori fino a un ATC riuscito. Il livello dell'unità è il peggiore dei tocchi noti."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Mappa messaggi→livello usata: lettura di tabella non rilasciata = C (warning), scrittura diretta su tabella SAP = D (errore) secondo la mappa «Usage of APIs» del blog SAP ATC (community.sap.com ba-p/14186130, letto 2026-12-10). Errore→D è una deduzione: il cap. 5.1.2 della ABAP Extensibility Guide non è stato letto. 4 unità risultano D per UPDATE diretto: SD_BILLING_RUN (VBRK), FI_DUNNING_NOTES (BKPF), MM_MVT_TEXT_FIX (MSEG), OB_KONV_FIX_2014 (KONV)."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Oggetti SAP con stato NOT_RELEASED esplicito sul sistema (VBUK, VBUP, KNKK, NAST, MBEW, MAKT, A004) sono trattati come C (interni, nessuna classic API); BSID, BSAD, BSIK, BSAK, BSIS, senza alcun contratto API (lista vuota) e assenti nel Cloudification Repository, sono Unknown con livello peggiore noto provvisorio C (mai D). 4 unità Unknown: FI_CUSTOMER_ITEMS, FI_OPEN_ITEMS, FI_VENDOR_AGING, MM_MASS_CHANGE (quest'ultima per la transazione MM02 non letta)."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "EXEC SQL in sola lettura su tabella SAP: livello C provvisorio (la severità dell'istruzione critica secondo l'ATC non è verificata). Un tocco Unknown non abbassa un D già evidenziato da una scrittura (FI_DUNNING_NOTES resta D con BSID Unknown)."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Report con WRITE/dynpro senza tocchi SAP (OB_TEST_JSB) = B: tecnologia classica ammessa on-premise ma non ABAP Cloud. Classi e tipi DDIC che toccano solo oggetti rilasciati o propri = A provvisorio (LOGGER, LEGACY_MATNR_TYPES, FI_JOURNAL_READER, SD_ORDER_READER): versione linguistica ABAP for Cloud Development non provata; elementi di dati SAP generici (WERKS_D, LGORT_D, VBELN_VA…) non letti con API_STATE e non controllati dall'ATC."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Unità: oggetto e parti (include, moduli funzione, tipi DDIC propri) e oggetti che si chiamano (classe+interfaccia, report+funzioni+mapper+log). 51 unità sul perimetro di 75 oggetti. Il logger (ZNOVA) è una unità propria (servizio condiviso con ciclo di vita proprio, A) e non è fuso con SD_CHECK_ORDER_EXIT che lo usa; la tabella ZNOVA_PRCACHE (package ZNOVA) è nell'unità SD_PRICE_LIST (package ZNOVA_SD). Il livello di partenza di ogni oggetto nel registro è quello della sua unità."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Percorsi scelti leggendo DECISION_MATRIX.md e aem-model.json a mano: il resolver runtime/resolve-plan.mjs non è stato eseguito (A-04 senza shell). ON_STACK_LEVEL_A presuppone un pacchetto ABAP Cloud di destinazione approvato e provato (decisione D_ABAP_CLOUD_TARGET): finché non c'è, è un'ipotesi. ABAP Cloud non ammette PROG/WRITE/ALV/dynpro: i report diventano classi + UI abap2UI5 o RAP/Fiori (D_UI_REPORTS)."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Candidati al ritiro (ANY_TO_REMOVED, solo segnali di non uso): le 8 unità OB_* (portale spento 2019, ticket 2014, migrazione 1999, catalogo 2002, supporto 2003, sostituito nel 2017, programma di prova, RFC «old WMS»), MM_MVT_TEXT_FIX (correzione una tantum 2011) e SD_CHECK_ORDER_EXIT (la user exit MV45AFZZ non lo chiama). Nessuna prova di non uso: manca SCMON/SUSG; le descrizioni di package e i commenti non sono prove. Per il registro levelReachable = «Removed»; in units.json levelIfKept dà il livello se il decommissioning non conferma."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Casi singoli (ANY_TO_RESEARCH): SD_BILLING_RUN (nessuna scrittura rilasciata su fattura letta), MM_MASS_CHANGE (batch input MM02: nessun BDEF prodotto letto), SD_OUTPUT_MONITOR (NAST senza successore rilasciato). Livello raggiungibile A (to_confirm), non C/D."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Decisioni comuni scritte in docs/program/decisions.json: D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_CREDIT_MGMT (FI_CREDIT_EXPOSURE, SD_CREDIT_CHECK), D_MATNR_LENGTH, D_USAGE_DATA, D_RFC_CONSUMERS. Le unità che dipendono da D_ABAP_CLOUD_TARGET e D_UI_REPORTS vanno in wave dopo la decisione."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Le app standard citate come alternativa STANDARD_FIRST (FB03, FBL3N, FBV0, F150, MB51, VA03, Output Control, modifica in massa materiali) sono ipotesi dell'analisi: nessuna fonte SAP letta su di esse; la parità non è provata."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Mappa campo per campo: dove il nome è letto nel file della vista è marcato così; dove è «atteso» il parser dell'estrazione (05-successors/*.elements.txt) ha omesso i campi chiave/annotati: da confermare con SAPRead DDLS. I_PRICINGELEMENT è NOT_RELEASED: per KONV si usano I_SalesDocItemPricingElement, I_SalesDocumentPricingElement, I_SalesOrderItemPricingElement (C1 RELEASED)."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Versioni lette solo su un campione di 2 oggetti per package: per gli altri oggetti si assume lo stesso caricamento in blocco del 2026-11-20 (KEY2_ADMIN, «NOVA - Setup package»), che non dà segnale di uso o manutenzione."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "Nessun clone dello standard individuato (cloneOf/cloneSimilarity non impostati)."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "ASSUMPTION",
+  "text": "abap2UI5: installato in sviluppo nei package locali $ABAP2UI5_* (non trasportabili): pronto in sviluppo; per la produzione serve l'installazione da parte di Basis."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "NOT_CHECKED",
+  "text": "ATC_NO_OBJECTS_PROCESSED: l'ATC con ABAP_CLEAN_CORE_DEVELOPMENT ha risposto con 0 oggetti processati (72 oggetti): finding di ogni unità sconosciuti, causa non accertata; va verificato da una persona in transazione ATC. Stato della nota SAP 3627152 sul sistema non letto."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "NOT_CHECKED",
+  "text": "Ricerca nel sorgente non supportata dal backend (SADT_REST 020): chiamanti di Z_NOVA_SD_CHECK_ORDER e degli altri oggetti dentro modifiche/user exit del cliente non esclusi oltre ai 5 include letti (MV45AFZZ, MV45AFZB, MV45AFZA, RV60AFZZ, MV50AFZ1)."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "NOT_CHECKED",
+  "text": "Stato di rilascio della transazione MM02 (API_STATE TRAN non tentato) e degli elementi di dati SAP usati nei tipi custom (WERKS_D, LGORT_D): non letti."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "NOT_CHECKED",
+  "text": "Campi non visibili nelle viste successore: header di I_SalesDocument (chiavi, TotalNetAmount, stati di testata solo come associazioni), ConditionType/ConditionAmount dei pricing element rilasciati, quantità di I_MaterialStock_2 e I_ProductValuationBasic, I_MaterialDocumentItem_2 (quantità, stabilimento), I_SlsPrcgConditionRecord, I_PurchaseOrderAPI01 (chiavi); esposizione del credito (SKFOR/SSOBL/SAUFT) assente in I_CreditManagementAccount."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "NOT_CHECKED",
+  "text": "Scritture rilasciate non lette: BDEF/API di scrittura sulla fattura (VBRK), sul prodotto (MM02), righe di programmazione di I_PurchaseOrderTP_2, campo modificabile DocumentReferenceID in I_JournalEntryTP (azione Change), vista dei testi documento di vendita."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "NOT_CHECKED",
+  "text": "ID e testo dei Simplification Item (KONV, VBUK/VBUP, MSEG/MKPF, MARD/MBEW, BSxx, KNKK, NAST, MATNR) e note 2267308, 2198647, 2206980, 2270544, 2332030: citati ma non letti; comportamento runtime di SELECT su tabelle non più scritte non verificato."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "NOT_CHECKED",
+  "text": "Livello di integrazione (nota 3690029) delle RFC Z_NOVA_SD_GET_ORDER_PRICE e Z_NOVA_OB_GET_STOCK_OLD: non classificato (sap-migration-dossier non usato). Destinazione ACME_WMS_OLD (SM59), job schedulati (SM37, es. «nightly job» del credit check) e chiamanti esterni: non letti."
+ },
+ {
+  "step": "CR_DISCOVER",
+  "kind": "NOT_CHECKED",
+  "text": "Owner di business e utenti di ogni unità: non noti (nessun dato nel repository); solo l'utente di caricamento KEY2_ADMIN. Applicazione di abap2UI5 come Clean Core A (framework Z2UI5_* non rilasciato): da provare con ATC."
  }
 ]

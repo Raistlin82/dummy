@@ -1,0 +1,109 @@
+=== I_PRICINGELEMENT elements ===
+key PricingDocument               
+key PricingDocumentItem           
+key PricingProcedureStep          
+key PricingProcedureCounter       
+    ConditionApplication          
+    ConditionType                 
+    PricingDateTime               
+    PriceConditionDeterminationDte [cast]
+    ConditionCalculationType      
+    ConditionBaseValue            
+    ConditionRateValue            
+    ConditionCurrency             
+    PriceDetnExchangeRate         
+    ConditionQuantity             
+    ConditionQuantityUnit         
+    ConditionToBaseQtyNmrtr       
+    ConditionToBaseQtyDnmntr      
+    ConditionCategory             
+    ConditionIsForStatistics      
+    PricingScaleType              
+    IsRelevantForAccrual          
+    CndnIsRelevantForInvoiceList  
+    ConditionOrigin               
+    IsGroupCondition              
+    AccessNumberOfAccessSequence  
+    ConditionRecord               
+    ConditionSequentialNumber     
+    //association                 
+    AccountKeyForGLAccount        
+    GLAccount                     
+    TaxCode                       
+    AcctKeyForAccrualsGLAccount   
+    AccrualsGLAccount             
+    WithholdingTaxCode            
+    FreightSupplier               
+    CndnRoundingOffDiffAmount     
+    ConditionAmount               
+    TransactionCurrency           
+    ConditionControl              
+    ConditionInactiveReason       
+    ConditionClass                
+    PrcgProcedureCounterForHeader 
+    FactorForConditionBasisValue  
+    StructureCondition            
+    PeriodFactorForCndnBasisValue 
+    PricingScaleBasis             
+    ConditionScaleBasisValue      
+    ConditionScaleBasisUnit       
+    ConditionScaleBasisCurrency   
+    ConditionAlternativeCurrency  
+    ConditionAmountInLocalCrcy    
+    CndnIsRelevantForIntcoBilling 
+    ConditionIsManuallyChanged    
+    BillingPriceSource            
+    TaxJurisdictionLevel          
+    ConditionByteSequence         
+    CndnIsRelevantForLimitValue   
+    ConditionBasisLimitExceeded   
+    ConditionAmountLimitExceeded  
+    CumulatedConditionBasisValue  
+    CustomerRebateRecipient       
+    ConditionIsForConfiguration   
+    VariantCondition              
+    ConditionAcctAssgmtRelevance  
+    ConditionMatrixMaintRelevance 
+    ConfigblParametersAndFormulas 
+    ConditionAdjustedQuantity     
+    CndnValueZeroProcgCode        
+    CndnIsAcctDetnRelevant        
+    TaxCountry                    
+    PriceConditionHasSuplmntyData 
+    PricingSubProcedure           
+    ConditionRateAmount            [case]
+    ConditionBaseAmount            [case]
+    ConditionBaseQuantity          [case]
+    //ConditionRateRatio           [calculated]
+    ConditionRateRatio             [case]
+    //                             [calculated]
+    ConditionRateRatioUnit         [case]
+    ConditionScaleBaseAmount       [case]
+    ConditionScaleBaseQuantity     [case]
+    //associations                
+    _PricingConditionType          [association]
+    _ConditionCalculationType      [association]
+    _ConditionCurrency             [association]
+    _Currency                      [association]
+    _ConditionQuantityUnit         [association]
+    _ConditionCategory             [association]
+    _ConditionOrigin               [association]
+    //                            
+    //                            
+    //                            
+    _Supplier                      [association]
+    _ConditionControl              [association]
+    _ConditionInactiveReason       [association]
+    _ConditionClass                [association]
+    _PricingScaleBasis             [association]
+    _ScaleUnitOfMeasure            [association]
+    _ScaleCurrency                 [association]
+    _ConditionAlternativeCurrency  [association]
+    _BillingPriceSource            [association]
+    _VariantCondition              [association]
+    _StructureCondition            [association]
+    _ConditionAmountLimitExceeded  [association]
+    _ConditionBasisLimitExceeded   [association]
+    _Customer                      [association]
+    _ConditionAcctAssgmtRelevance  [association]
+    _ConditionRateRatioUnit        [association]

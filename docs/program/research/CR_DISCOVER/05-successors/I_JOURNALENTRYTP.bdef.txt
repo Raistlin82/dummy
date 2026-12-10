@@ -1,0 +1,11 @@
+interface;
+with privileged mode;
+
+define behavior for I_JournalEntryTP alias JournalEntry
+{
+  use action Post;
+  use action Reverse;
+  use function Validate;
+  use action Change;
+
+}

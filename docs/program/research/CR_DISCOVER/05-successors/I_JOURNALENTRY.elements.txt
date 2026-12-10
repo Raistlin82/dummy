@@ -1,0 +1,180 @@
+=== I_JOURNALENTRY elements ===
+    sqlViewName:                  
+    preserveKey:true              
+    dataExtraction:               
+    delta                         
+    role:                         
+    viewElement:                  
+    'FiscalYear'                  
+    'AccountingDocument']         
+    tableElement:                 
+    'gjahr'                       
+    'belnr']                      
+    '_BusinessTransactionTypeText'
+    '_FinancialManagementAreaText'
+    '_LedgerText']                
+    #CDS_MODELING_ASSOCIATION_TARGET
+    #CDS_MODELING_DATA_SOURCE     
+    #EXTRACTION_DATA_SOURCE       
+    #SQL_DATA_SOURCE]             
+    CompanyCode                   
+    FiscalYear                    
+key AccountingDocument            
+    //--[                         
+    AccountingDocumentType        
+    DocumentDate                  
+    PostingDate                   
+    FiscalPeriod                   [cast]
+    AccountingDocumentCreationDate
+    CreationTime                  
+    LastManualChangeDate           [cast]
+    LastAutomaticChangeDate        [cast]
+    LastChangeDate                 [case]
+    ExchangeRateDate              
+    AccountingDocCreatedByUser    
+    TransactionCode               
+    IntercompanyTransaction       
+    DocumentReferenceID           
+    RecurringAccountingDocument   
+    ReverseDocument               
+    ReverseDocumentFiscalYear     
+    AccountingDocumentHeaderText  
+    TransactionCurrency           
+    AbsoluteExchangeRate           [cast]
+    ExchangeRate                  
+    ExchRateIsIndirectQuotation    [case]
+    EffectiveExchangeRate          [case]
+    GroupCurrency                 
+    GroupCurrencyExchangeRate     
+    AccountingDocumentCategory    
+    NetAmountIsPosted             
+    //frath                       
+    JrnlEntryIsPostedToPrevPeriod 
+    //--[                         
+    BusinessTransactionType       
+    BatchInputSession             
+    //dokid                       
+    //arcid                       
+    //iblar                       
+    ReferenceDocumentType         
+    OriginalReferenceDocument     
+    //--[                         
+    FinancialManagementArea       
+    CompanyCodeCurrency           
+    AdditionalCurrency1           
+    AdditionalCurrency2           
+    AdditionalCrcy1ExchangeRate   
+    AdditionalCrcy2ExchangeRate   
+    //basw2                       
+    //basw3                       
+    //umrd2                       
+    //umrd3                       
+    ReversalIsPlanned             
+    PlannedReversalDate           
+    TaxIsCalculatedAutomatically  
+    AdditionalCurrency1Role       
+    AdditionalCurrency2Role       
+    AddtionalCrcy1ExchangeRateType
+    AddtionalCrcy2ExchangeRateType
+    TaxBaseAmountIsNetAmount      
+    SourceCompanyCode             
+    //xusvr                       
+    //duefl                       
+    LogicalSystem                 
+    ReferenceDocumentLogicalSystem [cast]
+    TaxAbsoluteExchangeRate        [cast]
+    TaxExchangeRate               
+    TaxExchRateIsIndirectQuotation [case]
+    TaxEffectiveExchangeRate       [case]
+    CtryCrcyTxAbsoluteExchangeRate [cast]
+    CtryCrcyTaxEffctvExchangeRate  [case]
+    //lotkz                       
+    //xwvof                       
+    ReversalReason                
+    ParkedByUser                   [cast]
+    ParkingDate                   
+    ParkingTime                   
+    Branch                        
+    NmbrOfPages                   
+    IsDiscountDocument            
+    Reference1InDocumentHeader    
+    Reference2InDocumentHeader    
+    InvoiceReceiptDate            
+    //--[                         
+    Ledger                        
+    LedgerGroup                   
+    //propmano                    
+    AlternativeReferenceDocument   [cast]
+    TaxReportingDate              
+    TaxFulfillmentDate            
+    AccountingDocumentClass       
+    //xsplit                      
+    //cash_alloc                  
+    //follow_on                   
+    //xreorg                      
+    //subset                      
+    ExchangeRateType              
+    MarketDataAbsoluteExchangeRate [cast]
+    MktDataEffectiveExchangeRate   [case]
+    //kur2x                       
+    //kur3x                       
+    //xmca                        
+    //resubmission                
+    SenderLogicalSystem           
+    SenderCompanyCode             
+    SenderAccountingDocument      
+    SenderFiscalYear              
+    ReversalReferenceDocumentCntxt
+    ReversalReferenceDocument     
+    //ccins                       
+    //ccnum                       
+    LatePaymentReason             
+    SalesDocumentCondition        
+    IsReversal                    
+    IsReversed                    
+    GLBusinessTransactionGroup    
+    CostAccountingValuationDate   
+    TaxCountry                    
+    JournalEntryLastChangeDateTime
+    JournalEntryIsSecondaryEntry  
+    JournalEntryReprocessingStatus
+    JrnlEntryCntrySpecificRef1    
+    JrnlEntryCntrySpecificDate1   
+    JrnlEntryCntrySpecificRef2    
+    JrnlEntryCntrySpecificDate2   
+    JrnlEntryCntrySpecificRef3    
+    JrnlEntryCntrySpecificDate3   
+    JrnlEntryCntrySpecificRef4    
+    JrnlEntryCntrySpecificDate4   
+    JrnlEntryCntrySpecificRef5    
+    JrnlEntryCntrySpecificDate5   
+    JrnlEntryCntrySpecificBP1     
+    JrnlEntryCntrySpecificBP2     
+    WithholdingTaxReportingDate   
+    EntryViewPostingControl       
+    _CompanyCode                   [association]
+    _FiscalYear                    [association]
+    _AccountingDocumentType        [association]
+    _CompanyCodeCurrency           [association]
+    _TransactionCurrency           [association]
+    _AdditionalCurrency1           [association]
+    _AdditionalCurrency2           [association]
+    _FiscalPeriod                  [association]
+    _AccountingDocumentCategory    [association]
+    _BusinessTransactionType       [association]
+    _FinancialManagementArea       [association]
+    _ReferenceDocumentType         [association]
+    _User                          [association]
+    @VDM                          
+    _RefDocumentLogicalSystem      [association]
+    _Ledger                        [association]
+    _LedgerGroup                   [association]
+    _AdditionalCurrency1Role       [association]
+    _AdditionalCurrency2Role       [association]
+    _JournalEntryItem              [association]
+    _OperationalAcctgDocItem       [association]
+    _AddlLedgerOplAcctgDocItem     [association]
+    //--[                         
+    @Consumption                  
+    @Consumption                  
+    @Consumption                  

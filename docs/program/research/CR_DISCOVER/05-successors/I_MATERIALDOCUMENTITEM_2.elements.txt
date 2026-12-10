@@ -1,0 +1,206 @@
+=== I_MATERIALDOCUMENTITEM_2 elements ===
+    authorizationCheck:           
+    personalData                  
+    serviceQuality:               
+    dataClass:#TRANSACTIONAL      
+    representativeKey:            
+    semanticKey:                  
+    'MaterialDocument'            
+    'MaterialDocumentItem']       
+    modelingPattern:              
+    supportedCapabilities:        
+    #CDS_MODELING_ASSOCIATION_TARGET
+    #SQL_DATA_SOURCE              
+    #CDS_MODELING_DATA_SOURCE]    
+    lifecycle                     
+    internalName:#LOCAL           
+    technicalName:                
+    allowExtensions:              
+    @Search:                      
+    fuzzinessThreshold:           
+    ranking:                      
+key MaterialDocumentItem          
+    @Search:                      
+    fuzzinessThreshold:           
+    ranking:                      
+    @Search:                      
+    fuzzinessThreshold:           
+    ranking:                      
+    @Search:                      
+    fuzzinessThreshold:           
+    ranking:                      
+    StorageType                   
+    StorageBin                    
+    @Search:                      
+    fuzzinessThreshold:           
+    ranking:                      
+    ShelfLifeExpirationDate       
+    ManufactureDate               
+    @Search:                      
+    fuzzinessThreshold:           
+    ranking:                      
+    @Search:                      
+    fuzzinessThreshold:           
+    ranking:                      
+    SalesOrderItem                
+    SalesOrderScheduleLine        
+    @Search:                      
+    fuzzinessThreshold:           
+    WBSElementInternalID           [cast]
+    @Search:                      
+    fuzzinessThreshold:           
+    ranking:                      
+    InventorySpecialStockType     
+    InventoryStockType            
+    @Search:                      
+    fuzzinessThreshold:           
+    ranking:                      
+    GoodsMovementType             
+    DebitCreditCode               
+    InventoryUsabilityCode        
+    @Semantics                    
+    MaterialBaseUnit              
+    @Semantics                    
+    EntryUnit                     
+    @Semantics                    
+    @Semantics                    
+    ReservationItemRecordType     
+    @Semantics                    
+    CompanyCodeCurrency           
+    InventoryValuationType        
+    ReservationIsFinallyIssued    
+    @Search:                      
+    fuzzinessThreshold:           
+    ranking:                      
+    PurchaseOrderItem             
+    @Search:                      
+    fuzzinessThreshold:           
+    ranking:                      
+    @Search:                      
+    fuzzinessThreshold:           
+    ranking:                      
+    OrderItem                     
+    MaintOrderRoutingNumber       
+    MaintOrderOperationCounter    
+    @Search:                      
+    fuzzinessThreshold:           
+    ranking:                      
+    ReservationItem               
+    @Search:                      
+    fuzzinessThreshold:           
+    ranking:                      
+    DeliveryDocumentItem          
+    ReversedMaterialDocumentYear  
+    @Search:                      
+    fuzzinessThreshold:           
+    ranking:                      
+    ReversedMaterialDocumentItem  
+    RvslOfGoodsReceiptIsAllowed   
+    @Search:                      
+    fuzzinessThreshold:           
+    ranking:                      
+    GoodsMovementReasonCode       
+    @Search:                      
+    fuzzinessThreshold:           
+    ranking:                      
+    CostCenter                    
+    GLAccount                     
+    ServicePerformer              
+    PersonWorkAgreement           
+    AccountAssignmentCategory     
+    WorkItem                      
+    ServicesRenderedDate          
+    IssgOrRcvgMaterial            
+    IssuingOrReceivingPlant       
+    IssuingOrReceivingStorageLoc  
+    IssgOrRcvgBatch               
+    IssgOrRcvgSpclStockInd        
+    IssuingOrReceivingValType     
+    CompanyCode                   
+    BusinessArea                  
+    ControllingArea               
+    @Semantics                    
+    @Semantics                    
+    GoodsMovementRefDocType       
+    IsCompletelyDelivered         
+    MaterialDocumentItemText      
+    @Semantics                    
+    @Semantics                    
+    @Consumption                  
+    @Consumption                  
+    @Consumption                  
+    @Consumption                  
+    GoodsMovementIsCancelled      
+    IssuingOrReceivingStockType   
+    ManufacturingOrder            
+    ManufacturingOrderItem        
+    MaterialDocumentLine          
+    MaterialDocumentParentLine    
+    SpecialStockIdfgSalesOrder    
+    SpecialStockIdfgSalesOrderItem
+    SpecialStockIdfgWBSElement     [cast]
+    @Semantics                    
+    OrderPriceUnit                
+    @Semantics                    
+    DeliveryQuantityUnit          
+    ProfitCenter                  
+    _Product.ProductStandardID     [association]
+    @Semantics                    
+    --Reference                   
+    InvtryMgmtReferenceDocument   
+    InvtryMgmtRefDocumentItem     
+    --EWM                         
+    EWMStorageBin                 
+    HandlingUnitExternalID        
+    MaterialDocumentPostingType   
+    OriginalMaterialDocumentItem  
+    --Service                     
+    ServiceDocumentItem           
+    ServiceDocumentType           
+    _MaterialDocumentYear          [association]
+    @ObjectModel                  
+    #TO_COMPOSITION_PARENT]       
+    _Material                      [association]
+    _IssgOrRcvgMaterial            [association]
+    //search                      
+    _IssuingOrReceivingPlant       [association]
+    _StorageLocation               [association]
+    _IssuingOrReceivingStorageLoc  [association]
+    _Supplier                      [association]
+    _Customer                      [association]
+    @Consumption                  
+    @Consumption                  
+    _BPStockOwner                  [association]
+    _InventorySpecialStockType     [association]
+    _IssgOrRcvgSpclStockInd        [association]
+    _InventoryStockType            [association]
+    _InventoryValuationType        [association]
+    _GoodsMovementType             [association]
+    _DebitCreditCode               [association]
+    @API                          
+    _StockType_2                   [association]
+    _MaterialBaseUnit              [association]
+    _EntryUnit                     [association]
+    _GLAccount                     [association]
+    _CostCenter                    [association]
+    _BusinessPartner               [association]
+    _PersonWorkAgreement           [association]
+    _AccountAssignmentCategory     [association]
+    _WorkItem                      [association]
+    _CompanyCode                   [association]
+    _BusinessArea                  [association]
+    _ControllingArea               [association]
+    _SalesOrder                    [association]
+    _SalesOrderItem                [association]
+    _SalesOrderScheduleLine        [association]
+    _WBSElement                    [association]
+    _PurchaseOrder                 [association]
+    _PurchaseOrderItem             [association]
+    _ProjectNetwork                [association]
+    _LogisticsOrder                [association]
+    _DeliveryDocument              [association]
+    _DeliveryDocumentItem          [association]
+    _ReversedMatDoc                [association]
+    _ReversedMatDocItem            [association]
+    _GoodsMvtTypeBySpclStkIndT     [association]
+    _Currency                      [association]

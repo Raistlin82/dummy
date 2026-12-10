@@ -1,0 +1,83 @@
+=== I_SALESDOCUMENTSCHEDULELINE elements ===
+    viewType:                     
+    lifecycle                     
+    usageType:                    
+    serviceQuality:               
+    sizeCategory:                 
+    supportedCapabilities:        
+    #CDS_MODELING_ASSOCIATION_TARGET
+    #SQL_DATA_SOURCE              
+    #CDS_MODELING_DATA_SOURCE     
+    SalesDocument                 
+    SalesDocumentItem             
+key ScheduleLine                  
+    ScheduleLineCategory          
+    OrderQuantityUnit             
+    OrderToBaseQuantityDnmntr     
+    OrderToBaseQuantityNmrtr      
+    BaseUnit                      
+    DeliveryDate                  
+    DelivDateCategory             
+    IsRequestedDelivSchedLine      [case]
+    RequestedDeliveryDate          [case]
+    RequestedDeliveryTime          [case]
+    ScheduleLineOrderQuantity     
+    CorrectedQtyInOrderQtyUnit    
+    IsConfirmedDelivSchedLine      [case]
+    ConfirmedDeliveryDate          [case]
+    ConfirmedDeliveryTime          [case]
+    ConfdOrderQtyByMatlAvailCheck 
+    ConfdSchedLineReqdDelivDate   
+    ProductAvailabilityDate       
+    ProductAvailabilityTime       
+    ProductAvailCheckRqmtDate     
+    ProdAvailabilityCheckRqmtType 
+    ProdAvailyCheckPlanningType   
+    ScheduleLineConfirmationStatus
+    RequirementsClass             
+    ATPFCFSPriorityValue          
+    PlannedOrder                  
+    OrderID                       
+    SchedulingAgreementReleaseType
+    ScheduleLineByForecastDelivery
+    OrderSchedulingGroup          
+    CustEngineeringChgStatus      
+    PurchaseRequisition            [cast]
+    PurchaseRequisitionItem        [cast]
+    PurchasingOrderType           
+    PurchasingDocumentCategory    
+    DeliveryCreationDate          
+    TransportationPlanningDate    
+    TransportationPlanningTime    
+    GoodsIssueDate                
+    LoadingDate                   
+    GoodsIssueTime                
+    LoadingTime                   
+    ItemIsDeliveryRelevant        
+    DelivBlockReasonForSchedLine  
+    OpenReqdDelivQtyInOrdQtyUnit  
+    OpenReqdDelivQtyInBaseUnit    
+    OpenConfdDelivQtyInOrdQtyUnit 
+    OpenConfdDelivQtyInBaseUnit   
+    DeliveredQtyInOrderQtyUnit    
+    DeliveredQuantityInBaseUnit   
+    RequestedRqmtQtyInBaseUnit    
+    ConfirmedRqmtQtyInBaseUnit    
+    MRPRequiredQuantityInBaseUnit 
+    GoodsMovementType             
+    RouteSchedule                 
+    OpenDeliveryNetAmount         
+    TransactionCurrency           
+    TradeCmplncLegalCtrlChkSts    
+    @ObjectModel                  
+    @ObjectModel                  
+    _ScheduleLineCategory          [association]
+    _ProdAvailabilityCheckRqmtType [association]
+    _ScheduleLineConfStatus        [association]
+    _TransactionCurrency           [association]
+    _OrderID                       [association]
+    _OrderQuantityUnit             [association]
+    _BaseUnit                      [association]
+    _DelivBlockReasonForSchedLine  [association]
+    _GoodsMovementType             [association]
+    _TradeCmplncLegalCtrlChkSts    [association]

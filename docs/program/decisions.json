@@ -1,0 +1,209 @@
+[
+  {
+    "id": "D_ABAP_CLOUD_TARGET",
+    "title": "Pacchetto ABAP Cloud di destinazione e versione linguistica",
+    "question": "Quale pacchetto (e componente software) con versione linguistica «ABAP for Cloud Development» riceve il codice riscritto delle unità on-stack, e chi lo approva? Il codice di oggi è in ABAP Standard.",
+    "options": [
+      {
+        "id": "NEW_CLOUD_PACKAGE",
+        "text": "Nuovo pacchetto/componente software dedicato in ABAP for Cloud Development nel sistema di sviluppo, trasportabile"
+      },
+      {
+        "id": "EXISTING_PACKAGE_UPGRADE",
+        "text": "Convertire la versione linguistica dei package ZNOVA* esistenti (rischio: gli oggetti non riscritti non compilano più)"
+      },
+      {
+        "id": "BTP_ABAP",
+        "text": "Costruire in SAP BTP ABAP Environment (side-by-side): altro sistema, altra connessione ARC-1"
+      }
+    ],
+    "recommendation": "NEW_CLOUD_PACKAGE: isola il codice riscritto, non tocca quello esistente e rende A dimostrabile con l'ATC.",
+    "decider": "Architetto (A-02) con Basis e responsabile sviluppo del cliente",
+    "units": [
+      "LOGGER",
+      "FI_POSTING",
+      "FI_CREDIT_EXPOSURE",
+      "FI_CUSTOMER_ITEMS",
+      "FI_GL_ACCOUNTS",
+      "FI_JOURNAL_READER",
+      "FI_DOC_REPORT",
+      "FI_DUNNING_NOTES",
+      "FI_OPEN_ITEMS",
+      "FI_PAYMENT_LIST",
+      "FI_VENDOR_AGING",
+      "FI_YEAR_END_CLOSE",
+      "MM_STOCK_QTY",
+      "MM_UTIL",
+      "MM_MATERIAL",
+      "MM_PURCHASING",
+      "MM_VALUATION",
+      "MM_GOODS_MVT_LIST",
+      "MM_INVENTORY_LIST",
+      "MM_MASS_CHANGE",
+      "MM_MATERIAL_LABELS",
+      "MM_PO_UPLOAD",
+      "SD_ORDER_PRICE_RFC",
+      "SD_ORDER_DAO",
+      "SD_ORDER_READER",
+      "SD_ORDER_API",
+      "SD_CUSTOMER",
+      "SD_DOC_FLOW",
+      "SD_PRICING",
+      "SD_TOP_CUSTOMERS",
+      "SD_BILLING_RUN",
+      "SD_CREDIT_CHECK",
+      "SD_DELIVERY_DUE",
+      "SD_ORDER_ENTRY",
+      "SD_ORDER_MONITOR",
+      "SD_ORDER_STATUS",
+      "SD_ORDER_UPLOAD",
+      "SD_OUTPUT_MONITOR",
+      "SD_PRICE_LIST",
+      "SD_PRICING_REPORT"
+    ],
+    "status": "OPEN"
+  },
+  {
+    "id": "D_UI_REPORTS",
+    "title": "Interfaccia dei report interni: abap2UI5 o RAP + Fiori elements",
+    "question": "Come si sostituiscono schermata di selezione, WRITE/ALV e dynpro dei report (ABAP Cloud non ammette report, WRITE, ALV classica né dynpro)? abap2UI5 è installato in sviluppo nei package locali $ABAP2UI5_* (non trasportabili); per la produzione serve l'installazione da parte di Basis.",
+    "options": [
+      {
+        "id": "ABAP2UI5",
+        "text": "abap2UI5 per i report piccoli e interni con pochi utenti (UI scritta in ABAP, nessun servizio OData); produzione dopo l'installazione da parte di Basis in un pacchetto trasportabile; il livello lo misura l'ATC sul codice dell'app"
+      },
+      {
+        "id": "RAP_FIORI",
+        "text": "RAP (query/CDS) con Fiori elements per le app di business"
+      },
+      {
+        "id": "STANDARD",
+        "text": "Ritorno allo standard dove un'app SAP copre il bisogno (da verificare unità per unità)"
+      }
+    ],
+    "recommendation": "ABAP2UI5 per i report di utilità interna; RAP + Fiori elements per le app di business; STANDARD dove la parità è provata. Prima: Basis conferma la strada di installazione di abap2UI5 per la produzione.",
+    "decider": "Architetto (A-02), Basis e responsabili di processo",
+    "units": [
+      "FI_DOC_REPORT",
+      "FI_DUNNING_NOTES",
+      "FI_OPEN_ITEMS",
+      "FI_PAYMENT_LIST",
+      "FI_VENDOR_AGING",
+      "FI_YEAR_END_CLOSE",
+      "MM_GOODS_MVT_LIST",
+      "MM_INVENTORY_LIST",
+      "MM_MASS_CHANGE",
+      "MM_MATERIAL_LABELS",
+      "MM_PO_UPLOAD",
+      "SD_BILLING_RUN",
+      "SD_CREDIT_CHECK",
+      "SD_DELIVERY_DUE",
+      "SD_ORDER_ENTRY",
+      "SD_ORDER_MONITOR",
+      "SD_ORDER_STATUS",
+      "SD_ORDER_UPLOAD",
+      "SD_OUTPUT_MONITOR",
+      "SD_PRICE_LIST",
+      "SD_PRICING_REPORT"
+    ],
+    "status": "OPEN"
+  },
+  {
+    "id": "D_CREDIT_MGMT",
+    "title": "Credit management: KNKK o SAP Credit Management (FIN-FSCM-CR)",
+    "question": "Il cliente gestisce il credito con SAP Credit Management FSCM (conto crediti per business partner e segmento) o i dati classici di KNKK sono ancora la fonte? Le due unità che leggono KNKK dipendono da questa risposta.",
+    "options": [
+      {
+        "id": "FSCM_CR",
+        "text": "Adottare SAP Credit Management FSCM e leggere I_CreditManagementAccount (C1 RELEASED); esposizione da una vista rilasciata ancora da trovare"
+      },
+      {
+        "id": "KEEP_KNKK",
+        "text": "Mantenere la lettura di KNKK (resta C, non ammesso come obiettivo)"
+      }
+    ],
+    "recommendation": "FSCM_CR: è il modello SAP di S/4HANA (SI nota 2270544); l'analisi non può confermarlo dai dati del sistema.",
+    "decider": "Responsabile credito/finanza del cliente con l'architetto",
+    "units": [
+      "FI_CREDIT_EXPOSURE",
+      "SD_CREDIT_CHECK"
+    ],
+    "status": "OPEN"
+  },
+  {
+    "id": "D_MATNR_LENGTH",
+    "title": "Numero materiale esteso (40 caratteri)",
+    "question": "Il numero materiale esteso sarà attivato (MATNR_EXTERNAL)? Il dominio custom ZNOVA_MATNR18 e il codice a 18 caratteri andrebbero allargati.",
+    "options": [
+      {
+        "id": "STAY_18",
+        "text": "Restare a 18 caratteri (nessuna attivazione)"
+      },
+      {
+        "id": "EXTEND_40",
+        "text": "Attivare il formato esteso e allargare ZNOVA_MATNR18/ZNOVA_DOC_KEY e il codice che tronca a 18"
+      }
+    ],
+    "recommendation": "STAY_18 finché non c'è un requisito di business; documentare il vincolo.",
+    "decider": "Responsabile dati base materiali con l'architetto",
+    "units": [
+      "LEGACY_MATNR_TYPES",
+      "MM_UTIL",
+      "MM_MATERIAL",
+      "SD_PRICE_LIST"
+    ],
+    "status": "OPEN"
+  },
+  {
+    "id": "D_USAGE_DATA",
+    "title": "Dati d'uso per confermare i candidati al ritiro",
+    "question": "Senza SCMON/SUSG nessun candidato al ritiro è provato. Si attivano la raccolta d'uso in produzione e il confronto prima del decommissioning?",
+    "options": [
+      {
+        "id": "ACTIVATE_SUSG",
+        "text": "Attivare SCMON/SUSG in produzione e rifare l'analisi d'uso al ricevimento degli snapshot di Basis (come da docs/program/usage.md)"
+      },
+      {
+        "id": "DECOMMISSION_WITH_QUARANTINE",
+        "text": "Mandare i candidati al programma di decommissioning con quarantena e ripristino, usando le prove disponibili (nessun chiamante, versioni, sintassi)"
+      }
+    ],
+    "recommendation": "ACTIVATE_SUSG, poi decommissioning con quarantena; mai ritiro sulla sola assenza di dati.",
+    "decider": "Basis (raccolta) e responsabili di processo (conferma uso)",
+    "units": [
+      "MM_MVT_TEXT_FIX",
+      "OB_EDI_CATALOGUE",
+      "OB_OLD_PRICING",
+      "OB_UNUSED_RFC",
+      "OB_KONV_FIX_2014",
+      "OB_MATNR_CONVERT",
+      "OB_MIGRATION_1999",
+      "OB_STATUS_REPAIR",
+      "OB_TEST_JSB",
+      "SD_CHECK_ORDER_EXIT"
+    ],
+    "status": "OPEN"
+  },
+  {
+    "id": "D_RFC_CONSUMERS",
+    "title": "Consumatori esterni delle RFC",
+    "question": "Chi chiama Z_NOVA_SD_GET_ORDER_PRICE (middleware e-shop) e Z_NOVA_OB_GET_STOCK_OLD (destinazione ACME_WMS_OLD)? Un servizio rilasciato richiede che il consumatore cambi: è fuori dal perimetro.",
+    "options": [
+      {
+        "id": "INVENTORY_CONSUMERS",
+        "text": "Censire i consumatori (SM59, log RFC, owner e-shop/WMS) e decidere il cambio di interfaccia con loro"
+      },
+      {
+        "id": "KEEP_RFC",
+        "text": "Lasciare le RFC come sono come eccezione governata (non A)"
+      }
+    ],
+    "recommendation": "INVENTORY_CONSUMERS prima di qualsiasi riscrittura; la RFC del WMS vecchio va al decommissioning se nessuno la usa.",
+    "decider": "Owner dei sistemi consumatori con l'architetto",
+    "units": [
+      "OB_UNUSED_RFC",
+      "SD_ORDER_PRICE_RFC"
+    ],
+    "status": "OPEN"
+  }
+]

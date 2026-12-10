@@ -1,418 +1,999 @@
 [
- {
-  "type": "TTYP",
-  "name": "ZNOVA_TT_MATKEY",
-  "package": "ZNOVA"
- },
- {
-  "type": "DOMA",
-  "name": "ZNOVA_DOC_KEY",
-  "package": "ZNOVA"
- },
- {
-  "type": "DOMA",
-  "name": "ZNOVA_MATNR18",
-  "package": "ZNOVA"
- },
- {
-  "type": "DOMA",
-  "name": "ZNOVA_RUN_STATUS",
-  "package": "ZNOVA"
- },
- {
-  "type": "DTEL",
-  "name": "ZNOVA_DOC_KEY",
-  "package": "ZNOVA"
- },
- {
-  "type": "DTEL",
-  "name": "ZNOVA_MATNR18",
-  "package": "ZNOVA"
- },
- {
-  "type": "DTEL",
-  "name": "ZNOVA_RUN_ID",
-  "package": "ZNOVA"
- },
- {
-  "type": "DTEL",
-  "name": "ZNOVA_RUN_STATUS",
-  "package": "ZNOVA"
- },
- {
-  "type": "TABL",
-  "name": "ZNOVA_S_MATKEY",
-  "package": "ZNOVA"
- },
- {
-  "type": "TABL",
-  "name": "ZNOVA_PRCACHE",
-  "package": "ZNOVA"
- },
- {
-  "type": "TABL",
-  "name": "ZNOVA_RUNLOG",
-  "package": "ZNOVA"
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_LOGGER",
-  "package": "ZNOVA"
- },
- {
-  "type": "INTF",
-  "name": "ZIF_NOVA_LOGGER",
-  "package": "ZNOVA"
- },
- {
-  "type": "TTYP",
-  "name": "ZNOVA_TT_ACCCR",
-  "package": "ZNOVA_FI"
- },
- {
-  "type": "TTYP",
-  "name": "ZNOVA_TT_ACCGL",
-  "package": "ZNOVA_FI"
- },
- {
-  "type": "FUGR",
-  "name": "ZNOVA_FI_POSTING",
-  "package": "ZNOVA_FI",
-  "parts": [
-   "PROG LZNOVA_FI_POSTINGTOP",
-   "PROG LZNOVA_FI_POSTINGUXX",
-   "FUNC Z_NOVA_FI_POST_DOCUMENT"
-  ]
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_FI_DUNNING_NOTES_TOP",
-  "package": "ZNOVA_FI"
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_FI_CREDIT_EXPOSURE",
-  "package": "ZNOVA_FI"
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_FI_CUSTOMER_ITEMS",
-  "package": "ZNOVA_FI"
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_FI_GL_ACCOUNTS",
-  "package": "ZNOVA_FI"
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_FI_JOURNAL_READER",
-  "package": "ZNOVA_FI"
- },
- {
-  "type": "INTF",
-  "name": "ZIF_NOVA_FI_ITEMS",
-  "package": "ZNOVA_FI"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_FI_DOC_REPORT",
-  "package": "ZNOVA_FI"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_FI_DUNNING_NOTES",
-  "package": "ZNOVA_FI",
-  "parts": [
-   "PROG ZNOVA_FI_DUNNING_NOTES_TOP"
-  ]
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_FI_OPEN_ITEMS",
-  "package": "ZNOVA_FI"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_FI_PAYMENT_LIST",
-  "package": "ZNOVA_FI"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_FI_VENDOR_AGING",
-  "package": "ZNOVA_FI"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_FI_YEAR_END_CLOSE",
-  "package": "ZNOVA_FI"
- },
- {
-  "type": "FUGR",
-  "name": "ZNOVA_MM_UTIL",
-  "package": "ZNOVA_MM",
-  "parts": [
-   "PROG LZNOVA_MM_UTILTOP",
-   "PROG LZNOVA_MM_UTILUXX",
-   "FUNC Z_NOVA_MM_MATNR_INPUT",
-   "FUNC Z_NOVA_MM_PLANT_STOCK"
-  ]
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_MM_MASS_CHANGE_TOP",
-  "package": "ZNOVA_MM"
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_MM_MATERIAL",
-  "package": "ZNOVA_MM"
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_MM_PURCHASING",
-  "package": "ZNOVA_MM"
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_MM_STOCK",
-  "package": "ZNOVA_MM"
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_MM_VALUATION",
-  "package": "ZNOVA_MM"
- },
- {
-  "type": "INTF",
-  "name": "ZIF_NOVA_MM_STOCK",
-  "package": "ZNOVA_MM"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_MM_GOODS_MVT_LIST",
-  "package": "ZNOVA_MM"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_MM_INVENTORY_LIST",
-  "package": "ZNOVA_MM"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_MM_MASS_CHANGE",
-  "package": "ZNOVA_MM",
-  "parts": [
-   "PROG ZNOVA_MM_MASS_CHANGE_TOP"
-  ]
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_MM_MATERIAL_LABELS",
-  "package": "ZNOVA_MM"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_MM_MVT_TEXT_FIX",
-  "package": "ZNOVA_MM"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_MM_PO_UPLOAD",
-  "package": "ZNOVA_MM"
- },
- {
-  "type": "TABL",
-  "name": "ZNOVA_OBEDILOG",
-  "package": "ZNOVA_OBSOLETE"
- },
- {
-  "type": "FUGR",
-  "name": "ZNOVA_OB_EDI",
-  "package": "ZNOVA_OBSOLETE",
-  "parts": [
-   "PROG LZNOVA_OB_EDITOP",
-   "PROG LZNOVA_OB_EDIUXX",
-   "FUNC Z_NOVA_OB_EDI_BUILD",
-   "FUNC Z_NOVA_OB_EDI_SEND"
-  ]
- },
- {
-  "type": "FUGR",
-  "name": "ZNOVA_OB_UNUSED_RFC",
-  "package": "ZNOVA_OBSOLETE",
-  "parts": [
-   "PROG LZNOVA_OB_UNUSED_RFCTOP",
-   "PROG LZNOVA_OB_UNUSED_RFCUXX",
-   "FUNC Z_NOVA_OB_GET_STOCK_OLD"
-  ]
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_OB_EDI_MAPPER",
-  "package": "ZNOVA_OBSOLETE"
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_OB_OLD_PRICING",
-  "package": "ZNOVA_OBSOLETE"
- },
- {
-  "type": "INTF",
-  "name": "ZIF_NOVA_OB_EDI_FORMAT",
-  "package": "ZNOVA_OBSOLETE"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_OB_EDI_EXPORT",
-  "package": "ZNOVA_OBSOLETE"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_OB_KONV_FIX_2014",
-  "package": "ZNOVA_OBSOLETE"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_OB_MATNR_CONVERT",
-  "package": "ZNOVA_OBSOLETE"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_OB_MIGRATION_1999",
-  "package": "ZNOVA_OBSOLETE"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_OB_STATUS_REPAIR",
-  "package": "ZNOVA_OBSOLETE"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_OB_TEST_JSB",
-  "package": "ZNOVA_OBSOLETE"
- },
- {
-  "type": "TABL",
-  "name": "ZNOVA_S_COND",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "FUGR",
-  "name": "ZNOVA_SD_EXIT",
-  "package": "ZNOVA_SD",
-  "parts": [
-   "PROG LZNOVA_SD_EXITTOP",
-   "PROG LZNOVA_SD_EXITUXX",
-   "FUNC Z_NOVA_SD_CHECK_ORDER"
-  ]
- },
- {
-  "type": "FUGR",
-  "name": "ZNOVA_SD_RFC",
-  "package": "ZNOVA_SD",
-  "parts": [
-   "PROG LZNOVA_SD_RFCTOP",
-   "PROG LZNOVA_SD_RFCUXX",
-   "FUNC Z_NOVA_SD_GET_ORDER_PRICE"
-  ]
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_SD_BILLING_RUN_F01",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_SD_CUSTOMER",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_SD_DOC_FLOW",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_SD_ORDER_API",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_SD_ORDER_DAO",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_SD_ORDER_READER",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_SD_PRICING",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "CLAS",
-  "name": "ZCL_NOVA_SD_TOP_CUSTOMERS",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "INTF",
-  "name": "ZIF_NOVA_SD_PRICING",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_SD_BILLING_RUN",
-  "package": "ZNOVA_SD",
-  "parts": [
-   "PROG ZNOVA_SD_BILLING_RUN_F01"
-  ]
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_SD_CREDIT_CHECK",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_SD_DELIVERY_DUE",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_SD_ORDER_ENTRY",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_SD_ORDER_MONITOR",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_SD_ORDER_STATUS",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_SD_ORDER_UPLOAD",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_SD_OUTPUT_MONITOR",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_SD_PRICE_LIST",
-  "package": "ZNOVA_SD"
- },
- {
-  "type": "PROG",
-  "name": "ZNOVA_SD_PRICING_REPORT",
-  "package": "ZNOVA_SD"
- }
+  {
+    "type": "TTYP",
+    "name": "ZNOVA_TT_MATKEY",
+    "package": "ZNOVA",
+    "status": "NO_CHANGE",
+    "levelStart": "A",
+    "levelReachable": "A",
+    "unit": "LEGACY_MATNR_TYPES",
+    "route": "A_RETAIN",
+    "alternatives": "Nessuna: già A. Da provare con ATC e versione linguistica.",
+    "findings": "Nessun finding; rischio lunghezza MATNR (18 vs 40); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA.md"
+  },
+  {
+    "type": "DOMA",
+    "name": "ZNOVA_DOC_KEY",
+    "package": "ZNOVA",
+    "status": "NO_CHANGE",
+    "levelStart": "A",
+    "levelReachable": "A",
+    "unit": "LEGACY_MATNR_TYPES",
+    "route": "A_RETAIN",
+    "alternatives": "Nessuna: già A. Da provare con ATC e versione linguistica.",
+    "findings": "Nessun finding; rischio lunghezza MATNR (18 vs 40); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA.md"
+  },
+  {
+    "type": "DOMA",
+    "name": "ZNOVA_MATNR18",
+    "package": "ZNOVA",
+    "status": "NO_CHANGE",
+    "levelStart": "A",
+    "levelReachable": "A",
+    "unit": "LEGACY_MATNR_TYPES",
+    "route": "A_RETAIN",
+    "alternatives": "Nessuna: già A. Da provare con ATC e versione linguistica.",
+    "findings": "Nessun finding; rischio lunghezza MATNR (18 vs 40); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA.md"
+  },
+  {
+    "type": "DOMA",
+    "name": "ZNOVA_RUN_STATUS",
+    "package": "ZNOVA",
+    "status": "NO_CHANGE",
+    "levelStart": "A",
+    "levelReachable": "A",
+    "unit": "LOGGER",
+    "route": "A_RETAIN",
+    "alternatives": "Nessuna: già A. Da provare con ATC e versione linguistica.",
+    "findings": "Nessun finding di sintassi; ATC sconosciuto; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA.md"
+  },
+  {
+    "type": "DTEL",
+    "name": "ZNOVA_DOC_KEY",
+    "package": "ZNOVA",
+    "status": "NO_CHANGE",
+    "levelStart": "A",
+    "levelReachable": "A",
+    "unit": "LEGACY_MATNR_TYPES",
+    "route": "A_RETAIN",
+    "alternatives": "Nessuna: già A. Da provare con ATC e versione linguistica.",
+    "findings": "Nessun finding; rischio lunghezza MATNR (18 vs 40); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA.md"
+  },
+  {
+    "type": "DTEL",
+    "name": "ZNOVA_MATNR18",
+    "package": "ZNOVA",
+    "status": "NO_CHANGE",
+    "levelStart": "A",
+    "levelReachable": "A",
+    "unit": "LEGACY_MATNR_TYPES",
+    "route": "A_RETAIN",
+    "alternatives": "Nessuna: già A. Da provare con ATC e versione linguistica.",
+    "findings": "Nessun finding; rischio lunghezza MATNR (18 vs 40); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA.md"
+  },
+  {
+    "type": "DTEL",
+    "name": "ZNOVA_RUN_ID",
+    "package": "ZNOVA",
+    "status": "NO_CHANGE",
+    "levelStart": "A",
+    "levelReachable": "A",
+    "unit": "LOGGER",
+    "route": "A_RETAIN",
+    "alternatives": "Nessuna: già A. Da provare con ATC e versione linguistica.",
+    "findings": "Nessun finding di sintassi; ATC sconosciuto; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA.md"
+  },
+  {
+    "type": "DTEL",
+    "name": "ZNOVA_RUN_STATUS",
+    "package": "ZNOVA",
+    "status": "NO_CHANGE",
+    "levelStart": "A",
+    "levelReachable": "A",
+    "unit": "LOGGER",
+    "route": "A_RETAIN",
+    "alternatives": "Nessuna: già A. Da provare con ATC e versione linguistica.",
+    "findings": "Nessun finding di sintassi; ATC sconosciuto; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA.md"
+  },
+  {
+    "type": "TABL",
+    "name": "ZNOVA_S_MATKEY",
+    "package": "ZNOVA",
+    "status": "NO_CHANGE",
+    "levelStart": "A",
+    "levelReachable": "A",
+    "unit": "LEGACY_MATNR_TYPES",
+    "route": "A_RETAIN",
+    "alternatives": "Nessuna: già A. Da provare con ATC e versione linguistica.",
+    "findings": "Nessun finding; rischio lunghezza MATNR (18 vs 40); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA.md"
+  },
+  {
+    "type": "TABL",
+    "name": "ZNOVA_PRCACHE",
+    "package": "ZNOVA",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_PRICE_LIST",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "MARA non rilasciata; MATNR a 18 caratteri; cache senza scrittore nel perimetro; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "TABL",
+    "name": "ZNOVA_RUNLOG",
+    "package": "ZNOVA",
+    "status": "NO_CHANGE",
+    "levelStart": "A",
+    "levelReachable": "A",
+    "unit": "LOGGER",
+    "route": "A_RETAIN",
+    "alternatives": "Nessuna: già A. Da provare con ATC e versione linguistica.",
+    "findings": "Nessun finding di sintassi; ATC sconosciuto; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_LOGGER",
+    "package": "ZNOVA",
+    "status": "NO_CHANGE",
+    "levelStart": "A",
+    "levelReachable": "A",
+    "unit": "LOGGER",
+    "route": "A_RETAIN",
+    "alternatives": "Nessuna: già A. Da provare con ATC e versione linguistica.",
+    "findings": "Nessun finding di sintassi; ATC sconosciuto; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA.md"
+  },
+  {
+    "type": "INTF",
+    "name": "ZIF_NOVA_LOGGER",
+    "package": "ZNOVA",
+    "status": "NO_CHANGE",
+    "levelStart": "A",
+    "levelReachable": "A",
+    "unit": "LOGGER",
+    "route": "A_RETAIN",
+    "alternatives": "Nessuna: già A. Da provare con ATC e versione linguistica.",
+    "findings": "Nessun finding di sintassi; ATC sconosciuto; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA.md"
+  },
+  {
+    "type": "TTYP",
+    "name": "ZNOVA_TT_ACCCR",
+    "package": "ZNOVA_FI",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "FI_POSTING",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "WRAPPER_CLASSIC non applicabile (la BAPI è C, non B: sarebbe A+C con eccezione a tempo); SIDE_BY_SIDE_BTP scartato (consistenza di registrazione in LUW con S/4); B_KEEP_PRIVATE non raggiungibile (nessuna classic API per la registrazione); STANDARD_FIRST non verificato (nessuna app SAP letta per i ratei da foglio).",
+    "findings": "BAPI C (notToBeReleased) senza successore indicato; scrittura contabile; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_FI.md"
+  },
+  {
+    "type": "TTYP",
+    "name": "ZNOVA_TT_ACCGL",
+    "package": "ZNOVA_FI",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "FI_POSTING",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "WRAPPER_CLASSIC non applicabile (la BAPI è C, non B: sarebbe A+C con eccezione a tempo); SIDE_BY_SIDE_BTP scartato (consistenza di registrazione in LUW con S/4); B_KEEP_PRIVATE non raggiungibile (nessuna classic API per la registrazione); STANDARD_FIRST non verificato (nessuna app SAP letta per i ratei da foglio).",
+    "findings": "BAPI C (notToBeReleased) senza successore indicato; scrittura contabile; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_FI.md"
+  },
+  {
+    "type": "FUGR",
+    "name": "ZNOVA_FI_POSTING",
+    "package": "ZNOVA_FI",
+    "parts": [
+      "PROG LZNOVA_FI_POSTINGTOP",
+      "PROG LZNOVA_FI_POSTINGUXX",
+      "FUNC Z_NOVA_FI_POST_DOCUMENT"
+    ],
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "FI_POSTING",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "WRAPPER_CLASSIC non applicabile (la BAPI è C, non B: sarebbe A+C con eccezione a tempo); SIDE_BY_SIDE_BTP scartato (consistenza di registrazione in LUW con S/4); B_KEEP_PRIVATE non raggiungibile (nessuna classic API per la registrazione); STANDARD_FIRST non verificato (nessuna app SAP letta per i ratei da foglio).",
+    "findings": "BAPI C (notToBeReleased) senza successore indicato; scrittura contabile; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_FI.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_FI_DUNNING_NOTES_TOP",
+    "package": "ZNOVA_FI",
+    "status": "TO_ADAPT",
+    "levelStart": "D",
+    "levelReachable": "A",
+    "unit": "FI_DUNNING_NOTES",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: la cronologia solleciti è già tenuta dal processo standard (F150, storico sollecito per partita): marcare XBLNR potrebbe non servire — ipotesi da verificare col team incassi. UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "UPDATE diretto su BKPF (D); BSID senza stato; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_FI.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_FI_CREDIT_EXPOSURE",
+    "package": "ZNOVA_FI",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "FI_CREDIT_EXPOSURE",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C)",
+    "findings": "KNKK non rilasciata; successore con lacuna di campi; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_FI.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_FI_CUSTOMER_ITEMS",
+    "package": "ZNOVA_FI",
+    "status": "TO_ADAPT",
+    "levelStart": "Unknown",
+    "levelReachable": "A",
+    "unit": "FI_CUSTOMER_ITEMS",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C)",
+    "findings": "BSID/BSAD senza stato di rilascio (Unknown); avvisi SELECT(533); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_FI.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_FI_GL_ACCOUNTS",
+    "package": "ZNOVA_FI",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "FI_GL_ACCOUNTS",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C)",
+    "findings": "SKB1/SKAT non rilasciate; successori rilasciati con tutti i campi; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_FI.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_FI_JOURNAL_READER",
+    "package": "ZNOVA_FI",
+    "status": "NO_CHANGE",
+    "levelStart": "A",
+    "levelReachable": "A",
+    "unit": "FI_JOURNAL_READER",
+    "route": "A_RETAIN",
+    "alternatives": "Nessuna: già A. Da provare con ATC e versione linguistica.",
+    "findings": "Nessun finding noto; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_FI.md"
+  },
+  {
+    "type": "INTF",
+    "name": "ZIF_NOVA_FI_ITEMS",
+    "package": "ZNOVA_FI",
+    "status": "TO_ADAPT",
+    "levelStart": "Unknown",
+    "levelReachable": "A",
+    "unit": "FI_CUSTOMER_ITEMS",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C)",
+    "findings": "BSID/BSAD senza stato di rilascio (Unknown); avvisi SELECT(533); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_FI.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_FI_DOC_REPORT",
+    "package": "ZNOVA_FI",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "FI_DOC_REPORT",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: FB03 (visualizza documento) o l'app Fiori di visualizzazione registrazioni copre testata e posizioni — fonte non letta: ipotesi. UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "BKPF/BSEG non rilasciate; UI classica; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_FI.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_FI_DUNNING_NOTES",
+    "package": "ZNOVA_FI",
+    "parts": [
+      "PROG ZNOVA_FI_DUNNING_NOTES_TOP"
+    ],
+    "status": "TO_ADAPT",
+    "levelStart": "D",
+    "levelReachable": "A",
+    "unit": "FI_DUNNING_NOTES",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: la cronologia solleciti è già tenuta dal processo standard (F150, storico sollecito per partita): marcare XBLNR potrebbe non servire — ipotesi da verificare col team incassi. UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "UPDATE diretto su BKPF (D); BSID senza stato; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_FI.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_FI_OPEN_ITEMS",
+    "package": "ZNOVA_FI",
+    "status": "TO_ADAPT",
+    "levelStart": "Unknown",
+    "levelReachable": "A",
+    "unit": "FI_OPEN_ITEMS",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: FBL3N (partite del conto di mastro) o app Fiori equivalente — fonte non letta: ipotesi. UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "BSIS senza stato di rilascio (Unknown); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_FI.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_FI_PAYMENT_LIST",
+    "package": "ZNOVA_FI",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "FI_PAYMENT_LIST",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "EXEC SQL su BKPF; BKPF non rilasciata; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_FI.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_FI_VENDOR_AGING",
+    "package": "ZNOVA_FI",
+    "status": "TO_ADAPT",
+    "levelStart": "Unknown",
+    "levelReachable": "A",
+    "unit": "FI_VENDOR_AGING",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "BSIK/BSAK senza stato (Unknown); avvisi sintassi; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_FI.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_FI_YEAR_END_CLOSE",
+    "package": "ZNOVA_FI",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "FI_YEAR_END_CLOSE",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: FBV0 (gestione documenti parcheggiati) — fonte non letta: ipotesi. UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "BKPF non rilasciata; BSTAT senza campo diretto; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_FI.md"
+  },
+  {
+    "type": "FUGR",
+    "name": "ZNOVA_MM_UTIL",
+    "package": "ZNOVA_MM",
+    "parts": [
+      "PROG LZNOVA_MM_UTILTOP",
+      "PROG LZNOVA_MM_UTILUXX",
+      "FUNC Z_NOVA_MM_MATNR_INPUT",
+      "FUNC Z_NOVA_MM_PLANT_STOCK"
+    ],
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "MM_UTIL",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C)",
+    "findings": "MARD/MARA non rilasciate; conversion exit B; G2L su MARD; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_MM.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_MM_MASS_CHANGE_TOP",
+    "package": "ZNOVA_MM",
+    "levelStart": "Unknown",
+    "levelReachable": "A",
+    "unit": "MM_MASS_CHANGE",
+    "route": "ANY_TO_RESEARCH",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: app standard di modifica in massa dei materiali (nome non verificato): ipotesi. UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "Batch input MM02; stato transazione non letto; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_MM.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_MM_MATERIAL",
+    "package": "ZNOVA_MM",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "MM_MATERIAL",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C)",
+    "findings": "MARA non rilasciata; MATNR a 18 caratteri nel codice; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_MM.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_MM_PURCHASING",
+    "package": "ZNOVA_MM",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "MM_PURCHASING",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C)",
+    "findings": "EKKO non rilasciata; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_MM.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_MM_STOCK",
+    "package": "ZNOVA_MM",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "MM_STOCK_QTY",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C)",
+    "findings": "EXEC SQL su MARD; MARD non rilasciata; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_MM.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_MM_VALUATION",
+    "package": "ZNOVA_MM",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "MM_VALUATION",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C)",
+    "findings": "MBEW non rilasciata; avviso G2L; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_MM.md"
+  },
+  {
+    "type": "INTF",
+    "name": "ZIF_NOVA_MM_STOCK",
+    "package": "ZNOVA_MM",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "MM_STOCK_QTY",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C)",
+    "findings": "EXEC SQL su MARD; MARD non rilasciata; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_MM.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_MM_GOODS_MVT_LIST",
+    "package": "ZNOVA_MM",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "MM_GOODS_MVT_LIST",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: MB51 (lista documenti materiale) o app Fiori «Material Documents Overview» — fonte non letta: ipotesi. UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "MKPF/MSEG non rilasciate; G2L; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_MM.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_MM_INVENTORY_LIST",
+    "package": "ZNOVA_MM",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "MM_INVENTORY_LIST",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "MARA non rilasciata; ordinamento mancante prima di DELETE ADJACENT DUPLICATES; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_MM.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_MM_MASS_CHANGE",
+    "package": "ZNOVA_MM",
+    "parts": [
+      "PROG ZNOVA_MM_MASS_CHANGE_TOP"
+    ],
+    "levelStart": "Unknown",
+    "levelReachable": "A",
+    "unit": "MM_MASS_CHANGE",
+    "route": "ANY_TO_RESEARCH",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: app standard di modifica in massa dei materiali (nome non verificato): ipotesi. UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "Batch input MM02; stato transazione non letto; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_MM.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_MM_MATERIAL_LABELS",
+    "package": "ZNOVA_MM",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "MM_MATERIAL_LABELS",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "MARD/MAKT non rilasciate; output a posizioni fisse; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_MM.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_MM_MVT_TEXT_FIX",
+    "package": "ZNOVA_MM",
+    "levelStart": "D",
+    "levelReachable": "Removed",
+    "unit": "MM_MVT_TEXT_FIX",
+    "route": "ANY_TO_REMOVED",
+    "alternatives": "Se il decommissioning non conferma il non uso: ON_STACK_LEVEL_A. Scartate: STANDARD_FIRST (parità non provata), KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (nessun requisito), WRAPPER/B (nessuna classic API per i tocchi C).",
+    "findings": "UPDATE diretto su MSEG (D); candidato al ritiro; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_MM.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_MM_PO_UPLOAD",
+    "package": "ZNOVA_MM",
+    "status": "TO_ADAPT",
+    "levelStart": "B",
+    "levelReachable": "A",
+    "unit": "MM_PO_UPLOAD",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "B_KEEP_PRIVATE (resta B, impegno minimo) è l'alternativa valida se la copertura delle righe di programmazione non è confermata; SIDE_BY_SIDE_BTP scartato (nessun utente non SAP, consistenza locale); STANDARD_FIRST non verificato (app standard di conferma date: non letta).",
+    "findings": "BAPI e GUI_UPLOAD classic API (B); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_MM.md"
+  },
+  {
+    "type": "TABL",
+    "name": "ZNOVA_OBEDILOG",
+    "package": "ZNOVA_OBSOLETE",
+    "levelStart": "C",
+    "levelReachable": "Removed",
+    "unit": "OB_EDI_CATALOGUE",
+    "route": "ANY_TO_REMOVED",
+    "alternatives": "Se il decommissioning non conferma il non uso: ON_STACK_LEVEL_A. Scartate: STANDARD_FIRST (parità non provata), KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (nessun requisito), WRAPPER/B (nessuna classic API per i tocchi C).",
+    "findings": "KONV/A004/KONP non rilasciate; candidato al ritiro (portale spento 2019); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_OBSOLETE.md"
+  },
+  {
+    "type": "FUGR",
+    "name": "ZNOVA_OB_EDI",
+    "package": "ZNOVA_OBSOLETE",
+    "parts": [
+      "PROG LZNOVA_OB_EDITOP",
+      "PROG LZNOVA_OB_EDIUXX",
+      "FUNC Z_NOVA_OB_EDI_BUILD",
+      "FUNC Z_NOVA_OB_EDI_SEND"
+    ],
+    "levelStart": "C",
+    "levelReachable": "Removed",
+    "unit": "OB_EDI_CATALOGUE",
+    "route": "ANY_TO_REMOVED",
+    "alternatives": "Se il decommissioning non conferma il non uso: ON_STACK_LEVEL_A. Scartate: STANDARD_FIRST (parità non provata), KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (nessun requisito), WRAPPER/B (nessuna classic API per i tocchi C).",
+    "findings": "KONV/A004/KONP non rilasciate; candidato al ritiro (portale spento 2019); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_OBSOLETE.md"
+  },
+  {
+    "type": "FUGR",
+    "name": "ZNOVA_OB_UNUSED_RFC",
+    "package": "ZNOVA_OBSOLETE",
+    "parts": [
+      "PROG LZNOVA_OB_UNUSED_RFCTOP",
+      "PROG LZNOVA_OB_UNUSED_RFCUXX",
+      "FUNC Z_NOVA_OB_GET_STOCK_OLD"
+    ],
+    "levelStart": "C",
+    "levelReachable": "Removed",
+    "unit": "OB_UNUSED_RFC",
+    "route": "ANY_TO_REMOVED",
+    "alternatives": "Se il decommissioning non conferma il non uso: ON_STACK_LEVEL_A. Scartate: STANDARD_FIRST (parità non provata), KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (nessun requisito), WRAPPER/B (nessuna classic API per i tocchi C).",
+    "findings": "MARD non rilasciata; RFC con chiamante esterno ignoto; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_OBSOLETE.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_OB_EDI_MAPPER",
+    "package": "ZNOVA_OBSOLETE",
+    "levelStart": "C",
+    "levelReachable": "Removed",
+    "unit": "OB_EDI_CATALOGUE",
+    "route": "ANY_TO_REMOVED",
+    "alternatives": "Se il decommissioning non conferma il non uso: ON_STACK_LEVEL_A. Scartate: STANDARD_FIRST (parità non provata), KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (nessun requisito), WRAPPER/B (nessuna classic API per i tocchi C).",
+    "findings": "KONV/A004/KONP non rilasciate; candidato al ritiro (portale spento 2019); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_OBSOLETE.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_OB_OLD_PRICING",
+    "package": "ZNOVA_OBSOLETE",
+    "levelStart": "C",
+    "levelReachable": "Removed",
+    "unit": "OB_OLD_PRICING",
+    "route": "ANY_TO_REMOVED",
+    "alternatives": "Se il decommissioning non conferma il non uso: ON_STACK_LEVEL_A. Scartate: STANDARD_FIRST (parità non provata), KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (nessun requisito), WRAPPER/B (nessuna classic API per i tocchi C).",
+    "findings": "KONV non rilasciata; sostituita nel 2017 (commento); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_OBSOLETE.md"
+  },
+  {
+    "type": "INTF",
+    "name": "ZIF_NOVA_OB_EDI_FORMAT",
+    "package": "ZNOVA_OBSOLETE",
+    "levelStart": "C",
+    "levelReachable": "Removed",
+    "unit": "OB_EDI_CATALOGUE",
+    "route": "ANY_TO_REMOVED",
+    "alternatives": "Se il decommissioning non conferma il non uso: ON_STACK_LEVEL_A. Scartate: STANDARD_FIRST (parità non provata), KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (nessun requisito), WRAPPER/B (nessuna classic API per i tocchi C).",
+    "findings": "KONV/A004/KONP non rilasciate; candidato al ritiro (portale spento 2019); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_OBSOLETE.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_OB_EDI_EXPORT",
+    "package": "ZNOVA_OBSOLETE",
+    "levelStart": "C",
+    "levelReachable": "Removed",
+    "unit": "OB_EDI_CATALOGUE",
+    "route": "ANY_TO_REMOVED",
+    "alternatives": "Se il decommissioning non conferma il non uso: ON_STACK_LEVEL_A. Scartate: STANDARD_FIRST (parità non provata), KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (nessun requisito), WRAPPER/B (nessuna classic API per i tocchi C).",
+    "findings": "KONV/A004/KONP non rilasciate; candidato al ritiro (portale spento 2019); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_OBSOLETE.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_OB_KONV_FIX_2014",
+    "package": "ZNOVA_OBSOLETE",
+    "levelStart": "D",
+    "levelReachable": "Removed",
+    "unit": "OB_KONV_FIX_2014",
+    "route": "ANY_TO_REMOVED",
+    "alternatives": "Se il decommissioning non conferma il non uso: ON_STACK_LEVEL_A. Scartate: STANDARD_FIRST (parità non provata), KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (nessun requisito), WRAPPER/B (nessuna classic API per i tocchi C).",
+    "findings": "UPDATE diretto su KONV (D); candidato al ritiro; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_OBSOLETE.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_OB_MATNR_CONVERT",
+    "package": "ZNOVA_OBSOLETE",
+    "levelStart": "C",
+    "levelReachable": "Removed",
+    "unit": "OB_MATNR_CONVERT",
+    "route": "ANY_TO_REMOVED",
+    "alternatives": "Se il decommissioning non conferma il non uso: ON_STACK_LEVEL_A. Scartate: STANDARD_FIRST (parità non provata), KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (nessun requisito), WRAPPER/B (nessuna classic API per i tocchi C).",
+    "findings": "MARA non rilasciata; candidato al ritiro; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_OBSOLETE.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_OB_MIGRATION_1999",
+    "package": "ZNOVA_OBSOLETE",
+    "levelStart": "C",
+    "levelReachable": "Removed",
+    "unit": "OB_MIGRATION_1999",
+    "route": "ANY_TO_REMOVED",
+    "alternatives": "Se il decommissioning non conferma il non uso: ON_STACK_LEVEL_A. Scartate: STANDARD_FIRST (parità non provata), KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (nessun requisito), WRAPPER/B (nessuna classic API per i tocchi C).",
+    "findings": "EXEC SQL su KNA1; candidato al ritiro; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_OBSOLETE.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_OB_STATUS_REPAIR",
+    "package": "ZNOVA_OBSOLETE",
+    "levelStart": "C",
+    "levelReachable": "Removed",
+    "unit": "OB_STATUS_REPAIR",
+    "route": "ANY_TO_REMOVED",
+    "alternatives": "Se il decommissioning non conferma il non uso: ON_STACK_LEVEL_A. Scartate: STANDARD_FIRST (parità non provata), KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (nessun requisito), WRAPPER/B (nessuna classic API per i tocchi C).",
+    "findings": "VBUK non rilasciata; candidato al ritiro; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_OBSOLETE.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_OB_TEST_JSB",
+    "package": "ZNOVA_OBSOLETE",
+    "levelStart": "B",
+    "levelReachable": "Removed",
+    "unit": "OB_TEST_JSB",
+    "route": "ANY_TO_REMOVED",
+    "alternatives": "Se il decommissioning non conferma il non uso: ON_STACK_LEVEL_A. Scartate: STANDARD_FIRST (parità non provata), KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (nessun requisito), WRAPPER/B (nessuna classic API per i tocchi C).",
+    "findings": "Programma di prova; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_OBSOLETE.md"
+  },
+  {
+    "type": "TABL",
+    "name": "ZNOVA_S_COND",
+    "package": "ZNOVA_SD",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_ORDER_PRICE_RFC",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "WRAPPER non applicabile; B_KEEP_PRIVATE non raggiungibile (KONV è C); mantenere l'RFC che legge le viste rilasciate è una soluzione classica non ammessa come A; STANDARD_FIRST: API standard SAP per i dati d'ordine (non verificata) coprirebbe il middleware; SIDE_BY_SIDE scartato (nessuna nuova app, solo lettura).",
+    "findings": "VBAK/KONV non rilasciate; RFC esposta; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "FUGR",
+    "name": "ZNOVA_SD_EXIT",
+    "package": "ZNOVA_SD",
+    "parts": [
+      "PROG LZNOVA_SD_EXITTOP",
+      "PROG LZNOVA_SD_EXITUXX",
+      "FUNC Z_NOVA_SD_CHECK_ORDER"
+    ],
+    "levelStart": "C",
+    "levelReachable": "Removed",
+    "unit": "SD_CHECK_ORDER_EXIT",
+    "route": "ANY_TO_REMOVED",
+    "alternatives": "Se il decommissioning non conferma il non uso: ON_STACK_LEVEL_A. Scartate: STANDARD_FIRST (parità non provata), KEY_USER (nessun punto di estensione), SIDE_BY_SIDE_BTP (nessun requisito), WRAPPER/B (nessuna classic API per i tocchi C).",
+    "findings": "Chiamata dalla user exit non confermata; VBAK/VBAP/KNA1 non rilasciate; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "FUGR",
+    "name": "ZNOVA_SD_RFC",
+    "package": "ZNOVA_SD",
+    "parts": [
+      "PROG LZNOVA_SD_RFCTOP",
+      "PROG LZNOVA_SD_RFCUXX",
+      "FUNC Z_NOVA_SD_GET_ORDER_PRICE"
+    ],
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_ORDER_PRICE_RFC",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "WRAPPER non applicabile; B_KEEP_PRIVATE non raggiungibile (KONV è C); mantenere l'RFC che legge le viste rilasciate è una soluzione classica non ammessa come A; STANDARD_FIRST: API standard SAP per i dati d'ordine (non verificata) coprirebbe il middleware; SIDE_BY_SIDE scartato (nessuna nuova app, solo lettura).",
+    "findings": "VBAK/KONV non rilasciate; RFC esposta; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_SD_BILLING_RUN_F01",
+    "package": "ZNOVA_SD",
+    "levelStart": "D",
+    "levelReachable": "A",
+    "unit": "SD_BILLING_RUN",
+    "route": "ANY_TO_RESEARCH",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: l'assegnazione si può valorizzare nel processo di creazione della fattura (configurazione di copia/assegnazione) invece di correggerla dopo — ipotesi, nessuna fonte letta. UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "UPDATE diretto su VBRK (D); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_SD_CUSTOMER",
+    "package": "ZNOVA_SD",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_CUSTOMER",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C)",
+    "findings": "KNA1 non rilasciata; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_SD_DOC_FLOW",
+    "package": "ZNOVA_SD",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_DOC_FLOW",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C)",
+    "findings": "VBFA non rilasciata; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_SD_ORDER_API",
+    "package": "ZNOVA_SD",
+    "status": "TO_ADAPT",
+    "levelStart": "B",
+    "levelReachable": "A",
+    "unit": "SD_ORDER_API",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "B_KEEP_PRIVATE: resta B (nessun lavoro) — alternativa valida e accettata dalla release on-premise; non è la prima perché l'obiettivo è A e il BDEF rilasciato copre l'aggiornamento. SIDE_BY_SIDE scartato (consistenza locale); WRAPPER non necessario (le BAPI sono già B).",
+    "findings": "BAPI e READ_TEXT classic API (B); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_SD_ORDER_DAO",
+    "package": "ZNOVA_SD",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_ORDER_DAO",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C)",
+    "findings": "VBAK/VBAP non rilasciate; SELECT *; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_SD_ORDER_READER",
+    "package": "ZNOVA_SD",
+    "status": "NO_CHANGE",
+    "levelStart": "A",
+    "levelReachable": "A",
+    "unit": "SD_ORDER_READER",
+    "route": "A_RETAIN",
+    "alternatives": "Nessuna: già A. Da provare con ATC e versione linguistica.",
+    "findings": "Nessun finding noto; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_SD_PRICING",
+    "package": "ZNOVA_SD",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_PRICING",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C)",
+    "findings": "KONV non rilasciata (SI pricing); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "CLAS",
+    "name": "ZCL_NOVA_SD_TOP_CUSTOMERS",
+    "package": "ZNOVA_SD",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_TOP_CUSTOMERS",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C)",
+    "findings": "VBAK non rilasciata; hint Oracle; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "INTF",
+    "name": "ZIF_NOVA_SD_PRICING",
+    "package": "ZNOVA_SD",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_PRICING",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C)",
+    "findings": "KONV non rilasciata (SI pricing); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_SD_BILLING_RUN",
+    "package": "ZNOVA_SD",
+    "parts": [
+      "PROG ZNOVA_SD_BILLING_RUN_F01"
+    ],
+    "levelStart": "D",
+    "levelReachable": "A",
+    "unit": "SD_BILLING_RUN",
+    "route": "ANY_TO_RESEARCH",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: l'assegnazione si può valorizzare nel processo di creazione della fattura (configurazione di copia/assegnazione) invece di correggerla dopo — ipotesi, nessuna fonte letta. UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "UPDATE diretto su VBRK (D); ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_SD_CREDIT_CHECK",
+    "package": "ZNOVA_SD",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_CREDIT_CHECK",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "KNKK non rilasciata; lacuna campi esposizione; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_SD_DELIVERY_DUE",
+    "package": "ZNOVA_SD",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_DELIVERY_DUE",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "VBAP/VBUP non rilasciate; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_SD_ORDER_ENTRY",
+    "package": "ZNOVA_SD",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_ORDER_ENTRY",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: VA03 (o app Fiori di visualizzazione ordine) mostra molto più dei 3 campi: ipotesi, fonte non letta; da verificare con il call center. UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "VBAK non rilasciata; dynpro custom; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_SD_ORDER_MONITOR",
+    "package": "ZNOVA_SD",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_ORDER_MONITOR",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "VBAK/KNA1 non rilasciate; ALV classica; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_SD_ORDER_STATUS",
+    "package": "ZNOVA_SD",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_ORDER_STATUS",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "VBUK/VBUP non rilasciate; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_SD_ORDER_UPLOAD",
+    "package": "ZNOVA_SD",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_ORDER_UPLOAD",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "WRAPPER_CLASSIC non applicabile (BAPI C); B_KEEP_PRIVATE non raggiungibile (la BAPI è C); STANDARD_FIRST: API standard di creazione ordini dall'e-shop (non verificata); SIDE_BY_SIDE scartato.",
+    "findings": "BAPI C (notToBeReleased); GUI_UPLOAD B; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_SD_OUTPUT_MONITOR",
+    "package": "ZNOVA_SD",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_OUTPUT_MONITOR",
+    "route": "ANY_TO_RESEARCH",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C); STANDARD_FIRST: monitor dei messaggi di output nel processo standard — da verificare se il cliente ha adottato Output Control o usa ancora la condition technique (NAST). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "NAST non rilasciata, nessun successore; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_SD_PRICE_LIST",
+    "package": "ZNOVA_SD",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_PRICE_LIST",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "MARA non rilasciata; MATNR a 18 caratteri; cache senza scrittore nel perimetro; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  },
+  {
+    "type": "PROG",
+    "name": "ZNOVA_SD_PRICING_REPORT",
+    "package": "ZNOVA_SD",
+    "status": "TO_ADAPT",
+    "levelStart": "C",
+    "levelReachable": "A",
+    "unit": "SD_PRICING_REPORT",
+    "route": "ON_STACK_LEVEL_A",
+    "alternatives": "Scartate: KEY_USER (nessun punto di estensione pertinente), SIDE_BY_SIDE_BTP (consistenza locale, nessun utente non SAP, costo alto), HYBRID (nessuna parte side-by-side), WRAPPER/B_KEEP (nessuna classic API per i tocchi C). UI: abap2UI5 (pronta in sviluppo, produzione dopo installazione Basis) o RAP+Fiori.",
+    "findings": "VBAK/KONV non rilasciate; SELECT in LOOP; ATC_NO_OBJECTS_PROCESSED",
+    "packageFile": "docs/program/estimate/ZNOVA_SD.md"
+  }
 ]

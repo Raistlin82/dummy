@@ -1,0 +1,50 @@
+=== I_MATERIALSTOCK_2 elements ===
+    authorizationCheck:           
+    personalData                  
+    serviceQuality:               
+    dataClass:#TRANSACTIONAL      
+    modelingPattern:              
+    supportedCapabilities:        
+    #SQL_DATA_SOURCE              
+    #CDS_MODELING_DATA_SOURCE]    
+    lifecycle                     
+    internalName:#LOCAL           
+    ignorePropagatedAnnotations:  
+    @ObjectModel                  
+    @ObjectModel                  
+key Batch                         
+    @ObjectModel                  
+key SDDocument                    
+key SDDocumentItem                
+key WBSElementInternalID           [cast]
+    @ObjectModel                  
+    @ObjectModel                  
+    @ObjectModel                  
+    @ObjectModel                  
+    //                            
+    @Semantics                    
+    //                            
+key CostEstimate                  
+key ResourceID                    
+    @ObjectModel                  
+    //                            
+    @Semantics                    
+    @Semantics                    
+    @Semantics                    
+    //                            
+    _Material                      [association]
+    _CompanyCode                   [association]
+    _Plant                         [association]
+    _StorageLocation               [association]
+    _Supplier                      [association]
+    _Customer                      [association]
+    _SpecialStockIdfgStockOwner    [association]
+    _InventoryStockType            [association]
+    _InventorySpecialStockType     [association]
+    _InvtryPrcBasicByPeriodEndDate [association]
+    _InventoryPriceByPeriodEndDate [association]
+    //                            
+    //                            
+    _CurrentInvtryPrice            [association]
+    _ResourceBasic                 [association]
+    _SpclStkIdfgWBSElmntBasicData  [association]
