@@ -67,6 +67,10 @@ Impatti: dipende dalla scelta del cliente tra credit management classico (KNKK) 
   - Estratto: La versione linguistica «ABAP for Cloud Development» limita le istruzioni e gli oggetti utilizzabili.
   - Perché conta per l'unità: Il codice del cliente è in ABAP Standard: il livello A on-stack richiede un pacchetto con questa versione linguistica.
 
+**Aggiunte di CR_ESTIMATE (risposte del ricercatore: docs/program/research/CR_ESTIMATE-researcher.md, lette il 2026-12-10):**
+- **[CR] I_CreditExposureItem — stato di rilascio on-premise (S4CORE, FIN-FSCM-CR)** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: released, Clean Core A; campi BusinessPartner, CreditSegment, CreditManagementLineItem, BusinessObjectType, CreditExposureCategory, ExposureAmount, HedgedAmount, Currency, OriginalLiableBusinessPartner; autorizzazioni B_BUPA_GRP, B_BUPA_RLT, B_BUP_DCPD, B_BUP_PCPT, F_UKM_SGMT. Mappa da KNKK SKFOR/SSOBL/SAUFT a CreditExposureCategory NON verificata. Perché conta per l'unità: è la fonte rilasciata dell'esposizione di credito che mancava a I_CreditManagementAccount: riduce la lacuna e l'intervallo d'impegno.
+- **[HELP] I_CreditExposureItem — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/93e5af96e585443b9481349e9fec8545.html (2025.002); task list di conversione FI-AR-CR → FIN-FSCM-CR: https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/0bfd0ef8ac604566b03299809b86b10e/3c71a457bc4a6c10e10000000a441470.html (2025 FPS02)** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: «current credit exposure items associated with specific business partners and credit segments». Simplification Item di KNKK non trovato. Perché conta per l'unità: conferma lo scopo della vista e la dipendenza dall'adozione di FSCM (D_CREDIT_MGMT).
+
 ## Rilievi ATC (check e messaggio, priorità, quick fix, soluzione progettata)
 
 **L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED, risultato salvato 0DE2667E7C3A1FE1BD947B50397FC208 con objectCount 0, 72 oggetti in 4 lotti più singoli, formati structured e legacy): i rilievi ATC di questa unità sono **sconosciuti, non zero**. Causa non accertata (possibili: la variante non si applica a oggetti in ABAP Standard, configurazione ATC): da far verificare a una persona in transazione ATC. Il controllo di sintassi non dà errori reali per questa unità. Quick fix: nessuno (nessun finding ATC; i quick fix provati sugli avvisi di sintassi di altre unità non hanno dato proposte).
@@ -127,6 +131,18 @@ Impatti: dipende dalla scelta del cliente tra credit management classico (KNKK) 
 - **Ritiro:** non punteggiato. Nessun segnale di non uso (nessun dato SCMON/SUSG): non è candidato alla verifica nel programma di decommissioning su evidenze; resta valutabile se i dati d'uso lo mostrassero.
 - **Perché la prima:** L'on-stack batte il side-by-side perché i dati sono in S/4HANA e serve consistenza locale: il side-by-side costa di più in impegno, dipendenze e costo e non c'è nessun requisito che lo giustifichi.
 - **Cosa cambierebbe la classifica:** Se nascessero requisiti di utenti non SAP, più sistemi o cadenza di rilascio indipendente (oggi nessuna evidenza), il side-by-side diventerebbe confrontabile. Se la decisione sul pacchetto ABAP Cloud non creasse un pacchetto dedicato, l'on-stack a livello A non sarebbe dimostrabile. Se il cliente mantenesse i dati classici di KNKK, il livello A non sarebbe raggiungibile.
+
+### Stima CR_ESTIMATE (impegno a intervalli, giorni persona)
+
+- **Scelta primaria stimata:** ON_STACK_LEVEL_A — livello C → A, percorso `ON_STACK_LEVEL_A`.
+- **Impegno:** 3–8 giorni persona (rivisto dopo le risposte del ricercatore, era 4–10; tradizionale; nessun costo in valuta: cleancore.personDayRate non impostata).
+- **Confidenza:** bassa — livello oggi Unknown o D, lacuna di campo, scrittura con campi aggiornabili non letti, consumatore esterno o caso singolo (vedi base); in più ATC 0 oggetti processati e nessun dato d'uso.
+- **Cluster:** K2 · Classi e moduli di lettura → viste CDS rilasciate.
+- **Banda e base della stima:** PATTERNS.md §13 della skill sap-erp-clean-core-refactor, riga «Rewrite on-stack (2–20)»: KNKK → SAP Credit Management (I_CreditManagementAccount, C1 RELEASED) secondo D_CREDIT_MGMT (FSCM_CR raccomandata); lacuna reale: l'esposizione (SKFOR/SSOBL/SAUFT) non è in I_CreditManagementAccount e un'altra fonte rilasciata non è stata cercata; mappa KKBER → segmento di credito. L'adozione di FSCM come processo è fuori dall'unità.
+- **Livello:** un impegno alto non abbassa la scelta primaria A; i punti da confermare restano quelli di «Dubbi».
+- **Non comprende:** le attività delle decisioni comuni da cui dipende (D_CREDIT_MGMT, D_ABAP_CLOUD_TARGET); il collaudo dei responsabili di processo.
+- **Aggiornamento dopo le risposte del ricercatore** (docs/program/research/CR_ESTIMATE-researcher.md, punto 3): I_CreditExposureItem è rilasciata (A) on-premise (FIN-FSCM-CR) con CreditExposureCategory ed ExposureAmount per business partner e segmento: la fonte rilasciata dell'esposizione esiste (lacuna ridotta); resta da verificare la mappa SKFOR/SSOBL → categorie di esposizione. Intervallo ridotto da 4–10 a 3–8.
+- **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
 ## Alternative scartate (e perché)
 

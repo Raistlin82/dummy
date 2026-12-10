@@ -146,6 +146,17 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 
 **Cosa cambierebbe la classifica:** Se la verifica d'uso smentisce i segnali di non uso, la strada diventa la riscrittura on-stack; se il pacchetto ABAP Cloud non viene approvato (D_ABAP_CLOUD_TARGET), il livello A non è raggiungibile e restano B o C.
 
+### Stima CR_ESTIMATE (impegno a intervalli, giorni persona)
+
+- **Scelta primaria stimata:** ANY_TO_REMOVED — livello C → ritiro (Removed), percorso `ANY_TO_REMOVED`.
+- **Impegno:** 1–3 giorni persona (tradizionale; nessun costo in valuta: cleancore.personDayRate non impostata).
+- **Confidenza:** bassa — livello oggi Unknown o D, lacuna di campo, scrittura con campi aggiornabili non letti, consumatore esterno o caso singolo (vedi base); in più ATC 0 oggetti processati e nessun dato d'uso.
+- **Cluster:** K7 · Candidati al ritiro (decommissioning).
+- **Banda e base della stima:** PATTERNS.md §13 della skill sap-erp-clean-core-refactor, riga «Retirement (0,5–5)»: modulo di 35 righe che dichiara di essere chiamato da USEREXIT_SAVE_DOCUMENT_PREPARE (MV45AFZZ), che non lo chiama: va verificato il punto di contatto con la modifica (ricerca nel sorgente non supportata) prima della cancellazione.
+- **Se il ritiro non fosse confermato** (livello se mantenuta: A): impegno indicativo 3–8 giorni persona, non nel totale del programma.
+- **Non comprende:** le attività delle decisioni comuni da cui dipende (D_USAGE_DATA).
+- **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
+
 ## Alternative scartate (e perché)
 
 - **STANDARD_FIRST (back to standard):** Nessuna funzione standard SAP che copra il bisogno è stata individuata con una fonte; non è la prima perché senza parità approvata la riga 10 non si applica.

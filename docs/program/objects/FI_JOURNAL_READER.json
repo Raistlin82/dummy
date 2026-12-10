@@ -160,5 +160,20 @@
     "Gli elementi di dati classici usati come tipi (numero documento, tipo documento, data di registrazione, società, esercizio) non sono verificati: il livello A resta provvisorio.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null
+  "review": null,
+  "estimate": {
+    "step": "CR_ESTIMATE",
+    "primaryOption": "A_RETAIN",
+    "effortLowPd": 0.1,
+    "effortHighPd": 0.5,
+    "unitOfMeasure": "giorni persona",
+    "confidence": "media",
+    "cluster": "K1",
+    "clusterName": "Già A: prova del livello, nessuna riscrittura",
+    "patternsRow": "No action/document (0,1–0,5)",
+    "basis": "nessuna riscrittura: classe di 30 righe che legge solo I_JournalEntry (rilasciata); l'impegno è la prova del livello A (ATC, versione linguistica) e la documentazione.",
+    "excludes": "le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET)",
+    "rate": "cleancore.personDayRate non impostata: solo giorni persona",
+    "source": "docs/program/estimate/summary.md; PATTERNS.md §13"
+  }
 }

@@ -270,5 +270,22 @@
     "Il livello di partenza è sconosciuto: il programma non usa oggetti SAP e l'analisi di qualità del codice non ha misurato nulla (il livello sarà A o B secondo l'ATC).",
     "I segnali di non uso sono deboli e non discriminanti: l'assenza di chiamanti statici vale per quasi tutto il perimetro, le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e il controllo di sintassi passa per tutti. L'unità è solo una candidata alla verifica nel programma di decommissioning, non un esito."
   ],
-  "review": null
+  "review": null,
+  "estimate": {
+    "step": "CR_ESTIMATE",
+    "primaryOption": "ANY_TO_REMOVED",
+    "effortLowPd": 0.5,
+    "effortHighPd": 1,
+    "unitOfMeasure": "giorni persona",
+    "confidence": "media",
+    "cluster": "K7",
+    "clusterName": "Candidati al ritiro (decommissioning)",
+    "patternsRow": "Retirement (0,5–5)",
+    "basis": "programma di prova di 12 righe senza tocchi SAP: conferma e cancellazione.",
+    "ifKeptLowPd": 0.5,
+    "ifKeptHighPd": 1,
+    "excludes": "le attività delle decisioni comuni da cui dipende (D_USAGE_DATA)",
+    "rate": "cleancore.personDayRate non impostata: solo giorni persona",
+    "source": "docs/program/estimate/summary.md; PATTERNS.md §13"
+  }
 }

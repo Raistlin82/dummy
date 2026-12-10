@@ -102,6 +102,16 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 
 **Cosa cambierebbe la classifica:** Cambierebbe se D_ABAP_CLOUD_TARGET non fissa un pacchetto ABAP Cloud (il livello A non sarebbe dimostrabile), se si trova una funzione standard SAP che copre il bisogno (ritorno allo standard) o se compaiono dati d'uso che indicano il non uso (ritiro).
 
+### Stima CR_ESTIMATE (impegno a intervalli, giorni persona)
+
+- **Scelta primaria stimata:** A_RETAIN — livello A → A, percorso `A_RETAIN`.
+- **Impegno:** 0,1–0,5 giorni persona (tradizionale; nessun costo in valuta: cleancore.personDayRate non impostata).
+- **Confidenza:** media — successori letti e mappa dei campi senza lacune note; resta provvisorio il livello di oggi (ATC 0 oggetti processati) e manca l'uso reale.
+- **Cluster:** K1 · Già A: prova del livello, nessuna riscrittura.
+- **Banda e base della stima:** PATTERNS.md §13 della skill sap-erp-clean-core-refactor, riga «No action/document (0,1–0,5)»: nessuna riscrittura: classe di 28 righe che legge solo I_SalesDocumentItem (RELEASED); l'impegno è la prova del livello A (ATC, versione linguistica) e la documentazione.
+- **Non comprende:** le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET).
+- **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.

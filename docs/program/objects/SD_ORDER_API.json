@@ -353,5 +353,20 @@
     "Conflitto tra fonti su BAPI_SALESORDER_CHANGE e READ_TEXT (sistema: non rilasciato; Cloudification Repository: classic API B): livello B tenuto, C alternativo; nota SAP 3627152 non letta.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null
+  "review": null,
+  "estimate": {
+    "step": "CR_ESTIMATE",
+    "primaryOption": "ON_STACK_LEVEL_A",
+    "effortLowPd": 3,
+    "effortHighPd": 8,
+    "unitOfMeasure": "giorni persona",
+    "confidence": "media",
+    "cluster": "K3",
+    "clusterName": "Scrittura o interfaccia tramite API rilasciata (EML su BO rilasciato, servizio)",
+    "patternsRow": "Rewrite on-stack (2–20)",
+    "basis": "classe di 66 righe: BAPI_SALESORDER_CHANGE → EML update su I_SalesOrderTP (C1 RELEASED, letto); READ_TEXT → testo tramite _Text o vista testi (non letta); la simulazione (iv_test) va rifatta con validate/PREPARE.",
+    "excludes": "le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET); il collaudo dei responsabili di processo",
+    "rate": "cleancore.personDayRate non impostata: solo giorni persona",
+    "source": "docs/program/estimate/summary.md; PATTERNS.md §13"
+  }
 }

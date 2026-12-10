@@ -267,5 +267,20 @@
     "ZNOVA_S_COND ha il livello dell'unità (C), non un livello misurato sull'oggetto: non referenzia VBAK/KONV e usa elementi di dati non verificati.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null
+  "review": null,
+  "estimate": {
+    "step": "CR_ESTIMATE",
+    "primaryOption": "ON_STACK_LEVEL_A",
+    "effortLowPd": 5,
+    "effortHighPd": 12,
+    "unitOfMeasure": "giorni persona",
+    "confidence": "bassa",
+    "cluster": "K3",
+    "clusterName": "Scrittura o interfaccia tramite API rilasciata (EML su BO rilasciato, servizio)",
+    "patternsRow": "Rewrite on-stack (2–20) + Release custom API (1–8)",
+    "basis": "RFC chiamata dal middleware e-shop: logica su viste rilasciate (VBAK, KONV → pricing element) più esposizione come API/servizio rilasciato al posto della RFC; consumatore esterno e livello di integrazione (nota 3690029) non verificati. Il cambio del consumatore è fuori perimetro e non è stimato (D_RFC_CONSUMERS).",
+    "excludes": "le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET, D_RFC_CONSUMERS); il cambio dei consumatori esterni dell'RFC (fuori perimetro); il collaudo dei responsabili di processo",
+    "rate": "cleancore.personDayRate non impostata: solo giorni persona",
+    "source": "docs/program/estimate/summary.md; PATTERNS.md §13"
+  }
 }

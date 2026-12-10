@@ -92,6 +92,16 @@ Nessun rilievo dal codice: l'unità usa solo oggetti propri e API rilasciate (li
 - **Perché la prima:** È l'unica opzione applicabile: l'unità è già a livello A, quindi mantenerla non costa nulla; le altre strade non portano un livello migliore.
 - **Cosa cambierebbe la classifica:** Se l'ATC (quando funzionerà) o la prova della versione linguistica ABAP for Cloud Development trovassero rilievi, l'unità passerebbe all'on-stack.
 
+### Stima CR_ESTIMATE (impegno a intervalli, giorni persona)
+
+- **Scelta primaria stimata:** A_RETAIN — livello A → A, percorso `A_RETAIN`.
+- **Impegno:** 0,1–0,5 giorni persona (tradizionale; nessun costo in valuta: cleancore.personDayRate non impostata).
+- **Confidenza:** media — successori letti e mappa dei campi senza lacune note; resta provvisorio il livello di oggi (ATC 0 oggetti processati) e manca l'uso reale.
+- **Cluster:** K1 · Già A: prova del livello, nessuna riscrittura.
+- **Banda e base della stima:** PATTERNS.md §13 della skill sap-erp-clean-core-refactor, riga «No action/document (0,1–0,5)»: nessuna riscrittura: classe di 48 righe e DDIC propri che toccano solo CL_SYSTEM_UUID (C1 RELEASED); l'impegno è la prova del livello A (ATC riuscito con la variante Clean Core, versione linguistica nel pacchetto di D_ABAP_CLOUD_TARGET) e la documentazione. Moltiplicatore: evidenza mancante (ATC 0 oggetti processati).
+- **Non comprende:** le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET).
+- **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.

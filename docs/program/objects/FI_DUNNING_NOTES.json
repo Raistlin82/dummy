@@ -270,6 +270,30 @@
       "says": "La versione linguistica «ABAP for Cloud Development» limita le istruzioni e gli oggetti utilizzabili.",
       "why": "Il codice del cliente è in ABAP Standard: il livello A on-stack richiede un pacchetto con questa versione linguistica.",
       "reread": false
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 — installazione per la produzione: https://github.com/abap2UI5/docs/blob/main/docs/get_started/quickstart.md (release: https://github.com/abap2ui5/abap2ui5/releases/)",
+      "says": "abapGit nel sistema; pull di una release (non main) in un pacchetto trasportabile «con Productive Usage»; classe handler che implementa if_http_service_extension e chiama z2ui5_cl_ui5_http_handler=>run (unico punto dove conta Standard/ABAP Cloud); nodo SICF nella Handler List, attivato e provato con «Test Service». Ruoli e SAP_BASIS minimo non documentati.",
+      "why": "la UI primaria dell'unità dipende dall'installazione per la produzione da parte di Basis: attività preliminare una volta per sistema (framework 1,5–3,5 gg), fuori dall'impegno dell'unità.",
+      "reread": false,
+      "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
+    },
+    {
+      "type": "CR",
+      "ref": "I_JOURNALENTRYTP (BDEF), D_JOURNALENTRYPOSTPARAMETER, BAPI_ACC_DOCUMENT_POST — stato di rilascio on-premise",
+      "says": "I_JOURNALENTRYTP released, Clean Core A (S4CORE, AC-INT); D_JOURNALENTRYPOSTPARAMETER on-premise (BDEF e CDS_STOB) notToBeReleasedStable, Clean Core D «No API» (su public cloud la DDLS è released A); BAPI_ACC_DOCUMENT_POST notToBeReleased, Clean Core C (FUGR ACC9). BAPIACHE09/BAPIACGL09/BAPIACCR09 non trovate: confronto campo per campo non fatto.",
+      "why": "la scrittura rilasciata su I_JournalEntryTP usa un parametro non rilasciato on-premise: il livello A va confermato (nessuna classic API B), impegno e rischio più alti.",
+      "reread": false,
+      "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
+    },
+    {
+      "type": "HELP",
+      "ref": "Journal Entry — Post (cloud): https://help.sap.com/docs/SAP_S4HANA_CLOUD/ee9ee0ca4c3942068ea584d2f929b5b1/3b7c47d7546642f094ecf6890e373845.html (2602.00)",
+      "says": "documentazione dell'azione Post per S/4HANA Cloud (public): non vale come prova per on-premise.",
+      "why": "mostra il contratto previsto dell'azione; la differenza di rilascio on-premise resta da verificare.",
+      "reread": false,
+      "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
     }
   ],
   "levelNow": "D",
@@ -330,5 +354,24 @@
     "Se si dovessero modificare anche i testi delle posizioni: le entità D_JournalEntryChangeGLItemP e D_JournalEntryChangeAPARItemP non sono state lette (qui non serve).",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null
+  "review": null,
+  "estimate": {
+    "step": "CR_ESTIMATE",
+    "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",
+    "effortLowPd": 5,
+    "effortHighPd": 12,
+    "unitOfMeasure": "giorni persona",
+    "confidence": "bassa",
+    "cluster": "K5",
+    "clusterName": "Report che scrivono dati SAP → EML su BO rilasciato + UI abap2UI5",
+    "patternsRow": "Rewrite on-stack (2–20) con moltiplicatori scrittura e UI",
+    "basis": "livello oggi D: UPDATE BKPF-XBLNR → EML Change su I_JournalEntryTP (DocumentReferenceID modificabile, letto); lettura BSID Unknown → vista rilasciata; app abap2UI5 con modalità prova; impegno e rischio alti dichiarati; parità con il sollecito standard non provata. Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, punto 5): il parametro dell'azione Post di I_JournalEntryTP è notToBeReleasedStable on-premise; lo stato on-premise del parametro dell'azione Change (D_JournalEntryChangeParameter) non è stato letto e potrebbe avere lo stesso limite: estremo alto alzato da 10 a 12.",
+    "excludes": "le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET, D_UI_REPORTS); l'installazione di abap2UI5 per la produzione da parte di Basis (attività preliminare a parte nel riepilogo, 2–5 gg una volta per sistema); il collaudo dei responsabili di processo",
+    "rate": "cleancore.personDayRate non impostata: solo giorni persona",
+    "source": "docs/program/estimate/summary.md; PATTERNS.md §13",
+    "revisedFromLowPd": 5,
+    "revisedFromHighPd": 10,
+    "researchSource": "docs/program/research/CR_ESTIMATE-researcher.md",
+    "researchUpdate": "Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, punto 5): il parametro dell'azione Post di I_JournalEntryTP è notToBeReleasedStable on-premise; lo stato on-premise del parametro dell'azione Change (D_JournalEntryChangeParameter) non è stato letto e potrebbe avere lo stesso limite: estremo alto alzato da 10 a 12."
+  }
 }

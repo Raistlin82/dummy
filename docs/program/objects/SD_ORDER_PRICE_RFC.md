@@ -133,6 +133,17 @@ Punteggi da 1 a 5 (5 = migliore: livello Clean Core raggiunto più alto, impegno
 
 **Cosa cambierebbe la classifica:** Cambierebbe se D_ABAP_CLOUD_TARGET non fissa un pacchetto ABAP Cloud (il livello A non sarebbe dimostrabile), se si trova una funzione standard SAP che copre il bisogno (ritorno allo standard) o se compaiono dati d'uso che indicano il non uso (ritiro).
 
+### Stima CR_ESTIMATE (impegno a intervalli, giorni persona)
+
+- **Scelta primaria stimata:** ON_STACK_LEVEL_A — livello C → A, percorso `ON_STACK_LEVEL_A`.
+- **Impegno:** 5–12 giorni persona (tradizionale; nessun costo in valuta: cleancore.personDayRate non impostata).
+- **Confidenza:** bassa — livello oggi Unknown o D, lacuna di campo, scrittura con campi aggiornabili non letti, consumatore esterno o caso singolo (vedi base); in più ATC 0 oggetti processati e nessun dato d'uso.
+- **Cluster:** K3 · Scrittura o interfaccia tramite API rilasciata (EML su BO rilasciato, servizio).
+- **Banda e base della stima:** PATTERNS.md §13 della skill sap-erp-clean-core-refactor, riga «Rewrite on-stack (2–20) + Release custom API (1–8)»: RFC chiamata dal middleware e-shop: logica su viste rilasciate (VBAK, KONV → pricing element) più esposizione come API/servizio rilasciato al posto della RFC; consumatore esterno e livello di integrazione (nota 3690029) non verificati. Il cambio del consumatore è fuori perimetro e non è stimato (D_RFC_CONSUMERS).
+- **Livello:** un impegno alto non abbassa la scelta primaria A; i punti da confermare restano quelli di «Dubbi».
+- **Non comprende:** le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET, D_RFC_CONSUMERS); il cambio dei consumatori esterni dell'RFC (fuori perimetro); il collaudo dei responsabili di processo.
+- **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
+
 ## Alternative scartate (e perché)
 
 - **ANY_TO_REMOVED (ritiro):** Nessuna prova di non uso: nessun SCMON/SUSG (docs/program/usage.md). Resta una scelta per il decommissioning solo con segnali di non uso.

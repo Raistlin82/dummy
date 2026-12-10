@@ -105,6 +105,17 @@ Strade non punteggiate:
 - **ANY_TO_REMOVED (ritiro):** senza punteggio, candidato alla verifica nel programma di decommissioning (verifica d'uso, quarantena, ripristino). Segnali di non uso: vedi «Analisi funzionale». Nessun dato d'uso lo prova.
 - **STANDARD_FIRST (back to standard):** nessuna funzione standard identificata con app, transazione o processo, release e fonte SAP: non punteggiato.
 
+### Stima CR_ESTIMATE (impegno a intervalli, giorni persona)
+
+- **Scelta primaria stimata:** ANY_TO_REMOVED — livello Unknown → ritiro (Removed), percorso `ANY_TO_REMOVED`.
+- **Impegno:** 0,5–1 giorni persona (tradizionale; nessun costo in valuta: cleancore.personDayRate non impostata).
+- **Confidenza:** media — successori letti e mappa dei campi senza lacune note; resta provvisorio il livello di oggi (ATC 0 oggetti processati) e manca l'uso reale.
+- **Cluster:** K7 · Candidati al ritiro (decommissioning).
+- **Banda e base della stima:** PATTERNS.md §13 della skill sap-erp-clean-core-refactor, riga «Retirement (0,5–5)»: programma di prova di 12 righe senza tocchi SAP: conferma e cancellazione.
+- **Se il ritiro non fosse confermato** (livello se mantenuta: A): impegno indicativo 0,5–1 giorni persona, non nel totale del programma.
+- **Non comprende:** le attività delle decisioni comuni da cui dipende (D_USAGE_DATA).
+- **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
+
 ## Alternative scartate (e perché)
 
 - **STANDARD_FIRST (back to standard):** Nessuna funzione standard SAP che copra il bisogno è stata individuata con una fonte; non è la prima perché senza parità approvata la riga 10 non si applica.

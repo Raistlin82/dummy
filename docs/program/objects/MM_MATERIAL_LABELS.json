@@ -231,6 +231,22 @@
       "why": "successore candidato di MAKT",
       "reread": false,
       "source": "letto sul sistema S4H il 2026-12-10"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 — installazione per la produzione: https://github.com/abap2UI5/docs/blob/main/docs/get_started/quickstart.md (release: https://github.com/abap2ui5/abap2ui5/releases/)",
+      "says": "abapGit nel sistema; pull di una release (non main) in un pacchetto trasportabile «con Productive Usage»; classe handler che implementa if_http_service_extension e chiama z2ui5_cl_ui5_http_handler=>run (unico punto dove conta Standard/ABAP Cloud); nodo SICF nella Handler List, attivato e provato con «Test Service». Ruoli e SAP_BASIS minimo non documentati.",
+      "why": "la UI primaria dell'unità dipende dall'installazione per la produzione da parte di Basis: attività preliminare una volta per sistema (framework 1,5–3,5 gg), fuori dall'impegno dell'unità.",
+      "reread": false,
+      "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5-addons/ui-toolkit: https://github.com/abap2UI5-addons/ui-toolkit",
+      "says": "z2ui5_cl_utk_pop_print: popup di stampa (dispositivo di output, copie, stampa immediata); stampa spool/modulo/etichette NON verificata.",
+      "why": "l'addon va installato con il framework (attività preliminare, 0,5–1,5 gg, fuori dall'unità); toglie l'incertezza su come l'app gestisce il file o la stampa.",
+      "reread": false,
+      "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
     }
   ],
   "alternatives": [
@@ -308,5 +324,22 @@
     "Numero materiale a 18 caratteri a colonne fisse: dipende dalla decisione sul numero materiale esteso (40 caratteri).",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null
+  "review": null,
+  "estimate": {
+    "step": "CR_ESTIMATE",
+    "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",
+    "effortLowPd": 4,
+    "effortHighPd": 8,
+    "unitOfMeasure": "giorni persona",
+    "confidence": "bassa",
+    "cluster": "K4",
+    "clusterName": "Report di lettura → classe ABAP Cloud + UI abap2UI5",
+    "patternsRow": "Rewrite on-stack (2–20) con moltiplicatore UI",
+    "basis": "report di 28 righe (MARD/MAKT → viste rilasciate) che stampa etichette a colonne fisse per stampante ad aghi: abap2UI5 non sostituisce lo spool, serve un'uscita scaricabile o un modulo di stampa (da decidere col processo); numero materiale a 18 (D_MATNR_LENGTH). Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, punto 2): l'addon ui-toolkit ha un popup di stampa (z2ui5_cl_utk_pop_print: dispositivo, copie, stampa immediata), ma la stampa spool/modulo/etichette non è verificata: intervallo invariato 4–8.",
+    "excludes": "le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_MATNR_LENGTH); l'installazione di abap2UI5 per la produzione da parte di Basis (attività preliminare a parte nel riepilogo, 2–5 gg una volta per sistema); il collaudo dei responsabili di processo",
+    "rate": "cleancore.personDayRate non impostata: solo giorni persona",
+    "source": "docs/program/estimate/summary.md; PATTERNS.md §13",
+    "researchSource": "docs/program/research/CR_ESTIMATE-researcher.md",
+    "researchUpdate": "Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, punto 2): l'addon ui-toolkit ha un popup di stampa (z2ui5_cl_utk_pop_print: dispositivo, copie, stampa immediata), ma la stampa spool/modulo/etichette non è verificata: intervallo invariato 4–8."
+  }
 }

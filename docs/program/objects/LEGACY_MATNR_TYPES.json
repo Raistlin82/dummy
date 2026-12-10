@@ -167,5 +167,20 @@
     "ATC non processato; il tipo tabella ZNOVA_TT_MATKEY non è accettato dall'ATC di ARC-1 nella lista oggetti (provato da solo).",
     "Il tipo di riga dei tipi tabella non è stato letto e gli elementi di dati classici (mandante, ecc.) non sono verificati: il livello A è quello dell'unità ed è provvisorio."
   ],
-  "review": null
+  "review": null,
+  "estimate": {
+    "step": "CR_ESTIMATE",
+    "primaryOption": "A_RETAIN",
+    "effortLowPd": 0.1,
+    "effortHighPd": 0.5,
+    "unitOfMeasure": "giorni persona",
+    "confidence": "media",
+    "cluster": "K1",
+    "clusterName": "Già A: prova del livello, nessuna riscrittura",
+    "patternsRow": "No action/document (0,1–0,5)",
+    "basis": "nessuna riscrittura: 5 definizioni DDIC + 1 tipo tabella; scelta primaria STAY_18 (raccomandazione di D_MATNR_LENGTH): l'impegno è la prova del livello e la documentazione del vincolo a 18 caratteri. Con EXTEND_40 servirebbe un adeguamento DDIC (non stimato: non è la scelta primaria).",
+    "excludes": "le attività delle decisioni comuni da cui dipende (D_MATNR_LENGTH, D_ABAP_CLOUD_TARGET)",
+    "rate": "cleancore.personDayRate non impostata: solo giorni persona",
+    "source": "docs/program/estimate/summary.md; PATTERNS.md §13"
+  }
 }

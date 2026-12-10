@@ -347,5 +347,22 @@
     "La tabella custom ZNOVA_OBEDILOG ha il livello dell'unità (C), non un livello misurato sull'oggetto; i suoi elementi di dati non sono verificati.",
     "I segnali di non uso sono deboli e non discriminanti: l'assenza di chiamanti statici vale per quasi tutto il perimetro, le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e il controllo di sintassi passa per tutti. L'unità è solo una candidata alla verifica nel programma di decommissioning, non un esito."
   ],
-  "review": null
+  "review": null,
+  "estimate": {
+    "step": "CR_ESTIMATE",
+    "primaryOption": "ANY_TO_REMOVED",
+    "effortLowPd": 1,
+    "effortHighPd": 4,
+    "unitOfMeasure": "giorni persona",
+    "confidence": "bassa",
+    "cluster": "K7",
+    "clusterName": "Candidati al ritiro (decommissioning)",
+    "patternsRow": "Retirement (0,5–5)",
+    "basis": "5 oggetti (report, gruppo di funzioni, classe, interfaccia, tabella ZNOVA_OBEDILOG con dati di log: decisione di conservazione); conferma d'uso, approvazione, quarantena e cancellazione.",
+    "ifKeptLowPd": 6,
+    "ifKeptHighPd": 14,
+    "excludes": "le attività delle decisioni comuni da cui dipende (D_USAGE_DATA)",
+    "rate": "cleancore.personDayRate non impostata: solo giorni persona",
+    "source": "docs/program/estimate/summary.md; PATTERNS.md §13"
+  }
 }

@@ -104,6 +104,17 @@ Strade non punteggiate:
 - **ANY_TO_REMOVED (ritiro):** senza punteggio, candidato alla verifica nel programma di decommissioning (verifica d'uso, quarantena, ripristino). Segnali di non uso: vedi «Analisi funzionale». Nessun dato d'uso lo prova.
 - **STANDARD_FIRST (back to standard):** nessuna funzione standard identificata con app, transazione o processo, release e fonte SAP: non punteggiato.
 
+### Stima CR_ESTIMATE (impegno a intervalli, giorni persona)
+
+- **Scelta primaria stimata:** ANY_TO_REMOVED — livello C → ritiro (Removed), percorso `ANY_TO_REMOVED`.
+- **Impegno:** 1–3 giorni persona (tradizionale; nessun costo in valuta: cleancore.personDayRate non impostata).
+- **Confidenza:** bassa — livello oggi Unknown o D, lacuna di campo, scrittura con campi aggiornabili non letti, consumatore esterno o caso singolo (vedi base); in più ATC 0 oggetti processati e nessun dato d'uso.
+- **Cluster:** K7 · Candidati al ritiro (decommissioning).
+- **Banda e base della stima:** PATTERNS.md §13 della skill sap-erp-clean-core-refactor, riga «Retirement (0,5–5)»: modulo RFC di 19 righe per il vecchio WMS: oltre alla conferma d'uso serve la verifica della destinazione ACME_WMS_OLD (SM59) e del consumatore esterno (D_RFC_CONSUMERS); segnale di non uso debole (solo nome e commento).
+- **Se il ritiro non fosse confermato** (livello se mantenuta: A): impegno indicativo 4–10 giorni persona, non nel totale del programma.
+- **Non comprende:** le attività delle decisioni comuni da cui dipende (D_USAGE_DATA, D_RFC_CONSUMERS); il cambio dei consumatori esterni dell'RFC (fuori perimetro).
+- **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
+
 ## Alternative scartate (e perché)
 
 - **STANDARD_FIRST (back to standard):** Nessuna funzione standard SAP che copra il bisogno è stata individuata con una fonte; non è la prima perché senza parità approvata la riga 10 non si applica.

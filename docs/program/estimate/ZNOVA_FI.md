@@ -742,3 +742,25 @@ Oggetti del package nel perimetro: 15; unità logiche con oggetto principale in 
 
 **Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
 - BKPF-BSTAT → I_JournalEntry.AccountingDocumentCategory (elenco campi in 05-successors/I_JOURNALENTRY.elements.txt; in I_OperationalAcctgDocItem l'alias AccountingDocumentCategory ← P_BSEG_COM.h_bstat, fields-all.md r. 1111). La «lacuna BSTAT» è CHIUSA come mappatura (SUPERATO il testo «nessun campo diretto»); resta da verificare la semantica del valore 'V' (documento parcheggiato) e se i documenti parcheggiati sono esposti da I_JournalEntry.
+
+## Stima CR_ESTIMATE (impegno a intervalli, giorni persona)
+
+Aggiunta dal passo CR_ESTIMATE (A-13, skill sap-erp-clean-core-refactor in modalità estimate, bande di PATTERNS.md §13), senza nuove letture SAP: riusa il discover sopra. Stima sulla scelta primaria di ogni unità; un impegno alto non abbassa il livello. Tariffa (cleancore.personDayRate) non impostata: solo giorni persona. Somme del programma, metodo, ipotesi e attività preliminare abap2UI5 (fuori dalle unità) in docs/program/estimate/summary.md; la base di ogni intervallo è nel dossier dell'unità.
+
+| Unità | Cluster | Oggetti | Oggi → raggiungibile | Percorso | Scelta primaria | Impegno (gg persona) | Confidenza |
+|---|---|---|---|---|---|---|---|
+| FI_JOURNAL_READER | K1 · Già A: prova del livello, nessuna riscrittura | 1 | A → A | A_RETAIN | A_RETAIN | 0,1–0,5 | media |
+| FI_GL_ACCOUNTS | K2 · Classi e moduli di lettura → viste CDS rilasciate | 1 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A | 2–4 | media |
+| FI_CUSTOMER_ITEMS | K2 · Classi e moduli di lettura → viste CDS rilasciate | 2 | Unknown → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A | 3–6 | bassa |
+| FI_CREDIT_EXPOSURE | K2 · Classi e moduli di lettura → viste CDS rilasciate | 1 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A | 3–8 (era 4–10, dopo le risposte del ricercatore) | bassa |
+| FI_POSTING | K3 · Scrittura o interfaccia tramite API rilasciata (EML su BO rilasciato, servizio) | 3 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A | 5–15 (era 5–12, dopo le risposte del ricercatore) | bassa |
+| FI_DOC_REPORT | K4 · Report di lettura → classe ABAP Cloud + UI abap2UI5 | 1 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A_ABAP2UI5 | 3–5 | media |
+| FI_OPEN_ITEMS | K4 · Report di lettura → classe ABAP Cloud + UI abap2UI5 | 1 | Unknown → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A_ABAP2UI5 | 3–6 | bassa |
+| FI_PAYMENT_LIST | K4 · Report di lettura → classe ABAP Cloud + UI abap2UI5 | 1 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A_ABAP2UI5 | 3–6 | media |
+| FI_VENDOR_AGING | K4 · Report di lettura → classe ABAP Cloud + UI abap2UI5 | 1 | Unknown → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A_ABAP2UI5 | 4–8 | bassa |
+| FI_YEAR_END_CLOSE | K4 · Report di lettura → classe ABAP Cloud + UI abap2UI5 | 1 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A_ABAP2UI5 | 3–8 | bassa |
+| FI_DUNNING_NOTES | K5 · Report che scrivono dati SAP → EML su BO rilasciato + UI abap2UI5 | 2 | D → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A_ABAP2UI5 | 5–12 (era 5–10, dopo le risposte del ricercatore) | bassa |
+| **Totale package** | | **15** | | | | **34,1–78,5** | |
+
+Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, lette il 2026-12-10): intervalli rivisti per FI_CREDIT_EXPOSURE, FI_POSTING, FI_DUNNING_NOTES; motivi nel dossier di ogni unità e in docs/program/estimate/summary.md.
+

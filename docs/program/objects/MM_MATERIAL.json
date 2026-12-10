@@ -228,5 +228,20 @@
     "Owner di business, utenti e frequenza d'uso non noti: nessun dato d'uso disponibile.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null
+  "review": null,
+  "estimate": {
+    "step": "CR_ESTIMATE",
+    "primaryOption": "ON_STACK_LEVEL_A",
+    "effortLowPd": 2,
+    "effortHighPd": 4,
+    "unitOfMeasure": "giorni persona",
+    "confidence": "media",
+    "cluster": "K2",
+    "clusterName": "Classi e moduli di lettura → viste CDS rilasciate",
+    "patternsRow": "Rewrite on-stack (2–20)",
+    "basis": "estremo basso: classe di 41 righe, MARA → vista prodotto rilasciata; la chiave a 18 caratteri resta (STAY_18 raccomandata in D_MATNR_LENGTH: con EXTEND_40 l'impegno cresce, non stimato).",
+    "excludes": "le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET, D_MATNR_LENGTH); il collaudo dei responsabili di processo",
+    "rate": "cleancore.personDayRate non impostata: solo giorni persona",
+    "source": "docs/program/estimate/summary.md; PATTERNS.md §13"
+  }
 }

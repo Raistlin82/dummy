@@ -207,6 +207,22 @@
       "says": "La versione linguistica «ABAP for Cloud Development» limita le istruzioni e gli oggetti utilizzabili.",
       "why": "Il codice del cliente è in ABAP Standard: il livello A on-stack richiede un pacchetto con questa versione linguistica.",
       "reread": false
+    },
+    {
+      "type": "CR",
+      "ref": "I_CreditExposureItem — stato di rilascio on-premise (S4CORE, FIN-FSCM-CR)",
+      "says": "released, Clean Core A; campi BusinessPartner, CreditSegment, CreditManagementLineItem, BusinessObjectType, CreditExposureCategory, ExposureAmount, HedgedAmount, Currency, OriginalLiableBusinessPartner; autorizzazioni B_BUPA_GRP, B_BUPA_RLT, B_BUP_DCPD, B_BUP_PCPT, F_UKM_SGMT. Mappa da KNKK SKFOR/SSOBL/SAUFT a CreditExposureCategory NON verificata.",
+      "why": "è la fonte rilasciata dell'esposizione di credito che mancava a I_CreditManagementAccount: riduce la lacuna e l'intervallo d'impegno.",
+      "reread": false,
+      "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
+    },
+    {
+      "type": "HELP",
+      "ref": "I_CreditExposureItem — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/93e5af96e585443b9481349e9fec8545.html (2025.002); task list di conversione FI-AR-CR → FIN-FSCM-CR: https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/0bfd0ef8ac604566b03299809b86b10e/3c71a457bc4a6c10e10000000a441470.html (2025 FPS02)",
+      "says": "«current credit exposure items associated with specific business partners and credit segments». Simplification Item di KNKK non trovato.",
+      "why": "conferma lo scopo della vista e la dipendenza dall'adozione di FSCM (D_CREDIT_MGMT).",
+      "reread": false,
+      "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
     }
   ],
   "levelNow": "C",
@@ -255,5 +271,24 @@
     "Mappatura area di controllo crediti (KKBER) → segmento di credito (CreditSegment).",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null
+  "review": null,
+  "estimate": {
+    "step": "CR_ESTIMATE",
+    "primaryOption": "ON_STACK_LEVEL_A",
+    "effortLowPd": 3,
+    "effortHighPd": 8,
+    "unitOfMeasure": "giorni persona",
+    "confidence": "bassa",
+    "cluster": "K2",
+    "clusterName": "Classi e moduli di lettura → viste CDS rilasciate",
+    "patternsRow": "Rewrite on-stack (2–20)",
+    "basis": "KNKK → SAP Credit Management (I_CreditManagementAccount, C1 RELEASED) secondo D_CREDIT_MGMT (FSCM_CR raccomandata); lacuna reale: l'esposizione (SKFOR/SSOBL/SAUFT) non è in I_CreditManagementAccount e un'altra fonte rilasciata non è stata cercata; mappa KKBER → segmento di credito. L'adozione di FSCM come processo è fuori dall'unità. Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, punto 3): I_CreditExposureItem è rilasciata (A) on-premise (FIN-FSCM-CR) con CreditExposureCategory ed ExposureAmount per business partner e segmento: la fonte rilasciata dell'esposizione esiste (lacuna ridotta); resta da verificare la mappa SKFOR/SSOBL → categorie di esposizione. Intervallo ridotto da 4–10 a 3–8.",
+    "excludes": "le attività delle decisioni comuni da cui dipende (D_CREDIT_MGMT, D_ABAP_CLOUD_TARGET); il collaudo dei responsabili di processo",
+    "rate": "cleancore.personDayRate non impostata: solo giorni persona",
+    "source": "docs/program/estimate/summary.md; PATTERNS.md §13",
+    "revisedFromLowPd": 4,
+    "revisedFromHighPd": 10,
+    "researchSource": "docs/program/research/CR_ESTIMATE-researcher.md",
+    "researchUpdate": "Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, punto 3): I_CreditExposureItem è rilasciata (A) on-premise (FIN-FSCM-CR) con CreditExposureCategory ed ExposureAmount per business partner e segmento: la fonte rilasciata dell'esposizione esiste (lacuna ridotta); resta da verificare la mappa SKFOR/SSOBL → categorie di esposizione. Intervallo ridotto da 4–10 a 3–8."
+  }
 }

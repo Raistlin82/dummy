@@ -240,6 +240,22 @@
       "why": "Spiega perché la UI del report va riprogettata e non solo la lettura dei dati.",
       "reread": false,
       "source": "letto dal ricercatore il 2026-12-10 (researcher-1 §3 e researcher-3 §1); riferimento a D_UI_REPORTS: da verificare nella pagina"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 — installazione per la produzione: https://github.com/abap2UI5/docs/blob/main/docs/get_started/quickstart.md (release: https://github.com/abap2ui5/abap2ui5/releases/)",
+      "says": "abapGit nel sistema; pull di una release (non main) in un pacchetto trasportabile «con Productive Usage»; classe handler che implementa if_http_service_extension e chiama z2ui5_cl_ui5_http_handler=>run (unico punto dove conta Standard/ABAP Cloud); nodo SICF nella Handler List, attivato e provato con «Test Service». Ruoli e SAP_BASIS minimo non documentati.",
+      "why": "la UI primaria dell'unità dipende dall'installazione per la produzione da parte di Basis: attività preliminare una volta per sistema (framework 1,5–3,5 gg), fuori dall'impegno dell'unità.",
+      "reread": false,
+      "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5-addons/ui-toolkit: https://github.com/abap2UI5-addons/ui-toolkit",
+      "says": "z2ui5_cl_utk_pop_file_dl: scaricamento di file dal browser; addon da installare con abapGit, non nel core.",
+      "why": "l'addon va installato con il framework (attività preliminare, 0,5–1,5 gg, fuori dall'unità); toglie l'incertezza su come l'app gestisce il file o la stampa.",
+      "reread": false,
+      "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
     }
   ],
   "reasoning": "MARA: C1 NOT_TO_BE_RELEASED (successore I_Product.CreationDate); tabella custom ZNOVA_PRCACHE con ZNOVA_MATNR18 (A). Livello C. Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (lettura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi.",
@@ -325,5 +341,24 @@
     "La tabella cache ZNOVA_PRCACHE non usa MARA (è il report a usarla): il livello C è quello dell'unità; i suoi elementi di dati non sono verificati.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null
+  "review": null,
+  "estimate": {
+    "step": "CR_ESTIMATE",
+    "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",
+    "effortLowPd": 3,
+    "effortHighPd": 7,
+    "unitOfMeasure": "giorni persona",
+    "confidence": "bassa",
+    "cluster": "K4",
+    "clusterName": "Report di lettura → classe ABAP Cloud + UI abap2UI5",
+    "patternsRow": "Rewrite on-stack (2–20) con moltiplicatore UI",
+    "basis": "report di 49 righe + tabella ZNOVA_PRCACHE: file a formato fisso da produrre come download dell'app abap2UI5; chi alimenta ZNOVA_PRCACHE non è noto; MARA → vista prodotto; numero materiale a 18 (D_MATNR_LENGTH). Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, punto 2): lo scaricamento del file c'è con l'addon abap2UI5-addons/ui-toolkit (z2ui5_cl_utk_pop_file_dl), da installare con il framework (attività preliminare). Resta ignoto chi alimenta ZNOVA_PRCACHE. Intervallo ridotto da 4–8 a 3–7.",
+    "excludes": "le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_MATNR_LENGTH); l'installazione di abap2UI5 per la produzione da parte di Basis (attività preliminare a parte nel riepilogo, 2–5 gg una volta per sistema); il collaudo dei responsabili di processo",
+    "rate": "cleancore.personDayRate non impostata: solo giorni persona",
+    "source": "docs/program/estimate/summary.md; PATTERNS.md §13",
+    "revisedFromLowPd": 4,
+    "revisedFromHighPd": 8,
+    "researchSource": "docs/program/research/CR_ESTIMATE-researcher.md",
+    "researchUpdate": "Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, punto 2): lo scaricamento del file c'è con l'addon abap2UI5-addons/ui-toolkit (z2ui5_cl_utk_pop_file_dl), da installare con il framework (attività preliminare). Resta ignoto chi alimenta ZNOVA_PRCACHE. Intervallo ridotto da 4–8 a 3–7."
+  }
 }

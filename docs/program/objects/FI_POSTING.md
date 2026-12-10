@@ -74,6 +74,10 @@ Impatti: è l'unica unità del package che scrive documenti contabili; un errore
   - Estratto: La versione linguistica «ABAP for Cloud Development» limita le istruzioni e gli oggetti utilizzabili.
   - Perché conta per l'unità: Il codice del cliente è in ABAP Standard: il livello A on-stack richiede un pacchetto con questa versione linguistica.
 
+**Aggiunte di CR_ESTIMATE (risposte del ricercatore: docs/program/research/CR_ESTIMATE-researcher.md, lette il 2026-12-10):**
+- **[CR] I_JOURNALENTRYTP (BDEF), D_JOURNALENTRYPOSTPARAMETER, BAPI_ACC_DOCUMENT_POST — stato di rilascio on-premise** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: I_JOURNALENTRYTP released, Clean Core A (S4CORE, AC-INT); D_JOURNALENTRYPOSTPARAMETER on-premise (BDEF e CDS_STOB) notToBeReleasedStable, Clean Core D «No API» (su public cloud la DDLS è released A); BAPI_ACC_DOCUMENT_POST notToBeReleased, Clean Core C (FUGR ACC9). BAPIACHE09/BAPIACGL09/BAPIACCR09 non trovate: confronto campo per campo non fatto. Perché conta per l'unità: la scrittura rilasciata su I_JournalEntryTP usa un parametro non rilasciato on-premise: il livello A va confermato (nessuna classic API B), impegno e rischio più alti.
+- **[HELP] Journal Entry — Post (cloud): https://help.sap.com/docs/SAP_S4HANA_CLOUD/ee9ee0ca4c3942068ea584d2f929b5b1/3b7c47d7546642f094ecf6890e373845.html (2602.00)** — Fonte e data: ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10. Estratto: documentazione dell'azione Post per S/4HANA Cloud (public): non vale come prova per on-premise. Perché conta per l'unità: mostra il contratto previsto dell'azione; la differenza di rilascio on-premise resta da verificare.
+
 ## Rilievi ATC (check e messaggio, priorità, quick fix, soluzione progettata)
 
 **L'ATC con la variante ABAP_CLEAN_CORE_DEVELOPMENT ha processato 0 oggetti** (ATC_NO_OBJECTS_PROCESSED, risultato salvato 0DE2667E7C3A1FE1BD947B50397FC208 con objectCount 0, 72 oggetti in 4 lotti più singoli, formati structured e legacy): i rilievi ATC di questa unità sono **sconosciuti, non zero**. Causa non accertata (possibili: la variante non si applica a oggetti in ABAP Standard, configurazione ATC): da far verificare a una persona in transazione ATC. Il controllo di sintassi non dà errori reali per questa unità. Quick fix: nessuno (nessun finding ATC; i quick fix provati sugli avvisi di sintassi di altre unità non hanno dato proposte).
@@ -126,6 +130,18 @@ Impatti: è l'unica unità del package che scrive documenti contabili; un errore
 - **Ritiro:** non punteggiato. Nessun segnale di non uso (nessun dato SCMON/SUSG): non è candidato alla verifica nel programma di decommissioning su evidenze; resta valutabile se i dati d'uso lo mostrassero.
 - **Perché la prima:** L'on-stack batte il side-by-side perché i dati sono in S/4HANA e serve consistenza locale: il side-by-side costa di più in impegno, dipendenze e costo e non c'è nessun requisito che lo giustifichi.
 - **Cosa cambierebbe la classifica:** Se nascessero requisiti di utenti non SAP, più sistemi o cadenza di rilascio indipendente (oggi nessuna evidenza), il side-by-side diventerebbe confrontabile. Se la decisione sul pacchetto ABAP Cloud non creasse un pacchetto dedicato, l'on-stack a livello A non sarebbe dimostrabile.
+
+### Stima CR_ESTIMATE (impegno a intervalli, giorni persona)
+
+- **Scelta primaria stimata:** ON_STACK_LEVEL_A — livello C → A, percorso `ON_STACK_LEVEL_A`.
+- **Impegno:** 5–15 giorni persona (rivisto dopo le risposte del ricercatore, era 5–12; tradizionale; nessun costo in valuta: cleancore.personDayRate non impostata).
+- **Confidenza:** bassa — livello oggi Unknown o D, lacuna di campo, scrittura con campi aggiornabili non letti, consumatore esterno o caso singolo (vedi base); in più ATC 0 oggetti processati e nessun dato d'uso.
+- **Cluster:** K3 · Scrittura o interfaccia tramite API rilasciata (EML su BO rilasciato, servizio).
+- **Banda e base della stima:** PATTERNS.md §13 della skill sap-erp-clean-core-refactor, riga «Rewrite on-stack (2–20)»: scrittura di dati SAP: BAPI_ACC_DOCUMENT_CHECK/POST → EML azione Post su I_JournalEntryTP (A); impegno e rischio alti dichiarati; copertura dei campi del parametro Post non letta, tipi tabella ZNOVA_TT_ACCGL/ACCCR non letti, attributo remote-enabled e chiamanti non noti.
+- **Livello:** un impegno alto non abbassa la scelta primaria A; i punti da confermare restano quelli di «Dubbi».
+- **Non comprende:** le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET); il collaudo dei responsabili di processo.
+- **Aggiornamento dopo le risposte del ricercatore** (docs/program/research/CR_ESTIMATE-researcher.md, punto 5): I_JournalEntryTP è rilasciato (A) on-premise, ma il parametro dell'azione Post D_JournalEntryPostParameter è notToBeReleasedStable on-premise (D, «No API»); BAPI_ACC_DOCUMENT_POST è notToBeReleased (C), quindi non c'è una classic API B. La scelta primaria resta A da confermare: serve provare che EML Post con quel parametro passa il controllo ABAP Cloud su 2025 on-premise; estremo alto alzato da 12 a 15 per il rischio (eventuale soluzione alternativa da progettare).
+- **Riepilogo del programma:** docs/program/estimate/summary.md (somme per percorso, livello, cluster e package).
 
 ## Alternative scartate (e perché)
 

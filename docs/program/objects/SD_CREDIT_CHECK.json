@@ -241,6 +241,46 @@
       "why": "Spiega perché la UI del report va riprogettata e non solo la lettura dei dati.",
       "reread": false,
       "source": "letto dal ricercatore il 2026-12-10 (researcher-1 §3 e researcher-3 §1); riferimento a D_UI_REPORTS: da verificare nella pagina"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 — installazione per la produzione: https://github.com/abap2UI5/docs/blob/main/docs/get_started/quickstart.md (release: https://github.com/abap2ui5/abap2ui5/releases/)",
+      "says": "abapGit nel sistema; pull di una release (non main) in un pacchetto trasportabile «con Productive Usage»; classe handler che implementa if_http_service_extension e chiama z2ui5_cl_ui5_http_handler=>run (unico punto dove conta Standard/ABAP Cloud); nodo SICF nella Handler List, attivato e provato con «Test Service». Ruoli e SAP_BASIS minimo non documentati.",
+      "why": "la UI primaria dell'unità dipende dall'installazione per la produzione da parte di Basis: attività preliminare una volta per sistema (framework 1,5–3,5 gg), fuori dall'impegno dell'unità.",
+      "reread": false,
+      "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
+    },
+    {
+      "type": "CR",
+      "ref": "I_CreditExposureItem — stato di rilascio on-premise (S4CORE, FIN-FSCM-CR)",
+      "says": "released, Clean Core A; campi BusinessPartner, CreditSegment, CreditManagementLineItem, BusinessObjectType, CreditExposureCategory, ExposureAmount, HedgedAmount, Currency, OriginalLiableBusinessPartner; autorizzazioni B_BUPA_GRP, B_BUPA_RLT, B_BUP_DCPD, B_BUP_PCPT, F_UKM_SGMT. Mappa da KNKK SKFOR/SSOBL/SAUFT a CreditExposureCategory NON verificata.",
+      "why": "è la fonte rilasciata dell'esposizione di credito che mancava a I_CreditManagementAccount: riduce la lacuna e l'intervallo d'impegno.",
+      "reread": false,
+      "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
+    },
+    {
+      "type": "HELP",
+      "ref": "I_CreditExposureItem — https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/ee6ff9b281d8448f96b4fe6c89f2bdc8/93e5af96e585443b9481349e9fec8545.html (2025.002); task list di conversione FI-AR-CR → FIN-FSCM-CR: https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/0bfd0ef8ac604566b03299809b86b10e/3c71a457bc4a6c10e10000000a441470.html (2025 FPS02)",
+      "says": "«current credit exposure items associated with specific business partners and credit segments». Simplification Item di KNKK non trovato.",
+      "why": "conferma lo scopo della vista e la dipendenza dall'adozione di FSCM (D_CREDIT_MGMT).",
+      "reread": false,
+      "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
+    },
+    {
+      "type": "CR",
+      "ref": "IF_APJ_DT_EXEC_OBJECT, IF_APJ_RT_EXEC_OBJECT, CL_APJ_RT_API — stato di rilascio on-premise (SAP_BASIS, BC-SRV-APS-APJ)",
+      "says": "released, Clean Core A; anche IF_APJ_DT_DEFAULTS, IF_APJ_RT_RUN, IF_APJ_TYPES, IF_APJ_JT_CHECK_20, CL_APJ_DT_CREATE_CONTENT; deprecati IF_APJ_JT_CHECK e CL_APJ_SCP_TOOLS. SAJC/SAJT come API e release di partenza: da verificare.",
+      "why": "il «nightly job» del credito ha una strada rilasciata (application job ABAP Cloud).",
+      "reread": false,
+      "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
+    },
+    {
+      "type": "HELP",
+      "ref": "Application jobs: https://help.sap.com/docs/BTP/65de2977205c403bbc107264b8eccf4b/99dcde1a72ed4e7fb0959ead46a7fbf5.html ; https://help.sap.com/docs/BTP/65de2977205c403bbc107264b8eccf4b/e58737f463534a23bff0e9f21f7ee6d0.html",
+      "says": "documentazione BTP degli application job (solo estratto).",
+      "why": "modello del job applicativo che sostituisce il job classico.",
+      "reread": false,
+      "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
     }
   ],
   "reasoning": "KNKK: C1 NOT_RELEASED, nessun successore dal sistema; assente nel Cloudification Repository. SI credit management (nota 2270544). Avvisi G5C/G5I (P(8,0) implicito, r. 22–23). Riga ON_STACK_LEVEL_A (60). Segnali AEM: stessa transazione S/4 e consistenza forte: sì (lettura locale); accesso a dati S/4 in locale: sì; estensione di un'applicazione S/4 esistente: sì; utenti non SAP/UX consumer/mobile: no (nessuna evidenza); SaaS/hub multi-sistema: no; ciclo di rilascio indipendente: no → prevale on-stack. Righe prima di 60: STANDARD_FIRST (10) parità non provata; ANY_TO_REMOVED (20) prova di non uso assente; KEY_USER_LEVEL_A (30) nessun punto di estensione/campo key user pertinente; A_RETAIN (40) non è A; CUSTOM_API_RELEASE (50) nessuna API custom da rilasciare. Condizioni della riga 60 non dimostrate: pacchetto ABAP Cloud approvato e prova della versione linguistica (D_ABAP_CLOUD_TARGET) → ipotesi. Aggiornamento dopo le letture di approfondimento: Confermata la lacuna reale: I_CreditManagementAccount non espone SKFOR/SSOBL/SAUFT (esposizione); fonte rilasciata alternativa non ancora cercata. A resta to_confirm per questo; in attesa di D_CREDIT_MGMT.",
@@ -328,5 +368,24 @@
     "Pacchetto ABAP Cloud e versione linguistica non decisi (D_ABAP_CLOUD_TARGET)",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null
+  "review": null,
+  "estimate": {
+    "step": "CR_ESTIMATE",
+    "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",
+    "effortLowPd": 3,
+    "effortHighPd": 8,
+    "unitOfMeasure": "giorni persona",
+    "confidence": "bassa",
+    "cluster": "K4",
+    "clusterName": "Report di lettura → classe ABAP Cloud + UI abap2UI5",
+    "patternsRow": "Rewrite on-stack (2–20) con moltiplicatore UI",
+    "basis": "report di 27 righe: KNKK → SAP Credit Management secondo D_CREDIT_MGMT; lacuna reale sull'esposizione (SKFOR/SSOBL/SAUFT); dichiarato «nightly job»: l'esecuzione notturna in ABAP Cloud richiede un application job (estremo alto), oltre all'app abap2UI5 primaria. Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, punti 3 e 6): I_CreditExposureItem rilasciata (A) on-premise per l'esposizione (mappa SKFOR/SSOBL/SAUFT → CreditExposureCategory da verificare); le API degli application job (IF_APJ_DT_EXEC_OBJECT, IF_APJ_RT_EXEC_OBJECT, CL_APJ_RT_API) sono rilasciate (A) on-premise: il job notturno ha una strada rilasciata. Intervallo ridotto da 4–10 a 3–8.",
+    "excludes": "le attività delle decisioni comuni da cui dipende (D_CREDIT_MGMT, D_ABAP_CLOUD_TARGET, D_UI_REPORTS); l'installazione di abap2UI5 per la produzione da parte di Basis (attività preliminare a parte nel riepilogo, 2–5 gg una volta per sistema); il collaudo dei responsabili di processo",
+    "rate": "cleancore.personDayRate non impostata: solo giorni persona",
+    "source": "docs/program/estimate/summary.md; PATTERNS.md §13",
+    "revisedFromLowPd": 4,
+    "revisedFromHighPd": 10,
+    "researchSource": "docs/program/research/CR_ESTIMATE-researcher.md",
+    "researchUpdate": "Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, punti 3 e 6): I_CreditExposureItem rilasciata (A) on-premise per l'esposizione (mappa SKFOR/SSOBL/SAUFT → CreditExposureCategory da verificare); le API degli application job (IF_APJ_DT_EXEC_OBJECT, IF_APJ_RT_EXEC_OBJECT, CL_APJ_RT_API) sono rilasciate (A) on-premise: il job notturno ha una strada rilasciata. Intervallo ridotto da 4–10 a 3–8."
+  }
 }

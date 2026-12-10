@@ -132,3 +132,14 @@ Oggetti di questo package che fanno parte di unità di altri package: `TABL ZNOV
 
 **Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
 - LEGACY_MATNR_TYPES aggiunta a D_ABAP_CLOUD_TARGET (come le altre A_RETAIN): il livello A è provvisorio finché non si prova la versione linguistica. I 3 TTYP non sono nel mirror (tipo di riga non letto): livello dell'unità, non dell'oggetto; elementi di dati MANDT/WERKS_D/LGORT_D: WERKS_D e LGORT_D letti (C1 RELEASED), gli altri no.
+
+## Stima CR_ESTIMATE (impegno a intervalli, giorni persona)
+
+Aggiunta dal passo CR_ESTIMATE (A-13, skill sap-erp-clean-core-refactor in modalità estimate, bande di PATTERNS.md §13), senza nuove letture SAP: riusa il discover sopra. Stima sulla scelta primaria di ogni unità; un impegno alto non abbassa il livello. Tariffa (cleancore.personDayRate) non impostata: solo giorni persona. Somme del programma, metodo, ipotesi e attività preliminare abap2UI5 (fuori dalle unità) in docs/program/estimate/summary.md; la base di ogni intervallo è nel dossier dell'unità.
+
+| Unità | Cluster | Oggetti | Oggi → raggiungibile | Percorso | Scelta primaria | Impegno (gg persona) | Confidenza |
+|---|---|---|---|---|---|---|---|
+| LOGGER | K1 · Già A: prova del livello, nessuna riscrittura | 6 | A → A | A_RETAIN | A_RETAIN | 0,1–0,5 | media |
+| LEGACY_MATNR_TYPES | K1 · Già A: prova del livello, nessuna riscrittura | 6 | A → A | A_RETAIN | A_RETAIN | 0,1–0,5 | media |
+| **Totale package** | | **12** | | | | **0,2–1** | |
+

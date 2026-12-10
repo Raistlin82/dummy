@@ -218,5 +218,85 @@
   "step": "CR_DISCOVER",
   "kind": "ASSUMPTION",
   "text": "abap2UI5: la ricerca «Z2UI5*» ha raggiunto il tetto di 50 oggetti: presenza certa nei package locali $ABAP2UI5_*, completezza dell'installazione non provata."
+ },
+ {
+  "step": "CR_ESTIMATE",
+  "kind": "ASSUMPTION",
+  "text": "Modello d'impegno: bande base di PATTERNS.md §13 della skill sap-erp-clean-core-refactor (No action 0,1–0,5; Rewrite on-stack 2–20; Release custom API 1–8; Retirement 0,5–5 giorni persona) applicate per unità logica con i moltiplicatori della stessa tabella (UI da riprogettare, scrittura via BO rilasciato, lacuna di campo, livello Unknown/D, interfaccia esterna); giorni persona tradizionali, nessuna calibrazione da esecuzioni reali."
+ },
+ {
+  "step": "CR_ESTIMATE",
+  "kind": "ASSUMPTION",
+  "text": "Ogni unità è stimata sulla sua scelta primaria (firstOption della scheda), anche se da confermare: A per 41 unità, ritiro per 10. Per i 21 report la scelta primaria è abap2UI5, non RAP + Fiori elements (più costoso). Le scritture (D e BAPI) sono stimate su EML sul BO rilasciato, con impegno e rischio alti dichiarati."
+ },
+ {
+  "step": "CR_ESTIMATE",
+  "kind": "ASSUMPTION",
+  "text": "UNITS_PLANNED = 51: tutte le unità del perimetro, comprese le 4 già A e i 10 candidati al ritiro. EFFORT_LOW_PD = 126,9 ed EFFORT_HIGH_PD = 293 sono la somma delle unità, senza l'attività preliminare abap2UI5 (2–5 giorni persona), perché i volumi devono coincidere con la somma per oggetto del potenziale."
+ },
+ {
+  "step": "CR_ESTIMATE",
+  "kind": "ASSUMPTION",
+  "text": "I 10 candidati al ritiro sono stimati sul ritiro (6,5–23 giorni persona). Se il decommissioning non confermasse il ritiro, la riscrittura verso A costerebbe in modo indicativo 32,5–72 giorni persona, non inclusi nel totale."
+ },
+ {
+  "step": "CR_ESTIMATE",
+  "kind": "ASSUMPTION",
+  "text": "Fuori dalla stima delle unità: le attività delle decisioni comuni (pacchetto ABAP Cloud di D_ABAP_CLOUD_TARGET, adozione di FSCM, Output Control, opzione EXTEND_40, cambio dei consumatori RFC, attivazione di SCMON/SUSG), l'indagine su ATC_NO_OBJECTS_PROCESSED e il collaudo dei responsabili di processo."
+ },
+ {
+  "step": "CR_ESTIMATE",
+  "kind": "ASSUMPTION",
+  "text": "Confidenza: media dove i successori sono letti e la mappa dei campi è completa; bassa con livello Unknown o D, lacuna reale di campo, scrittura con campi aggiornabili non letti, consumatore esterno o caso singolo; nessuna alta (ATC 0 oggetti processati, nessun dato d'uso). Confidenza complessiva bassa (64% dell'estremo alto)."
+ },
+ {
+  "step": "CR_ESTIMATE",
+  "kind": "ASSUMPTION",
+  "text": "Tariffa (cleancore.personDayRate) e giorni di una wave (cleancore.waveDays) non impostati: nessun costo e nessuna durata in summary.md, che lo dice. runs.waveCapUsd (500 USD) è il tetto di costo di esecuzione di una wave e non entra nei giorni persona. Nessun altro parametro di wave inventato."
+ },
+ {
+  "step": "CR_ESTIMATE",
+  "kind": "NOT_CHECKED",
+  "text": "Fan-in non misurato con find_references (total): il moltiplicatore fan-in di PATTERNS §13 non è applicato. Il where-used statico non mostra chiamanti, ma chiamanti dinamici ed esterni non sono esclusi."
+ },
+ {
+  "step": "CR_ESTIMATE",
+  "kind": "NOT_CHECKED",
+  "text": "Il resolver runtime/resolve-plan.mjs della skill non è stato eseguito (A-13 senza shell): percorsi e scelte primarie vengono dal discover, le bande da PATTERNS.md §13 applicato a mano."
+ },
+ {
+  "step": "CR_ESTIMATE",
+  "kind": "ASSUMPTION",
+  "text": "FI_POSTING: il parametro dell'azione Post di I_JournalEntryTP (D_JournalEntryPostParameter) è notToBeReleasedStable on-premise (D) e BAPI_ACC_DOCUMENT_POST è C, quindi non c'è una classic API B: la scelta primaria resta A da confermare, con impegno 5–15 giorni persona (era 5–12). Che EML Post con quel parametro passi il controllo ABAP Cloud su S/4HANA 2025 on-premise non è verificato; il livello lo decide la revisione A-02."
+ },
+ {
+  "step": "CR_ESTIMATE",
+  "kind": "NOT_CHECKED",
+  "text": "FI_DUNNING_NOTES: stato di rilascio on-premise del parametro dell'azione Change di I_JournalEntryTP non letto; per analogia con il parametro di Post l'estremo alto è alzato a 12 giorni persona (era 10)."
+ },
+ {
+  "step": "CR_ESTIMATE",
+  "kind": "ASSUMPTION",
+  "text": "FI_CREDIT_EXPOSURE e SD_CREDIT_CHECK: I_CreditExposureItem (rilasciata, A, FIN-FSCM-CR) è la fonte dell'esposizione di credito; la mappa da KNKK SKFOR/SSOBL/SAUFT a CreditExposureCategory/ExposureAmount non è verificata. Impegno ridotto a 3–8 giorni persona ciascuna (era 4–10); per il job notturno si usano gli application job rilasciati (IF_APJ_*, CL_APJ_RT_API)."
+ },
+ {
+  "step": "CR_ESTIMATE",
+  "kind": "ASSUMPTION",
+  "text": "Attività preliminare abap2UI5 divisa in framework (1,5–3,5 giorni persona: abapGit, release in pacchetto trasportabile, classe handler, nodo SICF; ruoli e SAP_BASIS minimo non documentati) e addon abap2UI5-addons/ui-toolkit (0,5–1,5 giorni persona, per upload, download e popup di stampa); totale 2–5, una volta per sistema, fuori dalle unità. L'addon è considerato non installato (non cercato sul sistema)."
+ },
+ {
+  "step": "CR_ESTIMATE",
+  "kind": "NOT_CHECKED",
+  "text": "Stampa di etichette/spool tramite il popup di stampa dell'addon ui-toolkit (z2ui5_cl_utk_pop_print) non verificata: MM_MATERIAL_LABELS resta 4–8 giorni persona, confidenza bassa."
+ },
+ {
+  "step": "CR_ESTIMATE",
+  "kind": "NOT_CHECKED",
+  "text": "SD_OUTPUT_MONITOR: con Output Control la fonte rilasciata candidata è CL_APOC_OUTPUT_REQUEST_API (A), ma i suoi metodi e la lettura degli item in errore non sono verificati; nessuna CDS rilasciata delle richieste di output on-premise. Intervallo invariato 4–12, resta caso singolo."
+ },
+ {
+  "step": "CR_ESTIMATE",
+  "kind": "NOT_CHECKED",
+  "text": "Domande di documentazione rimaste aperte dopo CR_ESTIMATE, passate alla revisione A-02 (CC_POTENTIAL_REVIEW): stato on-premise del parametro dell'azione Change di I_JournalEntryTP (FI_DUNNING_NOTES); ammissibilità ABAP Cloud di EML Post su I_JournalEntryTP con D_JournalEntryPostParameter notToBeReleasedStable (FI_POSTING); metodi di CL_APOC_OUTPUT_REQUEST_API per gli item di output in errore (SD_OUTPUT_MONITOR)."
  }
 ]

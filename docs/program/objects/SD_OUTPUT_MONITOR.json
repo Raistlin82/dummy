@@ -239,6 +239,30 @@
       "why": "Spiega perché la UI del report va riprogettata e non solo la lettura dei dati.",
       "reread": false,
       "source": "letto dal ricercatore il 2026-12-10 (researcher-1 §3 e researcher-3 §1); riferimento a D_UI_REPORTS: da verificare nella pagina"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 — installazione per la produzione: https://github.com/abap2UI5/docs/blob/main/docs/get_started/quickstart.md (release: https://github.com/abap2ui5/abap2ui5/releases/)",
+      "says": "abapGit nel sistema; pull di una release (non main) in un pacchetto trasportabile «con Productive Usage»; classe handler che implementa if_http_service_extension e chiama z2ui5_cl_ui5_http_handler=>run (unico punto dove conta Standard/ABAP Cloud); nodo SICF nella Handler List, attivato e provato con «Test Service». Ruoli e SAP_BASIS minimo non documentati.",
+      "why": "la UI primaria dell'unità dipende dall'installazione per la produzione da parte di Basis: attività preliminare una volta per sistema (framework 1,5–3,5 gg), fuori dall'impegno dell'unità.",
+      "reread": false,
+      "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
+    },
+    {
+      "type": "CR",
+      "ref": "CL_APOC_OUTPUT_REQUEST_API — stato di rilascio on-premise (SAP_ABA, CA-GTF-OC); CDS I_OutputRequest / I_OutputRequestItem",
+      "says": "CL_APOC_OUTPUT_REQUEST_API released, Clean Core A; metodi e lettura degli item in errore NON verificati. Nessuna CDS rilasciata delle richieste di output on-premise trovata (solo I_FLDLOGSSHPTVOYOUTPUTREQUEST, non pertinente).",
+      "why": "con D_OUTPUT_MGMT = OUTPUT_CONTROL è la fonte rilasciata candidata del monitor; con NAST non c'è fonte: l'unità resta un caso singolo.",
+      "reread": false,
+      "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide — output solutions: https://marianfoo.github.io/DSAG-ABAP-Guide/forms/output-solutions/",
+      "says": "guida della comunità sulle soluzioni di output (solo estratto di ricerca).",
+      "why": "orientamento per la scelta tra Output Control e NAST.",
+      "reread": false,
+      "source": "ricercatore del passo CR_ESTIMATE (docs/program/research/CR_ESTIMATE-researcher.md), letto il 2026-12-10"
     }
   ],
   "reasoning": "NAST: C1 NOT_RELEASED, nessun successore dal sistema; I_NastOutputMessage e I_OutputRequest non trovate nel Cloudification Repository (CR_DISCOVER-researcher-1b-simplification.md §6). SI Output Control (nota 2228611). Riga ANY_TO_RESEARCH (999): evidenza mancante per le righe precedenti: Nessun successore rilasciato per NAST e la scelta dipende dall'adozione di Output Control: lavoro di una persona prima della wave. Segnali AEM per quando l'evidenza ci sarà: on-stack (stessa transazione S/4, dati locali, nessun utente non SAP). Nel livello raggiungibile resta A (to_confirm), mai C o D per il dubbio. Dopo la revisione: è un caso singolo anche dopo la decisione sulla gestione dell'output. Con Output Control la strada è tornare allo standard in due tempi (lavoro di una persona); restando su NAST non esiste né una vista rilasciata né una classic API. I punteggi di livello delle due riscritture sono ipotesi, non letture dello stato di rilascio.",
@@ -327,5 +351,22 @@
     "Decisione aperta sulla gestione dell'output (Output Control o NAST): senza di essa non c'è un successore su cui riscrivere.",
     "Uso reale non valutabile: l'oggetto è nel piano di uno strumento dell'analisi che lo esegue dinamicamente per farlo risultare usato nei dati d'uso; «nessun chiamante statico» non è prova né di uso né di non uso, e un uso rilevato nei dati d'uso non sarebbe uso reale (i dati vanno letti escludendo i job e l'utente di prova dello strumento)."
   ],
-  "review": null
+  "review": null,
+  "estimate": {
+    "step": "CR_ESTIMATE",
+    "primaryOption": "ON_STACK_LEVEL_A_ABAP2UI5",
+    "effortLowPd": 4,
+    "effortHighPd": 12,
+    "unitOfMeasure": "giorni persona",
+    "confidence": "bassa",
+    "cluster": "K6",
+    "clusterName": "Caso singolo (output NAST)",
+    "patternsRow": "Rewrite on-stack (2–20) con moltiplicatore UI + ricerca",
+    "basis": "scelta primaria A (classe ABAP Cloud + abap2UI5) ma per NAST non esiste una vista rilasciata né una classic API: ricerca della fonte (≈1–3 gg) + riscrittura con UI (≈3–6 gg) + margine per la dipendenza da D_OUTPUT_MGMT. Con OUTPUT_CONTROL l'adozione dello standard è un'attività di processo non stimata qui. Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, punto 4): nessuna CDS rilasciata delle richieste di Output Control on-premise; la classe CL_APOC_OUTPUT_REQUEST_API è rilasciata (A) on-premise (CA-GTF-OC), ma i suoi metodi e la lettura degli item in errore non sono verificati. Con OUTPUT_CONTROL sarebbe la fonte candidata; con NAST resta senza fonte: intervallo invariato 4–12, caso singolo.",
+    "excludes": "le attività delle decisioni comuni da cui dipende (D_ABAP_CLOUD_TARGET, D_UI_REPORTS, D_OUTPUT_MGMT); l'installazione di abap2UI5 per la produzione da parte di Basis (attività preliminare a parte nel riepilogo, 2–5 gg una volta per sistema); il collaudo dei responsabili di processo",
+    "rate": "cleancore.personDayRate non impostata: solo giorni persona",
+    "source": "docs/program/estimate/summary.md; PATTERNS.md §13",
+    "researchSource": "docs/program/research/CR_ESTIMATE-researcher.md",
+    "researchUpdate": "Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, punto 4): nessuna CDS rilasciata delle richieste di Output Control on-premise; la classe CL_APOC_OUTPUT_REQUEST_API è rilasciata (A) on-premise (CA-GTF-OC), ma i suoi metodi e la lettura degli item in errore non sono verificati. Con OUTPUT_CONTROL sarebbe la fonte candidata; con NAST resta senza fonte: intervallo invariato 4–12, caso singolo."
+  }
 }

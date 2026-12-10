@@ -548,3 +548,20 @@ Oggetti del package nel perimetro: 12; unità logiche con oggetto principale in 
 - LIVELLO DI PARTENZA CORRETTO: Unknown (era B, SUPERATO). Il programma non tocca oggetti SAP (solo sy-sysid/sy-mandt/sy-uname e WRITE). La regola «report classico con WRITE = B» non ha una fonte letta (il blog SAP definisce B come uso di classic API); la skill dà A solo con tecnologia ammessa e tocchi rilasciati, e l'ATC (0 oggetti processati) non ha misurato nulla → evidenza mancante = Unknown. Livello peggiore noto provvisorio: nessun tocco SAP noto (A se la tecnologia WRITE risulta ammessa, B se «classica»: da stabilire con l'ATC). Nessun impatto sul percorso (candidato al ritiro).
 - Volumi: CC_LEVEL_B scende a 2, CC_LEVEL_UNKNOWN sale a 5.
 - Segnali di non uso DEBOLI e non discriminanti: «nessun chiamante statico» vale per quasi tutto il perimetro (tutti i 28 report e le 15 classi applicative: sap-reads-summary §7) e non contribuisce; le date nei commenti non corrispondono alla storia delle versioni (unica versione del 2026-11-20, caricamento in blocco) e non sono prova; il controllo di sintassi passa per tutti. Segnali specifici veri: commento «test program - do not transport». L'elenco dei candidati è un'ipotesi da verificare nel decommissioning, non un esito.
+
+## Stima CR_ESTIMATE (impegno a intervalli, giorni persona)
+
+Aggiunta dal passo CR_ESTIMATE (A-13, skill sap-erp-clean-core-refactor in modalità estimate, bande di PATTERNS.md §13), senza nuove letture SAP: riusa il discover sopra. Stima sulla scelta primaria di ogni unità; un impegno alto non abbassa il livello. Tariffa (cleancore.personDayRate) non impostata: solo giorni persona. Somme del programma, metodo, ipotesi e attività preliminare abap2UI5 (fuori dalle unità) in docs/program/estimate/summary.md; la base di ogni intervallo è nel dossier dell'unità.
+
+| Unità | Cluster | Oggetti | Oggi → raggiungibile | Percorso | Scelta primaria | Impegno (gg persona) | Confidenza |
+|---|---|---|---|---|---|---|---|
+| OB_EDI_CATALOGUE | K7 · Candidati al ritiro (decommissioning) | 5 | C → Removed | ANY_TO_REMOVED | ANY_TO_REMOVED | 1–4 | bassa |
+| OB_OLD_PRICING | K7 · Candidati al ritiro (decommissioning) | 1 | C → Removed | ANY_TO_REMOVED | ANY_TO_REMOVED | 0,5–2 | media |
+| OB_UNUSED_RFC | K7 · Candidati al ritiro (decommissioning) | 1 | C → Removed | ANY_TO_REMOVED | ANY_TO_REMOVED | 1–3 | bassa |
+| OB_KONV_FIX_2014 | K7 · Candidati al ritiro (decommissioning) | 1 | D → Removed | ANY_TO_REMOVED | ANY_TO_REMOVED | 0,5–2 | media |
+| OB_MATNR_CONVERT | K7 · Candidati al ritiro (decommissioning) | 1 | C → Removed | ANY_TO_REMOVED | ANY_TO_REMOVED | 0,5–2 | media |
+| OB_MIGRATION_1999 | K7 · Candidati al ritiro (decommissioning) | 1 | C → Removed | ANY_TO_REMOVED | ANY_TO_REMOVED | 0,5–2 | media |
+| OB_STATUS_REPAIR | K7 · Candidati al ritiro (decommissioning) | 1 | C → Removed | ANY_TO_REMOVED | ANY_TO_REMOVED | 0,5–2 | media |
+| OB_TEST_JSB | K7 · Candidati al ritiro (decommissioning) | 1 | Unknown → Removed | ANY_TO_REMOVED | ANY_TO_REMOVED | 0,5–1 | media |
+| **Totale package** | | **12** | | | | **5–18** | |
+

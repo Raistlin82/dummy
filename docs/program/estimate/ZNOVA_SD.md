@@ -1254,3 +1254,33 @@ Oggetti del package nel perimetro: 22; unità logiche con oggetto principale in 
 
 **Correzione dopo la revisione indipendente (CR_DISCOVER-explain-abap-code.md):**
 - L'oggetto è nel piano di ZNOVA_USAGE_DRIVER (package ZNOVA_TOOLS, strumento NOVA escluso dal perimetro; chiamate dinamiche «affinché risultino usati» in SCMON/SUSG): «nessun chiamante statico» non è evidenza di uso reale né di non uso, e un uso rilevato da SCMON/SUSG su quest'oggetto non sarebbe uso reale (vedi D_USAGE_DATA).
+
+## Stima CR_ESTIMATE (impegno a intervalli, giorni persona)
+
+Aggiunta dal passo CR_ESTIMATE (A-13, skill sap-erp-clean-core-refactor in modalità estimate, bande di PATTERNS.md §13), senza nuove letture SAP: riusa il discover sopra. Stima sulla scelta primaria di ogni unità; un impegno alto non abbassa il livello. Tariffa (cleancore.personDayRate) non impostata: solo giorni persona. Somme del programma, metodo, ipotesi e attività preliminare abap2UI5 (fuori dalle unità) in docs/program/estimate/summary.md; la base di ogni intervallo è nel dossier dell'unità.
+
+| Unità | Cluster | Oggetti | Oggi → raggiungibile | Percorso | Scelta primaria | Impegno (gg persona) | Confidenza |
+|---|---|---|---|---|---|---|---|
+| SD_ORDER_READER | K1 · Già A: prova del livello, nessuna riscrittura | 1 | A → A | A_RETAIN | A_RETAIN | 0,1–0,5 | media |
+| SD_ORDER_DAO | K2 · Classi e moduli di lettura → viste CDS rilasciate | 1 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A | 2–4 | media |
+| SD_CUSTOMER | K2 · Classi e moduli di lettura → viste CDS rilasciate | 1 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A | 2–4 | media |
+| SD_DOC_FLOW | K2 · Classi e moduli di lettura → viste CDS rilasciate | 1 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A | 2–4 | media |
+| SD_TOP_CUSTOMERS | K2 · Classi e moduli di lettura → viste CDS rilasciate | 1 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A | 2–4 | media |
+| SD_PRICING | K2 · Classi e moduli di lettura → viste CDS rilasciate | 2 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A | 3–6 | media |
+| SD_ORDER_API | K3 · Scrittura o interfaccia tramite API rilasciata (EML su BO rilasciato, servizio) | 1 | B → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A | 3–8 | media |
+| SD_ORDER_PRICE_RFC | K3 · Scrittura o interfaccia tramite API rilasciata (EML su BO rilasciato, servizio) | 2 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A | 5–12 | bassa |
+| SD_DELIVERY_DUE | K4 · Report di lettura → classe ABAP Cloud + UI abap2UI5 | 1 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A_ABAP2UI5 | 3–5 | media |
+| SD_ORDER_ENTRY | K4 · Report di lettura → classe ABAP Cloud + UI abap2UI5 | 1 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A_ABAP2UI5 | 3–5 | media |
+| SD_ORDER_MONITOR | K4 · Report di lettura → classe ABAP Cloud + UI abap2UI5 | 1 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A_ABAP2UI5 | 3–6 | media |
+| SD_ORDER_STATUS | K4 · Report di lettura → classe ABAP Cloud + UI abap2UI5 | 1 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A_ABAP2UI5 | 3–6 | media |
+| SD_PRICE_LIST | K4 · Report di lettura → classe ABAP Cloud + UI abap2UI5 | 2 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A_ABAP2UI5 | 3–7 (era 4–8, dopo le risposte del ricercatore) | bassa |
+| SD_PRICING_REPORT | K4 · Report di lettura → classe ABAP Cloud + UI abap2UI5 | 1 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A_ABAP2UI5 | 3–6 | media |
+| SD_CREDIT_CHECK | K4 · Report di lettura → classe ABAP Cloud + UI abap2UI5 | 1 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A_ABAP2UI5 | 3–8 (era 4–10, dopo le risposte del ricercatore) | bassa |
+| SD_BILLING_RUN | K5 · Report che scrivono dati SAP → EML su BO rilasciato + UI abap2UI5 | 2 | D → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A_ABAP2UI5 | 5–12 | bassa |
+| SD_ORDER_UPLOAD | K5 · Report che scrivono dati SAP → EML su BO rilasciato + UI abap2UI5 | 1 | C → A | ON_STACK_LEVEL_A | ON_STACK_LEVEL_A_ABAP2UI5 | 5–12 | bassa |
+| SD_OUTPUT_MONITOR | K6 · Caso singolo (output NAST) | 1 | C → A | ANY_TO_RESEARCH | ON_STACK_LEVEL_A_ABAP2UI5 | 4–12 | bassa |
+| SD_CHECK_ORDER_EXIT | K7 · Candidati al ritiro (decommissioning) | 1 | C → Removed | ANY_TO_REMOVED | ANY_TO_REMOVED | 1–3 | bassa |
+| **Totale package** | | **23** | | | | **55,1–124,5** | |
+
+Aggiornamento dopo le risposte del ricercatore (docs/program/research/CR_ESTIMATE-researcher.md, lette il 2026-12-10): intervalli rivisti per SD_PRICE_LIST, SD_CREDIT_CHECK; motivi nel dossier di ogni unità e in docs/program/estimate/summary.md.
+
