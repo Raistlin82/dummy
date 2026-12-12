@@ -1,70 +1,12 @@
 {
   "mcpServers": {
-    "btp-administration": {
-      "type": "http",
-      "url": "https://sso.mcp.btp.cloud.sap/mcp",
-      "oauth": {
-        "clientId": "e789ba01-5612-47ee-bfe7-79e26411c1ca"
-      }
-    },
-    "drawio": {
-      "command": "npx",
-      "args": ["-y", "@drawio/mcp@1.12.0"],
-      "env": {
-        "DRAWIO_BASE_URL": "${DRAWIO_BASE_URL:-https://app.diagrams.net/}"
-      }
-    },
-    "exa": {
-      "type": "http",
-      "url": "https://mcp.exa.ai/mcp"
-    },
     "sap-docs": {
       "type": "http",
       "url": "https://mcp-sap-docs.marianzeis.de/mcp"
     },
-    "adt": {
-      "type": "http",
-      "url": "http://localhost:${ADT_MCP_PORT:-2234}/mcp",
-      "headers": {
-        "Authorization": "Bearer ${ADT_MCP_TOKEN}"
-      }
-    },
-    "lisa": {
-      "command": "npx",
-      "args": ["-y", "@lisa-mcp/server@0.9.5"],
-      "env": {
-        "MCP_TRANSPORT": "stdio",
-        "SAP_URL": "${SAP_URL:-}",
-        "SAP_CLIENT": "${SAP_CLIENT:-100}",
-        "SAP_USERNAME": "${SAP_USER:-}",
-        "SAP_PASSWORD": "${SAP_PASSWORD:-}",
-        "SAP_I18N_SERVICE_PATH": "${SAP_I18N_SERVICE_PATH:-/sap/bc/http/sap/zi18n_service}"
-      }
-    },
     "nova-arc-1": {
       "type": "http",
       "url": "https://nova-dev-org-arc1-s4d-arc1-mcp-server.cfapps.eu10-005.hana.ondemand.com/mcp"
-    },
-    "nova-arc-1-source": {
-      "command": "npx",
-      "args": ["-y", "github:Raistlin82/arc-1-fork#e032cdcffe6a"],
-      "env": {
-        "SAP_URL": "${SAP_SOURCE_URL:-}",
-        "SAP_CLIENT": "${SAP_SOURCE_CLIENT:-100}",
-        "SAP_USER": "${SAP_SOURCE_USER:-}",
-        "SAP_PASSWORD": "${SAP_SOURCE_PASSWORD:-}",
-        "SAP_ALLOW_WRITES": "false",
-        "SAP_ALLOW_TRANSPORT_WRITES": "false",
-        "SAP_ALLOW_GIT_WRITES": "false",
-        "SAP_ALLOW_DATA_PREVIEW": "${SAP_SOURCE_ALLOW_DATA_PREVIEW:-true}",
-        "SAP_ALLOW_FREE_SQL": "${SAP_SOURCE_ALLOW_FREE_SQL:-true}",
-        "ARC1_SERVER_NAME": "nova-arc-1-source",
-        "SAP_DENY_ACTIONS": "SAPDiagnose.odata_perf"
-      }
-    },
-    "sap-developers": {
-      "type": "http",
-      "url": "https://developers.sap.com/mcp/search"
     }
   }
 }

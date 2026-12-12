@@ -1,0 +1,117 @@
+{
+  "$schema": "https://github.com/Raistlin82/nova-app-builder-skill/skills/nova-sap-store-materials/references/store-materials.schema.json",
+  "schemaVersion": 1,
+  "product": {
+    "name": "<Product name>",
+    "slug": "product-slug",
+    "vendor": "Key2",
+    "vendorLegal": "Key to Business S.r.l.",
+    "tagline": "People beyond AI",
+    "documentVersion": "1.0",
+    "date": "2026-01-01"
+  },
+  "contacts": { "email": "management.sap@key2.it", "website": "www.key2.it" },
+  "output": { "dir": "pdf", "preview": "../../.store-materials/preview" },
+  "sapSolutions": [
+    { "name": "<SAP solution>", "role": "<what the product does with it, and in which steps>" },
+    { "name": "Not required", "notRequired": true, "role": "<SAP services a customer might expect and does not need>" }
+  ],
+  "walkthrough": {
+    "screenshots": "screenshots",
+    "parts": { "C": "Configure", "M": "Monitor" },
+    "cover": {
+      "kicker": "<Product name> · by Key2",
+      "title": "Solution walkthrough:\nfrom <start> to <result>",
+      "lead": "<How a customer does what, step by step, as their administrator sees it.>",
+      "imagesNote": [
+        "**What the screenshots are.** <Which application, in which environment, captured when; demonstration data, no customer and no personal data; what was blanked; nothing added.>"
+      ]
+    },
+    "solution": {
+      "title": "What runs where, and which SAP solutions it works with",
+      "diagram": "../architecture/<product>-L0.png",
+      "caption": "<One paragraph on the components of the diagram.>"
+    },
+    "setup": {
+      "title": "The scenario, and the one-time setup the screenshots start from",
+      "columns": [
+        [{ "h": "<Scenario>" }, { "p": "<The business case the walkthrough follows.>" }],
+        [{ "h": "Done once, before the configuration" }, { "steps": ["<step>", "<step>"] }, { "small": "Each step is in the product documentation: <which guide>." }]
+      ]
+    },
+    "steps": [
+      {
+        "part": "C",
+        "title": "<What the user does>",
+        "image": "01-<screen>.png",
+        "intro": "<Why this screen, in one or two sentences.>",
+        "markers": [[400, 120, "<What marker 1 points at, and why it matters to the customer.>"]]
+      }
+    ],
+    "trace": {
+      "title": "What the administrator configured, and where it is seen",
+      "columns": ["Configured in <Product name>", "Where it is seen"],
+      "rows": [["<setting> (step 1)", "<where> (step N)"]]
+    },
+    "notShown": {
+      "text": "<What the document leaves out, with reasons that hold regardless: standard SAP functions set up as SAP documents them; the deployment guide.>"
+    }
+  },
+  "marketing": {
+    "footer": "KEY2BUSINESS · <PRODUCT NAME>",
+    "brief": {
+      "page1": {
+        "eyebrow": "<Area · SAP solution>",
+        "subhead": "<The promise in one sentence, with the SAP solution as ==highlight==.>",
+        "lead": "<One sentence on what the customer avoids.>",
+        "challenge": { "text": "<The customer's problem today.>" },
+        "does": { "items": [{ "title": "<First>", "text": "<…>" }, { "title": "<Second>", "text": "<…>" }, { "title": "<Third>", "text": "<…>", "highlight": true }] }
+      },
+      "page2": {
+        "how": { "title": "<How it works, in a title>", "stages": [{ "code": "SRC", "label": "<…>", "caption": "<…>" }, { "code": "SAP", "label": "<…>", "caption": "<…>" }] },
+        "benefits": { "items": ["<benefit>", "<benefit>", "<benefit>", "<benefit>"] },
+        "needs": { "tags": ["<SAP solution>", { "text": "<optional service> · optional", "tone": "amber" }] },
+        "cta": { "title": "<The invitation.>" }
+      }
+    },
+    "architecture": {
+      "title": "<Product name>",
+      "subtitle": "<Who runs what, in one sentence.>",
+      "lanes": [
+        { "label": "Your SAP system", "boxes": [{ "title": "<SAP solution>" }] },
+        { "label": "Your SAP BTP subaccount", "highlight": true, "boxes": [{ "title": "<Product>", "detail": "<what it does>", "big": true }] },
+        { "label": "Your target", "boxes": [{ "title": "<target>" }] }
+      ],
+      "flows": [["<interface>"], ["<interface>"]],
+      "caption": "<One paragraph on the data flow.>"
+    },
+    "security": {
+      "title": "<Data protection in one sentence>",
+      "lead": "<Where the customer's data and credentials stay.>",
+      "principles": [
+        { "eyebrow": "<Principle>", "title": "<…>", "text": "<…>" },
+        { "eyebrow": "<Principle>", "title": "<…>", "text": "<…>" }
+      ],
+      "identity": { "text": "<How users sign in and how roles are assigned.>" }
+    }
+  },
+  "decks": {
+    "overview": {
+      "title": "<Product name> · Product overview",
+      "slides": [
+        { "type": "cover", "eyebrow": "Product overview", "title": "<Product name>", "subtitle": "<The promise.>" },
+        { "type": "closing", "eyebrow": "Talk to us", "title": "<The invitation.>" }
+      ]
+    }
+  },
+  "store": {
+    "listing": {
+      "solutionName": "<Product name>",
+      "headline": "<Business value, at most 90 characters>",
+      "shortDescription": "<At least 150 characters: benefits, capabilities, how it integrates with SAP, without repeating the name.>",
+      "worksWith": ["<SAP solution>"]
+    },
+    "uploads": { "architectureDiagrams": ["../architecture/<product>-L0.png"] }
+  },
+  "checks": { "personalNames": [], "allowedEmails": [], "screenshotMinWidth": 1600 }
+}

@@ -20,7 +20,9 @@
  *           under docs/program/: system-info.md, perimeter.md, register.json (else objects.json), usage.md,
  *           retirement.md, modifications.md, the latest worklist/<date>.json ({ variant, variantSource, findings:
  *           [{ object, package, check, message, priority, quickfix, note }] }, or the array of the findings alone),
- *           estimate/summary.md, volumes.json and diagrams/as-is-*.png. A section whose data are missing says which
+ *           estimate/summary.md, volumes.json, simplification-items.json (CC_UPGRADE_SIMPL_ITEMS, in every adaptation:
+ *           the items of the target release in a conversion, those between the two releases with the upgrade), with the
+ *           upgrade changed-sap-objects.json, and diagrams/as-is-*.png. A section whose data are missing says which
  *           file is missing and which step writes it: it is never left empty and nothing is invented.
  * patterns  writes one <pattern>.md per correction pattern, and the index README.md, beside the file the runtime
  *           writes (wolf pattern-docs), --file:
@@ -38,11 +40,14 @@
  *           (one row per measurement, as DevelopmentVolumeHistory keeps them; "wave" is the title of the wave that
  *           measured it, null for the program), the register at the start (register.json) and at the end
  *           (register-final.json), each wave's <folder>/docs/report.md, docs/lessons.md and docs/patterns/patterns.json,
- *           backlog-clean-core.md, governance.md, atc-governance.md and the diagrams.
+ *           backlog-clean-core.md, governance.md, atc-governance.md and the diagrams; in an adaptation what remains says
+ *           how each simplification item of the start was handled (simplification-items.json against register-final.json).
  * deliver   makes the Word and the PDF of a Markdown document in docs/deliverables/, with the brand of the team
  *           (docs/brand/brand.json, as the guides): a cover with title, program, date and version, header and footer,
  *           headings, paragraphs, lists, tables, code, images and bold. The PDF needs LibreOffice (soffice): without it
  *           one line says so and the Word is still made. Needs once: npm ci --prefix <skill>/scripts/guide.
+ *           The client report of an analysis above 150 units is in volumes (client-report-<area>.md, lotto 6, D5):
+ *           delivering client-report.md delivers every volume, and --check checks them all.
  *
  * The parts written by a person or by the agent are between <!-- author:<name>:start --> and <!-- author:<name>:end -->.
  * --check writes nothing: the document is there, has every section of its index, no section and no part between
@@ -52,18 +57,22 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, realpathSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
+import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import { VIEWS } from './program-diagrams.mjs'
 import { FILES, LEVELS, MODIFICATIONS, NO_PACKAGE, RETIRING, USAGES, firstAndLast, loadRegister, normalizeVolumes, packagesOf,
-  perimeterOf, programOf, readJson, readText, recorded, shareAB, statsOf } from './lib/program-data.mjs'
+  perimeterOf, programEstimate, programOf, readJson, readText, recorded, releaseName, shareAB, statsOf } from './lib/program-data.mjs'
+import { assembleReport, glossaryOf, reportData, reportWriter } from './lib/program-report.mjs'
+import { asIsChapters, finalChapters } from './lib/program-start-end.mjs'
 
 export const LANGUAGES = ['it', 'en']
 /** The parts of each document a person or the agent writes, by the number of their section. */
+// the client reports (PO 5/12/2026, giro 10): the start and the end of a program on the model of the report of the analysis
 export const AUTHORED = {
-  'as-is': { summary: 1, recommendations: 1, risks: 10, limits: 12 },
-  final: { summary: 1, deviations: 5, lessons: 8 }
+  'as-is': { summary: 1, method: 2, roadmap: 8, risks: 12, limits: 13 },
+  final: { summary: 1, method: 2, deviations: 7, risks: 11, lessons: 12, limits: 13 }
 }
-const DOCUMENTS = { 'as-is': 'docs/program/as-is.md', final: 'docs/program/final-report.md' }
+const DOCUMENTS = { 'as-is': 'docs/program/as-is.md', final: 'docs/program/final-report.md', 'dm-plan': 'docs/program/dm-plan.md', 'decom-proposal': 'docs/program/decom-proposal.md' }
 
 // ---- the words of the documents: Italian and English side by side, so the two say the same things
 
@@ -100,6 +109,7 @@ const NAMES = {
     en: { landscape: 'Landscape of the program', 'custom-code-map': 'Custom code map', waves: 'Waves of the program', 'clean-core': 'Clean Core levels by package' }
   }
 }
+// the sections the AS-IS and the final report had before the client reports: now their appendix (D2), in this order
 const INDEX = {
   'as-is': {
     it: ['Sintesi per chi decide', 'Sistema, release e landscape', 'Perimetro e registro degli oggetti', 'Uso reale e candidati al ritiro',
@@ -149,16 +159,22 @@ export function authoredOf(text) {
 const withoutComments = text => String(text).replace(/<!--[\s\S]*?-->/g, '')
 
 /** What the two kinds of documents share: the language, the missing data, the parts between markers. */
-function writer(lang, kept) {
+function writer(lang, kept, planned = null) {
   const t = (it, en) => lang === 'it' ? it : en
   const missing = []
   return {
     t, missing,
-    /** A datum that is missing: the sentence for its section, and a line for the last one. */
+    /**
+     * A datum that is missing: the sentence for its section, and a line for the last one. A step the playbook of the
+     * program does not have (`planned`, null outside an installation) writes nothing, so its datum is not asked: the usage
+     * data of production and the analysis of the modifications are asked questions (PO 3/12/2026, «No» by default)
+     */
     miss(what, file, step) {
+      if (planned && step && !planned.has(step))
+        return t(`Non richiesto: questo programma non raccoglie ${what}.`, `Not asked: this program does not collect ${what}.`)
       missing.push({ what, file, step })
-      return t(`Questo dato manca: ${what}. Lo scrive il passo \`${step}\`, nel file \`${file}\`.`,
-        `This datum is missing: ${what}. The step \`${step}\` writes it, in the file \`${file}\`.`)
+      // in words for the client (R1 of the E2E round): the file and the step only in the log and in the check
+      return t(`Questo dato manca: ${what}.`, `This datum is missing: ${what}.`)
     },
     /** A part a person or the agent writes: what is there stays. */
     part(key, hint) {
@@ -171,10 +187,14 @@ function writer(lang, kept) {
     packageName: name => name === NO_PACKAGE ? t('(senza package)', '(without package)') : name
   }
 }
-const assemble = (kind, lang, title, program, intro, sections, t) => [
+// a program with a release upgrade says it in the title of its documents, with the two releases (PO 30/11/2026, decision c)
+const assemble = (kind, lang, title, program, intro, sections, t, upgrade = null) => [
   `<!-- program-docs.mjs ${kind} · ${lang} · ${t('il testo tra i marcatori author resta a una nuova esecuzione, il resto è riscritto dai dati',
     'the text between the author markers is kept at a new run, the rest is written again from the data')} -->`,
-  `# ${title}`, ...(program ? [`**${t('Programma', 'Program')}:** ${program}`] : []), intro,
+  `# ${title}${upgrade ? ` · ${t('Upgrade di release', 'Release upgrade')}` : ''}`,
+  ...(program ? [`**${t('Programma', 'Program')}:** ${program}`] : []),
+  ...(upgrade ? [`**${t('Upgrade di release', 'Release upgrade')}:** ${t('da', 'from')} ${releaseName(upgrade.from)} ${t('a', 'to')} ${releaseName(upgrade.to)}`] : []),
+  intro,
   ...sections.flatMap((body, n) => [`## ${n + 1}. ${INDEX[kind][lang][n]}`, body.filter(Boolean).join('\n\n')])
 ].join('\n\n') + '\n'
 
@@ -205,14 +225,19 @@ function diagramImages(root, mode, view) {
     .sort((a, b) => (Number(/-(\d+)\.png$/.exec(a)?.[1]) || 0) - (Number(/-(\d+)\.png$/.exec(b)?.[1]) || 0))
   return pages.map(f => `diagrams/${f}`)
 }
-const levelCells = (counts, w) => [...LEVELS.map(level => counts[level]), counts.none, shareAB(counts) === null ? w.t('n.r.', 'n.r.') : `${shareAB(counts)}%`]
+// an adaptation shows the levels without the share A+B (PO 30/11/2026)
+const levelCells = (counts, w, keep = false) => [...LEVELS.map(level => counts[level]), counts.none,
+  ...(keep ? [] : [shareAB(counts) === null ? w.t('n.r.', 'n.r.') : `${shareAB(counts)}%`])]
 const sumOf = (list, key) => list.reduce((sum, item) => sum + (item[key] ?? 0), 0)
 
 // ---- the AS-IS analysis
 
 /** The AS-IS analysis of a program as Markdown: { text, missing }. `existing` is the document as it is, for its authored parts. */
 export function asIsDocument({ root = '.', lang = 'it', program, existing } = {}) {
-  const w = writer(lang, authoredOf(existing))
+  const r = reportWriter({ lang, existing, doc: 'as-is', planned: plannedSteps(root) })
+  const w = writer(lang, r.kept, plannedSteps(root))
+  // one list of the missing data and one set of the authored parts, for the chapters and for the appendix
+  Object.assign(w, { miss: r.miss, missing: r.missing, part: r.part })
   const { t } = w
   const at = file => resolve(root, file)
   const register = loadRegister(root)
@@ -224,13 +249,13 @@ export function asIsDocument({ root = '.', lang = 'it', program, existing } = {}
   const title = program ?? programOf(root).title ?? volumes?.program?.title ?? null
   const type = programOf(root).type ?? volumes?.program?.type ?? null
   const file = name => readText(at(`docs/program/${name}`))
-  const detail = (text, source) => [t(`Il dettaglio che segue è quello rilevato nel file \`${source}\`.`, `The detail that follows is the one recorded in the file \`${source}\`.`), embed(text, 3)]
+  const detail = (text, source) => [t('Il dettaglio che segue è quello rilevato durante l\'analisi.', 'The detail that follows is the one recorded during the analysis.'), embed(text, 3)]
   const noRegister = () => w.miss(t('il registro degli oggetti del programma', 'the register of the objects of the program'), FILES.register, 'CC_PERIMETER')
 
   // 2. system, release and landscape
   const systemInfo = file('system-info.md')
-  const system = systemInfo ? [t('Il sistema del programma, la sua release e i sistemi collegati sono quelli rilevati dal passo `CC_SYSTEM_READY`.',
-    'The system of the program, its release and the connected systems are those recorded by the step `CC_SYSTEM_READY`.'), embed(systemInfo, 3)]
+  const system = systemInfo ? [t('Il sistema del programma, la sua release e i sistemi collegati sono quelli rilevati nella preparazione del sistema.',
+    'The system of the program, its release and the connected systems are those recorded when the system was prepared.'), embed(systemInfo, 3)]
     : [w.miss(t('il sistema del programma, la sua release e il landscape', 'the system of the program, its release and the landscape'), FILES.systemInfo, 'CC_SYSTEM_READY')]
 
   // 3. perimeter and register
@@ -240,8 +265,8 @@ export function asIsDocument({ root = '.', lang = 'it', program, existing } = {}
     const outside = objects.filter(o => MODIFICATIONS.has(o.type))
     scope.push(t(`Il registro degli oggetti del programma conta **${total.objects}** oggetti in **${packages.size}** package.`,
       `The register of the objects of the program counts **${total.objects}** objects in **${packages.size}** packages.`) +
-      (outside.length ? ' ' + t(`Fuori dal perimetro tiene anche le modifiche al codice SAP (${outside.filter(o => o.type === 'MOD').length}) e le note SAP (${outside.filter(o => o.type === 'NOTE').length}), descritte nella sezione 5.`,
-        `Outside the perimeter it also keeps the modifications of SAP code (${outside.filter(o => o.type === 'MOD').length}) and the SAP Notes (${outside.filter(o => o.type === 'NOTE').length}), described in section 5.`) : ''))
+      (outside.length ? ' ' + t(`Fuori dal perimetro tiene anche le modifiche al codice SAP (${outside.filter(o => o.type === 'MOD').length}) e le note SAP (${outside.filter(o => o.type === 'NOTE').length}), descritte nella sezione A.4.`,
+        `Outside the perimeter it also keeps the modifications of SAP code (${outside.filter(o => o.type === 'MOD').length}) and the SAP Notes (${outside.filter(o => o.type === 'NOTE').length}), described in section A.4.`) : ''))
     if (Object.keys(total.status).length) scope.push(`### ${t('Oggetti per stato', 'Objects by status')}`,
       table([t('Stato', 'Status'), t('Oggetti', 'Objects')], Object.keys(NAMES.status[lang]).filter(s => total.status[s]).map(s => [NAMES.status[lang][s], total.status[s]]), [1]))
     const types = new Map()
@@ -326,12 +351,16 @@ export function asIsDocument({ root = '.', lang = 'it', program, existing } = {}
 
   // 7. Clean Core levels at the start
   const levels = []
+  // the levels without the share A+B wherever the program only keeps its level: never in the Clean Core program
+  const keep = !!type && type !== 'CC_REFACTOR_PROGRAM'
   if (register && recorded(total.levelStart)) levels.push(
-    t('Il livello Clean Core di partenza di ogni oggetto viene dai finding dell\'ATC. La quota A+B è calcolata sugli oggetti con un livello.',
-      'The Clean Core level of each object at the start comes from the findings of the ATC. The share A+B is computed on the objects with a level.'),
-    table([t('Package', 'Package'), t('Oggetti', 'Objects'), 'A', 'B', 'C', 'D', t('Non determinato', 'Not determined'), t('Non rilevato', 'Not recorded'), 'A+B'],
-      [...[...packages.values()].map(p => [w.packageName(p.package), p.objects, ...levelCells(p.levelStart, w)]),
-        [t('**Totale**', '**Total**'), `**${total.objects}**`, ...levelCells(total.levelStart, w).map(v => `**${v}**`)]], [1, 2, 3, 4, 5, 6, 7, 8]))
+    keep ? t('Il livello Clean Core di partenza di ogni oggetto viene dai finding dell\'ATC. L\'adeguamento non deve peggiorarlo.',
+      'The Clean Core level of each object at the start comes from the findings of the ATC. The adaptation must not make it worse.')
+      : t('Il livello Clean Core di partenza di ogni oggetto viene dai finding dell\'ATC. La quota A+B è calcolata sugli oggetti con un livello.',
+        'The Clean Core level of each object at the start comes from the findings of the ATC. The share A+B is computed on the objects with a level.'),
+    table([t('Package', 'Package'), t('Oggetti', 'Objects'), 'A', 'B', 'C', 'D', t('Non determinato', 'Not determined'), t('Non rilevato', 'Not recorded'), ...(keep ? [] : ['A+B'])],
+      [...[...packages.values()].map(p => [w.packageName(p.package), p.objects, ...levelCells(p.levelStart, w, keep)]),
+        [t('**Totale**', '**Total**'), `**${total.objects}**`, ...levelCells(total.levelStart, w, keep).map(v => `**${v}**`)]], keep ? [1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5, 6, 7, 8]))
   else levels.push(register ? w.miss(t('il livello Clean Core di partenza degli oggetti', 'the Clean Core level of the objects at the start'), FILES.register,
     type === 'CC_REFACTOR_PROGRAM' ? 'CR_DISCOVER' : 'CC_ATC_RUN') : noRegister())
 
@@ -339,14 +368,16 @@ export function asIsDocument({ root = '.', lang = 'it', program, existing } = {}
   const estimate = []
   const summary = file('estimate/summary.md')
   if (summary) {
-    const effort = ['EFFORT_LOW_PD', 'EFFORT_HIGH_PD'].map(m => firstAndLast(volumes?.history ?? [], m)?.first.value ?? null)
-    estimate.push(t('La stima del refactoring Clean Core viene dalla somma per cluster e per livello del passo `CR_ESTIMATE`.',
-      'The estimate of the Clean Core refactoring comes from the sum by cluster and by level of the step `CR_ESTIMATE`.') +
+    // the estimate of the program, the same as the chapters (N4 of the independent review of round 10): the latest
+    const { low: estimateLow, high: estimateHigh } = programEstimate(volumes?.history ?? [])
+    const effort = [estimateLow, estimateHigh]
+    estimate.push((type === 'CC_S4_PROGRAM' ? t('La stima dell\'adeguamento viene dai rilievi per classe.', 'The estimate of the adaptation comes from the findings by class.')
+      : t('La stima del refactoring Clean Core viene dalla somma per cluster e per livello.', 'The estimate of the Clean Core refactoring comes from the sum by cluster and by level.')) +
       (effort[0] !== null && effort[1] !== null ? ' ' + t(`Nei volumi del programma l'effort stimato va da ${w.number(effort[0])} a ${w.number(effort[1])} giorni-persona.`,
         `In the volumes of the program the estimated effort goes from ${w.number(effort[0])} to ${w.number(effort[1])} person-days.`) : ''), embed(summary, 3))
-  } else estimate.push((type === 'CC_S4_PROGRAM' ? t('Un programma di adeguamento a SAP S/4HANA non stima il refactoring Clean Core: la stima appartiene al programma di refactoring dello stesso sistema. ',
-    'A program that adapts to SAP S/4HANA does not estimate the Clean Core refactoring: the estimate belongs to the refactoring program of the same system. ') : '') +
-    w.miss(t('la stima a intervalli del refactoring Clean Core', 'the estimate by ranges of the Clean Core refactoring'), 'docs/program/estimate/summary.md', 'CR_ESTIMATE'))
+  // an adaptation has no step that estimates the refactoring: no missing datum, only why (PO 30/11/2026, D6)
+  } else estimate.push(type === 'CC_S4_PROGRAM' ? w.miss(t('il dettaglio della stima dell\'adeguamento', 'the detail of the estimate of the adaptation'), 'docs/program/estimate/summary.md', 'CC_TRIAGE')
+    : w.miss(t('la stima a intervalli del refactoring Clean Core', 'the estimate by ranges of the Clean Core refactoring'), 'docs/program/estimate/summary.md', 'CR_ESTIMATE'))
 
   // 9. the scopes of the program (docs/wolf/27): those it chose, the list of each one, the others outside its perimeter
   const scopes = scopesSection({ root, w, lang, chosen: programOf(root).scopes })
@@ -357,7 +388,7 @@ export function asIsDocument({ root = '.', lang = 'it', program, existing } = {}
     const images = diagramImages(root, 'as-is', view)
     if (images.length) diagrams.push(`### ${NAMES.view[lang][view]}`, ...images.map(image => `![${NAMES.view[lang][view]}](${image})`))
     else if (existsSync(at(`docs/program/diagrams/as-is-${view}.drawio`))) diagrams.push(`### ${NAMES.view[lang][view]}`,
-      w.miss(t(`l'immagine del diagramma \`diagrams/as-is-${view}.drawio\`, che si apre in draw.io`, `the image of the diagram \`diagrams/as-is-${view}.drawio\`, which opens in draw.io`),
+      w.miss(t(`l'immagine del diagramma «${NAMES.view[lang][view]}» (il diagramma c'è, da aprire in draw.io)`, `the image of the diagram "${NAMES.view[lang][view]}" (the diagram is there, to open in draw.io)`),
         `docs/program/diagrams/as-is-${view}.png`, 'CC_ARCH_DIAGRAMS'))
     else diagrams.push(`### ${NAMES.view[lang][view]}`, w.miss(t(`il diagramma «${NAMES.view[lang][view]}»`, `the diagram "${NAMES.view[lang][view]}"`),
       `docs/program/diagrams/as-is-${view}.drawio`, 'CC_ARCH_DIAGRAMS'))
@@ -365,24 +396,34 @@ export function asIsDocument({ root = '.', lang = 'it', program, existing } = {}
   if (diagrams.some(line => line.startsWith('!['))) diagrams.unshift(t('I diagrammi sono generati dai dati del programma e controllati contro di essi.',
     'The diagrams are generated from the data of the program and checked against them.'))
 
-  // 12. what could not be detected: every missing datum of the sections above
-  const limits = [w.missing.length ? t('I dati che seguono non sono nel repository del programma. Per ognuno sono indicati il file atteso e il passo che lo scrive.',
-    'The data that follow are not in the repository of the program. For each one the expected file and the step that writes it are named.')
-    : t('Tutti i dati previsti dall\'indice sono nel repository del programma.', 'All the data the index asks for are in the repository of the program.'),
-  w.missing.map(m => `- ${m.what[0].toUpperCase()}${m.what.slice(1)}: \`${m.file}\` (${t('passo', 'step')} \`${m.step}\`).`).join('\n'),
-  w.part('limits', t('Perché i dati qui sopra mancano, e che cosa non si è potuto rilevare per altre ragioni: lo scrive chi ha condotto l\'analisi.',
-    'Why the data above are missing, and what could not be detected for other reasons: written by who carried out the analysis.'))]
+  // ---- the client report (PO 5/12/2026, D1, D2, D8-D11): the chapters on the model of the analysis, the sections above
+  // as the appendix
+  const upgrade = programOf(root).upgrade
+  const upgradeShown = upgrade ? { from: releaseName(upgrade.from), to: releaseName(upgrade.to) } : null
+  const { sections, atc, checks } = asIsChapters({ root, lang, r, data: { register, objects, packages, total, worklist, volumes, upgrade: upgradeShown, packageName: w.packageName, type },
+    old: { noRegister, diagrams, scopeRows: scopes.rows, risks: () => w.part('risks', t('I rischi e i punti ancora aperti, ognuno con chi lo deve chiudere.', 'The risks and the points still open, each with who has to close it.')) } })
+  sections.push({ title: t('Ipotesi e punti non verificati', 'Assumptions and points not verified'), body: limitsOf(w, t) })
+  sections.push({ title: t('Glossario', 'Glossary'), body: [glossaryOf('adapt', lang)] })
+  const appendix = [[system, 1], [scope, 2], [usage, 3], [mods, 4], [findings, 5], [levels, 6], [scopes.body, 8], [estimate, 7]]
+    .map(([body, n]) => ({ title: n === 7 ? t('Dettaglio della stima', 'Detail of the estimate') : INDEX['as-is'][lang][n], body }))
+  const docTitle = `${t('Analisi della situazione di partenza', 'Starting point analysis')}${upgrade ? ` · ${t('Upgrade di release', 'Release upgrade')}` : ''}`
+  const text = assembleReport({ kind: 'as-is', lang, title: docTitle, program: title,
+    intro: [upgrade ? `**${t('Upgrade di release', 'Release upgrade')}:** ${t('da', 'from')} ${releaseName(upgrade.from)} ${t('a', 'to')} ${releaseName(upgrade.to)}` : '',
+      t('Questo documento descrive la situazione di partenza del codice custom, prima del piano delle wave. Le tabelle, i numeri e i grafici vengono dai dati del programma; i dati tecnici sono in appendice.',
+        'This document describes the situation of the custom code at the start, before the plan of the waves. The tables, the numbers and the charts come from the data of the program; the technical data are in the appendix.')].filter(Boolean).join('\n\n'),
+    sections, appendix })
+  const data = reportData(r, { kind: 'as-is', title: docTitle, inputs: { register: register ?? null, worklist: worklist ?? null, volumes: volumes ?? null, atc: atc?.solutions ?? null } })
+  return { text, missing: w.missing, data, index: sections.map(x => x.title), appendix: appendix.map(x => x.title), authored: r.authored, atc, checks }
+}
 
-  const text = assemble('as-is', lang, t('Analisi AS-IS del codice custom', 'AS-IS analysis of the custom code'), title,
-    t('Questo documento descrive la situazione di partenza del codice custom, prima del piano delle wave. Le tabelle e i numeri vengono dai dati del programma. La sintesi, le raccomandazioni e i rischi sono scritti da chi ha condotto l\'analisi.',
-      'This document describes the situation of the custom code at the start, before the plan of the waves. The tables and the numbers come from the data of the program. The summary, the recommendations and the risks are written by who carried out the analysis.'),
-    [[w.part('summary', t('La sintesi per chi decide: lo stato del codice custom in poche frasi, con i numeri che contano.', 'The summary for who decides: the state of the custom code in a few sentences, with the numbers that matter.')),
-      `### ${t('Raccomandazioni', 'Recommendations')}`,
-      w.part('recommendations', t('Le raccomandazioni: che cosa conviene fare, in quale ordine.', 'The recommendations: what is worth doing, in which order.'))],
-    system, scope, usage, mods, findings, levels, estimate, scopes,
-    [w.part('risks', t('I rischi e i punti ancora aperti, ognuno con chi lo deve chiudere.', 'The risks and the points still open, each with who has to close it.'))],
-    diagrams, limits], t)
-  return { text, missing: w.missing }
+/** The last section of a report: every missing datum, then the part on why. */
+function limitsOf(w, t) {
+  return [w.missing.length ? t('I dati che seguono non sono ancora stati raccolti: il documento li dice mancanti, non li stima.',
+    'The data that follow are not collected yet: the document says they are missing, it does not estimate them.')
+    : t('Tutti i dati previsti dall\'indice sono nel repository del programma.', 'All the data the index asks for are in the repository of the program.'),
+  w.missing.map(m => `- ${m.what[0].toUpperCase()}${m.what.slice(1)}.`).join('\n'),
+  w.part('limits', t('Perché i dati qui sopra mancano, e che cosa non si è potuto rilevare per altre ragioni.',
+    'Why the data above are missing, and what could not be detected for other reasons.'))]
 }
 
 // the scopes in their order, and the step that writes the list of each one (CODE has the register of the objects)
@@ -407,13 +448,13 @@ function scopesSection({ root, w, lang, chosen }) {
   const decisionOf = item => String(item?.decision ?? 'ADAPT').toUpperCase()
   const out = [chosen ? t('Gli ambiti scelti alla creazione del programma; il codice ABAP c\'è sempre. Ogni ambito scelto ha il suo elenco, che il piano delle wave legge; un ambito non scelto resta fuori dal piano.',
     'The scopes chosen when the program was created; the ABAP code is always there. Every chosen scope has its list, which the plan of the waves reads; a scope not chosen stays out of the plan.')
-    : t('Il manifest non dice gli ambiti scelti: sono quelli che hanno un elenco in `docs/program/scopes/`, oltre al codice ABAP.',
-      'The manifest does not say the chosen scopes: they are those with a list in `docs/program/scopes/`, besides the ABAP code.')]
+    : t('Gli ambiti scelti non sono registrati: sono quelli che hanno un elenco, oltre al codice ABAP.',
+      'The chosen scopes are not recorded: they are those with a list, besides the ABAP code.')]
   const rows = [], details = []
   for (const scope of SCOPES) {
     const name = NAMES.scope[lang][scope]
     if (!picked.has(scope)) { rows.push([name, t('no: non nel perimetro di questo programma', 'no: not in the perimeter of this program'), '', '', '', '']); continue }
-    if (scope === 'CODE') { rows.push([name, t('sì', 'yes'), t('il registro degli oggetti (sezione 3)', 'the register of the objects (section 3)'), '', '', '']); continue }
+    if (scope === 'CODE') { rows.push([name, t('sì', 'yes'), t('il registro degli oggetti (sezione A.2)', 'the register of the objects (section A.2)'), '', '', '']); continue }
     const items = lists.get(scope)
     if (!items) {
       rows.push([name, t('sì', 'yes'), t('manca', 'missing'), '', '', ''])
@@ -421,7 +462,7 @@ function scopesSection({ root, w, lang, chosen }) {
       continue
     }
     const adapt = items.filter(i => decisionOf(i) === 'ADAPT').length
-    rows.push([name, t('sì', 'yes'), `\`docs/program/scopes/${scope}.json\``, items.length, adapt, items.length - adapt])
+    rows.push([name, t('sì', 'yes'), t('presente', 'present'), items.length, adapt, items.length - adapt])
     const shown = items.slice(0, SCOPE_ITEMS_SHOWN)
     details.push(`### ${name}`, items.length ? table([t('Voce', 'Item'), t('Gruppo', 'Group'), t('Oggetti', 'Objects'), t('Decisione', 'Decision'), t('Motivo', 'Reason'),
       t('Responsabile', 'Owner')], [...shown.map(i => [[i.id, i.title].filter(Boolean).join(' '), i.group ?? '', [i.objects ?? []].flat().join(', '),
@@ -431,7 +472,7 @@ function scopesSection({ root, w, lang, chosen }) {
   }
   out.push(table([t('Ambito', 'Scope'), t('Nel programma', 'In the program'), t('Elenco', 'List'), t('Voci', 'Items'), t('Da adeguare', 'To adapt'),
     t('Con deviazione', 'With a deviation')], rows, [3, 4, 5]), ...details)
-  return out
+  return { body: out, rows: rows.map(row => ({ missing: row[2] === t('manca', 'missing') })) }
 }
 
 // ---- the correction patterns
@@ -545,7 +586,7 @@ function wavesOf(root, volumes) {
  * first value of a measure, and its latest when it was measured again); where the volumes say nothing, from the
  * register at the start and at the end. Null where neither says it.
  */
-export function kpisOf({ volumes, start, now }) {
+export function kpisOf({ volumes, start, now, keep = false }) {
   const history = volumes?.history ?? []
   const measure = name => firstAndLast(history, name)
   const perimeter = register => register ? perimeterOf(register.objects) : null
@@ -563,9 +604,12 @@ export function kpisOf({ volumes, start, now }) {
   const levelSource = [fromVolumes(m => m?.first.value) ? 'volumes' : 'register', fromVolumes(m => m?.last?.value) ? 'volumes' : 'register']
   for (const level of LEVELS) rows.push({ key: `level${level}`, before: before?.[level] ?? null, after: after?.[level] ?? null, source: levelSource })
   const share = levels => levels && LEVELS.every(level => levels[level] !== null) && LEVELS.some(level => levels[level]) ? shareAB({ ...levels }) : null
-  rows.push({ key: 'shareAB', before: share(before), after: share(after), unit: '%', source: levelSource })
+  // an adaptation (keep): no share A+B, no Clean Core share, no technical debt; its levels say only «no object worse»
+  // (PO 30/11/2026)
+  if (!keep) rows.push({ key: 'shareAB', before: share(before), after: share(after), unit: '%', source: levelSource })
   for (const [key, name, unit] of [['cleanCoreShare', 'KPI_CLEAN_CORE_SHARE', '%'], ['technicalDebt', 'KPI_TECHNICAL_DEBT'], ['unusedShare', 'KPI_UNUSED_SHARE', '%']]) {
     const m = measure(name)
+    if (keep && key !== 'unusedShare') continue
     if (m || key === 'technicalDebt') rows.push({ key, before: m?.first.value ?? null, after: m?.last?.value ?? null, unit, source: ['volumes', 'volumes'] })
   }
   const retired = register => perimeter(register)?.filter(o => !o.main && o.status === 'RETIRED').length ?? null
@@ -581,7 +625,9 @@ export function kpisOf({ volumes, start, now }) {
 
 /** The final report of a program as Markdown: { text, missing }. */
 export function finalDocument({ root = '.', lang = 'it', program, existing } = {}) {
-  const w = writer(lang, authoredOf(existing))
+  const r = reportWriter({ lang, existing, doc: 'final-report', planned: plannedSteps(root) })
+  const w = writer(lang, r.kept, plannedSteps(root))
+  Object.assign(w, { miss: r.miss, missing: r.missing, part: r.part })
   const { t } = w
   const at = file => resolve(root, file)
   const volumes = existsSync(at(FILES.volumes)) ? normalizeVolumes(readJson(at(FILES.volumes)), FILES.volumes) : null
@@ -590,18 +636,18 @@ export function finalDocument({ root = '.', lang = 'it', program, existing } = {
   const title = program ?? programOf(root).title ?? volumes?.program?.title ?? null
   const waves = wavesOf(root, volumes)
   const nr = t('non rilevato', 'not recorded')
-  const detail = (text, source, level = 3) => [t(`Il testo che segue è quello del file \`${source}\`.`, `The text that follows is the one of the file \`${source}\`.`), embed(text, level)]
+  const detail = (text, source, level = 3) => [t('Il testo che segue è quello registrato durante il programma.', 'The text that follows is the one recorded during the program.'), embed(text, level)]
   const waveName = wave => wave.title ?? wave.folder
 
-  // 2. wave by wave
-  const done = []
+  // 2. wave by wave; the report of each wave in the appendix
+  const done = [], reports = []
   if (waves.length) {
     done.push(t(`Il programma ha ${waves.length} wave. La tabella riporta per ognuna gli oggetti presi e i finding alla partenza e alla chiusura, dai volumi del programma.`,
       `The program has ${waves.length} waves. The table gives for each one the objects it took and the findings at its start and at its closing, from the volumes of the program.`),
     table([t('Wave', 'Wave'), t('Cartella', 'Folder'), t('Oggetti', 'Objects'), t('Finding alla partenza', 'Findings at the start'), t('Finding alla chiusura', 'Findings at the closing'), t('Rapporto', 'Report')],
       waves.map(wave => [waveName(wave), wave.folder ?? nr, wave.objects ?? nr, wave.baseline ?? nr, wave.open ?? nr, wave.report ? t('presente', 'present') : t('mancante', 'missing')]), [2, 3, 4]))
     if (!volumes) done.push(w.miss(t('i volumi del programma e delle sue wave', 'the volumes of the program and of its waves'), FILES.volumes, 'CC_FINAL_REPORT'))
-    for (const wave of waves) done.push(`### ${waveName(wave)}`, ...(wave.report ? [embed(wave.report, 4)]
+    for (const wave of waves) reports.push(`### ${waveName(wave)}`, ...(wave.report ? [embed(wave.report, 4)]
       : [w.miss(t(`il rapporto della wave ${waveName(wave)}`, `the report of the wave ${waveName(wave)}`), `${wave.folder ?? 'waves/<wave>'}/docs/report.md`, 'CCW_CLOSE')]))
   } else done.push(w.miss(t('le wave del programma, con i loro rapporti', 'the waves of the program, with their reports'), 'waves/<wave>/docs/report.md', 'CCW_CLOSE'))
 
@@ -616,7 +662,8 @@ export function finalDocument({ root = '.', lang = 'it', program, existing } = {
   const sourceName = { volumes: t('volumi', 'volumes'), register: t('registro', 'register') }
   const value = (row, v) => v === null ? nr : `${w.number(v)}${row.unit ?? ''}`
   const change = row => row.before === null || row.after === null ? '' : `${row.after - row.before > 0 ? '+' : ''}${w.number(Number((row.after - row.before).toFixed(1)))}${row.unit ? t(' punti', ' points') : ''}`
-  const kpis = kpisOf({ volumes, start, now })
+  const type = programOf(root).type ?? volumes?.program?.type ?? null
+  const kpis = kpisOf({ volumes, start, now, keep: !!type && type !== 'CC_REFACTOR_PROGRAM' })
   const kpi = [t('La tabella confronta la partenza e l\'arrivo del programma. I valori vengono dai volumi del programma nel configuratore e, dove i volumi non li hanno, dal registro degli oggetti. I livelli Clean Core contano unità: un oggetto con le sue parti vale uno, nei volumi come nel registro.',
     'The table compares the start and the arrival of the program. The values come from the volumes of the program in the configurator and, where the volumes do not have them, from the register of the objects. The Clean Core levels count units: an object with its parts counts once, in the volumes as in the register.'),
   table(['KPI', t('Prima', 'Before'), t('Dopo', 'After'), t('Variazione', 'Change'), t('Fonte', 'Source')],
@@ -663,12 +710,14 @@ export function finalDocument({ root = '.', lang = 'it', program, existing } = {
   } else remains.push(w.miss(t('il registro degli oggetti a fine programma, con ciò che resta', 'the register of the objects at the end of the program, with what remains'), FILES.registerNow, 'CC_FINAL_REPORT'))
   const backlog = readText(at('docs/program/backlog-clean-core.md'))
   if (backlog) remains.push(`### ${t('Backlog Clean Core', 'Clean Core backlog')}`, ...detail(backlog, 'docs/program/backlog-clean-core.md', 4))
-  remains.push(`### ${t('Deviazioni approvate', 'Approved deviations')}`,
-    w.part('deviations', t('Le deviazioni approvate, ognuna con chi l\'ha approvata e perché, come sono registrate nel configuratore.', 'The approved deviations, each with who approved it and why, as the configurator records them.')))
+  // the approved deviations close the section: the closing report puts how the simplification items were handled before them
+  const deviations = [`### ${t('Deviazioni approvate', 'Approved deviations')}`,
+    w.part('deviations', t('Le deviazioni approvate, ognuna con chi l\'ha approvata e perché, come sono registrate nel configuratore.', 'The approved deviations, each with who approved it and why, as the configurator records them.'))]
 
   // 6. governance
   const governance = []
-  for (const [name, step, what] of [['governance.md', 'CR_GOVERN', t('il registro Clean Core del sistema', 'the Clean Core register of the system')],
+  // the Clean Core register of the system (CR_GOVERN) is the refactoring's: never asked of an adaptation (PO 30/11/2026)
+  for (const [name, step, what] of [...(type && type !== 'CC_REFACTOR_PROGRAM' ? [] : [['governance.md', 'CR_GOVERN', t('il registro Clean Core del sistema', 'the Clean Core register of the system')]]),
     ['atc-governance.md', 'CC_ATC_GOVERNANCE', t('le regole dell\'ATC dopo il programma', 'the rules of the ATC after the program')]]) {
     const text = readText(at(`docs/program/${name}`))
     if (text) governance.push(...detail(text, `docs/program/${name}`))
@@ -696,12 +745,23 @@ export function finalDocument({ root = '.', lang = 'it', program, existing } = {
   lessons.push(`### ${t('Lezioni del programma', 'Lessons of the program')}`,
     w.part('lessons', t('Le lezioni del programma nel suo insieme: che cosa rifare allo stesso modo e che cosa cambiare.', 'The lessons of the program as a whole: what to do again the same way and what to change.')))
 
-  const text = assemble('final', lang, t('Documento finale del programma', 'Final report of the program'), title,
-    t('Questo documento descrive che cosa il programma ha fatto sul codice custom e con quale risultato. Le tabelle e i numeri vengono dai dati del programma. La sintesi, le deviazioni e le lezioni del programma sono scritte da chi lo ha condotto.',
-      'This document describes what the program did on the custom code and with which result. The tables and the numbers come from the data of the program. The summary, the deviations and the lessons of the program are written by who carried it out.'),
-    [[w.part('summary', t('La sintesi: che cosa è cambiato, con i numeri che contano.', 'The summary: what changed, with the numbers that matter.'))],
-      done, kpi, applied, remains, governance, diagrams, lessons], t)
-  return { text, missing: w.missing }
+  // ---- the client report (PO 5/12/2026, D2, D4): the chapters on the model of the analysis, the reports of the waves in
+  // the appendix
+  const upgrade = programOf(root).upgrade
+  const { sections } = finalChapters({ root, lang, r, data: { volumes, start, now, kpis, type, waves, upgrade: upgrade ? { from: releaseName(upgrade.from), to: releaseName(upgrade.to) } : null },
+    old: { waves: done, kpi, applied, remains, deviations, governance, diagrams, lessons, embed: text => embed(text, 3) } })
+  sections.push({ title: t('Ipotesi e punti non verificati', 'Assumptions and points not verified'), body: limitsOf(w, t) })
+  sections.push({ title: t('Glossario', 'Glossary'), body: [glossaryOf(type === 'CC_REFACTOR_PROGRAM' ? 'refactor' : 'adapt', lang)] })
+  const appendix = [{ title: t('Rapporti delle wave', 'Reports of the waves'), body: reports.length ? reports : [t('Il programma non ha wave.', 'The program has no waves.')] }]
+  const docTitle = `${type === 'CC_REFACTOR_PROGRAM' ? t('Refactoring Clean Core: rapporto di chiusura', 'Clean Core refactoring: closing report')
+    : t('Rapporto di chiusura del programma', 'Closing report of the program')}${upgrade ? ` · ${t('Upgrade di release', 'Release upgrade')}` : ''}`
+  const text = assembleReport({ kind: 'final', lang, title: docTitle, program: title,
+    intro: [upgrade ? `**${t('Upgrade di release', 'Release upgrade')}:** ${t('da', 'from')} ${releaseName(upgrade.from)} ${t('a', 'to')} ${releaseName(upgrade.to)}` : '',
+      t('Questo documento descrive che cosa il programma ha fatto sul codice custom e con quale risultato. Le tabelle, i numeri e i grafici vengono dai dati del programma; i rapporti delle wave sono in appendice.',
+        'This document describes what the program did on the custom code and with which result. The tables, the numbers and the charts come from the data of the program; the reports of the waves are in the appendix.')].filter(Boolean).join('\n\n'),
+    sections, appendix })
+  const data = reportData(r, { kind: type === 'CC_REFACTOR_PROGRAM' ? 'final:refactor' : 'final', title: docTitle, inputs: { volumes: volumes ?? null, start: start ?? null, now: now ?? null } })
+  return { text, missing: w.missing, data, index: sections.map(x => x.title), appendix: appendix.map(x => x.title), authored: r.authored }
 }
 
 // ---- the checks
@@ -750,43 +810,121 @@ export function backlogProblems(root = '.') {
   return ['the backlog of the Clean Core refactoring is not written: an adaptation delivers it with the final report (write it, also to say that there is no candidate)']
 }
 
+/**
+ * The data the AS-IS analysis lacks that a step of the plan should have written: a step before CC_AS_IS_REPORT in the
+ * playbook (.claude/nova/skills.manifest.json) and not skipped (.claude/nova/progress.json). The plan of the waves does
+ * not start on them (decision of the product owner of 30/11/2026, D4): the step writes its datum, or it is skipped with
+ * the reason and the datum stays said missing. Without a playbook (a folder outside an installation) none.
+ */
+export function missingProblems(root, missing) {
+  let manifest, progress
+  try { manifest = readJson(resolve(root, FILES.manifest)) } catch { manifest = undefined }
+  const playbook = (manifest?.playbook ?? []).filter(s => s?.id)
+  const order = playbook.map(s => s.id)
+  if (!order.length) return []
+  // a step left out of the plan, by the developer or by the rigor, is skipped as install.mjs says it (notDone): its datum
+  // stays said missing (independent review of 30/11, B4)
+  const leftOut = new Set(playbook.filter(s => s.coverage === 'SKIPPED' || s.skippedByRigor).map(s => s.id))
+  try { progress = readJson(resolve(root, PROGRESS)) } catch { progress = undefined }
+  const end = order.indexOf(AS_IS_STEP)
+  const expected = new Set(end < 0 ? order : order.slice(0, end))
+  const seen = new Set()
+  return missing.filter(m => expected.has(m.step) && !leftOut.has(m.step) && progress?.steps?.[m.step]?.status !== 'SKIPPED')
+    .filter(m => !seen.has(`${m.step}\u0000${m.file}`) && seen.add(`${m.step}\u0000${m.file}`))
+    .map(m => `missing datum of the step ${m.step}, not skipped: ${m.what} (${m.file}); the step writes it, or it is skipped with the reason`)
+}
+const AS_IS_STEP = 'CC_AS_IS_REPORT'
+/** The steps of the playbook of the installation in `root`, or null outside an installation (no playbook). */
+function plannedSteps(root) {
+  let manifest
+  try { manifest = readJson(resolve(root, FILES.manifest)) } catch { return null }
+  const ids = (manifest?.playbook ?? []).map(s => s?.id).filter(Boolean)
+  return ids.length ? new Set(ids) : null
+}
+const PROGRESS = '.claude/nova/progress.json'
+
+/** The kind of the closing report: the option, else the type of the program (installation, then volumes). */
+export function finalKindOf(root, option) {
+  const kinds = { CC_S4_PROGRAM: 'adapt', CC_REFACTOR_PROGRAM: 'refactor', CC_DM_PROGRAM: 'dm', CC_DECOM_PROGRAM: 'decom' }
+  if (option) {
+    if (!Object.values(kinds).includes(option)) throw new Error(`--kind is adapt, refactor, dm or decom, not ${option}`)
+    return option
+  }
+  let type = programOf(root).type
+  if (!type) { try { type = readJson(resolve(root, FILES.volumes))?.program?.type ?? null } catch { type = null } }
+  return kinds[type] ?? 'adapt'
+}
+
 // ---- the command line
 
-export const USAGE = `node program-docs.mjs as-is    [--root <repository>] [--lang it|en] [--program <title>] [--check]
+export const USAGE = `node program-docs.mjs as-is    [--root <repository>] [--lang it|en] [--program <title>] [--no-png] [--check]
+node program-docs.mjs final    [--root <repository>] [--lang it|en] [--program <title>] [--kind adapt|refactor|dm|decom] [--no-png] [--check]
+node program-docs.mjs dm-plan  [--root <repository>] [--lang it|en] [--program <title>] [--no-png] [--check]
+node program-docs.mjs decom-proposal [--root <repository>] [--lang it|en] [--program <title>] [--no-png] [--check]
 node program-docs.mjs patterns [--root <folder>] [--file ${FILES.patterns}] [--out <folder>] [--lang it|en] [--check]
-node program-docs.mjs final    [--root <repository>] [--lang it|en] [--program <title>] [--check]
+node program-docs.mjs client   [--root <repository>] [--lang it|en] [--program <title>] [--no-png] [--check]
+node program-docs.mjs outcome  [--root <repository>] [--lang it|en]     (the cards of the units for «Esito dell'analisi»:
+                               docs/program/outcome.json, then nova-config.mjs potential <ID> --outcome <that file>)
 node program-docs.mjs deliver <file.md> [--root <repository>] [--brand docs/brand] [--out docs/deliverables] [--title <title>]
-                               [--program <title>] [--version 1.0] [--date <YYYY-MM-DD>] [--lang it|en] [--no-pdf] [--check]`
+                               [--program <title>] [--version 1.0] [--date <YYYY-MM-DD>] [--lang it|en] [--no-pdf] [--pptx] [--check]`
 
 export async function main(argv, { log = console.log, env = process.env } = {}) {
   const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, options: {
     root: { type: 'string', default: '.' }, lang: { type: 'string' }, program: { type: 'string' }, check: { type: 'boolean' },
     file: { type: 'string' }, out: { type: 'string' }, brand: { type: 'string' }, title: { type: 'string' }, version: { type: 'string' },
-    date: { type: 'string' }, 'no-pdf': { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } })
+    date: { type: 'string' }, 'no-pdf': { type: 'boolean' }, 'no-png': { type: 'boolean' }, pptx: { type: 'boolean' }, kind: { type: 'string' },
+    help: { type: 'boolean', short: 'h' } } })
   if (values.help) { log(USAGE); return 0 }
   const [command, ...rest] = positionals
-  if (!['as-is', 'patterns', 'final', 'deliver'].includes(command)) throw new Error(`program-docs needs as-is, patterns, final or deliver\n${USAGE}`)
+  if (!['as-is', 'patterns', 'final', 'client', 'outcome', 'deliver', 'dm-plan', 'decom-proposal'].includes(command))
+    throw new Error(`program-docs needs as-is, final, dm-plan, decom-proposal, patterns, client, outcome or deliver\n${USAGE}`)
   if (values.lang && !LANGUAGES.includes(values.lang)) throw new Error(`--lang is ${LANGUAGES.join(' or ')}, not ${values.lang}`)
   const root = resolve(values.root)
   const language = text => values.lang ?? languageOf(text) ?? env.NOVA_CONFIG_LANGUAGE ?? 'it'
   const shown = file => { const here = relative(process.cwd(), file); return here && !here.startsWith('..') ? here : file }
   const report = problems => { for (const problem of problems) log(problem); log(`problems: ${problems.length}`); return problems.length ? 1 : 0 }
 
-  if (command === 'as-is' || command === 'final') {
+  // the client reports of a program (PO 5/12/2026, giro 10): the start and the end of an adaptation, the end of a
+  // refactoring, the plan and the end of a Double Maintenance, the proposal and the end of a decommissioning
+  if (['as-is', 'final', 'dm-plan', 'decom-proposal'].includes(command)) {
     if (rest.length) throw new Error(`${command} takes no file\n${USAGE}`)
     const file = resolve(root, DOCUMENTS[command])
     const existing = existsSync(file) ? readFileSync(file, 'utf8') : undefined
     const lang = language(existing)
     if (!LANGUAGES.includes(lang)) throw new Error(`the language is ${LANGUAGES.join(' or ')}, not ${lang}`)
-    const { text, missing } = (command === 'as-is' ? asIsDocument : finalDocument)({ root, lang, program: values.program, existing })
-    if (values.check) return report([...existing === undefined ? [`${shown(file)}: not written: run program-docs.mjs ${command}`]
-      : checkDocument(existing, command, lang, text).map(problem => `${shown(file)}: ${problem}`),
-      ...command === 'final' ? backlogProblems(root).map(problem => `${shown(resolve(root, BACKLOG))}: ${problem}`) : []])
+    const kind = command === 'final' ? finalKindOf(root, values.kind) : null
+    const { dmReport, decomReport, reportProblems } = await import('./lib/program-report.mjs')
+    const made = command === 'as-is' ? asIsDocument({ root, lang, program: values.program, existing })
+      : command === 'dm-plan' ? dmReport({ root, lang, program: values.program, existing, moment: 'start' })
+        : command === 'decom-proposal' ? decomReport({ root, lang, program: values.program, existing, moment: 'start' })
+          : kind === 'dm' ? dmReport({ root, lang, program: values.program, existing, moment: 'end' })
+            : kind === 'decom' ? decomReport({ root, lang, program: values.program, existing, moment: 'end' })
+              : finalDocument({ root, lang, program: values.program, existing })
+    if (values.check && existing === undefined) return report([`${shown(file)}: not written: run program-docs.mjs ${command}`])
+    if (values.check) {
+      const { atcProblems } = await import('./lib/atc-findings.mjs')
+      return report([...reportProblems({ root, file, existing, expected: made.text, data: made.data, index: made.index, appendix: made.appendix, authored: made.authored, shown }),
+        ...command === 'final' && kind === 'adapt' ? backlogProblems(root).map(problem => `${shown(resolve(root, BACKLOG))}: ${problem}`) : [],
+        ...command === 'as-is' ? missingProblems(root, made.missing).map(problem => `${shown(file)}: ${problem}`) : [],
+        ...command === 'as-is' ? made.checks ?? [] : [],
+        ...command === 'as-is' && made.atc?.present ? atcProblems(made.atc).map(p => p.replace('of Clean Core findings', 'of findings').replace('Clean Core finding(s)', 'finding(s)')) : []])
+    }
     mkdirSync(dirname(file), { recursive: true })
-    writeFileSync(file, text)
-    log(`wrote ${shown(file)} · ${INDEX[command][lang].length} sections, ${missing.length} data missing`)
-    for (const m of missing) log(`  missing: ${m.what} · ${m.file} (${m.step})`)
-    const empty = Object.keys(AUTHORED[command]).filter(key => !authoredOf(text).get(key))
+    writeFileSync(file, made.text)
+    writeFileSync(file.replace(/\.md$/, '.json'), JSON.stringify(made.data, null, 2) + '\n')
+    log(`wrote ${shown(file)} · ${made.index.length} sections${made.appendix.length ? ` and ${made.appendix.length} of appendix` : ''}, ${made.missing.length} data missing`)
+    for (const m of made.missing) log(`  missing: ${m.what} · ${m.file} (${m.step})`)
+    // the charts of the report from its data, as the client report of the analysis (draw.io and PNG)
+    const { specChartFiles, writeCharts } = await import('./lib/report-charts.mjs')
+    const { drawioCli, exportPng } = await import('./program-diagrams.mjs')
+    const { loadBrand } = await import('./guide/lib/brand.mjs')
+    let brand = {}
+    try { brand = loadBrand(resolve(root, values.brand ?? 'docs/brand')) } catch (error) { log(`  ! brand: ${error.message}`) }
+    const cli = values['no-png'] ? null : drawioCli(env)
+    const charts = writeCharts(resolve(root, 'docs/program/charts'), specChartFiles(made.data.charts, { lang, brand, fingerprint: made.data.fingerprint }),
+      { exportPng: cli ? f => exportPng(cli, f, 1, 'A4', env).written.length > 0 : null })
+    if (made.data.charts.length) log(`charts: ${charts.written.length} exported${charts.failed.length ? `, not exported: ${charts.failed.join(', ')}${cli ? '' : ' (the draw.io command line is not installed)'}` : ''}`)
+    const empty = made.authored.filter(key => !authoredOf(made.text).get(key))
     if (empty.length) log(`  to write between the markers: ${empty.join(', ')}`)
     return 0
   }
@@ -818,11 +956,36 @@ export async function main(argv, { log = console.log, env = process.env } = {}) 
     return 0
   }
 
+  // the cards of the units for the page «Esito dell'analisi» of the configurator (PO 5/12/2026), from the model of the report
+  if (command === 'outcome') {
+    if (rest.length) throw new Error(`outcome takes no file\n${USAGE}`)
+    const { OUTCOME, modelOf, outcomeOf } = await import('./lib/client-report.mjs')
+    const lang = values.lang ?? env.NOVA_CONFIG_LANGUAGE ?? 'it'
+    const outcome = outcomeOf(modelOf(root, { lang }), root)
+    // where the cards are written: who receives a unit inherits its files from this repository at this commit (PO 5/12/2026);
+    // never a credential of the URL
+    const git = args => { const r = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' }); return r.status === 0 ? r.stdout.trim() : null }
+    const remote = git(['remote', 'get-url', 'origin'])
+    outcome.source = { repository: remote ? remote.replace(/\/\/[^/@]+@/, '//') : null, branch: git(['rev-parse', '--abbrev-ref', 'HEAD']), commit: git(['rev-parse', 'HEAD']),
+      // the report to download, as delivered (program-docs.mjs deliver)
+      report: ['docs/deliverables/client-report.pdf', 'docs/deliverables/client-report.docx', 'docs/deliverables/client-report.pptx'].filter(f => existsSync(resolve(root, f))) }
+    const file = resolve(root, OUTCOME)
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, JSON.stringify(outcome, null, 2) + '\n')
+    log(`wrote ${shown(file)} · ${outcome.units.length} units, ${outcome.units.filter(u => u.ranking.length).length} with a ranking`)
+    return 0
+  }
+  if (command === 'client') {
+    if (rest.length) throw new Error(`client takes no file\n${USAGE}`)
+    const { clientCommand } = await import('./lib/client-command.mjs')
+    return clientCommand({ root, values, language, log, env, shown, report })
+  }
+
   // deliver: Word and PDF, in a module of its own because it needs the docx library
   const { deliver } = await import('./lib/program-deliver.mjs')
   if (rest.length !== 1) throw new Error(`deliver needs the Markdown file\n${USAGE}`)
   return deliver({ root, file: rest[0], brand: values.brand, out: values.out, title: values.title, program: values.program, version: values.version,
-    date: values.date, lang: values.lang, pdf: !values['no-pdf'], check: values.check, log, env, shown })
+    date: values.date, lang: values.lang, pdf: !values['no-pdf'], pptx: Boolean(values.pptx), check: values.check, log, env, shown })
 }
 
 // Node runs the real path of the entry script: compare with it, the copy in .claude/skills may be a link. Imported by

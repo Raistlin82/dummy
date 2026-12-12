@@ -56,7 +56,7 @@ import { inflateRawSync } from 'node:zlib'
 import { attr, parseStyle, parseXml } from './drawio-normalize.mjs'
 import { FILES, LEVELS, MODIFICATIONS, NO_PACKAGE, domainsOf, fingerprintOf, firstAndLast, landscapeOf, loadRegister,
   keyOf, normalizeUses, normalizeVolumes, normalizeWaves, packageUses, packagesOf, programOf, readJson, readText,
-  recorded, shareAB, statsOf, waveScope } from './lib/program-data.mjs'
+  recorded, releaseName, shareAB, statsOf, waveScope } from './lib/program-data.mjs'
 import { LINE, fitText, textWidth, wrapText } from './lib/text-metrics.mjs'
 
 // the layout: a change here changes the files, so it is part of the fingerprint
@@ -80,6 +80,8 @@ const BAND = `rounded=1;whiteSpace=wrap;html=1;arcSize=16;absoluteArcSize=1;stro
 const EDGE = `edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;endSize=4;startArrow=none;strokeWidth=1.5;strokeColor=${NON};${FONT}fontSize=10;`
 
 // the sizes of the layout, in px
+/** Where the content of a page starts: under the subtitle, and under the line of the upgrade when there is one. */
+const headOf = ctx => (ctx.upgrade ? 110 : 90)
 const M = 40, GAP = 10, PAD = 8, LABEL_W = 230, CARD_W = 250, TRACK = 8, PORT = 10, PORT_TOP = 20, BAR_H = 10
 const INNER = CARD_W - 16 - 4
 // beyond these the arrows between lanes would not be readable: the lanes say in words what they use
@@ -113,6 +115,8 @@ const WORDS = {
     share: 'A+B', volumesStart: 'Units by level at the start, from the volumes of the program',
     volumesNow: 'Units by level now, from the volumes of the program',
     systems: 'systems', role: 'role', release: 'release', connection: 'connection', programSystem: 'System of the program',
+    // a release upgrade (docs/wolf/20; PO 30/11/2026, decision c): the release of today and the target release
+    upgrade: ({ from, to }) => `Release upgrade: from ${releaseName(from)} to ${releaseName(to)}`,
     hub: 'Repository of the program and tools of Nova WOLF',
     landscape: {
       table: 'From the table of the systems of docs/program/system-info.md.',
@@ -127,6 +131,7 @@ const WORDS = {
       waves: 'Each lane is a wave of the plan, in its order, with the packages it takes. n.r.: not recorded. ?: level not determined.',
       wavesArrows: 'An arrow goes from a wave to a wave that comes after it, because it uses its objects.',
       cleanCore: 'The bar of a package shows its objects by Clean Core level. n.r.: not recorded. ?: level not determined. A+B: the objects at level A or B among those with a level.',
+      cleanCoreKeep: 'The bar of a package shows its objects by Clean Core level. n.r.: not recorded. ?: level not determined. The adaptation must not make any level worse.',
       bars: 'In each box the upper bar is the start, the lower bar is now.',
       green: 'A green box: every object of the package is done (adapted, no change needed, exempt or retired).',
       tooMany: n => `The arrows are not drawn: they would be ${n}, too many to read. Each lane says how many it uses.`,
@@ -160,6 +165,7 @@ const WORDS = {
     share: 'A+B', volumesStart: 'Unità per livello alla partenza, dai volumi del programma',
     volumesNow: 'Unità per livello oggi, dai volumi del programma',
     systems: 'sistemi', role: 'ruolo', release: 'release', connection: 'collegamento', programSystem: 'Sistema del programma',
+    upgrade: ({ from, to }) => `Upgrade di release: da ${releaseName(from)} a ${releaseName(to)}`,
     hub: 'Repository del programma e strumenti di Nova WOLF',
     landscape: {
       table: 'Dalla tabella dei sistemi di docs/program/system-info.md.',
@@ -174,6 +180,7 @@ const WORDS = {
       waves: 'Ogni corsia è una wave del piano, nel suo ordine, con i package che prende. n.r.: non rilevato. ?: livello non determinato.',
       wavesArrows: 'Una freccia va da una wave a una wave che viene dopo, perché ne usa gli oggetti.',
       cleanCore: 'La barra di un package mostra i suoi oggetti per livello Clean Core. n.r.: non rilevato. ?: livello non determinato. A+B: gli oggetti di livello A o B tra quelli con un livello.',
+      cleanCoreKeep: 'La barra di un package mostra i suoi oggetti per livello Clean Core. n.r.: non rilevato. ?: livello non determinato. L\'adeguamento non deve peggiorare nessun livello.',
       bars: 'In ogni riquadro la barra in alto è la partenza, quella in basso è oggi.',
       green: 'Un riquadro verde: ogni oggetto del package è fatto (adeguato, senza modifiche, esente o ritirato).',
       tooMany: n => `Le frecce non sono disegnate: sarebbero ${n}, troppe per essere lette. Ogni corsia dice quante ne usa.`,
@@ -396,10 +403,13 @@ function wavesModel(data, W) {
 function cleanCoreModel(data, W) {
   const toBe = data.mode === 'to-be'
   const p = packagesIn(data)
+  // an adaptation has no share A+B to reach: its levels only, start and now (PO 30/11/2026)
+  const keep = !!data.type && data.type !== 'CC_REFACTOR_PROGRAM'
   const share = counts => shareAB(counts) === null ? W.nrShort : `${shareAB(counts)}%`
   const lines = (text, start, now) => {
-    if (!toBe) return text.line(levelLine(W, W.level, start)).line(`${W.share} ${share(start)}`)
-    return text.line(levelLine(W, W.startLevel, start)).line(levelLine(W, W.nowLevel, now)).line(`${W.share} ${share(start)} → ${share(now)}`)
+    if (!toBe) return keep ? text.line(levelLine(W, W.level, start)) : text.line(levelLine(W, W.level, start)).line(`${W.share} ${share(start)}`)
+    const both = text.line(levelLine(W, W.startLevel, start)).line(levelLine(W, W.nowLevel, now))
+    return keep ? both : both.line(`${W.share} ${share(start)} → ${share(now)}`)
   }
   const card = name => {
     const s = p.now(name), start = p.startLevels(name)
@@ -415,15 +425,15 @@ function cleanCoreModel(data, W) {
   })
   const start = sumLevels(p.names.map(p.startLevels)), now = sumLevels(p.names.map(name => p.now(name).levelNow))
   const summary = [`${W.packages} ${p.names.length} · ${W.objects} ${p.names.reduce((sum, name) => sum + p.now(name).objects, 0)}`,
-    ...(toBe ? [levelLine(W, W.startLevel, start), levelLine(W, W.nowLevel, now), `${W.share} ${share(start)} → ${share(now)}`]
-      : [levelLine(W, W.level, start), `${W.share} ${share(start)}`])]
+    ...(toBe ? [levelLine(W, W.startLevel, start), levelLine(W, W.nowLevel, now), ...(keep ? [] : [`${W.share} ${share(start)} → ${share(now)}`])]
+      : [levelLine(W, W.level, start), ...(keep ? [] : [`${W.share} ${share(start)}`])])]
   // the units by level of the volumes of the program (CC_LEVEL_A..UNKNOWN), when they were exported
   const units = pick => LEVELS.map(level => [level, pick(firstAndLast(data.volumes?.history ?? [], `CC_LEVEL_${level}`))]).filter(([, v]) => v !== null && v !== undefined)
   const unitsLine = (label, values) => `${label}: ` + values.map(([level, v]) => `${level === 'UNKNOWN' ? '?' : level} ${v}`).join(' · ')
   const first = units(m => m?.first.value), last = units(m => m?.last?.value)
   if (first.length) summary.push(unitsLine(W.volumesStart, first))
   if (toBe && last.length) summary.push(unitsLine(W.volumesNow, last))
-  return { summary, bands, edges: [], legend: [W.legend.cleanCore, ...(toBe ? [W.legend.bars] : [])], swatches: true }
+  return { summary, bands, edges: [], legend: [keep ? W.legend.cleanCoreKeep : W.legend.cleanCore, ...(toBe ? [W.legend.bars] : [])], swatches: true }
 }
 
 function landscapeModel(data, W) {
@@ -449,7 +459,11 @@ function furniture(page, model, ctx, { first, legendAt }) {
   page.cells.push(vertex('title', [M, 26, width, 30], TEXT_CELL, `<b style="font-size:22px;color:${TITLE}">${esc(fitText(title, 22, width, true))}</b>`))
   const sub = [ctx.program, ctx.words.subtitle[ctx.mode], ...(ctx.pages > 1 ? [ctx.words.page(page.n, ctx.pages)] : [])].filter(Boolean).join(' · ')
   page.cells.push(vertex('subtitle', [M, 60, width, 20], TEXT_CELL, `<span style="font-size:13px;color:${BODY}">${esc(fitText(sub, 13, width))}</span>`))
-  let y = 90
+  // a release upgrade says it on every page, on a line of its own under the subtitle: on an A4 with the long names of
+  // Private Edition it would cut the subtitle (D7, second round 1/12/2026; independent review, SEGUITO 1)
+  if (ctx.upgrade) page.cells.push(vertex('upgrade', [M, 80, width, 18], TEXT_CELL,
+    `<span style="font-size:13px;color:${BODY}">${esc(fitText(ctx.words.upgrade(ctx.upgrade), 13, width))}</span>`))
+  let y = headOf(ctx)
   if (first) {
     const text = block(width - 20)
     for (const line of model.summary) text.line(line, 11)
@@ -534,7 +548,7 @@ function lanePages(model, ctx) {
     const bottom = h - 34 - 8 - legendH - 6
     // the parts of the lanes on their pages: a lane that does not fit a whole page goes on, row by row, on the next
     const pages = [[]]
-    let y = 90 + summaryHeight(model, w - 2 * M)
+    let y = headOf(ctx) + summaryHeight(model, w - 2 * M)
     model.bands.forEach((band, n) => {
       const rows = Math.max(1, Math.ceil(band.cards.length / cols))
       const minimum = Math.max(band.text.height(), arrows ? PORT_TOP + routed.ports[n] * PORT - 2 * PAD + 8 : 0)
@@ -544,10 +558,10 @@ function lanePages(model, ctx) {
         const fits = bottom - y >= Math.max(minimum, cardH) + 2 * PAD
         const take = Math.min(rows - row, room)
         // a lane starts on a new page rather than leaving a few rows behind, unless it is longer than a page
-        const whole = Math.floor((bottom - 90 - 2 * PAD + GAP) / (cardH + GAP))
+        const whole = Math.floor((bottom - headOf(ctx) - 2 * PAD + GAP) / (cardH + GAP))
         if (!fits || take < 1 || (take < rows - row && rows - row <= whole && pages[pages.length - 1].length)) {
           if (!pages[pages.length - 1].length && (!fits || take < 1)) return
-          pages.push([]); y = 90
+          pages.push([]); y = headOf(ctx)
           continue
         }
         const height = Math.max(minimum, take * cardH + (take - 1) * GAP) + 2 * PAD
@@ -561,7 +575,7 @@ function lanePages(model, ctx) {
     if (single && pages.length > 1) return null
     return pages.map((parts, pageIndex) => {
       const page = { n: pageIndex + 1, w, h, sheet, cells: [], edges: [] }
-      const end = parts.length ? parts[parts.length - 1].y + parts[parts.length - 1].height : 90
+      const end = parts.length ? parts[parts.length - 1].y + parts[parts.length - 1].height : headOf(ctx)
       furniture(page, model, { ...local, pages: pages.length }, { first: pageIndex === 0, legendAt: end + 8 })
       for (const part of parts) {
         const { band } = part
@@ -630,7 +644,7 @@ function landscapePages(model, ctx) {
   }
   const local = { ...ctx, legend: model.legend, pages: 1 }
   for (const [sheet, w, h] of SHEETS) {
-    const top = 90 + summaryHeight(model, w - 2 * M)
+    const top = headOf(ctx) + summaryHeight(model, w - 2 * M)
     const rowY = top + hubH + 60
     const end = n ? rowY + cardH + (tracks.length ? 14 + tracks.length * 10 : 0) : top + hubH
     if (rowW + 2 * M > w || end + 8 + legendHeight(local, model, w - 2 * M) + 6 > h - 34 - 8) continue
@@ -680,19 +694,24 @@ function xmlOf(pages, name) {
 
 /** What a view is made from: its inputs, for the fingerprint. */
 function inputsOf(view, data) {
-  const base = { layout: LAYOUT, view, mode: data.mode, lang: data.lang, program: data.program }
+  // the upgrade only when there is one: the views of the other programs keep their fingerprint
+  const base = { layout: LAYOUT, view, mode: data.mode, lang: data.lang, program: data.program, ...(data.upgrade ? { upgrade: data.upgrade } : {}) }
   if (view === 'landscape') return { ...base, landscape: data.landscape }
   const registers = { register: data.register.objects, start: data.start?.objects ?? null }
   if (view === 'custom-code-map') return { ...base, ...registers, uses: data.uses ?? null }
   if (view === 'waves') return { ...base, ...registers, waves: data.waves ?? null }
-  return { ...base, ...registers, volumes: (data.volumes?.history ?? []).filter(h => h.wave === null && h.measure.startsWith('CC_LEVEL_')) }
+  // a program that only keeps its level draws no share A+B: a view drawn before with it is out of date (PO 30/11/2026);
+  // the view of a refactoring keeps its fingerprint
+  return { ...base, ...registers, volumes: (data.volumes?.history ?? []).filter(h => h.wave === null && h.measure.startsWith('CC_LEVEL_')),
+    ...(data.type && data.type !== 'CC_REFACTOR_PROGRAM' ? { keepsLevel: true } : {}) }
 }
 
 /** One view of a program as a draw.io file: { name, xml, pages, sheet, fingerprint }. */
 export function diagramOf(view, data) {
   if (!VIEWS.includes(view)) throw new Error(`unknown view ${view}: one of ${VIEWS.join(', ')}`)
   const words = WORDS[data.lang]
-  const ctx = { view, mode: data.mode, lang: data.lang, program: data.program, words, W: words, fingerprint: fingerprintOf(inputsOf(view, data)) }
+  const ctx = { view, mode: data.mode, lang: data.lang, program: data.program, upgrade: data.upgrade ?? null, words, W: words,
+    fingerprint: fingerprintOf(inputsOf(view, data)) }
   const model = { landscape: landscapeModel, 'custom-code-map': mapModel, waves: wavesModel, 'clean-core': cleanCoreModel }[view](data, words)
   const pages = view === 'landscape' ? landscapePages(model, ctx) : lanePages(model, ctx)
   const name = `${data.mode}-${view}`
@@ -880,10 +899,15 @@ export function loadData({ mode, root = '.', lang = 'it', program, register, now
   } else if (!start) throw new Error(`no register of the objects: ${FILES.register} (node nova-config.mjs objects <program> --export ${FILES.register}) ` +
     `or ${FILES.objects} (the inventory of the step CC_PERIMETER)`)
   if (systemInfo && !existsSync(resolve(root, systemInfo))) throw new Error(`${systemInfo}: no such file`)
+  const volumeData = optional(volumes, FILES.volumes, normalizeVolumes)
   return {
     mode, lang, program: program ?? programOf(root).title, register: current, start: mode === 'to-be' ? start : null,
     uses: optional(uses, FILES.uses, normalizeUses), waves: optional(waves, FILES.waves, normalizeWaves),
-    volumes: optional(volumes, FILES.volumes, normalizeVolumes), landscape: landscapeOf(readText(resolve(root, systemInfo ?? FILES.systemInfo)))
+    volumes: volumeData, landscape: landscapeOf(readText(resolve(root, systemInfo ?? FILES.systemInfo))),
+    // the type of the program: an adaptation shows the levels without the share A+B (PO 30/11/2026)
+    type: programOf(root).type ?? volumeData?.program?.type ?? null,
+    // a release upgrade: { from, to }, else null (lib/program-data.mjs programOf)
+    upgrade: programOf(root).upgrade
   }
 }
 
@@ -896,17 +920,21 @@ export function drawioCli(env = process.env) {
 }
 
 /** The PNG of every page of a file, with the diagram inside it (draw.io -e): the files written, and those that failed. */
-function exportPng(cli, file, pages, sheet, env = process.env) {
+export function exportPng(cli, file, pages, sheet, env = process.env, { uid = process.getuid?.() } = {}) {
   // twice the size of the page, as the diagrams of docs/architecture; the largest sheets at their size, because the
   // desktop application cuts an image beyond some thirty million pixels
   const scale = ['A1', 'A0'].includes(sheet) ? '1' : '2'
   const onPath = name => String(env.PATH ?? '').split(delimiter).filter(Boolean).some(dir => existsSync(join(dir, name)))
   // without a display the desktop application needs a virtual one
   const prefix = !env.DISPLAY && onPath('xvfb-run') ? ['xvfb-run', '-a'] : []
+  // the sandbox of Electron off only where it cannot work (independent review of 6/12/2026, point 11): as root, or where the
+  // place says so (the image of the runtime: NOVA_DRAWIO_NO_SANDBOX=1; the sandbox of Managed Agents: its wrapper adds it);
+  // never on the machine of a person
+  const noSandbox = env.NOVA_DRAWIO_NO_SANDBOX === '1' || uid === 0
   const written = [], failed = []
   for (let page = 1; page <= pages; page++) {
     const out = file.replace(/\.drawio$/, pages > 1 ? `-${page}.png` : '.png')
-    const args = [...prefix, cli, '-x', '-f', 'png', '-p', String(page), '-e', '-s', scale, '-b', '10', '-o', out, file, '--no-sandbox']
+    const args = [...prefix, cli, '-x', '-f', 'png', '-p', String(page), '-e', '-s', scale, '-b', '10', '-o', out, file, ...(noSandbox ? ['--no-sandbox'] : [])]
     let made = false
     // the desktop command line sometimes writes the file and does not exit: it is stopped after a while, and the
     // export counts when the file was written

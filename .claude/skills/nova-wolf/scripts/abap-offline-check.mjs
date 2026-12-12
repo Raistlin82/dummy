@@ -119,7 +119,9 @@ export function definedTypes(text) {
         else if (depth === 0) name = words[0]
         if (name && /^[a-z_/][\w/]*$/i.test(name) && !names.has(name.toLowerCase())) names.set(name.toLowerCase(), { name, line })
       }
-    } else if ((match = /^(class|interface)\s+([a-z_/][\w/]*)\b/i.exec(s)) && !/\bimplementation\b/i.test(s)) {
+    } else if ((match = /^(class|interface)\s+([a-z_/][\w/]*)\b/i.exec(s)) && !/\bimplementation\b/i.test(s) &&
+      // CLASS <global> DEFINITION LOCAL FRIENDS ... gives friendship, it defines no type (audit 10/12, T5-2)
+      !/\blocal\s+friends\b/i.test(s)) {
       if (!names.has(match[2].toLowerCase())) names.set(match[2].toLowerCase(), { name: match[2], line })
     }
   }

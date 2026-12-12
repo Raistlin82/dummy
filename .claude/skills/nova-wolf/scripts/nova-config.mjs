@@ -16,7 +16,7 @@
  *                               (a type whose work SAP describes, like the custom code programs, starts from its standard
  *                                request: --add-request adds what is specific, --request replaces it)
  *                               [--mode REVISION --objects <text> (--origin <ID> | --source <TARGET> [--source-release <ID>])
- *                                --level <KEEP|A|B> [--repository <git URL> [--ref <branch, tag or commit>]]]
+ *                                --level <KEEP|A|B> (refused for CC_REFACTOR_PROGRAM, CC_ASSESSMENT) [--repository <git URL> [--ref <branch, tag or commit>]]]
  *                               [--work-repository <git URL> [--branch <main branch>]] [--set REPO_OWNER=COMPANY|CUSTOMER|PERSONAL]
  *                               [--team-repository <git URL> [--team-branch <branch>]]   (with a repository of the customer
  *                                or a personal one: where what may only be in a repository of the team goes)
@@ -61,23 +61,28 @@
                                                   "covered", "risky", "usedBy"}], "links": [...]}]}
   node nova-config.mjs findings <PROGRAM> [--export <file>]
  *   node nova-config.mjs wave <PROGRAM> --title <t> [--packages <list>] [--objects <list>] [--focus <scope>] [--phase PRE_UPGRADE|POST_UPGRADE]
- *   node nova-config.mjs waves <PROGRAM> --file <waves.json> [--dry-run]   (the waves of a plan, created one after the other)
+ *   node nova-config.mjs waves <PROGRAM> --file <waves.json> [--dry-run] [--create]   (the waves of a plan, proposed; --create creates them one after the other)
  *   node nova-config.mjs objects <PROGRAM|WAVE> [--file <objects.json|.txt> [--status <STATUS>]] [--export <file.json>]
+ *   node nova-config.mjs potential <ANALYSIS|PROGRAM> --file <potential.json>   (the Clean Core potential, a simulation)
  *   node nova-config.mjs baseline <WAVE> --type <T> --name <N> [--part <include>] (--file <source> | --new)
  *                                                                             (optional: fixes by hand the version of an
  *                                                                             object before its first write in a wave;
  *                                                                             Nova takes it from SAP itself, R37 of
  *                                                                             docs/wolf/28)
+ *   node nova-config.mjs upgrade-transports <PROGRAM> --moment BEFORE_SUM|SWITCH --file <read.json>
+ *                                                                             (the change requests of the upgrade read again
+ *                                                                             in read only: SPDD, SPAU, MOD_CLEANUP,
+ *                                                                             PRE_UPGRADE_WAVE, SUM_LIST; PO 6/12/2026)
+ *   node nova-config.mjs handoff <WAVE|PROGRAM> --kind SHOWCASE|AUTH_CHANGES|UPGRADE_LAUNCHPAD|DECOM_LAUNCHPAD --file <json>
+ *                                                                             (a handoff to the security, C7-C10, PO 7/12/2026:
+ *                                                                             { phase: PREPARED | READ, items: [{ kind, id,
+ *                                                                             title, detail, section, state }], evidence,
+ *                                                                             showcase })
  *   node nova-config.mjs transport <WAVE> --file <transport.json>             (the change request of the wave as read with
  *                                                                             Nova ARC-1: number, system, state, objects;
  *                                                                             or the answer of SAPTransport get as it is,
  *                                                                             with "system" added; docs/wolf/28, F3)
- *                                                                             (the register of the objects, docs/10 7.3;
- *                                                                             --file also takes the result of «Nuove
- *                                                                             opportunità», docs/wolf/20)
- *   node nova-config.mjs opportunities <PROGRAM> --decide <decisions.json>  (the decisions of the team on «Nuove
- *                                                                             opportunità», with the credential of the
- *                                                                             decider, docs/wolf/20)
+ *                                                                             (the register of the objects, docs/10 7.3)
  *   node nova-config.mjs retrofit <PROGRAM> --file <retrofit.json>           (the change requests of the source of the
  *                                                                             Double Maintenance, DM_ACQUIRE, docs/wolf/28)
  *   node nova-config.mjs units <WAVE> --decide <approvals.json>             (the approval of the units of a refactoring
@@ -377,6 +382,8 @@ export function configuratorUrl(env = process.env) {
   return last?.[0] ?? LOCAL_CONFIGURATOR
 }
 
+// the types whose Clean Core level the configurator fixes (srv/developments.js HIGHEST_LEVEL_TYPES)
+const FIXED_LEVEL_TYPES = ['CC_REFACTOR_PROGRAM', 'CC_ASSESSMENT']
 // the requests that take a run from the queue of the configurator: never cut at the stop of the platform
 const TAKES_A_RUN = /^\/claimRun(\b|$)/
 
@@ -387,7 +394,7 @@ const TAKES_A_RUN = /^\/claimRun(\b|$)/
  * takes NOVA_CONFIG_AUTHORIZATION (the mocked users). An `authorization` passed in is always sent (tests).
  * `login` passes options to loginSession (tests, NOVA_CONFIG_LOGIN).
  */
-export function configurator({ url, authorization, language = process.env.NOVA_CONFIG_LANGUAGE ?? 'it', login = {}, extraHeaders, decider = false, stopSignal } = {}) {
+export function configurator({ url, authorization, language = process.env.NOVA_CONFIG_LANGUAGE ?? 'it', login = {}, extraHeaders, decider = false, stopSignal, via } = {}) {
   // no address given, none in NOVA_CONFIG_URL and no login kept: the local configurator is a guess, and its errors
   // say how to reach the one on SAP BTP rather than asking for a password
   const guessed = !url && configuratorUrl(login.env) === LOCAL_CONFIGURATOR
@@ -410,6 +417,8 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
     (session = await loginSession(base, { ...login, fresh, ...(interactive ? { interactive } : {}) }))
 
   async function request(method, path, body, retried = false, raw = false) {
+    // `via`: the requests go through a client the caller already holds (the runner, as its technical user: preparedReads)
+    if (via) return via(method, path, body)
     const { authorization: auth, api } = session ?? await signIn()
     const target = ['/install/', '/reports/', '/arc1/'].some(prefix => path.startsWith(prefix)) ? api + path : `${api}/odata/v4/config${path}`
     // `stopSignal` (the runtime): the stop of the platform cuts a request in flight, so that its grace goes to the push; a
@@ -480,8 +489,13 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
       let messages = [`HTTP ${response.status}`]
       // the code of the refusal (the key of its message), for a caller that acts on one refusal and not on the others
       let code = null
+      // whether the body is the configurator's own error ({ error: … }): a router or an approuter in front of it answers
+      // in plain text or HTML while the app restarts (404 «Requested route … does not exist», 503), which is an outage
+      // and never a refusal of the configurator (live 10/12/2026, run efb61b12)
+      let own = false
       try {
         const { error } = JSON.parse(text)
+        own = error !== undefined && error !== null
         // the routes outside OData (/arc1, /install) answer { error: "<text>" }
         if (typeof error === 'string' && error) messages = [error]
         if (typeof error?.code === 'string' && /^[A-Z][A-Z0-9_]+$/.test(error.code)) code = error.code
@@ -499,6 +513,7 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
           'the runtime reads only what its job needs']
       const failure = new Error(messages.join('\n'))
       failure.status = response.status
+      failure.configurator = own
       if (code) failure.code = code
       throw failure
     }
@@ -632,14 +647,25 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
     derivedFrom: ID => get(`/Developments(ID=${ID},IsActiveEntity=true)?$select=ID,title,family_code,system_ID,rigor_code,` +
       'functionalOwner,state_code'),
     /** The list of a scope of a program (docs/wolf/27): recorded from docs/program/scopes/<scope>.json, and read back. */
+    /** What a client report registers (giro 10): SOLUTION, SIMPLIFICATION, CHANGED_SAP or REPORT, the JSON of its file. */
+    reportProgramItems: async (ID, kind, items) => {
+      const response = await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportProgramItems`, { kind, items })
+      return JSON.parse(response?.value ?? response)
+    },
     reportScopeItems: async (ID, scope, items) => {
       const response = await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportScopeItems`,
         { scope, items: JSON.stringify(items) })
       return JSON.parse(response?.value ?? response)
     },
     scopeItems: async ID => {
-      const items = (await get(`/ProgramScopeItems?$filter=program_ID eq ${ID}&$select=scope,item,title,decision,reason,wave_ID` +
-        '&$orderby=scope,item&$top=5000')).value
+      // every page: the service gives at most 1000 rows a request (cds.query.limit.max; audit 10/12, T4-2)
+      const items = []
+      for (let skip = 0; ; skip += 1000) {
+        const page = await list(`/ProgramScopeItems?$filter=program_ID eq ${ID}&$select=scope,item,title,decision,reason,wave_ID` +
+          `&$orderby=scope,item,ID&$top=1000&$skip=${skip}`)
+        items.push(...page)
+        if (page.length < 1000) break
+      }
       const waves = [...new Set(items.map(i => i.wave_ID).filter(Boolean))]
       const closed = new Set(waves.length ? (await get(`/Developments?$filter=state_code eq 'CLOSED' and IsActiveEntity eq true and (${
         waves.map(w => `ID eq ${w}`).join(' or ')})&$select=ID`)).value.map(w => w.ID) : [])
@@ -661,9 +687,26 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
     /** Nova adapted the blocked objects of change requests of the wave (DMW_ADAPT, DMW_MERGE). */
     retrofitAdapted: async (ID, numbers) => JSON.parse((await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.retrofitAdapted`,
       { numbers }))?.value ?? '{}'),
+    /** Giro 10: the unsafe merges of a wave a person decides (DMW_MERGE_DECIDE), each with its proposal. */
+    askMerges: async (ID, merges) => JSON.parse((await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.askMerges`,
+      { merges: JSON.stringify(merges) }))?.value ?? '{}'),
+    /** F10-3: the held objects Nova took out of the change requests of copies of a wave. */
+    recordCopyRemoved: async (ID, removed) => JSON.parse((await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.recordCopyRemoved`,
+      { removed: JSON.stringify(removed) }))?.value ?? '{}'),
     reportRetrofit: async (ID, items) => {
       const response = await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportRetrofit`,
         { items: JSON.stringify(items) })
+      return JSON.parse(response?.value ?? response)
+    },
+    /** The change requests of the upgrade of a program read again (PO 6/12/2026): warnings and checks by hand. */
+    reportUpgradeTransports: async (ID, read) => {
+      const response = await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportUpgradeTransports`,
+        { read: JSON.stringify(read) })
+      return JSON.parse(response?.value ?? response)
+    },
+    reportSecurityHandoff: async (ID, kind, content) => {
+      const response = await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportSecurityHandoff`,
+        { kind, content: JSON.stringify(content) })
       return JSON.parse(response?.value ?? response)
     },
     reportTransport: async (ID, transport) => {
@@ -671,19 +714,35 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
         { transport: JSON.stringify(transport) })
       return JSON.parse(response?.value ?? response)
     },
+    /**
+     * The Clean Core potential (PO 30/11/2026): one analysis, as the assessment run as a simulation found it; the
+     * configurator keeps it with the earlier ones and returns the totals.
+     */
+    reportPotential: async (ID, report) => {
+      const response = await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportPotential`, { report })
+      return JSON.parse(response?.value ?? response)
+    },
+    /** The analyses whose units a development received, with where their files are (PO 5/12/2026). */
+    inheritedAnalyses: async ID => JSON.parse((await request('GET', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.inheritedAnalyses()`))?.value ?? '[]'),
+    /** The adaptation an analysis inherits from on its system (F/G1, Clean Core 3f51fb5e2): { adaptation, files } or null. */
+    adaptationInheritance: async ID => JSON.parse((await request('GET', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.adaptationInheritance()`))?.value ?? 'null'),
+    /** The cards of the units of an analysis for «Esito dell'analisi» (PO 5/12/2026): { units, unknown }. */
+    /** A diagram of the result as an image of the cards (PO 5/12/2026): the PNG in base64. */
+    reportOutcomeDiagram: async (ID, diagram) => JSON.parse((await request('POST',
+      `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportOutcomeDiagram`, diagram))?.value ?? '{}'),
+    /** The lots of an analysis from docs/program/lots.json v1 (lot 6, round 11): what the configurator made of them. */
+    reportLots: async (ID, lots) => {
+      const response = await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportLots`, { lots })
+      return JSON.parse(response?.value ?? response)
+    },
+    reportOutcome: async (ID, outcome) => {
+      const response = await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportOutcome`, { outcome })
+      return JSON.parse(response?.value ?? response)
+    },
     /** The register of the objects of a program or a wave (docs/10, section 7.3): report, counters, every object. */
     reportObjects: async (ID, objects, status) => {
       const response = await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.reportObjects`,
         { objects, status: status ? status.toUpperCase() : null })
-      return JSON.parse(response?.value ?? response)
-    },
-    /**
-     * The decisions of the team on «Nuove opportunità», in bulk (CR_UPGRADE_APPROVE, docs/wolf/20): accepted only with
-     * the credential of the decider, who decided is taken from it; returns { approved, rejected, forPerson, refused }.
-     */
-    decideOpportunities: async (ID, decisions) => {
-      const response = await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.decideOpportunities`,
-        { decisions })
       return JSON.parse(response?.value ?? response)
     },
     /**
@@ -703,8 +762,7 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
         const page = await list(`/Developments(ID=${ID},IsActiveEntity=true)/${wave ? 'waveObjects' : 'objects'}` +
           '?$select=objectType,name,objectPackage,mainType,mainName,status_code,wave_ID,usage,dossier,findings,levelStart,levelNow,note,cloneOf,' +
           'cloneSimilarity,standardHints,' +
-          'modCategory,modProposal,modDecision_code,modOwner,modExpiry,opportunity,opportunityLowPd,opportunityHighPd,' +
-          'opportunityEvidence,opportunityDecision,opportunityDecider_code,opportunityDecidedBy' +
+          'modCategory,modProposal,modDecision_code,modOwner,modExpiry' +
           `&$orderby=objectPackage,objectType,name&$top=1000&$skip=${skip}`)
         out.push(...page)
         if (page.length < 1000) return out
@@ -746,12 +804,14 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
     /** The ATC findings of a program (CC_ATC_EXTRACT, decision F-A of docs/wolf/28), with their object, a page at a time. */
     async findingsOf(ID) {
       const out = []
-      for (let skip = 0; ; skip += 5000) {
+      // pages of 1000, the most the service gives a request (cds.query.limit.max), in an order the ID makes stable: a page
+      // of 5000 came back with 1000 rows and ended the reading (audit 10/12, T4-1)
+      for (let skip = 0; ; skip += 1000) {
         const page = await list(`/ObjectFindings?$filter=program_ID eq ${ID}` +
           '&$select=checkTitle,messageTitle,priority,line,uri,hasQuickfix,variant,extractedAt&$expand=object($select=objectType,name,objectPackage)' +
-          `&$orderby=object_ID,line&$top=5000&$skip=${skip}`)
+          `&$orderby=object_ID,line,ID&$top=1000&$skip=${skip}`)
         out.push(...page)
-        if (page.length < 5000) return out
+        if (page.length < 1000) return out
       }
     },
     /** The correction patterns of a program or a wave with the objects each one corrected (docs/wolf/18), as the configurator exports them. */
@@ -766,16 +826,30 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
     decomFacts: async (program, facts) => JSON.parse((await request('POST', '/loadDecomFacts', { program, facts })).value),
     /** A reading of the where-used of a system (G5): the edges of the graph of its code. */
     objectEdges: async (system, program, edges, complete = false) => JSON.parse((await request('POST', '/loadObjectEdges', { system, program, edges, complete })).value),
+    /** The clusters of a decommissioning program still to decide, for the opinion of A-02 (CC_DECOM_ARCH_REVIEW). */
+    proposedClusters: ID => list(`/ProgramClusters?$filter=${encodeURIComponent(`program_ID eq ${ID} and state eq 'PROPOSED'`)}`),
+    /** The opinion of A-02 on the proposed clusters (CC_DECOM_ARCH_REVIEW): it decides nothing, those responsible do. */
+    reviewClusters: async (program, reviews) => JSON.parse((await request('POST', '/reviewClusters', { program, reviews })).value),
     programSystem: async ID => (await get(`/Developments(ID=${ID},IsActiveEntity=true)?$select=ID,title,system_ID`)),
-    /** The waves of a program, oldest first, with who took each: what run-waves starts. */
+    /**
+     * The waves of a program, oldest first, with who took each and why one waits for «Sistema aggiornato» (wavePhaseWait,
+     * srv/wave-phase-view.js): what run-waves starts.
+     */
     wavesOf: ID => list(`/Developments?$filter=program_ID eq ${ID} and IsActiveEntity eq true` +
-      '&$select=ID,title,folder,state_code,takenBy,takenByMe&$orderby=createdAt'),
+      '&$select=ID,title,folder,state_code,takenBy,takenByMe,wavePhaseWait&$orderby=createdAt'),
     /** One developer at a time on a wave (docs/10, section 5.5). */
     isWave: async ID => (await get(`/Developments(ID=${ID},IsActiveEntity=true)?$select=ID,isWave`)).isWave === true,
+    /** The type of a development (CC_S4_PROGRAM, CC_REFACTOR_PROGRAM…): the phase of the upgrade of its waves (decision B). */
+    programType: async ID => (await get(`/Developments(ID=${ID},IsActiveEntity=true)?$select=ID,type_ID`)).type_ID ?? null,
     /** Where a program, a wave or a development lives in SAP Cloud ALM (docs/10, section 7.5). */
     linkCloudAlm: (ID, link) => request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.linkCloudAlm`,
       { project: link.project ?? null, task: link.task ?? null, feature: link.feature ?? null, tenant: link.tenant ?? null,
         requirement: link.requirement ?? null, release: link.release ?? null }),
+    /** A prerequisite of the Double Maintenance Nova read itself, met or missing, with the evidence (rule 4). */
+    readDmPrerequisite: async (ID, { code, met, evidence }) => {
+      const response = await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.readDmPrerequisite`, { code, met, evidence })
+      return JSON.parse(response?.value ?? response)
+    },
     takeWave: ID => request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.takeWave`, {}),
     leaveWave: ID => request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.leaveWave`, {}),
     /**
@@ -787,6 +861,9 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
     leaveSession: async ID => JSON.parse((await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.leaveSession`, {})).value),
     /** The session on a development now and, on a program, the waves a run executor started while it held. */
     sessionStatus: async ID => JSON.parse((await request('GET', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.sessionStatus()`)).value),
+    /** The waves of a plan, proposed: a person creates them with one click in the app («Crea le wave proposte»). */
+    proposeWaves: async (ID, waves) => JSON.parse((await request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.proposeWaves`,
+      { waves: JSON.stringify(waves) })).value),
     newWave: (ID, title, packages, focus, objects, { phase, items } = {}) => request('POST', `/Developments(ID=${ID},IsActiveEntity=true)/ConfigService.newWave`,
       { title, packages: packages ?? null, ...(objects ? { objects } : {}), ...(focus ? { focus: focus.toUpperCase() } : {}),
         ...(phase ? { phase: phase.toUpperCase() } : {}), ...(items ? { items } : {}) }),
@@ -859,12 +936,6 @@ export function configurator({ url, authorization, language = process.env.NOVA_C
 
 // the landscape of an app on SAP BTP: an option of create and set for each field of the development
 /**
- * The result of «Nuove opportunità» (P3, docs/wolf/20): the upgrade mode of sap-erp-clean-core-refactor, phase after
- * (kind clean-core-upgrade-assessment), as rows of the register of the objects, the existing import path of the step
- * (reportObjects). Null for any other JSON (an array of objects goes as it is). A result the skill refused
- * (research_required), or of the phase before, is refused here: it is not a proposal to import.
- */
-/**
  * A list of a scope in the common format of docs/program/scopes/<scope>.json (docs/wolf/27): {"scope", "items": [{id,
  * title, group, objects, decision, reason, owner}]}. Throws on a list without its scope, its items or an id.
  */
@@ -877,36 +948,50 @@ export function scopeListOf(json) {
   return { scope, items: json.items }
 }
 
-export function opportunityRows(json) {
-  if (!json || Array.isArray(json) || json.kind !== 'clean-core-upgrade-assessment') return null
-  if (json.status !== 'resolved') throw new Error(`the result of the upgrade mode is ${json.status}: ${(json.conflicts ?? []).join(' ')} — complete the evidence, do not import it`)
-  if (json.phase !== 'after') throw new Error('only the result of the phase after (Nuove opportunità) goes into the register; the phase before orders the waves (wave-plan.mjs --assessment)')
-  const proposal = { A: 'A', B: 'B', stay: 'STAY' }
-  return (json.units ?? []).map(u => ({
-    type: u.type, name: u.name, ...(u.package ? { package: u.package } : {}),
-    ...(u.levelNow ? { levelNow: u.levelNow } : {}),
-    opportunity: proposal[u.proposal] ?? u.proposal, release: json.targetRelease ?? undefined,
-    ...(u.effort ? { effortLowPd: u.effort.lowPd, effortHighPd: u.effort.highPd } : {}),
-    evidence: [u.rule, u.stayReason, ...(u.evidence ?? []),
-      ...(u.successors ?? []).map(s => typeof s === 'string' ? s : [s.of, s.successor].filter(Boolean).join(' → '))]
-      .filter(Boolean).join(' · ').slice(0, 500)
-  }))
+/** The kinds a client report registers (giro 10), and the array each file holds. */
+/** The phases of the upgrade of the waves of an adaptation with a release upgrade. */
+export const UPGRADE_PHASES = Object.freeze(['PRE_UPGRADE', 'POST_UPGRADE'])
+
+/**
+ * Why the phase of the upgrade is refused on the waves of a program (pure; decision B of the PO of 6/12: a release upgrade is
+ * always an adaptation, the refactoring has no phase of the upgrade), or null. `values` the phases asked, and the focus of
+ * before that the configurator reads as a phase.
+ */
+export function wavePhaseRefusal(programType, values = []) {
+  const phases = values.filter(Boolean).map(v => String(v).trim().toUpperCase()).filter(v => UPGRADE_PHASES.includes(v))
+  if (!phases.length || programType !== 'CC_REFACTOR_PROGRAM') return null
+  return `the program is a refactoring: its waves have no phase of the upgrade (${[...new Set(phases)].join(', ')}). A release upgrade ` +
+    'is always an adaptation (CC_S4_PROGRAM), whose waves are Before or After the upgrade: create the waves of the refactoring without --phase'
+}
+
+export const REPORT_ITEM_KINDS = Object.freeze({ SOLUTION: 'groups', SIMPLIFICATION: 'items', CHANGED_SAP: 'objects', REPORT: null })
+/**
+ * The file of report-items (giro 10): { kind, items } with items the text to send, checked as the configurator checks it
+ * (srv/report-items.js), so that the session knows at once. Throws on a kind or a file that is not one.
+ */
+export async function reportItemsFile(options) {
+  const kind = String(options.kind ?? '').trim().toUpperCase()
+  if (!Object.hasOwn(REPORT_ITEM_KINDS, kind)) throw new Error(`report-items needs --kind ${Object.keys(REPORT_ITEM_KINDS).join(', ')}`)
+  const text = await readFile(resolve(options.file), 'utf8')
+  let parsed
+  try { parsed = JSON.parse(text) } catch { throw new Error(`${options.file}: not JSON`) }
+  const array = REPORT_ITEM_KINDS[kind]
+  if (!array && (!parsed || Array.isArray(parsed) || typeof parsed !== 'object' || !parsed.document))
+    throw new Error(`${options.file}: the data of a client report (program-docs.mjs writes it beside the document, with its "document")`)
+  if (array && !Array.isArray(parsed) && !Array.isArray(parsed?.[array])) throw new Error(`${options.file}: no "${array}" array`)
+  return { kind, items: text }
 }
 
 /**
- * The decisions of the team on «Nuove opportunità» (CR_UPGRADE_APPROVE, docs/wolf/20): an array of { type, name,
- * decision: APPROVED | REJECTED, evidence }, as the architect A-02 writes it in docs/program/upgrade-decisions.json.
- * Refused here when it is not one: nothing goes to the configurator.
+ * «Nuove opportunità» is no longer part of Nova (decision of the PO of 6/12/2026, Q2): the result of the phase after of the
+ * upgrade mode of sap-erp-clean-core-refactor (kind clean-core-upgrade-assessment) is refused with why, never loaded into
+ * the register as rows it would not understand (pure). The analysis of the potential of an adaptation after the upgrade is
+ * another thing, and stays.
  */
-export function opportunityDecisions(json) {
-  if (!Array.isArray(json) || !json.length) throw new Error('the decisions are a JSON array of {type, name, decision, evidence}, not empty')
-  for (const row of json) {
-    const label = `${row?.type ?? '?'} ${row?.name ?? '?'}`
-    if (!row?.type || !row?.name) throw new Error(`every decision names its object (type and name): ${JSON.stringify(row).slice(0, 80)}`)
-    if (!['APPROVED', 'REJECTED'].includes(String(row.decision).toUpperCase())) throw new Error(`${label}: the decision is APPROVED or REJECTED`)
-    if (typeof row.evidence !== 'string' || !row.evidence.trim()) throw new Error(`${label}: every decision of the team says its evidence`)
-  }
-  return json.map(row => ({ type: row.type, name: row.name, decision: String(row.decision).toUpperCase(), evidence: row.evidence.trim() }))
+export function upgradeAssessmentRefusal(json) {
+  if (!json || Array.isArray(json) || json.kind !== 'clean-core-upgrade-assessment') return null
+  return '«Nuove opportunità» is no longer part of Nova: the result of the upgrade re-assessment is not loaded into the register. ' +
+    'After an upgrade, «Analizza il potenziale» of the adaptation says what is worth refactoring.'
 }
 
 /**
@@ -956,7 +1041,7 @@ export async function deciderAuthorization(env = process.env, fetchImpl = fetch)
 }
 
 /**
- * The client the decisions of the team go through (opportunities, units --decide): with the client credentials of the
+ * The client the decisions of the team go through (units --decide): with the client credentials of the
  * decider, the service at NOVA_CONFIG_URL, checked before the token is asked; without them, the usual client.
  */
 async function deciderClient(client, env) {
@@ -1001,6 +1086,7 @@ export function parseArguments(argv) {
     else if (argument === '--catalog') options.catalog = true
     else if (argument === '--dry-run') options.dryRun = true
     else if (argument === '--complete') options.complete = true
+    else if (argument === '--create') options.create = true
     else if (argument === '--launch') options.launch = true
     else if (argument === '--with-mcp') options.withMcp = true
     else if (argument === '--manual') options.manual = true
@@ -1029,9 +1115,9 @@ export function parseArguments(argv) {
       '--work-repository', '--branch', '--team-repository', '--team-branch',
       '--source', '--source-release', '--level', '--request', '--request-file', '--add-request', '--add-request-file', '--owner', '--exclude', '--include', '--drop',
       '--reason', '--note', '--system', '--origin', '--function', '--skill', '--purpose', '--rigor', '--variant', '--as', '--only', '--step', '--text',
-      '--packages', '--focus', '--phase', '--items', '--from', '--file', '--status', '--export', '--parallel', '--days', '--format', '--out', '--lang', '--permission-mode', '--calm-project',
+      '--packages', '--focus', '--phase', '--items', '--from', '--file', '--outcome', '--root', '--status', '--export', '--parallel', '--days', '--format', '--out', '--lang', '--permission-mode', '--calm-project',
       '--task', '--feature', '--model', '--reasoning', '--decider', '--tenant', '--requirement', '--decide', '--name', '--part',
-      '--kind', '--subject', '--version', '--facts', '--edges', '--uri', '--hash', '--object', '--leg', '--dm-source',
+      '--kind', '--subject', '--version', '--code', '--met', '--evidence', '--facts', '--edges', '--proposed-clusters', '--cluster-review', '--quarantine-cycle', '--quarantine-days', '--sum-date', '--sum-lead-days', '--adapt-retiring', '--atc-variant', '--uri', '--hash', '--object', '--leg', '--dm-source', '--copy-removed', '--to-decide', '--diagram', '--diagrams', '--area', '--path', '--moment',
       ...Object.keys(LANDSCAPE_OPTIONS)].includes(argument)) {
       if (rest[i + 1] === undefined) throw new Error(`${argument} needs a value`)
       options[argument.slice(2)] = rest[++i]
@@ -1102,19 +1188,47 @@ const USAGE = `NOVA configurator client (NOVA_CONFIG_URL, NOVA_CONFIG_AUTHORIZAT
                                                   (SENSITIVE_AREAS and ALSO_VERSIONS take several values, comma-separated:
                                                   --set SENSITIVE_AREAS=CRYPTO,LICENSE --set ALSO_VERSIONS=S4_PCE-2025)
                                                   answers on a draft
+                                                  [--quarantine-cycle YEAR_END|QUARTER_END|MONTH_END|DAYS|SUM_DATE]
+                                                  [--quarantine-days <1-3650>] (a decommissioning program);
+                                                  [--sum-date <YYYY-MM-DD>] [--sum-lead-days <0-365>]
+                                                  [--adapt-retiring yes|no] (a Clean Core or adaptation program):
+                                                  the group «Ritiro» of the tab Profile, also with create
+                                                  [--atc-variant <name>] (every program: the ATC variant of the
+                                                  program, empty for the one of the system), also with create
   node nova-config.mjs activate <ID>              saves the draft: the configurator checks it and resolves the plan
   node nova-config.mjs close <ID> [--note <text>] closes a saved development: it stays for reading, with no edit,
                                                   new plan or report of the installer until it is reopened. A wave
                                                   or a program closes only when every ATC finding has a disposition;
-                                                  --give-back gives the units of a wave with open findings (the main
-                                                  object with its parts) back to the program, with the note as the
-                                                  reason on the main object
+                                                  --give-back gives the units of a wave with open findings (a family
+                                                  with its parts) back to the program, with the note as the reason
+                                                  on the family
   node nova-config.mjs reopen <ID>             opens a closed development again
   node nova-config.mjs restore <DEVELOPMENT> --export <file> | --file <json>
                                                   the changes of a single development rejected in the review (R20):
                                                   --export writes them with the source before, to put back with Nova
                                                   ARC-1; --file reports how it went ([{"unit", "ok", "reason"}]): a
                                                   change put back is redone, as the follow-up of the rejection says
+  node nova-config.mjs potential <ANALYSIS|PROGRAM> --file <potential.json>
+  node nova-config.mjs potential <ANALYSIS> --export docs/program/potential-recorded.json
+  node nova-config.mjs potential <ANALYSIS> --outcome docs/program/outcome.json
+  node nova-config.mjs potential <ANALYSIS> --diagrams <list.json: [{ file, title, area, kind, path }]>
+  node nova-config.mjs potential <ANALYSIS> --diagram <file.png> --title <title> [--area <area>] [--kind AS_IS|TO_BE|CONTEXT] [--path <drawio>]
+                                                  the cards of the units for «Esito dell'analisi» (program-docs.mjs outcome)
+                                                  the potential as Nova recorded it, object by object, with the rate of a
+                                                  person-day when it is set: the figures of the client report
+                                                  the Clean Core potential (a simulation, PO 30/11/2026): {source,
+                                                  release, units, confidence, summary, objects: [{type, name, package,
+                                                  levelNow, levelReachable, unit, effortLowPd, effortHighPd,
+                                                  review, evidence}], technical: [{unit, solution,
+                                                  implementation}] from the cards (references/client-report.md)},
+                                                  review of A-02 CONFIRMED, LOWERED or
+                                                  PERSON (stays at the level of today); never changes the register;
+                                                  assumptions and unchecked: lists of sentences, the doubts of the
+                                                  analysis (to confirm, not checked and why)
+  node nova-config.mjs inherit-analysis <DEVELOPMENT> [--root <repository>]
+                                                  the files of the analyses whose units it received (dossier, card,
+                                                  diagrams, ATC solutions, AS-IS) into docs/analysis/<analysis>/; exit 3
+                                                  when a repository of an analysis cannot be read (nothing invented)
   node nova-config.mjs findings <PROGRAM> [--export <file>]
                                                   the ATC findings Nova extracted for the program (CC_ATC_EXTRACT),
                                                   with the variant; --export writes them as the worklist starts
@@ -1178,23 +1292,9 @@ const USAGE = `NOVA configurator client (NOVA_CONFIG_URL, NOVA_CONFIG_AUTHORIZAT
                                                   NAME (PACKAGE) with --status); --export writes the register (of a
                                                   wave, its objects) as JSON; with neither, the counters. Statuses:
                                                   TO_ANALYZE, TO_ADAPT, IN_WAVE (from a wave), RETIRE_CANDIDATE,
-                                                  ADAPTED, NO_CHANGE, EXEMPT; never RETIRED: Nova marks it once it reads
-                                                  the released change request of the deletion in SAP (CC_RETIRE_RELEASED),
-                                                  or a person confirms it in the register. --file also
-                                                  takes the result of «Nuove opportunità» (CR_UPGRADE_OPPORTUNITIES,
-                                                  resolve-upgrade.mjs of sap-erp-clean-core-refactor, phase after):
-                                                  each object gets its proposal (A, B or STAY), the release, the
-                                                  effort and the evidence; a report never decides them
-  node nova-config.mjs opportunities <PROGRAM> --decide <decisions.json>
-                                                  the decisions of the team on «Nuove opportunità»
-                                                  (CR_UPGRADE_APPROVE): a JSON array of {type, name, decision:
-                                                  APPROVED|REJECTED, evidence}, written by the architect A-02. Taken
-                                                  only with the credential of the decider (NovaWolfDecider: on SAP
-                                                  BTP WOLF_DECIDER_TOKEN_URL, WOLF_DECIDER_CLIENT_ID and
-                                                  WOLF_DECIDER_CLIENT_SECRET, with NOVA_CONFIG_URL); the
-                                                  configurator records the team as who decided, and leaves to a
-                                                  person the exceptions (starts from level D, effort above the
-                                                  threshold, sensitive area) and what the team does not decide
+                                                  ADAPTED, NO_CHANGE, EXEMPT; never RETIRED: in a decommissioning WOLF
+                                                  marks it once it reads the released change request of the deletion in
+                                                  SAP, or a person confirms it in the register.
   node nova-config.mjs retrofit <PROGRAM> --file <retrofit.json>
                                                   the change requests of the source of the Double Maintenance as
                                                   the Retrofit of SAP Cloud ALM sorted them (DM_ACQUIRE): the
@@ -1204,16 +1304,19 @@ const USAGE = `NOVA configurator client (NOVA_CONFIG_URL, NOVA_CONFIG_AUTHORIZAT
                                                   the customizing of a wave of Double Maintenance as a guided
                                                   list: each entry compared (SAME, DIFFERENT, MISSING,
                                                   NOT_COMPARED) with what to do; --verified after the recording
-  node nova-config.mjs retrofit <WAVE> --export <file.json> | --adapted [numbers]
+  node nova-config.mjs retrofit <WAVE> --export <file.json> | --adapted [numbers] | --copy-removed <file.json> | --to-decide <file.json>
                                                   of a wave of Double Maintenance: the change requests of the
                                                   source with their objects (the list a person marks in the
                                                   Retrofit), or those whose blocked objects Nova adapted
   node nova-config.mjs units <WAVE> --decide <approvals.json>
                                                   the approval of the units of a refactoring wave by the team
                                                   (CRW_APPROVE): a JSON array of {unit, objects, decision:
-                                                  APPROVED|EXCLUDED, effortPd, targetLevel, evidence}, written by
-                                                  the architect A-02. Taken only with the credential of the decider,
-                                                  as opportunities; every work item of an approved unit gets the
+                                                  APPROVED|EXCLUDED, effortPd, targetLevel, evidence, planUnread},
+                                                  written by the architect A-02 (planUnread: why the plan of the
+                                                  analysis was not read at its commit; the unit waits for a person).
+                                                  Taken only with the credential of the decider
+                                                  (NovaWolfDecider: WOLF_DECIDER_TOKEN_URL, WOLF_DECIDER_CLIENT_ID and
+                                                  WOLF_DECIDER_CLIENT_SECRET); every work item of an approved unit gets the
                                                   approval of the team (who and when), which counts for its gate;
                                                   the exceptions (level D without the target level, effort above
                                                   the threshold, missing data) wait for a person. In a session of
@@ -1227,6 +1330,7 @@ const USAGE = `NOVA configurator client (NOVA_CONFIG_URL, NOVA_CONFIG_AUTHORIZAT
                                                   same file wolf pattern-docs <WAVE> of the runtime writes (the shape
                                                   is at the top of this script); without it, a summary
   node nova-config.mjs decom <PROGRAM> [--facts <facts.json>] [--edges <edges.json> [--complete]]
+                                [--proposed-clusters <file>] [--cluster-review <file>]
                                                   the facts of a decommissioning program (usage, jobs, roles,
                                                   variants, records, transports, history: the format of
                                                   configurator/srv/decommissioning/facts.js) and the where-used of
@@ -1234,12 +1338,39 @@ const USAGE = `NOVA configurator client (NOVA_CONFIG_URL, NOVA_CONFIG_AUTHORIZAT
                                                   the candidates, which a person confirms (docs/wolf/36);
                                                   --complete: the where-used of the whole system, which
                                                   replaces every edge of it (a caller not read loses its edges;
-                                                  only an administrator)
+                                                  only an administrator); --proposed-clusters: the clusters still
+                                                  to decide, with their ID; --cluster-review: the opinion of A-02
+                                                  on each ([{cluster, verdict: CONFIRM|SPLIT|KEEP_OUT, note,
+                                                  crossing, dynamic}]), which decides nothing
   node nova-config.mjs graph <PROGRAM> [--export <file.json>]
                                                   the priority of the objects of a program (impact radius and use
                                                   in production) and the clusters a person confirmed (G5): --export
                                                   writes docs/program/graph.json for wave-plan.mjs --graph; without
                                                   it, the ten with the highest priority
+  node nova-config.mjs lots <ANALYSIS> --file docs/program/lots.json
+                                                  the lots of a large analysis (lot 6): above the
+                                                  threshold the configurator makes a wave CC_ASSESSMENT_LOT
+                                                  for each lot; a unit is in one lot only
+  node nova-config.mjs dm-prerequisite <PROGRAM> --code SUPPORT_PACKAGES --met yes|no --evidence "<what Nova read>"
+                                                  a prerequisite of the Double Maintenance Nova reads
+                                                  itself (ST-PI and the notes of the Retrofit), met or
+                                                  missing, with the evidence; a person confirms it only
+                                                  when Nova cannot read it
+  node nova-config.mjs report-items <PROGRAM> --kind SOLUTION|SIMPLIFICATION|CHANGED_SAP|REPORT --file <json>
+                                                  what a client report registers for the page of the
+                                                  program: atc-solutions.json, simplification-items.json,
+                                                  changed-sap-objects.json, or the data of a report
+                                                  (docs/program/<document>.json); replaces the kind
+  node nova-config.mjs dm-requests <PROGRAM> --export docs/program/retrofit-program.json
+                                                  every change request of a program of Double
+                                                  Maintenance with its state, the reason of an
+                                                  exclusion, its wave and objects, the merges and the
+                                                  customizing: the data of its plan and closing report
+  node nova-config.mjs decom-report <PROGRAM> --export docs/program/decom-report.json
+                                                  the figures of the steering committee report of a
+                                                  decommissioning program (funnel, bands, signals,
+                                                  protections, calibration): the data of its proposal
+                                                  and closing report, one figure
   node nova-config.mjs volumes <PROGRAM|WAVE> [--export <file.json>]
                                                   every measurement of a program and of its waves, with the step
                                                   that took it: the data of the AS-IS document, of the final one
@@ -1332,6 +1463,47 @@ async function requestFields(options) {
   return data
 }
 
+/**
+ * The settings of the retirement of a program (the group «Ritiro» of the tab Profile, decision of the PO of 2/12/2026):
+ * the cycle of the quarantine and its days of a decommissioning, the date of SUM, the days before it and whether the
+ * candidates not decided yet are adapted too of a Clean Core or adaptation program. Checked here, and by the configurator.
+ */
+function retireFields(options) {
+  const data = {}
+  if (options['quarantine-cycle'] !== undefined) {
+    const cycle = options['quarantine-cycle'].toUpperCase()
+    if (!['YEAR_END', 'QUARTER_END', 'MONTH_END', 'DAYS', 'SUM_DATE'].includes(cycle))
+      throw new Error('--quarantine-cycle is YEAR_END, QUARTER_END, MONTH_END, DAYS or SUM_DATE')
+    data.quarantineCycle_code = cycle
+  }
+  const days = (option, low, high, words) => {
+    if (options[option] === undefined) return
+    const value = Number(options[option])
+    if (!Number.isInteger(value) || value < low || value > high) throw new Error(`--${option} is a whole number of days from ${low} to ${high}${words}`)
+    return value
+  }
+  const cycleDays = days('quarantine-days', 1, 3650, '')
+  if (cycleDays !== undefined) data.quarantineCycleDays = cycleDays
+  const lead = days('sum-lead-days', 0, 365, '')
+  if (lead !== undefined) data.sumLeadDays = lead
+  if (options['sum-date'] !== undefined) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(options['sum-date']) || Number.isNaN(Date.parse(options['sum-date']))) throw new Error('--sum-date is a day, YYYY-MM-DD')
+    data.sumDate = options['sum-date']
+  }
+  if (options['adapt-retiring'] !== undefined) {
+    const answer = options['adapt-retiring'].toLowerCase()
+    if (!['yes', 'no', 'true', 'false'].includes(answer)) throw new Error('--adapt-retiring is yes or no')
+    data.adaptRetiring = answer === 'yes' || answer === 'true'
+  }
+  // «Variante ATC del programma» (PO 2/12/2026): the name of a check variant; empty, the one of the system
+  if (options['atc-variant'] !== undefined) {
+    const name = String(options['atc-variant']).trim().toUpperCase()
+    if (name && !/^[A-Z0-9_/]{1,30}$/.test(name)) throw new Error('--atc-variant is the name of an ATC check variant: letters, digits, _ and / (at most 30), or empty for the one of the system')
+    data.atcVariant = name || null
+  }
+  return data
+}
+
 // "<title>|<link or path>|<KIND>|<note>": what the configurator stores of a document of the request
 const documentOf = spec => {
   const [title, link, kind, note] = spec.split('|').map(part => part.trim())
@@ -1349,7 +1521,13 @@ async function addDocuments(client, ID, specs, log) {
 /** Answers one at a time, as the app sends them: each one can change which questions follow. */
 async function patchInOrder(client, ID, data, log) {
   let row
-  for (const [field, value] of Object.entries(data)) {
+  // where the system stands first, then the source release it keeps: the service derives the source from the answer and
+  // would clear a release written before it (PO 30/11/2026, a refactoring program with a release upgrade)
+  const AFTER_STATE = ['sourceSystem_ID', 'sourceVersion_ID', 'originSystem_ID']
+  const entries = Object.entries(data)
+  const ordered = 'conversionState' in data
+    ? [...entries.filter(([field]) => !AFTER_STATE.includes(field)), ...entries.filter(([field]) => AFTER_STATE.includes(field))] : entries
+  for (const [field, value] of ordered) {
     row = await client.patch(ID, { [field]: value })
     // a long text, like the request, in one line
     const lines = String(value).trim().split('\n')
@@ -1480,8 +1658,9 @@ async function printRequest(client, ID, log) {
 /**
  * What run-waves does with each wave of a program (docs/10, section 5.5): `state(wave)` says whether its session runs,
  * whether it waits for a person (docs/handoff.md) and whether the wave is installed in its worktree. A closed wave is
- * done; up to `parallel` sessions run at a time, the waves after them wait. Each entry: the wave, its worktree and
- * branch, and its action: done, running, waiting, launch or queued.
+ * done; a wave After the upgrade waits for «Sistema aggiornato» of its program (its wavePhaseWait, the rule of the runs:
+ * PO 30/11/2026, decision 4) and takes no place; up to `parallel` sessions run at a time, the waves after them wait. Each
+ * entry: the wave, its worktree and branch, and its action: done, running, waiting, upgrade, launch or queued.
  */
 export function waveSessions(waves, { root, parallel = 2, state = () => ({}) }) {
   const slug = wave => String(wave.folder ?? '').replace(/^waves\//, '')
@@ -1495,6 +1674,8 @@ export function waveSessions(waves, { root, parallel = 2, state = () => ({}) }) 
     else if (entry.wave.takenBy && entry.wave.takenByMe === false) entry.action = 'taken'
     else if (entry.running) entry.action = 'running'
     else if (entry.handoff) entry.action = 'waiting'
+    // never started before the system of its program is upgraded: no session adapts it on the release of before SUM
+    else if (entry.wave.wavePhaseWait) entry.action = 'upgrade'
     else if (free > 0) { entry.action = 'launch'; free-- }
     else entry.action = 'queued'
   }
@@ -1787,12 +1968,27 @@ async function lessonsCommand(options, log) {
 export const wantsHelp = argv => argv[0] === 'help' || argv.some(argument => argument === '--help' || argument === '-h')
 
 /**
- * What a session of the run manager asks of the configurator, which it cannot reach (docs/wolf/23): the waves of a plan,
- * the link to SAP Cloud ALM, rows of the register, and the decisions of the team (units, opportunities: the run manager
- * sends them with the credential of the decider, never as the run). The runtime gives the session the file of its run (NOVA_RUN_ACTIONS):
- * the request goes there as a line of JSON, and the run manager sends it to the configurator after the session, which
- * does it only on the development of the run. Returns the request, or null for any other command (it runs as always).
+ * The read of the change requests of the upgrade (PO 6/12/2026): `{ moment, requests: [{ number, role, state, unread }] }`;
+ * each request as SAPTransport get answers it (status R or N released, D or L open), or with unread when it was not read.
  */
+export function upgradeRead(data, moment) {
+  const list = Array.isArray(data) ? data : data?.requests
+  if (!Array.isArray(list)) throw new Error('the read of the upgrade needs its requests ([...] or {"requests": [...]})')
+  return { moment: String(moment ?? data?.moment ?? '').toUpperCase(), requests: list.map(r => {
+    const number = r?.number ?? r?.id
+    const status = String(r?.status ?? '').toUpperCase()
+    // R and N released, D and L modifiable; O (release started) and anything else is not a sure state: to check by hand
+    // (independent review B of 7/12/2026)
+    const state = r?.state ?? (['R', 'N'].includes(status) ? 'RELEASED' : ['D', 'L'].includes(status) ? 'OPEN' : null)
+    const reason = typeof r?.unread === 'string' ? r.unread : r?.unread?.reason
+    // «SAP does not know it»: get answered «Transport <the same number> not found.» (arc-1-fork src/handlers/transport.ts)
+    const notFound = typeof reason === 'string' && reason.trim() === `Transport ${String(number ?? '').trim()} not found.`
+    const unread = r?.unread ? { reason: reason ?? 'not read', ...(notFound ? { notFound: true } : {}) }
+      : !state && status ? { reason: `status ${status.slice(0, 10)} of SAPTransport get is not a sure state: to check by hand` } : null
+    return { number, role: String(r?.role ?? '').toUpperCase(), ...(state && !unread ? { state } : {}), ...(unread ? { unread } : {}) }
+  }) }
+}
+
 /**
  * The report of a change request as nova-config.mjs sends it (pure): the fields the configurator takes (docs/wolf/28, F3),
  * the objects as [{ pgmid, type, name }] from objects or entries (the shape SAPTransport gives). Throws on a missing number.
@@ -1806,10 +2002,16 @@ export function transportReport(data) {
   const list = Array.isArray(data.objects) ? data.objects : Array.isArray(data.entries) ? data.entries : fromTasks
   const status = String(data.status ?? '').toUpperCase()
   const fromStatus = ['R', 'N'].includes(status) ? 'RELEASED' : ['D', 'L', 'O', 'P'].includes(status) ? 'OPEN' : null
+  // WOLF never releases (PO 6/12/2026): «ready to release» (readyAt), the owners of the tasks, the inactive objects of the
+  // request, and a fresh read asked by a person (read FRESH, its run, or not read with the reason)
+  const tasks = Array.isArray(data.tasks) ? data.tasks.map(t => ({ id: t?.id ?? null, owner: t?.owner ?? null, status: t?.status ?? null })) : null
   return { number: String(number), system: data.system ?? null, kind: data.kind ?? null, purpose: data.purpose ?? null,
     state: data.state ?? (data.released === true ? 'RELEASED' : data.released === false ? 'OPEN' : fromStatus),
     releasedAt: data.releasedAt ?? null, releasedBy: data.releasedBy ?? null, byNova: data.byNova === true,
-    ...(list ? { objects: list.map(o => ({ pgmid: o.pgmid ?? 'R3TR', type: o.type ?? o.object ?? o.objectType, name: o.name ?? o.objName })) } : {}) }
+    ...(list ? { objects: list.map(o => ({ pgmid: o.pgmid ?? 'R3TR', type: o.type ?? o.object ?? o.objectType, name: o.name ?? o.objName })) } : {}),
+    ...(data.readyAt ? { readyAt: data.readyAt } : {}), ...(tasks ? { tasks } : {}),
+    ...(Array.isArray(data.inactive) ? { inactive: data.inactive } : {}),
+    ...(data.read ? { read: data.read, request: data.request ?? null } : {}), ...(data.unread ? { unread: data.unread } : {}) }
 }
 
 /**
@@ -1842,6 +2044,202 @@ export function reconciliationReport(parsed) {
   return { ...(typeof parsed?.reference === 'string' ? { reference: parsed.reference } : {}), objects }
 }
 
+/**
+ * The readings of the configurator a step of a run makes (run pilot of 2/12/2026, PO: all prepared by the runner): a
+ * session of a run does not reach the configurator, so the runner runs the same command before the session, as its
+ * technical user (prepareRead), and keeps what it said and the file it wrote in .wolf/prepared of the folder; the command
+ * of the session gives it back from there (preparedRead). `reads(options)`: whether the command line is a reading.
+ */
+export const PREPARED_READS = Object.freeze({
+  objects: o => !o.file, volumes: () => true, graph: () => true, patterns: () => true, restore: o => !o.file, findings: () => true,
+  'run-waves': o => !o.launch, scopes: o => !o.file,
+  // the clusters still to decide of a decommissioning program, to a file (CC_DECOM_ARCH_REVIEW)
+  decom: o => o['proposed-clusters'] && !o.facts && !o.edges && !o['cluster-review'],
+  // the potential recorded, to a file, for the client report (CC_CLIENT_REPORT; ninth round): prepared by the runner with
+  // the export of the run (EXPORT POTENTIAL), as on Claude Managed Agents
+  potential: o => o.export && !o.file,
+  // the client reports (giro 10): the change requests of a whole program of Double Maintenance (DM_PLAN_REPORT,
+  // DM_PROGRAM_CLOSE) and the figures of the steering committee report of a decommissioning (CC_DECOM_PROPOSAL, …)
+  'dm-requests': o => Boolean(o.export), 'decom-report': o => Boolean(o.export)
+})
+/**
+ * The commands of the steps that are a person's in a run without a person (decision of the PO reported by the main session,
+ * 2/12/2026): never sent from a session, the step stops in HANDOFF with what the person does. And install, which the
+ * runner does for each development when its run starts.
+ */
+export const PERSON_ONLY = Object.freeze({
+  close: 'In a run without a person the program closes the wave in the configurator when every step of it is closed: close only the step (install.mjs done).',
+  edit: 'A change of the profile of a development is confirmed by a person: write the values you found and their evidence in the report of the step, then end with HANDOFF: confirm in the configurator <characteristic>=<value> (evidence), then start the run again.',
+  set: 'A change of the profile of a development is confirmed by a person: write the values you found and their evidence in the report of the step, then end with HANDOFF: confirm in the configurator <characteristic>=<value> (evidence), then start the run again.',
+  activate: 'Saving a draft of a development resolves its plan again: a person does it in the configurator. End with HANDOFF: <what to confirm and save>.'
+})
+export const BY_THE_RUNNER = Object.freeze({
+  install: 'The runner installs the playbook of each development when its run starts (a wave: when the configurator queues its run): nothing to do in this session.',
+  // the analysis a receiver inherits (PO 5/12/2026): the session reaches neither the configurator nor the repository of the
+  // analysis, so the runner takes the files before the step (runtime/src/nova-steps.js stepFilesOf)
+  'inherit-analysis': 'The runner took the files of the analyses this development inherits into docs/analysis/<analysis>/ before this session ' +
+    '(inherited.json says what was taken and what is missing; an analysis that could not be read has no folder, and ' +
+    'docs/analysis/not-inherited.json says which and why: write it as a point not checked): read them there.'
+})
+/**
+ * The diagrams of a result as images for the cards (PO 5/12/2026): --diagrams <list.json> ([{ file, title, area, kind,
+ * path }]) or one --diagram <file.png> --title [--area] [--kind] [--path]; each PNG read and given in base64.
+ */
+export async function outcomeDiagrams(options) {
+  const list = options.diagrams ? JSON.parse(await readFile(resolve(String(options.diagrams)), 'utf8'))
+    : [{ file: options.diagram, title: options.title, area: options.area, kind: options.kind, path: options.path }]
+  if (!Array.isArray(list) || !list.length) throw new Error('--diagrams: a list of { file, title, area, kind, path }')
+  const out = []
+  for (const d of list) {
+    if (!d?.file || !d?.title) throw new Error('every diagram needs its file (a PNG) and its title')
+    out.push({ title: String(d.title), area: d.area ? String(d.area) : null, kind: d.kind ? String(d.kind).toUpperCase() : null,
+      path: d.path ? String(d.path) : String(d.file), png: (await readFile(resolve(String(d.file)))).toString('base64') })
+  }
+  return out
+}
+
+// the evidence of a prerequisite Nova read (rule 4): as long as the configurator keeps it (DmPrerequisiteChecks.note, the
+// action readDmPrerequisite and the action of the run DM_PREREQUISITE: S-J of the independent review of giro 10)
+export const DM_EVIDENCE_MAX = 500
+function checkEvidence(evidence) {
+  const said = String(evidence ?? '')
+  if (!said.trim()) throw new Error('dm-prerequisite needs --evidence: what Nova read')
+  if (said.length > DM_EVIDENCE_MAX) throw new Error(`dm-prerequisite: the evidence has ${said.length} characters, at most ${DM_EVIDENCE_MAX}`)
+}
+
+/** The commands deferred to the run manager (deferredRequest): the writes of the steps of a run. */
+export const DEFERRED = Object.freeze(['waves', 'wave', 'alm', 'units', 'scopes', 'transport', 'handoff', 'factory-sample', 'evidence',
+  'reconciliation', 'characterization', 'review', 'retrofit', 'objects', 'gap', 'potential', 'customizing', 'decom', 'report-items',
+  // a prerequisite of the Double Maintenance Nova read itself (rule 4, Clean Core 5/12/2026)
+  'dm-prerequisite',
+  // the lots of a large analysis (lot 6, round 11)
+  'lots',
+  // the change requests of the upgrade read again (PO 6/12/2026)
+  'upgrade-transports'])
+
+/**
+ * What is wrong in docs/program/lots.json v1 (pure; plan of lot 6 §4.1): [] when the configurator can take it. A lot has a
+ * key of its own and its units, each unit is in one lot only (the union copies its files into the analysis: never two
+ * sources), an object has a type and a name, the sample of a group is one of its units and every unit of a group is in a lot.
+ */
+export const LOT_KEY = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,19}$/
+export function lotsProblems(file) {
+  const out = []
+  if (file?.version !== 1) return ['it is not version 1 ("version": 1)']
+  if (!Array.isArray(file.lots) || !file.lots.length) return ['no lots ("lots": [...])']
+  const keys = new Set(), where = new Map()
+  for (const [n, lot] of file.lots.entries()) {
+    const key = typeof lot?.key === 'string' && lot.key.trim() ? lot.key : null
+    if (!key) { out.push(`lot ${n + 1} has no key`); continue }
+    // the key goes into paths (docs/program/lots/<key>/) and is compared as it is: letters and digits, then _ . -, at most 20
+    // (the same rule as the runtime and the configurator; independent review of round 11, S4)
+    if (!LOT_KEY.test(key)) { out.push(`the key "${key.slice(0, 40)}" of lot ${n + 1}: letters and digits, then _ . or -, at most 20 characters, no spaces`); continue }
+    if (keys.has(key)) out.push(`the key ${key} twice`)
+    keys.add(key)
+    if (!Array.isArray(lot.units) || !lot.units.length) { out.push(`${key} has no units`); continue }
+    for (const unit of lot.units) {
+      const id = typeof unit?.id === 'string' && unit.id.trim() ? unit.id.trim() : null
+      if (!id) { out.push(`${key}: a unit without id`); continue }
+      if (where.has(id) && where.get(id) !== key) out.push(`the unit ${id} in ${where.get(id)} and ${key}: a unit is in one lot only`)
+      where.set(id, key)
+      if (typeof unit.simple !== 'boolean') out.push(`${key}: ${id} has no "simple": true or false`)
+      if (!Array.isArray(unit.objects) || !unit.objects.length) out.push(`${key}: ${id} has no objects`)
+      else if (unit.objects.some(o => !o?.type || !o?.name)) out.push(`${key}: an object of ${id} without type and name`)
+    }
+  }
+  for (const group of Array.isArray(file.groups) ? file.groups : []) {
+    const units = Array.isArray(group?.units) ? group.units : []
+    if (!group?.key) { out.push('a group without key'); continue }
+    if (group.sample && !units.includes(group.sample)) out.push(`the sample ${group.sample} of ${group.key} is not a unit of the group`)
+    for (const id of units) if (!where.has(id)) out.push(`${id} of the group ${group.key} is in no lot`)
+  }
+  return out
+}
+/** docs/program/lots.json read and checked: its text as it is, or an error that says what is wrong. */
+async function lotsFileText(path) {
+  const text = await readFile(resolve(path), 'utf8')
+  let parsed
+  try { parsed = JSON.parse(text) } catch { throw new Error(`${path} is not JSON: the lots are the JSON of docs/program/lots.json`) }
+  const problems = lotsProblems(parsed)
+  if (problems.length) throw new Error(`${path} (lots.json): ${problems.slice(0, 10).join('; ')}`)
+  return text
+}
+// the commands whose reading can be written to a file (--export)
+const EXPORTS = new Set(['objects', 'volumes', 'graph', 'patterns', 'restore', 'findings', 'decom', 'potential', 'dm-requests', 'decom-report'])
+// the option that names the file of a reading, where it is not --export; and the readings that are only a file
+const EXPORT_FLAG = Object.freeze({ decom: 'proposed-clusters' })
+const FILE_ONLY = new Set(['decom', 'potential', 'dm-requests', 'decom-report'])
+const preparedFile = (env, command, id) => join(dirname(env.NOVA_RUN_ACTIONS), 'prepared', `${command}-${String(id).replace(/[^\w.-]+/g, '_')}.json`)
+
+/**
+ * Prepares a reading for the sessions of a run (the runner, before the session): runs `command id` with `client` (as the
+ * runner), with and without --export where it has one, and writes what it said and the file into .wolf/prepared. `env`
+ * carries NOVA_RUN_ACTIONS (the file of the requests of the run: its folder holds .wolf/prepared). Returns the record.
+ */
+export async function prepareRead(command, id, { client, env, project, exported = null } = {}) {
+  if (!PREPARED_READS[command]) throw new Error(`${command} is not a reading a run prepares`)
+  const said = async argv => {
+    const lines = []
+    await main(argv, { log: line => lines.push(String(line)), client, env: {} })
+    return lines
+  }
+  const record = { command, id, at: new Date().toISOString() }
+  if (!FILE_ONLY.has(command)) record.log = await said([command, id, ...(command === 'run-waves' && project ? ['--project', project] : [])])
+  // the content given by the run (`exported`: the export of the run, for a reading the technical user cannot make itself)
+  if (EXPORTS.has(command) && typeof exported === 'function') {
+    const content = await exported()
+    if (typeof content !== 'string') throw new Error(`${command} ${id}: the run gave no content`)
+    Object.assign(record, { content, exportPath: '<export>', exportLog: [`${command} of ${id} written to <export>.`] })
+  } else if (EXPORTS.has(command)) {
+    const dir = await mkdtemp(join(tmpdir(), 'nova-prepared-'))
+    const file = join(dir, 'export.json')
+    try {
+      record.exportLog = await said([command, id, `--${EXPORT_FLAG[command] ?? 'export'}`, file])
+      record.content = await readFile(file, 'utf8')
+      record.exportPath = file
+    } finally { await rm(dir, { recursive: true, force: true }) }
+  }
+  const target = preparedFile(env, command, id)
+  await mkdir(dirname(target), { recursive: true })
+  await writeFile(target, JSON.stringify(record) + '\n')
+  return record
+}
+
+/**
+ * A reading in a session of a run (NOVA_RUN_ACTIONS): what the runner prepared before the session, said again and, with
+ * --export, written where the session asks. A reading the run did not prepare is an error that says so, never a login.
+ * Returns true when the command was a reading (done), false otherwise.
+ */
+export async function preparedRead(options, { log = console.log, env = process.env } = {}) {
+  if (!env?.NOVA_RUN_ACTIONS || !options.id || !PREPARED_READS[options.command]?.(options)) return false
+  let record
+  try { record = JSON.parse(await readFile(preparedFile(env, options.command, options.id), 'utf8')) } catch {
+    throw new Error(`${options.command} ${options.id}: a session of a run does not reach the configurator, and the run did not ` +
+      'prepare this reading before the session. End the step with HANDOFF: <the reading that is missing>, a person runs the command.')
+  }
+  const target = options[EXPORT_FLAG[options.command] ?? 'export']
+  if (target) {
+    if (typeof record.content !== 'string') throw new Error(`${options.command} has no --export`)
+    await writeFile(resolve(target), record.content)
+    for (const line of record.exportLog ?? []) log(line.split(record.exportPath).join(target))
+  } else for (const line of record.log ?? []) log(line)
+  return true
+}
+
+/**
+ * The options of a command that name a file the command reads (deferredRequest), and those that name an image: one table,
+ * so that the executor of Claude Managed Agents checks every one of them (independent review of round 10, B2).
+ */
+export const FILE_OPTIONS = Object.freeze(['file', 'decide', 'outcome', 'facts', 'edges', 'cluster-review', 'copy-removed', 'to-decide', 'diagrams'])
+export const IMAGE_OPTIONS = Object.freeze(['diagram'])
+
+/**
+ * What a session of the run manager asks of the configurator, which it cannot reach (docs/wolf/23): the waves of a plan,
+ * the link to SAP Cloud ALM, rows of the register, and the decisions of the team (units: the run manager
+ * sends them with the credential of the decider, never as the run). The runtime gives the session the file of its run (NOVA_RUN_ACTIONS):
+ * the request goes there as a line of JSON, and the run manager sends it to the configurator after the session, which
+ * does it only on the development of the run. Returns the request, or null for any other command (it runs as always).
+ */
 export async function deferredRequest(options) {
   const joined = value => Array.isArray(value) ? value.join(', ') : value ?? ''
   if (options.command === 'waves' && options.id && options.file && !options.dryRun) {
@@ -1851,7 +2249,8 @@ export async function deferredRequest(options) {
     for (const [n, w] of waves.entries())
       if (!w?.title || (!joined(w.packages) && !joined(w.objects) && !joined(w.items)))
         throw new Error(`${options.file}: wave ${n + 1} needs a title and packages, objects or items`)
-    return { action: 'WAVES', id: options.id, waves: waves.map(w => ({ title: w.title, packages: joined(w.packages) || null,
+    // --create: created at once, as the person asked; otherwise proposed to the program (percorso guidato P5)
+    return { action: 'WAVES', id: options.id, ...(options.create ? { create: true } : {}), waves: waves.map(w => ({ title: w.title, packages: joined(w.packages) || null,
       objects: joined(w.objects) || null, focus: w.focus ?? null, ...(w.phase ? { phase: w.phase } : {}),
       ...(joined(w.items) ? { items: joined(w.items) } : {}) })) }
   }
@@ -1866,17 +2265,95 @@ export async function deferredRequest(options) {
     const decisions = unitDecisions(JSON.parse(await readFile(resolve(options.decide), 'utf8')))
     return { action: 'UNITS', id: options.id, decisions: JSON.stringify(decisions) }
   }
-  // the decisions of the team on «Nuove opportunità» (CR_UPGRADE_APPROVE): the same, with the credential of the decider
-  if (options.command === 'opportunities' && options.id && options.decide) {
-    const decisions = opportunityDecisions(JSON.parse(await readFile(resolve(options.decide), 'utf8')))
-    return { action: 'OPPORTUNITIES', id: options.id, decisions: JSON.stringify(decisions) }
+  // what a client report registers (giro 10): recorded on the development of the run after the session
+  if (options.command === 'report-items' && options.id && options.file) {
+    const { kind, items } = await reportItemsFile(options)
+    return { action: 'REPORT_ITEMS', id: options.id, kind, items }
   }
   // the list of a scope (docs/wolf/27): recorded on the program after the session
   if (options.command === 'scopes' && options.id && options.file) {
     const { scope, items } = scopeListOf(JSON.parse(await readFile(resolve(options.file), 'utf8')))
     return { action: 'SCOPES', id: options.id, scope, items: JSON.stringify(items) }
   }
+  // a gap a step found (SCENARIO_RESEARCH, SKILLS_DISCOVERY): recorded on the development after the session, checked here
+  // as the command checks it, so that the session knows at once (run pilot of 2/12/2026: the step stopped in HANDOFF)
+  if (options.command === 'gap' && options.id) {
+    if (!DEVELOPMENT_ID.test(options.id)) throw new Error(`gap needs the ID of the development (a UUID), got "${options.id}"`)
+    if (!options.step) throw new Error('gap needs --step, the step of the playbook that found it, e.g. --step SCENARIO_RESEARCH')
+    if (!options.text?.trim()) throw new Error('gap needs --text "<what is missing and why>"')
+    // the checks of the configurator (srv/gaps.js recordGap), here: never «recorded» for a gap it would refuse (independent
+    // review of the third round, F2)
+    const step = String(options.step).trim().toUpperCase()
+    if (!/^[A-Z][A-Z0-9_]{1,39}$/.test(step)) throw new Error(`gap --step: the code of a step of the playbook, e.g. SCENARIO_RESEARCH (got "${options.step}")`)
+    if (options.text.trim().length > 2000) throw new Error('gap --text: at most 2000 characters, say it shorter')
+    const sources = [...new Set((options.sources ?? []).map(source => String(source).trim()).filter(Boolean))]
+    const wrong = sources.find(source => !/^https?:\/\/\S+$/i.test(source))
+    if (wrong) throw new Error(`gap --source: an http(s) URL, got "${wrong}"`)
+    if (sources.join('\n').length > 2000) throw new Error('gap --source: the sources are longer than 2000 characters')
+    return { action: 'GAP', id: options.id, step, text: options.text.trim(), sources: JSON.stringify(sources) }
+  }
+  // the writes of the steps of a run without a person (run pilot of 2/12/2026, PO): checked here as each command checks
+  // them, recorded on the configurator after the session as who started the run
+  // the Clean Core potential of an analysis or of a program (CC_POTENTIAL_REPORT)
+  // the cards of the units for «Esito dell'analisi» (CC_CLIENT_REPORT, PO 5/12/2026), from program-docs.mjs outcome
+  // the diagrams of the result as images of the cards (PO 5/12/2026): one action with the list, within the actions of a run
+  if (options.command === 'potential' && options.id && (options.diagram || options.diagrams))
+    return { action: 'OUTCOME_DIAGRAMS', id: options.id, diagrams: JSON.stringify(await outcomeDiagrams(options)) }
+  if (options.command === 'potential' && options.id && options.outcome) {
+    const outcome = await readFile(resolve(options.outcome), 'utf8')
+    try { JSON.parse(outcome) } catch { throw new Error(`${options.outcome} is not JSON: the cards are the JSON of docs/program/outcome.json`) }
+    return { action: 'OUTCOME', id: options.id, outcome }
+  }
+  if (options.command === 'potential' && options.id && options.file) {
+    const report = await readFile(resolve(options.file), 'utf8')
+    try { JSON.parse(report) } catch { throw new Error(`${options.file} is not JSON: the potential is the JSON of docs/program/potential.json`) }
+    return { action: 'POTENTIAL', id: options.id, report }
+  }
+  // the lots of a large analysis (lot 6, §4.1): checked here as the configurator checks them
+  if (options.command === 'lots' && options.id && options.file)
+    return { action: 'LOTS', id: options.id, lots: await lotsFileText(options.file) }
+  // a prerequisite of the Double Maintenance Nova read itself, with its evidence (rule 4; follow-up of Clean Core, 5/12/2026)
+  if (options.command === 'dm-prerequisite' && options.id && options.code) {
+    const met = String(options.met ?? '').toLowerCase()
+    if (!['yes', 'no'].includes(met)) throw new Error('dm-prerequisite needs --met yes or --met no')
+    checkEvidence(options.evidence)
+    return { action: 'DM_PREREQUISITE', id: options.id, code: String(options.code), met: met === 'yes', evidence: String(options.evidence) }
+  }
+  // the customizing of a wave of Double Maintenance (DMW_CUSTOMIZING_LIST, DMW_CUSTOMIZING_VERIFY)
+  if (options.command === 'customizing' && options.id && options.file) {
+    const entries = JSON.parse(await readFile(resolve(options.file), 'utf8'))
+    if (!Array.isArray(entries) && !Array.isArray(entries?.entries)) throw new Error(`${options.file}: the entries of the customizing are a list`)
+    return { action: 'CUSTOMIZING', id: options.id, entries: JSON.stringify(entries), verified: Boolean(options.verified) }
+  }
+  // the facts of a decommissioning program and the where-used of its system (CC_DECOM_FACTS); the reading of the whole
+  // system (--complete) replaces the graph of every program of the system: an administrator sends it, never a run
+  // and the opinion of A-02 on the proposed clusters (CC_DECOM_ARCH_REVIEW): it decides nothing
+  if (options.command === 'decom' && options.id && (options.facts || options.edges || options['cluster-review'])) {
+    if (options.complete) throw new Error('decom --complete replaces every edge of the system: only an administrator sends it, not a run')
+    const read = async file => { const text = await readFile(resolve(file), 'utf8'); JSON.parse(text); return text }
+    // the opinion on the clusters is an action of its own: sent again, it never loads the facts again (F6 of the review)
+    const loads = options.facts || options.edges ? [{ action: 'DECOM', id: options.id, ...(options.facts ? { facts: await read(options.facts) } : {}),
+      ...(options.edges ? { edges: await read(options.edges) } : {}) }] : []
+    const review = options['cluster-review'] ? [{ action: 'DECOM_REVIEW', id: options.id, reviews: await read(options['cluster-review']) }] : []
+    const all = [...loads, ...review]
+    return all.length === 1 ? all[0] : all
+  }
+  // one wave of a program (CC_WAVE_PLAN, a wave out of the plan): as a plan of one wave
+  if (options.command === 'wave' && options.id) {
+    if (!options.title || (!options.packages && !options.objects && !options.items))
+      throw new Error('wave needs --title <title> and --packages <packages>, --objects "<TYPE NAME (PACKAGE)>, ..." or --items <ids>')
+    // one wave out of the plan: added to the proposals of the program, never in place of them
+    return { action: 'WAVES', id: options.id, add: true, waves: [{ title: options.title, packages: joined(options.packages) || null,
+      objects: joined(options.objects) || null, focus: options.focus ? String(options.focus).toUpperCase() : null,
+      ...(options.phase ? { phase: String(options.phase).toUpperCase() } : {}), ...(joined(options.items) ? { items: joined(options.items) } : {}) }] }
+  }
+  // the change requests of the upgrade of a program read again (PO 6/12/2026)
+  if (options.command === 'upgrade-transports' && options.id && options.file)
+    return { action: 'UPGRADE_TRANSPORTS', id: options.id, read: JSON.stringify(upgradeRead(JSON.parse(await readFile(resolve(options.file), 'utf8')), options.moment)) }
   // the change request of a wave as a step read it (F3, docs/wolf/28)
+  // a handoff to the security (C7-C10): recorded after the session
+  if (options.command === 'handoff' && options.id && options.file && options.kind)
+    return { action: 'HANDOFF', id: options.id, kind: String(options.kind).toUpperCase(), content: JSON.stringify(JSON.parse(await readFile(resolve(options.file), 'utf8'))) }
   if (options.command === 'transport' && options.id && options.file)
     return { action: 'TRANSPORT', id: options.id, transport: JSON.stringify(transportReport(JSON.parse(await readFile(resolve(options.file), 'utf8')))) }
   // the verdicts of A-03 on the independent sample of the factory (A3): reported after the session
@@ -1911,6 +2388,23 @@ export async function deferredRequest(options) {
     if (!Array.isArray(units) || !units.length) throw new Error(`${options.file}: no units (an array, or {"units": [...]})`)
     return { action: 'REVIEW', id: options.id, units: JSON.stringify({ units }) }
   }
+  // the held objects taken out of the change requests of copies with Nova ARC-1 (DMW_ADAPT, F10-3): recorded after the session
+  // the unsafe merges of a wave left to a person (DMW_MERGE, giro 10): the wave goes on, DMW_MERGE_DECIDE waits
+  if (options.command === 'retrofit' && options.id && options['to-decide']) {
+    const merges = await readFile(resolve(String(options['to-decide'])), 'utf8')
+    const parsed = JSON.parse(merges)
+    if (!Array.isArray(parsed) && !Array.isArray(parsed?.merges)) throw new Error(`${options['to-decide']}: the merges to decide are a list of { object, proposal }`)
+    return { action: 'ASK_MERGES', id: options.id, merges }
+  }
+  if (options.command === 'retrofit' && options.id && options['copy-removed']) {
+    const removed = JSON.parse(await readFile(resolve(String(options['copy-removed'])), 'utf8'))
+    if (!Array.isArray(removed) && !Array.isArray(removed?.removed)) throw new Error(`${options['copy-removed']}: the objects taken out are a list`)
+    return { action: 'RETROFIT_COPY', id: options.id, removed: JSON.stringify(removed) }
+  }
+  // the change requests of the source a wave adapted (DMW_ADAPT, DMW_MERGE; round 10): recorded after the session, all or
+  // the numbers given
+  if (options.command === 'retrofit' && options.id && options.adapted !== undefined)
+    return { action: 'RETROFIT_ADAPTED', id: options.id, numbers: options.adapted === true ? '' : String(options.adapted) }
   // the change requests of the source of the Double Maintenance (DM_ACQUIRE, docs/wolf/28 R40): recorded after the session
   if (options.command === 'retrofit' && options.id && options.file)
     return { action: 'RETROFIT', id: options.id, items: await readFile(resolve(options.file), 'utf8') }
@@ -1918,8 +2412,8 @@ export async function deferredRequest(options) {
     let text = await readFile(resolve(options.file), 'utf8')
     let parsed = null
     try { parsed = JSON.parse(text) } catch { /* lines TYPE NAME (PACKAGE): as they are */ }
-    const rows = opportunityRows(parsed)
-    if (rows) text = JSON.stringify(rows)
+    const refused = upgradeAssessmentRefusal(parsed)
+    if (refused) throw new Error(refused)
     return { action: 'OBJECTS', id: options.id, objects: text, status: options.status ?? null }
   }
   return null
@@ -1932,10 +2426,16 @@ export async function main(argv, { log = console.log, client = configurator(), e
   }
   const options = parseArguments(argv)
   // a session of the run manager: what it asks of the configurator goes to the run manager (docs/wolf/23)
+  // a reading the runner prepared before the session (run pilot of 2/12/2026)
+  if (await preparedRead(options, { log, env })) return 0
+  // a person's command, or the runner's, in a session of a run: said, never sent
+  if (env.NOVA_RUN_ACTIONS && PERSON_ONLY[options.command]) throw new Error(`${options.command} is not for a session of a run. ${PERSON_ONLY[options.command]}`)
+  if (env.NOVA_RUN_ACTIONS && BY_THE_RUNNER[options.command]) { log(BY_THE_RUNNER[options.command]); return 0 }
   const deferred = env.NOVA_RUN_ACTIONS ? await deferredRequest(options) : null
   if (deferred) {
     await mkdir(dirname(env.NOVA_RUN_ACTIONS), { recursive: true })
-    await appendFile(env.NOVA_RUN_ACTIONS, JSON.stringify({ ...deferred, at: new Date().toISOString() }) + '\n')
+    const at = new Date().toISOString()
+    await appendFile(env.NOVA_RUN_ACTIONS, (Array.isArray(deferred) ? deferred : [deferred]).map(one => JSON.stringify({ ...one, at }) + '\n').join(''))
     log(`${options.command} ${options.id}: recorded for the run manager, which sends it to the configurator after this session ` +
       '(a session of a run does not reach the configurator). It is in the log of the run.')
     return 0
@@ -2026,16 +2526,29 @@ export async function main(argv, { log = console.log, client = configurator(), e
       if (waveOf) throw new Error(`${options.type} is the type of the waves of a ${waveOf.ID} program: create the program, then ` +
         `its waves with: wave <program> --title <title> --packages <packages>`)
       if (!options.target && !options.system) throw new Error('create needs --system, or --target without a system of the registry')
+      // the level of a Clean Core refactoring or analysis is never chosen: the configurator takes the highest its system
+      // allows (PO 30/11/2026, D3). A --level given is refused, never ignored in silence (S8b of the review of 30/11;
+      // decision of the PO of 1/12/2026, reported by the main session)
+      const fixedLevel = FIXED_LEVEL_TYPES.includes(options.type)
+      if (options.level && fixedLevel)
+        throw new Error(`--level does not apply to ${options.type}: its target is the highest level its system allows ` +
+          '(A with ABAP Cloud, else B), set by the configurator. Leave --level out.')
       const revision = (options.mode ?? 'NEW').toUpperCase() === 'REVISION'
       if (revision && !options.objects) throw new Error('the change of an existing development needs --objects')
-      if (revision && !options.source && !options.origin)
+      // a program that says where its system stands (--set CONVERSION=…) has its source from its system (PO 30/11/2026)
+      const statesConversion = (options.set ?? []).some(pair => /^CONVERSION=/i.test(pair))
+      if (revision && !options.source && !options.origin && !statesConversion)
         throw new Error('the change of an existing development needs --origin, or --source without a system of the registry')
       // what is read on this machine and the names of --set first: a wrong file or key creates no draft (s1-skills-builder-10)
       const asked = await requestFields(options)
+      const retire = retireFields(options)
       const added = await addedRequest(options)
       const answered = await answers(client, options.set)
       const draft = await client.createDraft(options.title)
       log(`Draft ${draft.ID}:`)
+      // with a release upgrade the answer CONVERSION=UPGRADE clears the source release (the person chooses it again): the
+      // release goes after the answer, also in a change (a refactoring with an upgrade, PO 30/11/2026)
+      const upgrade = String(answered.conversionState ?? '').toUpperCase() === 'UPGRADE'
       const data = {
         ...(from ? { derivedFrom_ID: from.ID } : {}),
         ...(options.description ? { description: options.description } : {}),
@@ -2047,20 +2560,22 @@ export async function main(argv, { log = console.log, client = configurator(), e
         ...(revision && options.ref ? { sourceRef: options.ref } : {}),
         ...(revision && options.origin ? { originSystem_ID: options.origin } : {}),
         ...(revision && options.source ? { sourceSystem_ID: options.source } : {}),
-        ...(revision && options['source-release'] ? { sourceVersion_ID: options['source-release'] } : {}),
+        ...(revision && !upgrade && options['source-release'] ? { sourceVersion_ID: options['source-release'] } : {}),
         type_ID: options.type,
         // the system sets the target and its release
         ...(options.system ? { system_ID: options.system } : {}),
         ...(options.target ? { target_ID: options.target } : {}),
         ...(options.release ? { targetVersion_ID: options.release } : {}),
-        ...(revision && options.level ? { cleanCoreTarget: options.level.toUpperCase() } : {}),
+        ...(revision && options.level && !fixedLevel ? { cleanCoreTarget: options.level.toUpperCase() } : {}),
         ...workRepositoryFields(options),
         ...answered,
         // a custom code program with a release upgrade (--set CONVERSION=UPGRADE, docs/wolf/20): the lower release its
         // system starts from, after the system and the answer that say where it starts from
-        ...(!revision && options['source-release'] ? { sourceVersion_ID: options['source-release'] } : {}),
+        ...((!revision || upgrade) && options['source-release'] ? { sourceVersion_ID: options['source-release'] } : {}),
         // after the target: the landscape is asked of an app on SAP BTP
-        ...landscapeFields(options)
+        ...landscapeFields(options),
+        // the group «Ritiro» (PO 2/12/2026), after the type that shows it
+        ...retire
       }
       try {
         await patchInOrder(client, draft.ID, data, log)
@@ -2096,13 +2611,15 @@ export async function main(argv, { log = console.log, client = configurator(), e
         ...(options.repository ? { sourceRepository: options.repository } : {}),
         ...(options.ref ? { sourceRef: options.ref } : {}),
         ...workRepositoryFields(options),
-        ...landscapeFields(options)
+        ...landscapeFields(options),
+        ...retireFields(options)
       }
       const adds = options['add-request'] !== undefined || options['add-request-file'] !== undefined
       if (!options.id || (!options.set.length && !Object.keys(fields).length && !options.document.length && !adds))
         throw new Error('set needs the draft and at least one --set, --system, --origin, --repository, --ref, --work-repository, ' +
           '--branch, --team-repository, --team-branch, --subaccount, ' +
-          '--space, --request, --request-file, --add-request, --add-request-file, --owner, --variant, --rigor or --document')
+          '--space, --request, --request-file, --add-request, --add-request-file, --owner, --variant, --rigor, --document, ' +
+          '--quarantine-cycle, --quarantine-days, --sum-date, --sum-lead-days, --adapt-retiring or --atc-variant')
       await patchInOrder(client, options.id, { ...fields, ...await answers(client, options.set) }, log)
       await addToRequest(client, options.id, options, log)
       await addDocuments(client, options.id, options.document, log)
@@ -2122,6 +2639,11 @@ export async function main(argv, { log = console.log, client = configurator(), e
       if (!options.id) throw new Error('wave needs the program')
       if (!options.title || (!options.packages && !options.objects && !options.items))
         throw new Error('wave needs --title <title> and --packages <packages>, --objects "<TYPE NAME (PACKAGE)>, ..." or --items <ids>')
+      // the phase of the upgrade only on the waves of an adaptation (decision B of the PO of 6/12): refused on a refactoring
+      if ((options.phase || options.focus) && typeof client.programType === 'function') {
+        const refused = wavePhaseRefusal(await client.programType(options.id), [options.phase, options.focus])
+        if (refused) throw new Error(refused)
+      }
       const wave = await client.newWave(options.id, options.title, options.packages, options.focus, options.objects,
         { phase: options.phase, items: options.items })
       log(`Wave ${wave.ID} of the program ${options.id}: ${wave.title}, folder ${wave.folder}` +
@@ -2142,10 +2664,23 @@ export async function main(argv, { log = console.log, client = configurator(), e
       for (const [n, w] of waves.entries())
         if (!w?.title || (!joined(w.packages) && !joined(w.objects) && !joined(w.items)))
           throw new Error(`${options.file}: wave ${n + 1} needs a title and packages, objects or items`)
+      // the phase of the upgrade only on the waves of an adaptation (decision B of the PO of 6/12): refused on a refactoring
+      if (waves.some(w => w.phase || w.focus) && typeof client.programType === 'function') {
+        const refused = wavePhaseRefusal(await client.programType(options.id), waves.flatMap(w => [w.phase, w.focus]))
+        if (refused) throw new Error(`${options.file}: ${refused}`)
+      }
       if (options.dryRun) {
         for (const w of waves) log(`${w.title}: ${[joined(w.packages), joined(w.objects)].filter(Boolean).join(' · ')}` +
           (w.focus ? ` · focus ${w.focus}` : '') + (w.phase ? ` · phase ${w.phase}` : '') + (joined(w.items) ? ` · items ${joined(w.items)}` : ''))
         log(`${waves.length} waves: nothing created (--dry-run).`)
+        return 0
+      }
+      // proposed by default (percorso guidato P5, PO 3/12/2026): the person creates them with one click in the app;
+      // --create creates them at once, one after the other
+      if (!options.create) {
+        const result = await client.proposeWaves(options.id, waves)
+        log(`${result.proposed} waves proposed to the program: a person creates them in the app with «Crea le wave proposte». ` +
+          'To create them now instead: waves --create.')
         return 0
       }
       const created = []
@@ -2162,6 +2697,14 @@ export async function main(argv, { log = console.log, client = configurator(), e
         }
       }
       log(`${created.length} waves created. Each one: node nova-config.mjs install <ID of the wave> at the root of the repository.`)
+      return 0
+    }
+    case 'report-items': {
+      // what a client report registers in the configurator (PO 5/12/2026, giro 10, answer a): the page of the program shows it
+      if (!options.id || !options.file) throw new Error('report-items needs the program, --kind and --file <json>')
+      const { kind, items } = await reportItemsFile(options)
+      const result = await client.reportProgramItems(options.id, kind, items)
+      log(`${result.kind}: ${result.recorded} recorded for the page of the program.`)
       return 0
     }
     case 'scopes': {
@@ -2201,6 +2744,20 @@ export async function main(argv, { log = console.log, client = configurator(), e
       log(`Version of ${key} ${result.kept ? 'already saved for this wave (the first stays)' : 'saved'}: you may write it now.`)
       return 0
     }
+    case 'upgrade-transports': {
+      // the change requests of a release upgrade or a conversion read again, before SUM and at the switch (PO 6/12/2026)
+      if (!options.id || !options.file) throw new Error('upgrade-transports needs the program and --file <read.json>')
+      const result = await client.reportUpgradeTransports(options.id, upgradeRead(JSON.parse(await readFile(resolve(options.file), 'utf8')), options.moment))
+      log(`Change requests of the upgrade (${result.moment}): ${result.sure} warnings read from SAP, ${result.byHand} to check by hand, in «Da decidere»`)
+      return 0
+    }
+    case 'handoff': {
+      // a handoff to the security (C7-C10, PO 7/12/2026): WOLF prepares the list, a person does it in SAP, WOLF reads it again
+      if (!options.id || !options.file || !options.kind) throw new Error('handoff needs the wave or the program, --kind and --file <json>')
+      const result = await client.reportSecurityHandoff(options.id, String(options.kind).toUpperCase(), JSON.parse(await readFile(resolve(options.file), 'utf8')))
+      log(`Handoff ${String(options.kind).toUpperCase()}: ${result.state}, ${result.items.length} entries${result.toCheck ? `, ${result.toCheck} to check by hand` : ''}`)
+      return 0
+    }
     case 'transport': {
       // the change request of a wave (F3, docs/wolf/28): CCW_START after creating it, the steps that read it, CCW_TRANSPORT
       // after releasing it (with "byNova": true)
@@ -2230,12 +2787,26 @@ export async function main(argv, { log = console.log, client = configurator(), e
         log(`${list.items?.length ?? 0} change requests of the source in ${options.export}`)
         return 0
       }
-      if (options.id && options.adapted !== undefined) {
-        const result = await client.retrofitAdapted(options.id, options.adapted === true ? '' : String(options.adapted))
-        log(`Change requests of the source adapted: ${result.adapted}`)
+      // F10-3: the held objects taken out of the change requests of copies with Nova ARC-1, after a person confirmed it
+      if (options.id && options['copy-removed']) {
+        const result = await client.recordCopyRemoved(options.id, JSON.parse(await readFile(resolve(String(options['copy-removed'])), 'utf8')))
+        log(`Taken out of the change requests of copies: ${result.removed}, failed: ${result.failed}`)
         return 0
       }
-      if (!options.id || !options.file) throw new Error('retrofit needs the program and --file <retrofit.json>, or the wave and --export <file> or --adapted [numbers]')
+      // giro 10: the unsafe merges go to a person (DMW_MERGE_DECIDE) while the wave goes on
+      if (options.id && options['to-decide']) {
+        const parsed = JSON.parse(await readFile(resolve(String(options['to-decide'])), 'utf8'))
+        const result = await client.askMerges(options.id, Array.isArray(parsed) ? parsed : parsed?.merges)
+        log(`Merges left to a person: ${result.asked}; DMW_MERGE_DECIDE waits for them, the wave goes on.`)
+        return 0
+      }
+      if (options.id && options.adapted !== undefined) {
+        const result = await client.retrofitAdapted(options.id, options.adapted === true ? '' : String(options.adapted))
+        log(`Change requests of the source adapted: ${result.adapted}` +
+          (result.waiting?.length ? `; still waiting for a decision on a merge: ${result.waiting.join(', ')}` : ''))
+        return 0
+      }
+      if (!options.id || !options.file) throw new Error('retrofit needs the program and --file <retrofit.json>, or the wave and --export <file>, --adapted [numbers] or --to-decide <file>')
       const result = await client.reportRetrofit(options.id, JSON.parse(await readFile(resolve(options.file), 'utf8')))
       log(`Change requests of the source: ${result.added} new, ${result.sorted} sorted, ${result.waiting} waiting for the copy, ` +
         `${result.kept} already treated; ${result.toConfirm} wait for the perimeter.`)
@@ -2351,6 +2922,29 @@ export async function main(argv, { log = console.log, client = configurator(), e
       log(`${(data.units ?? []).length} rejected changes to put back${options.export ? `: ${options.export}` : ''}.`)
       return 0
     }
+    case 'inherit-analysis': {
+      // the files of the analyses whose units this development received (PO 5/12/2026), into docs/analysis/<analysis>/
+      if (!options.id) throw new Error('inherit-analysis needs the development that received the units')
+      const analyses = await client.inheritedAnalyses(options.id)
+      if (!analyses.length) { log('No unit of a Clean Core analysis was sent to this development: nothing to inherit.'); return 0 }
+      const { inheritAnalyses } = await import('./lib/inherit-analysis.mjs')
+      const results = inheritAnalyses({ root: resolve(options.root ?? '.'), analyses })
+      for (const r of results) {
+        if (r.error) log(`${r.folder}: not inherited (${r.error}); nothing written: ask for the access, or for the commit of the analysis to be recorded`)
+        else {
+          log(`${r.folder}: ${r.files.length} files inherited` + (r.missing.length ? `; missing in the analysis: ${r.missing.join(', ')}` : '') +
+            (r.refused?.length ? `; refused, outside docs/program/ of the analysis or a link: ${r.refused.join(', ')}` : ''))
+          // the plan of each unit as its card has it at the commit of the analysis (PO 10/12/2026): the wave starts from it
+          try {
+            const inherited = JSON.parse(await readFile(resolve(options.root ?? '.', r.folder, 'inherited.json'), 'utf8'))
+            const by = Map.groupBy(inherited.units ?? [], u => u.plan?.state ?? 'NONE')
+            log(`  plans at commit ${String(inherited.commit ?? '').slice(0, 12)} of ${inherited.repository}: ` +
+              [...by].map(([state, list]) => `${state} ${list.length}`).join(', ') + ' (inherited.json; PLAN_CODE checks the code before CRW_PLAN)')
+          } catch { /* said above */ }
+        }
+      }
+      return results.some(r => r.error) ? 3 : 0
+    }
     case 'findings': {
       // the ATC findings of a program as Nova extracted them (CC_ATC_EXTRACT): the start of the worklist of CC_ATC_RUN
       if (!options.id) throw new Error('findings needs the program')
@@ -2367,6 +2961,42 @@ export async function main(argv, { log = console.log, client = configurator(), e
         `; ${findings.filter(f => f.quickfix).length} with an SAP quick fix.`)
       return 0
     }
+    case 'potential': {
+      // the potential as Nova recorded it, for the client report of the analysis (PO 4/12/2026): one figure
+      if (options.id && options.export) {
+        const data = JSON.parse((await client.report(options.id, 'cc-potential', 'json')).toString('utf8'))
+        await writeFile(resolve(options.export), JSON.stringify({ ...data.recorded, routes: data.routes, routesHead: data.routesHead,
+          routeNotes: data.routeNotes }, null, 2) + '\n')
+        log(`Recorded potential written to ${options.export}: ${data.recorded?.objects?.length ?? 0} objects` +
+          (data.recorded?.rate ? `, rate ${data.recorded.rate.personDayRate} ${data.recorded.rate.currency} a person-day` : ', no rate set') + '.')
+        return 0
+      }
+      // the cards of the units for «Esito dell'analisi» (PO 5/12/2026)
+      if (options.id && options.outcome) {
+        const result = await client.reportOutcome(options.id, await readFile(resolve(options.outcome), 'utf8'))
+        log(`Cards recorded for «Esito dell'analisi»: ${result.units} units` + (result.unknown?.length ? `; not units of the latest result: ${result.unknown.join(', ')}` : '') + '.')
+        return 0
+      }
+      // a diagram of the result as an image of the cards (PO 5/12/2026): a PNG already reduced (longest side 1600 px)
+      if (options.id && (options.diagram || options.diagrams)) {
+        for (const diagram of await outcomeDiagrams(options)) {
+          const result = await client.reportOutcomeDiagram(options.id, diagram)
+          log(`Diagram recorded for the cards: ${diagram.title} (${result.ID}).`)
+        }
+        return 0
+      }
+      // the Clean Core potential of an analysis or of an adaptation program (PO 30/11/2026): only a simulation
+      if (!options.id || !options.file) throw new Error('potential needs the analysis (or the program) and --file, --outcome <file>, or --export <file>')
+      const result = await client.reportPotential(options.id, await readFile(resolve(options.file), 'utf8'))
+      log(`Potential recorded: ${result.objects} objects, highest level of the system ${result.highestLevel}; reachable ` +
+        `A ${result.reachable.A}, B ${result.reachable.B}, C ${result.reachable.C}, D ${result.reachable.D}` +
+        (result.btpA ? `, ${result.btpA} to A only on SAP BTP` : '') +
+        (result.effortLowPd !== null ? `; effort ${result.effortLowPd}-${result.effortHighPd} person days` : '') + '.')
+      // the technical solution and the implementation plan of the units (PO 10/12/2026), and the units it does not know
+      if (result.technical !== undefined) log(`Technical solution of ${result.technical} units, implementation plan of ${result.implementation ?? 0}.`)
+      if (result.technicalUnknown?.length) log(`Not units of the potential, their technical part is not recorded: ${result.technicalUnknown.join(', ')}.`)
+      return 0
+    }
     case 'objects': {
       // the register of the objects of a program or a wave (docs/10, section 7.3)
       if (!options.id) throw new Error('objects needs the program or the wave')
@@ -2376,28 +3006,29 @@ export async function main(argv, { log = console.log, client = configurator(), e
         `in a wave ${row.objectsInWave}, adapted ${row.objectsAdapted}, no change ${row.objectsNoChange}, ` +
         `exempt ${row.objectsExempt}, in retirement ${row.objectsRetiring}, retired ${row.objectsRetired}`
       if (options.file) {
-        let text = await readFile(resolve(options.file), 'utf8')
-        // the result of «Nuove opportunità»: the proposals of the upgrade re-assessment, as rows of the register
+        const text = await readFile(resolve(options.file), 'utf8')
+        // the result of «Nuove opportunità» is refused with why (PO 6/12/2026), never loaded as rows of the register
         let parsed = null
         try { parsed = JSON.parse(text) } catch { /* lines TYPE NAME (PACKAGE): as they are */ }
-        const rows = opportunityRows(parsed)
-        if (rows) text = JSON.stringify(rows)
+        const refused = upgradeAssessmentRefusal(parsed)
+        if (refused) throw new Error(refused)
         const result = await client.reportObjects(options.id, text, options.status)
-        log(`Register: ${result.added} objects added, ${result.updated} updated.` + (rows
-          ? ` Nuove opportunità (${parsed.targetRelease}): re-read ${parsed.counts.reread}, to A ${parsed.counts.riseToA}, ` +
-            `to B ${parsed.counts.riseToB}, stay ${parsed.counts.stay}; the team decides them (CR_UPGRADE_APPROVE, ` +
-            'opportunities --decide), a person the exceptions.' : ''))
-        // the parts that follow their main object instead of the status given, and those whose main object is not in
-        // the register, which no count takes: said, never left to an «updated» (follow-up of config-srv-misc, 22/11)
-        if (result.followed?.length) log(`${result.followed.length} parts follow their main object, not the status given: ` +
+        log(`Register: ${result.added} objects added, ${result.updated} updated.`)
+        // the parts that follow their family instead of the status given, and those whose family is not in the register,
+        // which no count takes: said, never left to an «updated» (follow-up of config-srv-misc, 22/11), in the words of
+        // GLOSSARY.md («family of an object», giro 13)
+        if (result.followed?.length) log(`${result.followed.length} parts follow their family, not the status given: ` +
           `${result.followed.slice(0, 20).join(', ')}.`)
-        if (result.withoutMain?.length) log(`${result.withoutMain.length} parts without their main object in the register, ` +
+        if (result.withoutMain?.length) log(`${result.withoutMain.length} parts whose family is not in the register, ` +
           `not counted until it is reported: ${result.withoutMain.slice(0, 20).join(', ')}.`)
-        if (result.takenBack?.length) log(`${result.takenBack.length} main objects went back to adapt with a part given back: ` +
+        if (result.takenBack?.length) log(`${result.takenBack.length} families went back to adapt with a part given back: ` +
           `${result.takenBack.slice(0, 20).join(', ')}.`)
+        // the rows that are not objects of the register: the others went in (run of 10/12/2026)
+        if (result.wrong?.length) log(`${result.wrongCount ?? result.wrong.length} rows not recorded, not objects of the register: ` +
+          `${result.wrong.join('; ')}. Correct them in the file and record it again.`)
         // the modifications of SAP code and the SAP Notes are not objects of the counts below: their own list
         // (decision of the product owner, 28/11/2026)
-        const typesOf = parsed ? (Array.isArray(rows ?? parsed) ? (rows ?? parsed) : []).map(r => String(r?.type ?? r?.objectType ?? '').toUpperCase())
+        const typesOf = parsed ? (Array.isArray(parsed) ? parsed : []).map(r => String(r?.type ?? r?.objectType ?? '').toUpperCase())
           : text.split('\n').map(line => line.trim().split(/\s+/)[0]?.toUpperCase())
         const apart = typesOf.filter(type => type === 'MOD' || type === 'NOTE').length
         if (apart) log(`${apart} modifications of SAP code and SAP Notes, counted apart from the objects (their own list).`)
@@ -2416,33 +3047,10 @@ export async function main(argv, { log = console.log, client = configurator(), e
           // read: a report ignores `decided`, and refuses a `decision` (only a person decides, in the configurator)
           ...(o.modCategory || o.modProposal || o.modDecision_code ? { category: o.modCategory, proposal: o.modProposal,
             decided: o.modDecision_code, owner: o.modOwner, expiry: o.modExpiry } : {}),
-          // a proposal of «Nuove opportunità» and its decision, to read: a report ignores opportunityDecided and refuses
-          // an opportunityDecision (the team decides with opportunities --decide, a person in the configurator)
-          ...(o.opportunity ? { opportunity: o.opportunity, effortLowPd: o.opportunityLowPd, effortHighPd: o.opportunityHighPd,
-            evidence: o.opportunityEvidence, opportunityDecided: o.opportunityDecision, opportunityDecider: o.opportunityDecider_code,
-            opportunityDecidedBy: o.opportunityDecidedBy } : {})
         })), null, 2) + '\n')
         log(`${objects.length} objects written to ${options.export}.`)
       }
       log(`${row.title}: ${counters(row)}.`)
-      return 0
-    }
-    case 'opportunities': {
-      // the decisions of the team on «Nuove opportunità» (CR_UPGRADE_APPROVE, docs/wolf/20): A-02 for the team, with the
-      // credential of the decider; the configurator records who decided from it, and leaves the exceptions to a person
-      if (!options.id) throw new Error('opportunities needs the program')
-      if (!options.decide) throw new Error('opportunities needs --decide <decisions.json> (docs/program/upgrade-decisions.json)')
-      let parsed
-      try {
-        parsed = JSON.parse(await readFile(resolve(options.decide), 'utf8'))
-      } catch (error) {
-        throw new Error(`${options.decide} cannot be read as JSON: ${error.message}`, { cause: error })
-      }
-      const decisions = opportunityDecisions(parsed)
-      const team = await deciderClient(client, env)
-      const result = await team.decideOpportunities(options.id, JSON.stringify(decisions))
-      log(`Decided by the team: ${result.approved} approved, ${result.rejected} rejected. Left to a person: ${result.forPerson}.`)
-      for (const refused of result.refused) log(`  ${refused.object}: ${refused.message}`)
       return 0
     }
     case 'units': {
@@ -2532,7 +3140,19 @@ export async function main(argv, { log = console.log, client = configurator(), e
     case 'decom': {
       // the facts of a decommissioning program and the where-used of its system (docs/wolf/36 phases 0 and 8, G5): the
       // configurator checks them, computes the likelihood in the background and makes the candidates; a person decides
-      if (!options.id || (!options.facts && !options.edges)) throw new Error('decom needs the program and --facts <facts.json> and/or --edges <edges.json>')
+      if (!options.id || (!options.facts && !options.edges && !options['proposed-clusters'] && !options['cluster-review']))
+        throw new Error('decom needs the program and --facts <facts.json>, --edges <edges.json>, --proposed-clusters <file> or --cluster-review <file>')
+      // the step of A-02 (CC_DECOM_ARCH_REVIEW, PO 2/12/2026): the clusters still to decide to a file, then the opinion on each
+      if (options['proposed-clusters']) {
+        const clusters = (await client.proposedClusters(options.id)).map(c => ({ cluster: c.ID, objects: JSON.parse(c.objects ?? '[]').map(o => String(o).replace('|', ' ')),
+          parts: JSON.parse(c.parts ?? '[]').map(o => String(o).replace('|', ' ')) }))
+        await writeFile(resolve(options['proposed-clusters']), JSON.stringify(clusters, null, 2) + '\n')
+        log(`${clusters.length} proposed clusters written to ${options['proposed-clusters']}.`)
+      }
+      if (options['cluster-review']) {
+        const result = await client.reviewClusters(options.id, await readFile(resolve(options['cluster-review']), 'utf8'))
+        log(`Opinion recorded on ${result.reviewed} clusters; those responsible for the program confirm or reject them.`)
+      }
       if (options.edges) {
         const program = await client.programSystem(options.id)
         if (!program?.system_ID) throw new Error(`${program?.title ?? options.id} has no SAP system: the edges belong to a system`)
@@ -2554,6 +3174,8 @@ export async function main(argv, { log = console.log, client = configurator(), e
       const key = text => String(text).replace('|', ' ')
       const graph = {
         weights: data.weights,
+        // what wave-plan.mjs sizes the waves with: the most objects, the spend cap, the waves at once (PO 3/12/2026)
+        ...(data.sizing ? { sizing: data.sizing } : {}),
         objects: data.objects.map(o => ({ type: o.objectType, name: o.name, priority: o.priority, direct: o.direct, transitive: o.transitive })),
         clusters: data.clusters.map(c => ({ objects: c.objects.map(key), parts: c.parts.map(key) }))
       }
@@ -2585,6 +3207,25 @@ export async function main(argv, { log = console.log, client = configurator(), e
       }
       return 0
     }
+    case 'dm-requests': {
+      // every change request of a program of Double Maintenance, for its client reports (giro 10, D5)
+      if (!options.id || !options.export) throw new Error('dm-requests needs the program and --export <file>')
+      const list = await client.retrofitList(options.id)
+      if (!list.program) throw new Error(`${options.id} is not a program of Double Maintenance: dm-requests reads a whole program (retrofit <WAVE> --export reads a wave)`)
+      await writeFile(resolve(options.export), JSON.stringify(list, null, 2) + '\n')
+      log(`${list.items?.length ?? 0} change requests of the program written to ${options.export}`)
+      return 0
+    }
+    case 'decom-report': {
+      // the figures of the steering committee report of a decommissioning, for its client reports (giro 10, D7): one figure
+      if (!options.id || !options.export) throw new Error('decom-report needs the program and --export <file>')
+      // the bytes with the login of a person; the JSON already read with the client of a run (`via`, runner and Managed)
+      const raw = await client.report(options.id, 'decom-report', 'json')
+      const data = Buffer.isBuffer(raw) || typeof raw === 'string' ? JSON.parse(raw.toString('utf8')) : raw
+      await writeFile(resolve(options.export), JSON.stringify(data, null, 2) + '\n')
+      log(`The steering committee report of ${data.subject?.title ?? options.id} written to ${options.export}: ${(data.funnel ?? []).map(f => `${f.step} ${f.count}`).join(', ')}`)
+      return 0
+    }
     case 'run-waves': {
       // the waves of a program at the same time (docs/10, section 5.5): one worktree and one session per wave
       if (!options.id) throw new Error('run-waves needs the program')
@@ -2612,6 +3253,7 @@ export async function main(argv, { log = console.log, client = configurator(), e
       for (const s of sessions) {
         const f = files(s.wave)
         const said = { done: 'closed', taken: `taken by ${s.wave.takenBy}`, running: 'its session runs', waiting: `waits for a person: ${f.handoff}`,
+          upgrade: 'After the upgrade: waits for «Sistema aggiornato» of the program (CC_UPGRADE_SWITCH), run run-waves again then',
           queued: 'queued: run run-waves again when a session ends', launch: options.launch ? 'starting' : 'would start' }
         log(`${s.wave.title} · ${s.branch} · ${s.worktree} · ${said[s.action]}`)
         if (s.action !== 'launch' || !options.launch) continue
@@ -2661,6 +3303,28 @@ export async function main(argv, { log = console.log, client = configurator(), e
       log(`${row.title} in SAP Cloud ALM: ` + [row.calmTenant && `tenant ${row.calmTenant}`, row.calmProject && `project ${row.calmProject}`,
         row.calmRequirement && `requirement ${row.calmRequirement}`, row.calmRelease && `release ${row.calmRelease}`,
         row.calmTask && `task ${row.calmTask}`, row.calmFeature && `feature ${row.calmFeature}`].filter(Boolean).join(', ') + '.')
+      return 0
+    }
+    case 'lots': {
+      // the lots of a large analysis (lot 6, round 11): above the threshold a wave CC_ASSESSMENT_LOT for each lot
+      if (!options.id || !options.file) throw new Error('lots needs the analysis and --file docs/program/lots.json')
+      const result = await client.reportLots(options.id, await lotsFileText(options.file))
+      log(result?.lots?.length ? `Lots recorded: ${result.lots.length} (${result.lots.map(l => l.key ?? l).join(', ')}).`
+        : `No lots: ${result?.reason ?? 'the analysis is below the threshold and goes on as one'}.`)
+      return 0
+    }
+    case 'dm-prerequisite': {
+      // a prerequisite of the Double Maintenance Nova reads itself (rule 4 of the «Analisi Interna»): ST-PI and the notes of
+      // the Retrofit, read with Nova ARC-1 and recorded with the evidence; a person confirms it only when Nova cannot read it
+      if (!options.id) throw new Error('dm-prerequisite needs the program of Double Maintenance')
+      if (!options.code) throw new Error('dm-prerequisite needs --code, e.g. --code SUPPORT_PACKAGES')
+      if (!['yes', 'no'].includes(String(options.met ?? '').toLowerCase())) throw new Error('dm-prerequisite needs --met yes or --met no')
+      checkEvidence(options.evidence)
+      const out = await client.readDmPrerequisite(options.id, { code: options.code,
+        met: String(options.met).toLowerCase() === 'yes', evidence: options.evidence })
+      const missing = (out.prerequisites ?? []).filter(p => !p.met).map(p => p.name)
+      log(`${options.code}: ${String(options.met).toLowerCase() === 'yes' ? 'met' : 'missing'}, read by Nova. ` +
+        (missing.length ? `Still missing: ${missing.join('; ')}.` : 'Every prerequisite is met.'))
       return 0
     }
     case 'take':
@@ -2783,7 +3447,10 @@ export async function main(argv, { log = console.log, client = configurator(), e
         }
         // the installation as it is now, for the team: a report that does not get through does not fail the install
         await inventoryAndReport(client, options.id, files, into, log, { required: false })
-        await progressAndReport(client, options.id, files, into, log, { required: false })
+        // NOVA_PROGRESS_REPORT=off (the executor of Claude Managed Agents, prepare.js): the progress is reported by the
+        // people who do the steps, the configurator refuses it to the technical user (test space of 10/12/2026)
+        if (env.NOVA_PROGRESS_REPORT === 'off') log('Progress not reported from here (NOVA_PROGRESS_REPORT=off).')
+        else await progressAndReport(client, options.id, files, into, log, { required: false })
         return result.status ?? 1
       })
     }

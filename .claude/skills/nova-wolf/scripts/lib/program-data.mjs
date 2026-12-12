@@ -347,8 +347,15 @@ export function normalizeVolumes(data, file = 'the volumes') {
   })
   const order = h => `${h.measuredAt}\u0000${h.wave ?? ''}\u0000${h.measure}`
   const waves = (Array.isArray(data?.waves) ? data.waves : []).filter(w => w?.title)
-    .map(w => ({ title: String(w.title), folder: w.folder ? String(w.folder).replace(/\/+$/, '') : null, state: w.state ?? null }))
+    .map(w => ({ title: String(w.title), folder: w.folder ? String(w.folder).replace(/\/+$/, '') : null, state: w.state ?? null,
+      // the phase of a wave of an upgrade (PRE_UPGRADE, POST_UPGRADE), when the export gives it (giro 10, client reports)
+      ...(w.phase ? { phase: String(w.phase) } : {}) }))
+  // the settings of the effort (rate, currency, people share) and the release upgrade as the configurator exports them
+  // (PO 5/12/2026, D9 and the upgrade chapters of the client reports): null when the export is older
+  const object = value => value && typeof value === 'object' && !Array.isArray(value) ? value : null
   return { program: Array.isArray(data) ? null : data.program ?? null, waves,
+    ...(!Array.isArray(data) && object(data.settings) ? { settings: data.settings } : {}),
+    ...(!Array.isArray(data) && object(data.upgrade) ? { upgrade: data.upgrade } : {}),
     history: rows.sort((a, b) => order(a) < order(b) ? -1 : order(a) > order(b) ? 1 : 0) }
 }
 
@@ -363,6 +370,16 @@ export function firstAndLast(history, measure, wave = null) {
   return { first: point(rows[0]), last: rows.length > 1 ? point(rows[rows.length - 1]) : null }
 }
 
+/**
+ * The estimate of the program, one figure for every report (N4 of the independent review of round 10): the latest
+ * EFFORT_LOW_PD and EFFORT_HIGH_PD of the program, as the step that estimates measured them last; null where not measured.
+ */
+export function programEstimate(history) {
+  const lastOf = measure => { const m = firstAndLast(history ?? [], measure); return m ? (m.last ?? m.first).value : null }
+  const low = lastOf('EFFORT_LOW_PD'), high = lastOf('EFFORT_HIGH_PD')
+  return { low, high }
+}
+
 /** The program as its installation names it (.claude/nova/skills.manifest.json): { title, type }, null when unknown. */
 export function programOf(root) {
   let manifest
@@ -371,8 +388,22 @@ export function programOf(root) {
   const text = value => typeof value === 'string' && value.trim() ? value.trim() : null
   // the scopes the program chose at its creation (docs/wolf/27): null when the manifest does not say them
   const scopes = development.program?.scopes
-  return { title: text(development.title), type: text(development.type) ?? text(development.type?.code),
-    scopes: Array.isArray(scopes) ? scopes.map(scope => String(scope).toUpperCase()) : null }
+  // a release upgrade (docs/wolf/20; PO 30/11/2026, decision c): the release of today and the target release
+  // a release upgrade is always an adaptation (decision B of the PO of 6/12/2026): a refactoring has none, nor its phases
+  const change = development.change ?? {}
+  const type = text(development.type) ?? text(development.type?.code)
+  const upgrade = type !== 'CC_REFACTOR_PROGRAM' && change.path === 'UPGRADE' && text(change.sourceRelease) && text(development.release)
+    ? { from: text(change.sourceRelease), to: text(development.release) } : null
+  return { title: text(development.title), type,
+    scopes: Array.isArray(scopes) ? scopes.map(scope => String(scope).toUpperCase()) : null, upgrade }
+}
+
+// the lines of SAP S/4HANA by the code of their releases (S4_ONPREM-2023): the name a document gives a release
+const RELEASE_LINES = { S4_ONPREM: 'SAP S/4HANA', S4_PCE: 'SAP S/4HANA Cloud Private Edition' }
+/** The name of a release of SAP S/4HANA from its code (pure): «SAP S/4HANA 2023»; the code itself when unknown. */
+export function releaseName(code) {
+  const match = /^([A-Z0-9_]+)-(\d{4})$/.exec(String(code ?? ''))
+  return match && RELEASE_LINES[match[1]] ? `${RELEASE_LINES[match[1]]} ${match[2]}` : String(code ?? '')
 }
 
 /** A value with the keys of its objects sorted, so two equal values give the same text. */

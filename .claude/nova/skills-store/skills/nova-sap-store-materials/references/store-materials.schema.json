@@ -1,0 +1,436 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Raistlin82/nova-app-builder-skill/skills/nova-sap-store-materials/references/store-materials.schema.json",
+  "title": "store-materials.json",
+  "description": "The data of one NOVA product's SAP Store materials. Paths are relative to this file. Text fields accept `code`, **bold**, *italics* and ==highlight== (amber in the marketing PDFs); nothing else is interpreted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "product", "contacts", "output", "sapSolutions", "walkthrough"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "enum": [1] },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "slug", "vendor", "date"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 108, "description": "The product name as customers know it (SAP Store: at most 108 characters)." },
+        "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Base of the default file names, e.g. nova-alm-bridge." },
+        "vendor": { "type": "string", "minLength": 1, "description": "Short vendor name, e.g. Key2." },
+        "vendorLegal": { "type": "string", "description": "Legal name, e.g. Key to Business S.r.l." },
+        "tagline": { "type": "string" },
+        "documentVersion": { "type": "string", "description": "Version printed on the covers. Default 1.0." },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "Date printed on the covers (YYYY-MM-DD)." }
+      }
+    },
+    "contacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["email"],
+      "properties": {
+        "email": { "type": "string", "pattern": "^[^@\\s]+@[^@\\s]+$", "description": "A role address (sales, management), never a person's own mailbox." },
+        "website": { "type": "string" },
+        "phone": { "type": "string" }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dir"],
+      "properties": {
+        "dir": { "type": "string", "description": "Where the PDFs and decks are written." },
+        "preview": { "type": "string", "description": "Where the PNG preview of every page is written, one folder per document. Default .store-materials/preview (keep it out of git)." }
+      }
+    },
+    "sapSolutions": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The SAP components table: the SAP solutions the product works with and the role of each. The walkthrough prints it on its second page; the store check compares the names with store.listing.worksWith.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "role"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "qualifier": { "type": "string", "description": "Printed after the name, e.g. customer subaccount." },
+          "role": { "type": "string", "minLength": 1 },
+          "notRequired": { "type": "boolean", "description": "A row that names what is NOT needed (e.g. SAP Integration Suite); not counted as a solution the product works with." }
+        }
+      }
+    },
+    "walkthrough": { "$ref": "#/$defs/walkthrough" },
+    "marketing": { "$ref": "#/$defs/marketing" },
+    "decks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "overview": { "$ref": "#/$defs/deck" },
+        "technical": { "$ref": "#/$defs/deck" }
+      }
+    },
+    "store": { "$ref": "#/$defs/store" },
+    "checks": { "$ref": "#/$defs/checks" },
+    "diagrams": {
+      "type": "array",
+      "description": "Store diagrams derived from the project's diagrams (for example by the project's translate-diagrams script): each output is made from its source, never edited by hand. `store-materials.mjs diagrams` records a receipt with the hash of both after the translation; the store check is red when the source changed after it, or the output was changed by hand.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "output"],
+        "properties": {
+          "source": { "type": "string", "description": "The project's diagram (.drawio or image), relative to this file." },
+          "output": { "type": "string", "description": "The Store diagram made from it (PNG, SVG or .drawio), relative to this file." },
+          "receipt": { "type": "string", "description": "Where the receipt goes. Default <output>.store-receipt.json (a receipt <output>.receipt.json of the earlier format is still read)." },
+          "command": { "type": "string", "description": "How the output is made from the source: said in the receipt and in the red of the check." }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "paragraphs": {
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      ]
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["columns", "rows"],
+      "properties": {
+        "columns": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "rows": { "type": "array", "minItems": 1, "items": { "type": "array", "items": { "type": "string" } } },
+        "widths": { "type": "array", "items": { "type": "string" }, "description": "CSS widths of the columns, e.g. [\"38%\"]." }
+      }
+    },
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One block of a free page: exactly one of h, p, small, table, list, steps, box.",
+      "properties": {
+        "h": { "type": "string" },
+        "p": { "type": "string" },
+        "small": { "type": "string" },
+        "table": { "$ref": "#/$defs/table" },
+        "list": { "type": "array", "items": { "type": "string" } },
+        "steps": { "type": "array", "items": { "type": "string" }, "description": "A numbered list." },
+        "box": { "$ref": "#/$defs/paragraphs" }
+      }
+    },
+    "marker": {
+      "description": "[x, y, legend] or {x, y, text}. x, y are pixels of the screenshot scaled to walkthrough.anchorWidth (2000 by default). With markerPlacement left-of-anchor the numbered circle is drawn just left of the point, so an anchor at the start of a label leaves the label readable.",
+      "anyOf": [
+        { "type": "array", "minItems": 3, "maxItems": 3, "items": [{ "type": "number" }, { "type": "number" }, { "type": "string" }] },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["x", "y", "text"],
+          "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "text": { "type": "string", "minLength": 1 } }
+        }
+      ]
+    },
+    "walkthrough": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["screenshots", "cover", "parts", "steps"],
+      "properties": {
+        "file": { "type": "string", "description": "File name in output.dir. Default <slug>-solution-walkthrough.pdf." },
+        "screenshots": { "type": "string", "description": "Folder of the screenshots (real application, English, demonstration data)." },
+        "anchorWidth": { "type": "number", "description": "The width the marker coordinates refer to. Default 2000." },
+        "markerPlacement": { "enum": ["left-of-anchor", "centre"], "description": "Default left-of-anchor. centre: x, y is the centre of the circle (ArchiveLink's data before migration)." },
+        "markerSize": { "type": "number", "description": "Diameter of the numbered circle in CSS px. Default 18 (Nova ALM Bridge); Nova ArchiveLink Gateway used 16." },
+        "markerCheck": { "enum": ["strict", "warn"], "description": "strict (default): the PDF is not written when two circles touch or a circle covers content. warn: written, with the problems printed." },
+        "maxImageWidth": { "type": "number", "description": "Screenshots wider than this are scaled down before embedding, so the PDF stays within the SAP Store's 4 MB. Default 1600 (about 210 dpi on the page)." },
+        "footer": { "type": "string", "description": "Footer of every page. Default \"<product> · Solution walkthrough\"." },
+        "parts": { "type": "object", "description": "Code → header label of a step's part, e.g. {\"B\": \"Configure\"}.", "additionalProperties": { "type": "string" } },
+        "cover": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kicker", "title", "lead", "imagesNote"],
+          "properties": {
+            "kicker": { "$ref": "#/$defs/text" },
+            "title": { "$ref": "#/$defs/text", "description": "A line break is \\n." },
+            "lead": { "$ref": "#/$defs/text" },
+            "imagesNote": { "$ref": "#/$defs/paragraphs", "description": "Required: where the images come from, said neutrally (the application itself, a demonstration environment, fictional data, what was blanked). Opens with **What the screenshots are.**" },
+            "version": { "type": "string" }
+          }
+        },
+        "solution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title"],
+          "properties": {
+            "title": { "$ref": "#/$defs/text" },
+            "diagram": { "type": "string", "description": "PNG or SVG of the architecture (the L0 diagram)." },
+            "caption": { "type": "string" },
+            "columns": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string" }, "description": "Headings of the SAP solutions table. Default [\"SAP solution\", \"Role in the walkthrough\"]." }
+          }
+        },
+        "setup": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "columns"],
+          "properties": {
+            "header": { "type": "string" },
+            "title": { "$ref": "#/$defs/text" },
+            "columns": { "type": "array", "minItems": 1, "maxItems": 2, "items": { "type": "array", "items": { "$ref": "#/$defs/block" } } }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["part", "title", "image", "intro", "markers"],
+            "properties": {
+              "part": { "type": "string" },
+              "title": { "$ref": "#/$defs/text" },
+              "image": { "type": "string", "description": "File in walkthrough.screenshots." },
+              "size": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" }, "description": "Optional [width, height] at anchorWidth, as a cross-check of the image's own size." },
+              "intro": { "$ref": "#/$defs/text" },
+              "markers": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "$ref": "#/$defs/marker" } }
+            }
+          }
+        },
+        "trace": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "columns", "rows"],
+          "properties": {
+            "header": { "type": "string" },
+            "title": { "$ref": "#/$defs/text" },
+            "columns": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string" } },
+            "rows": { "type": "array", "minItems": 1, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string" } } }
+          }
+        },
+        "notShown": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What the document leaves out, delimited by reasons that hold regardless: standard SAP functions configured as SAP documents them, the deployment or configuration guide.",
+          "properties": {
+            "title": { "type": "string" },
+            "text": { "type": "string" },
+            "items": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "text"],
+      "properties": { "eyebrow": { "type": "string" }, "title": { "$ref": "#/$defs/text" }, "text": { "$ref": "#/$defs/text" }, "highlight": { "type": "boolean" } }
+    },
+    "marketing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["brief", "architecture", "security"],
+      "properties": {
+        "files": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "brief": { "type": "string" }, "architecture": { "type": "string" }, "security": { "type": "string" } },
+          "description": "File names in output.dir. Default <slug>-solution-brief.pdf, <slug>-architecture.pdf, <slug>-security-and-trust.pdf."
+        },
+        "footer": { "type": "string", "description": "Left of every footer. Default \"<VENDOR>BUSINESS · <PRODUCT>\" as in the Key2Business system: give it explicitly." },
+        "brief": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["page1", "page2"],
+          "properties": {
+            "page1": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["eyebrow", "subhead", "lead", "challenge", "does"],
+              "properties": {
+                "tag": { "type": "string" },
+                "eyebrow": { "$ref": "#/$defs/text" },
+                "headline": { "type": "string", "description": "Default: the product name." },
+                "subhead": { "$ref": "#/$defs/text" },
+                "lead": { "$ref": "#/$defs/text" },
+                "challenge": { "type": "object", "additionalProperties": false, "required": ["text"], "properties": { "eyebrow": { "type": "string" }, "text": { "$ref": "#/$defs/text" } } },
+                "does": { "type": "object", "additionalProperties": false, "required": ["items"], "properties": { "eyebrow": { "type": "string" }, "items": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/card" } } } }
+              }
+            },
+            "page2": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["how", "benefits", "needs", "cta"],
+              "properties": {
+                "how": {
+                  "type": "object", "additionalProperties": false, "required": ["title", "stages"],
+                  "properties": {
+                    "eyebrow": { "type": "string" }, "title": { "$ref": "#/$defs/text" },
+                    "stages": { "type": "array", "minItems": 2, "maxItems": 5, "items": { "type": "object", "additionalProperties": false, "required": ["code"], "properties": { "code": { "type": "string" }, "label": { "type": "string" }, "caption": { "type": "string" } } } }
+                  }
+                },
+                "planes": { "type": "array", "maxItems": 2, "items": { "$ref": "#/$defs/card" } },
+                "benefits": { "type": "object", "additionalProperties": false, "required": ["items"], "properties": { "eyebrow": { "type": "string" }, "items": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "type": "string" } } } },
+                "needs": { "type": "object", "additionalProperties": false, "required": ["tags"], "properties": { "eyebrow": { "type": "string" }, "tags": { "type": "array", "items": { "anyOf": [ { "type": "string" }, { "type": "object", "additionalProperties": false, "required": ["text"], "properties": { "text": { "type": "string" }, "tone": { "enum": ["neutral", "amber", "solid"] } } } ] } } } },
+                "cta": { "type": "object", "additionalProperties": false, "required": ["title"], "properties": { "eyebrow": { "type": "string" }, "title": { "$ref": "#/$defs/text" } } }
+              }
+            }
+          }
+        },
+        "architecture": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "lanes"],
+          "description": "One A4 landscape page: an optional top row (actor → provider, and a note), the provider linked down to the highlighted lane, and two or three lanes from left to right joined by arrows.",
+          "properties": {
+            "eyebrow": { "type": "string" },
+            "title": { "$ref": "#/$defs/text" },
+            "subtitle": { "type": "string" },
+            "top": {
+              "type": "object", "additionalProperties": false,
+              "properties": {
+                "actor": { "$ref": "#/$defs/box" },
+                "actorLink": { "type": "string" },
+                "provider": { "type": "object", "additionalProperties": false, "required": ["label", "box"], "properties": { "label": { "type": "string" }, "box": { "$ref": "#/$defs/box" } } },
+                "note": { "type": "string" },
+                "down": { "type": "string", "description": "Label of the arrow from the provider to the highlighted lane (\\n for a line break)." },
+                "up": { "type": "string", "description": "Label of the arrow back to the provider." }
+              }
+            },
+            "lanes": {
+              "type": "array", "minItems": 2, "maxItems": 3,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["label", "boxes"],
+                "properties": { "label": { "type": "string" }, "highlight": { "type": "boolean" }, "boxes": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/box" } } }
+              }
+            },
+            "flows": { "type": "array", "items": { "type": "array", "items": { "type": "string" } }, "description": "flows[i]: the labels of the arrows from lane i to lane i+1, one arrow each (\"\" for an arrow without label)." },
+            "caption": { "type": "string" },
+            "footerRight": { "type": "string" }
+          }
+        },
+        "security": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "lead", "principles"],
+          "properties": {
+            "tag": { "type": "string" },
+            "eyebrow": { "type": "string" },
+            "title": { "$ref": "#/$defs/text" },
+            "lead": { "$ref": "#/$defs/text" },
+            "principles": { "type": "array", "minItems": 2, "maxItems": 6, "items": { "$ref": "#/$defs/card" } },
+            "identity": { "type": "object", "additionalProperties": false, "required": ["text"], "properties": { "eyebrow": { "type": "string" }, "text": { "$ref": "#/$defs/text" } } }
+          }
+        }
+      }
+    },
+    "box": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title"],
+      "properties": {
+        "title": { "type": "string" },
+        "detail": { "type": "string", "description": "Muted second line(s), \\n for a line break." },
+        "accent": { "type": "string", "description": "An amber line under the detail." },
+        "big": { "type": "boolean", "description": "Fills the lane's height." }
+      }
+    },
+    "slide": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["cover", "bullets", "cards", "steps", "table", "image", "closing"] },
+        "eyebrow": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "bullets": { "type": "array", "items": { "type": "string" } },
+        "cards": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/card" } },
+        "columns": { "type": "number", "description": "Cards per row (cards) — default 3." },
+        "steps": { "type": "array", "maxItems": 6, "items": { "type": "object", "additionalProperties": false, "required": ["title"], "properties": { "actor": { "type": "string" }, "title": { "type": "string" }, "text": { "type": "string" } } } },
+        "table": { "$ref": "#/$defs/table" },
+        "image": { "type": "string", "description": "A diagram or a real screenshot, relative to this file." },
+        "caption": { "type": "string" },
+        "notes": { "type": "string", "description": "Speaker notes." }
+      }
+    },
+    "deck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "slides"],
+      "properties": {
+        "title": { "type": "string" },
+        "file": { "type": "string", "description": "Base name without extension. Default <Product-Name>-overview / -technical." },
+        "slides": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/slide" } }
+      }
+    },
+    "store": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "listing": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The text fields of the listing (Solution Details and the eight sections of SAP Store Content), checked against the SAP Store limits (references/sap-store-requirements.md, sap-store-limits.json).",
+          "properties": {
+            "solutionName": { "type": "string" },
+            "headline": { "type": "string" },
+            "shortDescription": { "type": "string" },
+            "solutionDescription": { "type": "string" },
+            "worksWith": { "type": "array", "items": { "type": "string" } },
+            "benefits": {"type": "array", "description": "Benefits and Features: at least three benefits.", "items": {"type": "object", "additionalProperties": false, "required": ["title", "description"], "properties": {"title": {"type": "string"}, "description": {"type": "string"}, "screenshot": {"type": "string", "description": "Features only: the screenshot of the feature, 1280×720, relative to this file."}, "screenshotLabel": {"type": "string"}}}},
+            "features": {"type": "array", "description": "Benefits and Features: at least three features.", "items": {"type": "object", "additionalProperties": false, "required": ["title", "description"], "properties": {"title": {"type": "string"}, "description": {"type": "string"}, "screenshot": {"type": "string", "description": "Features only: the screenshot of the feature, 1280×720, relative to this file."}, "screenshotLabel": {"type": "string"}}}},
+            "editions": {"type": "array", "description": "Plans and Pricing: the pricing editions, with their validity.", "items": {"type": "object", "additionalProperties": false, "required": ["name", "plan"], "properties": {"name": {"type": "string"}, "plan": {"enum": ["ONE_TIME", "RECURRING", "SAMPLE_PACKAGE", "PRIVATE_OFFER", "FREE_TRIAL", "PRICE_ON_REQUEST"]}, "validFrom": {"type": "string", "format": "date"}, "validTo": {"type": "string", "format": "date", "description": "Omitted: no validity end."}, "features": {"type": "array", "items": {"type": "string"}}}}},
+            "processing": {"type": "object", "additionalProperties": false, "description": "Processing Content: the texts of the search results and of the solution tile.", "properties": {"shortDescription": {"type": "string"}, "longDescription": {"type": "string"}}},
+            "publisher": {"type": "object", "additionalProperties": false, "properties": {"description": {"type": "string"}, "logo": {"type": "string", "description": "150×150, relative to this file."}, "website": {"type": "string"}}},
+            "resources": {"type": "array", "description": "Resources: documents at a public URL (the customer guides as PDF, for example).", "items": {"type": "object", "additionalProperties": false, "required": ["type", "title", "description", "url"], "properties": {"type": {"enum": ["PDF", "VIDEO", "WEBSITE"]}, "title": {"type": "string"}, "description": {"type": "string"}, "url": {"type": "string"}}}},
+            "privacyUrl": {"type": "string", "description": "Resources: privacy statement, https."},
+            "termsUrl": {"type": "string", "description": "Resources: terms and conditions, https."},
+            "supportEmail": {"type": "string", "description": "Resources: a role address, never a person's."},
+            "contacts": {"type": "object", "additionalProperties": false, "description": "Contact Information: whether each role has its person in Solution Hub. Only true or false here: the names and addresses stay in Solution Hub, out of the repository.", "properties": {"dealProcessing": {"type": "boolean"}, "leadsAndRenewals": {"type": "boolean"}, "marketing": {"type": "boolean"}, "businessDevelopment": {"type": "boolean"}, "eSigner": {"type": "boolean"}}},
+            "technicalCategory": {"enum": ["API and technical components", "Extensions and add-ons", "AI Agents"], "description": "Technical Information: the kind of solution."}
+          }
+        },
+        "uploads": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The files of each listing field, relative to this file. Missing fields default to what the engine writes: the walkthrough as Solution Demo, the three marketing PDFs as Marketing Materials.",
+          "properties": {
+            "solutionDemo": { "type": "array", "items": { "type": "string" } },
+            "marketingMaterials": { "type": "array", "items": { "type": "string" } },
+            "architectureDiagrams": { "type": "array", "items": { "type": "string" } },
+            "screenshots": { "type": "array", "items": { "type": "string" } },
+            "icon": { "type": "string" }
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sapOfferingNames": { "type": "array", "items": { "type": "string" }, "description": "SAP names added to the trademark check of the product name (sap-store-limits.json storeContent.trademark)." },
+        "sapNamesCleared": { "type": "array", "items": { "type": "string" }, "description": "SAP names that SAP allowed in writing in this product name: a note instead of red. Keep the consent with the evidence." },
+        "immatureTerms": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "extra": { "type": "array", "items": { "type": "string" }, "description": "Terms added to the default list (references/content-rules.md)." },
+            "remove": { "type": "array", "items": { "type": "string" }, "description": "Default terms this product does not check, each removal explained in the project README." }
+          }
+        },
+        "supersededTerms": { "type": "array", "items": { "type": "string" }, "description": "Names of an earlier version or of a function taken out (ZNOTIF_BANNER, migration): red when a PDF, a diagram source or a diagram receipt names one." },
+        "personalNames": { "type": "array", "items": { "type": "string" }, "description": "Names of people (developers, testers, seeds of the test data) that must not appear in any material." },
+        "allowedEmails": { "type": "array", "items": { "type": "string" }, "description": "Role addresses that may appear besides contacts.email." },
+        "screenshotMinWidth": { "type": "number", "description": "Minimum width in pixels of a walkthrough screenshot. Default 1600." },
+        "extraDocuments": { "type": "array", "items": { "type": "string" }, "description": "Other PDFs to check with the same text rules, relative to this file." },
+        "requirements": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The open requirements the materials must not claim. By default docs/specification.md and the backlog (backlog*.md in the repository root or in docs/), found from this file upwards.",
+          "properties": {
+            "files": { "type": "array", "items": { "type": "string" }, "description": "The specification and backlog files instead, relative to this file; a later file has the last word on a requirement's state." },
+            "phrases": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } }, "description": "Requirement id → phrases that claim it, e.g. {\"R-13\": [\"automatic retry\"]}: for a specification written in another language than the materials." }
+          }
+        }
+      }
+    }
+  }
+}

@@ -26,7 +26,7 @@ import { join, relative, dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 // what is not the documentation of the product as it is: the same rule as docs-final-check.mjs
-import { notProductDir, notProductFile } from './guide/lib/doc-scope.mjs'
+import { notProductDir, notProductFile, TOOL_DIRS } from './guide/lib/doc-scope.mjs'
 
 // the object types a customer meets in SAINT, PFCG, the launchpad and the monitoring apps
 export const CUSTOMER_TYPES = ['DEVC', 'SAJC', 'SAJT', 'SIA6', 'SIA1', 'APLO', 'MSAG', 'SRVB', 'SUSO', 'SMBC', 'UIAD',
@@ -36,11 +36,11 @@ export const CUSTOMER_TYPES = ['DEVC', 'SAJC', 'SAJT', 'SIA6', 'SIA1', 'APLO', '
   ...CAP_TYPES()]
 function CAP_TYPES() { return ['XSRT', 'XSRC', 'APP', 'INTENT', 'SRV', 'MTA', 'MTAM', 'MTAR'] }
 
-async function walk(dir, keep, out = []) {
+async function walk(dir, keep, out = [], skipDir = notProductDir) {
   if (!existsSync(dir)) return out
   if (statSync(dir).isFile()) { if (keep(dir)) out.push(dir); return out }
   for (const entry of await readdir(dir, { withFileTypes: true })) {
-    if (entry.isDirectory()) { if (!notProductDir(entry.name)) await walk(join(dir, entry.name), keep, out) }
+    if (entry.isDirectory()) { if (!skipDir(entry.name, join(dir, entry.name))) await walk(join(dir, entry.name), keep, out, skipDir) }
     else if (keep(entry.name)) out.push(join(dir, entry.name))
   }
   return out
@@ -81,7 +81,10 @@ export async function deliveredObjects(project, types, { rootPackage } = {}) {
   const add = (o, file) => { if (o && (!types || types.has(o.type))) objects.set(`${o.type} ${o.name}`, { ...o, file }) }
   const settings = await abapGitSettings(project)
   const startDir = join(settings.root, settings.start)
-  for (const file of await walk(project, n => /\.(xml|json|abap|asddls|acds|asbdef|asdcls)$/.test(n))) {
+  // under the starting folder every folder is a package (with PREFIX src/archive is <ROOT>_ARCHIVE): there only the
+  // tool folders are skipped; the history folders of the documentation (docs/archive) only outside it
+  const skipDir = (name, path) => TOOL_DIRS.has(name) || (notProductDir(name) && relative(startDir, path).startsWith('..'))
+  for (const file of await walk(project, n => /\.(xml|json|abap|asddls|acds|asbdef|asdcls)$/.test(n), [], skipDir)) {
     const base = file.split(/[\\/]/).pop()
     if (base === 'package.devc.xml') {
       const segments = relative(startDir, dirname(file)).split(/[\\/]/).filter(Boolean)

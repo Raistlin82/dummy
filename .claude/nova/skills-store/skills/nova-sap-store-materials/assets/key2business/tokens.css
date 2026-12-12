@@ -1,0 +1,216 @@
+/* Key2Business Design System — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --amber-300: #ffe08a; /* Soft highlight / focus ring glow. */
+  --amber-400: #ffd866; /* Light amber, hover-up on dark: the primary button's hover (accent-hover). */
+  --amber-500: #ffcc39; /* PRIMARY brand amber: eyebrows, key numbers, arrows, active borders, the primary button, status/benefit marks. Roughly one amber moment per idea. As text: 12.8:1 on bg-base, 10.0:1 on surface-card. */
+  --amber-600: #f0b90b; /* Deep amber, press / active (accent-press). */
+  --amber-700: #8f6a00; /* Amber on light backgrounds — 4.97:1 on white, passes AA. The brand amber itself is not readable as text on white. */
+  --amber-tint-08: rgba(255, 204, 57, 0.08); /* Faint amber wash: amber cards for target / highlight states. */
+  --amber-tint-14: rgba(255, 204, 57, 0.14); /* Amber chip fill. */
+  --amber-tint-24: rgba(255, 204, 57, 0.24); /* Amber border (border-amber): active / target states. */
+  --ink-950: #0a0a0d; /* Pure stage / deepest (bg-stage). */
+  --ink-900: #0e0e12; /* Base background (bg-base); text and icons on amber (on-accent). */
+  --ink-850: #131319; /* Raised background (bg-raised); solid overlay panels. */
+  --ink-800: #1a1a21; /* Subtle panel (surface-inset). */
+  --ink-700: #26262e; /* Card surface (surface-card). */
+  --ink-600: #333340; /* Border / hairline on dark (border-subtle), elevated fill (surface-elevated). */
+  --ink-500: #45454f; /* Strong border / divider (border-strong). */
+  --pure-black: #000000; /* Pure black. Never as text on dark. */
+  --gray-400: #8a8a94; /* Subtle / disabled text (text-subtle). 5.64:1 on bg-base; 4.39:1 on surface-card, just under the 4.5:1 AA floor for body text (the source note reads "passes AA") — on cards keep it to large or non-essential labels. */
+  --gray-300: #9c9ca6; /* Muted body text, captions (text-muted). 7.1:1 on bg-base, 5.5:1 on surface-card. */
+  --gray-200: #c2c2cb; /* Secondary text (text-secondary). 10.9:1 on bg-base, 8.5:1 on surface-card. */
+  --gray-100: #edece9; /* Off-white, headings (text-heading). 16.3:1 on bg-base, 12.7:1 on surface-card. */
+  --white: #ffffff; /* Primary text (text-primary) on bg-base and surface-card. */
+  --success: #3fb950; /* Success: the "Disponibile" availability dot and badge. 7.6:1 on bg-base, 5.9:1 on surface-card. Always paired with a word. */
+  --success-tint: rgba(63, 185, 80, 0.14); /* Fill behind success badges and callouts. */
+  --success-border: rgba(63, 185, 80, 0.3); /* Border of success badges and callouts. */
+  --danger: #e5484d; /* Danger on bg-base (4.9:1). On card surfaces use danger-on-card, where this red only reaches 3.84:1. */
+  --danger-on-card: #f0656a; /* Danger text on surface-card — lifted for AA (4.84:1). */
+  --danger-tint: rgba(229, 72, 77, 0.14); /* Fill behind danger badges and callouts. */
+  --danger-border: rgba(229, 72, 77, 0.3); /* Border of danger badges and callouts. */
+  --warning: #ffcc39; /* Warnings reuse the brand amber (⚠ on a tinted callout). */
+  --warning-tint: rgba(255, 204, 57, 0.14); /* Fill behind warning callouts. */
+  --info: #5b9bd5; /* Info. 6.5:1 on bg-base, 5.1:1 on surface-card. */
+  --info-tint: rgba(91, 155, 213, 0.14); /* Fill behind info callouts. */
+  --info-border: rgba(91, 155, 213, 0.3); /* Border of info callouts. */
+  --bg-stage: var(--ink-950); /* Semantic alias — the stage behind slides. */
+  --bg-base: var(--ink-900); /* Semantic alias — the default dark canvas. */
+  --bg-raised: var(--ink-850); /* Semantic alias — raised background. */
+  --surface-card: var(--ink-700); /* Semantic alias — card fill. */
+  --surface-inset: var(--ink-800); /* Semantic alias — inset panels, table headers. */
+  --surface-elevated: var(--ink-600); /* Semantic alias — elevated fill. */
+  --surface-well: rgba(0, 0, 0, 0.25); /* Recessed chip inside a card, with its own hairline. */
+  --border-subtle: var(--ink-600); /* Semantic alias — 1px hairline on cards; the footer rule. */
+  --border-strong: var(--ink-500); /* Semantic alias — stronger dividers; the secondary button's border. */
+  --border-amber: var(--amber-tint-24); /* Semantic alias — active / target border. */
+  --accent: var(--amber-500); /* Semantic alias — the one accent; primary button fill. */
+  --accent-hover: var(--amber-400); /* Semantic alias — primary button hover. */
+  --accent-press: var(--amber-600); /* Semantic alias — primary button press. */
+  --on-accent: var(--ink-900); /* Semantic alias — text/icon sitting on amber (12.8:1). */
+  --text-primary: var(--white); /* Semantic alias — body copy on bg-base and surface-card. */
+  --text-heading: var(--gray-100); /* Semantic alias — headings on bg-base and surface-card. */
+  --text-secondary: var(--gray-200); /* Semantic alias — secondary text on bg-base and surface-card. */
+  --text-muted: var(--gray-300); /* Semantic alias — captions and muted body on bg-base and surface-card. */
+  --text-subtle: var(--gray-400); /* Semantic alias — subtle / disabled text; on surface-card only 4.39:1 (see gray-400). */
+  --text-accent: var(--amber-500); /* Semantic alias — amber text: eyebrows, links, key numbers. */
+  --text-on-light: var(--ink-900); /* Semantic alias — text on light backgrounds. */
+  --focus-ring: var(--amber-500); /* Semantic alias — the 2px focus outline. */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4); /* Small raised elements. */
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.45); /* Medium elevation. */
+  --shadow-lg: 0 16px 48px rgba(0,0,0,0.55); /* Overlays. */
+  --shadow-card: 0 2px 8px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.02); /* Cards. */
+  --glow-amber-md: 0 0 24px rgba(255,204,57,0.28); /* Amber glow: focus rings and hero / active moments. */
+  --glow-amber-lg: 0 0 64px rgba(255,204,57,0.20); /* Large amber glow for the hero mark. */
+}
+:root {
+  --space-0: 0; /* No gap. */
+  --space-1: 4px; /* Hairline gaps, icon nudges. */
+  --space-2: 8px; /* Between inline chips/icons (gap-inline). */
+  --space-3: 12px; /* Tight gaps (gap-tight). */
+  --space-4: 16px; /* Between cards in a grid. */
+  --space-5: 20px; /* Medium gaps. */
+  --space-6: 24px; /* Inside a card (gap-card). */
+  --space-7: 32px; /* Between groups. */
+  --space-8: 40px; /* Large gaps. */
+  --space-9: 48px; /* Between major blocks (gap-section). */
+  --space-10: 64px; /* Section spacing. */
+  --space-11: 80px; /* Large section spacing. */
+  --space-12: 96px; /* Largest spacing. */
+  --radius-xs: 6px; /* Smallest controls. */
+  --radius-sm: 10px; /* Small controls and inner chips; section number chips. */
+  --radius-md: 14px; /* Inner cards / inputs. */
+  --radius-lg: 18px; /* Primary cards. */
+  --radius-xl: 24px; /* Hero panels. */
+  --radius-pill: 999px; /* Chips, tags, badges, buttons, node dots, avatars. */
+  --fs-display: 72px; /* Section-cover numerals / hero. */
+  --fs-h1: 52px; /* Slide titles. */
+  --fs-h2: 38px; /* Sub-title / big statement. */
+  --fs-h3: 28px; /* Card headline. */
+  --fs-h4: 22px; /* Card sub-headline. */
+  --fs-lead: 20px; /* Lead paragraph / deck body. */
+  --fs-body: 17px; /* Default body. */
+  --fs-sm: 15px; /* Secondary body. */
+  --fs-caption: 13px; /* Captions, footnotes. */
+  --fs-eyebrow: 13px; /* Tracked uppercase eyebrow. */
+  --fs-micro: 11px; /* Smallest label. */
+  --fw-regular: 400; /* Body. */
+  --fw-medium: 500; /* Eyebrows, tags. */
+  --fw-semibold: 600; /* Emphasis. */
+  --fw-bold: 700; /* Badges, labels, H3/H4. */
+  --fw-extrabold: 800; /* Display and headings. */
+  --lh-tight: 1.05; /* Display, H1. */
+  --lh-snug: 1.18; /* Headings. */
+  --lh-normal: 1.4; /* Captions, secondary body. */
+  --lh-relaxed: 1.55; /* Body. */
+  --ls-display: -0.02em; /* Display, H1. */
+  --ls-heading: -0.01em; /* Headings. */
+  --ls-normal: 0; /* Body. */
+  --ls-eyebrow: 0.14em; /* Uppercase eyebrows. */
+  --ls-tag: 0.06em; /* Uppercase tags, badges, labels. */
+  --border-hair: 1px; /* Hairlines: cards, dividers, the footer rule. */
+  --border-thick: 1.5px; /* Emphasized outlines. */
+  --slide-w: 1280px; /* Slide frame width. */
+  --slide-h: 720px; /* Slide frame height. */
+  --slide-pad-x: 72px; /* Slide side gutters. */
+  --slide-pad-y: 56px; /* Slide top/bottom padding. */
+  --measure-prose: 62ch; /* Max width of prose / lead paragraphs. */
+  --font-sans: Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-display: Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", SFMono-Regular, ui-monospace, Menlo, Consolas, monospace;
+  --text-type-display: 800 72px/1.05 var(--font-display); /* Section-cover numerals / hero, StatCard values. */
+  --text-type-h1: 800 52px/1.05 var(--font-display); /* Slide titles. */
+  --text-type-h2: 800 38px/1.12 var(--font-display); /* Sub-title / big statement. */
+  --text-type-h3: 700 28px/1.18 var(--font-display); /* Card headline. */
+  --text-type-h4: 700 22px/1.18 var(--font-display); /* Card sub-headline. */
+  --text-type-lead: 400 20px/1.5 var(--font-sans); /* Lead paragraph / deck body, in text-secondary. */
+  --text-type-body: 400 17px/1.55 var(--font-sans); /* Default body. */
+  --text-type-body-sm: 400 15px/1.4 var(--font-sans); /* Secondary body: card copy, step text, descriptions. */
+  --text-type-caption: 400 13px/1.4 var(--font-sans); /* Captions, footnotes, in text-muted. */
+  --text-type-eyebrow: 500 13px/1.4 var(--font-mono); /* Eyebrows / kickers: UPPERCASE, amber (text-accent), or text-muted for the neutral variant. */
+  --text-type-mono: 400 14px/1.4 var(--font-mono); /* Mono technical inline values. */
+  --text-type-micro: 700 11px/1.4 var(--font-mono); /* Smallest label, UPPERCASE: badges, table headers, flow labels (Tag sets it at 500). */
+}
+.type-display {
+  font-family: var(--font-display);
+  font-size: 72px;
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.type-h1 {
+  font-family: var(--font-display);
+  font-size: 52px;
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.type-h2 {
+  font-family: var(--font-display);
+  font-size: 38px;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.type-h3 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.type-h4 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.type-lead {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-body {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-body-sm {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-caption {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+.type-mono {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-micro {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}

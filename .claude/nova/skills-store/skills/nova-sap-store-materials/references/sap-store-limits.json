@@ -1,0 +1,32 @@
+{
+  "source": "SAP Help Portal, SAP Solution Hub (SAP Partner Portal, SAP Store content): «Solution Details» https://help.sap.com/docs/SAP_SOLUTION_HUB/4da7ac8f7a0542499f1ff94d021c418f/a7f14017d33b40d4a21bdcf7e9069d5a.html and «At a Glance» https://help.sap.com/docs/SAP_SOLUTION_HUB/4da7ac8f7a0542499f1ff94d021c418f/85627652b38c4a0c88d2805114c79c30.html",
+  "readOn": "2026-10-28",
+  "readWith": "MCP server sap-docs (search + fetch of the SAP Help pages)",
+  "fields": {
+    "solutionDemo": { "label": "Solution Demo", "maxItems": 3, "maxMB": 4, "required": true, "note": "Links or files that show the solution in use; the annotated walkthrough goes here when there is no video." },
+    "marketingMaterials": { "label": "Marketing Materials", "maxItems": 3, "maxMB": 4, "required": true },
+    "architectureDiagrams": { "label": "Architecture Diagram", "maxItems": 3, "maxMB": 4, "required": false, "note": "At least one is required by the listing: give it in store.uploads.architectureDiagrams." },
+    "screenshots": { "label": "Solution Screenshots", "maxItems": 10, "maxMB": 4, "types": ["png", "jpg", "jpeg", "svg"], "width": 1280, "height": 720, "required": false },
+    "icon": { "label": "Solution Icon", "maxMB": 4, "types": ["png", "jpg", "jpeg", "svg"], "width": 150, "height": 150 }
+  },
+  "text": {
+    "solutionName": { "label": "Solution Name", "max": 108, "unit": "characters" },
+    "headline": { "label": "Headline", "max": 90, "unit": "characters" },
+    "shortDescription": { "label": "Short Description", "min": 150, "unit": "characters" },
+    "solutionDescription": { "label": "Solution Description", "max": 1050, "unit": "characters" },
+    "worksWith": { "label": "Solution Works With", "max": 10, "unit": "products" }
+  },
+  "storeContent": {
+    "source": "SAP Help Portal, SAP Solution Hub, «SAP Store Content» and its sections: https://help.sap.com/docs/SAP_SOLUTION_HUB/4da7ac8f7a0542499f1ff94d021c418f/8d3e0820ae1e45f58be06a75816c2088.html",
+    "readOn": "2026-11-04",
+    "sections": ["At a Glance", "Benefits and Features", "Plans and Pricing", "Technical Information", "Resources", "Publisher", "Processing Content", "Contact Information"],
+    "benefits": {"label": "Benefits", "minItems": 3, "titleMax": 80, "descriptionMin": 150, "source": "https://help.sap.com/docs/SAP_SOLUTION_HUB/4da7ac8f7a0542499f1ff94d021c418f/d31996cab0924cc28e34e5df2237bd11.html"},
+    "features": {"label": "Features", "minItems": 3, "titleMax": 80, "descriptionMin": 150, "screenshot": {"width": 1280, "height": 720, "maxMB": 4}, "source": "https://help.sap.com/docs/SAP_SOLUTION_HUB/4da7ac8f7a0542499f1ff94d021c418f/d31996cab0924cc28e34e5df2237bd11.html"},
+    "editions": {"label": "Plans and Pricing", "nameMax": 80, "featureMax": 200, "needFixedPrice": ["FREE_TRIAL", "PRICE_ON_REQUEST"], "fixedPrice": ["ONE_TIME", "RECURRING", "SAMPLE_PACKAGE", "PRIVATE_OFFER"], "expiryWarningDays": 30, "note": "At least one pricing edition must be valid at the time of publishing. If all editions expire, the solution is removed from the SAP Store.", "source": "https://help.sap.com/docs/SAP_SOLUTION_HUB/4da7ac8f7a0542499f1ff94d021c418f/5996634714f1435ba007e920eaca3ae0.html"},
+    "processing": {"label": "Processing Content", "shortMax": 120, "longMax": 250, "source": "https://help.sap.com/docs/SAP_SOLUTION_HUB/4da7ac8f7a0542499f1ff94d021c418f/98b19f2b93f240f28eaa078f493f9ab3.html"},
+    "publisher": {"label": "Publisher", "descriptionMax": 950, "logo": {"width": 150, "height": 150, "maxMB": 4}, "source": "https://help.sap.com/docs/SAP_SOLUTION_HUB/4da7ac8f7a0542499f1ff94d021c418f/115ed618d6ce47bcaa73097985382d93.html"},
+    "resources": {"label": "Resources", "titleMax": 150, "descriptionMax": 255, "httpsFields": ["privacyUrl", "termsUrl"], "source": "https://help.sap.com/docs/SAP_SOLUTION_HUB/4da7ac8f7a0542499f1ff94d021c418f/844bf2b679fa44bebd0f0f2c0868f6ef.html"},
+    "contacts": {"label": "Contact Information", "required": ["dealProcessing", "marketing", "businessDevelopment", "eSigner"], "optional": ["leadsAndRenewals"], "source": "https://help.sap.com/docs/SAP_SOLUTION_HUB/4da7ac8f7a0542499f1ff94d021c418f/a5c39dd9818743549e8211bf36e0bd00.html"},
+    "trademark": {"source": "https://www.sap.com/about/legal/trademark.html (effective 2026-01-12); https://partneredge.sap.com/content/dam/public/QuickGuide_SAP_Partner_Prospect_Naming.pdf", "offerings": ["SAP", "ArchiveLink", "Cloud ALM", "S/4HANA", "S4HANA", "BTP", "Business Technology Platform", "Fiori", "HANA", "SuccessFactors", "Ariba", "Concur", "Fieldglass", "Business One", "ByDesign", "Signavio", "LeanIX", "Joule", "Business ByDesign", "Integration Suite", "Build Work Zone", "Datasphere", "Analytics Cloud"]}
+  }
+}
