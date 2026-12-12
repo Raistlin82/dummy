@@ -32,7 +32,7 @@ Existing development: ZNOVA*
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 9/13 steps closed. Next: CC_OBJECT_CARDS · Schede degli oggetti per il cliente (action, skill sap-erp-clean-core-refactor, delegated to A-07). Run: node .claude/nova/install.mjs next
+Playbook: 12/13 steps closed. Next: CC_ASSESSMENT_CLOSE · Chiusura dell'analisi (action). Run: node .claude/nova/install.mjs next
 
 ## A · Fondamenta
 
@@ -47,9 +47,9 @@ Playbook: 9/13 steps closed. Next: CC_OBJECT_CARDS · Schede degli oggetti per i
 - [x] **CC_POTENTIAL_REVIEW** · Revisione dell'architetto del livello raggiungibile · _action_ · `sap-erp-clean-core-refactor` · delegated to A-02 — done 2026-12-12 in 58 min, decided by A-02 SAP Technical Architect Agent (nova-wolf-step-a-02): confermate 27, abbassate 0, da confermare 17, al ritiro 10 (54 unità); 96,65-196,55 pd
 - [x] **CC_POTENTIAL_REPORT** · Potenziale Clean Core registrato · _action_ · `sap-erp-clean-core-refactor` · delegated to A-07 — done 2026-12-12 in 3 min
 - [x] **CC_SIMPLE_CARDS** · Schede delle unità semplici in un lotto di richieste · _action_ · NOVA toolkit — done 2026-12-12: an analysis not divided in lots: no batch, CC_OBJECT_CARDS writes every card.
-- [ ] **CC_OBJECT_CARDS** · Schede degli oggetti per il cliente · _action_ · `sap-erp-clean-core-refactor` · delegated to A-07
-- [ ] **CC_ASSESSMENT_DIAGRAMS** · Diagrammi AS-IS e TO-BE dell'analisi · _action_ · `drawio` · delegated to A-14
-- [ ] **CC_CLIENT_REPORT** · Rapporto dell'analisi per il cliente · _action_ · `doc-coauthoring` · delegated to A-14 · challenge required
+- [x] **CC_OBJECT_CARDS** · Schede degli oggetti per il cliente · _action_ · `sap-erp-clean-core-refactor` · delegated to A-07 — done 2026-12-12 in 11 min
+- [-] **CC_ASSESSMENT_DIAGRAMS** · Diagrammi AS-IS e TO-BE dell'analisi · _action_ · `drawio` · delegated to A-14 — skipped 2026-12-12: Skill btp-diagram-generator non installata in questo sandbox (non è nel piano, non va scaricata): cc-diagrams.py non genera le coppie AS-IS/TO-BE. Scritto solo docs/program/architecture.json.
+- [x] **CC_CLIENT_REPORT** · Rapporto dell'analisi per il cliente · _action_ · `doc-coauthoring` · delegated to A-14 · challenge required — done 2026-12-12 in 8 min · reviewed by kpi-dashboard-design
 - [ ] **CC_ASSESSMENT_CLOSE** · Chiusura dell'analisi · _action_ · NOVA toolkit
 
 ## Steps in full
@@ -285,6 +285,8 @@ Il rapporto porta per ogni unità la soluzione tecnica e il piano di implementaz
 **Fallback:** cli-archify, when the skill cannot run
 
 **Challengers:** kpi-dashboard-design (challenge required)
+
+- Review of kpi-dashboard-design: 7 accepted, 9 rejected (docs/program/challenges/CC_CLIENT_REPORT-kpi-dashboard-design.md)
 
 **Check:** client-report.md con ogni sezione e parte scritta, cifre registrate da WOLF, Word, PDF e PowerPoint con il brand del profilo; program-docs.mjs client --check e deliver --check con problems: 0; schede registrate per l'Esito dell'analisi
 
