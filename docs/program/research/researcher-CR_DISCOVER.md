@@ -25,3 +25,32 @@ BAPI_ACC_DOCUMENT_POST C notToBeReleased -> I_JOURNALENTRYTP (A); BAPI_MATERIAL_
 - abap2UI5 https://github.com/abap2UI5/abap2UI5 : "Build UI5 Apps Purely in ABAP - no JavaScript, OData, or RAP needed"; MIT; installazione con abapGit (NW 7.02 .. ABAP Cloud); progetto community senza supporto SAP; compatibilità con SAP_BASIS 816 non verificata. Su S4H abapGit risulta non disponibile (docs/program/system-info.md): stato «dopo l'installazione da parte di Basis».
 - Report: DSAG https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/ "reports are no longer part of ABAP Cloud ... successors: Fiori App (RAP), Application Job". Side-by-side BTP per ALV: nessuna fonte SAP trovata.
 
+
+## Seconda tornata (2026-12-12): Cloudification Repository on_premise, FUNC/CLAS/DDLS
+Fonte: sap_get_object_details system_type=on_premise (dataset SAP/abap-atc-cr-cv-s4hc; release esatta non dichiarata: corrispondenza con S4CORE 109/SAP_BASIS 816 da verificare).
+- FUNC: BAPI_ACC_DOCUMENT_CHECK C notToBeReleased senza successore; BAPI_ACC_DOCUMENT_POST C senza successore; BAPI_SALESORDER_CHANGE B classicAPI; BAPI_SALESORDER_CREATEFROMDAT2 C -> BDEF I_SALESORDERTP (A); BAPI_PO_CHANGE B; BAPI_TRANSACTION_COMMIT A released; GUI_UPLOAD B; GUI_DOWNLOAD B; READ_TEXT B; CONVERSION_EXIT_MATN1_INPUT B; JOB_OPEN C -> CL_APJ_RT_API (A); JOB_CLOSE C -> CL_APJ_RT_API (A); LIST_FREE_MEMORY non trovato.
+- CLAS: CL_SALV_TABLE B; CX_SALV_MSG B; CL_SYSTEM_UUID A; CX_UUID_ERROR A; CL_ABAP_CLASSDESCR A; CL_ABAP_OBJECTDESCR A.
+- DDLS: I_SALESDOCUMENTPRICINGELEMENT, I_SALESORDERITEMPRICINGELEMENT, I_CREDITMANAGEMENTACCOUNT, I_MATERIALSTOCK: A released (S4CORE).
+
+## Terza tornata (2026-12-12): note, Simplification Item, abap2UI5
+- Note 3627152 e 3578329: testo NON letto (me.sap.com non accessibile; community senza risultati). 3627152 = aggiornamenti/fix dei check ATC Clean Core (blog https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130, 26/08/2025). Mapping SAP_BASIS 816/S4CORE 109 -> FPS/PCE2025 non trovato. Simplification List 2025 (FPS1 / Private Cloud 2025 FPS2): https://help.sap.com/doc/0df2ffddebab40cf9338488b2f18dc41/2025.latest/en-US/SIMPL_OP2025.pdf , non leggibile (url_not_allowed): ID item NON verificati.
+- abapGit issue #7479 https://github.com/abapGit/abapGit/issues/7479 (16/12/2025): da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.
+- MARA/MATNR 40 caratteri: "the field length of the MATNR field on the database has been extended from 18 to 40 characters" (Simplification List 2025, snippet); Help 2025.002 https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html (Field Length Extension).
+- MSEG/MKPF -> MATDOC: https://community.sap.com/t5/enterprise-resource-planning-blog-posts-by-members/new-mm-tables-in-sap-s4hana/ba-p/13974217 .
+- VBUK/VBUP: stati in VBAK/VBAP; https://community.sap.com/t5/enterprise-resource-planning-q-a/what-table-in-s-4-hana-replaced-vbup/qaq-p/12633099 ; Learning https://learning.sap.com/courses/functions-innovations-in-sap-s-4hana-sales/identifying-data-model-simplifications-in-sap-s-4hana_fd1c3867-7016-40f1-9e98-3d44a5e81f25 (VBUK/VBUP presenti ma non riempite alla creazione ordine).
+- BSID/BSAD/BSIK/BSAK: viste di compatibilità su BKPF/BSEG: https://community.sap.com/t5/technology-q-a/how-to-update-bsik-table-in-s-4-hana/qaq-p/12738026 ; https://community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/new-data-architecture-in-sap-fi-on-s-4hana-cloud-what-every-functional/ba-p/14129021 .
+- KONV: resta come struttura di comunicazione (Learning, sopra). KNKK, NAST, MBEW: nessuna evidenza specifica letta in questa tornata (vedi prima tornata: note 2270544, 2470711, SIMPL_OP2022 25.10).
+- abap2UI5: https://github.com/abap2UI5/abap2UI5 : CI su Standard ABAP e ABAP Cloud, ramo 702 = downport per NW 7.02; per S/4HANA 2025 candidato il ramo main; compatibilità esplicita con SAP_BASIS 816 non trovata; versione di Z2UI5 installata non verificata.
+
+## Quarta tornata (2026-12-12): successori di scrittura, NAST, KNKK (dataset private_cloud, proxy)
+- BKPF (XBLNR): notToBeReleased C -> I_JOURNALENTRY (A, sola lettura); I_JournalEntryTP released A (AC-INT), modifica di XBLNR non verificata.
+- MSEG (SGTXT): C -> I_MATERIALDOCUMENTITEM_2 (A, lettura); I_MaterialDocumentTP released A (MM-IM-GF); SAP Help 2025.002: API_MATERIAL_DOCUMENT_SRV con POST di creazione e storno, nessuna modifica del testo riga trovata.
+- KONV / PRCD_ELEMENTS (KBETR): C -> I_SLSPRCGCONDITIONRECORD (A, condition record master data, non importo del documento); nessun successore di scrittura del documento trovato.
+- VBRK (ZUONR): C -> I_BILLINGDOCUMENTBASIC; I_BillingDocumentTP released A (SD-BIL); API_BILLING_DOCUMENT_SRV (SAP Help 2025.002): lettura, storno, PDF, pro forma; modifica di ZUONR non trovata.
+- NAST: non nel dataset; Output Management BRF+ / Adobe Forms (SAP Help Best Practices Cloud Public 2608; non pagina on-premise 2025): successore on-prem 2025 non verificato.
+- KNKK: non nel dataset; UKMBP_CMS_SGM (C) -> I_CREDITMANAGEMENTACCOUNT (A, FIN-FSCM-CR); UKM_*/API_CREDIT_* non trovati.
+- Conclusione: i successori del dataset sono di sola lettura; le scritture dirette richiedono un'API di modifica da verificare caso per caso.
+
+## Quinta tornata (2026-12-12): Cloudification Repository on_premise, TABL e strutture (release del dataset non dichiarata)
+- Trovate, tutte notToBeReleased livello C con successore CDS: BKPF->I_JOURNALENTRY; BSEG->I_OPERATIONALACCTGDOCITEM; SKB1->I_GLACCOUNTINCOMPANYCODE; SKAT->I_GLACCOUNTTEXT; MARA->I_PRODUCT e altri; MARD->I_PRODUCTSTORAGELOCATIONBASIC; MKPF->I_MATERIALDOCUMENTHEADER_2; MSEG->I_MATERIALDOCUMENTITEM_2; EKKO->I_PURCHASEORDERAPI01; KONV, KONP->I_SLSPRCGCONDITIONRECORD; VBAK->I_SALESDOCUMENT; VBAP->I_SALESDOCUMENTITEM; VBFA->I_SDDOCUMENTMULTILEVELPROCFLOW; VBRK->I_BILLINGDOCUMENTBASIC; KNA1->I_CUSTOMER; TADIR->I_CUSTABAPOBJDIRECTORYENTRY. BAPIRET2: A released.
+- Non trovate nel dataset (non è prova di assenza): BSID, BSAD, BSIS, BSIK, BSAK, MAKT, MBEW, A004, VBUK, VBUP, NAST, DD02L, TFDIR, KNKK; strutture BAPIACHE09, BAPIACGL09, BAPIACCR09, BAPISDH1, BAPISDH1X, BAPISDHD1, BAPISDITM, BAPIPARNR, BAPISCHDL, BAPIMEPOSCHEDULE, BAPIMEPOSCHEDULX, TLINE, BDCDATA, BDCMSGCOLL, RSPARAMS.
