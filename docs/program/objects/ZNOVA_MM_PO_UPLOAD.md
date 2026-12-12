@@ -3,10 +3,10 @@
 - **Unità**: ZNOVA_MM_PO_UPLOAD
 - **Oggetti**: PROG ZNOVA_MM_PO_UPLOAD (package ZNOVA_MM, livello di partenza B)
 - **Package**: ZNOVA_MM
-- **Livello oggi → raggiungibile**: B → A (da confermare)
-- **Strada**: adeguamento on-stack a livello A
+- **Livello oggi → raggiungibile dopo la revisione**: B → A (da confermare: la simulazione TESTRUN non ha un parametro nel business object)
+- **Strada dopo la revisione**: adeguamento on-stack a livello A (invariata); il livello B resta il ripiego solo se la prova a runtime fallisce
 - **Impegno (ipotesi, qualitativo)**: alto · **Rischio**: medio
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: da confermare, 12/12/2026, ScheduleLineDeliveryDate di I_PurchaseOrderTP_2 è modificabile e il mapping usa le stesse strutture della BAPI; restano la simulazione e il file
 
 _Fatti letti il 12/12/2026 sul sistema S4H (S/4HANA 2025 on-premise, SAP_BASIS 816, S4CORE 109) con Nova ARC-1 in sola lettura; fonti SAP dal ricercatore del passo. Ciò che non è nelle fonti è in «Dubbi»._
 
@@ -27,7 +27,7 @@ Oggetti SAP usati e stato di rilascio sul sistema (12/12/2026):
 | Oggetto | Come lo usa | Stato di rilascio | Successore | Fonte | Nota |
 |---|---|---|---|---|---|
 | FUNC GUI_UPLOAD | Lettura del file CSV dal PC locale (r.30) | NOT_RELEASED (C0, C1); API classica (B) | nessuno letto | Stato di rilascio sul sistema S4H e Cloudification Repository (classicAPI B), 12/12/2026 | In ABAP Cloud non esiste l'accesso al PC locale: serve un'altra gestione del file. |
-| FUNC BAPI_PO_CHANGE | Modifica della data di consegna della schedulazione (r.58) | NOT_RELEASED (C0, C1); API classica transazionale (B) | business object I_PURCHASEORDERTP_2 (released A, MM-PUR-PO, dato del ricercatore) per analogia; successore non dichiarato da API_STATE | Stato di rilascio sul sistema S4H, ATC Z_CLEAN_CORE e Cloudification Repository, 12/12/2026 | BDEF non letta: copertura delle schedulazioni ipotesi. |
+| FUNC BAPI_PO_CHANGE | Modifica della data di consegna della schedulazione (r.58) | NOT_RELEASED (C0, C1); API classica transazionale (B) | business object I_PURCHASEORDERTP_2 (released A, MM-PUR-PO, dato del ricercatore) per analogia; successore non dichiarato da API_STATE | Stato di rilascio sul sistema S4H, ATC Z_CLEAN_CORE e Cloudification Repository, 12/12/2026 | Definizione letta: copertura delle schedulazioni confermata dal mapping. |
 | FUNC BAPI_TRANSACTION_COMMIT | Commit dopo la BAPI fuori dal test | C1 RELEASED | non necessario con EML (COMMIT ENTITIES) | Stato di rilascio sul sistema S4H, 12/12/2026 | — |
 | TABL BAPIMEPOSCHEDULE | Struttura della schedulazione per BAPI_PO_CHANGE | NOT_RELEASED (C0, C1) | nessuno | Stato di rilascio sul sistema S4H, 12/12/2026 | Nessun finding ATC; non nel dataset del ricercatore. |
 | TABL BAPIMEPOSCHEDULX | Struttura dei flag della schedulazione | NOT_RELEASED (C0, C1) | nessuno | Stato di rilascio sul sistema S4H, 12/12/2026 | Nessun finding ATC; non nel dataset del ricercatore. |
@@ -50,7 +50,7 @@ Variante Z_CLEAN_CORE, 12/12/2026 (output originale nel file dei rilievi del pac
 | Check | Messaggio | Prio | Livello | Quick fix | Riga | Codice | Soluzione progettata |
 |---|---|---|---|---|---|---|---|
 | Usage of APIs | Usage of classic API | 3 | B | no | 30 | `CALL FUNCTION 'GUI_UPLOAD'` | Livello B (API classica). Per il livello A: sostituire la lettura del file da PC con un'altra gestione del file (schermata di upload abap2UI5 o file su server applicativo), da verificare; nessuna API rilasciata di sostituzione letta. |
-| Usage of APIs | Usage of transactional-consistent classic API | 3 | B | no | 58 | `CALL FUNCTION 'BAPI_PO_CHANGE'` | Livello B (API classica). Per il livello A: MODIFY ENTITIES OF I_PURCHASEORDERTP_2 con le date di consegna delle schedulazioni, leggendo failed e reported, e COMMIT ENTITIES; da confermare nella BDEF la copertura di BAPIMEPOSCHEDULE e BAPIMEPOSCHEDULX. |
+| Usage of APIs | Usage of transactional-consistent classic API | 3 | B | no | 58 | `CALL FUNCTION 'BAPI_PO_CHANGE'` | Livello B (API classica). Per il livello A: MODIFY ENTITIES OF I_PURCHASEORDERTP_2 con le date di consegna delle schedulazioni, leggendo failed e reported, e COMMIT ENTITIES; la copertura di BAPIMEPOSCHEDULE e BAPIMEPOSCHEDULX è confermata dal mapping della definizione letta. |
 
 Rilievi non Clean Core: stringa senza elemento di testo («No file given», priorità 3) e avviso sui fusi orari del sistema S4H (cache SLIN).
 
@@ -60,6 +60,25 @@ I fatti: due rilievi Clean Core di priorità 3, le API classiche GUI_UPLOAD e BA
 
 Stima: l'impegno del piano è 4-8,5 giorni persona con confidenza bassa; non cambia il livello obiettivo né la strada.
 
+**Revisione di A-02 (12/12/2026)**: da confermare, livello A. BAPI_PO_CHANGE → I_PurchaseOrderTP_2 (rilasciata, C1): ScheduleLineDeliveryDate (mapping eindt) è modificabile, le chiavi sono PurchaseOrder, PurchaseOrderItem e ScheduleLine e il mapping usa le stesse strutture BAPIMEPOSCHEDULE e BAPIMEPOSCHEDULX. Restano due vuoti reali: la simulazione (nessun TESTRUN nel business object) e GUI_UPLOAD.
+
+Rettifica dopo la revisione di A-02: il passo «leggere la definizione» è fatto e diventa la prova a runtime della simulazione; il codice proposto usa l'entità di schedulazione (nome da confermare in ADT) con UPDATE FIELDS ( ScheduleLineDeliveryDate ); con P_TEST attivo si fa ROLLBACK ENTITIES, altrimenti COMMIT ENTITIES; il campo MATNR del file (CHAR 18) è solo stampato e con MATNR di 40 caratteri va allargato o tolto (D-MATNR-40). Impegno 3,75-7,5 giorni persona (era 4-8,5).
+
+Punto da verificare e impegno: TESTRUN senza parametro nel business object (simulazione = MODIFY senza COMMIT + ROLLBACK ENTITIES, da provare a runtime); GUI_UPLOAD senza successore (file da abap2UI5). Impegno 0,25-0,5 pd (impegno totale 3,75-7,5 pd, era 4-8,5).
+
+## Mappa campo per campo dopo la revisione
+
+Letta sul sistema S4H il 12/12/2026 (revisione di A-02):
+
+| Campo oggi | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| BAPI_PO_CHANGE-PURCHASEORDER | I_PurchaseOrderTP_2.PurchaseOrder (chiave) | verificato | definizione di R_PURCHASEORDERTP |
+| BAPIMEPOSCHEDULE-PO_ITEM | PurchaseOrderItem (chiave, readonly:update) | verificato | idem |
+| BAPIMEPOSCHEDULE-SCHED_LINE | ScheduleLine (chiave, mapping etenr) | verificato | idem |
+| BAPIMEPOSCHEDULE-DELIVERY_DATE | ScheduleLineDeliveryDate (mapping eindt, modificabile) | verificato | idem r.633-640 |
+| BAPIMEPOSCHEDULX | %control dell'EML | verificato (mapping for meposchedule control meposchedulex) | idem |
+| TESTRUN | — nessun parametro | GAP | letture sul sistema, punto A5 |
+
 ## Opzioni
 
 Punteggi da 1 a 5 (5 il migliore: impegno, rischio e costo bassi valgono 5); nessun peso; «ipotesi» dove la fonte non è un fatto letto. Il totale lo calcola WOLF.
@@ -68,11 +87,11 @@ Punteggi da 1 a 5 (5 il migliore: impegno, rischio e costo bassi valgono 5); nes
 
 Riscrivere la modifica delle date di consegna con EML su I_PURCHASEORDERTP_2 in una classe del package ABAP Cloud di destinazione e sostituire GUI_UPLOAD e la schermata di selezione con una nuova gestione del file e dell'interfaccia.
 
-Pro: Elimina BAPI_PO_CHANGE, GUI_UPLOAD e il commit esplicito; L'esito della modifica diventa leggibile (failed e reported). Contro: Copertura delle schedulazioni nella BDEF da confermare; Il caricamento da PC locale va riprogettato; impegno alto. Impegno alto, rischio medio.
+Pro: Elimina BAPI_PO_CHANGE, GUI_UPLOAD e il commit esplicito; L'esito della modifica diventa leggibile (failed e reported). Contro: Simulazione (TESTRUN) da provare a runtime: il business object non ha un parametro di test; Il caricamento da PC locale va riprogettato; impegno alto. Impegno alto, rischio medio.
 
 | Criterio | Punteggio | Fonte o fatto |
 |---|---|---|
-| Livello Clean Core raggiunto | 4 | Cosa dice SAP: I_PURCHASEORDERTP_2 è released A nel dato del ricercatore; BDEF e copertura delle schedulazioni non lette: A da confermare. |
+| Livello Clean Core raggiunto | 4 | Cosa dice SAP: I_PURCHASEORDERTP_2 è rilasciato (C1) sul sistema; ScheduleLineDeliveryDate è modificabile e il mapping usa le stesse strutture della BAPI: livello A raggiungibile. |
 | Impegno | 2 | Stima dell'analisi: riscrittura della scrittura più gestione del file e nuova interfaccia; impegno alto. |
 | Rischio | 3 | Stima dell'analisi: copertura dei campi non verificata e file da riprogettare; rischio medio. |
 | Impatto sul business | 3 | Scrive le date di consegna degli ordini: impatto su pianificazione e solleciti (ipotesi sull'uso). |
@@ -125,7 +144,7 @@ Nessuna funzione standard identificata: non punteggiato. Nessuna funzione SAP st
 - **Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma)**: ZNOVA_MM_PO_UPLOAD scrive le schedulazioni degli ordini d'acquisto con BAPI_PO_CHANGE, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto.
 - **Ibrido**: ZNOVA_MM_PO_UPLOAD non ha una parte da tenere on-stack e una da portare su BTP: il caricamento del file e la scrittura delle schedulazioni vanno insieme sullo stesso ordine locale.
 - **Wrapper**: Un wrapper non è la prima scelta per ZNOVA_MM_PO_UPLOAD: BAPI_PO_CHANGE e GUI_UPLOAD sono già classic API B e il candidato I_PURCHASEORDERTP_2 porta al livello A; il wrapper di livello B è il ripiego.
-- **Livello B**: Livello B per ZNOVA_MM_PO_UPLOAD: è il livello di oggi (GUI_UPLOAD e BAPI_PO_CHANGE, API classiche) e il ripiego ammesso on-premise; non primario perché A è raggiungibile con riscrittura se la BDEF di I_PURCHASEORDERTP_2 lo permette.
+- **Livello B**: Livello B per ZNOVA_MM_PO_UPLOAD: è il livello di oggi (GUI_UPLOAD e BAPI_PO_CHANGE, API classiche) e il ripiego ammesso on-premise; non primario perché A è raggiungibile con riscrittura (la data di consegna è modificabile, letto nella revisione).
 - **Interfaccia per il livello A**: abap2UI5: il frontend Z2UI5 è presente sul sistema S4H ma il ramo (main o cloud) e la compatibilità con SAP_BASIS 816 non sono verificati; abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis»; progetto community MIT senza supporto SAP. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per questo report abap2UI5 vale solo per la schermata di selezione e di upload: la lettura del file da PC locale (GUI_UPLOAD) va riprogettata, non verificato.
 - **Ritiro**: Nessun segnale di non uso per ZNOVA_MM_PO_UPLOAD: l'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job), il file arriva dal portale fornitori (uso ricorrente plausibile), i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro.
 
@@ -139,33 +158,34 @@ Non è un caso singolo: l'unità aspetta soltanto le decisioni comuni elencate e
 
 ## Dubbi
 
-- BDEF di I_PURCHASEORDERTP_2 non letta: copertura delle schedulazioni e modificabilità delle date di consegna sono ipotesi.
-- Upload da PC locale (GUI_UPLOAD) in A richiede un'altra gestione del file: non verificato.
-- API_STATE di I_PURCHASEORDERTP_2 non letto sul sistema.
+- Simulazione (TESTRUN) con MODIFY senza COMMIT e ROLLBACK ENTITIES: da provare a runtime.
+- Nome dell'entità di schedulazione nel codice proposto: da confermare in ADT.
+- Gestione del file in ABAP Cloud: abap2UI5 o server applicativo, da decidere con gli acquisti e Basis.
 - Uso reale e utenti: dati d'uso assenti.
 - Ramo e compatibilità di abap2UI5 con SAP_BASIS 816: non verificati.
 
 Cosa servirebbe per verificare:
 
-- Copertura delle schedulazioni nella BDEF di I_PURCHASEORDERTP_2: Lettura della BDEF in ADT
-- Gestione del file in ABAP Cloud: Decisione con gli acquisti e Basis (abap2UI5 o server applicativo)
+- Simulazione con ROLLBACK ENTITIES: Prova a runtime su un ordine di prova
+- Gestione del file in ABAP Cloud: Decisione con gli acquisti e Basis
 - Utenti, frequenza e criticità: SCMON/SUSG con Basis e intervista agli acquisti
 
 ## Stima dell'impegno
 
-- **Intervallo**: 4-8,5 giorni persona (somma dei passi del piano).
+- **Intervallo**: 3,75-7,5 giorni persona (somma dei passi del piano).
 - **Confidenza**: bassa.
-- **Da cosa dipende**: scrittura con EML al posto di BAPI_PO_CHANGE, parsing e conversione del file, un'app con caricamento file e una definizione del business object non letta; l'impegno alto copre il ripiego a livello B.
+- **Da cosa dipende**: scrittura con EML al posto di BAPI_PO_CHANGE, parsing e conversione del file e un'app con caricamento file; la definizione del business object è letta e resta la prova a runtime della simulazione.
 - **Livello obiettivo**: A, scelta primaria (da confermare dove scritto nei punti aperti).
 
 **Sintesi del piano** (scheda .json, campo implementation): Modifica delle date di consegna con EML su I_PurchaseOrderTP_2 in una classe e app abap2UI5 con caricamento del file al posto di GUI_UPLOAD.
 
-1. Classe di servizio: lettura delle righe del file e modifica della data di consegna con EML su I_PurchaseOrderTP_2: 2-4 giorni persona. il blocco BAPI_PO_CHANGE di sedici righe diventa una MODIFY ENTITIES con failed e reported, più il parsing del file e la conversione CHAR 8 in data; la definizione del business object non è letta
+1. Classe di servizio: lettura delle righe del file e modifica della data di consegna con EML su I_PurchaseOrderTP_2: 2-4 giorni persona. il blocco BAPI_PO_CHANGE di sedici righe diventa una MODIFY ENTITIES con failed e reported, più il parsing del file e la conversione CHAR 8 in data; la definizione del business object è letta
 2. App abap2UI5 ZCL_NOVA_MM_PO_UPLOAD_APP con selezione del file al posto di GUI_UPLOAD e PARAMETERS: 1,5-3 giorni persona. una classe applicativa di circa cinquanta righe con caricamento del file nel browser e una lista di risultati; il componente di upload del framework va controllato sulla versione installata
-3. Lettura della definizione di I_PurchaseOrderTP_2 e scelta del ripiego a livello B: 0,5-1,5 giorni persona. la lettura in ADT della definizione del business object e del suo stato di rilascio e, se le schedulazioni non sono modificabili, la decisione sul ripiego a livello B
+3. Prova a runtime della simulazione: MODIFY senza COMMIT e ROLLBACK ENTITIES su un ordine di prova: 0,25-0,5 giorni persona. una prova a runtime su un ordine di prova e il confronto con il TESTRUN della BAPI, senza codice nuovo
 
 **Punti aperti**:
-- Definizione di I_PurchaseOrderTP_2 e copertura delle schedulazioni: non letta
-- Stato di rilascio di I_PurchaseOrderTP_2 sul sistema: letto solo dal dataset del ricercatore
+- Nome dell'entità di schedulazione nel codice proposto: da confermare in ADT
+- Simulazione (TESTRUN) con MODIFY senza COMMIT e ROLLBACK ENTITIES: da provare a runtime
 - Gestione del file in ABAP Cloud: abap2UI5 o server applicativo, da decidere con gli acquisti e Basis
 - Compatibilità di abap2UI5 con SAP_BASIS 816: non verificata; Metodi e nomi del framework come nel ramo main di abap2UI5: da confrontare con la versione installata sul sistema (ramo non determinato).
+- Campo MATNR del file (CHAR 18) con MATNR di 40 caratteri: decisione D-MATNR-40

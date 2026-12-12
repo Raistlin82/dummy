@@ -3,7 +3,7 @@
   "effortLowPd": 3.5,
   "effortHighPd": 6,
   "confidence": "media",
-  "effortWhy": "Report di 63 righe con una SELECT di testata e una SELECT su KONV dentro un ciclo; diventano due letture sulle viste di pricing e testata con ricerca del documento condizioni via associazione, una app abap2UI5 con due intervalli e un filtro; stato di rilascio delle viste di pricing da rileggere e rischio sulle decimali di ConditionRateValue.",
+  "effortWhy": "Report di 63 righe con una SELECT di testata e una SELECT su KONV dentro un ciclo; diventano due letture sulle viste di pricing e testata con la chiave SalesDocument al posto di KNUMV, una app abap2UI5 con due intervalli e un filtro; lo stato di rilascio delle viste di pricing è riletto (C1 RELEASED) e la scelta fra tasso di valore e tasso in importo si confronta con KONV.",
   "title": "Valori di condizione per ordine (KONV)",
   "functional": "Report del controllo di gestione vendite: per un insieme di ordini mostra i valori delle condizioni di prezzo di un tipo scelto (di default il prezzo di listino), con importo unitario e valore per posizione, nella valuta dell'ordine.",
   "technical": "Report ZNOVA_SD_PRICING_REPORT di sola lettura. Legge gli ordini da VBAK e, per ogni ordine in un ciclo, le condizioni da KONV tramite il numero del documento condizioni, poi stampa con WRITE. Nessun chiamante statico; il driver di test lo richiama in modo dinamico.",
@@ -20,7 +20,7 @@
     "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud.",
     "priority": "media",
     "prerequisites": [
-      "Rilettura dello stato di rilascio delle viste PricingElement",
+      "Stato di rilascio delle viste PricingElement (riletto: C1 RELEASED)",
       "Decisione comune sull'interfaccia dei report classici",
       "Package ABAP Cloud di destinazione approvato"
     ]
@@ -36,7 +36,7 @@
       ],
       "cons": [
         "Serve una interfaccia nuova per il livello A",
-        "La vista PricingElement giusta e il suo stato di rilascio vanno riletti"
+        "La vista PricingElement giusta (testata o posizione) va scelta nel sorgente; lo stato di rilascio è riletto: C1 RELEASED"
       ],
       "effort": "medio",
       "risk": "basso",
@@ -59,7 +59,7 @@
         },
         "DEPENDENCIES": {
           "score": 2,
-          "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta); in più dipende dal rilettura dello stato di rilascio delle viste PricingElement (output non archiviato)."
+          "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta); in più dipende dalla scelta della vista PricingElement di testata o di posizione (lo stato di rilascio è riletto: C1 RELEASED)."
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -122,8 +122,8 @@
     "why": "Le viste PricingElement e I_SalesDocument coprono tutti i campi letti da ZNOVA_SD_PRICING_REPORT e portano il report al livello A sullo stack."
   },
   "firstVsSecond": "Il livello B perderebbe: sostituisce solo le SELECT e lascia la lista WRITE fuori da ABAP Cloud, mentre le viste PricingElement permettono già il livello A; il side-by-side su SAP BTP perderebbe perché il pricing degli ordini vive in S/4 e andrebbe riletto da lì.",
-  "reversal": "Se la rilettura dello stato di rilascio non conferma le viste PricingElement come rilasciate, o se la semantica di KBETR non coincide con ConditionRateValue, il livello A resta da confermare; se il package ABAP Cloud non viene approvato, si ripiega sul livello B.",
-  "reasoning": "KSCHL, KBETR e KWERT hanno un elemento verificato nelle viste PricingElement e KNUMV si sostituisce con l'associazione al documento: il livello A è raggiungibile sullo stack.",
+  "reversal": "Se la semantica di KBETR non coincide con ConditionRateValue per i tassi in importo (dove esiste ConditionRateAmount), il livello A resta da confermare; se il package ABAP Cloud non viene approvato, si ripiega sul livello B.",
+  "reasoning": "KSCHL, KBETR e KWERT hanno un elemento verificato nelle viste PricingElement (stato C1 RELEASED riletto nella revisione); KNUMV non è un elemento delle viste: la chiave è SalesDocument e KPOSN diventa SalesDocumentItem, con la posizione 000000 nella vista di testata. Il livello A è raggiungibile sullo stack.",
   "sap": [
     {
       "type": "CR",
@@ -208,8 +208,8 @@
     }
   ],
   "unverified": [
-    "Stato di rilascio delle viste PricingElement da rileggere.",
-    "Semantica di KBETR per i tassi in importo non verificata.",
+    "Stato di rilascio delle viste PricingElement riletto nella revisione: C1 RELEASED (chiuso).",
+    "Semantica di KBETR per i tassi in importo: ConditionRateValue per percentuali e valori generici, ConditionRateAmount per i tassi in importo (scelta per tipo di calcolo della condizione), da confrontare con KONV.",
     "Numero di utenti e uso reale non noti."
   ],
   "sources": [
@@ -238,7 +238,7 @@
         "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
         "successor": "I_SALESDOCUMENT, rilasciata C0 e C1 (KNUMV non esposto)",
         "source": "API_STATE sul sistema S4H, 12/12/2026",
-        "note": "Il numero del documento condizioni KNUMV non è esposto da I_SALESDOCUMENT: il pricing si legge dall'associazione _PricingElement."
+        "note": "Il numero del documento condizioni KNUMV non è esposto da I_SALESDOCUMENT: le viste PricingElement hanno SalesDocument come chiave e uniscono per SalesDocumentCondition."
       },
       {
         "object": "TABL KONV",
@@ -282,9 +282,9 @@
       },
       {
         "from": "VBAK-KNUMV",
-        "to": "non esposto: il pricing si legge dall'associazione _PricingElement (chiave SalesDocument)",
+        "to": "nessun elemento PricingDocument: la chiave delle viste PricingElement è SalesDocument",
         "type": "tipo non letto",
-        "note": "verificato come assenza: PricingDocument non è in I_SalesDocument né I_SalesOrder"
+        "note": "verificato come assenza: PricingDocument non è in I_SalesDocument né nelle viste PricingElement (le viste uniscono per SalesDocumentCondition)"
       },
       {
         "from": "VBAK-WAERK",
@@ -300,15 +300,15 @@
       },
       {
         "from": "KONV-KNUMV",
-        "to": "I_SalesDocItemPricingElement.PricingDocument (su I_SalesDocumentPricingElement la chiave è SalesDocument)",
+        "to": "SalesDocument (chiave delle viste PricingElement; nessun elemento PricingDocument)",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato nel sorgente di I_SalesDocItemPricingElement"
       },
       {
         "from": "KONV-KPOSN",
-        "to": "I_SalesDocItemPricingElement.PricingDocumentItem (SalesDocumentItem nelle viste di posizione)",
+        "to": "I_SalesDocItemPricingElement.SalesDocumentItem; la posizione 000000 (testata) sta in I_SalesDocumentPricingElement",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato nel sorgente delle viste"
       },
       {
         "from": "KONV-KSCHL",
@@ -318,15 +318,33 @@
       },
       {
         "from": "KONV-KBETR",
-        "to": "ConditionRateValue (ConditionRateAmount per i tassi in importo)",
+        "to": "ConditionRateValue per percentuali e valori generici; ConditionRateAmount per i tassi in importo",
         "type": "importo o percentuale; tipo non letto",
-        "note": "verificato"
+        "note": "verificato; scelta per tipo di calcolo della condizione, da confrontare con KONV"
       },
       {
         "from": "KONV-KWERT",
         "to": "ConditionAmount",
         "type": "importo; tipo non letto",
         "note": "verificato"
+      },
+      {
+        "from": "KONV-STUNR / KONV-ZAEHK",
+        "to": "PricingProcedureStep / PricingProcedureCounter",
+        "type": "tipo non letto",
+        "note": "verificato nel sorgente di I_SalesDocItemPricingElement; il report di oggi non li legge"
+      },
+      {
+        "from": "KONV-KINAK",
+        "to": "ConditionInactiveReason (iniziale = attiva)",
+        "type": "tipo non letto",
+        "note": "verificato; il report di oggi non lo legge"
+      },
+      {
+        "from": "KONV-WAERS",
+        "to": "ConditionCurrency / TransactionCurrency",
+        "type": "tipo non letto",
+        "note": "verificato; il report usa la valuta del documento (VBAK-WAERK)"
       }
     ],
     "atc": [
@@ -467,7 +485,7 @@
           },
           "DEPENDENCIES": {
             "score": 2,
-            "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta); in più dipende dal rilettura dello stato di rilascio delle viste PricingElement (output non archiviato)."
+            "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta); in più dipende dalla scelta della vista PricingElement di testata o di posizione (lo stato di rilascio è riletto: C1 RELEASED)."
           },
           "SUSTAINABILITY": {
             "score": 5,
@@ -596,8 +614,9 @@
       "Sorgente di ZNOVA_SD_PRICING_REPORT letto per intero dalla copia locale (PROG ZNOVA_SD_PRICING_REPORT, 63 righe lette per intero dalla copia locale).",
       "ATC con la variante Z_CLEAN_CORE eseguita il 12/12/2026, variante richiesta, esecuzione completa e senza troncamenti: i rilievi riportati sono quelli letti.",
       "Stato di rilascio delle tabelle e dei successori letto sul sistema S4H (contratti C0, C1, C3 dove presenti) il 12/12/2026.",
-      "Elementi ConditionType, ConditionRateValue, ConditionAmount e PricingDocument trovati nei sorgenti delle viste PricingElement; assenza di PricingDocument in I_SalesDocument e I_SalesOrder.",
-      "I_SlsPrcgConditionRecord letta: è il condition record, non il pricing del documento."
+      "Elementi ConditionType, ConditionRateValue, ConditionRateAmount, ConditionAmount, ConditionInactiveReason e SalesDocumentItem trovati nei sorgenti delle viste PricingElement; PricingDocument non è un elemento delle viste (la chiave è SalesDocument) e non è in I_SalesDocument né in I_SalesOrder.",
+      "I_SlsPrcgConditionRecord letta: è il condition record, non il pricing del documento.",
+      "Stato di rilascio riletto con API_STATE nella revisione: I_SalesDocumentPricingElement, I_SalesDocItemPricingElement e I_SalesOrderItemPricingElement sono C0 NOT_RELEASED e C1 RELEASED (output archiviato)."
     ],
     "notVerified": [
       {
@@ -613,8 +632,8 @@
         "how": "Leggere la nota in SNOTE sul sistema e il Cloudification Repository della release esatta."
       },
       {
-        "what": "Stato di rilascio delle tre viste PricingElement (output originale non archiviato)",
-        "how": "Rileggere lo stato con API_STATE sul sistema prima dell'implementazione."
+        "what": "Stato di rilascio delle tre viste PricingElement (riletto nella revisione: C1 RELEASED)",
+        "how": "Già riletto con API_STATE sul sistema il 12/12/2026: C1 RELEASED."
       },
       {
         "what": "Quale vista PricingElement espone insieme documento, posizione e condizione per la SELECT unica",
@@ -665,7 +684,7 @@
       "why": "Report interno di sola lettura per il controllo vendite: una tabella con quattro parametri; WRITE e schermata di selezione non sono rilasciati per ABAP Cloud.",
       "decision": "D-CLASSIC-REPORT-UI (aperta: abap2UI5 per i report piccoli e interni)"
     },
-    "order": "Dopo D-ABAP-CLOUD-TARGET e D-CLASSIC-REPORT-UI; la rilettura dello stato di rilascio delle viste PricingElement è il primo lavoro del passo 1.",
+    "order": "Dopo D-ABAP-CLOUD-TARGET e D-CLASSIC-REPORT-UI; lo stato di rilascio delle viste PricingElement è già riletto (C1 RELEASED); il passo 1 parte dalla scelta fra la vista di testata e quella di posizione.",
     "dependsOn": [
       "D-ABAP-CLOUD-TARGET",
       "D-CLASSIC-REPORT-UI"
@@ -673,7 +692,7 @@
     "prerequisites": [
       "Package ZNOVA_SD_CLOUD (nome da decidere) con language version ABAP for Cloud Development approvato",
       "Framework abap2UI5 installato in produzione dal Basis, ramo compatibile con SAP_BASIS 816 (attività preliminare una tantum per sistema, fuori dalle unità)",
-      "Stato di rilascio delle viste I_SalesDocItemPricingElement e I_SalesDocumentPricingElement riletto con API_STATE (l'output originale non è archiviato)"
+      "Stato di rilascio delle viste I_SalesDocItemPricingElement e I_SalesDocumentPricingElement: riletto con API_STATE nella revisione (C1 RELEASED, output archiviato)"
     ],
     "steps": [
       {
@@ -732,13 +751,13 @@
           },
           {
             "from": "KONV-KNUMV",
-            "to": "I_SalesDocItemPricingElement.SalesDocument (via PricingDocument interno)",
+            "to": "SalesDocument (chiave delle viste PricingElement; nessun elemento PricingDocument)",
             "type": "CHAR 10 → CHAR 10",
-            "note": "la vista espone SalesDocument come chiave, non PricingDocument"
+            "note": "verificato nel sorgente: la vista espone SalesDocument come chiave (join su SalesDocumentCondition)"
           },
           {
             "from": "KONV-KPOSN",
-            "to": "I_SalesDocItemPricingElement.SalesDocumentItem",
+            "to": "I_SalesDocItemPricingElement.SalesDocumentItem; 000000 → I_SalesDocumentPricingElement",
             "type": "NUMC 6 → NUMC 6",
             "note": "verificato (cast PricingDocumentItem as posnr_va); le condizioni di testata hanno posizione 000000 e vengono dalla vista di testata"
           },
@@ -750,9 +769,9 @@
           },
           {
             "from": "KONV-KBETR",
-            "to": "I_SalesDocItemPricingElement.ConditionRateValue",
+            "to": "I_SalesDocItemPricingElement.ConditionRateValue (ConditionRateAmount per i tassi in importo)",
             "type": "CURR 11,2 → tipo della vista non letto",
-            "note": "verificato il nome; per i tassi in importo esiste ConditionRateAmount; le decimali vanno controllate"
+            "note": "verificato il nome; ConditionRateValue per percentuali e valori generici, ConditionRateAmount per i tassi in importo (scelta per tipo di calcolo); le decimali vanno controllate"
           },
           {
             "from": "KONV-KWERT",
@@ -790,16 +809,17 @@
             "compare": "il vecchio report prendeva duecento ordini senza ordine esplicito: confrontare sullo stesso insieme di ordini"
           }
         ],
-        "check": "ATC Clean Core a zero rilievi sulla classe; test unitari verdi con test double delle tre viste; stato di rilascio delle viste PricingElement riletto.",
+        "check": "ATC Clean Core a zero rilievi sulla classe; test unitari verdi con test double delle tre viste; stato di rilascio delle viste PricingElement già riletto (C1 RELEASED).",
         "effortPd": [
-          1.5,
-          2.5
+          1,
+          1.5
         ],
-        "effortWhy": "Una SELECT di testata e una SELECT in ciclo su 25 righe diventano due SELECT di condizioni più una di ordini, mappa di 9 campi con tipi delle viste non letti, un test double con tre casi e la rilettura dello stato di rilascio delle viste.",
+        "effortWhy": "Una SELECT di testata e una SELECT in ciclo su 25 righe diventano due SELECT di condizioni più una di ordini, mappa di 9 campi con tipi delle viste non letti, un test double con tre casi .",
         "risks": [
           "Le decimali di ConditionRateValue e ConditionAmount possono differire da KBETR e KWERT: il confronto del test lo mostra.",
-          "Lo stato di rilascio delle viste PricingElement non è archiviato in originale: se risultassero non rilasciate la strada A cade.",
-          "I_SLSPRCGCONDITIONRECORD, indicato come successore di KONV, è un condition record e non va usata per i valori di documento."
+          "Lo stato di rilascio è riletto (C1 RELEASED) e il suo output è archiviato: il rischio è chiuso per la release attuale.",
+          "I_SLSPRCGCONDITIONRECORD, indicato come successore di KONV, è un condition record e non va usata per i valori di documento.",
+          "La colonna del valore unitario mostra ConditionRateValue: per le condizioni con tasso in importo va letto ConditionRateAmount; il confronto con KONV nel passo di parallelo dice quali condizioni dei dati reali lo richiedono."
         ],
         "n": 1
       },
@@ -885,7 +905,7 @@
         "check": "ATC Clean Core a zero rilievi sulla classe app; prova manuale con un intervallo di ordini.",
         "effortPd": [
           1.5,
-          2.5
+          3
         ],
         "effortWhy": "Una classe app di circa 70 righe con quattro campi di selezione trasformati in intervalli, un evento e una tabella a sei colonne; il margine alto copre la selezione multipla di s_vbeln e s_erdat, se richiesta.",
         "risks": [
@@ -910,8 +930,8 @@
           }
         ],
         "effortPd": [
-          0.5,
-          1
+          1,
+          1.5
         ],
         "effortWhy": "Un confronto di valori di condizione su un periodo di prova, con le decimali, e la firma del controllo vendite.",
         "n": 3
@@ -929,8 +949,8 @@
     ],
     "risks": [
       {
-        "what": "Le viste PricingElement non risultano rilasciate alla rilettura",
-        "mitigation": "Il passo 1 parte dalla rilettura con API_STATE; se non sono rilasciate si ripiega sul livello B con un wrapper sulla lettura di KONV."
+        "what": "Le viste PricingElement perdono il rilascio in una release successiva",
+        "mitigation": "Lo stato C1 RELEASED è riletto sul sistema (12/12/2026); se il rilascio cambiasse si ripiega sul livello B con un wrapper sulla lettura di KONV."
       },
       {
         "what": "Le decimali di valori e importi cambiano",
@@ -938,7 +958,7 @@
       }
     ],
     "openPoints": [
-      "Stato di rilascio delle viste PricingElement da rileggere con API_STATE (output originale non archiviato; il sorgente DDLS ha contratto di API locale pubblica).",
+      "Stato di rilascio delle viste PricingElement riletto con API_STATE nella revisione (C1 RELEASED; il sorgente DDLS ha contratto di API locale pubblica): chiuso.",
       "Tipi di ConditionRateValue e ConditionAmount non letti: il confronto con KBETR e KWERT dice se le decimali coincidono.",
       "Semantica di ConditionRateValue per i tassi in importo, dove esiste ConditionRateAmount: non verificata.",
       "Non letto l'ID del Simplification Item 2025 sul pricing (KONV verso PRCD_ELEMENTS); la nota 2188735 non è stata letta.",
@@ -958,6 +978,15 @@
     ],
     "effortLowPd": 3.5,
     "effortHighPd": 6,
-    "effortWhy": "Report di 63 righe con una SELECT di testata e una SELECT su KONV dentro un ciclo; diventano due letture sulle viste di pricing e testata con ricerca del documento condizioni via associazione, una app abap2UI5 con due intervalli e un filtro; stato di rilascio delle viste di pricing da rileggere e rischio sulle decimali di ConditionRateValue."
+    "effortWhy": "Report di 63 righe con una SELECT di testata e una SELECT su KONV dentro un ciclo; diventano due letture sulle viste di pricing e testata con la chiave SalesDocument al posto di KNUMV, una app abap2UI5 con due intervalli e un filtro; lo stato di rilascio delle viste di pricing è riletto (C1 RELEASED) e la scelta fra tasso di valore e tasso in importo si confronta con KONV."
+  },
+  "review": {
+    "answer": "confermato",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "12/12/2026",
+    "reason": "VBAK e KONV si leggono con I_SalesDocument e le viste PricingElement (C1 RELEASED, output di API_STATE ora archiviato): tutti i campi sono presenti. La mappa di KONV è corretta rispetto alla prima analisi: KNUMV non è un elemento PricingDocument delle viste, la chiave è SalesDocument.",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
   }
 }

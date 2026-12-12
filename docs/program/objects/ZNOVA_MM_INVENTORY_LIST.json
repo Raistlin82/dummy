@@ -173,7 +173,7 @@
   },
   "firstVsSecond": "Il livello A batte il livello B perché elimina la dipendenza da MARA con viste rilasciate (C1=RELEASED) e dà contratti stabili negli upgrade; il livello B lascia le letture non rilasciate o richiede un wrapper. Il totale e la posizione sono calcolati dai punteggi.",
   "reversal": "La classifica cambierebbe se la verifica di «Significato funzionale «gruppi merce con giacenza» contro il codice che non legge giacenza» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",
-  "reasoning": "I fatti: un rilievo Clean Core, la SELECT su MARA (livello C, successore disponibile, quick fix ATC). Le fonti: I_PRODUCT è rilasciata (C1) e ProductGroup, Product, ProductType, IsMarkedForDeletion sono verificati nel sorgente della vista. Il livello raggiungibile è A (destinazione confermata per i dati). Resta la lista WRITE con la schermata di selezione, non rilasciate per ABAP Cloud (guida DSAG): la UI dipende dalla decisione comune sui report classici; per un report piccolo e interno abap2UI5 (framework presente sul sistema, ramo e compatibilità con SAP_BASIS 816 non verificati, installazione «dopo l'installazione da parte di Basis»), per un uso diffuso RAP con Fiori elements. La riscrittura è l'occasione per correggere il difetto dell'ordine: senza ORDER BY il materiale per gruppo è casuale. Nessuna app standard verificata per l'elenco, quindi nessun back to standard punteggiato.",
+  "reasoning": "I fatti: un rilievo Clean Core, la SELECT su MARA (livello C, successore disponibile, quick fix ATC). Le fonti: I_PRODUCT è rilasciata (C1) e ProductGroup, Product, ProductType, IsMarkedForDeletion sono verificati nel sorgente della vista. Il livello raggiungibile è A (destinazione confermata per i dati). Resta la lista WRITE con la schermata di selezione, non rilasciate per ABAP Cloud (guida DSAG): la UI dipende dalla decisione comune sui report classici; per un report piccolo e interno abap2UI5 (framework presente sul sistema, ramo e compatibilità con SAP_BASIS 816 non verificati, installazione «dopo l'installazione da parte di Basis»), per un uso diffuso RAP con Fiori elements. La riscrittura è l'occasione per correggere il difetto dell'ordine: senza ORDER BY il materiale per gruppo è casuale. Nessuna app standard verificata per l'elenco, quindi nessun back to standard punteggiato. Revisione dell'architetto (12/12/2026): confermato, livello A. La mappa campo per campo è verificata e il piano è confermato senza correzioni; i fatti nuovi letti sul sistema non lo toccano.",
   "sap": [
     {
       "type": "NOTE",
@@ -262,25 +262,25 @@
         "from": "MARA-MATKL",
         "to": "I_PRODUCT.ProductGroup",
         "type": "DDIC oggi: MATKL (CHAR 9)",
-        "note": "verificato"
+        "note": "verificato (scheda); mappa precedente della scheda"
       },
       {
         "from": "MARA-MATNR",
         "to": "I_PRODUCT.Product",
         "type": "DDIC oggi: MATNR (CHAR 40 in S/4HANA 2025)",
-        "note": "verificato; la struttura TY_GROUP usa MATNR"
+        "note": "verificato (scheda); mappa precedente della scheda"
       },
       {
         "from": "MARA-MTART",
         "to": "I_PRODUCT.ProductType",
         "type": "DDIC oggi: MTART (CHAR 4)",
-        "note": "verificato (filtro WHERE)"
+        "note": "verificato (scheda); mappa precedente della scheda"
       },
       {
         "from": "MARA-LVORM",
         "to": "I_PRODUCT.IsMarkedForDeletion",
         "type": "DDIC oggi: LVORM (CHAR 1)",
-        "note": "verificato (filtro WHERE)"
+        "note": "verificato (scheda); mappa precedente della scheda"
       }
     ],
     "atc": [
@@ -793,5 +793,14 @@
         "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
       }
     ]
+  },
+  "review": {
+    "answer": "confermato",
+    "levelAfter": "A",
+    "route": "adeguamento on-stack a livello A (invariata)",
+    "date": "12/12/2026",
+    "reason": "MARA → I_Product con mappa verificata; interfaccia nuova dopo D-CLASSIC-REPORT-UI",
+    "toVerify": "",
+    "planVerdict": "piano confermato"
   }
 }

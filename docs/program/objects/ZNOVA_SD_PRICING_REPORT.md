@@ -3,10 +3,11 @@
 - **Unità**: ZNOVA_SD_PRICING_REPORT
 - **Oggetti**: PROG ZNOVA_SD_PRICING_REPORT
 - **Package**: ZNOVA_SD
-- **Livello oggi → raggiungibile**: C → A
-- **Strada**: adeguamento on-stack a livello A (stato nel registro: TO_ADAPT)
+- **Livello oggi → raggiungibile (dopo la revisione di A-02)**: C → A (confermato dalla revisione)
+- **Strada (dopo la revisione di A-02)**: adeguamento sullo stack a livello A (revisione A-02: confermata)
 - **Impegno / rischio** (ipotesi qualitative dell'estimate): medio / basso
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermato, 12/12/2026. VBAK e KONV si leggono con I_SalesDocument e le viste PricingElement (C1 RELEASED, output di API_STATE ora archiviato): tutti i campi sono presenti. La mappa di KONV è corretta rispetto alla prima analisi: KNUMV non è un elemento PricingDocument delle viste, la chiave è SalesDocument.
+- **Rettifica dopo la revisione di A-02**: la mappa di KONV è corretta: KNUMV non è un elemento «PricingDocument» delle viste PricingElement, la chiave è SalesDocument (join su SalesDocumentCondition); KPOSN diventa SalesDocumentItem e la posizione 000000 sta solo in I_SalesDocumentPricingElement; lo stato di rilascio delle tre viste PricingElement è riletto (C1 RELEASED) e il punto aperto è chiuso; KBETR diventa ConditionRateValue per percentuali e valori generici e ConditionRateAmount per i tassi in importo.
 - **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, stato di rilascio letto sul sistema, mappe campi verificate sui DDLS, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
 
 ## Analisi funzionale
@@ -77,13 +78,32 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output: docs/program/research/
 - prio 3 «SELECT .. UP TO .. ROWS without ORDER BY found» (r.31, quick fix sì) e prio 3 «SELECT ... for (former) cluster table KONV without ORDER BY found» (r.40, quick fix sì): l'ordine non è garantito; si risolve con ORDER BY esplicito.
 - prio 3 SLIN «Use the CURRENCY addition when specifying GS_COND-KBETR after WRITE [TO]» (r.63): KBETR scritto senza valuta; SLIN «Strings without text elements are not translated: 'Condition values'» (r.59) e SLIN fusi orari (r.1, nota 481835).
 
+## Mappa campo per campo (letta sul sistema, revisione A-02)
+
+Mappa dalla tabella al successore letta dall'architetto A-02 sul sistema.
+
+| Campo di origine | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| VBAK-VBELN | I_SalesDocument.SalesDocument | verificato | sorgente della vista I_SalesDocument (DDLS) letto il 12/12/2026 |
+| VBAK-WAERK/ERDAT | …TransactionCurrency/CreationDate | verificato | sorgente di I_SalesDocItemPricingElement letto il 12/12/2026 |
+| VBAK-KNUMV / KONV-KNUMV | SalesDocument (chiave delle viste PricingElement; nessun elemento PricingDocument) | verificato | sorgente di I_SalesDocItemPricingElement letto il 12/12/2026 |
+| KONV-KPOSN | I_SalesDocItemPricingElement.SalesDocumentItem; 000000 → I_SalesDocumentPricingElement | verificato | sorgente di I_SalesDocItemPricingElement letto il 12/12/2026 |
+| KONV-STUNR/ZAEHK | PricingProcedureStep/PricingProcedureCounter | verificato | sorgente di I_SalesDocItemPricingElement letto il 12/12/2026 |
+| KONV-KSCHL | ConditionType | verificato | sorgente di I_SalesDocItemPricingElement letto il 12/12/2026 |
+| KONV-KBETR | ConditionRateValue / ConditionRateAmount | verificato | sorgente di I_SalesDocItemPricingElement letto il 12/12/2026 |
+| KONV-KWERT | ConditionAmount | verificato | sorgente di I_SalesDocItemPricingElement letto il 12/12/2026 |
+| KONV-KINAK | ConditionInactiveReason | verificato | sorgente di I_SalesDocItemPricingElement letto il 12/12/2026 |
+| KONV-WAERS | ConditionCurrency / TransactionCurrency | verificato | sorgente di I_SalesDocItemPricingElement letto il 12/12/2026 |
+
 ## Ragionamento
 
 **Fatti.** Report di sola lettura: due finding Clean Core di priorità 2 (VBAK con quick fix, KONV senza): livello C. La lettura di KONV avviene in un ciclo (una SELECT per ordine).
 
 **Fonti.** KONV è NOT_RELEASED; API_STATE indica I_SlsPrcgConditionRecord, che però è il condition record (KONP/KONH) e non i valori di documento; il successore funzionale sono le viste PricingElement (C1 RELEASED, KSCHL, KBETR, KWERT verificati). KNUMV non è esposto da I_SalesDocument: si legge via _PricingElement (assenza verificata). La Simplification del pricing sposta KONV in PRCD_ELEMENTS (livello C, non rilasciata): ID 2025 non verificato.
 
-**Livello e strada.** A raggiungibile on-stack, mappa interamente verificata (confirmed): due SELECT diventano una su viste rilasciate. La lista WRITE richiede una interfaccia nuova per il livello A (D-CLASSIC-REPORT-UI). Lo stato di rilascio delle tre viste PricingElement è «letto» ma il suo output originale non è archiviato: rileggere prima dell'implementazione.
+**Livello e strada.** A raggiungibile on-stack, mappa interamente verificata (confirmed): due SELECT diventano una su viste rilasciate. La lista WRITE richiede una interfaccia nuova per il livello A (D-CLASSIC-REPORT-UI). Lo stato di rilascio delle tre viste PricingElement è riletto nella revisione (C1 RELEASED) e l'output è archiviato.
+
+**Giudizio di A-02 (12/12/2026).** confermato il livello A sullo stack: VBAK + KONV si leggono con I_SalesDocument e le viste PricingElement (C1 RELEASED, output di API_STATE ora archiviato) e tutti i campi sono presenti. Correzioni: la mappa di KONV (chiave SalesDocument al posto di un PricingDocument inesistente, KPOSN → SalesDocumentItem, 000000 solo nella vista di testata, vedi sorgente di I_SalesDocItemPricingElement), lo stato di rilascio riletto e la scelta fra ConditionRateValue e ConditionRateAmount per KBETR. Impegno per passo 1-1,5 / 1,5-3 / 1-1,5 giorni persona, totale 3,5-6 invariato.
 
 ## Opzioni
 
@@ -99,7 +119,7 @@ La SELECT su VBAK e la SELECT in un ciclo su KONV diventano una SELECT sulle vis
 | Impegno | 3 | Impegno medio (estimate): una SELECT al posto di due, di cui una in un ciclo; scelta della vista PricingElement giusta, interfaccia nuova al posto di WRITE, test sui valori di condizione. |
 | Rischio | 4 | Rischio basso (estimate): sola lettura e mappa verificata; il rischio è nella semantica di KBETR contro ConditionRateValue per i tassi in importo e nella vista scelta. |
 | Impatto sul business | 4 | Ipotesi: il controlling ottiene gli stessi valori di condizione per ordine; l'ordinamento e il tempo di risposta migliorano senza la SELECT in un ciclo. |
-| Dipendenze e prerequisiti | 2 | Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta); in più dipende dal rilettura dello stato di rilascio delle viste PricingElement (output non archiviato). |
+| Dipendenze e prerequisiti | 2 | Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta); in più dipende dalla scelta della vista PricingElement di testata o di posizione (lo stato di rilascio è riletto: C1 RELEASED). |
 | Sostenibilità negli upgrade | 5 | Le viste le viste PricingElement e I_SALESDOCUMENT sono rilasciate (stato C1 RELEASED letto sul sistema, 12/12/2026): contratto stabile negli upgrade, a differenza delle tabelle non rilasciate che il codice legge oggi. |
 | Costo | 3 | Ipotesi: il costo segue l'impegno medio stimato; nessun dato di costo è stato letto. |
 
@@ -170,18 +190,19 @@ Per ZNOVA_SD_PRICING_REPORT non è stata confermata alcuna app standard che most
 - Release del dataset di rilascio (proxy private_cloud/on_premise) non dichiarata: corrispondenza con S4CORE 109 / SAP_BASIS 816 non verificata; l'API_STATE letto sul sistema è la fonte primaria.
 - Testi delle note 3627152 e 3578329 non letti (me.sap.com non accessibile); stato della 3627152 sul sistema non letto.
 - La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di le informazioni di sistema non è verificata.
+- KBETR: la scelta fra ConditionRateValue e ConditionRateAmount per i tassi in importo si conferma confrontando con KONV su dati reali.
 
 ## Stima dell'impegno
 
 - **Intervallo**: 3.5-6 giorni persona (somma dei passi del piano, scelta primaria: livello A).
 - **Confidenza**: media.
-- **Da cosa dipende**: Report di 63 righe con una SELECT di testata e una SELECT su KONV dentro un ciclo; diventano due letture sulle viste di pricing e testata con ricerca del documento condizioni via associazione, una app abap2UI5 con due intervalli e un filtro; stato di rilascio delle viste di pricing da rileggere e rischio sulle decimali di ConditionRateValue.
+- **Da cosa dipende**: Report di 63 righe con una SELECT di testata e una SELECT su KONV dentro un ciclo; diventano due letture sulle viste di pricing e testata con la chiave SalesDocument al posto di KNUMV, una app abap2UI5 con due intervalli e un filtro; lo stato di rilascio delle viste di pricing è riletto (C1 RELEASED) e la scelta fra tasso di valore e tasso in importo si confronta con KONV.
 - **Sintesi del piano**: Una classe dati ZCL_NOVA_SD_PRCREP_DATA legge gli ordini (con il limite) e poi le condizioni dalle viste PricingElement rilasciate, sia di posizione sia di testata; una app abap2UI5 ZCL_NOVA_SD_PRCREP_APP sostituisce selezione e lista WRITE; parallelo e dismissione.
-- Passo 1: Letture su I_SalesDocument e sulle viste PricingElement al posto della SELECT di testata e della SELECT su KONV nel ciclo (1.5-2.5 giorni persona)
-- Passo 2: App abap2UI5 con due intervalli e il tipo di condizione al posto di selezione e lista WRITE (1.5-2.5 giorni persona)
-- Passo 3: Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_PRICING_REPORT (0.5-1 giorni persona)
+- Passo 1: Letture su I_SalesDocument e sulle viste PricingElement al posto della SELECT di testata e della SELECT su KONV nel ciclo (1-1.5 giorni persona)
+- Passo 2: App abap2UI5 con due intervalli e il tipo di condizione al posto di selezione e lista WRITE (1.5-3 giorni persona)
+- Passo 3: Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_PRICING_REPORT (1-1.5 giorni persona)
 - **Punti aperti**:
-  - Stato di rilascio delle viste PricingElement da rileggere con API_STATE (output originale non archiviato; il sorgente DDLS ha contratto di API locale pubblica).
+  - Stato di rilascio delle viste PricingElement riletto con API_STATE nella revisione (C1 RELEASED; il sorgente DDLS ha contratto di API locale pubblica): chiuso.
   - Tipi di ConditionRateValue e ConditionAmount non letti: il confronto con KBETR e KWERT dice se le decimali coincidono.
   - Semantica di ConditionRateValue per i tassi in importo, dove esiste ConditionRateAmount: non verificata.
   - Non letto l'ID del Simplification Item 2025 sul pricing (KONV verso PRCD_ELEMENTS); la nota 2188735 non è stata letta.

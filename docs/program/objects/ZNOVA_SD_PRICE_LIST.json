@@ -122,7 +122,7 @@
   },
   "firstVsSecond": "Il livello B perderebbe: sostituisce solo la SELECT e lascia la lista WRITE fuori da ABAP Cloud, mentre I_Product permette già il livello A; il side-by-side su SAP BTP aggiungerebbe una piattaforma per un file prodotto da una cache locale.",
   "reversal": "Se chi importa il file non può accettare un formato diverso o se non è chiaro chi lo usa, il livello B è il ripiego; se risulta che nessuno importa più il file (verificato dal decommissioning), il report e la tabella vanno ritirati.",
-  "reasoning": "MARA ha una vista rilasciata con campi verificati e la cache è già a livello A, quindi il livello A è raggiungibile sullo stack; restano da concordare formato e destinatari.",
+  "reasoning": "MARA ha una vista rilasciata con campi verificati e la cache è già a livello A, quindi il livello A è raggiungibile sullo stack; restano da concordare formato e destinatari. Revisione dopo il confronto con l'architetto (12/12/2026): confermato il livello A sullo stack: la mappa di MARA su I_Product è verificata e ZNOVA_PRCACHE è già a livello A. Fatto letto sul sistema: il dominio MATNR è CHAR 40 con exit MATN1; il campo MATNR18 della cache tronca i numeri più lunghi e il record a formato fisso va concordato con i destinatari (D-MATNR-40); allargare la chiave della cache converte la tabella sul database.",
   "sap": [
     {
       "type": "CR",
@@ -277,31 +277,31 @@
         "from": "MARA-MATNR",
         "to": "I_Product.Product",
         "type": "MATNR 40 caratteri in S/4HANA 2025; il record del file ha 18 caratteri",
-        "note": "verificato; il troncamento a 18 caratteri nel file è un rischio funzionale"
+        "note": "verificato; il troncamento a 18 caratteri nel file è un rischio funzionale; riletta dopo la revisione"
       },
       {
         "from": "MARA-ERSDA",
         "to": "I_Product.CreationDate",
         "type": "data",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "ZNOVA_PRCACHE-MATNR18",
         "to": "ZNOVA_PRCACHE-MATNR18 (nessuna sostituzione)",
         "type": "CHAR 18 (ZNOVA_MATNR18)",
-        "note": "tabella del cliente già al livello A; la lunghezza va rivista rispetto a MATNR di quaranta caratteri"
+        "note": "tabella del cliente già al livello A; la lunghezza va rivista rispetto a MATNR di quaranta caratteri; riletta dopo la revisione"
       },
       {
         "from": "ZNOVA_PRCACHE-VKORG",
         "to": "ZNOVA_PRCACHE-VKORG (nessuna sostituzione)",
         "type": "VKORG",
-        "note": "tabella del cliente già al livello A"
+        "note": "tabella del cliente già al livello A; riletta dopo la revisione"
       },
       {
         "from": "ZNOVA_PRCACHE-KBETR",
         "to": "ZNOVA_PRCACHE-KBETR (nessuna sostituzione)",
         "type": "DEC 11,2",
-        "note": "tabella del cliente già al livello A; il file lo formatta in 15 caratteri con WRITE TO"
+        "note": "tabella del cliente già al livello A; il file lo formatta in 15 caratteri con WRITE TO; riletta dopo la revisione"
       }
     ],
     "atc": [
@@ -551,6 +551,10 @@
       {
         "what": "Canale di consegna del file senza WRITE",
         "handling": "Da progettare con i destinatari: download dalla nuova interfaccia o file in cartella applicativa."
+      },
+      {
+        "what": "Materiale a quaranta caratteri contro MATNR18 a 18 caratteri nella cache ZNOVA_PRCACHE",
+        "handling": "Il dominio MATNR del sistema è CHAR 40: i numeri oltre 18 caratteri sono troncati dal campo della cache; concordare il record a formato fisso con i destinatari (D-MATNR-40); allargare la chiave della cache converte la tabella (impatto sul database)."
       }
     ],
     "verified": [
@@ -816,7 +820,7 @@
         "check": "ATC Clean Core a zero rilievi sulla classe app; il file prodotto dalla app è identico a quello del vecchio report salvo i materiali esclusi.",
         "effortPd": [
           1,
-          2
+          2.5
         ],
         "effortWhy": "Una classe app di circa 40 righe con due campi, un evento e un'area di testo; il margine alto copre il meccanismo di download, non letto.",
         "risks": [
@@ -842,7 +846,7 @@
         ],
         "effortPd": [
           0.5,
-          1.5
+          1
         ],
         "effortWhy": "Un confronto byte per byte del file su un'organizzazione di prova e la firma dei destinatari; il margine alto copre una prova di importazione presso gli agenti.",
         "n": 4
@@ -866,6 +870,10 @@
       {
         "what": "Materiali con più di 18 caratteri esclusi dal listino",
         "mitigation": "La classe li segnala; il passo 1 decide se allungare il record."
+      },
+      {
+        "what": "L'allargamento della chiave di ZNOVA_PRCACHE da 18 a 40 caratteri converte la tabella sul database",
+        "mitigation": "Deciderlo con D-MATNR-40 e con i destinatari del file nel passo 1, prima di toccare la tabella; finché non è deciso la classe segnala i materiali oltre 18 caratteri."
       }
     ],
     "openPoints": [
@@ -875,7 +883,8 @@
       "Utilizzabilità di ZNOVA_PRCACHE e di ZNOVA_MATNR18 da un package ABAP Cloud (contratto di rilascio dei due oggetti non letto).",
       "Uscita di conversione del materiale che WRITE TO applicava: ALPHA = OUT è un'ipotesi, da confrontare con il file.",
       "I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.",
-      "La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare."
+      "La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare.",
+      "Allargamento della chiave di ZNOVA_PRCACHE da 18 a 40 caratteri: impatto sul database (conversione della tabella), da decidere con D-MATNR-40."
     ],
     "sources": [
       {
@@ -894,5 +903,14 @@
     "effortLowPd": 3,
     "effortHighPd": 6.5,
     "effortWhy": "Report di 48 righe con una lettura della cache ZNOVA_PRCACHE e una di MARA, record a formato fisso di 37 caratteri e uscita WRITE; la logica è piccola ma il formato del file con materiale di 40 caratteri va concordato con i destinatari e la consegna del file senza WRITE è da progettare."
+  },
+  "review": {
+    "answer": "confermato",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "12/12/2026",
+    "reason": "MARA si legge con I_Product (Product, CreationDate, mappa verificata); ZNOVA_PRCACHE è una tabella cliente già a livello A, quindi il livello A non dipende dalla lunghezza del materiale. Il dominio MATNR sul sistema è CHAR 40: il campo MATNR18 della cache tronca i numeri oltre 18 caratteri.",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
   }
 }

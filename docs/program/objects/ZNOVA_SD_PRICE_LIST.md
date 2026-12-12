@@ -3,10 +3,11 @@
 - **Unità**: ZNOVA_SD_PRICE_LIST
 - **Oggetti**: PROG ZNOVA_SD_PRICE_LIST; TABL ZNOVA_PRCACHE
 - **Package**: ZNOVA_SD, ZNOVA (ZNOVA_SD_PRICE_LIST → ZNOVA_SD; ZNOVA_PRCACHE → ZNOVA)
-- **Livello oggi → raggiungibile**: C → A (to_confirm)
-- **Strada**: adeguamento on-stack a livello A (stato nel registro: TO_ADAPT (report); NO_CHANGE (tabella ZNOVA_PRCACHE))
+- **Livello oggi → raggiungibile (dopo la revisione di A-02)**: C → A (confermato dalla revisione)
+- **Strada (dopo la revisione di A-02)**: adeguamento sullo stack a livello A (revisione A-02: confermata)
 - **Impegno / rischio** (ipotesi qualitative dell'estimate): medio / medio
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermato, 12/12/2026. MARA si legge con I_Product (Product, CreationDate, mappa verificata); ZNOVA_PRCACHE è una tabella cliente già a livello A, quindi il livello A non dipende dalla lunghezza del materiale. Il dominio MATNR sul sistema è CHAR 40: il campo MATNR18 della cache tronca i numeri oltre 18 caratteri.
+- **Rettifica dopo la revisione di A-02**: il materiale a 40 caratteri non è più una sola ipotesi: il dominio MATNR del sistema è CHAR 40 (MATNR18 della cache lo tronca) e la scheda lo riporta come fatto con la sua conseguenza sul database.
 - **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, stato di rilascio letto sul sistema, mappe campi verificate sui DDLS, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
 
 ## Analisi funzionale
@@ -74,6 +75,18 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output: docs/program/research/
 - prio 3 «SELECT .. UP TO .. ROWS without ORDER BY found» (r.21, quick fix sì): il limite p_max sulla cache prende un sottoinsieme arbitrario.
 - prio 3 «WRITE in LOOP for result of statement … without ORDER BY» (r.48, quick fix sì) e SLIN fusi orari (r.1, nota 481835). TABL ZNOVA_PRCACHE: nessun rilievo.
 
+## Mappa campo per campo (letta sul sistema, revisione A-02)
+
+Mappa dalla tabella al successore, riletta dall'architetto A-02 sulla scheda e sul sorgente della vista.
+
+| Campo di origine | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| MARA-MATNR | I_Product.Product | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| MARA-ERSDA | I_Product.CreationDate | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| ZNOVA_PRCACHE-MATNR18 | ZNOVA_PRCACHE-MATNR18 (nessuna sostituzione) | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| ZNOVA_PRCACHE-VKORG | ZNOVA_PRCACHE-VKORG (nessuna sostituzione) | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| ZNOVA_PRCACHE-KBETR | ZNOVA_PRCACHE-KBETR (nessuna sostituzione) | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+
 ## Ragionamento
 
 **Fatti.** Un report di sola lettura che costruisce un listino a record fissi dalla cache Z ZNOVA_PRCACHE (già livello A) e da MARA: un solo finding Clean Core (r.37, prio 2, successore disponibile, quick fix): livello C. La tabella ZNOVA_PRCACHE, di package ZNOVA, è membro dell'unità perché ha come unico utente statico questo report.
@@ -81,6 +94,8 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output: docs/program/research/
 **Fonti.** MARA → I_Product (C0 e C1 RELEASED), MATNR → Product e ERSDA → CreationDate verificati. La Simplification sul campo MATNR (da 18 di quaranta caratteri, Help 2025.002) tocca il formato del file e la chiave della cache: rischio funzionale, non una questione di vista.
 
 **Livello e strada.** A raggiungibile on-stack (to_confirm): la lettura ha il successore; l'uscita come lista WRITE richiede una uscita nuova (D-CLASSIC-REPORT-UI) e i destinatari del file e il formato con codici materiale lunghi sono da verificare. Non è un caso di ritiro: nessuna prova di non uso, e la cache dichiara un uso.
+
+**Giudizio di A-02 (12/12/2026).** confermato il livello A sullo stack; la mappa di MARA su I_Product è verificata e ZNOVA_PRCACHE è già a livello A. Fatto nuovo letto sul sistema: il dominio MATNR è CHAR 40 con exit di conversione MATN1; ZNOVA_PRCACHE-MATNR18 (18 caratteri) tronca i numeri più lunghi e il record a formato fisso va concordato con i destinatari (D-MATNR-40). Allargare la chiave di ZNOVA_PRCACHE ha un impatto sul database (conversione della tabella), da tenere fuori dalla scelta del livello. Impegno per passo 0,5-1 / 1-2 / 1-2,5 / 0,5-1 giorni persona (totale 3-6,5 invariato).
 
 ## Opzioni
 
@@ -168,6 +183,7 @@ Per ZNOVA_SD_PRICE_LIST il ricercatore non ha confermato alcuna funzione standar
 - Release del dataset di rilascio (proxy private_cloud/on_premise) non dichiarata: corrispondenza con S4CORE 109 / SAP_BASIS 816 non verificata; l'API_STATE letto sul sistema è la fonte primaria.
 - Testi delle note 3627152 e 3578329 non letti (me.sap.com non accessibile); stato della 3627152 sul sistema non letto.
 - La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di le informazioni di sistema non è verificata.
+- Allargamento della chiave di ZNOVA_PRCACHE (da 18 a 40 caratteri): impatto sul database (conversione della tabella); da decidere con D-MATNR-40, non letto altro che il dominio MATNR.
 
 ## Stima dell'impegno
 
@@ -177,8 +193,8 @@ Per ZNOVA_SD_PRICE_LIST il ricercatore non ha confermato alcuna funzione standar
 - **Sintesi del piano**: Si concorda con i destinatari formato e canale del file; una classe ZCL_NOVA_SD_PRCLST_FILE costruisce i record leggendo ZNOVA_PRCACHE e I_Product; una app abap2UI5 ZCL_NOVA_SD_PRCLST_APP mostra e scarica il listino; parallelo con confronto del file e dismissione.
 - Passo 1: Accordo con i destinatari su formato del record, materiale a quaranta caratteri e canale di consegna (0.5-1 giorni persona)
 - Passo 2: Classe che costruisce i record da ZNOVA_PRCACHE e I_Product al posto di MARA e dei WRITE TO (1-2 giorni persona)
-- Passo 3: App abap2UI5 che mostra il listino e lo consegna agli agenti al posto della lista WRITE (1-2 giorni persona)
-- Passo 4: Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_PRICE_LIST (0.5-1.5 giorni persona)
+- Passo 3: App abap2UI5 che mostra il listino e lo consegna agli agenti al posto della lista WRITE (1-2.5 giorni persona)
+- Passo 4: Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_PRICE_LIST (0.5-1 giorni persona)
 - **Punti aperti**:
   - Destinatari del file degli agenti e formato di importazione non noti.
   - Chi popola la cache ZNOVA_PRCACHE non è noto (nessun chiamante statico).
@@ -187,3 +203,4 @@ Per ZNOVA_SD_PRICE_LIST il ricercatore non ha confermato alcuna funzione standar
   - Uscita di conversione del materiale che WRITE TO applicava: ALPHA = OUT è un'ipotesi, da confrontare con il file.
   - I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.
   - La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare.
+  - Allargamento della chiave di ZNOVA_PRCACHE da 18 a 40 caratteri: impatto sul database (conversione della tabella), da decidere con D-MATNR-40.

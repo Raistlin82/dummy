@@ -3,10 +3,10 @@
 - **Unità**: ZCL_NOVA_MM_VALUATION
 - **Oggetti**: CLAS ZCL_NOVA_MM_VALUATION (package ZNOVA_MM, livello di partenza C)
 - **Package**: ZNOVA_MM
-- **Livello oggi → raggiungibile**: C → A (da confermare)
-- **Strada**: adeguamento on-stack a livello A
+- **Livello oggi → raggiungibile dopo la revisione**: C → A (da confermare: il valore di stock calcolato può differire da SALK3)
+- **Strada dopo la revisione**: adeguamento on-stack a livello A (invariata, con quantità da I_MaterialStock_2 e prezzo da I_InventoryPriceByKeyDate)
 - **Impegno (ipotesi, qualitativo)**: medio · **Rischio**: medio
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: da confermare, 12/12/2026, la vista I_ProductValuation è deprecata e non espone quantità né valore di stock (righe commentate): la strada è I_MaterialStock_2 più I_InventoryPriceByKeyDate
 
 _Fatti letti il 12/12/2026 sul sistema S4H (S/4HANA 2025 on-premise, SAP_BASIS 816, S4CORE 109) con Nova ARC-1 in sola lettura; fonti SAP dal ricercatore del passo. Ciò che non è nelle fonti è in «Dubbi»._
 
@@ -27,7 +27,7 @@ Oggetti SAP usati e stato di rilascio sul sistema (12/12/2026):
 
 | Oggetto | Come lo usa | Stato di rilascio | Successore | Fonte | Nota |
 |---|---|---|---|---|---|
-| TABL MBEW | SELECT di MATNR, BWKEY, LBKUM, SALK3 con filtro per area di valutazione (r.22-26) | NOT_RELEASED (C0, C1, C3), nessun successore dichiarato | nessuno dichiarato; candidato I_PRODUCTVALUATION | Stato di rilascio sul sistema S4H, 12/12/2026; nel dataset del ricercatore MBEW non è presente | Il significato di LBKUM e SALK3 con il modello semplificato è da confermare. |
+| TABL MBEW | SELECT di MATNR, BWKEY, LBKUM, SALK3 con filtro per area di valutazione (r.22-26) | NOT_RELEASED (C0, C1, C3), nessun successore dichiarato | nessuno dichiarato; I_ProductValuation è deprecata e non espone quantità né valore: strada con I_MaterialStock_2 con I_InventoryPriceByKeyDate | Stato di rilascio sul sistema S4H, 12/12/2026; nel dataset del ricercatore MBEW non è presente | Il significato di LBKUM e SALK3 con il modello semplificato è da confermare. |
 
 ## Cosa dice SAP
 
@@ -43,7 +43,7 @@ Variante Z_CLEAN_CORE, 12/12/2026 (output originale nel file dei rilievi del pac
 
 | Check | Messaggio | Prio | Livello | Quick fix | Riga | Codice | Soluzione progettata |
 |---|---|---|---|---|---|---|---|
-| Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended | 2 | C | no | 23 | `FROM mbew` | SELECT Product, ValuationArea, TotalValStockQuantity, TotalValStockValue FROM I_PRODUCTVALUATION WHERE ValuationArea = @iv_bwkey AND TotalValStockQuantity <> 0 INTO TABLE @rt_values, dopo aver confrontato su un'area di valutazione campione i valori della vista con quelli di MBEW; altrimenti vista rilasciata su ACDOCA/MATDOC (non letta). |
+| Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended | 2 | C | no | 23 | `FROM mbew` | SELECT con JOIN fra I_MaterialStock_2 e I_InventoryPriceByKeyDate( P_CalendarDate = @sy-datum ) su CostEstimate con CurrencyRole 10, somme per materiale e area di valutazione, dopo la riconciliazione con MBEW su un'area di valutazione campione. |
 
 Warning SLIN (priorità 3) sulla tabella MBEW («has a replacement object»); avviso sui fusi orari del sistema S4H (cache SLIN): non Clean Core.
 
@@ -53,23 +53,42 @@ I fatti: un rilievo Clean Core, la SELECT su MBEW (livello C; il messaggio non d
 
 Stima: l'impegno del piano è 1-2,5 giorni persona con confidenza media; non cambia il livello obiettivo né la strada.
 
+**Revisione di A-02 (12/12/2026)**: da confermare, livello A raggiungibile con una strada diversa dal piano. In I_ProductValuation LBKUM e SALK3 sono righe commentate (non elementi) e la vista è deprecata; il successore I_ProductValuationBasic non le espone. La quantità si legge da I_MaterialStock_2 e il prezzo da I_InventoryPriceByKeyDate (rilasciata, C1).
+
+Rettifica dopo la revisione di A-02: la SELECT su I_ProductValuation del piano non compila (TotalValStockQuantity e TotalValStockValue non esistono) ed è su una vista deprecata: sostituita con I_MaterialStock_2 più I_InventoryPriceByKeyDate (parametro P_CalendarDate, CurrencyRole 10 come l'associazione della vista); la mappa passa dalla corrispondenza diretta al valore calcolato e serve un test di riconciliazione con MBEW su un'area campione. Impegno 1,25-3 giorni persona (era 1-2,5).
+
+Punto da verificare e impegno: nessun elemento rilasciato per SALK3 e LBKUM come dato memorizzato; valore = Σ quantità × InventoryPrice / MaterialPriceUnitQty può differire da SALK3. Confronto con Finance su un'area campione: 0,5-1,5 pd (impegno totale 1,25-3 pd, era 1-2,5).
+
+## Mappa campo per campo dopo la revisione
+
+Letta sul sistema S4H il 12/12/2026 (revisione di A-02):
+
+| Campo oggi | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| MBEW-MATNR | I_InventoryPriceByKeyDate.Material / I_MaterialStock_2.Material | verificato | definizione di I_INVENTORYPRICEBYKEYDATE, DDLS-I_MATERIALSTOCK_2.txt |
+| MBEW-BWKEY | I_InventoryPriceByKeyDate.ValuationArea | verificato | definizione di I_INVENTORYPRICEBYKEYDATE |
+| MBEW (segmento di valutazione) | CostEstimate (join I_MaterialStock_2 ↔ I_InventoryPriceByKeyDate, CurrencyRole '10') | verificato | definizione di I_MATERIALSTOCK_2 r.78-84 |
+| MBEW-LBKUM | SUM(I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit) per CostEstimate | elemento verificato; equivalenza da provare | definizione di I_MATERIALSTOCK_2 r.88 |
+| MBEW-SALK3 | Σ quantità × InventoryPrice / MaterialPriceUnitQty | GAP (nessun elemento SALK3; valore calcolato) | letture sul sistema, punto B13 |
+| I_ProductValuation.TotalValStockQuantity/Value | — non esistono (righe commentate), vista deprecata | correzione | definizione di I_PRODUCTVALUATION r.84, r.92 |
+
 ## Opzioni
 
 Punteggi da 1 a 5 (5 il migliore: impegno, rischio e costo bassi valgono 5); nessun peso; «ipotesi» dove la fonte non è un fatto letto. Il totale lo calcola WOLF.
 
 ### Sullo stack, livello A
 
-Leggere I_PRODUCTVALUATION in una classe del package ABAP Cloud di destinazione, dopo il confronto della semantica di TotalValStockQuantity e TotalValStockValue con LBKUM e SALK3 sul sistema.
+Leggere la quantità da I_MaterialStock_2 e il prezzo da I_InventoryPriceByKeyDate in una classe del package ABAP Cloud di destinazione, dopo il confronto del valore calcolato con SALK3 sul sistema.
 
-Pro: Vista rilasciata con i campi corrispondenti; Elimina la dipendenza da MBEW non rilasciata. Contro: La semantica con la valutazione semplificata non è verificata; Può servire una seconda vista su ACDOCA o MATDOC. Impegno medio, rischio medio.
+Pro: Vista rilasciata con i campi corrispondenti; Elimina la dipendenza da MBEW non rilasciata. Contro: Il valore calcolato (quantità per prezzo) può differire da SALK3 e non è letto da una vista rilasciata; Può servire una seconda vista su ACDOCA o MATDOC. Impegno medio, rischio medio.
 
 | Criterio | Punteggio | Fonte o fatto |
 |---|---|---|
-| Livello Clean Core raggiunto | 4 | Cosa dice SAP: I_PRODUCTVALUATION ha C1=RELEASED, ma MBEW non ha un successore dichiarato e il significato dei campi con la valutazione semplificata è da confermare. |
+| Livello Clean Core raggiunto | 4 | Cosa dice SAP: I_MaterialStock_2 e I_InventoryPriceByKeyDate sono rilasciate (C1); I_ProductValuation è deprecata e senza quantità né valore, quindi il valore di stock è calcolato e da confermare. |
 | Impegno | 3 | Stima dell'analisi: una sola SELECT ma con confronto dei valori per area di valutazione; impegno medio. |
 | Rischio | 2 | Il Simplification Item della valutazione cambia la fonte del valore: rischio di valori diversi, medio nella stima dell'analisi. |
 | Impatto sul business | 3 | Valori di valutazione sono dati contabili: un errore ha impatto sul controllo di gestione (ipotesi). |
-| Dipendenze e prerequisiti | 3 | Dipendenze: package ABAP Cloud di destinazione e conferma della semantica con Finance. |
+| Dipendenze e prerequisiti | 3 | Dipendenze: package ABAP Cloud di destinazione e confronto del valore calcolato con Finance. |
 | Sostenibilità negli upgrade | 4 | Cosa dice SAP: vista rilasciata stabile; la dipendenza dal modello MATDOC/ACDOCA resta da verificare. |
 | Costo | 3 | Ipotesi: costo medio, proporzionale all'impegno. |
 
@@ -129,28 +148,29 @@ Non è un caso singolo: l'unità aspetta soltanto le decisioni comuni elencate e
 
 ## Dubbi
 
-- Semantica di LBKUM/SALK3 in S/4HANA 2025 rispetto a TotalValStockQuantity/Value: non verificata.
-- ID del Simplification Item della valutazione per la release 2025: non verificato.
-- Chiamanti e uso reale: non visibili, dati d'uso non attivi.
+- Valore di stock calcolato (quantità per prezzo) rispetto a SALK3: nessuna vista rilasciata letta che lo dia direttamente; l'accettabilità è una decisione di business.
+- ID del Simplification Item della valutazione per la 2025: non verificato.
+- Nomi esatti degli elementi di prezzo (InventoryPrice, MaterialPriceUnitQty): da confermare in ADT.
+- Chiamanti e uso reale: dati d'uso assenti.
 
 Cosa servirebbe per verificare:
 
-- Semantica di LBKUM e SALK3 rispetto ai campi della vista: Confronto su un'area di valutazione campione con Finance
-- ID 2025 del Simplification Item della valutazione: Simplification List 2025 (SIMPL_OP2025)
+- Valore calcolato rispetto a SALK3: Confronto su un'area di valutazione campione con Finance
+- ID 2025 del Simplification Item della valutazione: Lettura della lista dei Simplification Item della release 2025
 
 ## Stima dell'impegno
 
-- **Intervallo**: 1-2,5 giorni persona (somma dei passi del piano).
+- **Intervallo**: 1,25-3 giorni persona (somma dei passi del piano).
 - **Confidenza**: media.
-- **Da cosa dipende**: una SELECT di cinque righe su MBEW; l'impegno alto dipende dal confronto con Finance e da una vista alternativa se TotalValStockQuantity non coincide con LBKUM.
+- **Da cosa dipende**: una SELECT con JOIN fra quantità e prezzo da riscrivere con raggruppamento, sei campi in mappa, un test con test double e il confronto del valore calcolato con MBEW su un'area campione insieme a Finance.
 - **Livello obiettivo**: A, scelta primaria (da confermare dove scritto nei punti aperti).
 
-**Sintesi del piano** (scheda .json, campo implementation): SELECT da I_ProductValuation per area di valutazione, dopo il confronto dei valori con Finance.
+**Sintesi del piano** (scheda .json, campo implementation): SELECT con JOIN fra I_MaterialStock_2 e I_InventoryPriceByKeyDate per area di valutazione, dopo il confronto del valore calcolato con Finance.
 
-1. Metodo GET_VALUES: SELECT da I_ProductValuation al posto di MBEW: 0,5-1 giorni persona. una SELECT di cinque righe, quattro campi in mappa, un test con test double e un confronto dei valori su un'area di valutazione
-2. Confronto dei valori con Finance e ricerca di una vista alternativa se differiscono: 0,5-1,5 giorni persona. un confronto dei valori su un'area campione con Finance e, se differiscono, la lettura in ADT di viste rilasciate su ACDOCA e MATDOC e una seconda SELECT
+1. Metodo GET_VALUES: SELECT con JOIN fra I_MaterialStock_2 e I_InventoryPriceByKeyDate al posto di MBEW: 0,75-1,5 giorni persona. una SELECT con JOIN, raggruppamento e somme da riscrivere al posto di cinque righe su MBEW, sei campi in mappa e un test con test double delle due viste
+2. Confronto del valore calcolato con SALK3 insieme a Finance su un'area campione prima del rilascio: 0,5-1,5 giorni persona. un confronto riga per riga su un'area campione con Finance e la lettura in ADT dei nomi degli elementi di prezzo, senza codice nuovo
 
 **Punti aperti**:
-- Semantica di LBKUM e SALK3 con la valutazione semplificata del 2025: non verificata
-- Vista rilasciata su ACDOCA o MATDOC: non letta
+- Valore di stock calcolato rispetto a SALK3: nessuna vista rilasciata letta che lo dia direttamente, differenze possibili con split valuation e prezzo medio
+- Nomi degli elementi di prezzo di I_InventoryPriceByKeyDate: da confermare in ADT
 - ID del Simplification Item per la 2025: non verificato

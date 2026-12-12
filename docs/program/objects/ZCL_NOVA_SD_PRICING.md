@@ -3,10 +3,10 @@
 - **Unità**: ZCL_NOVA_SD_PRICING
 - **Oggetti** (TYPE NAME, livello di partenza, stato nel registro): CLAS ZCL_NOVA_SD_PRICING (C, TO_ADAPT); INTF ZIF_NOVA_SD_PRICING (A, NO_CHANGE)
 - **Package**: ZNOVA_SD
-- **Livello oggi → raggiungibile**: C → A (to_confirm)
-- **Strada**: adeguamento on-stack a livello A
+- **Livello oggi → raggiungibile DOPO la revisione di A-02**: C → A (confermato)
+- **Strada dopo la revisione**: adeguamento sullo stack a livello A
 - **Impegno e rischio** (ipotesi qualitative dell'estimate): basso / basso
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermata; JOIN VBAK–KONV → I_SalesDocItemPricingElement + I_SalesDocumentPricingElement (C1 RELEASED): tutti i campi (SalesDocument, SalesDocumentItem, ConditionType, ConditionAmount, ConditionInactiveReason) presenti; KINAK = ConditionInactiveReason (iniziale = attiva) è lo stesso campo del pricing element. (12/12/2026)
 - **Fonti**: letture in sola lettura sul sistema S4H del 12/12/2026 (ATC Z_CLEAN_CORE, API Release State, DDLS, where-used, sorgenti locali) e ricerca del ricercatore; estimate docs/program/estimate/ZNOVA_SD.md.
 
 ## Analisi funzionale
@@ -31,6 +31,19 @@ Oggetti SAP usati e stato di rilascio:
 |---|---|---|---|---|
 | TABL VBAK | SELECT in JOIN (testata, KNUMV) | NOT_RELEASED | I_SalesDocument | API_STATE sistema S4H (C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT; C3=NOT_RELEASED), 12/12/2026. KNUMV non è esposto dalla vista: il pricing si legge dall'associazione _PricingElement |
 | TABL KONV | SELECT in JOIN (KPOSN, KSCHL, KWERT, filtro KINAK) | NOT_RELEASED | I_SalesDocItemPricingElement / I_SalesDocumentPricingElement | API_STATE sistema S4H (C1=NOT_TO_BE_RELEASED->I_SLSPRCGCONDITIONRECORD); dataset Cloudification Repository: C notToBeReleased; DDLS delle viste lette il 12/12/2026. I_SLSPRCGCONDITIONRECORD è il condition record (master data), non il valore del documento: il successore funzionale sono le viste PricingElement |
+
+## Mappa campo per campo (letta sul sistema, revisione A-02)
+
+Mappa dalla tabella di oggi al successore rilasciato, riconfermata dall'architetto A-02 sui DDLS letti sul sistema (revisione del 12/12/2026).
+
+| Campo di oggi | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| VBAK-VBELN | I_SalesDocItemPricingElement.SalesDocument / I_SalesDocumentPricingElement.SalesDocument | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda, riconfermata da A-02) |
+| VBAK-KNUMV | — non esposto (non serve più) | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda, riconfermata da A-02) |
+| KONV-KPOSN | I_SalesDocItemPricingElement.SalesDocumentItem (posizioni); testata = vista di testata (item 000000) | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda, riconfermata da A-02) |
+| KONV-KSCHL | …ConditionType | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda, riconfermata da A-02) |
+| KONV-KWERT | …ConditionAmount | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda, riconfermata da A-02) |
+| KONV-KINAK | …ConditionInactiveReason (iniziale = attiva) | nome verificato, semantica ipotesi | DDLS letto sul sistema il 12/12/2026 (mappa della scheda, riconfermata da A-02) |
 
 ## Cosa dice SAP
 
@@ -57,7 +70,7 @@ Dalle fonti: le viste I_SalesDocItemPricingElement e I_SalesDocumentPricingEleme
 
 Conclusione: A raggiungibile sullo stack con sole letture da viste rilasciate; nessuna estensione su BTP. «to_confirm» perché la semantica di ConditionInactiveReason rispetto a KINAK e la copertura delle condizioni di testata sono ipotesi non verificate sul sistema. Strada adeguamento on-stack a livello A come da DECISION_MATRIX (estimate): la classe va adeguata, non ritirata.
 
-
+**Giudizio di A-02 (12/12/2026)**: confermata. Il JOIN VBAK–KONV passa alle viste I_SalesDocItemPricingElement e I_SalesDocumentPricingElement (rilasciate, C1): SalesDocument, SalesDocumentItem, ConditionType, ConditionAmount e ConditionInactiveReason sono presenti, e KINAK corrisponde a ConditionInactiveReason (iniziale = condizione attiva). Lo stato di rilascio delle viste è stato riletto sul sistema; stato di destinazione confermato. Piano corretto in un punto di testo; impegno invariato (1–2 giorni persona). Rettifica dopo la revisione di A-02: KNUMV non è un elemento delle viste PricingElement e non esiste un elemento «PricingDocument»: la chiave del documento è SalesDocument (la vista unisce da sola per il documento di condizione), e la posizione 000000 compare solo nella vista di testata.
 
 - Stima (CR_ESTIMATE): l'impegno è 1–2 giorni persona con confidenza media; il piano passo per passo è nella scheda (campo implementation) e nella sezione «Stima dell'impegno».
 

@@ -303,7 +303,7 @@
       },
       {
         "title": "Ragionamento",
-        "text": "**Fatti**: nessun finding Clean Core; I_JOURNALENTRY ha C1=RELEASED sul sistema. **Livello**: A oggi e raggiungibile. **Strada**: mantenimento a livello A, nessun intervento. Resta da provare la language version «ABAP for Cloud Development» dell'oggetto (non letta): l'ATC senza finding vale come A solo con la variante nota (Z_CLEAN_CORE, copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT).\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\nNessuna mappa: l'unità non legge tabelle non rilasciate.\n\n**Tecnica**: Nessun intervento: il codice è già sul modello rilasciato"
+        "text": "**Fatti**: nessun finding Clean Core; I_JOURNALENTRY ha C1=RELEASED sul sistema. **Livello**: A oggi e raggiungibile. **Strada**: mantenimento a livello A, nessun intervento. Resta da provare la language version «ABAP for Cloud Development» dell'oggetto (non letta): l'ATC senza finding vale come A solo con la variante nota (Z_CLEAN_CORE, copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT).\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\nNessuna mappa: l'unità non legge tabelle non rilasciate.\n\n**Tecnica**: Nessun intervento: il codice è già sul modello rilasciato\n\n**Revisione di A-02** (12/12/2026): confermato; piano confermato. Legge solo I_JournalEntry (rilasciata), 0 finding ATC; resta la prova della language version nel package cloud.\n\nRettifica dopo la revisione di A-02: nessuna, il piano è confermato.\n"
       },
       {
         "title": "Opzioni",
@@ -465,5 +465,14 @@
     ],
     "effortLowPd": 0.3,
     "effortHighPd": 0.7
+  },
+  "review": {
+    "answer": "CONFIRMED",
+    "levelAfter": "A",
+    "route": "mantenimento a livello A",
+    "date": "2026-12-12",
+    "reason": "Legge solo I_JournalEntry (rilasciata), 0 finding ATC; resta la prova della language version nel package cloud.",
+    "toVerify": "",
+    "planVerdict": "piano confermato"
   }
 }

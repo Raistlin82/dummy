@@ -133,11 +133,11 @@
   ],
   "recommendation": {
     "kind": "RETIRE",
-    "why": "Il sorgente dichiara una correzione una tantum del 2011 e l'UPDATE diretto su MSEG è livello D senza successore di scrittura letto: candidata alla verifica nel programma di decommissioning (segnale di non uso, non prova)."
+    "why": "Il sorgente dichiara una correzione una tantum del 2011 e l'UPDATE diretto su MSEG è livello D; una scrittura rilasciata esiste solo staticamente (Edit su documento registrato non verificato): candidata alla verifica nel programma di decommissioning (segnale di non uso, non prova)."
   },
   "firstVsSecond": "Il ritiro non ha punteggio: è un candidato alla verifica nel programma di decommissioning, che decide con uso verificato, quarantena e ripristino. L'alternativa sullo stack a livello A è punteggiata solo come ipotesi, perché dipende da un'API di scrittura che non è stata letta e da un uso non confermato.",
   "reversal": "Se la verifica d'uso del decommissioning confermasse un uso ricorrente, la strada passerebbe al livello A sullo stack con un'API di scrittura da trovare; se l'uso risultasse nullo, il ritiro è confermato.",
-  "reasoning": "I fatti: due rilievi Clean Core, la lettura di MSEG (livello C) e soprattutto l'UPDATE diretto di MSEG-SGTXT, che l'ATC classifica D (priorità 1, «not allowed»); il controllo di sintassi è senza errori, quindi il D è un finding dell'ATC e non una mancanza di evidenza. Le fonti: per la lettura c'è il successore I_MATERIALDOCUMENTITEM_2; per la scrittura nessun successore rilasciato letto (I_MaterialDocumentTP gestisce creazione e storno). Il sorgente dichiara il report una correzione una tantum del 2011 dopo l'inventario 2010: è un segnale di non uso, non una prova (dati d'uso non letti, versione unica, assenza di chiamanti statici non conta). La strada è quindi il ritiro tramite il programma di decommissioning, che verifica l'uso, mette in quarantena e sa ripristinare; non ha livello raggiungibile né punteggio. Se l'uso risultasse ricorrente la strada valida sarebbe sullo stack a livello A, ma richiederebbe un'API di scrittura che oggi non è stata letta.",
+  "reasoning": "I fatti: due rilievi Clean Core, la lettura di MSEG (livello C) e soprattutto l'UPDATE diretto di MSEG-SGTXT, che l'ATC classifica D (priorità 1, «not allowed»); il controllo di sintassi è senza errori, quindi il D è un finding dell'ATC e non una mancanza di evidenza. Le fonti: per la lettura c'è il successore I_MATERIALDOCUMENTITEM_2; per la scrittura nessun successore rilasciato letto (I_MaterialDocumentTP gestisce creazione e storno). Il sorgente dichiara il report una correzione una tantum del 2011 dopo l'inventario 2010: è un segnale di non uso, non una prova (dati d'uso non letti, versione unica, assenza di chiamanti statici non conta). La strada è quindi il ritiro tramite il programma di decommissioning, che verifica l'uso, mette in quarantena e sa ripristinare; non ha livello raggiungibile né punteggio. Se l'uso risultasse ricorrente la strada valida sarebbe sullo stack a livello A, ma richiederebbe un'API di scrittura che oggi non è stata letta. Revisione dell'architetto (12/12/2026): candidato al ritiro (decommissioning), nessun punteggio. Il sorgente dichiara un correttivo una tantum del 2011. Se l'uso fosse confermato, la scrittura rilasciata esiste staticamente: MSEG-SGTXT → MaterialDocumentItemText di I_MaterialDocumentTP non è in sola lettura (update con features e precheck su un documento in bozza), ma Edit su un documento già contabilizzato non è verificato. Rettifica dopo la revisione: il dossier diceva che non c'era alcun successore di scrittura letto: la scrittura rilasciata esiste staticamente (update su bozza); resta non verificato Edit su un documento registrato, che dipende dal controllo a runtime.",
   "sap": [
     {
       "type": "NOTE",
@@ -217,11 +217,11 @@
       },
       {
         "from": "UPDATE MSEG SET SGTXT",
-        "to": "nessun successore di scrittura rilasciato letto",
+        "to": "I_MaterialDocumentTP: update del testo di riga su documento in bozza",
         "toKind": "gap",
         "releaseState": "I_MATERIALDOCUMENTTP: released A (creazione e storno)",
         "source": "Ricerca SAP del 12/12/2026; SAP Help 2025.002, API_MATERIAL_DOCUMENT_SRV",
-        "note": "Le viste CDS non scrivono; la modifica del testo di documenti contabilizzati con l'API di scrittura non è trovata."
+        "note": "MaterialDocumentItemText non è in sola lettura (update con features e precheck); Edit su un documento già contabilizzato non verificato; Cancel è uno storno, non una correzione del testo."
       }
     ],
     "technique": [
@@ -233,19 +233,19 @@
         "from": "MSEG-MBLNR",
         "to": "I_MATERIALDOCUMENTITEM_2.MaterialDocument",
         "type": "DDIC oggi: MBLNR (CHAR 10)",
-        "note": "verificato (lettura)"
+        "note": "verificato (scheda); mappa precedente della scheda"
       },
       {
         "from": "MSEG-MJAHR",
         "to": "I_MATERIALDOCUMENTITEM_2.MaterialDocumentYear",
         "type": "DDIC oggi: MJAHR (NUMC 4)",
-        "note": "verificato (lettura)"
+        "note": "verificato (scheda); mappa precedente della scheda"
       },
       {
         "from": "MSEG-SGTXT",
         "to": "I_MATERIALDOCUMENTITEM_2.MaterialDocumentItemText",
         "type": "DDIC oggi: SGTXT (CHAR 50)",
-        "note": "verificato in lettura; le viste CDS non scrivono: nessun elemento di scrittura (gap)"
+        "note": "verificato in lettura; le viste CDS non scrivono: nessun elemento di scrittura (gap); mappa precedente della scheda"
       }
     ],
     "atc": [
@@ -442,8 +442,8 @@
         "handling": "Il programma di decommissioning verifica l'uso con Basis, mette in quarantena e può ripristinare."
       },
       {
-        "what": "Successore di scrittura per MSEG-SGTXT",
-        "handling": "Nessun successore letto; se l'uso fosse confermato, cercare un'API di modifica del testo riga rilasciata o un correttivo con processo standard (richiesta a SAP o ricontabilizzazione)."
+        "what": "Edit su un documento materiale già contabilizzato per correggere SGTXT",
+        "handling": "Se l'uso fosse confermato: prova a runtime di Edit su un documento registrato; altrimenti un correttivo con processo standard (richiesta a SAP)."
       }
     ],
     "verified": [
@@ -451,7 +451,8 @@
       "Controllo di sintassi dell'oggetto: nessun errore",
       "Due rilievi ATC Clean Core con riga, di cui un D",
       "Stato di rilascio di MSEG e del successore di lettura sul sistema S4H",
-      "Commento del sorgente: correzione una tantum del 2011"
+      "Commento del sorgente: correzione una tantum del 2011",
+      "MaterialDocumentItemText di I_MaterialDocumentTP non in sola lettura, update esposto dall'interfaccia (definizione letta il 12/12/2026)"
     ],
     "notVerified": [
       {
@@ -459,8 +460,8 @@
         "how": "SCMON/SUSG o log di esecuzione con Basis, nel programma di decommissioning"
       },
       {
-        "what": "API rilasciata per modificare il testo riga di MSEG",
-        "how": "Cloudification Repository e BDEF di I_MATERIALDOCUMENTTP in ADT"
+        "what": "Edit su un documento materiale registrato (I_MaterialDocumentTP)",
+        "how": "Controllo di abilitazione a runtime in un mandante di prova"
       }
     ],
     "sources": [
@@ -503,5 +504,18 @@
         "text": "- Dati d'uso non disponibili: il ritiro è un segnale di non uso, non una prova.\n- Successore di scrittura per MSEG-SGTXT: non letto.\n- ID del Simplification Item MKPF/MSEG → MATDOC per la 2025: non verificato (fonte community)."
       }
     ]
+  },
+  "verified": [
+    "Uso reale del report (SCMON/SUSG con Basis)",
+    "Edit su un documento materiale registrato (prova a runtime)"
+  ],
+  "review": {
+    "answer": "candidato al ritiro",
+    "levelAfter": null,
+    "route": "ritiro: candidato al decommissioning, nessun punteggio (provvisorio, dipende dalla verifica d'uso)",
+    "date": "12/12/2026",
+    "reason": "candidato al decommissioning: correttivo una tantum del 2011 dichiarato dal sorgente; nessun punteggio",
+    "toVerify": "",
+    "planVerdict": "piano confermato"
   }
 }

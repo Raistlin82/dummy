@@ -5,7 +5,7 @@
 - **Package**: ZNOVA_FI
 - **Livello oggi → raggiungibile**: C (ATC: 2 finding «Reading from DDIC database tables… (successor available)», prio 2, con quick fix) → A (confermato per le letture; l'UI classica richiede una scelta, D-CLASSIC-REPORT-UI)
 - **Strada**: adeguamento on-stack a livello A (stato del livello raggiungibile nel registro: confirmed)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermato, 12/12/2026, BKPF e BSEG hanno successori rilasciati con mappa verificata (I_JournalEntry, I_OperationalAcctgDocItem); la UI WRITE diventa abap2UI5 (D-CLASSIC-REPORT-UI); F2217/F0717A restano l'alternativa standard da provare con l'utente.
 - **Sistema e data**: S4H (S/4HANA 2025 on-premise di sviluppo, SAP_BASIS 816, S4CORE 109), letture del 12/12/2026, sola lettura; nessuna scrittura in SAP.
 
 ## Analisi funzionale
@@ -83,6 +83,10 @@ Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean
 **Tecnica**: On-stack livello A: letture da I_JOURNALENTRY e I_OPERATIONALACCTGDOCITEM (quick fix ATC), con elenco campi esplicito · Interfaccia: abap2UI5 (report piccolo e interno, ipotesi) o RAP con Fiori elements, secondo D-CLASSIC-REPORT-UI · Alternativa: app standard F2217 / F0717A al posto di ZNOVA_FI_DOC_REPORT (parità con il report di un singolo documento non verificata)
 
 **Stima dell'impegno**: 2.6-5.2 giorni persona, confidenza media. La stima non cambia il livello né la strada: ricalcola l'impegno del primo ragionamento dal piano di implementazione.
+
+**Revisione di A-02** (12/12/2026): confermato; piano confermato. BKPF e BSEG hanno successori rilasciati con mappa verificata (I_JournalEntry, I_OperationalAcctgDocItem); la UI WRITE diventa abap2UI5 (D-CLASSIC-REPORT-UI); F2217/F0717A restano l'alternativa standard da provare con l'utente.
+
+Rettifica dopo la revisione di A-02: nessuna, il piano è confermato.
 
 ## Opzioni
 

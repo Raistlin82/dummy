@@ -3,10 +3,10 @@
 - **Unità**: ZCL_NOVA_SD_DOC_FLOW
 - **Oggetti** (TYPE NAME, livello di partenza, stato nel registro): CLAS ZCL_NOVA_SD_DOC_FLOW (C, TO_ADAPT)
 - **Package**: ZNOVA_SD
-- **Livello oggi → raggiungibile**: C → A
-- **Strada**: adeguamento on-stack a livello A
+- **Livello oggi → raggiungibile DOPO la revisione di A-02**: C → A (confermato)
+- **Strada dopo la revisione**: adeguamento sullo stack a livello A
 - **Impegno e rischio** (ipotesi qualitative dell'estimate): basso / basso
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermata; VBFA → I_SDDocumentProcessFlow (C1 RELEASED, output API_STATE ora archiviato) con mappa verificata. (12/12/2026)
 - **Fonti**: letture in sola lettura sul sistema S4H del 12/12/2026 (ATC Z_CLEAN_CORE, API Release State, DDLS, where-used, sorgenti locali) e ricerca del ricercatore; estimate docs/program/estimate/ZNOVA_SD.md.
 
 ## Analisi funzionale
@@ -30,6 +30,17 @@ Oggetti SAP usati e stato di rilascio:
 |---|---|---|---|---|
 | TABL VBFA | SELECT (vbeln, posnn, vbtyp_n) WHERE vbelv = ordine | NOT_RELEASED | I_SDDocumentMultiLevelProcFlow (indicato da API_STATE); I_SDDocumentProcessFlow (C1=RELEASED, documenti direttamente collegati) | API_STATE sistema S4H (C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SDDOCUMENTMULTILEVELPROCFLOW; C3=NOT_RELEASED), 12/12/2026; DDLS letti. quick fix ATC disponibile |
 
+## Mappa campo per campo (letta sul sistema, revisione A-02)
+
+Mappa dalla tabella di oggi al successore rilasciato, riconfermata dall'architetto A-02 sui DDLS letti sul sistema (revisione del 12/12/2026).
+
+| Campo di oggi | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| VBFA-VBELV | I_SDDocumentProcessFlow.PrecedingDocument | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda, riconfermata da A-02) |
+| VBFA-VBELN | …SubsequentDocument | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda, riconfermata da A-02) |
+| VBFA-POSNN | …SubsequentDocumentItem | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda, riconfermata da A-02) |
+| VBFA-VBTYP_N | …SubsequentDocumentCategory | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda, riconfermata da A-02) |
+
 ## Cosa dice SAP
 
 - **NOTE** — Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025 · letto il 12/12/2026. Estratto: Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile). Perché conta: Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.
@@ -52,7 +63,7 @@ Dalle fonti: API_STATE indica I_SDDocumentMultiLevelProcFlow come successore e I
 
 Conclusione: A raggiungibile con una SELECT; resta da scegliere fra vista diretta e multilivello (differenza: livelli del flusso). Estimate: impegno e rischio bassi.
 
-
+**Giudizio di A-02 (12/12/2026)**: confermata. VBFA passa a I_SDDocumentProcessFlow (rilasciata, C1) con mappa verificata; il risultato dell'API Release State di questa vista è ora archiviato tra le letture della revisione. Piano confermato; impegno invariato (1–2 giorni persona). Resta da scegliere fra vista diretta e multilivello, come già nei Dubbi.
 
 - Stima (CR_ESTIMATE): l'impegno è 1–2 giorni persona con confidenza media; il piano passo per passo è nella scheda (campo implementation) e nella sezione «Stima dell'impegno».
 

@@ -175,7 +175,7 @@
   },
   "firstVsSecond": "Il livello A batte il livello B perché elimina la dipendenza da MARD, MAKT con viste rilasciate (C1=RELEASED) e dà contratti stabili negli upgrade; il livello B lascia le letture non rilasciate o richiede un wrapper. Il totale e la posizione sono calcolati dai punteggi.",
   "reversal": "La classifica cambierebbe se la verifica di «Strada di stampa delle etichette (form, Adobe Forms, stampante ad aghi)» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",
-  "reasoning": "I fatti: due rilievi Clean Core sulla SELECT con JOIN MARD-MAKT (livello C; per MARD il successore è disponibile, per MAKT API_STATE non ne dichiara uno). Le fonti: I_PRODUCTSTORAGELOCATIONBASIC e I_PRODUCTTEXT sono rilasciate (C1) e i campi usati (chiave e descrizione) sono verificati, salvo l'elemento di lingua. Il livello raggiungibile è A solo se anche l'output a colonne fisse per stampante ad aghi trova una soluzione ABAP Cloud: WRITE e schermata di selezione non sono rilasciati (guida DSAG) e la strada di stampa (form, Adobe Forms, stampante) non è stata letta: per questo la destinazione resta «da confermare» e il rischio è medio. La parte dati è sullo stack e a basso rischio; la parte output dipende dalla decisione comune sui report classici e da chi stampa le etichette. Il ritorno allo standard non è punteggiato: nessuna app per le etichette scaffale è stata trovata.",
+  "reasoning": "I fatti: due rilievi Clean Core sulla SELECT con JOIN MARD-MAKT (livello C; per MARD il successore è disponibile, per MAKT API_STATE non ne dichiara uno). Le fonti: I_PRODUCTSTORAGELOCATIONBASIC e I_PRODUCTTEXT sono rilasciate (C1) e i campi usati (chiave e descrizione) sono verificati, salvo l'elemento di lingua. Il livello raggiungibile è A solo se anche l'output a colonne fisse per stampante ad aghi trova una soluzione ABAP Cloud: WRITE e schermata di selezione non sono rilasciati (guida DSAG) e la strada di stampa (form, Adobe Forms, stampante) non è stata letta: per questo la destinazione resta «da confermare» e il rischio è medio. La parte dati è sullo stack e a basso rischio; la parte output dipende dalla decisione comune sui report classici e da chi stampa le etichette. Il ritorno allo standard non è punteggiato: nessuna app per le etichette scaffale è stata trovata. Revisione dell'architetto (12/12/2026): da confermare, livello A. Le letture (MARD → I_ProductStorageLocationBasic, MAKT → I_ProductText) sono rilasciate e mappate; il punto aperto è il canale di stampa a colonne fisse, per il quale non c'è un'uscita rilasciata letta. Rettifica dopo la revisione: l'associazione _Stock di I_ProductStorageLocationBasic è deprecata (successore _MaterialStock): non usarla se serve la giacenza; la stampa taglia Product oltre le diciotto colonne mentre MATNR è CHAR 40 sul sistema: il layout dell'etichetta si decide con D-MATNR-40.",
   "sap": [
     {
       "type": "NOTE",
@@ -300,37 +300,37 @@
         "from": "MARD-MATNR",
         "to": "I_PRODUCTSTORAGELOCATIONBASIC.Product",
         "type": "DDIC oggi: MATNR (CHAR 40 in S/4HANA 2025)",
-        "note": "verificato; la stampa lo taglia di 18 colonne"
+        "note": "verificato (scheda); mappa precedente della scheda"
       },
       {
         "from": "MARD-WERKS",
         "to": "I_PRODUCTSTORAGELOCATIONBASIC.Plant",
         "type": "DDIC oggi: WERKS_D (CHAR 4)",
-        "note": "verificato"
+        "note": "verificato (scheda); mappa precedente della scheda"
       },
       {
         "from": "MARD-LGORT",
         "to": "I_PRODUCTSTORAGELOCATIONBASIC.StorageLocation",
         "type": "DDIC oggi: LGORT_D (CHAR 4)",
-        "note": "verificato"
+        "note": "verificato (scheda); mappa precedente della scheda"
       },
       {
         "from": "MAKT-MATNR",
         "to": "I_PRODUCTTEXT.Product",
         "type": "DDIC oggi: MATNR",
-        "note": "chiave del JOIN; ipotesi per conoscenza del modello"
+        "note": "chiave del JOIN; ipotesi per conoscenza del modello; mappa precedente della scheda"
       },
       {
         "from": "MAKT-MAKTX",
         "to": "I_PRODUCTTEXT.ProductDescription",
         "type": "DDIC oggi: MAKTX (CHAR 40)",
-        "note": "verificato (sul campo maktx)"
+        "note": "verificato (scheda); mappa precedente della scheda"
       },
       {
         "from": "MAKT-SPRAS",
         "to": "I_PRODUCTTEXT.Language",
         "type": "DDIC oggi: SPRAS (LANG 1)",
-        "note": "ipotesi: elemento di lingua da confermare nella vista"
+        "note": "ipotesi: elemento di lingua da confermare nella vista; mappa precedente della scheda"
       }
     ],
     "atc": [
@@ -592,7 +592,8 @@
       "Sorgente del report letto per intero",
       "Stato di rilascio di MARD, MAKT e dei due successori sul sistema S4H",
       "Chiave e descrizione nei sorgenti delle viste",
-      "Due rilievi ATC Clean Core con riga"
+      "Due rilievi ATC Clean Core con riga",
+      "Associazione _Stock di I_ProductStorageLocationBasic deprecata con successore _MaterialStock; MATNR è CHAR 40 sul sistema (12/12/2026)"
     ],
     "notVerified": [
       {
@@ -910,7 +911,9 @@
       "Strada di stampa delle etichette: non letta",
       "Elemento di lingua di I_ProductText: ipotesi",
       "Uso reale del report: dati d'uso non disponibili",
-      "Compatibilità di abap2UI5 con SAP_BASIS 816: non verificata; Metodi e nomi del framework come nel ramo main di abap2UI5: da confrontare con la versione installata sul sistema (ramo non determinato)."
+      "Compatibilità di abap2UI5 con SAP_BASIS 816: non verificata; Metodi e nomi del framework come nel ramo main di abap2UI5: da confrontare con la versione installata sul sistema (ramo non determinato).",
+      "Layout dell'etichetta con MATNR di 40 caratteri (la stampa oggi taglia a 18 colonne): decisione D-MATNR-40",
+      "L'associazione _Stock di I_ProductStorageLocationBasic è deprecata: se serve la giacenza usare _MaterialStock"
     ],
     "sources": [
       {
@@ -922,5 +925,14 @@
         "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
       }
     ]
+  },
+  "review": {
+    "answer": "da confermare",
+    "levelAfter": "A",
+    "route": "adeguamento on-stack a livello A (invariata)",
+    "date": "12/12/2026",
+    "reason": "MARD → I_ProductStorageLocationBasic e MAKT → I_ProductText rilasciate; la stampa a colonne fisse non ha un'uscita rilasciata letta",
+    "toVerify": "Vuoto reale: canale di stampa (oggi lista WRITE stampata) senza API di stampa rilasciata letta; elemento Language di I_ProductText non letto. Impegno da mezza giornata a un giorno persona, nel passo 3.",
+    "planVerdict": "piano corretto"
   }
 }

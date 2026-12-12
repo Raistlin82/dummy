@@ -504,7 +504,8 @@
       "ATC Z_CLEAN_CORE del 12/12/2026 sull'oggetto",
       "Stato di rilascio degli oggetti usati (API Release State del sistema S4H)",
       "Where-used statico: nessun chiamante",
-      "Campi delle viste candidate letti nei DDLS (dove indicato verificato)"
+      "Campi delle viste candidate letti nei DDLS (dove indicato verificato)",
+      "Revisione: mappa dei campi esplicitati riconfermata; i campi oggi letti con SELECT * restano da fissare con i chiamanti"
     ],
     "notVerified": [
       {
@@ -883,5 +884,14 @@
     "effortLowPd": 1.75,
     "effortHighPd": 3.5,
     "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 0.5–1, passo 3 0.25–0.5, passo 4 0.25–0.5, passo 5 0.25–0.5. 3 passi di codice e 2 organizzativi; confidenza media."
+  },
+  "review": {
+    "answer": "CONFIRMED",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "12/12/2026",
+    "reason": "VBAK/VBAP SELECT * → I_SalesDocument/I_SalesDocumentItem con campi espliciti: le viste ci sono, i campi si fissano col censimento dei chiamanti.",
+    "toVerify": "",
+    "planVerdict": "piano confermato"
   }
 }

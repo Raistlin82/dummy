@@ -1,7 +1,7 @@
 {
   "unit": "ZCL_NOVA_LOGGER",
   "effortLowPd": 0.5,
-  "effortHighPd": 1.0,
+  "effortHighPd": 1,
   "confidence": "media",
   "effortWhy": "solo spostamento e controllo di una classe di 49 righe senza finding ATC; nessuna riscrittura; confidenza media perché la language version del package non è provata",
   "title": "Registro delle esecuzioni del codice custom",
@@ -141,7 +141,7 @@
       "why": "Definisce i quattro livelli e dice che il livello B è ammesso on-premise come ripiego."
     }
   ],
-  "reasoning": "Fatti: (1) i 6 membri hanno 0 finding Clean Core con la variante Z_CLEAN_CORE (il documento dell'analisi), quindi livello A per la regola del programma (nessun finding = A); (2) il codice usa solo ABAP SQL su una tabella Z (MODIFY) e due oggetti SAP, CL_SYSTEM_UUID e CX_UUID_ERROR, entrambi C1=RELEASED sul sistema; (3) nessun Native SQL, nessuna chiamata dinamica, nessuna UI. Ne segue che l'unità è già al livello obiettivo e la matrice (DECISION_MATRIX) dà mantenimento: non c'è nulla da portare a un livello più alto e nessuna estensione su SAP BTP è necessaria. Il solo limite dell'evidenza è che A deriva dall'assenza di finding: la language version del package non è stata letta (invariante 6), quindi la conferma resta al gate del piano. Il ritiro non è un'alternativa: c'è un chiamante statico (Z_NOVA_SD_CHECK_ORDER) e non c'è alcun segnale di non uso; il back to standard non ha una funzione SAP verificata che copra la tracciatura applicativa.",
+  "reasoning": "Fatti: (1) i 6 membri hanno 0 finding Clean Core con la variante Z_CLEAN_CORE (il documento dell'analisi), quindi livello A per la regola del programma (nessun finding = A); (2) il codice usa solo ABAP SQL su una tabella Z (MODIFY) e due oggetti SAP, CL_SYSTEM_UUID e CX_UUID_ERROR, entrambi C1=RELEASED sul sistema; (3) nessun Native SQL, nessuna chiamata dinamica, nessuna UI. Ne segue che l'unità è già al livello obiettivo e la matrice (DECISION_MATRIX) dà mantenimento: non c'è nulla da portare a un livello più alto e nessuna estensione su SAP BTP è necessaria. Il solo limite dell'evidenza è che A deriva dall'assenza di finding: la language version del package non è stata letta (invariante 6), quindi la conferma resta al gate del piano. Il ritiro non è un'alternativa: c'è un chiamante statico (Z_NOVA_SD_CHECK_ORDER) e non c'è alcun segnale di non uso; il back to standard non ha una funzione SAP verificata che copra la tracciatura applicativa. Dopo la revisione dell'architetto: livello A confermato; nessuna dipendenza SAP da sostituire; per utente e ora esiste una classe rilasciata di contesto se la sintassi cloud lo richiede; il ripiego del costruttore resta un rischio di qualità.",
   "unverified": [
     "Language version del package: non letta; il livello A deriva dall'assenza di rilievi.",
     "Uso reale e owner di business: non letti."
@@ -181,7 +181,16 @@
         "note": "nessun conflitto rilevato"
       }
     ],
-    "replacements": [],
+    "replacements": [
+      {
+        "from": "SY-UNAME / SY-UZEIT (solo se contestati dalla sintassi cloud)",
+        "to": "CLAS CL_ABAP_CONTEXT_INFO (GET_USER_TECHNICAL_NAME, GET_SYSTEM_DATE, GET_SYSTEM_TIME)",
+        "toKind": "API rilasciata",
+        "releaseState": "C1 RELEASED",
+        "source": "Stato di rilascio letto sul sistema S4H, 12/12/2026",
+        "note": "prova a runtime; il codice resta invariato se la sintassi cloud non contesta nulla"
+      }
+    ],
     "technique": [
       "Nessun intervento (mantenimento). Resta da fare solo il controllo, non una modifica: provare che il package di destinazione usi la language version «ABAP for Cloud Development» (gate del piano), perché «nessun finding ATC» da solo non prova il livello A on-stack incorporato."
     ],
@@ -210,6 +219,24 @@
         "ref": "DSAG ABAP Guide, Clean Core, solution approach: marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/ (nota 3578329 citata, testo non letto)",
         "says": "Livello A = rilasciato / ABAP Cloud; livello B = API classiche (per esempio IDoc o ALV Grid); livello C = oggetti interni SAP; livello D = nessuna API.",
         "why": "Definisce i quattro livelli e dice che il livello B è ammesso on-premise come ripiego.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "CL_ABAP_CONTEXT_INFO, stato di rilascio letto sul sistema",
+        "releaseState": "C1 RELEASED",
+        "successor": "",
+        "says": "Classe rilasciata con GET_USER_TECHNICAL_NAME, GET_SYSTEM_DATE e GET_SYSTEM_TIME.",
+        "why": "È la sostituzione rilasciata di SY-UNAME e SY-UZEIT se la sintassi cloud li segnala.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "CL_SYSTEM_UUID, stato di rilascio riletto sul sistema",
+        "releaseState": "C1 RELEASED",
+        "successor": "",
+        "says": "Classe rilasciata per generare UUID.",
+        "why": "Serve anche per correggere il ripiego del costruttore, che oggi riempie il run id con l'ora.",
         "date": "2026-12-12"
       }
     ],
@@ -331,13 +358,18 @@
       {
         "what": "Chiamanti esterni e dinamici non visibili al where-used statico.",
         "handling": "Servirebbero i log di esecuzione o SCMON."
+      },
+      {
+        "what": "Se SY-UNAME e SY-UZEIT sono contestati dalla sintassi cloud: non letto.",
+        "handling": "Controllo di sintassi nel package cloud (passo 2); la classe di contesto rilasciata è la sostituzione."
       }
     ],
     "verified": [
       "Sorgente di classe, interfaccia, tabella e tipi DDIC letto (copia locale).",
       "ATC Z_CLEAN_CORE eseguito su classe, interfaccia, tabella, elementi dati e dominio: 0 finding Clean Core.",
       "Stato di rilascio di CL_SYSTEM_UUID e CX_UUID_ERROR letto sul sistema.",
-      "Where-used statico letto."
+      "Where-used statico letto.",
+      "Stato di rilascio di CL_ABAP_CONTEXT_INFO e CL_SYSTEM_UUID letto sul sistema nella revisione: C1 rilasciate."
     ],
     "notVerified": [
       {
@@ -347,6 +379,10 @@
       {
         "what": "Uso reale",
         "how": "Snapshot SCMON/SUSG forniti da Basis."
+      },
+      {
+        "what": "Comportamento dei metodi di CL_ABAP_CONTEXT_INFO nel package cloud",
+        "how": "Prova di sintassi e di esecuzione nel package di destinazione."
       }
     ],
     "sources": [
@@ -374,7 +410,7 @@
       },
       {
         "title": "Cosa dice SAP",
-        "text": "- **CR** — Cloudification Repository / API Release State, CL_SYSTEM_UUID e CX_UUID_ERROR · stato: C1 RELEASED (API_STATE sistema); A released (dataset) · letto il 2026-12-12. Dice: Classe rilasciata per il livello A; stato letto sul sistema S4H e confermato dal dataset SAP/abap-atc-cr-cv-s4hc (system_type on_premise/private_cloud come proxy, release del dataset non dichiarata). Perché conta: È l'unico oggetto SAP usato dal codice, ed è rilasciato: spiega il livello A.\n- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.\n- **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach: marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/ (nota 3578329 citata, testo non letto) · letto il 2026-12-12. Dice: Livello A = rilasciato / ABAP Cloud; livello B = API classiche (per esempio IDoc o ALV Grid); livello C = oggetti interni SAP; livello D = nessuna API. Perché conta: Definisce i quattro livelli e dice che il livello B è ammesso on-premise come ripiego."
+        "text": "- **CR** — Cloudification Repository / API Release State, CL_SYSTEM_UUID e CX_UUID_ERROR · stato: C1 RELEASED (API_STATE sistema); A released (dataset) · letto il 2026-12-12. Dice: Classe rilasciata per il livello A; stato letto sul sistema S4H e confermato dal dataset SAP/abap-atc-cr-cv-s4hc (system_type on_premise/private_cloud come proxy, release del dataset non dichiarata). Perché conta: È l'unico oggetto SAP usato dal codice, ed è rilasciato: spiega il livello A.\n- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.\n- **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach: marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/ (nota 3578329 citata, testo non letto) · letto il 2026-12-12. Dice: Livello A = rilasciato / ABAP Cloud; livello B = API classiche (per esempio IDoc o ALV Grid); livello C = oggetti interni SAP; livello D = nessuna API. Perché conta: Definisce i quattro livelli e dice che il livello B è ammesso on-premise come ripiego.\n\n- **API_HUB** — CL_ABAP_CONTEXT_INFO, stato di rilascio letto sul sistema · stato: C1 RELEASED · letto il 2026-12-12. Dice: Classe rilasciata con GET_USER_TECHNICAL_NAME, GET_SYSTEM_DATE e GET_SYSTEM_TIME (file grezzo review/API_STATE-CLAS-CL_ABAP_CONTEXT_INFO.json). Perché conta: È la sostituzione rilasciata di SY-UNAME e SY-UZEIT se la sintassi cloud li segnala.\n- **API_HUB** — CL_SYSTEM_UUID, stato di rilascio riletto sul sistema · stato: C1 RELEASED · letto il 2026-12-12. Dice: Classe rilasciata per generare UUID (review/API_STATE-CLAS-CL_SYSTEM_UUID.json). Perché conta: Serve anche per correggere il ripiego del costruttore, che oggi riempie il run id con l'ora."
       },
       {
         "title": "Rilievi ATC",
@@ -382,7 +418,7 @@
       },
       {
         "title": "Ragionamento",
-        "text": "Fatti: (1) i 6 membri hanno 0 finding Clean Core con la variante Z_CLEAN_CORE (atc-ZNOVA.json), quindi livello A per la regola del programma (nessun finding = A); (2) il codice usa solo ABAP SQL su una tabella Z (MODIFY) e due oggetti SAP, CL_SYSTEM_UUID e CX_UUID_ERROR, entrambi C1=RELEASED sul sistema; (3) nessun Native SQL, nessuna chiamata dinamica, nessuna UI. Ne segue che l'unità è già al livello obiettivo e la matrice (DECISION_MATRIX) dà mantenimento a livello A: non c'è nulla da portare a un livello più alto e nessuna estensione su SAP BTP è necessaria. Il solo limite dell'evidenza è che A deriva dall'assenza di finding: la language version del package non è stata letta (invariante 6), quindi la conferma resta al gate del piano. Il ritiro non è un'alternativa: c'è un chiamante statico (Z_NOVA_SD_CHECK_ORDER) e non c'è alcun segnale di non uso; il back to standard non ha una funzione SAP verificata che copra la tracciatura applicativa."
+        "text": "Fatti: (1) i 6 membri hanno 0 finding Clean Core con la variante Z_CLEAN_CORE (atc-ZNOVA.json), quindi livello A per la regola del programma (nessun finding = A); (2) il codice usa solo ABAP SQL su una tabella Z (MODIFY) e due oggetti SAP, CL_SYSTEM_UUID e CX_UUID_ERROR, entrambi C1=RELEASED sul sistema; (3) nessun Native SQL, nessuna chiamata dinamica, nessuna UI. Ne segue che l'unità è già al livello obiettivo e la matrice (DECISION_MATRIX) dà mantenimento a livello A: non c'è nulla da portare a un livello più alto e nessuna estensione su SAP BTP è necessaria. Il solo limite dell'evidenza è che A deriva dall'assenza di finding: la language version del package non è stata letta (invariante 6), quindi la conferma resta al gate del piano. Il ritiro non è un'alternativa: c'è un chiamante statico (Z_NOVA_SD_CHECK_ORDER) e non c'è alcun segnale di non uso; il back to standard non ha una funzione SAP verificata che copra la tracciatura applicativa.\n\n**Giudizio di A-02 (12/12/2026): CONFERMATA, livello A.** La classe, l'interfaccia, la tabella e i tipi usano solo API rilasciate e non c'è nulla da sostituire; il livello A resta e la prova è il controllo di sintassi e ATC nel package cloud. Piano corretto: impegno ripartito per passo (0,25-0,5 + 0,25-0,5; totale 0,5-1) e per utente e ora CL_ABAP_CONTEXT_INFO (C1 rilasciata) se la sintassi cloud contesta SY-UNAME e SY-UZEIT. Rischio di qualità non Clean Core: il ripiego del costruttore riempie il run id di 32 caratteri con SY-UZEIT; si propone CL_SYSTEM_UUID."
       },
       {
         "title": "Opzioni",
@@ -398,7 +434,7 @@
       },
       {
         "title": "Dubbi",
-        "text": "- Language version «ABAP for Cloud Development» dei membri non letta: il livello A deriva da «nessun finding ATC» con la variante Z_CLEAN_CORE (invariante 6). — Si prova al gate del piano leggendo la language version dell'oggetto o col package ABAP Cloud di destinazione.\n- Dati d'uso reali (SCMON/SUSG non attivi al 3/12/2026) e owner di business: non letti. — Servirebbero gli snapshot SUSG consegnati da Basis; non cambiano la strada.\n- Osservazione non ATC: il ripiego del costruttore assegna SY-UZEIT (ora, 6 caratteri) a un run id di 32 caratteri; è un tema di qualità, non di Clean Core. — Decide il team se correggere il ripiego del costruttore; non incide sul livello.\n- Chiamanti esterni e dinamici non visibili al where-used statico. — Servirebbero i log di esecuzione o SCMON."
+        "text": "- Language version «ABAP for Cloud Development» dei membri non letta: il livello A deriva da «nessun finding ATC» con la variante Z_CLEAN_CORE (invariante 6). — Si prova al gate del piano leggendo la language version dell'oggetto o col package ABAP Cloud di destinazione.\n- Dati d'uso reali (SCMON/SUSG non attivi al 3/12/2026) e owner di business: non letti. — Servirebbero gli snapshot SUSG consegnati da Basis; non cambiano la strada.\n- Osservazione non ATC: il ripiego del costruttore assegna SY-UZEIT (ora, 6 caratteri) a un run id di 32 caratteri; è un tema di qualità, non di Clean Core. — Decide il team se correggere il ripiego del costruttore; non incide sul livello.\n- Chiamanti esterni e dinamici non visibili al where-used statico. — Servirebbero i log di esecuzione o SCMON.\n\n- Dopo la revisione di A-02 resta solo la prova nel package cloud (D-ABAP-CLOUD-TARGET) e se SY-UNAME e SY-UZEIT sono contestati dalla sintassi cloud. — Controllo di sintassi e ATC nel package di destinazione.\n- Mappa campo per campo: non applicabile, nessuna tabella SAP è letta o scritta (la tabella è del cliente)."
       }
     ]
   },
@@ -458,7 +494,7 @@
           }
         ],
         "technique": "Verifica della prova del livello A: sintassi e ATC con la language version del package, invece di una riscrittura",
-        "change": "Nessuna riga cambia se il controllo passa; i punti che la language version cloud potrebbe contestare sono SY-UNAME (r.36), GET TIME STAMP (r.37) e MODIFY ZNOVA_RUNLOG (r.45). Se uno è contestato, SY-UNAME si sostituisce con CL_ABAP_CONTEXT_INFO=>GET_USER_TECHNICAL_NAME( ) (non verificata come rilasciata nelle fonti: da leggere prima).",
+        "change": "Nessuna riga cambia se il controllo passa; i punti che la language version cloud potrebbe contestare sono SY-UNAME (r.36), GET TIME STAMP (r.37) e MODIFY ZNOVA_RUNLOG (r.45). Se SY-UNAME è contestato si usa CL_ABAP_CONTEXT_INFO=>GET_USER_TECHNICAL_NAME( ), classe rilasciata (stato C1 letto sul sistema) che dà anche data e ora di sistema con GET_SYSTEM_DATE e GET_SYSTEM_TIME; GET TIME STAMP resta. Nel costruttore il ripiego che riempie il run id di 32 caratteri con l'ora (SY-UZEIT, 6 caratteri) è un difetto di qualità, non di Clean Core: si propone di ritentare con CL_SYSTEM_UUID, classe rilasciata già usata, invece dell'ora.",
         "before": {
           "object": "CLAS ZCL_NOVA_LOGGER",
           "include": "principale",
@@ -467,7 +503,7 @@
         },
         "after": {
           "object": "CLAS ZCL_NOVA_LOGGER",
-          "code": "  METHOD zif_nova_logger~log.\n    DATA ls_entry TYPE znova_runlog.\n\n    ls_entry-run_id   = mv_run_id.\n    ls_entry-seqnr    = lines( mt_entries ) + 1.\n    ls_entry-obj_name = iv_object.\n    ls_entry-status   = iv_status.\n    ls_entry-msg_text = iv_text.\n    ls_entry-created_by = sy-uname.\n    GET TIME STAMP FIELD ls_entry-created_at.\n    APPEND ls_entry TO mt_entries.\n  ENDMETHOD.\n\n  METHOD zif_nova_logger~save.\n    IF mt_entries IS INITIAL.\n      RETURN.\n    ENDIF.\n    MODIFY znova_runlog FROM TABLE @mt_entries.\n    CLEAR mt_entries.\n  ENDMETHOD.\n\"  nessuna modifica attesa: stesso codice, controllato nel package con ABAP for Cloud Development"
+          "code": "  METHOD zif_nova_logger~log.\n    DATA ls_entry TYPE znova_runlog.\n\n    ls_entry-run_id   = mv_run_id.\n    ls_entry-seqnr    = lines( mt_entries ) + 1.\n    ls_entry-obj_name = iv_object.\n    ls_entry-status   = iv_status.\n    ls_entry-msg_text = iv_text.\n    ls_entry-created_by = sy-uname.\n    GET TIME STAMP FIELD ls_entry-created_at.\n    APPEND ls_entry TO mt_entries.\n  ENDMETHOD.\n\n  METHOD zif_nova_logger~save.\n    IF mt_entries IS INITIAL.\n      RETURN.\n    ENDIF.\n    MODIFY znova_runlog FROM TABLE @mt_entries.\n    CLEAR mt_entries.\n  ENDMETHOD.\n\"  alternativa se la sintassi cloud contesta SY-UNAME: ls_entry-created_by = cl_abap_context_info=>get_user_technical_name( ).\n\"  nessuna modifica attesa: stesso codice, controllato nel package con ABAP for Cloud Development"
         },
         "fieldMap": [
           {
@@ -544,7 +580,8 @@
         ],
         "effortWhy": "una classe di 49 righe con due metodi da rileggere, un solo test di regressione e nessuna riscrittura attesa",
         "risks": [
-          "la language version cloud contesta SY-UNAME o GET TIME STAMP: serve una sostituzione con una classe di contesto da verificare"
+          "la language version cloud contesta SY-UNAME o GET TIME STAMP: serve una sostituzione con una classe di contesto da verificare",
+          "il ripiego del costruttore assegna l'ora (6 caratteri) a un run id di 32 caratteri: righe con run id quasi uguali fra esecuzioni nello stesso secondo; difetto di qualità da correggere con CL_SYSTEM_UUID"
         ],
         "n": 2
       }
@@ -559,16 +596,21 @@
       "Z_NOVA_SD_CHECK_ORDER scrive ancora nel registro con lo stesso formato"
     ],
     "effortLowPd": 0.5,
-    "effortHighPd": 1.0,
+    "effortHighPd": 1,
     "risks": [
       {
         "what": "La language version cloud contesta un'istruzione che oggi l'ATC non vede",
         "mitigation": "Il controllo del passo 2 precede qualsiasi trasporto in produzione; se serve, si sostituisce solo l'istruzione contestata"
+      },
+      {
+        "what": "Run id di 32 caratteri riempito con l'ora nel ripiego del costruttore (qualità, non Clean Core)",
+        "mitigation": "Ritentare con CL_SYSTEM_UUID (rilasciata) o segnalare l'errore al posto del ripiego; il passo 2 lo prova con un test sul costruttore"
       }
     ],
     "openPoints": [
       "Package di destinazione e language version: D-ABAP-CLOUD-TARGET è aperta.",
-      "Se SY-UNAME e GET TIME STAMP sono ammessi in ABAP for Cloud Development: non letto sul sistema, lo dice il controllo di sintassi del passo 2."
+      "Se SY-UNAME e GET TIME STAMP sono ammessi in ABAP for Cloud Development lo dice il controllo di sintassi del passo 2; la sostituzione con la classe di contesto rilasciata è già indicata.",
+      "Run id di 32 caratteri riempito dall'ora nel ripiego del costruttore: difetto di qualità che il team decide se correggere."
     ],
     "sources": [
       {
@@ -576,5 +618,14 @@
         "ref": "Cloudification Repository e stati di rilascio letti sul sistema S4H, 12/12/2026"
       }
     ]
+  },
+  "review": {
+    "answer": "CONFERMATA",
+    "levelAfter": "A",
+    "route": "mantenimento a livello A, con prova nel package cloud",
+    "date": "12/12/2026",
+    "reason": "Classe, interfaccia, tabella e tipi propri usano solo API rilasciate (nessun rilievo Clean Core); non c'è nessuna dipendenza SAP da sostituire; serve solo la prova nel package cloud (D-ABAP-CLOUD-TARGET).",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
   }
 }

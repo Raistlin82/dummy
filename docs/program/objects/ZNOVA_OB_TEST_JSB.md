@@ -4,8 +4,8 @@
 - **Oggetti**: PROG ZNOVA_OB_TEST_JSB
 - **Package**: ZNOVA_OBSOLETE
 - **Livello oggi → raggiungibile**: A → ritiro (nessun livello obiettivo)
-- **Strada**: ANY_TO_REMOVED (candidata alla verifica nel decommissioning)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Strada**: ritiro, candidata alla verifica nel programma di decommissioning (nessun punteggio, nessun livello obiettivo)
+- **Revisione A-02**: RITIRO, 12/12/2026: Ritiro: candidato al decommissioning. Programma di prova «do not transport».
 - **Letture**: 12/12/2026, sola lettura (Nova ARC-1), fonti in docs/program/research/ e docs/program/estimate/ZNOVA_OBSOLETE.md
 
 ## Analisi funzionale
@@ -43,6 +43,8 @@ Nessun finding Clean Core (A). 2 di altri check non conteggiati (SLIN fusi orari
 
 Fatti: (1) il sorgente dichiara «test program - do not transport»: segnale di non uso dichiarato, non prova; (2) nessun finding Clean Core (A): il programma non usa oggetti SAP e non ha rilievi; (3) è un programma di prova presente sul sistema in un package ZNOVA_OBSOLETE: il commento indica che non doveva essere trasportato. Non c'è un livello da migliorare: l'unico lavoro sensato è togliere il programma, tramite il decommissioning (verifica d'uso, quarantena, ripristino).
 - Stima (CR_ESTIMATE): nessuna stima di refactoring, candidato al decommissioning.
+
+**Giudizio di A-02 (12/12/2026): RITIRO, candidata al decommissioning, nessun punteggio.** Ritiro: candidato al decommissioning. Programma di prova «do not transport». Nessun piano di refactoring e nessun impegno di stima: ritirare costa meno che adeguare, e la verifica d'uso (SCMON e SUSG non attivi) spetta al programma di decommissioning.
 
 ## Opzioni
 

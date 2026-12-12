@@ -3,9 +3,9 @@
 - **Unità**: ZCL_NOVA_FI_CREDIT_EXPOSURE
 - **Oggetti**: CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE
 - **Package**: ZNOVA_FI
-- **Livello oggi → raggiungibile**: C (ATC: 1 finding «Reading from DDIC database tables… not recommended», prio 2) → A (to_confirm: l'esposizione non ha una vista rilasciata letta)
-- **Strada**: adeguamento on-stack a livello A (stato del livello raggiungibile nel registro: to_confirm)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Livello oggi → raggiungibile**: C (ATC: 1 finding «Reading from DDIC database tables… not recommended», prio 2) → A (da confermare dopo la revisione di A-02: limite ed esposizione hanno viste rilasciate; restano la mappatura delle categorie SKFOR e SSOBL e del cliente)
+- **Strada**: adeguamento sullo stack a livello A con le viste di SAP Credit Management (stato del livello raggiungibile nel registro: da confermare)
+- **Revisione A-02**: da confermare, 12/12/2026, il limite ha un successore rilasciato (I_CreditManagementAccount) e l'esposizione una vista rilasciata (I_CreditExposureItem); SKFOR e SSOBL sono categorie di esposizione da mappare
 - **Sistema e data**: S4H (S/4HANA 2025 on-premise di sviluppo, SAP_BASIS 816, S4CORE 109), letture del 12/12/2026, sola lettura; nessuna scrittura in SAP.
 
 ## Analisi funzionale
@@ -48,26 +48,34 @@ Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean
 
 | Oggetto | Check | Messaggio | Prio | Riga | Quick fix | Soluzione progettata |
 |---|---|---|---|---|---|---|
-| CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended | 2 | 17 | no | FROM knkk → I_CREDITMANAGEMENTACCOUNT per il limite; esposizione (skfor, ssobl) senza vista letta: gap. |
+| CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended | 2 | 17 | no | FROM knkk → I_CREDITMANAGEMENTACCOUNT per il limite; esposizione (skfor, ssobl) da I_CREDITEXPOSUREITEM per categoria. |
 
 ## Ragionamento
 
 **Fatti**: la classe legge KNKK, NOT_RELEASED su S4H (C0/C1/C3) e senza successore in API_STATE; l'ATC dà C (prio 2). Il Simplification Item sul credit management (note 2270544 e collegate, ID 2025 non verificato) porta a SAP Credit Management (UKM). Le viste rilasciate lette (I_CREDITMANAGEMENTACCOUNT, _BP, _SEGMENT, _SEGMENTTXT, released A) danno il limite ma non l'esposizione; I_CREDITMANAGEMENTEXPOSURE e I_CREDITEXPOSURE non sono state trovate.
 
-**Livello raggiungibile**: A, con le viste UKM, **to_confirm**: manca la vista rilasciata per SKFOR/SSOBL, la mappatura cliente→business partner e area→credit segment non è letta, e non è verificato quale credit management sia in uso (KNKK classico o UKM). **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60, successore rilasciato letto sul sistema); wrapper non serve per il limite. Dipende da D-KNKK-CREDIT.
+**Livello raggiungibile**: A, con le viste UKM, **to_confirm** dopo la revisione di A-02: l'esposizione ha una vista rilasciata (I_CreditExposureItem), ma SKFOR/SSOBL sono categorie di esposizione da mappare, la mappatura cliente→business partner e area→credit segment non è letta, e non è verificato quale credit management sia in uso (KNKK classico o UKM). **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60, successore rilasciato letto sul sistema); wrapper non serve per il limite. Dipende da D-KNKK-CREDIT.
 
 **Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):
 
 | Campo di oggi | Successore | Nota |
 |---|---|---|
-| KNKK-KUNNR (WHERE) | I_CREDITMANAGEMENTACCOUNT.BusinessPartner | elemento verificato; mappatura cliente→business partner non letta (ipotesi) |
-| KNKK-KKBER (WHERE) | I_CREDITMANAGEMENTACCOUNT.CreditSegment | ipotesi: mappatura area di controllo → credit segment da configurazione non letta |
-| KNKK-KLIMK | I_CREDITMANAGEMENTACCOUNT.CustomerCreditLimitAmount | verificato (credit_limit as CustomerCreditLimitAmount) |
-| KNKK-SKFOR, KNKK-SSOBL (e SAUFT, non letto dal codice) | nessun elemento di esposizione nella vista | gap: esposizione in altre viste UKM, non lette |
+| KNKK-KUNNR | I_CreditManagementAccount.BusinessPartner / I_CreditExposureItem.BusinessPartner | elemento verificato; mappatura cliente → BP da confermare; fonte: DDLS I_CREDITMANAGEMENTACCOUNT, DDLS-I_CREDITEXPOSUREITEM.txt r.29 |
+| KNKK-KKBER | …CreditSegment | elemento verificato; mappatura area → segmento (customizing) da confermare; fonte: idem r.31 |
+| KNKK-KLIMK | I_CreditManagementAccount.CustomerCreditLimitAmount | verificato (credit_limit); fonte: DDLS I_CREDITMANAGEMENTACCOUNT |
+| KNKK-SKFOR | SUM(I_CreditExposureItem.ExposureAmount) per CreditExposureCategory dei crediti | elementi verificati (r.38, r.41); codice categoria GAP (customizing); fonte: DDLS I_CREDITEXPOSUREITEM |
+| KNKK-SSOBL | SUM(ExposureAmount) per categoria impegni speciali | idem |
+| valuta | I_CreditManagementAccount.CreditSegmentCurrency / I_CreditExposureItem.Currency | verificato; fonte: idem r.44 |
 
-**Tecnica**: On-stack livello A: lettura del limite da I_CREDITMANAGEMENTACCOUNT; l'esposizione da una vista UKM rilasciata ancora da individuare · Passaggio cliente → business partner e area di controllo → credit segment da configurazione (non letta) · Se la scelta comune D-KNKK-CREDIT è «KNKK come eccezione tempificata»: wrapper con scadenza (non punteggiato)
+**Tecnica**: On-stack livello A: lettura del limite da I_CREDITMANAGEMENTACCOUNT; l'esposizione da I_CREDITEXPOSUREITEM · Passaggio cliente → business partner e area di controllo → credit segment da configurazione (non letta) · Se la scelta comune D-KNKK-CREDIT è «KNKK come eccezione tempificata»: wrapper con scadenza (non punteggiato)
 
-**Stima dell'impegno**: 1.75-4 giorni persona, confidenza bassa. La stima non cambia il livello né la strada: ricalcola l'impegno del primo ragionamento dal piano di implementazione.
+**Stima dell'impegno**: 1.5-3.25 giorni persona, confidenza bassa. La stima non cambia il livello né la strada: ricalcola l'impegno del primo ragionamento dal piano di implementazione.
+
+**Revisione di A-02** (12/12/2026): da confermare; piano corretto. Il limite ha un successore rilasciato (I_CreditManagementAccount.CustomerCreditLimitAmount, C1 RELEASED) e la vista legge UKMBP_CMS_SGM, cioè SAP Credit Management, sul sistema; l'esposizione ha una vista rilasciata: I_CreditExposureItem (C1 RELEASED, ExposureAmount per CreditExposureCategory, DDLS I_CREDITEXPOSUREITEM r.29-44). Dipende solo da D-KNKK-CREDIT.
+
+Rettifica dopo la revisione di A-02: (1) il passo di lettura delle viste di esposizione è fatto: la vista è I_CreditExposureItem (rilasciata, importo per categoria di esposizione); I_CreditExposureTotal, I_CreditManagementItem, I_BusinessPartnerCreditProfile e le classi CL_UKM_CREDITEXPOSURE_* non sono rilasciate; resta la mappatura dei codici di categoria per crediti (SKFOR) e impegni speciali (SSOBL), 0,25-0,75 giorni persona; (2) codice: credito libero = I_CreditManagementAccount.CustomerCreditLimitAmount meno la somma di I_CreditExposureItem.ExposureAmount per BusinessPartner, CreditSegment e categorie di esposizione di SKFOR e SSOBL; la valuta del segmento va confrontata con quella della riga di esposizione (conversione se diverse); (3) rischio nuovo: KNKK in S/4HANA potrebbe non essere alimentata dalla gestione del credito (ipotesi, nota non letta), quindi la classe di oggi può restituire valori vecchi e il confronto del passo 2 va fatto contro SAP Credit Management (transazione UKM_BP) e non contro KNKK; (4) impegno 0,25-0,75 + 1-2 + 0,25-0,5 = 1,5-3,25 giorni persona (era 1,75-4).
+
+**Da verificare**: Vuoto reale: nessun elemento per SKFOR e SSOBL come importi singoli: sono categorie di esposizione (CreditExposureCategory, customizing UKMCOMM_TYPES non letto; I_CreditExposureCategory NOT_RELEASED); mappatura KUNNR → BusinessPartner e KKBER → CreditSegment (customizing non letto). Impegno 0,25-0,75 pd (passo 1).
 
 ## Opzioni
 
@@ -75,7 +83,7 @@ Punteggi da 1 a 5 (5 = il migliore) sui sette criteri del metodo, senza pesi; og
 
 ### On-stack livello A: viste SAP Credit Management (UKM) (livello A)
 
-Limite da I_CREDITMANAGEMENTACCOUNT, esposizione da una vista UKM rilasciata da individuare; mappature cliente→BP e area→segment da configurazione.
+Limite da I_CREDITMANAGEMENTACCOUNT, esposizione da I_CREDITEXPOSUREITEM; mappature cliente→BP e area→segment da configurazione.
 
 | Criterio | Punteggio | Fonte o fatto |
 |---|---|---|
@@ -129,8 +137,8 @@ Dipende da **D-KNKK-CREDIT** (fonte del dato di credito: KNKK o SAP Credit Manag
 
 ## Dubbi
 
-- Esposizione senza vista rilasciata letta.
-- Credit management in uso (KNKK o UKM) non verificato.
+- Categorie di esposizione per crediti (SKFOR) e impegni speciali (SSOBL): customizing non letto; mappatura cliente → business partner e area → segmento non letta.
+- La vista del limite legge SAP Credit Management; se KNKK sia ancora alimentata non è verificato (ipotesi: no, nota non letta).
 - Successore 2025 delle app di credito eliminate dal 2021: non verificato.
 - Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.
 - Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).
@@ -138,21 +146,22 @@ Dipende da **D-KNKK-CREDIT** (fonte del dato di credito: KNKK o SAP Credit Manag
 - Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).
 - Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.
 - Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library.
+- Revisione A-02: Vuoto reale: nessun elemento per SKFOR e SSOBL come importi singoli: sono categorie di esposizione (CreditExposureCategory, customizing UKMCOMM_TYPES non letto; I_CreditExposureCategory NOT_RELEASED); mappatura KUNNR → BusinessPartner e KKBER → CreditSegment (customizing non letto). Impegno 0,25-0,75 pd (passo 1).
 
 ## Stima dell'impegno
 
-- **Impegno**: 1.75-4 giorni persona (somma dei passi del piano di implementazione, livello obiettivo A); **confidenza**: bassa.
-- **Da cosa dipende**: metodo di 10 righe e una tabella, ma l'esposizione non ha una vista rilasciata letta e mancano configurazione e scelta del credit management: confidenza bassa. Dipendenze: D-KNKK-CREDIT, D-ABAP-CLOUD-TARGET.
-- **Piano in breve**: Si chiude D-KNKK-CREDIT e si leggono in ADT le viste UKM di esposizione; poi il limite si legge da I_CreditManagementAccount e l'esposizione dalla vista trovata; la classe passa al package cloud.
+- **Impegno**: 1.5-3.25 giorni persona (somma dei passi del piano di implementazione, livello obiettivo A); **confidenza**: bassa.
+- **Da cosa dipende**: metodo di circa 20 righe e una tabella; limite ed esposizione hanno viste rilasciate lette, restano la mappatura delle categorie di esposizione e del cliente e la scelta del credit management in uso: confidenza bassa. Dipendenze: D-KNKK-CREDIT, D-ABAP-CLOUD-TARGET.
+- **Piano in breve**: Si chiude D-KNKK-CREDIT e si mappano categorie, business partner e segmento (le viste sono già lette); poi il limite si legge da I_CreditManagementAccount e l'esposizione da I_CreditExposureItem; la classe passa al package cloud.
 - **Package di destinazione** (nome proposto, da decidere in D-ABAP-CLOUD-TARGET): ZNOVA_FI_CLOUD, ABAP for Cloud Development. **Interfaccia**: NONE (la classe non ha schermata: cambia solo la sorgente dati e la firma del metodo).
 
-- Passo 1 (organizzativo): Chiudere D-KNKK-CREDIT e leggere le viste UKM di esposizione — 0.5-1.5 giorni persona. nessun codice: una domanda al Finance, la lettura di alcune viste UKM e la raccolta della configurazione di conversione.
-- Passo 2: Leggere il limite da I_CreditManagementAccount e l'esposizione dalla vista trovata — 1-2 giorni persona. un metodo di 10 righe, una vista per il limite e una ancora da individuare per l'esposizione, la mappa di 5 campi e due test con test double.
+- Passo 1 (organizzativo): Chiudere D-KNKK-CREDIT e mappare categorie di esposizione, cliente e area di controllo (viste già lette) — 0.25-0.75 giorni persona. nessun codice: una domanda al Finance sulle categorie di esposizione per crediti e impegni speciali e la raccolta della configurazione di conversione di cliente e area di controllo; le viste sono già lette.
+- Passo 2: Leggere il limite da I_CreditManagementAccount e l'esposizione da I_CreditExposureItem — 1-2 giorni persona. un metodo di circa 20 righe, due viste lette (limite ed esposizione), la mappa dei campi e due test con test double; conversione di valuta se diverse.
 - Passo 3 (organizzativo): Spostare nel package cloud, eseguire l'ATC con la variante Clean Core e trasportare — 0.25-0.5 giorni persona. un solo trasporto per la wave, nessuna riscrittura: lavoro di Basis e di sviluppo per package, language version e controllo ATC.
 
 **Punti aperti del piano**:
 - Quale credit management è in uso: non verificato
-- Viste UKM rilasciate per l'esposizione: non trovate (I_CREDITMANAGEMENTEXPOSURE e I_CREDITEXPOSURE assenti nel repository)
+- Vista di esposizione: I_CreditExposureItem (rilasciata) letta; I_CreditExposureTotal, I_CreditManagementItem, I_BusinessPartnerCreditProfile e le classi CL_UKM_CREDITEXPOSURE_* non sono rilasciate
 - Conversione cliente → business partner e area di controllo → credit segment: configurazione non letta
 - Autorizzazioni della DCL della vista: non lette
 

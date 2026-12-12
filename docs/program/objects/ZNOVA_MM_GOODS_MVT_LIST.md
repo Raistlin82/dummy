@@ -3,10 +3,10 @@
 - **Unità**: ZNOVA_MM_GOODS_MVT_LIST
 - **Oggetti**: PROG ZNOVA_MM_GOODS_MVT_LIST (package ZNOVA_MM, livello di partenza C)
 - **Package**: ZNOVA_MM
-- **Livello oggi → raggiungibile**: C → A
-- **Strada**: adeguamento on-stack a livello A
+- **Livello oggi → raggiungibile dopo la revisione**: C → A (confermato)
+- **Strada dopo la revisione**: adeguamento on-stack a livello A (invariata)
 - **Impegno (ipotesi, qualitativo)**: medio · **Rischio**: basso
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermato, 12/12/2026, MKPF e MSEG → I_MaterialDocumentHeader_2 e I_MaterialDocumentItem_2 con mappa verificata; interfaccia nuova dopo D-CLASSIC-REPORT-UI
 
 _Fatti letti il 12/12/2026 sul sistema S4H (S/4HANA 2025 on-premise, SAP_BASIS 816, S4CORE 109) con Nova ARC-1 in sola lettura; fonti SAP dal ricercatore del passo. Ciò che non è nelle fonti è in «Dubbi»._
 
@@ -55,6 +55,26 @@ Rilievi non Clean Core: warning SLIN su MKPF e MSEG («has a replacement object�
 I fatti: due rilievi Clean Core, la lettura di MKPF e MSEG (livello C, successori disponibili senza quick fix). Le fonti: i due successori I_MATERIALDOCUMENTHEADER_2 e I_MATERIALDOCUMENTITEM_2 hanno C1 = RELEASED sul sistema, coincidono con il dato del ricercatore (C notToBeReleased) e tutti i campi usati sono verificati nel sorgente delle viste. Il livello raggiungibile è A (destinazione confermata per i dati). Resta la lista WRITE con la schermata di selezione, non rilasciate per ABAP Cloud (guida DSAG): la UI dell'obiettivo A dipende dalla decisione comune sui report classici. Per un report piccolo e interno la scelta naturale è abap2UI5 (stato: framework presente sul sistema, ramo e compatibilità con SAP_BASIS 816 non verificati, installazione «dopo l'installazione da parte di Basis»); per un uso diffuso, RAP con Fiori elements: utenti e criticità non sono verificati. Nessuna app standard verificata per i documenti materiale, quindi nessun back to standard punteggiato. Il rischio è basso: lettura sola e campi corrispondenti verificati.
 
 Stima: l'impegno del piano è 2,5-4,5 giorni persona con confidenza media; non cambia il livello obiettivo né la strada.
+
+**Revisione di A-02 (12/12/2026)**: confermato, livello A. La mappa campo per campo è verificata e il piano è confermato senza correzioni; i fatti nuovi letti sul sistema non lo toccano.
+
+## Mappa campo per campo dopo la revisione
+
+Letta sul sistema S4H il 12/12/2026 (revisione di A-02):
+
+| Campo oggi | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| MKPF-MBLNR | I_MATERIALDOCUMENTHEADER_2.MaterialDocument | verificato (scheda) | mappa precedente della scheda |
+| MKPF-MJAHR | I_MATERIALDOCUMENTHEADER_2.MaterialDocumentYear | verificato (scheda) | mappa precedente della scheda |
+| MKPF-BUDAT | I_MATERIALDOCUMENTHEADER_2.PostingDate | verificato (scheda) | mappa precedente della scheda |
+| MSEG-MBLNR | I_MATERIALDOCUMENTITEM_2.MaterialDocument | verificato (scheda) | mappa precedente della scheda |
+| MSEG-MJAHR | I_MATERIALDOCUMENTITEM_2.MaterialDocumentYear | verificato (scheda) | mappa precedente della scheda |
+| MSEG-ZEILE | I_MATERIALDOCUMENTITEM_2.MaterialDocumentItem | verificato (scheda) | mappa precedente della scheda |
+| MSEG-MATNR | I_MATERIALDOCUMENTITEM_2.Material | verificato (scheda) | mappa precedente della scheda |
+| MSEG-MENGE | I_MATERIALDOCUMENTITEM_2.QuantityInBaseUnit | verificato (scheda) | mappa precedente della scheda |
+| MSEG-MEINS | I_MATERIALDOCUMENTITEM_2.MaterialBaseUnit | verificato (scheda) | mappa precedente della scheda |
+| MSEG-WERKS | I_MATERIALDOCUMENTITEM_2.Plant | verificato (scheda) | mappa precedente della scheda |
+| MSEG-BWART | I_MATERIALDOCUMENTITEM_2.GoodsMovementType | verificato (scheda) | mappa precedente della scheda |
 
 ## Opzioni
 

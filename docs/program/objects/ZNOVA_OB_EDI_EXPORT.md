@@ -3,10 +3,12 @@
 - **Unità**: ZNOVA_OB_EDI_EXPORT
 - **Oggetti**: PROG ZNOVA_OB_EDI_EXPORT; FUGR ZNOVA_OB_EDI; CLAS ZCL_NOVA_OB_EDI_MAPPER; INTF ZIF_NOVA_OB_EDI_FORMAT; TABL ZNOVA_OBEDILOG
 - **Package**: ZNOVA_OBSOLETE
-- **Livello oggi → raggiungibile**: C (PROG C, FUGR C, CLAS A, INTF A, TABL A) → ritiro (nessun livello obiettivo)
-- **Strada**: ANY_TO_REMOVED (candidata alla verifica nel decommissioning)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Livello oggi → raggiungibile**: C → ritiro (nessun livello obiettivo)
+- **Strada**: ritiro, candidata alla verifica nel programma di decommissioning (nessun punteggio, nessun livello obiettivo)
+- **Revisione A-02**: RITIRO, 12/12/2026: Ritiro: candidato al decommissioning. Portale spento dal 31/01/2019 (dichiarato dal sorgente).
 - **Letture**: 12/12/2026, sola lettura (Nova ARC-1), fonti in docs/program/research/ e docs/program/estimate/ZNOVA_OBSOLETE.md
+
+> Rettifica dopo la revisione di A-02: la mappa di KONV è corretta: KNUMV non è un elemento «PricingDocument» delle viste PricingElement; la chiave è SalesDocument (la vista unisce per SalesDocumentCondition), KPOSN → SalesDocumentItem, la posizione 000000 è solo in I_SalesDocumentPricingElement. Restano un vuoto per KONP e A004 (nessun successore per A004) e per la consegna del file al posto di GUI_DOWNLOAD, da fare solo se l'uso fosse confermato.
 
 ## Analisi funzionale
 
@@ -44,11 +46,23 @@
 
 | Da | A | Nota |
 |---|---|---|
-| KONV-KNUMV | I_SALESDOCITEMPRICINGELEMENT.PricingDocument | verificato; su I_SALESDOCUMENTPRICINGELEMENT chiave SalesDocument |
-| KONV-KPOSN | I_SALESDOCITEMPRICINGELEMENT.PricingDocumentItem | verificato |
+| KONV-KNUMV | I_SALESDOCITEMPRICINGELEMENT.SalesDocument | verificato; su I_SALESDOCUMENTPRICINGELEMENT chiave SalesDocument |
+| KONV-KPOSN | I_SALESDOCITEMPRICINGELEMENT.SalesDocumentItem | verificato |
 | KONV-KBETR | I_SALESDOCITEMPRICINGELEMENT.ConditionRateValue | verificato (ConditionRateAmount per i tassi in importo) |
 | KONV-KSCHL | I_SALESDOCITEMPRICINGELEMENT.ConditionType | verificato |
 | KONP-KNUMH, KONP-KBETR; A004-MATNR/KSCHL/DATBI/KNUMH | I_SLSPRCGCONDITIONRECORD (elementi non mappati) | gap: mappa non completata, A004 senza successore (C1 NOT_RELEASED) |
+
+**Mappa campo per campo corretta dopo la revisione (letta sul sistema, 12/12/2026)**:
+
+| Da | A | Nota |
+|---|---|---|
+| KONV-KNUMV | I_SalesDocItemPricingElement.SalesDocument | la vista unisce per SalesDocumentCondition: la chiave è SalesDocument, non esiste un elemento PricingDocument (review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-36) |
+| KONV-KPOSN | SalesDocumentItem (r.38) | la posizione 000000 (testata) è solo in I_SalesDocumentPricingElement (r.28 della vista di testata) |
+| KONV-KSCHL | ConditionType | verificato |
+| KONV-KBETR | ConditionRateValue (r.52) / ConditionRateAmount (r.109) | verificato |
+| KONV-KWERT | ConditionAmount (r.79) | verificato |
+| KONV-KINAK | ConditionInactiveReason (r.86; iniziale = attiva) | verificato |
+| KONP-KNUMH, KONP-KBETR; A004-MATNR/KSCHL/DATBI/KNUMH | I_SlsPrcgConditionRecord (elementi non mappati) | gap: A004 senza successore (C1 NOT_RELEASED); solo se l'uso fosse confermato |
 
 ## Cosa dice SAP
 
@@ -78,6 +92,8 @@
 
 Fatti: (1) il sorgente dichiara «2019-01-31 portal switched off (do not schedule)»: segnale di non uso dichiarato, non prova; (2) GUI_DOWNLOAD richiede il PC locale e il default C:\temp\catalogue.txt: lo strumento non è eseguibile in background; (3) il report legge KONV (ZPOR) solo per stampare un conteggio: nessun dato entra nel catalogo; (4) 4 finding Clean Core (C su A004, KONP, KONV; B su GUI_DOWNLOAD); (5) nessun chiamante fuori dall'unità; l'assenza di chiamanti statici è normale in questo perimetro e non conta come segnale. La matrice sul livello non porta a una strada di adeguamento: portare 5 oggetti al livello A (viste PricingElement, I_SLSPRCGCONDITIONRECORD, altro canale per il file) avrebbe senso solo se il portale fosse ancora in uso, e il sorgente dice di no. Strada: ANY_TO_REMOVED, candidata alla verifica nel programma di decommissioning, che controlla l'uso e il contenuto di ZNOVA_OBEDILOG prima di togliere. L'adeguamento resta la strada alternativa se la verifica mostrasse uso.
 - Stima (CR_ESTIMATE): nessuna stima di refactoring, candidato al decommissioning.
+
+**Giudizio di A-02 (12/12/2026): RITIRO, candidata al decommissioning, nessun punteggio.** Ritiro: candidato al decommissioning. Portale spento dal 31/01/2019 (dichiarato dal sorgente). Nessun piano di refactoring e nessun impegno di stima: ritirare costa meno che adeguare, e la verifica d'uso (SCMON e SUSG non attivi) spetta al programma di decommissioning.
 
 ## Opzioni
 

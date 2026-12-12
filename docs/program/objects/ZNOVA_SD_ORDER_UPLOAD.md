@@ -3,10 +3,11 @@
 - **Unità**: ZNOVA_SD_ORDER_UPLOAD
 - **Oggetti**: PROG ZNOVA_SD_ORDER_UPLOAD
 - **Package**: ZNOVA_SD
-- **Livello oggi → raggiungibile**: B → A (to_confirm)
-- **Strada**: adeguamento on-stack a livello A (stato nel registro: TO_ADAPT)
+- **Livello oggi → raggiungibile (dopo la revisione di A-02)**: B → A (da confermare)
+- **Strada (dopo la revisione di A-02)**: adeguamento sullo stack a livello A con il business object I_SalesOrderTP (revisione A-02: da confermare con la prova della simulazione e la decisione sul canale del file)
 - **Impegno / rischio** (ipotesi qualitative dell'estimate): alto / medio
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: da confermare, 12/12/2026. BAPI_SALESORDER_CREATEFROMDAT2 si sostituisce con I_SalesOrderTP (BDEF rilasciata, C0 e C1 RELEASED): tutti i campi del file sono creabili (tipo ordine obbligatorio in creazione, organizzazione commerciale, canale, settore, committente, prodotto, quantità richiesta o quantità di schedulazione). Da verificare: Vuoto reale: la BAPI ha TESTRUN e il business object no (la simulazione diventa MODIFY senza COMMIT più ROLLBACK ENTITIES, da provare a runtime); SalesOrderItem è di sola lettura (numerazione tardiva: la posizione 000010 fissa di oggi diventa un identificativo %cid); canale del file (GUI_UPLOAD non esiste in ABAP Cloud). La verifica è il primo passo del piano.
+- **Rettifica dopo la revisione di A-02**: la BDEF di I_SalesOrderTP è stata letta: tutti i campi del file sono creabili e la mappa è completa (prima: «nome non letto»); SalesOrderItem è di sola lettura (numerazione tardiva), non esiste un parametro di prova (TESTRUN) e il materiale è a 40 caratteri (D-MATNR-40); il passo di lettura della BDEF è fatto; l'impegno scende da 5,5-11 a 5-10 giorni persona.
 - **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, stato di rilascio letto sul sistema, mappe campi verificate sui DDLS, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
 
 ## Analisi funzionale
@@ -41,7 +42,7 @@ Fonti come le dà docs/program/research/researcher-CR_DISCOVER.md e release-stat
   - Perché conta: Conflitto non risolto senza il repository della release esatta: nessun livello scelto in silenzio; sul successore le fonti concordano.
 - **API_HUB** — BDEF I_SALESORDERTP (Cloudification Repository, area SD-SLS-API, sesta tornata, 12/12/2026) · release: S4CORE · stato: released A
   - Dice: Business object ordine cliente rilasciato; il tool non espone le BDEF: campi e azioni NON letti.
-  - Perché conta: È il bersaglio della scrittura rilasciata; la copertura di BAPISDHD1, BAPISDITM, BAPIPARNR, BAPISCHDL è ipotesi finché la BDEF non è letta in ADT.
+  - Perché conta: È il bersaglio della scrittura rilasciata; la copertura di BAPISDHD1, BAPISDITM, BAPIPARNR, BAPISCHDL è verificata nella BDEF di base letta nella revisione.
 - **CR** — Cloudification Repository / API_STATE, FUNC GUI_UPLOAD (S4H e dataset, 12/12/2026) · release: S4CORE 109 · stato: C0 e C1 NOT_RELEASED; dataset: B classicAPI
   - Dice: GUI_UPLOAD è una API classica di livello B, senza successore rilasciato.
   - Perché conta: Il caricamento del file dal PC non è disponibile in ABAP Cloud: la schermata di upload va riprogettata.
@@ -74,10 +75,25 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output: docs/program/research/
 | Oggetto | Riga | Check | Messaggio | Prio | Quick fix | Soluzione progettata |
 |---|---|---|---|---|---|---|
 | PROG ZNOVA_SD_ORDER_UPLOAD | 35 | Usage of APIs | Usage of classic API | 3 | no | CALL FUNCTION GUI_UPLOAD sostituita dalla schermata di upload della nuova interfaccia (abap2UI5), che consegna il contenuto del file come testo al codice; per il livello B resta ammessa. |
-| PROG ZNOVA_SD_ORDER_UPLOAD | 75 | Usage of APIs | Usage of classic API (successor available) | 3 | no | Sostituire CALL FUNCTION BAPI_SALESORDER_CREATEFROMDAT2 con MODIFY ENTITIES OF I_SalesOrderTP ENTITY SalesOrder CREATE (testata, posizioni, partner, schedulazioni) con FAILED e REPORTED controllati, poi COMMIT ENTITIES; i campi vanno presi dalla BDEF dopo la lettura. La modalità test diventa una esecuzione senza COMMIT con rollback. |
+| PROG ZNOVA_SD_ORDER_UPLOAD | 75 | Usage of APIs | Usage of classic API (successor available) | 3 | no | Sostituire CALL FUNCTION BAPI_SALESORDER_CREATEFROMDAT2 con MODIFY ENTITIES OF I_SalesOrderTP ENTITY SalesOrder CREATE FIELDS (SalesOrderType, SalesOrganization, DistributionChannel, OrganizationDivision, SoldToParty) WITH ... CREATE BY _Item FIELDS (Product, RequestedQuantity) WITH ..., con %cid per testata e posizione, FAILED e REPORTED controllati, poi COMMIT ENTITIES solo fuori dalla simulazione; la modalità test diventa una esecuzione senza COMMIT con ROLLBACK ENTITIES. |
 
 **Altri rilievi dello stesso ATC (non Clean Core, non contati nel livello)**:
 - prio 3 SLIN «Strings without text elements are not translated» (r.30 'No file given' e r.44 'Upload failed') e SLIN fusi orari (r.1, nota 481835). Nessun rilievo sul mancato controllo della tabella RETURN della BAPI (non è un check dell'ATC di questa variante): è un'osservazione sul sorgente.
+
+## Mappa campo per campo (letta sul sistema, revisione A-02)
+
+Mappa dalla BAPI al successore letta dall'architetto A-02 sul sistema.
+
+| Campo di origine | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| BAPISDHD1-DOC_TYPE | I_SalesOrderTP.SalesOrderType (mandatory:create, readonly:update) | verificato | BDEF di base di I_SalesOrderTP letta il 12/12/2026 |
+| BAPISDHD1-SALES_ORG/DISTR_CHAN/DIVISION | SalesOrganization/DistributionChannel/OrganizationDivision | verificato (features:instance) | BDEF di base di I_SalesOrderTP letta il 12/12/2026 |
+| BAPIPARNR AG (PARTN_NUMB) | SoldToParty (testata) o _Partner (PartnerFunction, Customer) | verificato | BDEF di base di I_SalesOrderTP letta il 12/12/2026 |
+| BAPISDITM-ITM_NUMBER | SalesOrderItem (readonly, late numbering → %cid) | verificato | sintesi di lettura della revisione (BDEF di base di I_SalesOrderTP letta il 12/12/2026) |
+| BAPISDITM-MATERIAL | I_SalesOrderItemTP.Product (matnr 40) | verificato | BDEF di base di I_SalesOrderTP letta il 12/12/2026 |
+| BAPISCHDL-REQ_QTY | RequestedQuantity (+RequestedQuantityUnit) o _ScheduleLine.ScheduleLineOrderQuantity | verificato | BDEF di base di I_SalesOrderTP letta il 12/12/2026 |
+| TESTRUN | — nessun parametro | GAP | sintesi di lettura della revisione (BDEF di base di I_SalesOrderTP letta il 12/12/2026) |
+| BAPI_TRANSACTION_COMMIT | COMMIT ENTITIES | pratica RAP | BDEF di base di I_SalesOrderTP letta il 12/12/2026 |
 
 ## Ragionamento
 
@@ -85,9 +101,11 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output: docs/program/research/
 
 **Conflitto.** Per la BAPI le fonti danno livelli diversi: ATC = B; API_STATE sul sistema = C0 RELEASED e C1 NOT_TO_BE_RELEASED con successore I_SALESORDERTP; dataset del ricercatore (proxy, release non dichiarata) = C notToBeReleased con successore I_SALESORDERTP (A). Nessun livello è scelto in silenzio: il registro riporta B (la misura ATC sul sistema) con la nota di conflitto; sul successore le fonti concordano. Il B come destinazione non è quindi dimostrato.
 
-**Livello e strada.** Il successore rilasciato esiste: A raggiungibile on-stack con EML su I_SalesOrderTP (release A, SD-SLS-API). La copertura dei campi (testata, posizioni, partner, schedulazioni) è ipotesi perché la BDEF non è stata letta: A «to_confirm». GUI_UPLOAD non è disponibile in ABAP Cloud: serve una schermata di upload nuova (abap2UI5 solo per la schermata, decisione sui report) e il modo in cui l'e-shop consegna il file è da verificare. La scrittura segue la decisione comune sulle scritture (D-WRITE-API).
+**Livello e strada.** Il successore rilasciato esiste: A raggiungibile on-stack con EML su I_SalesOrderTP (release A, SD-SLS-API). La copertura dei campi (testata, posizioni, partner, schedulazioni) è verificata nella BDEF di base letta nella revisione; A resta «da confermare» per la simulazione e il canale del file. GUI_UPLOAD non è disponibile in ABAP Cloud: serve una schermata di upload nuova (abap2UI5 solo per la schermata, decisione sui report) e il modo in cui l'e-shop consegna il file è da verificare. La scrittura segue la decisione comune sulle scritture (D-WRITE-API).
 
-**Stima.** La stima conferma l'A come scelta primaria ma con confidenza bassa: la BDEF di I_SalesOrderTP non è letta, quindi il piano di creazione è provvisorio e l'intervallo largo copre campi mancanti e un secondo giro di correzioni.
+**Stima.** La stima conferma l'A come scelta primaria ma con confidenza bassa: la BDEF di I_SalesOrderTP è letta e copre i campi, ma simulazione e restrizioni dinamiche si provano solo a runtime e l'intervallo largo copre un secondo giro di correzioni.
+
+**Giudizio di A-02 (12/12/2026).** da confermare, livello A sullo stack. Letto sul sistema (BDEF di base di I_SalesOrderTP): SalesOrderType obbligatorio in creazione e di sola lettura in modifica; SalesOrganization, DistributionChannel e OrganizationDivision creabili (features: instance); SoldToParty (o _Partner con PartnerFunction e Customer) e Product creabili; RequestedQuantity con RequestedQuantityUnit, o ScheduleLineOrderQuantity nella schedulazione; SalesOrderItem di sola lettura (numerazione tardiva: %cid al posto del 000010 fisso); nessun parametro di prova (TESTRUN): la simulazione diventa MODIFY senza COMMIT più ROLLBACK ENTITIES, da provare a runtime. Il dominio MATNR è CHAR 40: il materiale del file a 18 caratteri contro Product a 40 va concordato (D-MATNR-40). Il conflitto sul livello della BAPI (ATC B contro repository C) resta non risolto. Piano corretto: passi 0,5-1 / 2,5-5 / 1,5-3 / 0,5-1 giorni persona, totale 5-10 (era 5,5-11).
 
 ## Opzioni
 
@@ -99,9 +117,9 @@ La BAPI di creazione ordine diventa MODIFY ENTITIES su I_SALESORDERTP con COMMIT
 
 | Criterio | Punteggio | Fonte o fatto |
 |---|---|---|
-| Livello Clean Core raggiunto | 5 | I_SalesOrderTP è un business object rilasciato (released A, SD-SLS-API) e successore indicato da API_STATE e dataset: ZNOVA_SD_ORDER_UPLOAD non userebbe più API classiche; vale se la BDEF copre i campi (non letta). |
-| Impegno | 1 | Impegno alto (estimate): lettura della BDEF, riscrittura della creazione ordine con EML e gestione di failed e reported, nuovo modo di caricare il file, test di creazione ordini e conversione del materiale. |
-| Rischio | 3 | Rischio medio (estimate): la copertura dei campi è ipotesi; ZNOVA_SD_ORDER_UPLOAD scrive ordini veri, ma ha già la modalità test di default e la nuova versione può ripeterla. |
+| Livello Clean Core raggiunto | 5 | I_SalesOrderTP è un business object rilasciato (BDEF C0 e C1 RELEASED, area SD-SLS-API) e successore indicato da API_STATE e dataset: la BDEF di base letta nella revisione copre tutti i campi del file, quindi ZNOVA_SD_ORDER_UPLOAD non userebbe più API classiche. |
+| Impegno | 1 | Impegno alto (estimate): riscrittura della creazione ordine con EML e gestione di failed e reported, simulazione con ROLLBACK ENTITIES al posto di TESTRUN, nuovo modo di caricare il file, test di creazione ordini e conversione del materiale di quaranta caratteri. |
+| Rischio | 3 | Rischio medio (estimate): campi coperti e verificati nella BDEF, ma la simulazione non ha un parametro di test e le restrizioni dinamiche si provano a runtime; ZNOVA_SD_ORDER_UPLOAD scrive ordini veri, ma ha già la modalità test di default e la nuova versione può ripeterla. |
 | Impatto sul business | 4 | Ipotesi: gli ordini dell'e-shop si creano come oggi; cambia solo il caricamento del file, da concordare con chi lo prepara. |
 | Dipendenze e prerequisiti | 2 | Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta); in più dipende dalla decisione comune sulle scritture dirette sui dati SAP (aperta), dalla lettura della BDEF e dal modo in cui l'e-shop consegna il file. |
 | Sostenibilità negli upgrade | 5 | Le viste I_SALESORDERTP sono rilasciate (stato C1 RELEASED letto sul sistema, 12/12/2026): contratto stabile negli upgrade, a differenza delle tabelle non rilasciate che il codice legge oggi. |
@@ -151,32 +169,34 @@ Per ZNOVA_SD_ORDER_UPLOAD il ricercatore non ha confermato alcuna app o funzione
 ## Dubbi
 
 - Conflitto sul livello della BAPI: ATC = B, API_STATE = C0 RELEASED / C1 NOT_TO_BE_RELEASED, dataset = C. Non risolto senza il repository della release esatta.
-- BDEF di I_SalesOrderTP non letta: copertura dei campi = ipotesi.
+- BDEF di I_SalesOrderTP letta nella revisione: campi creabili verificati (chiuso).
 - La tabella RETURN della BAPI non è controllata nel sorgente: gli errori di creazione non vengono mostrati né registrati (difetto di oggi, non rilievo ATC).
-- Il materiale del file è C(18) e MATNR è a 40 caratteri in S/4HANA 2025: da verificare con l'e-shop.
+- Il materiale del file è C(18) e il dominio MATNR è CHAR 40 sul sistema (letto nella revisione): da concordare con l'e-shop (D-MATNR-40).
 - Come arriva il file dell'e-shop (oggi PC locale): non verificato; senza GUI_UPLOAD serve una consegna diversa.
 - Il driver di test lo richiama senza parametri: la logica di creazione non è provata dal test.
 - Dati d'uso: SCMON/SUSG non attivi, nessun utente né frequenza letti; servono gli snapshot di Basis.
 - Release del dataset di rilascio (proxy private_cloud/on_premise) non dichiarata: corrispondenza con S4CORE 109 / SAP_BASIS 816 non verificata; l'API_STATE letto sul sistema è la fonte primaria.
 - Testi delle note 3627152 e 3578329 non letti (me.sap.com non accessibile); stato della 3627152 sul sistema non letto.
 - La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di le informazioni di sistema non è verificata.
+- Simulazione senza TESTRUN: MODIFY senza COMMIT più ROLLBACK ENTITIES da provare a runtime e da confrontare con il testrun della BAPI.
+- Materiale a 18 caratteri nel file contro Product a 40 (dominio MATNR CHAR 40 sul sistema): D-MATNR-40.
 
 ## Stima dell'impegno
 
-- **Intervallo**: 5.5-11 giorni persona (somma dei passi del piano, scelta primaria: livello A, provvisorio).
+- **Intervallo**: 5-10 giorni persona (somma dei passi del piano, scelta primaria: livello A, provvisorio).
 - **Confidenza**: bassa.
-- **Da cosa dipende**: Report di 92 righe con BAPI_SALESORDER_CREATEFROMDAT2, caricamento del file con GUI_UPLOAD e lista WRITE: la creazione passa a EML su I_SalesOrderTP la cui BDEF non è stata letta (campi e entità sono ipotesi), il caricamento diventa una app e la modalità di prova va rifatta con ROLLBACK ENTITIES; una classe di elaborazione, una app, test su ordini veri e un confronto con il vecchio report.
-- **Sintesi del piano**: Si legge la BDEF di I_SalesOrderTP e si decide come l'e-shop consegna il file; una classe ZCL_NOVA_SD_ORDUPL_PROC legge le righe e crea gli ordini con EML; una app abap2UI5 ZCL_NOVA_SD_ORDUPL_APP carica il file; parallelo in modalità di prova e dismissione.
-- Passo 1: Lettura della BDEF di I_SalesOrderTP e decisione sul canale del file dell'e-shop (0.5-1.5 giorni persona)
-- Passo 2: Creazione ordini con EML su I_SalesOrderTP al posto di BAPI_SALESORDER_CREATEFROMDAT2 (2.5-4.5 giorni persona)
+- **Da cosa dipende**: Report di 92 righe con BAPI_SALESORDER_CREATEFROMDAT2, caricamento del file con GUI_UPLOAD e lista WRITE: la creazione passa a EML su I_SalesOrderTP, la cui BDEF è letta e copre tutti i campi del file; restano la modalità di prova da rifare con ROLLBACK ENTITIES (la BAPI aveva TESTRUN, il business object no), la numerazione tardiva della posizione e il materiale di quaranta caratteri, il caricamento diventa una app; l'intervallo resta largo perché le restrizioni dinamiche si provano solo a runtime.
+- **Sintesi del piano**: Si decide il canale del file dell'e-shop e si prova la simulazione (la BDEF di I_SalesOrderTP è letta); una classe ZCL_NOVA_SD_ORDUPL_PROC legge le righe e crea gli ordini con EML; una app abap2UI5 ZCL_NOVA_SD_ORDUPL_APP carica il file; parallelo in modalità di prova e dismissione.
+- Passo 1: Decisione sul canale del file dell'e-shop e prova della simulazione con ROLLBACK ENTITIES (0.5-1 giorni persona)
+- Passo 2: Creazione ordini con EML su I_SalesOrderTP al posto di BAPI_SALESORDER_CREATEFROMDAT2 (2.5-5 giorni persona)
 - Passo 3: App abap2UI5 di caricamento file al posto di GUI_UPLOAD, schermata di selezione e lista WRITE (1.5-3 giorni persona)
-- Passo 4: Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_ORDER_UPLOAD (1-2 giorni persona)
+- Passo 4: Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_ORDER_UPLOAD (0.5-1 giorni persona)
 - **Punti aperti**:
-  - BDEF di I_SalesOrderTP non letta: entità, campi, association verso posizioni e partner sono ipotesi.
+  - BDEF di I_SalesOrderTP letta nella revisione (campi creabili verificati); restano le restrizioni dinamiche (features: instance) da provare a runtime.
   - Conflitto sul livello di BAPI_SALESORDER_CREATEFROMDAT2 non risolto: il livello B non è dimostrato.
   - Come l'e-shop consegna il file non verificato.
   - Simulazione con ROLLBACK ENTITIES non confrontata con il testrun della BAPI.
   - Firme di cl_web_http_utility, cl_abap_conv_codepage e del caricamento di file in abap2UI5 da verificare sul sistema.
-  - Un file con materiali di 18 caratteri deve essere accettato come oggi: ALPHA = IN sul materiale è un'ipotesi da provare.
+  - Un file con materiali di 18 caratteri deve essere accettato come oggi: il dominio MATNR è CHAR 40 sul sistema e Product è di quaranta caratteri (D-MATNR-40); ALPHA = IN sul materiale è un'ipotesi da provare.
   - I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.
   - La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare.

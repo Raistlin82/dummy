@@ -452,7 +452,7 @@
       },
       {
         "title": "Ragionamento",
-        "text": "**Fatti**: SKB1 e SKAT hanno C1=NOT_TO_BE_RELEASED con successori I_GLACCOUNTINCOMPANYCODE e I_GLACCOUNTTEXT (C1=RELEASED, letti sul sistema); l'ATC dà C con quick fix su entrambi i finding. La mappa campi è interamente verificata sui sorgenti DDLS, compreso il testo lungo.\n\n**Livello raggiungibile**: A, confermato. **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60), primo passo il quick fix ATC; è il caso meccanico del programma. Dipende solo da D-ABAP-CLOUD-TARGET.\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\n| Campo di oggi | Successore | Nota |\n|---|---|---|\n| SKB1-BUKRS | I_GLACCOUNTINCOMPANYCODE.CompanyCode | verificato |\n| SKB1-SAKNR | I_GLACCOUNTINCOMPANYCODE.GLAccount | verificato |\n| SKB1-XOPVW | I_GLACCOUNTINCOMPANYCODE.IsOpenItemManaged | verificato |\n| SKAT-SPRAS | I_GLACCOUNTTEXT.Language | verificato |\n| SKAT-KTOPL | I_GLACCOUNTTEXT.ChartOfAccounts | verificato |\n| SKAT-SAKNR | I_GLACCOUNTTEXT.GLAccount | verificato |\n| SKAT-TXT50 | I_GLACCOUNTTEXT.GLAccountLongName | verificato (cast txt50 as fis_txt50_skat, I_GLACCOUNTTEXT r.58); NON GLAccountName (TXT20, r.53) |\n\n**Tecnica**: On-stack livello A: quick fix ATC (migrate-custom-code), poi ATC e test unitari · Per il testo usare GLAccountLongName (TXT50), non GLAccountName (TXT20) · Dove sy-langu non fosse ammesso nel package cloud: ipotesi, lo dirà l'ATC"
+        "text": "**Fatti**: SKB1 e SKAT hanno C1=NOT_TO_BE_RELEASED con successori I_GLACCOUNTINCOMPANYCODE e I_GLACCOUNTTEXT (C1=RELEASED, letti sul sistema); l'ATC dà C con quick fix su entrambi i finding. La mappa campi è interamente verificata sui sorgenti DDLS, compreso il testo lungo.\n\n**Livello raggiungibile**: A, confermato. **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60), primo passo il quick fix ATC; è il caso meccanico del programma. Dipende solo da D-ABAP-CLOUD-TARGET.\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\n| Campo di oggi | Successore | Nota |\n|---|---|---|\n| SKB1-BUKRS | I_GLACCOUNTINCOMPANYCODE.CompanyCode | verificato |\n| SKB1-SAKNR | I_GLACCOUNTINCOMPANYCODE.GLAccount | verificato |\n| SKB1-XOPVW | I_GLACCOUNTINCOMPANYCODE.IsOpenItemManaged | verificato |\n| SKAT-SPRAS | I_GLACCOUNTTEXT.Language | verificato |\n| SKAT-KTOPL | I_GLACCOUNTTEXT.ChartOfAccounts | verificato |\n| SKAT-SAKNR | I_GLACCOUNTTEXT.GLAccount | verificato |\n| SKAT-TXT50 | I_GLACCOUNTTEXT.GLAccountLongName | verificato (cast txt50 as fis_txt50_skat, I_GLACCOUNTTEXT r.58); NON GLAccountName (TXT20, r.53) |\n\n**Tecnica**: On-stack livello A: quick fix ATC (migrate-custom-code), poi ATC e test unitari · Per il testo usare GLAccountLongName (TXT50), non GLAccountName (TXT20) · Dove sy-langu non fosse ammesso nel package cloud: ipotesi, lo dirà l'ATC\n\n**Revisione di A-02** (12/12/2026): confermato; piano confermato. SKB1 e SKAT hanno successori rilasciati con mappa interamente verificata (I_GLAccountInCompanyCode.IsOpenItemManaged, I_GLAccountText.GLAccountLongName) e quick fix ATC.\n\nRettifica dopo la revisione di A-02: nessuna, il piano è confermato.\n"
       },
       {
         "title": "Opzioni",
@@ -699,5 +699,14 @@
     ],
     "effortLowPd": 0.95,
     "effortHighPd": 1.9
+  },
+  "review": {
+    "answer": "CONFIRMED",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "2026-12-12",
+    "reason": "SKB1 e SKAT hanno successori rilasciati con mappa interamente verificata (I_GLAccountInCompanyCode.IsOpenItemManaged, I_GLAccountText.GLAccountLongName) e quick fix ATC.",
+    "toVerify": "",
+    "planVerdict": "piano confermato"
   }
 }

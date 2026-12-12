@@ -14,8 +14,8 @@
     ]
   },
   "toBe": {
-    "where": "Sullo stack, a livello A, con SELECT SUM( MatlWrhsStkQtyInMatlBaseUnit ) FROM I_MATERIALSTOCK (destinazione da confermare: valore di InventoryStockType per il libero utilizzo).",
-    "how": "Sullo stack: Native SQL sostituito da ABAP SQL su I_MATERIALSTOCK con somma filtrata per stabilimento e tipo stock; il motivo storico (Oracle lento) non vale più sul sistema S/4HANA e va comunque verificato con una prova di tempi sul volume reale (ipotesi). L'interfaccia ZIF_NOVA_MM_STOCK non cambia e resta a livello A.",
+    "where": "Sullo stack, a livello A, con SELECT SUM( MatlWrhsStkQtyInMatlBaseUnit ) FROM I_MaterialStock_2 (destinazione confermata dalla revisione; resta da provare con un test il valore di InventoryStockType per il libero utilizzo).",
+    "how": "Sullo stack: Native SQL sostituito da ABAP SQL su I_MaterialStock_2 con somma filtrata per stabilimento e tipo stock; il motivo storico (Oracle lento) non vale più sul sistema S/4HANA e va comunque verificato con una prova di tempi sul volume reale (ipotesi). L'interfaccia ZIF_NOVA_MM_STOCK non cambia e resta a livello A.",
     "when": "Dopo le decisioni comuni da cui dipende (Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso.",
     "priority": "media",
     "prerequisites": [
@@ -30,7 +30,7 @@
       "level": "A",
       "name": "Sullo stack, livello A",
       "applicable": true,
-      "summary": "Sostituire EXEC SQL con ABAP SQL su I_MATERIALSTOCK nella classe, mantenendo invariata l'interfaccia ZIF_NOVA_MM_STOCK, nel package ABAP Cloud di destinazione.",
+      "summary": "Sostituire EXEC SQL con ABAP SQL su I_MaterialStock_2 nella classe, mantenendo invariata l'interfaccia ZIF_NOVA_MM_STOCK, nel package ABAP Cloud di destinazione.",
       "pros": [
         "Elimina il Native SQL e la dipendenza da MARD",
         "L'interfaccia pubblica non cambia"
@@ -44,7 +44,7 @@
       "scores": {
         "CLEAN_CORE": {
           "score": 5,
-          "source": "Cosa dice SAP: I_MATERIALSTOCK ha C1=RELEASED sul sistema S4H e l'elemento della quantità è verificato."
+          "source": "Cosa dice SAP: I_MaterialStock_2 ha C1=RELEASED sul sistema S4H e l'elemento della quantità è verificato."
         },
         "EFFORT": {
           "score": 4,
@@ -169,11 +169,11 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Livello A sullo stack: EXEC SQL su TABL MARD → SELECT SUM( MatlWrhsStkQtyInMatlBaseUnit ) FROM I_MATERIALSTOCK. Destinazione da confermare: Valore di InventoryStockType per il libero utilizzo. Il livello B resta il ripiego ammesso on-premise."
+    "why": "Livello A sullo stack: EXEC SQL su TABL MARD → SELECT SUM( MatlWrhsStkQtyInMatlBaseUnit ) FROM I_MaterialStock_2. Destinazione confermata; da provare con un test: valore di InventoryStockType per il libero utilizzo. Il livello B resta il ripiego ammesso on-premise."
   },
   "firstVsSecond": "Il livello A batte il livello B perché elimina la dipendenza da MARD con viste rilasciate (C1=RELEASED) e dà contratti stabili negli upgrade; il livello B lascia le letture non rilasciate o richiede un wrapper. Il totale e la posizione sono calcolati dai punteggi.",
   "reversal": "La classifica cambierebbe se la verifica di «Valore di InventoryStockType per il libero utilizzo» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",
-  "reasoning": "I fatti: un rilievo Clean Core, l'uso di Native SQL (EXEC SQL) su MARD (livello C, nessun quick fix). Le fonti: l'interfaccia è già a livello A; il successore per le quantità è I_MATERIALSTOCK (C1 = RELEASED, elemento della quantità verificato) mentre I_PRODUCTSTORAGELOCATIONBASIC non ha quantità. Il livello raggiungibile è A, da confermare per il valore di InventoryStockType del libero utilizzo. La strada è sullo stack perché il dato è locale di S/4 e il motivo del Native SQL (prestazioni su Oracle, 2016) è superato dal sistema HANA dedotto, da verificare con una misura. L'app standard «Stock - Multiple Materials» non è verificata per la 2025, quindi il back to standard non è punteggiato.",
+  "reasoning": "I fatti: un rilievo Clean Core, l'uso di Native SQL (EXEC SQL) su MARD (livello C, nessun quick fix). Le fonti: l'interfaccia è già a livello A; il successore per le quantità è I_MaterialStock_2 (C1 = RELEASED, elemento della quantità verificato) mentre I_PRODUCTSTORAGELOCATIONBASIC non ha quantità. Il livello raggiungibile è A, da confermare per il valore di InventoryStockType del libero utilizzo. La strada è sullo stack perché il dato è locale di S/4 e il motivo del Native SQL (prestazioni su Oracle, 2016) è superato dal sistema HANA dedotto, da verificare con una misura. L'app standard «Stock - Multiple Materials» non è verificata per la 2025, quindi il back to standard non è punteggiato. Revisione dell'architetto (12/12/2026): confermato, livello A. I_MaterialStock_2 ha Material, Plant, InventoryStockType, InventorySpecialStockType e la quantità: nessun campo manca. Rettifica dopo la revisione: la vista I_MaterialStock citata è deprecata, il successore è I_MaterialStock_2 (rilasciato, C1) e sostituisce quella nel codice proposto; il filtro è InventoryStockType = 01 e InventorySpecialStockType vuoto (MARD contiene solo stock proprio; valore 01 ipotesi, da provare contro MARD).",
   "sap": [
     {
       "type": "NOTE",
@@ -229,7 +229,7 @@
         "kind": "TABL",
         "how": "SUM( labst ) per stabilimento con EXEC SQL (r.14-19)",
         "releaseState": "NOT_TO_BE_RELEASED (C1)",
-        "successor": "I_MATERIALSTOCK (quantità); I_PRODUCTSTORAGELOCATIONBASIC (solo chiave)",
+        "successor": "I_MaterialStock_2 (quantità); I_PRODUCTSTORAGELOCATIONBASIC (solo chiave)",
         "source": "Stato di rilascio sul sistema S4H, 12/12/2026; mappa dei campi sulle viste lette",
         "note": "Valore di InventoryStockType per il libero utilizzo: ipotesi."
       }
@@ -237,7 +237,7 @@
     "replacements": [
       {
         "from": "EXEC SQL su TABL MARD",
-        "to": "SELECT SUM( MatlWrhsStkQtyInMatlBaseUnit ) FROM I_MATERIALSTOCK",
+        "to": "SELECT SUM( MatlWrhsStkQtyInMatlBaseUnit ) FROM I_MaterialStock_2",
         "toKind": "ABAP SQL su vista CDS rilasciata",
         "releaseState": "C1 RELEASED",
         "source": "Stato di rilascio sul sistema S4H, 12/12/2026",
@@ -245,21 +245,26 @@
       }
     ],
     "technique": [
-      "Sullo stack: Native SQL sostituito da ABAP SQL su I_MATERIALSTOCK con somma filtrata per stabilimento e tipo stock; il motivo storico (Oracle lento) non vale più sul sistema S/4HANA e va comunque verificato con una prova di tempi sul volume reale (ipotesi).",
+      "Sullo stack: Native SQL sostituito da ABAP SQL su I_MaterialStock_2 con somma filtrata per stabilimento e tipo stock; il motivo storico (Oracle lento) non vale più sul sistema S/4HANA e va comunque verificato con una prova di tempi sul volume reale (ipotesi).",
       "L'interfaccia ZIF_NOVA_MM_STOCK non cambia e resta a livello A."
     ],
     "fieldMap": [
       {
-        "from": "MARD-LABST",
-        "to": "I_MATERIALSTOCK.MatlWrhsStkQtyInMatlBaseUnit (InventoryStockType = libero utilizzo)",
-        "type": "DDIC oggi: LABST (QUAN 13,3); il valore di ritorno è P 13,3",
-        "note": "elemento verificato, valore del tipo stock ('01') ipotesi"
+        "from": "MARD-WERKS",
+        "to": "I_MaterialStock_2.Plant",
+        "type": "DDIC oggi: WERKS_D (CHAR 4)",
+        "note": "verificato; definizione di I_MATERIALSTOCK_2 r.53"
       },
       {
-        "from": "MARD-WERKS",
-        "to": "I_MATERIALSTOCK.Plant",
-        "type": "DDIC oggi: WERKS_D (CHAR 4)",
-        "note": "verificato"
+        "from": "MARD-MATNR",
+        "to": "I_MaterialStock_2.Material",
+        "note": "verificato; idem r.51"
+      },
+      {
+        "from": "MARD-LABST",
+        "to": "SUM(MatlWrhsStkQtyInMatlBaseUnit) WHERE InventoryStockType = '01' AND InventorySpecialStockType = space",
+        "type": "DDIC oggi: LABST (QUAN 13,3); il valore di ritorno è P 13,3",
+        "note": "elementi verificati; valori ipotesi; idem r.67-69, r.88"
       }
     ],
     "atc": [
@@ -269,7 +274,7 @@
         "priority": 2,
         "count": 1,
         "quickFix": "no",
-        "solution": "Eliminare il blocco EXEC SQL: SELECT SUM( MatlWrhsStkQtyInMatlBaseUnit ) FROM I_MATERIALSTOCK WHERE Plant = @iv_werks AND InventoryStockType = '01' INTO @DATA(lv_total); il valore '01' è ipotesi da confermare e il tempo di risposta va misurato sul volume reale."
+        "solution": "Eliminare il blocco EXEC SQL: SELECT SUM( MatlWrhsStkQtyInMatlBaseUnit ) FROM I_MaterialStock_2 WHERE Plant = @iv_werks AND InventoryStockType = '01' INTO @DATA(lv_total); il valore '01' è ipotesi da confermare e il tempo di risposta va misurato sul volume reale."
       }
     ],
     "objectFindings": [
@@ -282,7 +287,7 @@
         "level": "C",
         "quickFix": "no",
         "code": "EXEC SQL.",
-        "solution": "Eliminare il blocco EXEC SQL: SELECT SUM( MatlWrhsStkQtyInMatlBaseUnit ) FROM I_MATERIALSTOCK WHERE Plant = @iv_werks AND InventoryStockType = '01' INTO @DATA(lv_total); il valore '01' è ipotesi da confermare e il tempo di risposta va misurato sul volume reale."
+        "solution": "Eliminare il blocco EXEC SQL: SELECT SUM( MatlWrhsStkQtyInMatlBaseUnit ) FROM I_MaterialStock_2 WHERE Plant = @iv_werks AND InventoryStockType = '01' INTO @DATA(lv_total); il valore '01' è ipotesi da confermare e il tempo di risposta va misurato sul volume reale."
       }
     ],
     "sap": [
@@ -322,7 +327,7 @@
         "scores": {
           "CLEAN_CORE": {
             "score": 5,
-            "source": "Cosa dice SAP: I_MATERIALSTOCK ha C1=RELEASED sul sistema S4H e l'elemento della quantità è verificato."
+            "source": "Cosa dice SAP: I_MaterialStock_2 ha C1=RELEASED sul sistema S4H e l'elemento della quantità è verificato."
           },
           "EFFORT": {
             "score": 4,
@@ -349,7 +354,7 @@
             "source": "Ipotesi: costo basso, proporzionale all'impegno."
           }
         },
-        "why": "Sostituire EXEC SQL con ABAP SQL su I_MATERIALSTOCK nella classe, mantenendo invariata l'interfaccia ZIF_NOVA_MM_STOCK, nel package ABAP Cloud di destinazione."
+        "why": "Sostituire EXEC SQL con ABAP SQL su I_MaterialStock_2 nella classe, mantenendo invariata l'interfaccia ZIF_NOVA_MM_STOCK, nel package ABAP Cloud di destinazione."
       },
       {
         "option": "Sullo stack, livello B",
@@ -442,11 +447,11 @@
       },
       {
         "option": "Wrapper",
-        "why": "Non serve un wrapper per ZCL_NOVA_MM_STOCK: I_MATERIALSTOCK è rilasciata e copre la quantità."
+        "why": "Non serve un wrapper per ZCL_NOVA_MM_STOCK: I_MaterialStock_2 è rilasciata e copre la quantità."
       },
       {
         "option": "Livello B",
-        "why": "Livello B per ZCL_NOVA_MM_STOCK: ripiego ammesso on-premise, non primario perché A è raggiungibile con ABAP SQL su I_MATERIALSTOCK."
+        "why": "Livello B per ZCL_NOVA_MM_STOCK: ripiego ammesso on-premise, non primario perché A è raggiungibile con ABAP SQL su I_MaterialStock_2."
       },
       {
         "option": "Ritiro",
@@ -466,8 +471,8 @@
     ],
     "verified": [
       "Sorgente di classe e interfaccia letto per intero",
-      "Stato di rilascio di MARD e I_MATERIALSTOCK sul sistema S4H",
-      "Elemento della quantità nel sorgente di I_MATERIALSTOCK",
+      "Stato di rilascio di MARD e I_MaterialStock_2 sul sistema S4H",
+      "Elemento della quantità nel sorgente di I_MaterialStock_2",
       "Rilievo ATC Clean Core con riga"
     ],
     "notVerified": [
@@ -511,7 +516,7 @@
       },
       {
         "title": "Ragionamento",
-        "text": "I fatti: un rilievo Clean Core, l'uso di Native SQL (EXEC SQL) su MARD (livello C, nessun quick fix). Le fonti: l'interfaccia è già a livello A; il successore per le quantità è I_MATERIALSTOCK (C1 = RELEASED, elemento della quantità verificato) mentre I_PRODUCTSTORAGELOCATIONBASIC non ha quantità. Il livello raggiungibile è A, da confermare per il valore di InventoryStockType del libero utilizzo. La strada è sullo stack perché il dato è locale di S/4 e il motivo del Native SQL (prestazioni su Oracle, 2016) è superato dal sistema HANA dedotto, da verificare con una misura. L'app standard «Stock - Multiple Materials» non è verificata per la 2025, quindi il back to standard non è punteggiato."
+        "text": "I fatti: un rilievo Clean Core, l'uso di Native SQL (EXEC SQL) su MARD (livello C, nessun quick fix). Le fonti: l'interfaccia è già a livello A; il successore per le quantità è I_MaterialStock_2 (C1 = RELEASED, elemento della quantità verificato) mentre I_PRODUCTSTORAGELOCATIONBASIC non ha quantità. Il livello raggiungibile è A, da confermare per il valore di InventoryStockType del libero utilizzo. La strada è sullo stack perché il dato è locale di S/4 e il motivo del Native SQL (prestazioni su Oracle, 2016) è superato dal sistema HANA dedotto, da verificare con una misura. L'app standard «Stock - Multiple Materials» non è verificata per la 2025, quindi il back to standard non è punteggiato."
       },
       {
         "title": "Dubbi",
@@ -521,7 +526,7 @@
   },
   "implementation": {
     "target": "A",
-    "summary": "Il Native SQL su MARD diventa ABAP SQL su I_MaterialStock con filtro sul tipo stock; l'interfaccia ZIF_NOVA_MM_STOCK non cambia.",
+    "summary": "Il Native SQL su MARD diventa ABAP SQL su I_MaterialStock_2 con filtro sul tipo stock; l'interfaccia ZIF_NOVA_MM_STOCK non cambia.",
     "package": {
       "name": "ZNOVA_MM_CLD",
       "languageVersion": "ABAP for Cloud Development",
@@ -544,7 +549,7 @@
     "steps": [
       {
         "n": 1,
-        "title": "Metodo ZIF_NOVA_MM_STOCK~GET_UNRESTRICTED: ABAP SQL su I_MaterialStock al posto del Native SQL",
+        "title": "Metodo ZIF_NOVA_MM_STOCK~GET_UNRESTRICTED: ABAP SQL su I_MaterialStock_2 al posto del Native SQL",
         "create": [],
         "objects": [
           "CLAS ZCL_NOVA_MM_STOCK",
@@ -564,18 +569,18 @@
         },
         "after": {
           "object": "CLAS ZCL_NOVA_MM_STOCK",
-          "code": "METHOD zif_nova_mm_stock~get_unrestricted.\n  \" il client lo gestisce ABAP SQL; stock speciale escluso come in MARD\n  SELECT SUM( MatlWrhsStkQtyInMatlBaseUnit )\n    FROM I_MaterialStock\n    WHERE Plant = @iv_werks\n      AND InventoryStockType = '01'      \" libero utilizzo: valore da confermare\n      AND InventorySpecialStockType = @space\n    INTO @DATA(lv_total).\n  rv_quantity = lv_total.\nENDMETHOD."
+          "code": "METHOD zif_nova_mm_stock~get_unrestricted.\n  \" il client lo gestisce ABAP SQL; stock speciale escluso come in MARD\n  SELECT SUM( MatlWrhsStkQtyInMatlBaseUnit )\n    FROM I_MaterialStock_2\n    WHERE Plant = @iv_werks\n      AND InventoryStockType = '01'      \" libero utilizzo: valore da confermare\n      AND InventorySpecialStockType = @space\n    INTO @DATA(lv_total).\n  rv_quantity = lv_total.\nENDMETHOD."
         },
         "fieldMap": [
           {
             "from": "MARD-LABST",
-            "to": "I_MaterialStock.MatlWrhsStkQtyInMatlBaseUnit con InventoryStockType libero utilizzo",
+            "to": "I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit con InventoryStockType libero utilizzo",
             "type": "QUAN 13,3 = QUAN 13,3; il ritorno è P 13,3",
             "note": "elemento verificato; il valore 01 è un'ipotesi"
           },
           {
             "from": "MARD-WERKS",
-            "to": "I_MaterialStock.Plant",
+            "to": "I_MaterialStock_2.Plant",
             "type": "CHAR 4 = CHAR 4",
             "note": "verificato"
           },
@@ -604,7 +609,7 @@
         "testCases": [
           {
             "case": "stabilimento con stock libero",
-            "input": "test double di I_MaterialStock con due materiali nello stabilimento 1000 e tipo stock 01",
+            "input": "test double di I_MaterialStock_2 con due materiali nello stabilimento 1000 e tipo stock 01",
             "expected": "RV_QUANTITY uguale alla somma delle due quantità",
             "compare": "stesso stabilimento con il vecchio Native SQL su MARD e con il nuovo: differenza zero"
           },
@@ -646,7 +651,7 @@
       }
     ],
     "tests": [
-      "Test unitari con CL_CDS_TEST_ENVIRONMENT per I_MaterialStock",
+      "Test unitari con CL_CDS_TEST_ENVIRONMENT per I_MaterialStock_2",
       "Confronto con MARD su due stabilimenti"
     ],
     "acceptance": [
@@ -679,5 +684,14 @@
         "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
       }
     ]
+  },
+  "review": {
+    "answer": "confermato",
+    "levelAfter": "A",
+    "route": "adeguamento on-stack a livello A (invariata)",
+    "date": "12/12/2026",
+    "reason": "MARD → I_MaterialStock_2 rilasciata, nessun campo manca; il valore del tipo stock si prova con un test",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
   }
 }

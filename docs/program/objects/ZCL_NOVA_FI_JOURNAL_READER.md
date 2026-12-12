@@ -5,7 +5,7 @@
 - **Package**: ZNOVA_FI
 - **Livello oggi → raggiungibile**: A (ATC: 0 finding Clean Core) → A
 - **Strada**: mantenimento a livello A (stato del livello raggiungibile nel registro: confirmed)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermato, 12/12/2026, Legge solo I_JournalEntry (rilasciata), 0 finding ATC; resta la prova della language version nel package cloud.
 - **Sistema e data**: S4H (S/4HANA 2025 on-premise di sviluppo, SAP_BASIS 816, S4CORE 109), letture del 12/12/2026, sola lettura; nessuna scrittura in SAP.
 
 ## Analisi funzionale
@@ -56,6 +56,10 @@ Nessuna mappa: l'unità non legge tabelle non rilasciate.
 **Tecnica**: Nessun intervento: il codice è già sul modello rilasciato
 
 **Stima dell'impegno**: 0.3-0.7 giorni persona, confidenza alta. Nessuna riscrittura: la stima copre solo il test unitario che manca, la lettura della language version e il trasporto.
+
+**Revisione di A-02** (12/12/2026): confermato; piano confermato. Legge solo I_JournalEntry (rilasciata), 0 finding ATC; resta la prova della language version nel package cloud.
+
+Rettifica dopo la revisione di A-02: nessuna, il piano è confermato.
 
 ## Opzioni
 

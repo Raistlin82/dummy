@@ -3,10 +3,12 @@
 - **Unità**: Z_CLEAN_CORE
 - **Oggetti**: CHKV Z_CLEAN_CORE
 - **Package**: ZNOVA
-- **Livello oggi → raggiungibile**: Unknown (evidenza mancante, non D) → A (to_confirm)
-- **Strada**: ricerca (decisione comune D-NOVA-TOOLS)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Livello oggi → raggiungibile**: Unknown → A (configurazione, da confermare)
+- **Strada**: verifica manuale del Basis: nessuno strumento del programma legge o misura una variante ATC
+- **Revisione A-02**: DA CONFERMARE, 12/12/2026: Variante ATC (CHKV): configurazione senza codice e senza API SAP usate; il livello A è quello di una configurazione, ma l'oggetto non è leggibile con gli strumenti di lettura né controllabile con l'ATC (oggi sconosciuto).
 - **Letture**: 12/12/2026, sola lettura (Nova ARC-1), fonti in docs/program/research/ e docs/program/estimate/ZNOVA.md
+
+> Rettifica dopo la revisione di A-02: nessuna correzione ai fatti; il piano è confermato (un passo del Basis). Il livello A è quello di una configurazione, non misurato; resta caso singolo perché nessuno strumento del programma legge o misura un oggetto CHKV.
 
 ## Analisi funzionale
 
@@ -46,6 +48,8 @@ Nessun finding Clean Core.
 
 Fatti: (1) l'oggetto CHKV non è leggibile e non è eseguibile con l'ATC: nessuna misura del livello; (2) la sola descrizione è in la descrizione della variante ATC (Basis) e nell'elenco varianti. La regola del programma è che Unknown sia un'evidenza mancante, mai un D, quindi il livello di partenza è Unknown. Il livello raggiungibile è A, ma da confermare: non usa API SAP in codice ABAP (nessun touchpoint) perché è configurazione, non un programma. Non c'è un refactoring da disegnare: la matrice non ha evidenze complete e dà ricerca, in attesa della decisione D-NOVA-TOOLS (resta come strumento del Basis, fuori dalle wave). Non è un caso singolo per un problema tecnico dell'oggetto, ma perché è configurazione del Basis e non c'è un'attività di sviluppo da portare avanti.
 - Stima (CR_ESTIMATE): il piano dà da 0,25 a 0,5 giorni persona con confidenza bassa; non cambia il livello né la strada.
+
+**Giudizio di A-02 (12/12/2026): DA CONFERMARE, livello A, piano confermato.** È configurazione senza codice e senza API SAP usate: il livello A è quello di una configurazione. L'oggetto non è leggibile con SAPRead né controllabile con l'ATC, quindi oggi è sconosciuto e resta da verificare. Punto da verificare: contenuto della variante e check attivi (SCI o ADT) e coincidenza con ABAP_CLEAN_CORE_DEVELOPMENT, impegno del Basis 0,25-0,5. Caso singolo: nessuno strumento del programma legge o misura un CHKV; la verifica è manuale.
 
 ## Opzioni
 
@@ -121,10 +125,12 @@ D-NOVA-TOOLS (strumenti del pilota Nova e controllo ATC): le unità Z_CLEAN_CORE
 - Coincidenza dei finding fra Z_CLEAN_CORE e ABAP_CLEAN_CORE_DEVELOPMENT (indicata da le informazioni di sistema): non verificata. — Eseguire l'ATC con la seconda variante su un campione e confrontare.
 - Se il package ZNOVA_TOOLS sia tra i package esclusi dal potenziale (impostazione cleancore.excludedPackages): non letto. — Chiedere al Lead/architetto A-02; incide su come l'unità è contata nel rapporto.
 
+- Punto da verificare dopo la revisione: contenuto della variante e coincidenza con ABAP_CLEAN_CORE_DEVELOPMENT. — Lettura del Basis in SCI o ADT (0,25-0,5 giornate); conferma e trade-off nel programma Clean Core in CRW_APPROVE.
+
 ## Stima dell'impegno
 
 - Impegno: da 0,25 a 0,5 giorni persona; confidenza bassa.
-- Perché: un solo controllo del Basis su un oggetto di configurazione non leggibile con gli strumenti dell'analisi; l'impegno è minimo ma il livello non è misurabile.
+- Perché: un solo controllo del Basis su un oggetto di configurazione non leggibile con gli strumenti dell'analisi; l'impegno è minimo ma il livello non è misurabile
 - Livello obiettivo del piano: A.
 
 Sintesi del piano:

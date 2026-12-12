@@ -2,7 +2,7 @@
   "effortLowPd": 0.75,
   "effortHighPd": 1.5,
   "confidence": "media",
-  "effortWhy": "una SELECT di sette righe con FOR ALL ENTRIES da riscrivere; l'incertezza è il filtro BSTYP e il significato di aperto",
+  "effortWhy": "una SELECT di sette righe con FOR ALL ENTRIES da riscrivere; l'incertezza è il significato di aperto",
   "unit": "ZCL_NOVA_MM_PURCHASING",
   "title": "Ordini d'acquisto aperti per fornitore",
   "functional": "Servizio per gli acquisti: data una lista di fornitori restituisce numero, fornitore e data degli ordini d'acquisto (BSTYP = 'F') non cancellati (LOEKZ vuoto). Chi la usa e quando non è noto (nessun chiamante statico, proprietario di business non letto, dati d'uso assenti). Impatto: il filtro «aperto» è espresso solo come «non cancellato»; non verifica consegne residue o stato: se serve il significato di «aperto» va definito con gli acquisti.",
@@ -14,7 +14,7 @@
     ]
   },
   "toBe": {
-    "where": "Sullo stack, a livello A, con I_PURCHASEORDERAPI01 (destinazione da confermare: filtro per categoria documento BSTYP nella vista I_PURCHASEORDERAPI01).",
+    "where": "Sullo stack, a livello A, con I_PURCHASEORDERAPI01 (destinazione confermata dalla revisione: il filtro per categoria è già nella vista I_PURCHASEORDERAPI01).",
     "how": "Sullo stack: SELECT da I_PURCHASEORDERAPI01 con IN o JOIN al posto di FOR ALL ENTRIES, e controllo esplicito della lista fornitori vuota. Il significato di «aperto» e il filtro BSTYP vanno confermati con gli acquisti prima di eliminare la condizione.",
     "when": "Dopo le decisioni comuni da cui dipende (Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso.",
     "priority": "media",
@@ -36,7 +36,7 @@
         "Elimina il rischio della lista fornitori vuota"
       ],
       "cons": [
-        "Il filtro BSTYP e il significato di «aperto» vanno confermati"
+        "Il significato di «aperto» va confermato con gli acquisti"
       ],
       "effort": "basso",
       "risk": "basso",
@@ -51,7 +51,7 @@
         },
         "RISK": {
           "score": 4,
-          "source": "Stima dell'analisi: rischio basso; il filtro BSTYP senza elemento è ipotesi da confermare."
+          "source": "Stima dell'analisi: rischio basso; il filtro BSTYP non serve, la vista contiene già solo ordini d'acquisto."
         },
         "BUSINESS": {
           "score": 4,
@@ -168,11 +168,11 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Livello A sullo stack: TABL EKKO → I_PURCHASEORDERAPI01. Destinazione da confermare: Filtro per categoria documento BSTYP nella vista I_PURCHASEORDERAPI01. Il livello B resta il ripiego ammesso on-premise."
+    "why": "Livello A sullo stack: TABL EKKO → I_PURCHASEORDERAPI01. Destinazione confermata: il filtro per categoria documento è già nella vista. Il livello B resta il ripiego ammesso on-premise."
   },
   "firstVsSecond": "Il livello A batte il livello B perché elimina la dipendenza da EKKO con viste rilasciate (C1=RELEASED) e dà contratti stabili negli upgrade; il livello B lascia le letture non rilasciate o richiede un wrapper. Il totale e la posizione sono calcolati dai punteggi.",
   "reversal": "La classifica cambierebbe se la verifica di «Filtro per categoria documento BSTYP nella vista I_PURCHASEORDERAPI01» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",
-  "reasoning": "I fatti: un rilievo Clean Core (SELECT con FOR ALL ENTRIES su EKKO, livello C, successore disponibile, nessun quick fix). Le fonti: EKKO ha come successore I_PURCHASEORDERAPI01 (C1 = RELEASED sul sistema); ordine, fornitore, data e codice di cancellazione sono verificati nel sorgente della vista, mentre il filtro BSTYP = 'F' non ha un elemento. Il livello raggiungibile è A, da confermare solo per il filtro BSTYP e per il significato di «aperto». La strada è sullo stack: dato transazionale locale, nessuna esigenza di utenti esterni. FOR ALL ENTRIES si sostituisce con IN o JOIN sulla vista rilasciata e risolve anche il rilievo di priorità 3 sulla lista vuota.",
+  "reasoning": "I fatti: un rilievo Clean Core (SELECT con FOR ALL ENTRIES su EKKO, livello C, successore disponibile, nessun quick fix). Le fonti: EKKO ha come successore I_PURCHASEORDERAPI01 (C1 = RELEASED sul sistema); ordine, fornitore, data e codice di cancellazione sono verificati nel sorgente della vista, mentre il filtro BSTYP = 'F' non ha un elemento. Il livello raggiungibile è A, da confermare solo per il filtro BSTYP e per il significato di «aperto». La strada è sullo stack: dato transazionale locale, nessuna esigenza di utenti esterni. FOR ALL ENTRIES si sostituisce con IN o JOIN sulla vista rilasciata e risolve anche il rilievo di priorità 3 sulla lista vuota. Revisione dell'architetto (12/12/2026): confermato, livello A. La mappa è verificata e il filtro BSTYP = 'F' non serve: la vista di base (R_PurchaseOrder) ha già PurchasingDocumentCategory = 'F'. Rettifica dopo la revisione: il gap «filtro BSTYP nella vista» è chiuso: nessuna condizione sulla categoria nel codice nuovo; destinazione confermata.",
   "sap": [
     {
       "type": "NOTE",
@@ -242,31 +242,31 @@
         "from": "EKKO-EBELN",
         "to": "I_PURCHASEORDERAPI01.PurchaseOrder",
         "type": "DDIC oggi: EBELN (CHAR 10)",
-        "note": "verificato"
+        "note": "verificato (scheda); mappa precedente della scheda"
       },
       {
         "from": "EKKO-LIFNR",
         "to": "I_PURCHASEORDERAPI01.Supplier",
         "type": "DDIC oggi: LIFNR (CHAR 10)",
-        "note": "verificato"
+        "note": "verificato (scheda); mappa precedente della scheda"
       },
       {
         "from": "EKKO-BEDAT",
         "to": "I_PURCHASEORDERAPI01.PurchaseOrderDate",
         "type": "DDIC oggi: EBDAT (DATS)",
-        "note": "verificato"
+        "note": "verificato (scheda); mappa precedente della scheda"
       },
       {
         "from": "EKKO-LOEKZ",
         "to": "I_PURCHASEORDERAPI01.PurchasingDocumentDeletionCode (alias PurchaseOrderDeletionCode)",
         "type": "DDIC oggi: ELOEK (CHAR 1)",
-        "note": "verificato"
+        "note": "verificato (scheda); mappa precedente della scheda"
       },
       {
         "from": "EKKO-BSTYP = 'F'",
-        "to": "nessun elemento PurchasingDocumentCategory nella vista",
+        "to": "nessuna condizione: la vista contiene già solo ordini d'acquisto (categoria F)",
         "type": "DDIC oggi: BSTYP (CHAR 1)",
-        "note": "ipotesi: la vista contiene già solo ordini d'acquisto; da confermare"
+        "note": "verificato; definizione di R_PURCHASEORDER r.207"
       }
     ],
     "atc": [
@@ -328,7 +328,7 @@
           },
           "RISK": {
             "score": 4,
-            "source": "Stima dell'analisi: rischio basso; il filtro BSTYP senza elemento è ipotesi da confermare."
+            "source": "Stima dell'analisi: rischio basso; il filtro BSTYP non serve, la vista contiene già solo ordini d'acquisto."
           },
           "BUSINESS": {
             "score": 4,
@@ -454,10 +454,6 @@
     "decision": "Package ABAP Cloud di destinazione e language version (le unità che aspettano solo queste decisioni vanno in wave dopo di esse)",
     "gaps": [
       {
-        "what": "Filtro per categoria documento BSTYP nella vista I_PURCHASEORDERAPI01",
-        "handling": "Leggere in ADT gli elementi della vista e confrontare il numero di ordini con la SELECT su EKKO per BSTYP = 'F' su un campione."
-      },
-      {
         "what": "Definizione di «aperto» per gli acquisti",
         "handling": "Confermare con gli acquisti se basta «non cancellato» o se servono consegne e quantità residue."
       }
@@ -466,13 +462,10 @@
       "Sorgente della classe letto per intero",
       "Stato di rilascio di EKKO e I_PURCHASEORDERAPI01 sul sistema S4H",
       "Quattro campi nel sorgente della vista",
-      "Rilievo ATC Clean Core con riga"
+      "Rilievo ATC Clean Core con riga",
+      "Filtro per categoria documento: la vista contiene già solo ordini d'acquisto (categoria F), letto sul sistema il 12/12/2026"
     ],
     "notVerified": [
-      {
-        "what": "Filtro BSTYP nella vista",
-        "how": "Elementi della vista in ADT e confronto sul numero di ordini"
-      },
       {
         "what": "Chiamanti e uso reale",
         "how": "SCMON/SUSG con Basis"
@@ -580,7 +573,7 @@
           },
           {
             "from": "EKKO-BSTYP = F",
-            "to": "nessun elemento nella vista",
+            "to": "già nella vista (solo ordini d'acquisto, categoria F)",
             "type": "CHAR 1",
             "note": "ipotesi: la vista contiene solo ordini d'acquisto; il filtro cade solo dopo il confronto dei conteggi"
           }
@@ -622,7 +615,7 @@
         ],
         "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi e conteggio degli ordini identico a EKKO con BSTYP F su un campione di fornitori",
         "risks": [
-          "il filtro BSTYP non esiste nella vista",
+          "nessuna condizione sulla categoria nel codice nuovo: la vista contiene già solo ordini d'acquisto",
           "il significato di aperto non è definito: oggi basta non cancellato"
         ],
         "effortLowPd": 0.5,
@@ -656,7 +649,7 @@
     ],
     "effortLowPd": 0.75,
     "effortHighPd": 1.5,
-    "effortWhy": "una SELECT di sette righe con FOR ALL ENTRIES da riscrivere; l'incertezza è il filtro BSTYP e il significato di aperto",
+    "effortWhy": "una SELECT di sette righe con FOR ALL ENTRIES da riscrivere; l'incertezza è il significato di aperto",
     "risks": [
       {
         "what": "la lista vuota restituiva tutti gli ordini e ora restituisce nulla",
@@ -664,7 +657,6 @@
       }
     ],
     "openPoints": [
-      "Filtro per categoria documento BSTYP nella vista: ipotesi",
       "Definizione di aperto per gli acquisti",
       "Il tipo ty_vendor_range va dichiarato nella classe: non esiste oggi",
       "I tipi EBELN, LIFNR, EBDAT sono usabili in ABAP for Cloud Development: da confermare"
@@ -679,5 +671,15 @@
         "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
       }
     ]
+  },
+  "verified": [],
+  "review": {
+    "answer": "confermato",
+    "levelAfter": "A",
+    "route": "adeguamento on-stack a livello A (invariata)",
+    "date": "12/12/2026",
+    "reason": "EKKO → I_PurchaseOrderAPI01 rilasciata con mappa verificata; il filtro per categoria è già nella vista",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
   }
 }

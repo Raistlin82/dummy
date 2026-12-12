@@ -4,8 +4,8 @@
 - **Oggetti**: PROG ZNOVA_OB_STATUS_REPAIR
 - **Package**: ZNOVA_OBSOLETE
 - **Livello oggi → raggiungibile**: C → ritiro (nessun livello obiettivo)
-- **Strada**: ANY_TO_REMOVED (candidata alla verifica nel decommissioning; segnale debole)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Strada**: ritiro, candidata alla verifica nel programma di decommissioning (nessun punteggio, nessun livello obiettivo)
+- **Revisione A-02**: RITIRO, 12/12/2026: Ritiro: candidato al decommissioning. Segnale debole (solo la data 2003); il decommissioning verifica l'uso.
 - **Letture**: 12/12/2026, sola lettura (Nova ARC-1), fonti in docs/program/research/ e docs/program/estimate/ZNOVA_OBSOLETE.md
 
 ## Analisi funzionale
@@ -64,6 +64,8 @@
 
 Fatti: (1) 2 finding Clean Core (VBAK e VBUK, entrambi C); (2) il segnale di non uso è debole: la data 2003, il nome e il package; il sorgente non dichiara dismissione; (3) la semantica potrebbe essere cambiata: VBUK in S/4HANA non è riempita alla creazione dell'ordine (fonte: SAP Learning e community, citate dal ricercatore), quindi il report potrebbe non misurare più ciò che dichiara — ipotesi, comportamento reale non letto. La sostituzione con I_SALESDOCUMENT è diretta (OverallSDProcessStatus verificato) ma serve solo se il report è usato. Strada ANY_TO_REMOVED, candidata alla verifica d'uso; senza ulteriori prove la scelta è debole.
 - Stima (CR_ESTIMATE): nessuna stima di refactoring, candidato al decommissioning.
+
+**Giudizio di A-02 (12/12/2026): RITIRO, candidata al decommissioning, nessun punteggio.** Ritiro: candidato al decommissioning. Segnale debole (solo la data 2003); il decommissioning verifica l'uso. Nessun piano di refactoring e nessun impegno di stima: ritirare costa meno che adeguare, e la verifica d'uso (SCMON e SUSG non attivi) spetta al programma di decommissioning.
 
 ## Opzioni
 

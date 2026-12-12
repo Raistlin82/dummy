@@ -154,7 +154,7 @@
       "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto."
     }
   ],
-  "reasoning": "Fatti: (1) un solo finding Clean Core (lettura di MARA, C) con successore I_PRODUCT e quick fix; (2) il segnale di non uso è debole: solo l'intestazione del 2002, il nome e il package; il sorgente non dichiara dismissione; (3) il controllo (catalogo 2002 con prefisso ACM) ha senso solo per un catalogo che oggi non sembra esistere, ma non è letto; (4) usa numeri materiale di 18 caratteri. La sostituzione con I_PRODUCT è banale ma non ha senso se il report non serve. Strada ritiro, candidata alla verifica d'uso nel decommissioning; senza ulteriori prove la scelta è debole e la decisione D-OBSOLETE-DECOM ammette di trattarla come caso da decidere con una persona.",
+  "reasoning": "Fatti: (1) un solo finding Clean Core (lettura di MARA, C) con successore I_PRODUCT e quick fix; (2) il segnale di non uso è debole: solo l'intestazione del 2002, il nome e il package; il sorgente non dichiara dismissione; (3) il controllo (catalogo 2002 con prefisso ACM) ha senso solo per un catalogo che oggi non sembra esistere, ma non è letto; (4) usa numeri materiale di 18 caratteri. La sostituzione con I_PRODUCT è banale ma non ha senso se il report non serve. Strada ritiro, candidata alla verifica d'uso nel decommissioning; senza ulteriori prove la scelta è debole e la decisione D-OBSOLETE-DECOM ammette di trattarla come caso da decidere con una persona. Dopo la revisione dell'architetto: ritiro confermato, candidata al decommissioning, senza punteggio e senza impegno di refactoring. Correzione della mappa dei campi letta sul sistema (vedi la rettifica nel dossier).",
   "unverified": [
     "Uso reale: dati d'uso non letti.",
     "Se il catalogo 2002 esiste ancora."
@@ -200,7 +200,7 @@
       {
         "from": "MARA-MATNR",
         "to": "I_PRODUCT.Product",
-        "note": "verificato; lunghezza dell'elemento non letta (MATNR è 40 in S/4HANA 2025)"
+        "note": "verificato; il dominio MATNR è di 40 caratteri sul sistema (letto): GV_SHORT di 18 caratteri tronca, il confronto del prefisso va rivisto se l'uso è confermato"
       },
       {
         "from": "MARA-BISMT",
@@ -400,7 +400,7 @@
       },
       {
         "title": "Codice e where-used",
-        "text": "**Struttura** (PROG ZNOVA_OB_MATNR_CONVERT, 27 righe): PARAMETERS P_PREFIX (ACM); SELECT matnr, bismt FROM mara WHERE bismt <> @space INTO TABLE UP TO 200 ROWS (r.16-19); LOOP: GV_SHORT (CHAR 18) = MATNR, CONCATENATE prefisso e GV_SHORT in GV_OLD (CHAR 21), confronto GV_OLD+3(18) <> BISMT e WRITE (r.21-27).\n\n**Tabelle lette**: MARA (MATNR, BISMT). **Scritte**: nessuna. **Chiamate**: nessuna. **Interfaccia**: schermata di selezione, WRITE. **Where-used**: nessun chiamante statico. **Cloni**: nessun indizio.\n\n- **Righe lette**: 27\n- **Chiamanti**: nessuno statico\n\n**Oggetti SAP usati** (stato di rilascio letto sul sistema S4H):\n\n| Oggetto | Uso | Stato | Successore | Fonte |\n|---|---|---|---|---|\n| TABL MARA | SELECT matnr, bismt (r.16) | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED | I_PRODUCT (e I_PRODUCTPROCUREMENT, I_PRODUCTQM, I_PRODUCTSALES, I_PRODUCTSTORAGE_2) | Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: MARA → I_PRODUCT — nessun conflitto |\n\n**Mappa campo per campo**:\n\n| Da | A | Nota |\n|---|---|---|\n| MARA-MATNR | I_PRODUCT.Product | verificato; lunghezza dell'elemento non letta (MATNR è 40 in S/4HANA 2025) |\n| MARA-BISMT | I_PRODUCT.ProductOldID | verificato |"
+        "text": "**Struttura** (PROG ZNOVA_OB_MATNR_CONVERT, 27 righe): PARAMETERS P_PREFIX (ACM); SELECT matnr, bismt FROM mara WHERE bismt <> @space INTO TABLE UP TO 200 ROWS (r.16-19); LOOP: GV_SHORT (CHAR 18) = MATNR, CONCATENATE prefisso e GV_SHORT in GV_OLD (CHAR 21), confronto GV_OLD+3(18) <> BISMT e WRITE (r.21-27).\n\n**Tabelle lette**: MARA (MATNR, BISMT). **Scritte**: nessuna. **Chiamate**: nessuna. **Interfaccia**: schermata di selezione, WRITE. **Where-used**: nessun chiamante statico. **Cloni**: nessun indizio.\n\n- **Righe lette**: 27\n- **Chiamanti**: nessuno statico\n\n**Oggetti SAP usati** (stato di rilascio letto sul sistema S4H):\n\n| Oggetto | Uso | Stato | Successore | Fonte |\n|---|---|---|---|---|\n| TABL MARA | SELECT matnr, bismt (r.16) | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED | I_PRODUCT (e I_PRODUCTPROCUREMENT, I_PRODUCTQM, I_PRODUCTSALES, I_PRODUCTSTORAGE_2) | Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: MARA → I_PRODUCT — nessun conflitto |\n\n**Mappa campo per campo**:\n\n| Da | A | Nota |\n|---|---|---|\n| MARA-MATNR | I_PRODUCT.Product | verificato; lunghezza dell'elemento non letta (MATNR è 40 in S/4HANA 2025) |\n| MARA-BISMT | I_PRODUCT.ProductOldID | verificato |\n\n**Mappa campo per campo dopo la revisione (letta sul sistema, 12/12/2026)**:\n\n| Da | A | Nota |\n|---|---|---|\n| MARA-MATNR | I_Product.Product | verificato; il dominio MATNR è di 40 caratteri (review/DOMA-MATNR.txt) |\n| MARA-BISMT | I_Product.ProductOldID | verificato |"
       },
       {
         "title": "Cosa dice SAP",
@@ -412,7 +412,7 @@
       },
       {
         "title": "Ragionamento",
-        "text": "Fatti: (1) un solo finding Clean Core (lettura di MARA, C) con successore I_PRODUCT e quick fix; (2) il segnale di non uso è debole: solo l'intestazione del 2002, il nome e il package; il sorgente non dichiara dismissione; (3) il controllo (catalogo 2002 con prefisso ACM) ha senso solo per un catalogo che oggi non sembra esistere, ma non è letto; (4) usa numeri materiale a 18 caratteri. La sostituzione con I_PRODUCT è banale ma non ha senso se il report non serve. Strada ANY_TO_REMOVED, candidata alla verifica d'uso nel decommissioning; senza ulteriori prove la scelta è debole e la decisione D-OBSOLETE-DECOM ammette di trattarla come caso da decidere con una persona."
+        "text": "Fatti: (1) un solo finding Clean Core (lettura di MARA, C) con successore I_PRODUCT e quick fix; (2) il segnale di non uso è debole: solo l'intestazione del 2002, il nome e il package; il sorgente non dichiara dismissione; (3) il controllo (catalogo 2002 con prefisso ACM) ha senso solo per un catalogo che oggi non sembra esistere, ma non è letto; (4) usa numeri materiale a 18 caratteri. La sostituzione con I_PRODUCT è banale ma non ha senso se il report non serve. Strada ANY_TO_REMOVED, candidata alla verifica d'uso nel decommissioning; senza ulteriori prove la scelta è debole e la decisione D-OBSOLETE-DECOM ammette di trattarla come caso da decidere con una persona.\n\n**Giudizio di A-02 (12/12/2026): RITIRO, candidata al decommissioning, nessun punteggio.** Ritiro: candidato al decommissioning. Segnale debole (solo la data 2002); il decommissioning verifica l'uso. Con il numero materiale di 40 caratteri sul sistema il confronto del prefisso va rivisto se l'uso è confermato. Nessun piano di refactoring e nessun impegno di stima: ritirare costa meno che adeguare, e la verifica d'uso (SCMON e SUSG non attivi) spetta al programma di decommissioning."
       },
       {
         "title": "Opzioni",
@@ -431,5 +431,14 @@
         "text": "- Dati d'uso reali: SCMON/SUSG non attivi (il rilievo d'uso del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.\n- Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede. — Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis.\n- Il sorgente non dichiara alcuna dismissione: il segnale di non uso è debole. — La verifica d'uso del decommissioning è condizione; in assenza di prove la strada diventa un caso da decidere con una persona.\n- Lunghezza dell'elemento Product di I_PRODUCT e impatto di MATNR a 40 caratteri sul confronto del prefisso: non letti. — Leggere la DDLS I_PRODUCT e il Simplification Item 2025."
       }
     ]
+  },
+  "review": {
+    "answer": "RITIRO",
+    "levelAfter": null,
+    "route": "ritiro, candidata alla verifica nel programma di decommissioning (nessun punteggio, nessun livello obiettivo)",
+    "date": "12/12/2026",
+    "reason": "Ritiro: candidato al decommissioning. Segnale debole (solo la data 2002); il decommissioning verifica l'uso. Con il numero materiale di 40 caratteri sul sistema il confronto del prefisso va rivisto se l'uso è confermato.",
+    "toVerify": "",
+    "planVerdict": "piano confermato"
   }
 }

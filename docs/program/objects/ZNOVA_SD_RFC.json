@@ -3,7 +3,7 @@
   "effortLowPd": 6.75,
   "effortHighPd": 14.5,
   "confidence": "bassa",
-  "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 0.75–1.5, passo 3 1–3, passo 4 4–8, passo 5 0.5–1. 3 passi di codice e 2 organizzativi; confidenza bassa.",
+  "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 0.75–1.5, passo 3 1–3, passo 4 4–8, passo 5 0.5–1. 3 passi di codice e 2 organizzativi; confidenza bassa. Assi: passi 1, 2 e 5 = 1.75–3.5; passi 3 e 4 = 5–11 (integrazione, dipende da D-RFC-INTERFACES).",
   "title": "Prezzo d'ordine esposto con funzione per l'e-shop",
   "functional": "Funzione Z_NOVA_SD_GET_ORDER_PRICE: dato un numero d'ordine restituisce valore netto, valuta e l'elenco delle condizioni di prezzo (tipo e importo per posizione). Il commento del sorgente la dichiara remote-enabled e «called by the e-shop middleware»; l'attributo RFC non è stato verificato sul sistema.\n\nChi la usa: il middleware dell'e-shop secondo il commento (consumer esterno non verificato: SM59, SMGW e log RFC non letti). Quando: a ogni richiesta di prezzo del negozio online (frequenza non letta). Impatti: un cambio di firma o di tecnologia tocca un sistema terzo; per questo la sostituzione richiede l'accordo con il consumer (D-RFC-INTERFACES). Differenza da notare: l'RFC restituisce tutte le condizioni del documento, mentre ZCL_NOVA_SD_PRICING filtra KINAK = spazio.",
   "technical": "Oggetti: FUGR ZNOVA_SD_RFC, TABL ZNOVA_S_COND. Letta: VBAK (SELECT SINGLE netwr, waerk, knumv) e KONV (SELECT … ENDSELECT su KNUMV: kposn, kschl, kwert, senza filtro KINAK e senza ORDER BY). Nessuna scrittura. ZNOVA_S_COND (stesso package). Nessun'altra dipendenza. Nessun chiamante statico (where-used statico); il consumer dichiarato (middleware e-shop) è fuori dal sistema e non visibile al where-used. ZNOVA_S_COND è usata solo da questa funzione.",
@@ -212,7 +212,7 @@
       "why": "Spiega la lettura di KONV classificata C."
     }
   ],
-  "reasoning": "Fatti: la funzione RFC legge VBAK e KONV (ATC C, priorità 2, quick fix solo sulla prima); la struttura ZNOVA_S_COND è A. Livello di partenza dell'unità C.\n\nDalle fonti: I_SalesDocument e le viste PricingElement sono rilasciate e coprono tutti i campi letti (mappe campi verificate sui DDLS). Il livello del codice interno è quindi A con sole letture rilasciate. Resta aperto il confine: la funzione è esposta via RFC a un middleware terzo e il ricercatore non ha trovato un servizio rilasciato equivalente (API_SALES_ORDER_SRV non nel dataset).\n\nConclusione: A raggiungibile, ma «to_confirm» e con impegno e rischio alti per l'impatto sull'e-shop e per la dipendenza da D-RFC-INTERFACES. Se l'accordo con il consumer non arriva, la funzione resta con letture rilasciate e l'interfaccia RFC classificata sull'asse integrazione.",
+  "reasoning": "Fatti: la funzione RFC legge VBAK e KONV (ATC C, priorità 2, quick fix solo sulla prima); la struttura ZNOVA_S_COND è A. Livello di partenza dell'unità C.\n\nDalle fonti: I_SalesDocument e le viste PricingElement sono rilasciate e coprono tutti i campi letti (mappe campi verificate sui DDLS). Il livello del codice interno è quindi A con sole letture rilasciate. Resta aperto il confine: la funzione è esposta via RFC a un middleware terzo e il ricercatore non ha trovato un servizio rilasciato equivalente (API_SALES_ORDER_SRV non nel dataset).\n\nConclusione: A raggiungibile, ma «to_confirm» e con impegno e rischio alti per l'impatto sull'e-shop e per la dipendenza da D-RFC-INTERFACES. Se l'accordo con il consumer non arriva, la funzione resta con letture rilasciate e l'interfaccia RFC classificata sull'asse integrazione.\n\nRettifica dopo la revisione: la mappa KONV era imprecisa, KNUMV non è un elemento delle viste PricingElement (la chiave è SalesDocument) e la posizione 000000 è solo nella vista di testata. Il livello A resta «da confermare»: la parte di estensione (passi 1, 2 e 5) è sicura, l'interfaccia RFC verso l'e-shop è un asse separato.",
   "unverified": [
     "Chi chiama davvero Z_NOVA_SD_GET_ORDER_PRICE (middleware e-shop) e con che frequenza",
     "Attributo remote-enabled della funzione e classificazione dell'interfaccia (nota 3690029)",
@@ -302,12 +302,12 @@
       },
       {
         "from": "VBAK-KNUMV",
-        "to": "— non esposto",
-        "note": "sparisce con le viste PricingElement"
+        "to": "— non esposto (non serve più): la chiave del documento è SalesDocument",
+        "note": "rettifica dopo la revisione: KNUMV non è un elemento delle viste PricingElement; la vista lega il documento di condizione da sola"
       },
       {
         "from": "KONV-KPOSN",
-        "to": "…SalesDocumentItem",
+        "to": "I_SalesDocItemPricingElement.SalesDocumentItem (posizioni); la posizione 000000 compare solo nella vista di testata I_SalesDocumentPricingElement",
         "note": "verificato"
       },
       {
@@ -587,7 +587,8 @@
       "ATC Z_CLEAN_CORE del 12/12/2026 sull'oggetto",
       "Stato di rilascio degli oggetti usati (API Release State del sistema S4H)",
       "Where-used statico: nessun chiamante",
-      "Campi delle viste candidate letti nei DDLS (dove indicato verificato)"
+      "Campi delle viste candidate letti nei DDLS (dove indicato verificato)",
+      "Revisione: stato di rilascio di I_SalesDocument e delle viste PricingElement riletto sul sistema (C1 rilasciata); KNUMV non è un elemento delle viste: la chiave è SalesDocument"
     ],
     "notVerified": [
       {
@@ -629,7 +630,7 @@
       "why": "l'oggetto non ha ALV, dynpro né WRITE: nessuna interfaccia da sostituire",
       "decision": "nessuna"
     },
-    "order": "Passi 1 e 2 (letture rilasciate nella funzione, firma RFC invariata) subito dopo D-ABAP-CLOUD-TARGET; passo 3 (elenco dei consumer) in parallelo e prima del 4; passo 4 solo dopo l'accordo con il proprietario dell'e-shop (D-RFC-INTERFACES); passo 5 quando il log delle chiamate RFC è a zero.",
+    "order": "Passi 1 e 2 (letture rilasciate nella funzione, firma RFC invariata) subito dopo D-ABAP-CLOUD-TARGET; passo 3 (elenco dei consumer) in parallelo e prima del 4; passo 4 solo dopo l'accordo con il proprietario dell'e-shop (D-RFC-INTERFACES); passo 5 quando il log delle chiamate RFC è a zero. Due assi nel piano: i passi 1, 2 e 5 (letture rilasciate nella funzione e chiusura, 1.75–3.5) portano l'estensione al livello A; i passi 3 e 4 (elenco dei consumer e servizio al posto della RFC, 5–11) sono l'asse integrazione e dipendono da D-RFC-INTERFACES.",
     "dependsOn": [
       "D-RFC-INTERFACES",
       "D-ABAP-CLOUD-TARGET"
@@ -681,7 +682,7 @@
           },
           {
             "from": "VBAK-KNUMV",
-            "to": "non serve più",
+            "to": "non serve più: la chiave del documento è SalesDocument",
             "type": "CHAR 10, rimosso con la variabile lv_knumv"
           },
           {
@@ -757,12 +758,12 @@
         "fieldMap": [
           {
             "from": "KONV-KNUMV",
-            "to": "non serve: filtro per SalesDocument",
+            "to": "non serve: la chiave del documento è SalesDocument (le viste PricingElement uniscono da sole per il documento di condizione)",
             "type": "CHAR 10"
           },
           {
             "from": "KONV-KPOSN",
-            "to": "I_SalesDocItemPricingElement.SalesDocumentItem (posizioni); costante 000000 per la testata",
+            "to": "I_SalesDocItemPricingElement.SalesDocumentItem (posizioni); la posizione 000000 per la testata è solo in I_SalesDocumentPricingElement",
             "type": "NUMC 6 = NUMC 6"
           },
           {
@@ -970,7 +971,8 @@
       "I tipi dell'interfaccia della funzione (NETWR_AK, WAERK, VBELN_VA) e il parametro TABLES con riga di intestazione: ammessi o no in ABAP for Cloud Development, da verificare in ADT",
       "Servizio rilasciato equivalente (API_SALES_ORDER_SRV non trovato nel dataset): se esiste va confrontato prima di creare le view entity del passo 4",
       "ZNOVA_S_COND-WAERK oggi non è riempita dal codice: decidere con il consumer se riempirla",
-      "Possibile unificazione con ZCL_NOVA_SD_PRICING (stesse condizioni, ma la classe filtra le inattive e la funzione no): non pianificata"
+      "Possibile unificazione con ZCL_NOVA_SD_PRICING (stesse condizioni, ma la classe filtra le inattive e la funzione no): non pianificata",
+      "Revisione: l'impegno del passo 3 (consumer reali della RFC da SM59 e SMGW, e se una funzione remote-enabled può stare nel package ABAP Cloud) è 1–3, ancora da confermare; fino ad allora il livello A è «da confermare» e dipende da D-RFC-INTERFACES"
     ],
     "sources": [
       {
@@ -980,6 +982,15 @@
     ],
     "effortLowPd": 6.75,
     "effortHighPd": 14.5,
-    "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 0.75–1.5, passo 3 1–3, passo 4 4–8, passo 5 0.5–1. 3 passi di codice e 2 organizzativi; confidenza bassa."
+    "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 0.75–1.5, passo 3 1–3, passo 4 4–8, passo 5 0.5–1. 3 passi di codice e 2 organizzativi; confidenza bassa. Assi: passi 1, 2 e 5 = 1.75–3.5; passi 3 e 4 = 5–11 (integrazione, dipende da D-RFC-INTERFACES)."
+  },
+  "review": {
+    "answer": "TO_CONFIRM",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "12/12/2026",
+    "reason": "Le due letture hanno successori rilasciati verificati (I_SalesDocument e le viste PricingElement, C1 rilasciate); l'interfaccia RFC verso l'e-shop è un asse separato (integrazione, nota 3690029 non letta) e dipende da D-RFC-INTERFACES.",
+    "toVerify": "Consumer reali della RFC (SM59 e SMGW, non letti) e se una funzione remote-enabled può stare nel package ABAP Cloud; l'impegno del passo 3 (1–3, nel piano) resta da confermare.",
+    "planVerdict": "piano corretto"
   }
 }

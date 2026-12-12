@@ -4,9 +4,11 @@
 - **Oggetti**: PROG ZNOVA_OB_MATNR_CONVERT
 - **Package**: ZNOVA_OBSOLETE
 - **Livello oggi → raggiungibile**: C → ritiro (nessun livello obiettivo)
-- **Strada**: ANY_TO_REMOVED (candidata alla verifica nel decommissioning; segnale debole)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Strada**: ritiro, candidata alla verifica nel programma di decommissioning (nessun punteggio, nessun livello obiettivo)
+- **Revisione A-02**: RITIRO, 12/12/2026: Ritiro: candidato al decommissioning. Segnale debole (solo la data 2002); il decommissioning verifica l'uso. Con il numero materiale di 40 caratteri sul sistema il confronto del prefisso va rivisto se l'uso è confermato.
 - **Letture**: 12/12/2026, sola lettura (Nova ARC-1), fonti in docs/program/research/ e docs/program/estimate/ZNOVA_OBSOLETE.md
+
+> Rettifica dopo la revisione di A-02: il dominio MATNR è di 40 caratteri sul sistema (conversion exit MATN1) e MARA-MATNR lo usa; GV_SHORT (CHAR 18) troncherebbe i numeri più lunghi: se l'uso fosse confermato il confronto del prefisso va rivisto. Nessun impegno di stima.
 
 ## Analisi funzionale
 
@@ -37,6 +39,13 @@
 | MARA-MATNR | I_PRODUCT.Product | verificato; lunghezza dell'elemento non letta (MATNR è 40 in S/4HANA 2025) |
 | MARA-BISMT | I_PRODUCT.ProductOldID | verificato |
 
+**Mappa campo per campo dopo la revisione (letta sul sistema, 12/12/2026)**:
+
+| Da | A | Nota |
+|---|---|---|
+| MARA-MATNR | I_Product.Product | verificato; il dominio MATNR è di 40 caratteri (review/DOMA-MATNR.txt) |
+| MARA-BISMT | I_Product.ProductOldID | verificato |
+
 ## Cosa dice SAP
 
 - **SIMPLIFICATION_ITEM** — Field Length Extension (MATNR 18 → 40 caratteri), SAP Help S/4HANA on-premise 2025.002: help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html; Simplification List 2025 (snippet) · letto il 2026-12-12. Dice: «the field length of the MATNR field on the database has been extended from 18 to 40 characters». ID dell'item 2025 e nota: non verificati (il PDF SIMPL_OP2025 non è leggibile). Perché conta: I campi a 18 caratteri troncano i material number lunghi dove il dato lascia il sistema.
@@ -59,6 +68,8 @@
 
 Fatti: (1) un solo finding Clean Core (lettura di MARA, C) con successore I_PRODUCT e quick fix; (2) il segnale di non uso è debole: solo l'intestazione del 2002, il nome e il package; il sorgente non dichiara dismissione; (3) il controllo (catalogo 2002 con prefisso ACM) ha senso solo per un catalogo che oggi non sembra esistere, ma non è letto; (4) usa numeri materiale a 18 caratteri. La sostituzione con I_PRODUCT è banale ma non ha senso se il report non serve. Strada ANY_TO_REMOVED, candidata alla verifica d'uso nel decommissioning; senza ulteriori prove la scelta è debole e la decisione D-OBSOLETE-DECOM ammette di trattarla come caso da decidere con una persona.
 - Stima (CR_ESTIMATE): nessuna stima di refactoring, candidato al decommissioning.
+
+**Giudizio di A-02 (12/12/2026): RITIRO, candidata al decommissioning, nessun punteggio.** Ritiro: candidato al decommissioning. Segnale debole (solo la data 2002); il decommissioning verifica l'uso. Con il numero materiale di 40 caratteri sul sistema il confronto del prefisso va rivisto se l'uso è confermato. Nessun piano di refactoring e nessun impegno di stima: ritirare costa meno che adeguare, e la verifica d'uso (SCMON e SUSG non attivi) spetta al programma di decommissioning.
 
 ## Opzioni
 

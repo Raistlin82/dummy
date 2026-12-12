@@ -3,10 +3,10 @@
 - **Unità**: ZNOVA_MM_MASS_CHANGE
 - **Oggetti**: PROG ZNOVA_MM_MASS_CHANGE (package ZNOVA_MM, livello di partenza B); PROG ZNOVA_MM_MASS_CHANGE_TOP (package ZNOVA_MM, livello di partenza B)
 - **Package**: ZNOVA_MM
-- **Livello oggi → raggiungibile**: B → A (da confermare)
-- **Strada**: adeguamento on-stack a livello A
+- **Livello oggi → raggiungibile dopo la revisione**: B → A (confermato)
+- **Strada dopo la revisione**: adeguamento on-stack a livello A (invariata); il livello B resta il ripiego solo se la prova in ADT fallisce
 - **Impegno (ipotesi, qualitativo)**: alto · **Rischio**: medio
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermato, 12/12/2026, ProductGroup non è in sola lettura nella definizione di I_ProductTP_2 e l'update è esposto: scrittura rilasciata al livello A, nessun campo manca
 
 _Fatti letti il 12/12/2026 sul sistema S4H (S/4HANA 2025 on-premise, SAP_BASIS 816, S4CORE 109) con Nova ARC-1 in sola lettura; fonti SAP dal ricercatore del passo. Ciò che non è nelle fonti è in «Dubbi»._
 
@@ -46,7 +46,7 @@ Variante Z_CLEAN_CORE, 12/12/2026 (output originale nel file dei rilievi del pac
 
 | Check | Messaggio | Prio | Livello | Quick fix | Riga | Codice | Soluzione progettata |
 |---|---|---|---|---|---|---|---|
-| Critical Statements | Call Transaction 'MM02' | 3 | B | no | 31 | `CALL TRANSACTION 'MM02' USING gt_bdcdata MODE 'N' UPDATE 'S'` | Per il livello A: MODIFY ENTITIES OF I_PRODUCTTP_2 con ProductGroup e COMMIT ENTITIES, leggendo failed e reported al posto di BDCMSGCOLL; da confermare la modificabilità di ProductGroup nella BDEF. Altrimenti resta livello B (batch input). |
+| Critical Statements | Call Transaction 'MM02' | 3 | B | no | 31 | `CALL TRANSACTION 'MM02' USING gt_bdcdata MODE 'N' UPDATE 'S'` | Per il livello A: MODIFY ENTITIES OF I_PRODUCTTP_2 con ProductGroup e COMMIT ENTITIES, leggendo failed e reported al posto di BDCMSGCOLL (ProductGroup è modificabile, letto nella revisione); il livello B resta il ripiego se la prova in ADT fallisce. |
 
 Rilievi non Clean Core: stringa senza elemento di testo («Test mode: no change», priorità 3) e avviso sui fusi orari del sistema S4H (cache SLIN). L'include ZNOVA_MM_MASS_CHANGE_TOP non è eseguibile da solo: segue il report padre.
 
@@ -56,6 +56,20 @@ I fatti: un solo rilievo Clean Core, il batch input con CALL TRANSACTION 'MM02' 
 
 Stima: l'impegno del piano è 3,5-7 giorni persona con confidenza bassa; non cambia il livello obiettivo né la strada.
 
+**Revisione di A-02 (12/12/2026)**: confermato, livello A. La definizione R_ProductTP (base di I_ProductTP_2, rilasciata C1) non ha ProductGroup fra i campi in sola lettura (solo creazione, modifica, ultima modifica e configurazione variante lo sono) e l'update è esposto; l'entità ha validazioni al salvataggio. Il rischio alto resta dichiarato: è un dato anagrafico.
+
+Rettifica dopo la revisione di A-02: il passo «leggere la definizione di I_ProductTP_2» è fatto e viene tolto; la BDEF è managed with unmanaged save con ETag su LastChangeDateTime: in ADT va verificato se l'EML locale richiede l'ETag; in modo di prova (P_TEST attivo) nessun MODIFY, come oggi; i messaggi vengono da REPORTED al posto di BDCMSGCOLL. Impegno 3-5,5 giorni persona (era 3,5-7).
+
+## Mappa campo per campo dopo la revisione
+
+Letta sul sistema S4H il 12/12/2026 (revisione di A-02):
+
+| Campo oggi | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| RMMG1-MATNR (P_MATNR) | I_ProductTP_2.Product (chiave, readonly:update) | verificato | definizione di R_PRODUCTTP |
+| MARA-MATKL (P_MATKL) | I_ProductTP_2.ProductGroup (modificabile) | verificato | definizione di I_PRODUCTTP_2 r.41; BDEF-R_PRODUCTTP.txt r.70-80 |
+| CALL TRANSACTION … MESSAGES INTO | FAILED/REPORTED dell'EML | pratica RAP | — |
+
 ## Opzioni
 
 Punteggi da 1 a 5 (5 il migliore: impegno, rischio e costo bassi valgono 5); nessun peso; «ipotesi» dove la fonte non è un fatto letto. Il totale lo calcola WOLF.
@@ -64,13 +78,13 @@ Punteggi da 1 a 5 (5 il migliore: impegno, rischio e costo bassi valgono 5); nes
 
 Riscrivere la modifica del gruppo merce con EML su I_PRODUCTTP_2 in una classe del package ABAP Cloud di destinazione e sostituire WRITE e schermata di selezione con la nuova interfaccia.
 
-Pro: Elimina il batch input e la dipendenza dai dynpro SAPLMGMM; Gestione esplicita di failed e reported al posto dei codici dei messaggi. Contro: Modificabilità di ProductGroup nella BDEF da confermare; Impegno alto: scrittura più nuova interfaccia. Impegno alto, rischio medio.
+Pro: Elimina il batch input e la dipendenza dai dynpro SAPLMGMM; Gestione esplicita di failed e reported al posto dei codici dei messaggi. Contro: ETag di modifica e validazioni al salvataggio da provare in ADT; Impegno alto: scrittura più nuova interfaccia. Impegno alto, rischio medio.
 
 | Criterio | Punteggio | Fonte o fatto |
 |---|---|---|
-| Livello Clean Core raggiunto | 4 | Cosa dice SAP: I_PRODUCTTP_2 è released A nel dato del ricercatore, ma BDEF e modificabilità di ProductGroup non sono lette: A da confermare. |
+| Livello Clean Core raggiunto | 4 | Cosa dice SAP: I_PRODUCTTP_2 è rilasciato (C1) sul sistema e nella definizione di base R_ProductTP ProductGroup non è fra i campi in sola lettura: il livello A è raggiungibile. |
 | Impegno | 2 | Stima dell'analisi: riscrittura della scrittura più nuova interfaccia; impegno alto. |
-| Rischio | 2 | Stima dell'analisi: scrittura su anagrafica con BDEF non letta; rischio medio. |
+| Rischio | 2 | Stima dell'analisi: scrittura su anagrafica con validazioni al salvataggio e ETag di modifica; rischio medio. |
 | Impatto sul business | 3 | Scrittura su dati anagrafici con uso e criticità non noti (ipotesi): un errore si propaga ai documenti. |
 | Dipendenze e prerequisiti | 2 | Dipendenze: decisioni comuni sulle scritture, sui report classici e sul package ABAP Cloud, tutte aperte. |
 | Sostenibilità negli upgrade | 5 | Cosa dice SAP: business object rilasciato, contratto stabile negli upgrade. |
@@ -121,7 +135,7 @@ Nessuna funzione standard identificata: non punteggiato. Nessuna funzione SAP st
 - **Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma)**: ZNOVA_MM_MASS_CHANGE scrive MARA-MATKL tramite MM02, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto.
 - **Ibrido**: ZNOVA_MM_MASS_CHANGE non ha una parte da tenere on-stack e una da portare su BTP: una sola scrittura sul dato locale MARA-MATKL.
 - **Wrapper**: Un wrapper non è la prima scelta per ZNOVA_MM_MASS_CHANGE: non esiste un successore diretto del batch input MM02 e l'analogia con I_PRODUCTTP_2 è la strada verso A; il wrapper di livello B resta il ripiego.
-- **Livello B**: Livello B per ZNOVA_MM_MASS_CHANGE: è il livello di oggi (Critical Statement CALL TRANSACTION MM02) e il ripiego ammesso on-premise; non primario perché A è raggiungibile con EML su I_PRODUCTTP_2 se la BDEF lo permette.
+- **Livello B**: Livello B per ZNOVA_MM_MASS_CHANGE: è il livello di oggi (Critical Statement CALL TRANSACTION MM02) e il ripiego ammesso on-premise; non primario perché A è raggiungibile con EML su I_PRODUCTTP_2 (ProductGroup modificabile, letto nella revisione).
 - **Interfaccia per il livello A**: Per l'interfaccia di ZNOVA_MM_MASS_CHANGE (il batch input su MM02): abap2UI5: il frontend Z2UI5 è presente sul sistema S4H ma il ramo (main o cloud) e la compatibilità con SAP_BASIS 816 non sono verificati; abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis»; progetto community MIT senza supporto SAP. Per un'app di business a uso diffuso la strada è RAP con Fiori elements. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo.
 - **Ritiro**: Nessun segnale di non uso per ZNOVA_MM_MASS_CHANGE: l'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job), i chiamanti dinamici non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro.
 
@@ -135,32 +149,28 @@ Non è un caso singolo: l'unità aspetta soltanto le decisioni comuni elencate e
 
 ## Dubbi
 
-- BDEF di I_PRODUCTTP_2 e modificabilità di ProductGroup: non lette.
-- API_STATE di I_PRODUCTTP_2 non letto sul sistema.
+- ETag di modifica e validazioni al salvataggio dell'EML locale su I_ProductTP_2: da provare in ADT con un materiale di prova.
 - Uso reale e utenti: dati d'uso assenti.
 - Ramo e compatibilità di abap2UI5 con SAP_BASIS 816: non verificati.
 
 Cosa servirebbe per verificare:
 
-- Modificabilità di ProductGroup nella BDEF di I_PRODUCTTP_2: Lettura della BDEF in ADT
-- API_STATE di I_PRODUCTTP_2: Lettura del contratto C1 in ADT
+- ETag e validazioni al salvataggio dell'EML locale: Prova in ADT con un materiale di prova
 - Utenti e criticità del report: SCMON/SUSG con Basis e intervista al team anagrafiche
 
 ## Stima dell'impegno
 
-- **Intervallo**: 3,5-7 giorni persona (somma dei passi del piano).
+- **Intervallo**: 3-5,5 giorni persona (somma dei passi del piano).
 - **Confidenza**: bassa.
-- **Da cosa dipende**: scrittura con EML al posto del batch input di undici istruzioni, un'app di interfaccia nuova e una definizione del business object non letta; l'impegno alto copre il ripiego a livello B.
+- **Da cosa dipende**: scrittura con EML al posto del batch input di undici istruzioni e un'app di interfaccia nuova; la definizione del business object è letta, restano la prova dell'ETag e il ripiego a livello B solo se fallisce.
 - **Livello obiettivo**: A, scelta primaria (da confermare dove scritto nei punti aperti).
 
 **Sintesi del piano** (scheda .json, campo implementation): Scrittura del gruppo merce con EML su I_ProductTP_2 in una classe e app abap2UI5 al posto del batch input e dei WRITE.
 
-1. Classe di scrittura: MODIFY ENTITIES su I_ProductTP_2 per il gruppo merce al posto del batch input MM02: 1,5-3 giorni persona. il batch input di undici istruzioni diventa una MODIFY ENTITIES con failed e reported, COMMIT ENTITIES e modo di prova; la definizione del business object non è letta e il test double di una scrittura EML è costoso
+1. Classe di scrittura: MODIFY ENTITIES su I_ProductTP_2 per il gruppo merce al posto del batch input MM02: 1,5-3 giorni persona. il batch input di undici istruzioni diventa una MODIFY ENTITIES con failed e reported, COMMIT ENTITIES e modo di prova; la definizione del business object è letta, resta la prova dell'ETag e il test double di una scrittura EML è costoso
 2. App abap2UI5 ZCL_NOVA_MM_MASS_CHANGE_APP al posto di PARAMETERS e WRITE: 1,5-2,5 giorni persona. una classe applicativa di circa quaranta righe con tre campi e una lista di messaggi, framework con ramo non determinato
-3. Lettura della definizione di I_ProductTP_2 e scelta del ripiego a livello B: 0,5-1,5 giorni persona. la lettura in ADT della definizione del business object e del suo stato di rilascio e, se ProductGroup non è modificabile, la decisione sul ripiego a livello B
 
 **Punti aperti**:
-- Definizione di I_ProductTP_2 e modificabilità di ProductGroup: non letta
-- Stato di rilascio di I_ProductTP_2 sul sistema: letto solo dal dataset del ricercatore
+- ETag di modifica e validazioni al salvataggio dell'EML locale su I_ProductTP_2: da provare in ADT
 - Compatibilità di abap2UI5 con SAP_BASIS 816: non verificata; Metodi e nomi del framework come nel ramo main di abap2UI5: da confrontare con la versione installata sul sistema (ramo non determinato).
-- Nome dell'entità e del tipo REPORTED nel codice proposto: ipotesi
+- Nome del tipo REPORTED nel codice proposto: ipotesi

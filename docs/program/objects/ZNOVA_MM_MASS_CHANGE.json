@@ -1,8 +1,8 @@
 {
-  "effortLowPd": 3.5,
-  "effortHighPd": 7,
+  "effortLowPd": 3,
+  "effortHighPd": 5.5,
   "confidence": "bassa",
-  "effortWhy": "scrittura con EML al posto del batch input di undici istruzioni, un'app di interfaccia nuova e una definizione del business object non letta; l'impegno alto copre il ripiego a livello B",
+  "effortWhy": "scrittura con EML al posto del batch input di undici istruzioni e un'app di interfaccia nuova; la definizione del business object è letta, restano la prova dell'ETag e il ripiego a livello B solo se fallisce",
   "unit": "ZNOVA_MM_MASS_CHANGE",
   "title": "Cambio del gruppo merce con batch input MM02",
   "functional": "Report del 2008 del team anagrafiche materiali: cambia il gruppo merce (MATKL) di un materiale eseguendo la transazione MM02 con batch input in background. È in modalità test per default (spunta p_test) e in test non cambia nulla. Chi lo usa è il team anagrafiche (dal commento del sorgente); frequenza, utenti e criticità non sono noti (nessun chiamante, dati d'uso assenti, proprietario di business non letto). Impatto: è una scrittura su dati anagrafici SAP: un errore si propaga ai documenti e alla reportistica per gruppo merce.",
@@ -14,15 +14,14 @@
     ]
   },
   "toBe": {
-    "where": "Sullo stack, a livello A, con MODIFY ENTITIES OF I_PRODUCTTP_2 (campo ProductGroup) (destinazione da confermare: bDEF di I_PRODUCTTP_2 e modificabilità di ProductGroup).",
-    "how": "Sullo stack: la scrittura del gruppo merce diventa una MODIFY ENTITIES con EML sul business object rilasciato I_PRODUCTTP_2 (se la BDEF permette di modificare ProductGroup), con gestione di failed e reported e COMMIT ENTITIES, in una classe del package ABAP Cloud di destinazione. Interfaccia: PARAMETERS e WRITE non sono ABAP Cloud; l'obiettivo A richiede una nuova interfaccia (abap2UI5 per un report interno, RAP con Fiori elements per le app di business). Se la BDEF non copre ProductGroup, il ripiego è il livello B: il batch input resta (Critical Statement B) o passa a un'API classica da verificare.",
+    "where": "Sullo stack, a livello A, con MODIFY ENTITIES OF I_PRODUCTTP_2 (campo ProductGroup) (destinazione confermata dalla revisione: ProductGroup è modificabile).",
+    "how": "Sullo stack: la scrittura del gruppo merce diventa una MODIFY ENTITIES con EML sul business object rilasciato I_PRODUCTTP_2 (ProductGroup è modificabile nella definizione letta), con gestione di failed e reported e COMMIT ENTITIES, in una classe del package ABAP Cloud di destinazione. Interfaccia: PARAMETERS e WRITE non sono ABAP Cloud; l'obiettivo A richiede una nuova interfaccia (abap2UI5 per un report interno, RAP con Fiori elements per le app di business). Il ripiego è il livello B (il batch input resta come Critical Statement) solo se la prova in ADT dell'EML fallisce.",
     "when": "Dopo le decisioni comuni da cui dipende (Strategia per le scritture dirette sui dati SAP; Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso.",
     "priority": "media",
     "prerequisites": [
       "Package ABAP Cloud di destinazione con language version «ABAP for Cloud Development»",
-      "BDEF di I_PRODUCTTP_2 e modificabilità di ProductGroup: Lettura della BDEF in ADT; se ProductGroup non è modificabile, l'unità resta a livello B con il batch input.",
-      "API_STATE di I_PRODUCTTP_2 sul sistema: Lettura del contratto C1 in ADT per confermare il rilascio sulla release 2025.",
-      "Successore diretto del batch input MM02: Nessun successore dichiarato: si tratta di una scrittura con EML sul business object; il wrapper di livello B è il ripiego."
+      "Successore diretto del batch input MM02: Nessun successore dichiarato: si tratta di una scrittura con EML sul business object; il wrapper di livello B è il ripiego.",
+      "Prova in ADT dell'ETag e delle validazioni al salvataggio di I_ProductTP_2: se l'EML fallisce, l'unità resta a livello B con il batch input."
     ]
   },
   "approaches": [
@@ -37,7 +36,7 @@
         "Gestione esplicita di failed e reported al posto dei codici dei messaggi"
       ],
       "cons": [
-        "Modificabilità di ProductGroup nella BDEF da confermare",
+        "ETag di modifica e validazioni al salvataggio da provare in ADT",
         "Impegno alto: scrittura più nuova interfaccia"
       ],
       "effort": "alto",
@@ -45,7 +44,7 @@
       "scores": {
         "CLEAN_CORE": {
           "score": 4,
-          "source": "Cosa dice SAP: I_PRODUCTTP_2 è released A nel dato del ricercatore, ma BDEF e modificabilità di ProductGroup non sono lette: A da confermare."
+          "source": "Cosa dice SAP: I_PRODUCTTP_2 è rilasciato (C1) sul sistema e nella definizione di base R_ProductTP ProductGroup non è fra i campi in sola lettura: il livello A è raggiungibile."
         },
         "EFFORT": {
           "score": 2,
@@ -53,7 +52,7 @@
         },
         "RISK": {
           "score": 2,
-          "source": "Stima dell'analisi: scrittura su anagrafica con BDEF non letta; rischio medio."
+          "source": "Stima dell'analisi: scrittura su anagrafica con validazioni al salvataggio e ETag di modifica; rischio medio."
         },
         "BUSINESS": {
           "score": 3,
@@ -171,11 +170,11 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Livello A sullo stack: CALL TRANSACTION 'MM02' con batch input → MODIFY ENTITIES OF I_PRODUCTTP_2 (campo ProductGroup). Destinazione da confermare: BDEF di I_PRODUCTTP_2 e modificabilità di ProductGroup. Il livello B resta il ripiego ammesso on-premise."
+    "why": "Livello A sullo stack: CALL TRANSACTION 'MM02' con batch input → MODIFY ENTITIES OF I_PRODUCTTP_2 (campo ProductGroup). Destinazione confermata: ProductGroup è modificabile (definizione R_ProductTP letta). Il livello B resta il ripiego ammesso on-premise."
   },
-  "firstVsSecond": "Con i pesi del metodo il livello B, che è già quello di oggi, può avere un totale più alto del livello A perché non richiede lavoro; l'analisi propone A perché il livello raggiungibile è A anche con riscrittura (regola dell'analisi). La scelta fra i due è dell'architetto, con la lettura della BDEF.",
+  "firstVsSecond": "Con i pesi del metodo il livello B, che è già quello di oggi, può avere un totale più alto del livello A perché non richiede lavoro; l'analisi propone A perché il livello raggiungibile è A anche con riscrittura (regola dell'analisi). La definizione è stata letta nella revisione: ProductGroup è modificabile, quindi la scelta di A è confermata.",
   "reversal": "La classifica cambierebbe se la verifica di «BDEF di I_PRODUCTTP_2 e modificabilità di ProductGroup» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",
-  "reasoning": "I fatti: un solo rilievo Clean Core, il batch input con CALL TRANSACTION 'MM02' (Critical Statements, priorità 3, livello B, nessun quick fix); l'ATC non trova altro. Il livello di partenza è quindi B. Le fonti: il batch input non ha un successore diretto; il business object I_PRODUCTTP_2 è rilasciato A nel dato del ricercatore (sesta tornata) e gestisce i dati prodotto, ma la BDEF non è stata letta e la modificabilità di ProductGroup è ipotesi: la destinazione A resta «da confermare». Per questo il successore è un'analogia funzionale con la BAPI_MATERIAL_SAVEDATA (non usata dal codice), non un successore dichiarato. Il livello raggiungibile è A con riscrittura (EML più nuova interfaccia), impegno alto e rischio medio; se la BDEF non copre ProductGroup l'unità resta B. La scrittura dell'anagrafica dipende dalla decisione comune sulle scritture e la lista WRITE da quella sui report classici. Il batch input è sensibile ai dynpro SAPLMGMM, quindi il ripiego B è fragile negli upgrade (ipotesi).",
+  "reasoning": "I fatti: un solo rilievo Clean Core, il batch input con CALL TRANSACTION 'MM02' (Critical Statements, priorità 3, livello B, nessun quick fix); l'ATC non trova altro. Il livello di partenza è quindi B. Le fonti: il batch input non ha un successore diretto; il business object I_PRODUCTTP_2 è rilasciato A nel dato del ricercatore (sesta tornata) e gestisce i dati prodotto, ma la BDEF non è stata letta e la modificabilità di ProductGroup è ipotesi: la destinazione A resta «da confermare». Per questo il successore è un'analogia funzionale con la BAPI_MATERIAL_SAVEDATA (non usata dal codice), non un successore dichiarato. Il livello raggiungibile è A con riscrittura (EML più nuova interfaccia), impegno alto e rischio medio; se la BDEF non copre ProductGroup l'unità resta B. La scrittura dell'anagrafica dipende dalla decisione comune sulle scritture e la lista WRITE da quella sui report classici. Il batch input è sensibile ai dynpro SAPLMGMM, quindi il ripiego B è fragile negli upgrade (ipotesi). Revisione dell'architetto (12/12/2026): confermato, livello A. La definizione R_ProductTP (base di I_ProductTP_2, rilasciata C1) non ha ProductGroup fra i campi in sola lettura (solo creazione, modifica, ultima modifica e configurazione variante lo sono) e l'update è esposto; l'entità ha validazioni al salvataggio. Il rischio alto resta dichiarato: è un dato anagrafico. Rettifica dopo la revisione: il passo «leggere la definizione di I_ProductTP_2» è fatto e viene tolto; la BDEF è managed with unmanaged save con ETag su LastChangeDateTime: in ADT va verificato se l'EML locale richiede l'ETag; in modo di prova (P_TEST attivo) nessun MODIFY, come oggi; i messaggi vengono da REPORTED al posto di BDCMSGCOLL.",
   "sap": [
     {
       "type": "NOTE",
@@ -279,26 +278,31 @@
         "toKind": "RAP business object rilasciato + EML",
         "releaseState": "released A (dato del ricercatore); API_STATE non letto sul sistema",
         "source": "Cloudification Repository (dataset on_premise), I_PRODUCTTP_2, componente LO-MD-MM, 12/12/2026",
-        "note": "BDEF non letta: la modificabilità di ProductGroup è ipotesi; è un'analogia con BAPI_MATERIAL_SAVEDATA (C, successore I_PRODUCTTP_2), che il codice non usa."
+        "note": "Definizione R_ProductTP letta: ProductGroup non è in sola lettura e l'update è esposto; I_PRODUCTTP_2 è il successore dichiarato di BAPI_MATERIAL_SAVEDATA, che il codice non usa."
       }
     ],
     "technique": [
-      "Sullo stack: la scrittura del gruppo merce diventa una MODIFY ENTITIES con EML sul business object rilasciato I_PRODUCTTP_2 (se la BDEF permette di modificare ProductGroup), con gestione di failed e reported e COMMIT ENTITIES, in una classe del package ABAP Cloud di destinazione.",
+      "Sullo stack: la scrittura del gruppo merce diventa una MODIFY ENTITIES con EML sul business object rilasciato I_PRODUCTTP_2 (ProductGroup è modificabile nella definizione letta), con gestione di failed e reported e COMMIT ENTITIES, in una classe del package ABAP Cloud di destinazione.",
       "Interfaccia: PARAMETERS e WRITE non sono ABAP Cloud; l'obiettivo A richiede una nuova interfaccia (abap2UI5 per un report interno, RAP con Fiori elements per le app di business).",
-      "Se la BDEF non copre ProductGroup, il ripiego è il livello B: il batch input resta (Critical Statement B) o passa a un'API classica da verificare."
+      "Il ripiego è il livello B (il batch input resta) solo se la prova in ADT dell'EML fallisce."
     ],
     "fieldMap": [
       {
-        "from": "MARA-MATKL (valore scritto da P_MATKL)",
-        "to": "I_PRODUCTTP_2.ProductGroup (campo della BDEF)",
-        "type": "DDIC oggi: MATKL (CHAR 9)",
-        "note": "elemento di lettura ProductGroup verificato in I_PRODUCT; la modificabilità nella BDEF di I_PRODUCTTP_2 non è letta (ipotesi)"
+        "from": "RMMG1-MATNR (P_MATNR)",
+        "to": "I_ProductTP_2.Product (chiave, readonly:update)",
+        "type": "DDIC oggi: MATNR (CHAR 40 in S/4HANA 2025)",
+        "note": "verificato; definizione di R_PRODUCTTP"
       },
       {
-        "from": "RMMG1-MATNR (P_MATNR)",
-        "to": "I_PRODUCTTP_2.Product (chiave del business object)",
-        "type": "DDIC oggi: MATNR (CHAR 40 in S/4HANA 2025)",
-        "note": "ipotesi sulla chiave; BDEF non letta"
+        "from": "MARA-MATKL (P_MATKL)",
+        "to": "I_ProductTP_2.ProductGroup (modificabile)",
+        "type": "DDIC oggi: MATKL (CHAR 9)",
+        "note": "verificato; definizione di I_PRODUCTTP_2 r.41; BDEF-R_PRODUCTTP.txt r.70-80"
+      },
+      {
+        "from": "CALL TRANSACTION … MESSAGES INTO",
+        "to": "FAILED/REPORTED dell'EML",
+        "note": "pratica RAP"
       }
     ],
     "atc": [
@@ -308,7 +312,7 @@
         "priority": 3,
         "count": 1,
         "quickFix": "no",
-        "solution": "Per il livello A: MODIFY ENTITIES OF I_PRODUCTTP_2 con ProductGroup e COMMIT ENTITIES, leggendo failed e reported al posto di BDCMSGCOLL; da confermare la modificabilità di ProductGroup nella BDEF. Altrimenti resta livello B (batch input)."
+        "solution": "Per il livello A: MODIFY ENTITIES OF I_PRODUCTTP_2 con ProductGroup e COMMIT ENTITIES, leggendo failed e reported al posto di BDCMSGCOLL (ProductGroup è modificabile, letto nella revisione); il livello B resta il ripiego se la prova in ADT fallisce."
       }
     ],
     "objectFindings": [
@@ -321,7 +325,7 @@
         "level": "B",
         "quickFix": "no",
         "code": "CALL TRANSACTION 'MM02' USING gt_bdcdata MODE 'N' UPDATE 'S'",
-        "solution": "Per il livello A: MODIFY ENTITIES OF I_PRODUCTTP_2 con ProductGroup e COMMIT ENTITIES, leggendo failed e reported al posto di BDCMSGCOLL; da confermare la modificabilità di ProductGroup nella BDEF. Altrimenti resta livello B (batch input)."
+        "solution": "Per il livello A: MODIFY ENTITIES OF I_PRODUCTTP_2 con ProductGroup e COMMIT ENTITIES, leggendo failed e reported al posto di BDCMSGCOLL (ProductGroup è modificabile, letto nella revisione); il livello B resta il ripiego se la prova in ADT fallisce."
       }
     ],
     "sap": [
@@ -379,7 +383,7 @@
         "scores": {
           "CLEAN_CORE": {
             "score": 4,
-            "source": "Cosa dice SAP: I_PRODUCTTP_2 è released A nel dato del ricercatore, ma BDEF e modificabilità di ProductGroup non sono lette: A da confermare."
+            "source": "Cosa dice SAP: I_PRODUCTTP_2 è rilasciato (C1) sul sistema e nella definizione di base R_ProductTP ProductGroup non è fra i campi in sola lettura: il livello A è raggiungibile."
           },
           "EFFORT": {
             "score": 2,
@@ -387,7 +391,7 @@
           },
           "RISK": {
             "score": 2,
-            "source": "Stima dell'analisi: scrittura su anagrafica con BDEF non letta; rischio medio."
+            "source": "Stima dell'analisi: scrittura su anagrafica con validazioni al salvataggio e ETag di modifica; rischio medio."
           },
           "BUSINESS": {
             "score": 3,
@@ -503,7 +507,7 @@
       },
       {
         "option": "Livello B",
-        "why": "Livello B per ZNOVA_MM_MASS_CHANGE: è il livello di oggi (Critical Statement CALL TRANSACTION MM02) e il ripiego ammesso on-premise; non primario perché A è raggiungibile con EML su I_PRODUCTTP_2 se la BDEF lo permette."
+        "why": "Livello B per ZNOVA_MM_MASS_CHANGE: è il livello di oggi (Critical Statement CALL TRANSACTION MM02) e il ripiego ammesso on-premise; non primario perché A è raggiungibile con EML su I_PRODUCTTP_2 (ProductGroup modificabile, letto nella revisione)."
       },
       {
         "option": "Interfaccia per il livello A",
@@ -517,32 +521,25 @@
     "decision": "Strategia per le scritture dirette sui dati SAP; Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version (le unità che aspettano solo queste decisioni vanno in wave dopo di esse)",
     "gaps": [
       {
-        "what": "BDEF di I_PRODUCTTP_2 e modificabilità di ProductGroup",
-        "handling": "Lettura della BDEF in ADT; se ProductGroup non è modificabile, l'unità resta a livello B con il batch input."
-      },
-      {
-        "what": "API_STATE di I_PRODUCTTP_2 sul sistema",
-        "handling": "Lettura del contratto C1 in ADT per confermare il rilascio sulla release 2025."
+        "what": "ETag e validazioni al salvataggio dell'EML locale su I_ProductTP_2",
+        "handling": "Prova in ADT con un materiale di prova; se serve l'ETag, leggerlo prima della modifica."
       },
       {
         "what": "Successore diretto del batch input MM02",
-        "handling": "Nessun successore dichiarato: si tratta di una scrittura con EML sul business object; il wrapper di livello B è il ripiego."
+        "handling": "Nessun successore dichiarato: si tratta di una scrittura con EML sul business object rilasciato; il wrapper di livello B è il ripiego."
       }
     ],
     "verified": [
       "Sorgente del report e dell'include letto per intero",
       "Rilievo ATC Clean Core con riga",
       "Stato di rilascio di BDCDATA e BDCMSGCOLL sul sistema S4H",
-      "I_PRODUCTTP_2 released A nel dato del ricercatore"
+      "I_PRODUCTTP_2 released A nel dato del ricercatore",
+      "Definizione R_ProductTP letta: ProductGroup non è in sola lettura e l'update è esposto da I_ProductTP_2 (C1 rilasciato)"
     ],
     "notVerified": [
       {
-        "what": "Modificabilità di ProductGroup nella BDEF di I_PRODUCTTP_2",
-        "how": "Lettura della BDEF in ADT"
-      },
-      {
-        "what": "API_STATE di I_PRODUCTTP_2",
-        "how": "Lettura del contratto C1 in ADT"
+        "what": "ETag e validazioni al salvataggio dell'EML locale",
+        "how": "Prova in ADT con un materiale di prova"
       },
       {
         "what": "Utenti e criticità del report",
@@ -610,7 +607,7 @@
       "why": "abap2UI5 per un report interno; decisione sui report classici e sulle scritture aperte.",
       "decision": "D-CLASSIC-REPORT-UI"
     },
-    "order": "1) lettura della definizione del business object; 2) classe di scrittura; 3) app; 4) parallelo e ritiro del vecchio report.",
+    "order": "1) classe di scrittura con EML; 2) app; 3) parallelo e ritiro del vecchio report.",
     "dependsOn": [
       "D-ABAP-CLOUD-TARGET",
       "D-WRITE-API",
@@ -618,9 +615,9 @@
     ],
     "prerequisites": [
       "Package ABAP Cloud ZNOVA_MM_CLD (nome da decidere)",
-      "Definizione di I_ProductTP_2 letta in ADT",
       "abap2UI5 installato e configurato per la produzione da Basis (attività preliminare una volta per sistema, fuori dall'unità)",
-      "Mandante di prova con materiali modificabili"
+      "Mandante di prova con materiali modificabili",
+      "Prova in ADT dell'ETag richiesto dall'EML locale su I_ProductTP_2"
     ],
     "steps": [
       {
@@ -661,20 +658,20 @@
         },
         "after": {
           "object": "CLAS ZCL_NOVA_MM_PRODUCT_WRITER",
-          "code": "CLASS zcl_nova_mm_product_writer DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES ty_messages TYPE STANDARD TABLE OF string WITH EMPTY KEY.\n    METHODS change_product_group\n      IMPORTING iv_product TYPE matnr\n                iv_group   TYPE matkl\n                iv_test    TYPE abap_bool\n      RETURNING VALUE(rt_messages) TYPE ty_messages.\nENDCLASS.\n\nCLASS zcl_nova_mm_product_writer IMPLEMENTATION.\n  METHOD change_product_group.\n    \" entità e nomi dei campi da confermare con la definizione del business object (non letta)\n    MODIFY ENTITIES OF I_ProductTP_2\n      ENTITY Product\n        UPDATE FIELDS ( ProductGroup )\n        WITH VALUE #( ( Product = iv_product ProductGroup = iv_group ) )\n      FAILED   DATA(ls_failed)\n      REPORTED DATA(ls_reported).\n    IF ls_failed IS NOT INITIAL OR iv_test = abap_true.\n      ROLLBACK ENTITIES.\n    ELSE.\n      COMMIT ENTITIES RESPONSE OF I_ProductTP_2\n        FAILED DATA(ls_commit_failed) REPORTED DATA(ls_commit_reported).\n    ENDIF.\n    LOOP AT ls_reported-product INTO DATA(ls_msg).\n      APPEND ls_msg-%msg->if_message~get_text( ) TO rt_messages.\n    ENDLOOP.\n  ENDMETHOD.\nENDCLASS."
+          "code": "CLASS zcl_nova_mm_product_writer DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES ty_messages TYPE STANDARD TABLE OF string WITH EMPTY KEY.\n    METHODS change_product_group\n      IMPORTING iv_product TYPE matnr\n                iv_group   TYPE matkl\n                iv_test    TYPE abap_bool\n      RETURNING VALUE(rt_messages) TYPE ty_messages.\nENDCLASS.\n\nCLASS zcl_nova_mm_product_writer IMPLEMENTATION.\n  METHOD change_product_group.\n    IF iv_test = abap_true.\n      RETURN.   \" modo di prova: nessuna MODIFY, come oggi\n    ENDIF.\n    \" entità Product e campo ProductGroup letti nella definizione R_ProductTP; ETag da verificare in ADT\n    MODIFY ENTITIES OF I_ProductTP_2\n      ENTITY Product\n        UPDATE FIELDS ( ProductGroup )\n        WITH VALUE #( ( Product = iv_product ProductGroup = iv_group ) )\n      FAILED   DATA(ls_failed)\n      REPORTED DATA(ls_reported).\n    IF ls_failed IS INITIAL.\n      COMMIT ENTITIES RESPONSE OF I_ProductTP_2\n        FAILED DATA(ls_commit_failed) REPORTED DATA(ls_commit_reported).\n    ENDIF.\n    LOOP AT ls_reported-product INTO DATA(ls_msg).\n      APPEND ls_msg-%msg->if_message~get_text( ) TO rt_messages.\n    ENDLOOP.\n  ENDMETHOD.\nENDCLASS."
         },
         "fieldMap": [
           {
             "from": "RMMG1-MATNR (P_MATNR)",
             "to": "I_ProductTP_2.Product (chiave dell'entità)",
             "type": "MATNR CHAR 40 = CHAR 40",
-            "note": "ipotesi: definizione del business object non letta"
+            "note": "verificato nella definizione R_ProductTP (chiave solo in creazione)"
           },
           {
             "from": "MARA-MATKL (valore scritto da P_MATKL)",
             "to": "I_ProductTP_2.ProductGroup",
             "type": "MATKL CHAR 9 = CHAR 9",
-            "note": "lettura di ProductGroup verificata in I_Product; modificabilità non letta"
+            "note": "verificato in I_Product e nella definizione R_ProductTP: modificabile"
           },
           {
             "from": "GS_MESSAGE-MSGTYP / MSGID / MSGNR (BDCMSGCOLL)",
@@ -683,7 +680,7 @@
             "note": "il messaggio non è più identificato da classe e numero"
           }
         ],
-        "authorization": "Le autorizzazioni del materiale le applica il business object (controllo di autorizzazione della sua definizione, non letta); oggi le applica la transazione MM02 all'utente del batch input.",
+        "authorization": "Le autorizzazioni del materiale le applica il business object (controllo della sua definizione, da verificare in ADT); oggi le applica la transazione MM02 all'utente del batch input.",
         "performance": "Una MODIFY ENTITIES per materiale; se il report passa a molti materiali, raggruppare in una sola chiamata con più righe.",
         "ui": {
           "today": "Schermata di selezione con PARAMETERS, casella di prova e lista WRITE dei messaggi",
@@ -714,12 +711,12 @@
         ],
         "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi sulla classe e modifica reale su un materiale di prova del mandante di test",
         "risks": [
-          "la definizione di I_ProductTP_2 può non permettere di modificare ProductGroup",
+          "l'EML locale può richiedere l'ETag di modifica (etag master su LastChangeDateTime) o scattare le validazioni al salvataggio",
           "la versione del business object cambia con gli aggiornamenti: nome entità e campi da rileggere"
         ],
         "effortLowPd": 1.5,
         "effortHighPd": 3,
-        "effortWhy": "il batch input di undici istruzioni diventa una MODIFY ENTITIES con failed e reported, COMMIT ENTITIES e modo di prova; la definizione del business object non è letta e il test double di una scrittura EML è costoso"
+        "effortWhy": "il batch input di undici istruzioni diventa una MODIFY ENTITIES con failed e reported, COMMIT ENTITIES e modo di prova; la definizione del business object è letta, resta la prova dell'ETag e il test double di una scrittura EML è costoso"
       },
       {
         "n": 2,
@@ -788,20 +785,6 @@
         "effortLowPd": 1.5,
         "effortHighPd": 2.5,
         "effortWhy": "una classe applicativa di circa quaranta righe con tre campi e una lista di messaggi, framework con ramo non determinato"
-      },
-      {
-        "n": 3,
-        "kind": "ORGANISATIONAL",
-        "title": "Lettura della definizione di I_ProductTP_2 e scelta del ripiego a livello B",
-        "change": "Leggere in ADT la definizione di I_ProductTP_2 e il suo contratto C1: entità, campi modificabili, autorizzazioni; se ProductGroup non si può modificare, restare a livello B con il batch input o con un'API classica da verificare; poi parallelo con il vecchio report e ritiro di ZNOVA_MM_MASS_CHANGE.",
-        "check": "Definizione letta, campo ProductGroup confermato modificabile e prova su un materiale di test",
-        "risks": [
-          "se il business object non copre ProductGroup l'unità resta a livello B"
-        ],
-        "effortLowPd": 0.5,
-        "effortHighPd": 1.5,
-        "effortWhy": "la lettura in ADT della definizione del business object e del suo stato di rilascio e, se ProductGroup non è modificabile, la decisione sul ripiego a livello B",
-        "objects": []
       }
     ],
     "tests": [
@@ -814,9 +797,9 @@
       "Gruppo merce modificato su un materiale di prova",
       "Modo di prova senza modifiche"
     ],
-    "effortLowPd": 3.5,
-    "effortHighPd": 7,
-    "effortWhy": "scrittura con EML al posto del batch input di undici istruzioni, un'app di interfaccia nuova e una definizione del business object non letta; l'impegno alto copre il ripiego a livello B",
+    "effortLowPd": 3,
+    "effortHighPd": 5.5,
+    "effortWhy": "scrittura con EML al posto del batch input di undici istruzioni e un'app di interfaccia nuova; la definizione del business object è letta, restano la prova dell'ETag e il ripiego a livello B solo se fallisce",
     "risks": [
       {
         "what": "ProductGroup non è modificabile nel business object",
@@ -828,10 +811,9 @@
       }
     ],
     "openPoints": [
-      "Definizione di I_ProductTP_2 e modificabilità di ProductGroup: non letta",
-      "Stato di rilascio di I_ProductTP_2 sul sistema: letto solo dal dataset del ricercatore",
+      "ETag di modifica e validazioni al salvataggio dell'EML locale su I_ProductTP_2: da provare in ADT",
       "Compatibilità di abap2UI5 con SAP_BASIS 816: non verificata; Metodi e nomi del framework come nel ramo main di abap2UI5: da confrontare con la versione installata sul sistema (ramo non determinato).",
-      "Nome dell'entità e del tipo REPORTED nel codice proposto: ipotesi"
+      "Nome del tipo REPORTED nel codice proposto: ipotesi"
     ],
     "sources": [
       {
@@ -843,5 +825,18 @@
         "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
       }
     ]
+  },
+  "verified": [
+    "ETag e validazioni al salvataggio dell'EML locale (Prova in ADT)",
+    "Utenti e criticità del report (SCMON/SUSG con Basis)"
+  ],
+  "review": {
+    "answer": "confermato",
+    "levelAfter": "A",
+    "route": "adeguamento on-stack a livello A (invariata); il livello B resta il ripiego solo se la prova in ADT fallisce",
+    "date": "12/12/2026",
+    "reason": "ProductGroup non è in sola lettura nella definizione di I_ProductTP_2 e l'update è esposto: scrittura rilasciata al livello A, nessun campo manca",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
   }
 }

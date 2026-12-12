@@ -122,7 +122,7 @@
   },
   "firstVsSecond": "Il livello B perderebbe: sostituisce solo le SELECT e lascia la lista WRITE fuori da ABAP Cloud, mentre le viste I_SalesDocument e I_SalesDocumentItem permettono già il livello A; il side-by-side su SAP BTP aggiungerebbe una piattaforma per una lista interna di ordini.",
   "reversal": "Se i valori di stato delle viste non coincidono con quelli di VBUK e VBUP, la query va rivista; se il package ABAP Cloud non viene approvato, si ripiega sul livello B.",
-  "reasoning": "VBUK e VBUP non hanno un successore diretto, ma gli stati sono elementi verificati di I_SalesDocument e I_SalesDocumentItem: il livello A è raggiungibile sullo stack.",
+  "reasoning": "VBUK e VBUP non hanno un successore diretto, ma gli stati sono elementi verificati di I_SalesDocument e I_SalesDocumentItem: il livello A è raggiungibile sullo stack. Revisione dopo il confronto con l'architetto (12/12/2026): confermato il livello A sullo stack: gli stati complessivi e di posizione sono elementi di I_SalesDocument e I_SalesDocumentItem e la mappa è verificata; cambia solo la distribuzione dell'impegno fra i passi, a totale invariato.",
   "sap": [
     {
       "type": "CR",
@@ -285,61 +285,61 @@
         "from": "VBAK-VBELN",
         "to": "I_SalesDocument.SalesDocument",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBAK-ERDAT",
         "to": "I_SalesDocument.CreationDate",
         "type": "data",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBAK-KUNNR",
         "to": "I_SalesDocument.SoldToParty",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBAK-VKORG",
         "to": "I_SalesDocument.SalesOrganization",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBUK-VBELN",
         "to": "I_SalesDocument.SalesDocument",
         "type": "tipo non letto",
-        "note": "la testata e lo stato sono nella stessa vista"
+        "note": "la testata e lo stato sono nella stessa vista; riletta dopo la revisione"
       },
       {
         "from": "VBUK-GBSTK",
         "to": "I_SalesDocument.OverallSDProcessStatus",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBUK-LFSTK",
         "to": "I_SalesDocument.OverallDeliveryStatus",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBUP-VBELN",
         "to": "I_SalesDocumentItem.SalesDocument",
         "type": "tipo non letto",
-        "note": "verificato: SalesDocument è la chiave della vista di posizione (vbap.vbeln as SalesDocument, r.238)"
+        "note": "verificato: SalesDocument è la chiave della vista di posizione (vbap.vbeln as SalesDocument, r.238); riletta dopo la revisione"
       },
       {
         "from": "VBUP-POSNR",
         "to": "I_SalesDocumentItem.SalesDocumentItem",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBUP-GBSTA",
         "to": "I_SalesDocumentItem.SDProcessStatus",
         "type": "tipo non letto",
-        "note": "verificato; il codice filtra GBSTA diverso da C"
+        "note": "verificato; il codice filtra GBSTA diverso da C; riletta dopo la revisione"
       }
     ],
     "atc": [
@@ -822,8 +822,8 @@
         ],
         "check": "ATC Clean Core a zero rilievi sulla classe; test unitari verdi con test double delle due viste.",
         "effortPd": [
-          1,
-          1.5
+          0.5,
+          1
         ],
         "effortWhy": "Tre SELECT e un ciclo di 27 righe diventano una SELECT di 15 righe con join e COUNT, mappa di 10 campi letta nei sorgenti delle viste, un test double con tre casi sugli stati.",
         "risks": [
@@ -907,8 +907,8 @@
         ],
         "check": "ATC Clean Core a zero rilievi sulla classe app; prova manuale dei due casi.",
         "effortPd": [
-          1,
-          2
+          1.5,
+          2.5
         ],
         "effortWhy": "Una classe app di circa 50 righe con due campi, un evento e una tabella a sei colonne; il margine alto copre la firma della libreria del ramo installato.",
         "risks": [
@@ -984,5 +984,14 @@
     "effortLowPd": 2.5,
     "effortHighPd": 4.5,
     "effortWhy": "Report di 51 righe con tre SELECT (due FOR ALL ENTRIES) e un ciclo che conta le posizioni aperte: diventano una SELECT con LEFT OUTER JOIN e COUNT; una classe dati e una app abap2UI5, test double con tre casi sugli stati."
+  },
+  "review": {
+    "answer": "confermato",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "12/12/2026",
+    "reason": "Gli stati di VBAK, VBUK e VBUP si leggono dalla testata I_SalesDocument e dalla posizione I_SalesDocumentItem (gli stati stanno nelle tabelle di testata e di posizione): la mappa dei dieci campi è verificata.",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
   }
 }

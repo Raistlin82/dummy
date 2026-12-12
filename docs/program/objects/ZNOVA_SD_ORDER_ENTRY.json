@@ -3,10 +3,10 @@
   "effortLowPd": 1.9,
   "effortHighPd": 3.5,
   "confidence": "media",
-  "effortWhy": "Report di 38 righe con una SELECT SINGLE su tre campi, mappa interamente letta nel sorgente della vista; il dynpro 100 non è stato letto e la schermata va rifatta come app: il margine alto copre il layout del dynpro e la verifica di una app standard.",
+  "effortWhy": "Report di 38 righe con una SELECT SINGLE su tre campi, mappa interamente letta nel sorgente della vista; il layout del dynpro 100 non è leggibile con gli strumenti (lo strumento di lettura non legge i dynpro) e la schermata va rifatta come app: il margine alto copre il layout del dynpro e la verifica di una app standard.",
   "title": "Visualizzazione rapida di un ordine cliente (dynpro 100)",
   "functional": "Programma del call center per vedere in pochi secondi un ordine cliente: dato il numero mostra il cliente, il valore netto e la valuta. Non crea né modifica ordini, nonostante il nome.",
-  "technical": "Report ZNOVA_SD_ORDER_ENTRY con un dynpro (schermata 100, non letta). Un modulo di output legge VBAK con SELECT SINGLE (cliente, valore netto, valuta); un modulo di input gestisce i comandi di uscita. Solo lettura. Nessun chiamante statico e nessun richiamo dal driver di test.",
+  "technical": "Report ZNOVA_SD_ORDER_ENTRY con un dynpro (schermata 100: campi gv_vbeln, gv_kunnr, gv_netwr, gv_waerk letti nel report; layout non leggibile con gli strumenti). Un modulo di output legge VBAK con SELECT SINGLE (cliente, valore netto, valuta); un modulo di input gestisce i comandi di uscita. Solo lettura. Nessun chiamante statico e nessun richiamo dal driver di test.",
   "asIs": {
     "why": "Il livello è C perché legge direttamente VBAK, tabella standard non rilasciata, che ha il successore I_SALESDOCUMENT.",
     "findings": [
@@ -19,7 +19,7 @@
     "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud.",
     "priority": "bassa",
     "prerequisites": [
-      "Lettura del dynpro 100",
+      "Lettura del layout del dynpro 100",
       "Decisione comune sull'interfaccia dei report classici",
       "Package ABAP Cloud di destinazione approvato"
     ]
@@ -34,7 +34,7 @@
         "Sola lettura: rischio basso"
       ],
       "cons": [
-        "Il dynpro 100 non è letto: la schermata va ricostruita",
+        "Il layout del dynpro 100 non è leggibile con gli strumenti: la schermata va ricostruita",
         "Serve una interfaccia nuova per il livello A"
       ],
       "effort": "medio",
@@ -46,11 +46,11 @@
         },
         "EFFORT": {
           "score": 3,
-          "source": "Impegno medio (estimate): una sola SELECT da cambiare ma la schermata va ricostruita (dynpro 100 non letto); poche righe di logica."
+          "source": "Impegno medio (estimate): una sola SELECT da cambiare ma la schermata va ricostruita (layout del dynpro 100 non leggibile con gli strumenti); poche righe di logica."
         },
         "RISK": {
           "score": 4,
-          "source": "Rischio basso (estimate): sola lettura, tre campi con mappa verificata; il layout del dynpro da confrontare è non letto."
+          "source": "Rischio basso (estimate): sola lettura, tre campi con mappa verificata; il layout del dynpro da confrontare è non leggibile con gli strumenti."
         },
         "BUSINESS": {
           "score": 4,
@@ -122,7 +122,7 @@
   },
   "firstVsSecond": "Il livello B perderebbe: cambia solo la SELECT e lascia il dynpro 100 fuori da ABAP Cloud, mentre I_SalesDocument già permette il livello A; il side-by-side su SAP BTP sposterebbe in un'altra piattaforma una schermata di sola lettura di VBAK.",
   "reversal": "Se un'app standard di visualizzazione ordine copre il bisogno del call center con parità verificata, si passa al ritorno allo standard e ZNOVA_SD_ORDER_ENTRY va al decommissioning; se il package ABAP Cloud non viene approvato, si ripiega sul livello B.",
-  "reasoning": "I tre campi letti da VBAK hanno un elemento verificato in I_SalesDocument, quindi il livello A è raggiungibile sullo stack.",
+  "reasoning": "I tre campi letti da VBAK hanno un elemento verificato in I_SalesDocument, quindi il livello A è raggiungibile sullo stack. Revisione dopo il confronto con l'architetto (12/12/2026): confermato il livello A sullo stack. Il programma è ora letto con gli include (CALL SCREEN 100; il modulo di output legge kunnr, netwr, waerk da VBAK; campi gv_vbeln, gv_kunnr, gv_netwr, gv_waerk); resta non leggibile solo il layout del dynpro, perché lo strumento di lettura non legge i dynpro: il primo passo si riduce al layout e alla verifica di un'app standard.",
   "sap": [
     {
       "type": "CR",
@@ -198,7 +198,7 @@
     }
   ],
   "unverified": [
-    "Il dynpro 100 non è stato letto.",
+    "Il layout del dynpro 100 non è leggibile con gli strumenti (lo strumento di lettura non legge i dynpro); il report è letto con gli include.",
     "Una app standard equivalente non è stata verificata.",
     "Utenti e uso reale non noti."
   ],
@@ -213,7 +213,7 @@
   ],
   "solution": {
     "code": {
-      "text": "PROG ZNOVA_SD_ORDER_ENTRY con dynpro 100 (definizione non letta). Un modulo di output legge VBAK (KUNNR, NETWR, WAERK con SELECT SINGLE per VBELN) e mostra i campi; il modulo di input gestisce BACK, EXIT, CANC. Solo lettura, nessuna scrittura né chiamata di funzione.",
+      "text": "PROG ZNOVA_SD_ORDER_ENTRY con dynpro 100 (layout non leggibile con gli strumenti; campi gv_vbeln, gv_kunnr, gv_netwr, gv_waerk letti nel report). Un modulo di output legge VBAK (KUNNR, NETWR, WAERK con SELECT SINGLE per VBELN) e mostra i campi; il modulo di input gestisce BACK, EXIT, CANC. Solo lettura, nessuna scrittura né chiamata di funzione.",
       "lines": 38,
       "callers": [
         "where-used statico (SAPNavigate references, 12/12/2026): nessun riferimento esterno, nessun chiamante fuori dai package ZNOVA*",
@@ -250,25 +250,25 @@
         "from": "VBAK-VBELN",
         "to": "I_SalesDocument.SalesDocument",
         "type": "tipo non letto",
-        "note": "verificato (vbeln as SalesDocument)"
+        "note": "verificato (vbeln as SalesDocument); riletta dopo la revisione"
       },
       {
         "from": "VBAK-KUNNR",
         "to": "I_SalesDocument.SoldToParty",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBAK-NETWR",
         "to": "I_SalesDocument.TotalNetAmount",
         "type": "importo; tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBAK-WAERK",
         "to": "I_SalesDocument.TransactionCurrency",
         "type": "valuta; tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       }
     ],
     "atc": [
@@ -379,11 +379,11 @@
           },
           "EFFORT": {
             "score": 3,
-            "source": "Impegno medio (estimate): una sola SELECT da cambiare ma la schermata va ricostruita (dynpro 100 non letto); poche righe di logica."
+            "source": "Impegno medio (estimate): una sola SELECT da cambiare ma la schermata va ricostruita (layout del dynpro 100 non leggibile con gli strumenti); poche righe di logica."
           },
           "RISK": {
             "score": 4,
-            "source": "Rischio basso (estimate): sola lettura, tre campi con mappa verificata; il layout del dynpro da confrontare è non letto."
+            "source": "Rischio basso (estimate): sola lettura, tre campi con mappa verificata; il layout del dynpro da confrontare è non leggibile con gli strumenti."
           },
           "BUSINESS": {
             "score": 4,
@@ -512,12 +512,12 @@
     "decision": "Interfaccia dei report classici e package ABAP Cloud di destinazione",
     "gaps": [
       {
-        "what": "Dynpro 100 non letto",
+        "what": "Layout del dynpro 100 non leggibile con gli strumenti",
         "handling": "Leggerlo in ADT prima di progettare l'interfaccia sostitutiva."
       }
     ],
     "verified": [
-      "Sorgente di ZNOVA_SD_ORDER_ENTRY letto per intero dalla copia locale (PROG ZNOVA_SD_ORDER_ENTRY, 38 righe lette per intero dalla copia locale; dynpro 100 non letto).",
+      "Sorgente di ZNOVA_SD_ORDER_ENTRY letto per intero dalla copia locale (PROG ZNOVA_SD_ORDER_ENTRY, 38 righe lette per intero dalla copia locale; layout del dynpro 100 non leggibile con gli strumenti; programma riletto con gli include).",
       "ATC con la variante Z_CLEAN_CORE eseguita il 12/12/2026, variante richiesta, esecuzione completa e senza troncamenti: i rilievi riportati sono quelli letti.",
       "Stato di rilascio delle tabelle e dei successori letto sul sistema S4H (contratti C0, C1, C3 dove presenti) il 12/12/2026.",
       "Elementi di I_SalesDocument trovati nel sorgente della vista (SalesDocument, SoldToParty, TotalNetAmount, TransactionCurrency)."
@@ -536,7 +536,7 @@
         "how": "Leggere la nota in SNOTE sul sistema e il Cloudification Repository della release esatta."
       },
       {
-        "what": "Layout e flow logic del dynpro 100",
+        "what": "Layout e flow logic del dynpro 100 (non leggibili con gli strumenti)",
         "how": "Leggere il dynpro in ADT (non è stato letto in questo passo) per confrontare i campi con la nuova interfaccia."
       },
       {
@@ -595,15 +595,15 @@
     ],
     "steps": [
       {
-        "title": "Lettura del dynpro 100 e verifica di una app standard di visualizzazione ordine",
+        "title": "Lettura del layout del dynpro 100 e verifica di una app standard di visualizzazione ordine",
         "kind": "ORGANISATIONAL",
         "objects": [
           "PROG ZNOVA_SD_ORDER_ENTRY"
         ],
         "change": "In ADT si legge layout e flow logic del dynpro 100 (campi, titoli, tasti) e si confronta con le app standard di visualizzazione ordine della Fiori Apps Reference Library con gli operatori del call center: se la parità c'è, il report va in ritiro e si salta il resto; altrimenti si disegna l'app del passo 3 sui campi del dynpro.",
         "effortPd": [
-          0.3,
-          0.5
+          0.4,
+          0.75
         ],
         "effortWhy": "Un solo dynpro di quattro campi da leggere e una prova con gli operatori.",
         "n": 1
@@ -688,7 +688,7 @@
         ],
         "check": "ATC Clean Core a zero rilievi sulla classe; test unitari verdi con test double di I_SalesDocument.",
         "effortPd": [
-          0.3,
+          0.25,
           0.5
         ],
         "effortWhy": "Una SELECT SINGLE di 7 righe con tre campi, un test double con due casi.",
@@ -748,7 +748,7 @@
         ],
         "authorization": "Nessun controllo aggiuntivo oltre a quello CDS della vista; l'accesso alla app abap2UI5 si regola con il ruolo del Basis (non letto).",
         "performance": "Una chiamata alla classe dati per ogni ordine cercato.",
-        "ui": "Pagina con un campo di input e tre campi di sola lettura al posto del dynpro 100; layout definitivo dal passo 1 (dynpro non letto).",
+        "ui": "Pagina con un campo di input e tre campi di sola lettura al posto del dynpro 100; layout definitivo dal passo 1 (layout del dynpro non leggibile con gli strumenti).",
         "callers": [
           {
             "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
@@ -767,9 +767,9 @@
         "check": "ATC Clean Core a zero rilievi sulla classe app; prova manuale della app con un ordine esistente e uno inesistente.",
         "effortPd": [
           1,
-          2
+          1.75
         ],
-        "effortWhy": "Una classe app di circa 40 righe con quattro campi e due eventi; il margine alto copre il layout del dynpro non letto e le differenze di firma della libreria.",
+        "effortWhy": "Una classe app di circa 40 righe con quattro campi e due eventi; il margine alto copre il layout del dynpro non leggibile con gli strumenti e le differenze di firma della libreria.",
         "risks": [
           "Il dynpro 100 può avere campi o tasti non visti dal sorgente del report.",
           "La firma della libreria abap2UI5 del ramo installato può differire da quella scritta qui."
@@ -792,7 +792,7 @@
           }
         ],
         "effortPd": [
-          0.3,
+          0.25,
           0.5
         ],
         "effortWhy": "Un solo confronto su un ordine di prova e la firma del call center; nessun codice da cambiare.",
@@ -820,7 +820,7 @@
       }
     ],
     "openPoints": [
-      "Layout e flow logic del dynpro 100 non letti.",
+      "Layout e flow logic del dynpro 100 (non leggibili con gli strumenti) non leggibili con gli strumenti (lo strumento di lettura non legge i dynpro): da leggere in ADT.",
       "Parità di un'app standard di visualizzazione ordine con la schermata del call center non verificata.",
       "I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.",
       "La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare.",
@@ -838,6 +838,15 @@
     ],
     "effortLowPd": 1.9,
     "effortHighPd": 3.5,
-    "effortWhy": "Report di 38 righe con una SELECT SINGLE su tre campi, mappa interamente letta nel sorgente della vista; il dynpro 100 non è stato letto e la schermata va rifatta come app: il margine alto copre il layout del dynpro e la verifica di una app standard."
+    "effortWhy": "Report di 38 righe con una SELECT SINGLE su tre campi, mappa interamente letta nel sorgente della vista; il layout del dynpro 100 non è leggibile con gli strumenti (lo strumento di lettura non legge i dynpro) e la schermata va rifatta come app: il margine alto copre il layout del dynpro e la verifica di una app standard."
+  },
+  "review": {
+    "answer": "confermato",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "12/12/2026",
+    "reason": "VBAK si legge con I_SalesDocument per i tre campi usati (cliente, valore netto, valuta); il dynpro 100 diventa abap2UI5. Il programma è stato riletto con gli include: CALL SCREEN 100, STATUS_0100 con SELECT SINGLE kunnr netwr waerk FROM vbak, campi della schermata gv_vbeln, gv_kunnr, gv_netwr, gv_waerk.",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
   }
 }

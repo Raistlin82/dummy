@@ -203,7 +203,7 @@
     "replacements": [
       {
         "from": "SELECT … FROM vbak JOIN konv ON knumv (testata + condizioni)",
-        "to": "SELECT FROM I_SalesDocItemPricingElement (posizioni) e I_SalesDocumentPricingElement (testata, PricingDocumentItem 000000) WHERE SalesDocument = iv_vbeln e ConditionInactiveReason iniziale",
+        "to": "SELECT FROM I_SalesDocItemPricingElement (posizioni) e I_SalesDocumentPricingElement (testata, posizione 000000, presente solo nella vista di testata) WHERE SalesDocument = iv_vbeln e ConditionInactiveReason iniziale",
         "toKind": "CDS view rilasciata",
         "releaseState": "RELEASED (C1)",
         "source": "Cloudification Repository / DDLS letti sul sistema, 12/12/2026",
@@ -223,8 +223,8 @@
       },
       {
         "from": "VBAK-KNUMV",
-        "to": "— non esposto (non serve più)",
-        "note": "il JOIN sparisce"
+        "to": "— non esposto (non serve più): la chiave del documento è SalesDocument",
+        "note": "rettifica dopo la revisione: KNUMV non è un elemento delle viste; la vista unisce da sola per il documento di condizione"
       },
       {
         "from": "KONV-KPOSN",
@@ -460,7 +460,8 @@
       "ATC Z_CLEAN_CORE del 12/12/2026 sull'oggetto",
       "Stato di rilascio degli oggetti usati (API Release State del sistema S4H)",
       "Where-used statico: nessun chiamante",
-      "Campi delle viste candidate letti nei DDLS (dove indicato verificato)"
+      "Campi delle viste candidate letti nei DDLS (dove indicato verificato)",
+      "Revisione: stato di rilascio delle due viste PricingElement riletto sul sistema (C1 rilasciata); KNUMV non è un elemento delle viste: la chiave è SalesDocument"
     ],
     "notVerified": [
       {
@@ -539,7 +540,7 @@
           },
           {
             "from": "VBAK-KNUMV",
-            "to": "non serve: le viste legano il documento di condizione da sole",
+            "to": "non serve: la chiave del documento è SalesDocument e le viste legano il documento di condizione da sole",
             "type": "CHAR 10, nessuna conversione"
           },
           {
@@ -723,5 +724,14 @@
     "effortLowPd": 1,
     "effortHighPd": 2,
     "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 0.25–0.5, passo 3 0.25–0.5. 2 passi di codice e 1 organizzativi; confidenza media."
+  },
+  "review": {
+    "answer": "CONFIRMED",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "12/12/2026",
+    "reason": "JOIN VBAK–KONV → I_SalesDocItemPricingElement + I_SalesDocumentPricingElement (C1 RELEASED): tutti i campi (SalesDocument, SalesDocumentItem, ConditionType, ConditionAmount, ConditionInactiveReason) presenti; KINAK = ConditionInactiveReason (iniziale = attiva) è lo stesso campo del pricing element.",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
   }
 }

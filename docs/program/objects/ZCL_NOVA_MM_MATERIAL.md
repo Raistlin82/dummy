@@ -3,10 +3,10 @@
 - **Unità**: ZCL_NOVA_MM_MATERIAL
 - **Oggetti**: CLAS ZCL_NOVA_MM_MATERIAL (package ZNOVA_MM, livello di partenza C)
 - **Package**: ZNOVA_MM
-- **Livello oggi → raggiungibile**: C → A
-- **Strada**: adeguamento on-stack a livello A
+- **Livello oggi → raggiungibile dopo la revisione**: C → A (confermato)
+- **Strada dopo la revisione**: adeguamento on-stack a livello A (invariata)
 - **Impegno (ipotesi, qualitativo)**: basso · **Rischio**: medio
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermato, 12/12/2026, MARA → I_Product con mappa verificata; il livello A non dipende dalla lunghezza della chiave WMS, tema funzionale di D-MATNR-40
 
 _Fatti letti il 12/12/2026 sul sistema S4H (S/4HANA 2025 on-premise, SAP_BASIS 816, S4CORE 109) con Nova ARC-1 in sola lettura; fonti SAP dal ricercatore del passo. Ciò che non è nelle fonti è in «Dubbi»._
 
@@ -54,6 +54,19 @@ Avviso sulla configurazione dei fusi orari del sistema S4H (cache SLIN): non Cle
 I fatti: un solo rilievo Clean Core, la SELECT SINGLE su MARA (livello C, successore disponibile, quick fix ATC). La classe non chiama altre API SAP e le altre due funzioni sono logica di stringhe. Le fonti: I_PRODUCT è rilasciata (C1) e ProductType è verificato nel sorgente della vista. Il livello raggiungibile è A senza condizioni aperte (destinazione confermata): basta un SELECT su vista rilasciata. La strada è sullo stack perché il dato è un'anagrafica locale di S/4. Il rischio medio non viene dal rilievo ATC ma dal troncamento di 18 caratteri del numero materiale (MATNR di 40 in S/4HANA 2025): la chiave WMS ZNOVA_DOC_KEY con materiale di 18 caratteri taglia i numeri lunghi, e il comportamento con numeri oltre 18 caratteri non è verificato.
 
 Stima: l'impegno del piano è 0,75-1,5 giorni persona con confidenza media; non cambia il livello obiettivo né la strada.
+
+**Revisione di A-02 (12/12/2026)**: confermato, livello A. La mappa MARA → I_Product è verificata e il piano è corretto; la lunghezza della chiave WMS non cambia il livello, ma il formato va deciso.
+
+Rettifica dopo la revisione di A-02: MATNR è CHAR 40 sul sistema (dominio letto): la chiave WMS di 22 posizioni (4+18) tronca i numeri oltre 18 caratteri; il dominio ZNOVA_DOC_KEY di 30 caratteri non contiene 4+40; il formato si decide in D-MATNR-40.
+
+## Mappa campo per campo dopo la revisione
+
+Letta sul sistema S4H il 12/12/2026 (revisione di A-02):
+
+| Campo oggi | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| MARA-MTART | I_PRODUCT.ProductType | verificato (scheda) | mappa precedente della scheda |
+| MARA-MATNR | I_PRODUCT.Product | verificato (scheda) | mappa precedente della scheda |
 
 ## Opzioni
 
@@ -155,3 +168,4 @@ Cosa servirebbe per verificare:
 **Punti aperti**:
 - Comportamento con numeri materiale oltre 18 caratteri: non verificato
 - Se MTART, MATNR e WERKS_D come tipi dei parametri sono usabili in ABAP for Cloud Development: da confermare in ADT
+- Formato della chiave WMS con MATNR di 40 caratteri (4+40 supera i 30 caratteri di ZNOVA_DOC_KEY): decisione D-MATNR-40

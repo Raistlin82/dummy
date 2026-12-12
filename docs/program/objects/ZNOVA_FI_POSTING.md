@@ -3,9 +3,9 @@
 - **Unità**: ZNOVA_FI_POSTING
 - **Oggetti**: FUGR ZNOVA_FI_POSTING; TTYP ZNOVA_TT_ACCCR; TTYP ZNOVA_TT_ACCGL
 - **Package**: ZNOVA_FI
-- **Livello oggi → raggiungibile**: B (misura ATC Z_CLEAN_CORE: 2 finding «Usage of classic API», prio 3) → A (to_confirm). **Conflitto**: ATC = B, API_STATE del sistema = C1 NOT_TO_BE_RELEASED, dataset = C notToBeReleased: nessun livello scelto in silenzio, il conflitto resta aperto. I due TTYP: Unknown (ATC non eseguibile sui tipi), mai D.
-- **Strada**: adeguamento on-stack a livello A (stato del livello raggiungibile nel registro: to_confirm)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Livello oggi → raggiungibile**: B (misura ATC Z_CLEAN_CORE: 2 finding «Usage of classic API», prio 3) → A (da confermare dopo la revisione di A-02: BDEF letta, azione Post e funzione Validate coprono i campi usati; restano i campi senza parametro). **Conflitto**: ATC = B, API_STATE del sistema = C1 NOT_TO_BE_RELEASED, dataset = C notToBeReleased: nessun livello scelto in silenzio, il conflitto resta aperto. I due TTYP: Unknown (ATC non eseguibile sui tipi), mai D.
+- **Strada**: adeguamento sullo stack a livello A con l'azione Post e la funzione Validate di I_JournalEntryTP (stato del livello raggiungibile nel registro: da confermare)
+- **Revisione A-02**: da confermare, 12/12/2026, BDEF I_JournalEntryTP rilasciata letta: Post e Validate coprono i campi usati; vuoto reale su OBJ_TYPE, OBJ_KEY, OBJ_SYS e ACC_PRINCIPLE
 - **Sistema e data**: S4H (S/4HANA 2025 on-premise di sviluppo, SAP_BASIS 816, S4CORE 109), letture del 12/12/2026, sola lettura; nessuna scrittura in SAP.
 
 ## Analisi funzionale
@@ -57,14 +57,14 @@ Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean
 
 | Oggetto | Check | Messaggio | Prio | Riga | Quick fix | Soluzione progettata |
 |---|---|---|---|---|---|---|
-| FUGR ZNOVA_FI_POSTING (Z_NOVA_FI_POST_DOCUMENT) | Usage of APIs | Usage of classic API | 3 | 22 | no | CALL FUNCTION BAPI_ACC_DOCUMENT_CHECK: da sostituire con la EML sul BO (controllo senza registrazione: azione non letta, gap). |
+| FUGR ZNOVA_FI_POSTING (Z_NOVA_FI_POST_DOCUMENT) | Usage of APIs | Usage of classic API | 3 | 22 | no | CALL FUNCTION BAPI_ACC_DOCUMENT_CHECK: da sostituire con la EML sul BO (controllo senza registrazione: funzione Validate letta nella BDEF). |
 | FUGR ZNOVA_FI_POSTING (Z_NOVA_FI_POST_DOCUMENT) | Usage of APIs | Usage of classic API | 3 | 32 | no | CALL FUNCTION BAPI_ACC_DOCUMENT_POST: da sostituire con MODIFY ENTITIES OF I_JournalEntryTP e COMMIT ENTITIES. |
 
 ## Ragionamento
 
 **Fatti**: il codice scrive dati contabili con BAPI_ACC_DOCUMENT_POST e usa strutture BAPIAC* che il sistema dà come non rilasciate (C1=NOT_RELEASED). L'ATC Z_CLEAN_CORE misura B (due finding «Usage of classic API», prio 3); API_STATE del sistema dà alle due BAPI C1=NOT_TO_BE_RELEASED e il dataset del ricercatore C notToBeReleased con successore I_JOURNALENTRYTP (A). **Conflitto** fra ATC (B) e repository/API_STATE (C): scritto con le due fonti, il livello di partenza registrato è la misura ATC (B), nessun livello scelto in silenzio. I due TTYP non hanno ATC (tipo non eseguibile): Unknown, non D.
 
-**Livello raggiungibile**: A, con EML su I_JournalEntryTP (released A, AC-INT, dataset), senza estensione su SAP BTP. È «to_confirm» perché la BDEF non è letta: la copertura campo per campo rispetto a BAPIACHE09/ACGL09/ACCR09 e l'azione di sola verifica sono ipotesi.
+**Livello raggiungibile**: A, con EML su I_JournalEntryTP (released A, AC-INT, dataset), senza estensione su SAP BTP. Resta «to_confirm» dopo la revisione di A-02: la BDEF è letta (azione Post e funzione Validate coprono i campi usati da conti G/L e importi), ma OBJ_TYPE, OBJ_KEY, OBJ_SYS e ACC_PRINCIPLE non hanno parametro in Post e i campi realmente usati dal chiamante non sono noti.
 
 **Strada**: DECISION_MATRIX — STANDARD_FIRST e ANY_TO_REMOVED non hanno evidenza (parità e uso non verificati); KEY_USER non si applica; adeguamento on-stack a livello A (riga 60) ha il successore rilasciato ed è la prima riga con i fatti completi; WRAPPER_CLASSIC (70) non regge perché la BAPI risulta NOT_TO_BE_RELEASED sul sistema, quindi non è una classic API documentata. Impegno e rischio alti perché scrive dati contabili. La strada dipende dalla decisione D-WRITE-API (strategia delle scritture) e da D-ABAP-CLOUD-TARGET.
 
@@ -72,15 +72,51 @@ Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean
 
 | Campo di oggi | Successore | Nota |
 |---|---|---|
-| BAPIACHE09 (IS_HEADER: testata) | I_JournalEntryTP, entità testata (campi non letti) | ipotesi: BDEF non letta; copertura campo per campo da verificare |
-| BAPIACGL09 (IT_GLACCOUNT: righe di conto di mastro) | I_JournalEntryTP, entità riga conto G/L (campi non letti) | ipotesi: BDEF non letta |
-| BAPIACCR09 (IT_AMOUNT: importi per valuta) | I_JournalEntryTP, importi della riga (campi non letti) | ipotesi: BDEF non letta |
-| BAPIRET2_T (ET_RETURN) | reported / failed della EML | ipotesi: la gestione dei messaggi cambia modello |
-| AWKEY (EV_OBJ_KEY) | chiave del documento creato (%key / AccountingDocument) | ipotesi: da verificare nella BDEF |
+| BAPIACHE09-COMP_CODE | Post.CompanyCode | verificato; fonte: DDLS D_JOURNALENTRYPOSTPARAMETER |
+| BAPIACHE09-DOC_DATE | Post.DocumentDate | verificato |
+| BAPIACHE09-PSTNG_DATE | Post.PostingDate | verificato |
+| BAPIACHE09-DOC_TYPE | Post.AccountingDocumentType | verificato |
+| BAPIACHE09-HEADER_TXT | Post.AccountingDocumentHeaderText | verificato |
+| BAPIACHE09-REF_DOC_NO | Post.DocumentReferenceID | verificato |
+| BAPIACHE09-USERNAME | Post.CreatedByUser | verificato |
+| BAPIACHE09-BUS_ACT | Post.BusinessTransactionType | verificato |
+| BAPIACHE09-TRANS_DATE | Post.ExchangeRateDate | verificato |
+| BAPIACHE09-FIS_PERIOD | Post.PostingFiscalPeriod | verificato |
+| BAPIACHE09-VATDATE | Post.TaxReportingDate | verificato |
+| BAPIACHE09-INVOICE_REC_DATE | Post.InvoiceReceiptDate | verificato |
+| BAPIACHE09-TAX_CALC_DATE | Post.TaxDeterminationDate | verificato |
+| BAPIACHE09-NEG_POSTNG | Post.IsNegativePosting | verificato |
+| BAPIACHE09-LEDGER_GROUP | Post.LedgerGroup | verificato |
+| BAPIACHE09-OBJ_TYPE/OBJ_KEY/OBJ_SYS | — nessun parametro | GAP; fonte: letture sul sistema A1 |
+| BAPIACHE09-ACC_PRINCIPLE/CLOSINGSTEP/FULFILLDATE | — nessun parametro | GAP; fonte: letture sul sistema A1 |
+| BAPIACHE09-FISC_YEAR | derivato da PostingDate/PostingFiscalPeriod | verificato (nessun parametro); fonte: letture sul sistema A1 |
+| BAPIACGL09-ITEMNO_ACC | _GLItems.GLAccountLineItem | verificato; fonte: DDLS D_JOURNALENTRYPOSTGLITEMP |
+| BAPIACGL09-GL_ACCOUNT | _GLItems.GLAccount | verificato |
+| BAPIACGL09-ITEM_TEXT | _GLItems.DocumentItemText | verificato |
+| BAPIACGL09-ALLOC_NMBR | _GLItems.AssignmentReference | verificato |
+| BAPIACGL09-COSTCENTER/PROFIT_CTR | _GLItems.CostCenter/ProfitCenter | verificato |
+| BAPIACGL09-TAX_CODE/PLANT/QUANTITY/BASE_UOM | _GLItems.TaxCode/Plant/Quantity/BaseUnit | verificato |
+| BAPIACGL09-ORDERID/WBS_ELEMENT/VALUE_DATE/FUNC_AREA | _GLItems.OrderID/WBSElement/ValueDate/FunctionalArea | verificato |
+| BAPIACGL09-MATERIAL | _GLItems.Material (matnr40) | verificato |
+| BAPIACCR09-ITEMNO_ACC | _GLItems (riga padre) → _CurrencyAmount | verificato; fonte: DDLS D_JOURNALENTRYPOSTCURRENCYAMTP |
+| BAPIACCR09-CURR_TYPE | _CurrencyAmount.CurrencyRole | verificato |
+| BAPIACCR09-CURRENCY | _CurrencyAmount.Currency | verificato |
+| BAPIACCR09-AMT_DOCCUR | _CurrencyAmount.JournalEntryItemAmount | verificato |
+| BAPIACCR09-EXCH_RATE | _CurrencyAmount.ExchangeRate | verificato |
+| BAPIACCR09-AMT_BASE/TAX_AMT/DISC_BASE | _CurrencyAmount.TaxBaseAmount/TaxAmount/CashDiscountBaseAmount | verificato |
+| IV_TEST (BAPI_ACC_DOCUMENT_CHECK) | funzione Validate | verificato; fonte: BDEF I_JOURNALENTRYTP |
+| BAPI_TRANSACTION_COMMIT | COMMIT ENTITIES | pratica RAP, non letta |
+| EV_OBJ_KEY (AWKEY) | chiave tornata dopo COMMIT (CompanyCode+FiscalYear+AccountingDocument, late numbering) | da ricostruire e confrontare; fonte: letture sul sistema A1 |
 
-**Tecnica**: On-stack livello A: riscrittura con EML (MODIFY ENTITIES / COMMIT ENTITIES) sul business object rilasciato I_JournalEntryTP, dopo la lettura della BDEF in ADT · I tipi tabella ZNOVA_TT_ACCGL/ACCCR e le strutture BAPIAC* escono dall'interfaccia: i chiamanti passano al nuovo tipo · Nessun wrapper: la BAPI non è un'API classica documentata (NOT_TO_BE_RELEASED sul sistema) · Se la funzione è chiamata da fuori (RFC) l'interfaccia va sostituita con un servizio rilasciato (ipotesi: remote enablement non letto)
+**Tecnica**: On-stack livello A: riscrittura con EML (azione Post con MODIFY ENTITIES e COMMIT ENTITIES, funzione Validate per la prova) sul business object rilasciato I_JournalEntryTP; la BDEF è letta · I tipi tabella ZNOVA_TT_ACCGL/ACCCR e le strutture BAPIAC* escono dall'interfaccia: i chiamanti passano al nuovo tipo · Nessun wrapper: la BAPI non è un'API classica documentata (NOT_TO_BE_RELEASED sul sistema) · Se la funzione è chiamata da fuori (RFC) l'interfaccia va sostituita con un servizio rilasciato (remote enablement non letto)
 
-**Stima dell'impegno**: 4.25-9 giorni persona, confidenza bassa. La stima conferma che l'impegno è alto: la BDEF non è letta, i chiamanti sono sconosciuti e si scrivono dati contabili; l'alto impegno non abbassa il livello A.
+**Stima dell'impegno**: 4-8.5 giorni persona, confidenza bassa. La stima conferma che l'impegno è alto: la BDEF è letta ma restano campi senza parametro, i chiamanti sono sconosciuti e si scrivono dati contabili; l'alto impegno non abbassa il livello A.
+
+**Revisione di A-02** (12/12/2026): da confermare; piano corretto. BDEF I_JournalEntryTP (C1 RELEASED) letta: azione statica Post e funzione Validate con parametro D_JournalEntryPostParameter; la mappa BAPIACHE09/BAPIACGL09/BAPIACCR09 → Post/_GLItems/_CurrencyAmount è completa per i campi usati da conti G/L e importi. Validate sostituisce BAPI_ACC_DOCUMENT_CHECK.
+
+Rettifica dopo la revisione di A-02: (1) il passo di lettura della BDEF è già fatto: resta la sola chiusura di D-WRITE-API (0,25-0,5 giorni persona); (2) il codice non usa un CREATE ma l'azione statica Post, con parametro D_JournalEntryPostParameter (righe G/L e importi per valuta nelle sue parti); (3) il gap «nessun equivalente di BAPI_ACC_DOCUMENT_CHECK» è chiuso: la funzione Validate prende lo stesso parametro e sostituisce la modalità di prova (la modalità di prova non è più ROLLBACK ENTITIES); (4) la chiave del documento (società, esercizio, numero) si ottiene dopo COMMIT ENTITIES con CONVERT KEY perché la numerazione è tardiva, e AWKEY va ricostruita nel formato di oggi e confrontata con il valore della BAPI; (5) BAPIACGL09-MATERIAL corrisponde a Material di tipo matnr40; (6) i tipi tabella ZNOVA_TT_ACCGL e ZNOVA_TT_ACCCR sono sostituiti da TABLE FOR ACTION IMPORT i_journalentrytp~post e si cancellano con il gruppo di funzioni dopo il passaggio dei chiamanti; (7) impegno 0,25-0,5 + 3-5,5 + 0,5-2 + 0,25-0,5 = 4-8,5 giorni persona (era 4,25-9).
+
+**Da verificare**: Vuoto reale: BAPIACHE09-OBJ_TYPE, OBJ_KEY, OBJ_SYS, ACC_PRINCIPLE (e FISC_YEAR, CLOSINGSTEP, FULFILLDATE) non hanno parametro in Post; EV_OBJ_KEY (AWKEY) cambia origine. Va verificato quali campi passa il chiamante (foglio di budget, fuori perimetro) e il remote enablement; impegno 0,5-1 pd (incluso nel passo 3).
 
 ## Opzioni
 
@@ -152,7 +188,7 @@ La strada dipende da due decisioni comuni (docs/program/decisions.json), entramb
 
 ## Dubbi
 
-- Copertura del BO I_JournalEntryTP rispetto ai campi della BAPI: ipotesi (BDEF non letta).
+- Campi senza parametro in Post (OBJ_TYPE, OBJ_KEY, OBJ_SYS, ACC_PRINCIPLE, FISC_YEAR, CLOSINGSTEP, FULFILLDATE): da verificare con il chiamante, fuori perimetro. Per i campi dei conti G/L e degli importi la copertura è letta nella BDEF.
 - Conflitto ATC/repository sulle BAPI: aperto.
 - TTYP ZNOVA_TT_ACCCR/ACCGL: ATC non eseguibile sui tipi.
 - Chiamanti esterni e remote enablement: non verificati (il commento dice «foglio di budget»).
@@ -162,22 +198,23 @@ La strada dipende da due decisioni comuni (docs/program/decisions.json), entramb
 - Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).
 - Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.
 - Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library.
+- Revisione A-02: Vuoto reale: BAPIACHE09-OBJ_TYPE, OBJ_KEY, OBJ_SYS, ACC_PRINCIPLE (e FISC_YEAR, CLOSINGSTEP, FULFILLDATE) non hanno parametro in Post; EV_OBJ_KEY (AWKEY) cambia origine. Va verificato quali campi passa il chiamante (foglio di budget, fuori perimetro) e il remote enablement; impegno 0,5-1 pd (incluso nel passo 3).
 
 ## Stima dell'impegno
 
-- **Impegno**: 4.25-9 giorni persona (somma dei passi del piano di implementazione, livello obiettivo A); **confidenza**: bassa.
-- **Da cosa dipende**: tre oggetti, 77 righe di codice, ma la BDEF di I_JournalEntryTP non è stata letta, i chiamanti sono sconosciuti e la scrittura contabile richiede prove: intervallo largo e confidenza bassa. Dipendenze: D-WRITE-API, D-ABAP-CLOUD-TARGET.
-- **Piano in breve**: Si legge la BDEF di I_JournalEntryTP, si scrive una classe nel package cloud che registra con MODIFY ENTITIES e COMMIT ENTITIES (la modalità di prova diventa ROLLBACK ENTITIES), si portano i chiamanti alla classe e si cancellano il gruppo di funzioni e i due tipi tabella.
+- **Impegno**: 4-8.5 giorni persona (somma dei passi del piano di implementazione, livello obiettivo A); **confidenza**: bassa.
+- **Da cosa dipende**: tre oggetti, 77 righe di codice; la BDEF di I_JournalEntryTP è letta (azione Post e funzione Validate), restano da chiudere i campi senza parametro e i chiamanti sconosciuti, e le regole di controllo si provano solo a runtime: intervallo largo e confidenza bassa. Dipendenze: D-WRITE-API, D-ABAP-CLOUD-TARGET.
+- **Piano in breve**: Si chiude D-WRITE-API (la BDEF di I_JournalEntryTP è già letta), si scrive una classe nel package cloud che registra con l'azione Post (MODIFY ENTITIES e COMMIT ENTITIES) e controlla con la funzione Validate, si portano i chiamanti alla classe e si cancellano il gruppo di funzioni e i due tipi tabella.
 - **Package di destinazione** (nome proposto, da decidere in D-ABAP-CLOUD-TARGET): ZNOVA_FI_CLOUD, ABAP for Cloud Development. **Interfaccia**: NONE (non c'è un'interfaccia utente da sostituire: cambia solo l'interfaccia di programmazione della registrazione (da BAPI a EML)).
 
-- Passo 1 (organizzativo): Leggere la BDEF di I_JournalEntryTP e chiudere D-WRITE-API — 0.5-1 giorni persona. una BDEF da leggere, tre strutture BAPI da confrontare e i chiamanti da chiedere al Basis; nessun codice scritto.
-- Passo 2: Classe ZCL_NOVA_FI_POST_DOC con MODIFY ENTITIES su I_JournalEntryTP al posto delle due BAPI — 3-5.5 giorni persona. una classe di circa 50 righe, tre strutture da mappare senza la BDEF letta, la gestione di failed e reported, tre casi di test con confronto contabile; la scrittura di dati contabili richiede cautela.
+- Passo 1 (organizzativo): Chiudere D-WRITE-API: BDEF di I_JournalEntryTP già letta, restano i campi usati dal chiamante — 0.25-0.5 giorni persona. nessun codice: BDEF già letta; si chiudono con il chiamante i campi senza parametro (OBJ_TYPE, OBJ_KEY, OBJ_SYS, ACC_PRINCIPLE) e il remote enablement.
+- Passo 2: Classe ZCL_NOVA_FI_POST_DOC con azione Post e funzione Validate di I_JournalEntryTP al posto delle due BAPI — 3-5.5 giorni persona. una classe di circa 50 righe, la mappa dei campi già letta, la gestione di failed e reported, la ricostruzione di AWKEY, quattro casi di test con confronto contabile; la scrittura di dati contabili richiede cautela e le regole di controllo si provano solo a runtime.
 - Passo 3 (organizzativo): Portare i chiamanti dalla funzione alla classe — 0.5-2 giorni persona. nessun chiamante statico: il numero dei chiamanti esterni è sconosciuto; da mezza giornata (un solo chiamante) a due giorni (più chiamanti o un servizio RFC).
 - Passo 4 (organizzativo): Cancellare il gruppo di funzioni e i due tipi tabella — 0.25-0.5 giorni persona. tre oggetti da cancellare e un trasporto, senza riscrittura.
 
 **Punti aperti del piano**:
-- BDEF di I_JournalEntryTP non letta: nome dell'azione, dell'entità e dei campi usati nel codice proposto da confermare
-- Esistenza di un controllo senza registrazione nella BDEF; in alternativa vale ROLLBACK ENTITIES (ipotesi)
+- Nome del componente dei parametri (%param), dell'entità e dei campi usati nel codice proposto: da confermare in ADT sulla BDEF letta
+- Funzione Validate: letta nella BDEF; la forma EML di invocazione (le funzioni si invocano con READ ENTITIES) da confermare in ADT
 - Nome del test double della EML per i test unitari: non verificato
 - Chiamanti esterni e remote enablement della funzione: non verificati
 - Ordine di composizione di AWKEY e campi di BAPIACHE09 realmente usati: da confrontare con il valore prodotto oggi dalla BAPI

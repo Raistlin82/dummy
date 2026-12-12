@@ -4,8 +4,8 @@
 - **Oggetti**: PROG ZNOVA_OB_MIGRATION_1999
 - **Package**: ZNOVA_OBSOLETE
 - **Livello oggi → raggiungibile**: C → ritiro (nessun livello obiettivo)
-- **Strada**: ANY_TO_REMOVED (candidata alla verifica nel decommissioning)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Strada**: ritiro, candidata alla verifica nel programma di decommissioning (nessun punteggio, nessun livello obiettivo)
+- **Revisione A-02**: RITIRO, 12/12/2026: Ritiro: candidato al decommissioning. Migrazione del 1999 dichiarata dal sorgente.
 - **Letture**: 12/12/2026, sola lettura (Nova ARC-1), fonti in docs/program/research/ e docs/program/estimate/ZNOVA_OBSOLETE.md
 
 ## Analisi funzionale
@@ -62,6 +62,8 @@
 
 Fatti: (1) il commento dichiara «data migration R/3 4.5B» del 1999-10-04: segnale di non uso dichiarato (una migrazione una tantum), non prova; il sorgente non dice che la mappatura sia stata dismessa; (2) 2 finding Clean Core (Native SQL e lettura KNA1, entrambi C); (3) la sostituzione con I_CUSTOMER è diretta (SortField verificato), ma ha senso solo se qualcuno cerca ancora i clienti per vecchio numero. Strada ANY_TO_REMOVED, candidata alla verifica nel decommissioning.
 - Stima (CR_ESTIMATE): nessuna stima di refactoring, candidato al decommissioning.
+
+**Giudizio di A-02 (12/12/2026): RITIRO, candidata al decommissioning, nessun punteggio.** Ritiro: candidato al decommissioning. Migrazione del 1999 dichiarata dal sorgente. Nessun piano di refactoring e nessun impegno di stima: ritirare costa meno che adeguare, e la verifica d'uso (SCMON e SUSG non attivi) spetta al programma di decommissioning.
 
 ## Opzioni
 

@@ -3,10 +3,10 @@
 - **Unità**: ZCL_NOVA_SD_TOP_CUSTOMERS
 - **Oggetti** (TYPE NAME, livello di partenza, stato nel registro): CLAS ZCL_NOVA_SD_TOP_CUSTOMERS (C, TO_ADAPT)
 - **Package**: ZNOVA_SD
-- **Livello oggi → raggiungibile**: C → A
-- **Strada**: adeguamento on-stack a livello A
+- **Livello oggi → raggiungibile DOPO la revisione di A-02**: C → A (confermato)
+- **Strada dopo la revisione**: adeguamento sullo stack a livello A
 - **Impegno e rischio** (ipotesi qualitative dell'estimate): basso / basso
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermata; VBAK aggregata → I_SalesDocument senza hint Oracle: mappa verificata. (12/12/2026)
 - **Fonti**: letture in sola lettura sul sistema S4H del 12/12/2026 (ATC Z_CLEAN_CORE, API Release State, DDLS, where-used, sorgenti locali) e ricerca del ricercatore; estimate docs/program/estimate/ZNOVA_SD.md.
 
 ## Analisi funzionale
@@ -29,6 +29,18 @@ Oggetti SAP usati e stato di rilascio:
 | Oggetto | Uso | Stato di rilascio | Successore | Fonte |
 |---|---|---|---|---|
 | TABL VBAK | SELECT aggregata (SUM di NETWR per KUNNR) con hint Oracle | NOT_RELEASED | I_SalesDocument / I_SalesOrder | API_STATE sistema S4H (C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT; C3=NOT_RELEASED), 12/12/2026. quick fix ATC sulla lettura; nessun quick fix sull'hint |
+
+## Mappa campo per campo (letta sul sistema, revisione A-02)
+
+Mappa dalla tabella di oggi al successore rilasciato, riconfermata dall'architetto A-02 sui DDLS letti sul sistema (revisione del 12/12/2026).
+
+| Campo di oggi | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| VBAK-KUNNR | I_SalesDocument.SoldToParty | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda, riconfermata da A-02) |
+| VBAK-NETWR | …TotalNetAmount | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda, riconfermata da A-02) |
+| VBAK-VKORG | …SalesOrganization | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda, riconfermata da A-02) |
+| VBAK-ERDAT | …CreationDate | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda, riconfermata da A-02) |
+| VBAK-VBTYP (non usato oggi) | I_SalesOrder: SDDocumentCategory = C | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda, riconfermata da A-02) |
 
 ## Cosa dice SAP
 
@@ -54,7 +66,7 @@ Dalle fonti: I_SalesDocument espone tutti i campi usati; I_SalesOrder aggiunge i
 
 Conclusione: A raggiungibile sullo stack con una SELECT; resta da scegliere fra I_SalesDocument (stesso insieme di righe di oggi) e I_SalesOrder (solo ordini). Estimate: impegno e rischio bassi.
 
-
+**Giudizio di A-02 (12/12/2026)**: confermata. La SELECT aggregata su VBAK passa a I_SalesDocument senza hint Oracle e la mappa dei campi è verificata, compreso il filtro di categoria documento di I_SalesOrder. Piano confermato; impegno invariato (1–2 giorni persona).
 
 - Stima (CR_ESTIMATE): l'impegno è 1–2 giorni persona con confidenza media; il piano passo per passo è nella scheda (campo implementation) e nella sezione «Stima dell'impegno».
 

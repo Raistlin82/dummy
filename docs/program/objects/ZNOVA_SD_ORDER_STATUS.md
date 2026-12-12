@@ -3,10 +3,11 @@
 - **Unità**: ZNOVA_SD_ORDER_STATUS
 - **Oggetti**: PROG ZNOVA_SD_ORDER_STATUS
 - **Package**: ZNOVA_SD
-- **Livello oggi → raggiungibile**: C → A
-- **Strada**: adeguamento on-stack a livello A (stato nel registro: TO_ADAPT)
+- **Livello oggi → raggiungibile (dopo la revisione di A-02)**: C → A (confermato dalla revisione)
+- **Strada (dopo la revisione di A-02)**: adeguamento sullo stack a livello A (revisione A-02: confermata)
 - **Impegno / rischio** (ipotesi qualitative dell'estimate): medio / basso
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermato, 12/12/2026. Gli stati di VBAK, VBUK e VBUP si leggono dalla testata I_SalesDocument e dalla posizione I_SalesDocumentItem (gli stati stanno nelle tabelle di testata e di posizione): la mappa dei dieci campi è verificata.
+- **Rettifica dopo la revisione di A-02**: nessun fatto del sistema smentisce il dossier; cambia solo la distribuzione dell'impegno fra i passi 1 e 2, a totale invariato.
 - **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, stato di rilascio letto sul sistema, mappe campi verificate sui DDLS, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
 
 ## Analisi funzionale
@@ -78,6 +79,23 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output: docs/program/research/
 - prio 2 «Search SELECT .. FOR ALL ENTRIES-clauses to be transformed» (r.30 e r.37, due messaggi): le SELECT con FOR ALL ENTRIES si possono unire con join.
 - prio 3 «WRITE in LOOP for result of statement … without ORDER BY» (r.50, tre messaggi, quick fix sì), SLIN «Strings without text elements are not translated: 'No orders found'» (r.25) e SLIN fusi orari (r.1, nota 481835).
 
+## Mappa campo per campo (letta sul sistema, revisione A-02)
+
+Mappa dalla tabella al successore, riletta dall'architetto A-02 sulla scheda e sul sorgente della vista.
+
+| Campo di origine | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| VBAK-VBELN | I_SalesDocument.SalesDocument | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBAK-ERDAT | I_SalesDocument.CreationDate | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBAK-KUNNR | I_SalesDocument.SoldToParty | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBAK-VKORG | I_SalesDocument.SalesOrganization | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBUK-VBELN | I_SalesDocument.SalesDocument | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBUK-GBSTK | I_SalesDocument.OverallSDProcessStatus | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBUK-LFSTK | I_SalesDocument.OverallDeliveryStatus | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBUP-VBELN | I_SalesDocumentItem.SalesDocument | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBUP-POSNR | I_SalesDocumentItem.SalesDocumentItem | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBUP-GBSTA | I_SalesDocumentItem.SDProcessStatus | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+
 ## Ragionamento
 
 **Fatti.** Report di sola lettura su tre tabelle SD: tre finding Clean Core di priorità 2 (VBAK con quick fix; VBUK e VBUP senza): livello C.
@@ -85,6 +103,8 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output: docs/program/research/
 **Fonti.** VBAK → I_SalesDocument (C0/C1 RELEASED). VBUK e VBUP non hanno un successore in API_STATE ma la Simplification «SD Simplified Data Models» (nota 2267306 secondo il ricercatore, testo non letto) sposta gli stati nelle tabelle di testata e posizione; in I_SalesDocument e I_SalesDocumentItem gli elementi OverallSDProcessStatus, OverallDeliveryStatus, SDProcessStatus sono verificati nei sorgenti.
 
 **Livello e strada.** A raggiungibile on-stack, mappa interamente verificata: tre SELECT diventano una o due su viste rilasciate. La lista WRITE richiede una interfaccia nuova per il livello A (D-CLASSIC-REPORT-UI). Nota funzionale: in S/4HANA VBUK e VBUP esistono ma non sono riempite alla creazione dell'ordine (Learning SAP), quindi la lista di oggi potrebbe leggere stati non aggiornati.
+
+**Giudizio di A-02 (12/12/2026).** confermato il livello A sullo stack: gli stati complessivi e di posizione sono elementi di I_SalesDocument e I_SalesDocumentItem, la mappa è verificata. Il piano è corretto; l'impegno per passo diventa 0,5-1 / 1,5-2,5 / 0,5-1 giorni persona (totale 2,5-4,5 invariato; prima il passo 1 era 1-1,5 e il passo 2 era 1-2).
 
 ## Opzioni
 
@@ -177,8 +197,8 @@ Per ZNOVA_SD_ORDER_STATUS il ricercatore non ha trovato l'ID dell'app standard �
 - **Confidenza**: media.
 - **Da cosa dipende**: Report di 51 righe con tre SELECT (due FOR ALL ENTRIES) e un ciclo che conta le posizioni aperte: diventano una SELECT con LEFT OUTER JOIN e COUNT; una classe dati e una app abap2UI5, test double con tre casi sugli stati.
 - **Sintesi del piano**: Una classe dati ZCL_NOVA_SD_ORDSTA_DATA legge testata, stati complessivi e posizioni aperte con una SELECT sola su I_SalesDocument e I_SalesDocumentItem; una app abap2UI5 ZCL_NOVA_SD_ORDSTA_APP sostituisce schermata di selezione e lista WRITE; parallelo e dismissione.
-- Passo 1: Una SELECT su I_SalesDocument con conteggio delle posizioni aperte da I_SalesDocumentItem al posto di VBAK, VBUK e VBUP (1-1.5 giorni persona)
-- Passo 2: App abap2UI5 con due parametri al posto di schermata di selezione e lista WRITE (1-2 giorni persona)
+- Passo 1: Una SELECT su I_SalesDocument con conteggio delle posizioni aperte da I_SalesDocumentItem al posto di VBAK, VBUK e VBUP (0.5-1 giorni persona)
+- Passo 2: App abap2UI5 con due parametri al posto di schermata di selezione e lista WRITE (1.5-2.5 giorni persona)
 - Passo 3: Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_ORDER_STATUS (0.5-1 giorni persona)
 - **Punti aperti**:
   - Valori degli stati nelle viste rispetto a VBUK e VBUP non letti: da confermare con dati del sistema di test.

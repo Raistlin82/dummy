@@ -3,10 +3,10 @@
 - **Unità**: ZNOVA_MM_INVENTORY_LIST
 - **Oggetti**: PROG ZNOVA_MM_INVENTORY_LIST (package ZNOVA_MM, livello di partenza C)
 - **Package**: ZNOVA_MM
-- **Livello oggi → raggiungibile**: C → A
-- **Strada**: adeguamento on-stack a livello A
+- **Livello oggi → raggiungibile dopo la revisione**: C → A (confermato)
+- **Strada dopo la revisione**: adeguamento on-stack a livello A (invariata)
 - **Impegno (ipotesi, qualitativo)**: basso · **Rischio**: basso
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermato, 12/12/2026, MARA → I_Product con mappa verificata; interfaccia nuova dopo D-CLASSIC-REPORT-UI
 
 _Fatti letti il 12/12/2026 sul sistema S4H (S/4HANA 2025 on-premise, SAP_BASIS 816, S4CORE 109) con Nova ARC-1 in sola lettura; fonti SAP dal ricercatore del passo. Ciò che non è nelle fonti è in «Dubbi»._
 
@@ -52,6 +52,19 @@ Rilievi non Clean Core: «No field of a HDB table index in WHERE condition» su 
 I fatti: un rilievo Clean Core, la SELECT su MARA (livello C, successore disponibile, quick fix ATC). Le fonti: I_PRODUCT è rilasciata (C1) e ProductGroup, Product, ProductType, IsMarkedForDeletion sono verificati nel sorgente della vista. Il livello raggiungibile è A (destinazione confermata per i dati). Resta la lista WRITE con la schermata di selezione, non rilasciate per ABAP Cloud (guida DSAG): la UI dipende dalla decisione comune sui report classici; per un report piccolo e interno abap2UI5 (framework presente sul sistema, ramo e compatibilità con SAP_BASIS 816 non verificati, installazione «dopo l'installazione da parte di Basis»), per un uso diffuso RAP con Fiori elements. La riscrittura è l'occasione per correggere il difetto dell'ordine: senza ORDER BY il materiale per gruppo è casuale. Nessuna app standard verificata per l'elenco, quindi nessun back to standard punteggiato.
 
 Stima: l'impegno del piano è 2,5-4,5 giorni persona con confidenza media; non cambia il livello obiettivo né la strada.
+
+**Revisione di A-02 (12/12/2026)**: confermato, livello A. La mappa campo per campo è verificata e il piano è confermato senza correzioni; i fatti nuovi letti sul sistema non lo toccano.
+
+## Mappa campo per campo dopo la revisione
+
+Letta sul sistema S4H il 12/12/2026 (revisione di A-02):
+
+| Campo oggi | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| MARA-MATKL | I_PRODUCT.ProductGroup | verificato (scheda) | mappa precedente della scheda |
+| MARA-MATNR | I_PRODUCT.Product | verificato (scheda) | mappa precedente della scheda |
+| MARA-MTART | I_PRODUCT.ProductType | verificato (scheda) | mappa precedente della scheda |
+| MARA-LVORM | I_PRODUCT.IsMarkedForDeletion | verificato (scheda) | mappa precedente della scheda |
 
 ## Opzioni
 

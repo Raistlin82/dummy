@@ -171,7 +171,7 @@
   },
   "firstVsSecond": "Il livello A batte il livello B perché elimina la dipendenza da MARA con viste rilasciate (C1=RELEASED) e dà contratti stabili negli upgrade; il livello B lascia le letture non rilasciate o richiede un wrapper. Il totale e la posizione sono calcolati dai punteggi.",
   "reversal": "La classifica cambierebbe se la verifica di «Comportamento della chiave WMS con numeri materiale oltre 18 caratteri» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",
-  "reasoning": "I fatti: un solo rilievo Clean Core, la SELECT SINGLE su MARA (livello C, successore disponibile, quick fix ATC). La classe non chiama altre API SAP e le altre due funzioni sono logica di stringhe. Le fonti: I_PRODUCT è rilasciata (C1) e ProductType è verificato nel sorgente della vista. Il livello raggiungibile è A senza condizioni aperte (destinazione confermata): basta un SELECT su vista rilasciata. La strada è sullo stack perché il dato è un'anagrafica locale di S/4. Il rischio medio non viene dal rilievo ATC ma dal troncamento di 18 caratteri del numero materiale (MATNR di 40 in S/4HANA 2025): la chiave WMS ZNOVA_DOC_KEY con materiale di 18 caratteri taglia i numeri lunghi, e il comportamento con numeri oltre 18 caratteri non è verificato.",
+  "reasoning": "I fatti: un solo rilievo Clean Core, la SELECT SINGLE su MARA (livello C, successore disponibile, quick fix ATC). La classe non chiama altre API SAP e le altre due funzioni sono logica di stringhe. Le fonti: I_PRODUCT è rilasciata (C1) e ProductType è verificato nel sorgente della vista. Il livello raggiungibile è A senza condizioni aperte (destinazione confermata): basta un SELECT su vista rilasciata. La strada è sullo stack perché il dato è un'anagrafica locale di S/4. Il rischio medio non viene dal rilievo ATC ma dal troncamento di 18 caratteri del numero materiale (MATNR di 40 in S/4HANA 2025): la chiave WMS ZNOVA_DOC_KEY con materiale di 18 caratteri taglia i numeri lunghi, e il comportamento con numeri oltre 18 caratteri non è verificato. Revisione dell'architetto (12/12/2026): confermato, livello A. La mappa MARA → I_Product è verificata e il piano è corretto; la lunghezza della chiave WMS non cambia il livello, ma il formato va deciso. Rettifica dopo la revisione: MATNR è CHAR 40 sul sistema (dominio letto): la chiave WMS di 22 posizioni (4+18) tronca i numeri oltre 18 caratteri; il dominio ZNOVA_DOC_KEY di 30 caratteri non contiene 4+40; il formato si decide in D-MATNR-40.",
   "sap": [
     {
       "type": "NOTE",
@@ -250,13 +250,13 @@
         "from": "MARA-MTART",
         "to": "I_PRODUCT.ProductType",
         "type": "DDIC oggi: MTART (CHAR 4)",
-        "note": "verificato (cast mara.mtart nel sorgente della vista)"
+        "note": "verificato (scheda); mappa precedente della scheda"
       },
       {
         "from": "MARA-MATNR",
         "to": "I_PRODUCT.Product",
         "type": "DDIC oggi: MATNR (CHAR 40 in S/4HANA 2025)",
-        "note": "verificato; la chiave WMS lo taglia di 18 caratteri"
+        "note": "verificato (scheda); mappa precedente della scheda"
       }
     ],
     "atc": [
@@ -596,6 +596,12 @@
             "input": "Product non presente nel test double",
             "expected": "restituisce il valore iniziale (spazi) come oggi",
             "compare": "confronto del valore di ritorno vecchio e nuovo su un codice inesistente"
+          },
+          {
+            "case": "materiale di 40 caratteri nella chiave WMS",
+            "input": "IV_MATNR = materiale di 40 caratteri in BUILD_WMS_KEY",
+            "expected": "errore esplicito oppure chiave nuova, non troncamento silenzioso",
+            "compare": "confronto con la chiave del metodo di oggi sullo stesso materiale e con un materiale di 18 caratteri"
           }
         ],
         "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi sul metodo GET_MATERIAL_TYPE",
@@ -637,11 +643,16 @@
       {
         "what": "ZNOVA_DOC_KEY e ZNOVA_MATNR18 non sono rilasciati per ABAP Cloud",
         "mitigation": "spostarli con la classe nel package ABAP Cloud o rilasciarli con contratto C1"
+      },
+      {
+        "what": "con MATNR di 40 caratteri la chiave WMS di 22 posizioni tronca i numeri oltre 18 caratteri",
+        "mitigation": "test con un materiale di 40 caratteri e decisione sul formato con D-MATNR-40"
       }
     ],
     "openPoints": [
       "Comportamento con numeri materiale oltre 18 caratteri: non verificato",
-      "Se MTART, MATNR e WERKS_D come tipi dei parametri sono usabili in ABAP for Cloud Development: da confermare in ADT"
+      "Se MTART, MATNR e WERKS_D come tipi dei parametri sono usabili in ABAP for Cloud Development: da confermare in ADT",
+      "Formato della chiave WMS con MATNR di 40 caratteri (4+40 supera i 30 caratteri di ZNOVA_DOC_KEY): decisione D-MATNR-40"
     ],
     "sources": [
       {
@@ -653,5 +664,14 @@
         "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
       }
     ]
+  },
+  "review": {
+    "answer": "confermato",
+    "levelAfter": "A",
+    "route": "adeguamento on-stack a livello A (invariata)",
+    "date": "12/12/2026",
+    "reason": "MARA → I_Product con mappa verificata; il livello A non dipende dalla lunghezza della chiave WMS, tema funzionale di D-MATNR-40",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
   }
 }

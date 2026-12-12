@@ -3,10 +3,10 @@
 - **Unità**: ZNOVA_SD_RFC
 - **Oggetti** (TYPE NAME, livello di partenza, stato nel registro): FUGR ZNOVA_SD_RFC (C, TO_ADAPT); TABL ZNOVA_S_COND (A, NO_CHANGE)
 - **Package**: ZNOVA_SD
-- **Livello oggi → raggiungibile**: C → A (to_confirm)
-- **Strada**: adeguamento on-stack a livello A
+- **Livello oggi → raggiungibile DOPO la revisione di A-02**: C → A (da confermare)
+- **Strada dopo la revisione**: adeguamento sullo stack a livello A, con l'interfaccia RFC verso l'e-shop come asse separato di integrazione
 - **Impegno e rischio** (ipotesi qualitative dell'estimate): alto / alto
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: da confermare; Le due letture hanno successori rilasciati verificati (I_SalesDocument e le viste PricingElement, C1 rilasciate); l'interfaccia RFC verso l'e-shop è un asse separato (integrazione, nota 3690029 non letta) e dipende da D-RFC-INTERFACES. Da verificare: Consumer reali della RFC (SM59/SMGW, non letti) e se una funzione remote-enabled può stare nel package ABAP Cloud; impegno 1-3 pd (passo 3). (12/12/2026)
 - **Fonti**: letture in sola lettura sul sistema S4H del 12/12/2026 (ATC Z_CLEAN_CORE, API Release State, DDLS, where-used, sorgenti locali) e ricerca del ricercatore; estimate docs/program/estimate/ZNOVA_SD.md.
 
 ## Analisi funzionale
@@ -32,6 +32,19 @@ Oggetti SAP usati e stato di rilascio:
 |---|---|---|---|---|
 | TABL VBAK | SELECT SINGLE (valore netto, valuta, KNUMV) | NOT_RELEASED | I_SalesDocument | API_STATE sistema S4H (C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT), 12/12/2026. TotalNetAmount, TransactionCurrency verificati nel DDLS |
 | TABL KONV | SELECT … ENDSELECT su KNUMV (kposn, kschl, kwert) | NOT_RELEASED | I_SalesDocItemPricingElement / I_SalesDocumentPricingElement | API_STATE sistema S4H (C1=NOT_TO_BE_RELEASED->I_SLSPRCGCONDITIONRECORD); dataset: C notToBeReleased, 12/12/2026. il successore indicato da API_STATE è un condition record, non il pricing del documento |
+
+## Mappa campo per campo (letta sul sistema, revisione A-02)
+
+Mappa dalle tabelle di oggi ai successori rilasciati, letta sul sistema; rettifica dopo la revisione di A-02: KNUMV non è un elemento delle viste PricingElement, la chiave del documento è SalesDocument (le viste uniscono da sole per il documento di condizione) e la posizione 000000 compare solo nella vista di testata.
+
+| Campo di oggi | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| VBAK-NETWR | I_SalesDocument.TotalNetAmount | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda) |
+| VBAK-WAERK | I_SalesDocument.TransactionCurrency | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda) |
+| VBAK-KNUMV | — non esposto: la chiave del documento è SalesDocument | rettificato dalla revisione di A-02 | DDLS letto sul sistema il 12/12/2026 (mappa della scheda) |
+| KONV-KPOSN | I_SalesDocItemPricingElement.SalesDocumentItem; posizione 000000 solo in I_SalesDocumentPricingElement | verificato (scheda) | DDLS I_SalesDocItemPricingElement letto sul sistema il 12/12/2026 (r.26-38; testata r.28) |
+| KONV-KSCHL | …ConditionType | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda) |
+| KONV-KWERT | …ConditionAmount (valuta: ConditionCurrency) | verificato (scheda) | DDLS letto sul sistema il 12/12/2026 (mappa della scheda) |
 
 ## Cosa dice SAP
 
@@ -59,7 +72,7 @@ Dalle fonti: I_SalesDocument e le viste PricingElement sono rilasciate e coprono
 
 Conclusione: A raggiungibile, ma «to_confirm» e con impegno e rischio alti per l'impatto sull'e-shop e per la dipendenza da D-RFC-INTERFACES. Se l'accordo con il consumer non arriva, la funzione resta con letture rilasciate e l'interfaccia RFC classificata sull'asse integrazione.
 
-
+**Giudizio di A-02 (12/12/2026)**: da confermare, livello A. Rettifica dopo la revisione di A-02: la mappa KONV era imprecisa (KNUMV non è un elemento delle viste PricingElement; la chiave è SalesDocument; posizione 000000 solo nella vista di testata). Le due letture hanno successori rilasciati verificati; l'interfaccia RFC verso l'e-shop è un asse separato (integrazione, nota 3690029 non letta) e dipende da D-RFC-INTERFACES. Piano corretto: separare i passi 1, 2 e 5 (1.75–3.5 giorni persona, portano l'estensione al livello A) dai passi 3 e 4 (5–11 giorni persona, asse integrazione). Impegno totale invariato (6.75–14.5 giorni persona). Impegno da confermare: passo 3 (1–3 giorni persona).
 
 - Stima (CR_ESTIMATE): l'impegno è 6.75–14.5 giorni persona con confidenza bassa; il piano passo per passo è nella scheda (campo implementation) e nella sezione «Stima dell'impegno».
 
@@ -141,10 +154,13 @@ D-RFC-INTERFACES (interfacce RFC verso terzi: elencare i consumer, poi accordo) 
 - Nota 3690029 e note 3627152/3578329: testo non letto. — per verificare: Lettura della nota su me.sap.com (non accessibile al ricercatore).
 - Confronto con un oggetto SAP clonato: nessun indizio di clonazione per questa unità (clones.md: cloneOf vuoto, cloneSimilarity 0; confronto solo su 7 originali candidati).
 
+- Consumer reali della RFC (SM59, SMGW, log RFC: non letti) e se una funzione remote-enabled può stare nel package ABAP Cloud — per verificare: elenco dei consumer da Basis e prova in ADT sul package di destinazione; impegno del passo 3 da confermare (1–3 giorni persona).
+
 ## Stima dell'impegno
 
 - Impegno: 6.75–14.5 giorni persona (somma dei passi del piano), confidenza bassa.
-- Da cosa dipende: D-RFC-INTERFACES, D-ABAP-CLOUD-TARGET. Passi 1 e 2 (letture rilasciate nella funzione, firma RFC invariata) subito dopo D-ABAP-CLOUD-TARGET; passo 3 (elenco dei consumer) in parallelo e prima del 4; passo 4 solo dopo l'accordo con il proprietario dell'e-shop (D-RFC-INTERFACES); passo 5 quando il log delle chiamate RFC è a zero.
+- Assi del piano: Due assi nel piano: i passi 1, 2 e 5 (letture rilasciate nella funzione e chiusura, 1.75–3.5) portano l'estensione al livello A; i passi 3 e 4 (elenco dei consumer e servizio al posto della RFC, 5–11) sono l'asse integrazione e dipendono da D-RFC-INTERFACES.
+- Da cosa dipende: D-RFC-INTERFACES, D-ABAP-CLOUD-TARGET. Passi 1 e 2 (letture rilasciate nella funzione, firma RFC invariata) subito dopo D-ABAP-CLOUD-TARGET; passo 3 (elenco dei consumer) in parallelo e prima del 4; passo 4 solo dopo l'accordo con il proprietario dell'e-shop (D-RFC-INTERFACES); passo 5 quando il log delle chiamate RFC è a zero. Due assi nel piano: i passi 1, 2 e 5 (letture rilasciate nella funzione e chiusura, 1.75–3.5) portano l'estensione al livello A; i passi 3 e 4 (elenco dei consumer e servizio al posto della RFC, 5–11) sono l'asse integrazione e dipendono da D-RFC-INTERFACES.
 - Livello obiettivo: A (scelta primaria della scheda).
 - Sintesi del piano: La funzione Z_NOVA_SD_GET_ORDER_PRICE legge dalle viste rilasciate (testata da I_SalesDocument, condizioni dalle viste PricingElement) con la stessa firma RFC; poi, dopo l'accordo con il consumer, un servizio OData in sola lettura basato su viste CDS sostituisce la RFC, che si ritira a log vuoto.
 
@@ -163,3 +179,5 @@ Punti aperti:
 - Servizio rilasciato equivalente (API_SALES_ORDER_SRV non trovato nel dataset): se esiste va confrontato prima di creare le view entity del passo 4
 - ZNOVA_S_COND-WAERK oggi non è riempita dal codice: decidere con il consumer se riempirla
 - Possibile unificazione con ZCL_NOVA_SD_PRICING (stesse condizioni, ma la classe filtra le inattive e la funzione no): non pianificata
+- Revisione: l'impegno del passo 3 (consumer reali della RFC da SM59 e SMGW, e se una funzione remote-enabled può stare nel package ABAP Cloud) è 1–3, ancora da confermare; fino ad allora il livello A è «da confermare» e dipende da D-RFC-INTERFACES
+

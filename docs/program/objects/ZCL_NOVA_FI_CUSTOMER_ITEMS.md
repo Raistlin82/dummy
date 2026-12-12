@@ -3,9 +3,9 @@
 - **Unità**: ZCL_NOVA_FI_CUSTOMER_ITEMS
 - **Oggetti**: CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS; INTF ZIF_NOVA_FI_ITEMS
 - **Package**: ZNOVA_FI
-- **Livello oggi → raggiungibile**: C (classe: 2 finding «Usage of internal API», prio 2; interfaccia: A, 0 finding) → A (to_confirm: semantica aperta/compensata su ClearingAccountingDocument = ipotesi)
-- **Strada**: adeguamento on-stack a livello A (stato del livello raggiungibile nel registro: to_confirm)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Livello oggi → raggiungibile**: C (classe: 2 finding «Usage of internal API», prio 2; interfaccia: A, 0 finding) → A (confermato dopo la revisione di A-02: nessun campo manca nella vista rilasciata)
+- **Strada**: adeguamento sullo stack a livello A (stato del livello raggiungibile nel registro: confermato)
+- **Revisione A-02**: confermato, 12/12/2026, la vista espone tipo conto e documento di compensazione; la semantica aperta/compensata è un test, non un vuoto
 - **Sistema e data**: S4H (S/4HANA 2025 on-premise di sviluppo, SAP_BASIS 816, S4CORE 109), letture del 12/12/2026, sola lettura; nessuna scrittura in SAP.
 
 ## Analisi funzionale
@@ -50,30 +50,32 @@ Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean
 
 | Oggetto | Check | Messaggio | Prio | Riga | Quick fix | Soluzione progettata |
 |---|---|---|---|---|---|---|
-| CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS | Usage of APIs | Usage of internal API | 2 | 12 | no | FROM bsid → I_OPERATIONALACCTGDOCITEM con ClearingAccountingDocument iniziale (ipotesi sulla semantica). |
-| CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS | Usage of APIs | Usage of internal API | 2 | 20 | no | FROM bsad → I_OPERATIONALACCTGDOCITEM con ClearingAccountingDocument valorizzato e FiscalYear >= lv_from. |
+| CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS | Usage of APIs | Usage of internal API | 2 | 12 | no | FROM bsid → I_OPERATIONALACCTGDOCITEM con tipo conto cliente e ClearingJournalEntry iniziale. |
+| CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS | Usage of APIs | Usage of internal API | 2 | 20 | no | FROM bsad → I_OPERATIONALACCTGDOCITEM con ClearingJournalEntry valorizzato e FiscalYear >= lv_from. |
 
 ## Ragionamento
 
 **Fatti**: BSID e BSAD sono viste di compatibilità su BKPF/BSEG (fonti del ricercatore), senza contratto in API_STATE (VIEW C3=NOT_RELEASED); l'ATC dà «Usage of internal API» (C). Il successore rilasciato letto sul sistema è I_OPERATIONALACCTGDOCITEM (C1=RELEASED), con BUKRS, BELNR, GJAHR, BUZEI, DMBTR e KUNNR verificati nel DDLS letto. L'interfaccia è già A.
 
-**Livello raggiungibile**: A, **to_confirm**: la distinzione aperta/compensata (ClearingAccountingDocument iniziale o valorizzato) è la ragione d'essere della classe e resta un'ipotesi finché non è provata con dati. **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60: successore rilasciato letto). Nessuna UI: è una classe. Dipende solo da D-ABAP-CLOUD-TARGET.
+**Livello raggiungibile**: A, **confirmed** dopo la revisione di A-02: la distinzione aperta/compensata (ClearingJournalEntry iniziale o valorizzato) è la ragione d'essere della classe; il campo è letto nella vista e la prova con dati reali resta un test. **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60: successore rilasciato letto). Nessuna UI: è una classe. Dipende solo da D-ABAP-CLOUD-TARGET.
 
 **Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):
 
 | Campo di oggi | Successore | Nota |
 |---|---|---|
-| BSID/BSAD-BUKRS | I_OPERATIONALACCTGDOCITEM.CompanyCode | verificato |
-| BSID/BSAD-KUNNR | I_OPERATIONALACCTGDOCITEM.Customer | verificato |
-| BSID/BSAD-BELNR | I_OPERATIONALACCTGDOCITEM.AccountingDocument | verificato |
-| BSID/BSAD-GJAHR | I_OPERATIONALACCTGDOCITEM.FiscalYear | verificato |
-| BSID/BSAD-BUZEI | I_OPERATIONALACCTGDOCITEM.AccountingDocumentItem | verificato |
-| BSID/BSAD-DMBTR | I_OPERATIONALACCTGDOCITEM.AbsoluteAmountInCoCodeCrcy | verificato: importo assoluto, come DMBTR; con segno esiste AmountInCompanyCodeCurrency |
-| aperta (BSID) / compensata (BSAD) | ClearingAccountingDocument iniziale = aperta; valorizzato = compensata | ipotesi: campo presente, semantica da confermare |
+| BSID/BSAD-BUKRS | I_OperationalAcctgDocItem.CompanyCode | verificato; fonte: DDLS I_OPERATIONALACCTGDOCITEM |
+| BSID/BSAD-KUNNR | …Customer (r.436) + FinancialAccountType = 'D' (r.315) | verificato |
+| BSID/BSAD-BELNR/GJAHR/BUZEI | …AccountingDocument/FiscalYear/AccountingDocumentItem | verificato |
+| BSID/BSAD-DMBTR | …AbsoluteAmountInCoCodeCrcy | verificato |
+| BSID-AUGBL = space / BSAD-AUGBL <> space | …ClearingJournalEntry (r.304; ClearingAccountingDocument deprecato r.305-310) | verificato |
 
-**Tecnica**: On-stack livello A: due SELECT (o una con CASE su ClearingAccountingDocument) sulla vista rilasciata I_OPERATIONALACCTGDOCITEM al posto di BSID e BSAD · L'interfaccia ZIF_NOVA_FI_ITEMS resta invariata (A, 0 finding): nessun impatto sui chiamanti · Test unitari con CL_CDS_TEST_ENVIRONMENT sulla distinzione aperta/compensata
+**Tecnica**: On-stack livello A: due SELECT (o una con CASE su ClearingJournalEntry) sulla vista rilasciata I_OPERATIONALACCTGDOCITEM al posto di BSID e BSAD · L'interfaccia ZIF_NOVA_FI_ITEMS resta invariata (A, 0 finding): nessun impatto sui chiamanti · Test unitari con CL_CDS_TEST_ENVIRONMENT sulla distinzione aperta/compensata
 
 **Stima dell'impegno**: 1.3-2.6 giorni persona, confidenza media. La stima non cambia il livello né la strada: ricalcola l'impegno del primo ragionamento dal piano di implementazione.
+
+**Revisione di A-02** (12/12/2026): confermato; piano corretto. I_OperationalAcctgDocItem (C1 RELEASED) legge P_BSEG_COM ed espone tutti i campi di BSID/BSAD usati, incluso il tipo conto (koart → FinancialAccountType, r.315) e il documento di compensazione (augbl → ClearingJournalEntry, r.304): nessun campo manca; la semantica aperta/compensata (augbl iniziale/valorizzato) è quella di BSID/BSAD e si prova con un test, non è un vuoto.
+
+Rettifica dopo la revisione di A-02: ClearingAccountingDocument è deprecato nella definizione della vista: le due SELECT usano ClearingJournalEntry (stesso campo di AUGBL, successore indicato dalla vista) con tipo conto cliente (FinancialAccountType = D) in entrambe; la semantica aperta/compensata non è più un'ipotesi sul campo ma un test con confronto del numero di righe e della somma degli importi con BSID e BSAD; lo stato dell'obiettivo passa da da confermare a confermato.
 
 ## Opzioni
 
@@ -87,7 +89,7 @@ Le due SELECT passano alla vista rilasciata; l'interfaccia resta invariata.
 |---|---|---|
 | livello Clean Core raggiunto | 5 | Cosa dice SAP: I_OPERATIONALACCTGDOCITEM C1=RELEASED letta sul sistema; campi verificati nel DDLS. |
 | impegno | 4 | Stima qualitativa dell'analisi (ipotesi): impegno basso; due SELECT e un test sulla semantica aperta/compensata. |
-| rischio | 4 | Stima qualitativa dell'analisi (ipotesi): rischio basso; il punto aperto è la semantica di ClearingAccountingDocument. |
+| rischio | 4 | Stima qualitativa dell'analisi (ipotesi): rischio basso; il punto aperto è la semantica di ClearingJournalEntry. |
 | impatto sul business | 4 | Fatto: la firma di ZIF_NOVA_FI_ITEMS non cambia; risultati da confrontare con le tabelle di oggi (ipotesi). |
 | dipendenze e prerequisiti | 4 | Fatto: richiede il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta); nessun'altra dipendenza. |
 | sostenibilità negli upgrade | 5 | Cosa dice SAP: vista rilasciata C1 stabile; le tabelle BSID/BSAD sono viste di compatibilità. |
@@ -121,7 +123,7 @@ Nessuna funzione standard identificata con parità verificata: «Display Custome
 - **Key User on-stack**: Non applicabile: ZCL_NOVA_FI_CUSTOMER_ITEMS è un servizio di lettura dati, non un'estensione di campo, UI o form.
 - **Side-by-side su SAP BTP**: Fatto: BSID e BSAD sono dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Nessun servizio né destinazione letti.
 - **Ibrido**: ZCL_NOVA_FI_CUSTOMER_ITEMS è una classe di sola lettura su BSID e BSAD: nessuna divisione fra parte transazionale e parte side-by-side.
-- **Wrapper**: Non serve: esiste un successore rilasciato (I_OPERATIONALACCTGDOCITEM) per BSID e BSAD, salvo il gap sulla semantica.
+- **Wrapper**: Non serve: esiste un successore rilasciato (I_OPERATIONALACCTGDOCITEM) per BSID e BSAD, con la sola prova su dati reali della semantica aperta/compensata.
 - **Livello B**: Non primario perché A è raggiungibile; B non dimostrato: BSID/BSAD non sono un'API classica documentata.
 - **Ritiro**: Nessun segnale di non uso letto per ZCL_NOVA_FI_CUSTOMER_ITEMS; dati d'uso non disponibili.
 
@@ -131,7 +133,7 @@ Dipende solo da **D-ABAP-CLOUD-TARGET** (package ABAP Cloud e language version),
 
 ## Dubbi
 
-- Semantica aperta/compensata su ClearingAccountingDocument: ipotesi.
+- Semantica aperta/compensata: letta nella vista (stesso campo di AUGBL), da provare su dati reali.
 - sy-datum e simili nel package ABAP Cloud: se non ammessi, servirà un'API rilasciata per la data (non letta: ipotesi); lo dirà l'ATC sul package di destinazione.
 - Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.
 - Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).
@@ -152,7 +154,7 @@ Dipende solo da **D-ABAP-CLOUD-TARGET** (package ABAP Cloud e language version),
 - Passo 3 (organizzativo): Confrontare con i dati reali, spostare nel package cloud e trasportare — 0.5-1 giorni persona. confronto su dati reali per tre clienti e un solo trasporto; nessuna riscrittura.
 
 **Punti aperti del piano**:
-- Semantica di ClearingAccountingDocument iniziale = partita aperta: da provare su dati reali
+- Semantica di ClearingJournalEntry iniziale = partita aperta: letta nella vista, da provare su dati reali (numero di righe e somma degli importi contro BSID e BSAD, prima e dopo una compensazione)
 - DCL delle viste non letta
 - Classe per la data di sistema: rilasciata non verificata nelle fonti di questa analisi
 

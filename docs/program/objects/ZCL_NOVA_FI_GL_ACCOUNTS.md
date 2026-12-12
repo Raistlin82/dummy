@@ -5,7 +5,7 @@
 - **Package**: ZNOVA_FI
 - **Livello oggi → raggiungibile**: C (ATC: 2 finding «Reading from DDIC database tables… (successor available)», prio 2, con quick fix) → A (confermato: mappa campi interamente verificata)
 - **Strada**: adeguamento on-stack a livello A (stato del livello raggiungibile nel registro: confirmed)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermato, 12/12/2026, SKB1 e SKAT hanno successori rilasciati con mappa interamente verificata (I_GLAccountInCompanyCode.IsOpenItemManaged, I_GLAccountText.GLAccountLongName) e quick fix ATC.
 - **Sistema e data**: S4H (S/4HANA 2025 on-premise di sviluppo, SAP_BASIS 816, S4CORE 109), letture del 12/12/2026, sola lettura; nessuna scrittura in SAP.
 
 ## Analisi funzionale
@@ -70,6 +70,10 @@ Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean
 **Tecnica**: On-stack livello A: quick fix ATC (migrate-custom-code), poi ATC e test unitari · Per il testo usare GLAccountLongName (TXT50), non GLAccountName (TXT20) · Dove sy-langu non fosse ammesso nel package cloud: ipotesi, lo dirà l'ATC
 
 **Stima dell'impegno**: 0.95-1.9 giorni persona, confidenza alta. La stima non cambia il livello né la strada: ricalcola l'impegno del primo ragionamento dal piano di implementazione.
+
+**Revisione di A-02** (12/12/2026): confermato; piano confermato. SKB1 e SKAT hanno successori rilasciati con mappa interamente verificata (I_GLAccountInCompanyCode.IsOpenItemManaged, I_GLAccountText.GLAccountLongName) e quick fix ATC.
+
+Rettifica dopo la revisione di A-02: nessuna, il piano è confermato.
 
 ## Opzioni
 

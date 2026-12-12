@@ -3,10 +3,10 @@
 - **Unità**: ZCL_NOVA_SD_ORDER_READER
 - **Oggetti** (TYPE NAME, livello di partenza, stato nel registro): CLAS ZCL_NOVA_SD_ORDER_READER (A, NO_CHANGE)
 - **Package**: ZNOVA_SD
-- **Livello oggi → raggiungibile**: A → A
-- **Strada**: mantenimento a livello A
+- **Livello oggi → raggiungibile DOPO la revisione di A-02**: A → A (nessun intervento)
+- **Strada dopo la revisione**: mantenimento a livello A
 - **Impegno e rischio** (ipotesi qualitative dell'estimate): nessuno / basso
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermata; Legge solo I_SalesDocumentItem, 0 finding ATC. (12/12/2026)
 - **Fonti**: letture in sola lettura sul sistema S4H del 12/12/2026 (ATC Z_CLEAN_CORE, API Release State, DDLS, where-used, sorgenti locali) e ricerca del ricercatore; estimate docs/program/estimate/ZNOVA_SD.md.
 
 ## Analisi funzionale
@@ -51,7 +51,7 @@ Dalle fonti: I_SalesDocumentItem è RELEASED (C0 e C1). La regola del livello (n
 
 Conclusione: livello A già raggiunto, strada mantenimento a livello A, nessun intervento. Resta da dimostrare l'A in un package con language version ABAP for Cloud Development solo se la decisione D-ABAP-CLOUD-TARGET lo richiederà (invariante 6: l'ATC senza finding non basta come prova senza il package di destinazione).
 
-
+**Giudizio di A-02 (12/12/2026)**: confermata. La classe legge solo I_SalesDocumentItem e non ha finding Clean Core: livello A già raggiunto, nessun intervento di codice e nessuna mappa campo per campo da fare. Piano confermato; impegno invariato (0.5–1 giorni persona, solo la prova nel package di destinazione).
 
 - Stima (CR_ESTIMATE): l'impegno è 0.5–1 giorni persona con confidenza alta; il piano passo per passo è nella scheda (campo implementation) e nella sezione «Stima dell'impegno».
 

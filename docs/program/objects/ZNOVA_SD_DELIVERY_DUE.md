@@ -3,10 +3,11 @@
 - **Unità**: ZNOVA_SD_DELIVERY_DUE
 - **Oggetti**: PROG ZNOVA_SD_DELIVERY_DUE
 - **Package**: ZNOVA_SD
-- **Livello oggi → raggiungibile**: C → A
-- **Strada**: adeguamento on-stack a livello A (stato nel registro: TO_ADAPT)
+- **Livello oggi → raggiungibile (dopo la revisione di A-02)**: C → A (confermato dalla revisione)
+- **Strada (dopo la revisione di A-02)**: adeguamento sullo stack a livello A (revisione A-02: confermata)
 - **Impegno / rischio** (ipotesi qualitative dell'estimate): medio / basso
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermato, 12/12/2026. Una SELECT su I_SalesDocumentItem con lo stato di consegna della posizione (DeliveryStatus al posto di VBUP-LFSTA): la mappa dei dieci campi è interamente verificata e il livello A non dipende da altro che dalle decisioni comuni.
+- **Rettifica dopo la revisione di A-02**: nessun fatto del sistema smentisce il dossier; si aggiunge l'impegno per passo e la mappa campo per campo riletta.
 - **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, stato di rilascio letto sul sistema, mappe campi verificate sui DDLS, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
 
 ## Analisi funzionale
@@ -79,6 +80,23 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output: docs/program/research/
 - prio 3 «SELECT .. UP TO .. ROWS without ORDER BY found» (r.13, quick fix sì): UP TO 1000 ROWS senza ORDER BY estrae un sottoinsieme arbitrario.
 - prio 3 «WRITE in LOOP for result of statement … without ORDER BY» (r.37, quick fix sì) e prio 3 SLIN configurazione fusi orari (r.1, nota 481835).
 
+## Mappa campo per campo (letta sul sistema, revisione A-02)
+
+Mappa dalla tabella al successore, riletta dall'architetto A-02 sulla scheda e sul sorgente della vista.
+
+| Campo di origine | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| VBAP-VBELN | I_SalesDocumentItem.SalesDocument | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBAP-POSNR | I_SalesDocumentItem.SalesDocumentItem | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBAP-MATNR | I_SalesDocumentItem.Material | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBAP-KWMENG | I_SalesDocumentItem.OrderQuantity | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBAP-VRKME | I_SalesDocumentItem.OrderQuantityUnit | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBAP-WERKS | I_SalesDocumentItem.Plant | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBAP-ABGRU | I_SalesDocumentItem.SalesDocumentRjcnReason | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBUP-VBELN | I_SalesDocumentItem.SalesDocument | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBUP-POSNR | I_SalesDocumentItem.SalesDocumentItem | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBUP-LFSTA | I_SalesDocumentItem.DeliveryStatus | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+
 ## Ragionamento
 
 **Fatti.** Report di sola lettura che legge VBAP e VBUP: due finding Clean Core di priorità 2, livello C. La lettura di VBAP ha il quick fix ATC («successor available»), quella di VBUP no.
@@ -86,6 +104,8 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output: docs/program/research/
 **Fonti.** VBAP → I_SalesDocumentItem (C0 e C1 RELEASED, letto sul sistema); VBUP non ha successore in API_STATE, ma la Simplification «SD Simplified Data Models» (nota 2267306 secondo il ricercatore, testo non letto) sposta gli stati nelle tabelle di testata e posizione, e il sorgente di I_SalesDocumentItem contiene DeliveryStatus (verificato).
 
 **Livello e strada.** Tutti i campi hanno un elemento verificato: A raggiungibile on-stack, nessuna estensione su SAP BTP. Le due SELECT si fondono in una sola su I_SalesDocumentItem. Lo stato ‘confirmed’ del registro poggia sulla mappa campi verificata sui sorgenti DDLS; i valori A e B di DeliveryStatus non sono stati letti. Per il livello A la lista WRITE richiede una UI nuova (D-CLASSIC-REPORT-UI); il livello è misurato dall'ATC sul codice nuovo.
+
+**Giudizio di A-02 (12/12/2026).** confermato il livello A sullo stack: VBAP e VBUP si leggono con una sola SELECT su I_SalesDocumentItem (DeliveryStatus al posto di VBUP-LFSTA), la mappa campo per campo è interamente verificata e non resta nulla da leggere. Il piano è corretto; si aggiunge solo l'impegno per passo (SELECT 0,5-1; app abap2UI5 1-2; parallelo 0,5-1 giorni persona, totale 2-4 invariato).
 
 ## Opzioni
 

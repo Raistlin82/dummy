@@ -4,9 +4,11 @@
 - **Oggetti**: CLAS ZCL_NOVA_OB_OLD_PRICING
 - **Package**: ZNOVA_OBSOLETE
 - **Livello oggi → raggiungibile**: C → ritiro (nessun livello obiettivo)
-- **Strada**: ANY_TO_REMOVED (candidata alla verifica nel decommissioning)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Strada**: ritiro, candidata alla verifica nel programma di decommissioning (nessun punteggio, nessun livello obiettivo)
+- **Revisione A-02**: RITIRO, 12/12/2026: Ritiro: candidato al decommissioning. Sostituita nel 2017 (dichiarato dal sorgente).
 - **Letture**: 12/12/2026, sola lettura (Nova ARC-1), fonti in docs/program/research/ e docs/program/estimate/ZNOVA_OBSOLETE.md
+
+> Rettifica dopo la revisione di A-02: la mappa di KONV è corretta: KNUMV non è un elemento «PricingDocument» delle viste PricingElement; la chiave è SalesDocument (la vista unisce per SalesDocumentCondition), KPOSN → SalesDocumentItem, la posizione 000000 è solo in I_SalesDocumentPricingElement.
 
 ## Analisi funzionale
 
@@ -36,9 +38,20 @@
 
 | Da | A | Nota |
 |---|---|---|
-| KONV-KNUMV | I_SALESDOCITEMPRICINGELEMENT.PricingDocument | verificato |
+| KONV-KNUMV | I_SALESDOCITEMPRICINGELEMENT.SalesDocument | verificato |
 | KONV-KSCHL | I_SALESDOCITEMPRICINGELEMENT.ConditionType | verificato |
 | KONV-KWERT | I_SALESDOCITEMPRICINGELEMENT.ConditionAmount | verificato |
+
+**Mappa campo per campo corretta dopo la revisione (letta sul sistema, 12/12/2026)**:
+
+| Da | A | Nota |
+|---|---|---|
+| KONV-KNUMV | I_SalesDocItemPricingElement.SalesDocument | la vista unisce per SalesDocumentCondition: la chiave è SalesDocument, non esiste un elemento PricingDocument (review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-36) |
+| KONV-KPOSN | SalesDocumentItem (r.38) | la posizione 000000 (testata) è solo in I_SalesDocumentPricingElement (r.28 della vista di testata) |
+| KONV-KSCHL | ConditionType | verificato |
+| KONV-KBETR | ConditionRateValue (r.52) / ConditionRateAmount (r.109) | verificato |
+| KONV-KWERT | ConditionAmount (r.79) | verificato |
+| KONV-KINAK | ConditionInactiveReason (r.86; iniziale = attiva) | verificato |
 
 ## Cosa dice SAP
 
@@ -63,6 +76,8 @@
 Fatti: (1) il commento del sorgente dichiara «replaced in 2017 by ZCL_NOVA_SD_PRICING»: segnale di non uso dichiarato, non prova; (2) un solo finding Clean Core (KONV, C); (3) nessun chiamante statico (normale nel perimetro, non è un segnale); (4) la sostituta dichiarata legge le condizioni in modo più ampio (nessun filtro ZFRA/ZFRB) e non è dimostrato che copra il sovrapprezzo di trasporto. Per questo il ritiro va confermato dal programma di decommissioning e la copertura funzionale di ZCL_NOVA_SD_PRICING va verificata prima di ritirare. Strada ANY_TO_REMOVED; l'adeguamento a livello A sarebbe una singola SELECT sulla vista PricingElement se l'uso fosse confermato.
 - Stima (CR_ESTIMATE): nessuna stima di refactoring, candidato al decommissioning.
 
+**Giudizio di A-02 (12/12/2026): RITIRO, candidata al decommissioning, nessun punteggio.** Ritiro: candidato al decommissioning. Sostituita nel 2017 (dichiarato dal sorgente). Nessun piano di refactoring e nessun impegno di stima: ritirare costa meno che adeguare, e la verifica d'uso (SCMON e SUSG non attivi) spetta al programma di decommissioning.
+
 ## Opzioni
 
 ### Ritiro tramite il programma di decommissioning  (RETIRE)
@@ -85,7 +100,7 @@ Se l'uso fosse confermato: SELECT SUM(ConditionAmount) sulla vista PricingElemen
 
 | Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |
 |---|---|---|
-| Livello Clean Core raggiunto | 5 | Cosa dice SAP: le viste PricingElement sono C1 RELEASED con i campi PricingDocument, ConditionType, ConditionAmount verificati nel sorgente. |
+| Livello Clean Core raggiunto | 5 | Cosa dice SAP: le viste PricingElement sono C1 RELEASED con i campi SalesDocument, ConditionType, ConditionAmount verificati nel sorgente. |
 | Impegno | 5 | Fatto: un solo SELECT (r.13) in una classe di 19 righe; ipotesi: poche ore. |
 | Rischio | 4 | Ipotesi: la semantica di KWERT per documento deve coincidere con ConditionAmount (non verificata sul dato). |
 | Impatto sul business | 2 | Fatto: il commento dice che è sostituita dal 2017; ipotesi: nessun beneficio per il business. |

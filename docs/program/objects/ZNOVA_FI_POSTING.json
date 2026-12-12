@@ -1,9 +1,9 @@
 {
   "unit": "ZNOVA_FI_POSTING",
-  "effortLowPd": 4.25,
-  "effortHighPd": 9,
+  "effortLowPd": 4,
+  "effortHighPd": 8.5,
   "confidence": "bassa",
-  "effortWhy": "tre oggetti, 77 righe di codice, ma la BDEF di I_JournalEntryTP non è stata letta, i chiamanti sono sconosciuti e la scrittura contabile richiede prove: intervallo largo e confidenza bassa",
+  "effortWhy": "tre oggetti, 77 righe di codice; la BDEF di I_JournalEntryTP è letta (azione Post e funzione Validate), restano da chiudere i campi senza parametro e i chiamanti sconosciuti, e le regole di controllo si provano solo a runtime: intervallo largo e confidenza bassa",
   "title": "Registrazione degli accantonamenti mensili (funzione di registrazione FI)",
   "functional": "Registra in contabilità gli accantonamenti mensili che arrivano dal foglio di budget, con una modalità di prova che controlla senza contabilizzare.",
   "technical": "Un modulo funzione che chiama BAPI_ACC_DOCUMENT_CHECK / BAPI_ACC_DOCUMENT_POST / BAPI_TRANSACTION_COMMIT con strutture BAPI non rilasciate; due tipi tabella basati su tali strutture. Nessun chiamante statico.",
@@ -16,12 +16,12 @@
   },
   "toBe": {
     "where": "Sullo stack, con il business object rilasciato I_JournalEntryTP e la sua interfaccia di programmazione EML.",
-    "how": "Una classe nel package ABAP Cloud registra il documento con MODIFY ENTITIES e COMMIT ENTITIES sul business object rilasciato (la modalità di prova diventa ROLLBACK ENTITIES) al posto delle due BAPI; i chiamanti passano alla classe e si cancellano il gruppo di funzioni e i due tipi tabella.",
+    "how": "Una classe nel package ABAP Cloud registra il documento con l'azione Post (MODIFY ENTITIES e COMMIT ENTITIES) sul business object rilasciato; la modalità di prova diventa la funzione Validate al posto delle due BAPI; i chiamanti passano alla classe e si cancellano il gruppo di funzioni e i due tipi tabella.",
     "when": "In wave dopo la chiusura delle decisioni comuni D-WRITE-API e D-ABAP-CLOUD-TARGET, ancora aperte.",
     "priority": "media",
     "prerequisites": [
       "Package ZNOVA_FI_CLOUD (nome proposto) con ABAP for Cloud Development approvato in D-ABAP-CLOUD-TARGET",
-      "Accesso ADT per leggere la BDEF di I_JournalEntryTP (azioni, campi, messaggi)",
+      "Accesso ADT per confermare i nomi dei componenti dei parametri di Post e Validate (la BDEF è già letta)",
       "Elenco dei chiamanti esterni dal Basis (registro delle chiamate RFC e destinazioni SM59)",
       "Società di prova su S4Q con dati contabili per confrontare la BAPI e la EML"
     ]
@@ -30,13 +30,13 @@
     {
       "kind": "ON_STACK",
       "applicable": true,
-      "summary": "Una classe nel package ABAP Cloud registra il documento con MODIFY ENTITIES e COMMIT ENTITIES sul business object rilasciato (la modalità di prova diventa ROLLBACK ENTITIES) al posto delle due BAPI; i chiamanti passano alla classe e si cancellano il gruppo di funzioni e i due tipi tabella.",
+      "summary": "Una classe nel package ABAP Cloud registra il documento con l'azione Post (MODIFY ENTITIES e COMMIT ENTITIES) sul business object rilasciato; la modalità di prova diventa la funzione Validate al posto delle due BAPI; i chiamanti passano alla classe e si cancellano il gruppo di funzioni e i due tipi tabella.",
       "pros": [
         "Il business object I_JournalEntryTP è il successore rilasciato della registrazione contabile",
         "I tipi tabella e le strutture BAPIAC escono dall'interfaccia"
       ],
       "cons": [
-        "La copertura dei campi del business object rispetto a quelli delle BAPI non è verificata: la sua definizione non è stata letta",
+        "Mancano i parametri OBJ_TYPE, OBJ_KEY, OBJ_SYS e ACC_PRINCIPLE (e FISC_YEAR, CLOSINGSTEP, FULFILLDATE) nell'azione Post: da verificare con il chiamante; le regole di controllo si provano solo a runtime",
         "Cambia l'interfaccia per i chiamanti, anche esterni (il commento parla di un foglio di budget), che non sono stati verificati",
         "Va chiusa la strategia comune per le scritture sui dati SAP"
       ],
@@ -121,11 +121,11 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Esiste un successore rilasciato per la registrazione contabile, quindi il livello A è raggiungibile sullo stack; la confidenza resta bassa perché la copertura del business object e il conflitto fra ATC e repository sono ancora aperti."
+    "why": "Esiste un successore rilasciato per la registrazione contabile, quindi il livello A è raggiungibile sullo stack; la confidenza resta bassa perché i campi senza parametro, le regole di controllo (provabili solo a runtime) e il conflitto fra ATC e repository sono ancora aperti."
   },
   "firstVsSecond": "Il livello B, cioè mantenere le due BAPI come API classiche, costerebbe molto meno oggi ma non è dimostrato: l'ATC le legge come API classica, mentre il sistema e il repository le indicano come non destinate al rilascio. Il side-by-side su SAP BTP lascerebbe comunque la registrazione sui dati locali di S/4 e aggiungerebbe una piattaforma.",
-  "reversal": "Se la definizione del business object non copre i campi delle BAPI, o se i chiamanti esterni impongono di mantenere l'interfaccia remota, la strada va rivista. Se il conflitto sullo stato delle BAPI si chiude a favore delle API classiche, il livello B diventa un ripiego dimostrato.",
-  "reasoning": "Esiste un successore rilasciato per la registrazione contabile, quindi il livello A è raggiungibile sullo stack; la confidenza resta bassa perché la copertura del business object e il conflitto fra ATC e repository sono ancora aperti.",
+  "reversal": "Se il chiamante usa campi senza parametro in Post (OBJ_TYPE, OBJ_KEY, OBJ_SYS, ACC_PRINCIPLE), o se i chiamanti esterni impongono di mantenere l'interfaccia remota, la strada va rivista. Se il conflitto sullo stato delle BAPI si chiude a favore delle API classiche, il livello B diventa un ripiego dimostrato.",
+  "reasoning": "Esiste un successore rilasciato per la registrazione contabile, quindi il livello A è raggiungibile sullo stack; la confidenza resta bassa perché i campi senza parametro, le regole di controllo (provabili solo a runtime) e il conflitto fra ATC e repository sono ancora aperti.",
   "sap": [
     {
       "type": "CR",
@@ -165,7 +165,7 @@
     }
   ],
   "unverified": [
-    "Copertura del BO I_JournalEntryTP rispetto ai campi della BAPI: ipotesi (BDEF non letta).",
+    "Campi senza parametro in Post (OBJ_TYPE, OBJ_KEY, OBJ_SYS, ACC_PRINCIPLE, FISC_YEAR, CLOSINGSTEP, FULFILLDATE): da verificare con il chiamante, fuori perimetro. Per i campi dei conti G/L e degli importi la copertura è letta nella BDEF.",
     "Conflitto ATC/repository sulle BAPI: aperto.",
     "TTYP ZNOVA_TT_ACCCR/ACCGL: ATC non eseguibile sui tipi.",
     "Chiamanti esterni e remote enablement: non verificati (il commento dice «foglio di budget»).",
@@ -258,19 +258,19 @@
     "replacements": [
       {
         "from": "FUNC BAPI_ACC_DOCUMENT_POST",
-        "to": "MODIFY ENTITIES OF I_JOURNALENTRYTP ... CREATE + COMMIT ENTITIES",
+        "to": "MODIFY ENTITIES OF I_JOURNALENTRYTP ... EXECUTE post + COMMIT ENTITIES",
         "toKind": "RAP BO + EML",
         "releaseState": "released A (AC-INT) nel dataset; API_STATE non letto sul sistema",
         "source": "Cloudification Repository, sesta tornata, 12/12/2026",
-        "note": "ipotesi: azioni e campi della BDEF non letti (il tool non espone le BDEF); va letta in ADT"
+        "note": "verificato: azione statica Post con parametro D_JournalEntryPostParameter (BDEF letta); i nomi dei componenti si confermano in ADT"
       },
       {
         "from": "FUNC BAPI_ACC_DOCUMENT_CHECK",
-        "to": "nessun equivalente letto (prova senza registrazione)",
-        "toKind": "gap",
+        "to": "funzione Validate di I_JOURNALENTRYTP (stesso parametro di Post)",
+        "toKind": "funzione della BDEF rilasciata",
         "releaseState": "—",
         "source": "—",
-        "note": "gap: va verificato nella BDEF se esiste un'azione di controllo/simulazione"
+        "note": "verificato: Validate è esposta dall'interfaccia (BDEF letta); l'invocazione EML delle funzioni va confermata in ADT"
       },
       {
         "from": "FUNC BAPI_TRANSACTION_COMMIT",
@@ -278,7 +278,7 @@
         "toKind": "EML",
         "releaseState": "—",
         "source": "—",
-        "note": "ipotesi: comportamento RAP del BO non letto"
+        "note": "pratica RAP (non letta in questa analisi): COMMIT ENTITIES"
       },
       {
         "from": "TTYP ZNOVA_TT_ACCGL / ZNOVA_TT_ACCCR e TABL BAPIACHE09/BAPIACGL09/BAPIACCR09",
@@ -286,40 +286,190 @@
         "toKind": "tipi RAP",
         "releaseState": "—",
         "source": "—",
-        "note": "ipotesi: con la riscrittura sul BO i due TTYP non servono più"
+        "note": "i due TTYP sono sostituiti da TABLE FOR ACTION IMPORT i_journalentrytp~post e si cancellano con il gruppo di funzioni"
       }
     ],
     "technique": [
-      "On-stack livello A: riscrittura con EML (MODIFY ENTITIES / COMMIT ENTITIES) sul business object rilasciato I_JournalEntryTP, dopo la lettura della BDEF in ADT",
+      "On-stack livello A: riscrittura con EML (azione Post con MODIFY ENTITIES e COMMIT ENTITIES, funzione Validate per la prova) sul business object rilasciato I_JournalEntryTP; la BDEF è letta",
       "I tipi tabella ZNOVA_TT_ACCGL/ACCCR e le strutture BAPIAC* escono dall'interfaccia: i chiamanti passano al nuovo tipo",
       "Nessun wrapper: la BAPI non è un'API classica documentata (NOT_TO_BE_RELEASED sul sistema)",
-      "Se la funzione è chiamata da fuori (RFC) l'interfaccia va sostituita con un servizio rilasciato (ipotesi: remote enablement non letto)"
+      "Se la funzione è chiamata da fuori (RFC) l'interfaccia va sostituita con un servizio rilasciato (remote enablement non letto)"
     ],
     "fieldMap": [
       {
-        "from": "BAPIACHE09 (IS_HEADER: testata)",
-        "to": "I_JournalEntryTP, entità testata (campi non letti)",
-        "note": "ipotesi: BDEF non letta; copertura campo per campo da verificare"
+        "from": "BAPIACHE09-COMP_CODE",
+        "to": "Post.CompanyCode",
+        "note": "verificato; fonte: DDLS D_JOURNALENTRYPOSTPARAMETER"
       },
       {
-        "from": "BAPIACGL09 (IT_GLACCOUNT: righe di conto di mastro)",
-        "to": "I_JournalEntryTP, entità riga conto G/L (campi non letti)",
-        "note": "ipotesi: BDEF non letta"
+        "from": "BAPIACHE09-DOC_DATE",
+        "to": "Post.DocumentDate",
+        "note": "verificato"
       },
       {
-        "from": "BAPIACCR09 (IT_AMOUNT: importi per valuta)",
-        "to": "I_JournalEntryTP, importi della riga (campi non letti)",
-        "note": "ipotesi: BDEF non letta"
+        "from": "BAPIACHE09-PSTNG_DATE",
+        "to": "Post.PostingDate",
+        "note": "verificato"
       },
       {
-        "from": "BAPIRET2_T (ET_RETURN)",
-        "to": "reported / failed della EML",
-        "note": "ipotesi: la gestione dei messaggi cambia modello"
+        "from": "BAPIACHE09-DOC_TYPE",
+        "to": "Post.AccountingDocumentType",
+        "note": "verificato"
       },
       {
-        "from": "AWKEY (EV_OBJ_KEY)",
-        "to": "chiave del documento creato (%key / AccountingDocument)",
-        "note": "ipotesi: da verificare nella BDEF"
+        "from": "BAPIACHE09-HEADER_TXT",
+        "to": "Post.AccountingDocumentHeaderText",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACHE09-REF_DOC_NO",
+        "to": "Post.DocumentReferenceID",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACHE09-USERNAME",
+        "to": "Post.CreatedByUser",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACHE09-BUS_ACT",
+        "to": "Post.BusinessTransactionType",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACHE09-TRANS_DATE",
+        "to": "Post.ExchangeRateDate",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACHE09-FIS_PERIOD",
+        "to": "Post.PostingFiscalPeriod",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACHE09-VATDATE",
+        "to": "Post.TaxReportingDate",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACHE09-INVOICE_REC_DATE",
+        "to": "Post.InvoiceReceiptDate",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACHE09-TAX_CALC_DATE",
+        "to": "Post.TaxDeterminationDate",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACHE09-NEG_POSTNG",
+        "to": "Post.IsNegativePosting",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACHE09-LEDGER_GROUP",
+        "to": "Post.LedgerGroup",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACHE09-OBJ_TYPE/OBJ_KEY/OBJ_SYS",
+        "to": "— nessun parametro",
+        "note": "GAP; fonte: letture sul sistema A1"
+      },
+      {
+        "from": "BAPIACHE09-ACC_PRINCIPLE/CLOSINGSTEP/FULFILLDATE",
+        "to": "— nessun parametro",
+        "note": "GAP; fonte: letture sul sistema A1"
+      },
+      {
+        "from": "BAPIACHE09-FISC_YEAR",
+        "to": "derivato da PostingDate/PostingFiscalPeriod",
+        "note": "verificato (nessun parametro); fonte: letture sul sistema A1"
+      },
+      {
+        "from": "BAPIACGL09-ITEMNO_ACC",
+        "to": "_GLItems.GLAccountLineItem",
+        "note": "verificato; fonte: DDLS D_JOURNALENTRYPOSTGLITEMP"
+      },
+      {
+        "from": "BAPIACGL09-GL_ACCOUNT",
+        "to": "_GLItems.GLAccount",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACGL09-ITEM_TEXT",
+        "to": "_GLItems.DocumentItemText",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACGL09-ALLOC_NMBR",
+        "to": "_GLItems.AssignmentReference",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACGL09-COSTCENTER/PROFIT_CTR",
+        "to": "_GLItems.CostCenter/ProfitCenter",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACGL09-TAX_CODE/PLANT/QUANTITY/BASE_UOM",
+        "to": "_GLItems.TaxCode/Plant/Quantity/BaseUnit",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACGL09-ORDERID/WBS_ELEMENT/VALUE_DATE/FUNC_AREA",
+        "to": "_GLItems.OrderID/WBSElement/ValueDate/FunctionalArea",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACGL09-MATERIAL",
+        "to": "_GLItems.Material (matnr40)",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACCR09-ITEMNO_ACC",
+        "to": "_GLItems (riga padre) → _CurrencyAmount",
+        "note": "verificato; fonte: DDLS D_JOURNALENTRYPOSTCURRENCYAMTP"
+      },
+      {
+        "from": "BAPIACCR09-CURR_TYPE",
+        "to": "_CurrencyAmount.CurrencyRole",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACCR09-CURRENCY",
+        "to": "_CurrencyAmount.Currency",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACCR09-AMT_DOCCUR",
+        "to": "_CurrencyAmount.JournalEntryItemAmount",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACCR09-EXCH_RATE",
+        "to": "_CurrencyAmount.ExchangeRate",
+        "note": "verificato"
+      },
+      {
+        "from": "BAPIACCR09-AMT_BASE/TAX_AMT/DISC_BASE",
+        "to": "_CurrencyAmount.TaxBaseAmount/TaxAmount/CashDiscountBaseAmount",
+        "note": "verificato"
+      },
+      {
+        "from": "IV_TEST (BAPI_ACC_DOCUMENT_CHECK)",
+        "to": "funzione Validate",
+        "note": "verificato; fonte: BDEF I_JOURNALENTRYTP"
+      },
+      {
+        "from": "BAPI_TRANSACTION_COMMIT",
+        "to": "COMMIT ENTITIES",
+        "note": "pratica RAP, non letta"
+      },
+      {
+        "from": "EV_OBJ_KEY (AWKEY)",
+        "to": "chiave tornata dopo COMMIT (CompanyCode+FiscalYear+AccountingDocument, late numbering)",
+        "note": "da ricostruire e confrontare; fonte: letture sul sistema A1"
       }
     ],
     "atc": [
@@ -340,7 +490,7 @@
         "priority": 3,
         "line": "22",
         "quickFix": "no",
-        "solution": "CALL FUNCTION BAPI_ACC_DOCUMENT_CHECK: da sostituire con la EML sul BO (controllo senza registrazione: azione non letta, gap)."
+        "solution": "CALL FUNCTION BAPI_ACC_DOCUMENT_CHECK: da sostituire con la EML sul BO (controllo senza registrazione: funzione Validate letta nella BDEF)."
       },
       {
         "object": "FUGR ZNOVA_FI_POSTING (Z_NOVA_FI_POST_DOCUMENT)",
@@ -533,8 +683,8 @@
     "decision": "D-WRITE-API (strategia per le scritture sui dati SAP) e D-ABAP-CLOUD-TARGET (package ABAP Cloud di destinazione): l'unità entra in wave dopo di esse.",
     "gaps": [
       {
-        "what": "BDEF/API_STATE di I_JOURNALENTRYTP non letti sul sistema: copertura campo per campo del BO rispetto a BAPIACHE09/BAPIACGL09/BAPIACCR09; azione di sola verifica (equivalente di BAPI_ACC_DOCUMENT_CHECK)",
-        "handling": "Leggere la BDEF in ADT prima del piano; fino ad allora ipotesi (livello A to_confirm)."
+        "what": "Vuoto reale: BAPIACHE09-OBJ_TYPE, OBJ_KEY, OBJ_SYS e ACC_PRINCIPLE (e FISC_YEAR, CLOSINGSTEP, FULFILLDATE) non hanno parametro in Post; EV_OBJ_KEY (AWKEY) cambia origine",
+        "handling": "Verificare con il chiamante (foglio di budget, fuori perimetro) quali campi passa; la chiave si ricostruisce dopo COMMIT ENTITIES; livello A da confermare."
       },
       {
         "what": "Conflitto ATC (B) vs API_STATE/repository (C/NOT_TO_BE_RELEASED) sulle due BAPI",
@@ -552,12 +702,13 @@
     "verified": [
       "Sorgente della funzione letto per intero (r.1-47 di U01)",
       "ATC Z_CLEAN_CORE: 2 finding Clean Core (r.22, r.32)",
-      "API_STATE delle sette API/strutture usate"
+      "API_STATE delle sette API/strutture usate",
+      "BDEF I_JournalEntryTP letta sul sistema: azione Post, funzione Validate e mappa dei campi (BAPIACHE09, BAPIACGL09, BAPIACCR09)"
     ],
     "notVerified": [
       {
-        "what": "Campi modificabili e azioni di I_JournalEntryTP",
-        "how": "lettura della BDEF in ADT (il tool dell'analisi non la espone)"
+        "what": "Campi senza parametro in Post (OBJ_TYPE, OBJ_KEY, OBJ_SYS, ACC_PRINCIPLE) e campi realmente usati dal chiamante",
+        "how": "verifica con il chiamante (foglio di budget, fuori perimetro) e prova a runtime su S4Q"
       },
       {
         "what": "Chi chiama la funzione e se è remote enabled",
@@ -605,11 +756,11 @@
       },
       {
         "title": "Rilievi ATC",
-        "text": "Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core), esecuzione del 12/12/2026 con variantSource=requested, complete=true, nessun troncamento. Output originale: docs/program/research/atc-ZNOVA_FI.json. 1 finding di altri check non Clean Core (prerequisiti SLIN) non conteggiato. Su FUGR nessun quick fix.\n\n| Oggetto | Check | Messaggio | Prio | Riga | Quick fix | Soluzione progettata |\n|---|---|---|---|---|---|---|\n| FUGR ZNOVA_FI_POSTING (Z_NOVA_FI_POST_DOCUMENT) | Usage of APIs | Usage of classic API | 3 | 22 | no | CALL FUNCTION BAPI_ACC_DOCUMENT_CHECK: da sostituire con la EML sul BO (controllo senza registrazione: azione non letta, gap). |\n| FUGR ZNOVA_FI_POSTING (Z_NOVA_FI_POST_DOCUMENT) | Usage of APIs | Usage of classic API | 3 | 32 | no | CALL FUNCTION BAPI_ACC_DOCUMENT_POST: da sostituire con MODIFY ENTITIES OF I_JournalEntryTP e COMMIT ENTITIES. |"
+        "text": "Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core), esecuzione del 12/12/2026 con variantSource=requested, complete=true, nessun troncamento. Output originale: docs/program/research/atc-ZNOVA_FI.json. 1 finding di altri check non Clean Core (prerequisiti SLIN) non conteggiato. Su FUGR nessun quick fix.\n\n| Oggetto | Check | Messaggio | Prio | Riga | Quick fix | Soluzione progettata |\n|---|---|---|---|---|---|---|\n| FUGR ZNOVA_FI_POSTING (Z_NOVA_FI_POST_DOCUMENT) | Usage of APIs | Usage of classic API | 3 | 22 | no | CALL FUNCTION BAPI_ACC_DOCUMENT_CHECK: da sostituire con la EML sul BO (controllo senza registrazione: funzione Validate letta nella BDEF). |\n| FUGR ZNOVA_FI_POSTING (Z_NOVA_FI_POST_DOCUMENT) | Usage of APIs | Usage of classic API | 3 | 32 | no | CALL FUNCTION BAPI_ACC_DOCUMENT_POST: da sostituire con MODIFY ENTITIES OF I_JournalEntryTP e COMMIT ENTITIES. |"
       },
       {
         "title": "Ragionamento",
-        "text": "**Fatti**: il codice scrive dati contabili con BAPI_ACC_DOCUMENT_POST e usa strutture BAPIAC* che il sistema dà come non rilasciate (C1=NOT_RELEASED). L'ATC Z_CLEAN_CORE misura B (due finding «Usage of classic API», prio 3); API_STATE del sistema dà alle due BAPI C1=NOT_TO_BE_RELEASED e il dataset del ricercatore C notToBeReleased con successore I_JOURNALENTRYTP (A). **Conflitto** fra ATC (B) e repository/API_STATE (C): scritto con le due fonti, il livello di partenza registrato è la misura ATC (B), nessun livello scelto in silenzio. I due TTYP non hanno ATC (tipo non eseguibile): Unknown, non D.\n\n**Livello raggiungibile**: A, con EML su I_JournalEntryTP (released A, AC-INT, dataset), senza estensione su SAP BTP. È «to_confirm» perché la BDEF non è letta: la copertura campo per campo rispetto a BAPIACHE09/ACGL09/ACCR09 e l'azione di sola verifica sono ipotesi.\n\n**Strada**: DECISION_MATRIX — STANDARD_FIRST e ANY_TO_REMOVED non hanno evidenza (parità e uso non verificati); KEY_USER non si applica; adeguamento on-stack a livello A (riga 60) ha il successore rilasciato ed è la prima riga con i fatti completi; WRAPPER_CLASSIC (70) non regge perché la BAPI risulta NOT_TO_BE_RELEASED sul sistema, quindi non è una classic API documentata. Impegno e rischio alti perché scrive dati contabili. La strada dipende dalla decisione D-WRITE-API (strategia delle scritture) e da D-ABAP-CLOUD-TARGET.\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\n| Campo di oggi | Successore | Nota |\n|---|---|---|\n| BAPIACHE09 (IS_HEADER: testata) | I_JournalEntryTP, entità testata (campi non letti) | ipotesi: BDEF non letta; copertura campo per campo da verificare |\n| BAPIACGL09 (IT_GLACCOUNT: righe di conto di mastro) | I_JournalEntryTP, entità riga conto G/L (campi non letti) | ipotesi: BDEF non letta |\n| BAPIACCR09 (IT_AMOUNT: importi per valuta) | I_JournalEntryTP, importi della riga (campi non letti) | ipotesi: BDEF non letta |\n| BAPIRET2_T (ET_RETURN) | reported / failed della EML | ipotesi: la gestione dei messaggi cambia modello |\n| AWKEY (EV_OBJ_KEY) | chiave del documento creato (%key / AccountingDocument) | ipotesi: da verificare nella BDEF |\n\n**Tecnica**: On-stack livello A: riscrittura con EML (MODIFY ENTITIES / COMMIT ENTITIES) sul business object rilasciato I_JournalEntryTP, dopo la lettura della BDEF in ADT · I tipi tabella ZNOVA_TT_ACCGL/ACCCR e le strutture BAPIAC* escono dall'interfaccia: i chiamanti passano al nuovo tipo · Nessun wrapper: la BAPI non è un'API classica documentata (NOT_TO_BE_RELEASED sul sistema) · Se la funzione è chiamata da fuori (RFC) l'interfaccia va sostituita con un servizio rilasciato (ipotesi: remote enablement non letto)"
+        "text": "**Fatti**: il codice scrive dati contabili con BAPI_ACC_DOCUMENT_POST e usa strutture BAPIAC* che il sistema dà come non rilasciate (C1=NOT_RELEASED). L'ATC Z_CLEAN_CORE misura B (due finding «Usage of classic API», prio 3); API_STATE del sistema dà alle due BAPI C1=NOT_TO_BE_RELEASED e il dataset del ricercatore C notToBeReleased con successore I_JOURNALENTRYTP (A). **Conflitto** fra ATC (B) e repository/API_STATE (C): scritto con le due fonti, il livello di partenza registrato è la misura ATC (B), nessun livello scelto in silenzio. I due TTYP non hanno ATC (tipo non eseguibile): Unknown, non D.\n\n**Livello raggiungibile**: A, con EML su I_JournalEntryTP (released A, AC-INT, dataset), senza estensione su SAP BTP. Resta «to_confirm» dopo la revisione di A-02: la BDEF è letta (azione Post e funzione Validate coprono i campi usati da conti G/L e importi), ma OBJ_TYPE, OBJ_KEY, OBJ_SYS e ACC_PRINCIPLE non hanno parametro in Post e i campi realmente usati dal chiamante non sono noti.\n\n**Strada**: DECISION_MATRIX — STANDARD_FIRST e ANY_TO_REMOVED non hanno evidenza (parità e uso non verificati); KEY_USER non si applica; adeguamento on-stack a livello A (riga 60) ha il successore rilasciato ed è la prima riga con i fatti completi; WRAPPER_CLASSIC (70) non regge perché la BAPI risulta NOT_TO_BE_RELEASED sul sistema, quindi non è una classic API documentata. Impegno e rischio alti perché scrive dati contabili. La strada dipende dalla decisione D-WRITE-API (strategia delle scritture) e da D-ABAP-CLOUD-TARGET.\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\n| Campo di oggi | Successore | Nota |\n|---|---|---|\n| BAPIACHE09-COMP_CODE | Post.CompanyCode | verificato; fonte: DDLS D_JOURNALENTRYPOSTPARAMETER |\n| BAPIACHE09-DOC_DATE | Post.DocumentDate | verificato |\n| BAPIACHE09-PSTNG_DATE | Post.PostingDate | verificato |\n| BAPIACHE09-DOC_TYPE | Post.AccountingDocumentType | verificato |\n| BAPIACHE09-HEADER_TXT | Post.AccountingDocumentHeaderText | verificato |\n| BAPIACHE09-REF_DOC_NO | Post.DocumentReferenceID | verificato |\n| BAPIACHE09-USERNAME | Post.CreatedByUser | verificato |\n| BAPIACHE09-BUS_ACT | Post.BusinessTransactionType | verificato |\n| BAPIACHE09-TRANS_DATE | Post.ExchangeRateDate | verificato |\n| BAPIACHE09-FIS_PERIOD | Post.PostingFiscalPeriod | verificato |\n| BAPIACHE09-VATDATE | Post.TaxReportingDate | verificato |\n| BAPIACHE09-INVOICE_REC_DATE | Post.InvoiceReceiptDate | verificato |\n| BAPIACHE09-TAX_CALC_DATE | Post.TaxDeterminationDate | verificato |\n| BAPIACHE09-NEG_POSTNG | Post.IsNegativePosting | verificato |\n| BAPIACHE09-LEDGER_GROUP | Post.LedgerGroup | verificato |\n| BAPIACHE09-OBJ_TYPE/OBJ_KEY/OBJ_SYS | — nessun parametro | GAP; fonte: letture sul sistema A1 |\n| BAPIACHE09-ACC_PRINCIPLE/CLOSINGSTEP/FULFILLDATE | — nessun parametro | GAP; fonte: letture sul sistema A1 |\n| BAPIACHE09-FISC_YEAR | derivato da PostingDate/PostingFiscalPeriod | verificato (nessun parametro); fonte: letture sul sistema A1 |\n| BAPIACGL09-ITEMNO_ACC | _GLItems.GLAccountLineItem | verificato; fonte: DDLS D_JOURNALENTRYPOSTGLITEMP |\n| BAPIACGL09-GL_ACCOUNT | _GLItems.GLAccount | verificato |\n| BAPIACGL09-ITEM_TEXT | _GLItems.DocumentItemText | verificato |\n| BAPIACGL09-ALLOC_NMBR | _GLItems.AssignmentReference | verificato |\n| BAPIACGL09-COSTCENTER/PROFIT_CTR | _GLItems.CostCenter/ProfitCenter | verificato |\n| BAPIACGL09-TAX_CODE/PLANT/QUANTITY/BASE_UOM | _GLItems.TaxCode/Plant/Quantity/BaseUnit | verificato |\n| BAPIACGL09-ORDERID/WBS_ELEMENT/VALUE_DATE/FUNC_AREA | _GLItems.OrderID/WBSElement/ValueDate/FunctionalArea | verificato |\n| BAPIACGL09-MATERIAL | _GLItems.Material (matnr40) | verificato |\n| BAPIACCR09-ITEMNO_ACC | _GLItems (riga padre) → _CurrencyAmount | verificato; fonte: DDLS D_JOURNALENTRYPOSTCURRENCYAMTP |\n| BAPIACCR09-CURR_TYPE | _CurrencyAmount.CurrencyRole | verificato |\n| BAPIACCR09-CURRENCY | _CurrencyAmount.Currency | verificato |\n| BAPIACCR09-AMT_DOCCUR | _CurrencyAmount.JournalEntryItemAmount | verificato |\n| BAPIACCR09-EXCH_RATE | _CurrencyAmount.ExchangeRate | verificato |\n| BAPIACCR09-AMT_BASE/TAX_AMT/DISC_BASE | _CurrencyAmount.TaxBaseAmount/TaxAmount/CashDiscountBaseAmount | verificato |\n| IV_TEST (BAPI_ACC_DOCUMENT_CHECK) | funzione Validate | verificato; fonte: BDEF I_JOURNALENTRYTP |\n| BAPI_TRANSACTION_COMMIT | COMMIT ENTITIES | pratica RAP, non letta |\n| EV_OBJ_KEY (AWKEY) | chiave tornata dopo COMMIT (CompanyCode+FiscalYear+AccountingDocument, late numbering) | da ricostruire e confrontare; fonte: letture sul sistema A1 |\n\n**Tecnica**: On-stack livello A: riscrittura con EML (azione Post con MODIFY ENTITIES e COMMIT ENTITIES, funzione Validate per la prova) sul business object rilasciato I_JournalEntryTP; la BDEF è letta · I tipi tabella ZNOVA_TT_ACCGL/ACCCR e le strutture BAPIAC* escono dall'interfaccia: i chiamanti passano al nuovo tipo · Nessun wrapper: la BAPI non è un'API classica documentata (NOT_TO_BE_RELEASED sul sistema) · Se la funzione è chiamata da fuori (RFC) l'interfaccia va sostituita con un servizio rilasciato (remote enablement non letto)\n\n**Revisione di A-02** (12/12/2026): da confermare; piano corretto. BDEF I_JournalEntryTP (C1 RELEASED) letta: azione statica Post e funzione Validate con parametro D_JournalEntryPostParameter; la mappa BAPIACHE09/BAPIACGL09/BAPIACCR09 → Post/_GLItems/_CurrencyAmount è completa per i campi usati da conti G/L e importi. Validate sostituisce BAPI_ACC_DOCUMENT_CHECK.\n\nRettifica dopo la revisione di A-02: (1) il passo di lettura della BDEF è già fatto: resta la sola chiusura di D-WRITE-API (0,25-0,5 giorni persona); (2) il codice non usa un CREATE ma l'azione statica Post, con parametro D_JournalEntryPostParameter (righe G/L e importi per valuta nelle sue parti); (3) il gap «nessun equivalente di BAPI_ACC_DOCUMENT_CHECK» è chiuso: la funzione Validate prende lo stesso parametro e sostituisce la modalità di prova (la modalità di prova non è più ROLLBACK ENTITIES); (4) la chiave del documento (società, esercizio, numero) si ottiene dopo COMMIT ENTITIES con CONVERT KEY perché la numerazione è tardiva, e AWKEY va ricostruita nel formato di oggi e confrontata con il valore della BAPI; (5) BAPIACGL09-MATERIAL corrisponde a Material di tipo matnr40; (6) i tipi tabella ZNOVA_TT_ACCGL e ZNOVA_TT_ACCCR sono sostituiti da TABLE FOR ACTION IMPORT i_journalentrytp~post e si cancellano con il gruppo di funzioni dopo il passaggio dei chiamanti; (7) impegno 0,25-0,5 + 3-5,5 + 0,5-2 + 0,25-0,5 = 4-8,5 giorni persona (era 4,25-9).\n\n**Da verificare**: Vuoto reale: BAPIACHE09-OBJ_TYPE, OBJ_KEY, OBJ_SYS, ACC_PRINCIPLE (e FISC_YEAR, CLOSINGSTEP, FULFILLDATE) non hanno parametro in Post; EV_OBJ_KEY (AWKEY) cambia origine. Va verificato quali campi passa il chiamante (foglio di budget, fuori perimetro) e il remote enablement; impegno 0,5-1 pd (incluso nel passo 3).\n"
       },
       {
         "title": "Opzioni",
@@ -625,7 +776,7 @@
       },
       {
         "title": "Dubbi",
-        "text": "- Copertura del BO I_JournalEntryTP rispetto ai campi della BAPI: ipotesi (BDEF non letta).\n- Conflitto ATC/repository sulle BAPI: aperto.\n- TTYP ZNOVA_TT_ACCCR/ACCGL: ATC non eseguibile sui tipi.\n- Chiamanti esterni e remote enablement: non verificati (il commento dice «foglio di budget»).\n- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.\n- Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).\n- Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.\n- Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).\n- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.\n- Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
+        "text": "- Campi senza parametro in Post (OBJ_TYPE, OBJ_KEY, OBJ_SYS, ACC_PRINCIPLE, FISC_YEAR, CLOSINGSTEP, FULFILLDATE): da verificare con il chiamante, fuori perimetro. Per i campi dei conti G/L e degli importi la copertura è letta nella BDEF.\n- Conflitto ATC/repository sulle BAPI: aperto.\n- TTYP ZNOVA_TT_ACCCR/ACCGL: ATC non eseguibile sui tipi.\n- Chiamanti esterni e remote enablement: non verificati (il commento dice «foglio di budget»).\n- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.\n- Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).\n- Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.\n- Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).\n- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.\n- Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library.\n- Revisione A-02: Vuoto reale: BAPIACHE09-OBJ_TYPE, OBJ_KEY, OBJ_SYS, ACC_PRINCIPLE (e FISC_YEAR, CLOSINGSTEP, FULFILLDATE) non hanno parametro in Post; EV_OBJ_KEY (AWKEY) cambia origine. Va verificato quali campi passa il chiamante (foglio di budget, fuori perimetro) e il remote enablement; impegno 0,5-1 pd (incluso nel passo 3)."
       }
     ]
   },
@@ -635,43 +786,43 @@
       "name": "ZNOVA_FI_CLOUD",
       "languageVersion": "ABAP for Cloud Development"
     },
-    "summary": "Si legge la BDEF di I_JournalEntryTP, si scrive una classe nel package cloud che registra con MODIFY ENTITIES e COMMIT ENTITIES (la modalità di prova diventa ROLLBACK ENTITIES), si portano i chiamanti alla classe e si cancellano il gruppo di funzioni e i due tipi tabella.",
+    "summary": "Si chiude D-WRITE-API (la BDEF di I_JournalEntryTP è già letta), si scrive una classe nel package cloud che registra con l'azione Post (MODIFY ENTITIES e COMMIT ENTITIES) e controlla con la funzione Validate, si portano i chiamanti alla classe e si cancellano il gruppo di funzioni e i due tipi tabella.",
     "ui": {
       "today": "nessuna schermata: modulo funzione Z_NOVA_FI_POST_DOCUMENT chiamato da programmi o dal foglio di budget",
       "technology": "NONE",
       "why": "non c'è un'interfaccia utente da sostituire: cambia solo l'interfaccia di programmazione della registrazione (da BAPI a EML)",
       "decision": "D-WRITE-API (strategia delle scritture) e D-ABAP-CLOUD-TARGET"
     },
-    "order": "1) lettura della BDEF e chiusura di D-WRITE-API; 2) classe nuova con test; 3) migrazione dei chiamanti; 4) cancellazione di ZNOVA_FI_POSTING, ZNOVA_TT_ACCGL e ZNOVA_TT_ACCCR; un trasporto per wave nel package deciso da D-ABAP-CLOUD-TARGET",
+    "order": "1) chiusura di D-WRITE-API con il chiamante (BDEF già letta); 2) classe nuova con test; 3) migrazione dei chiamanti; 4) cancellazione di ZNOVA_FI_POSTING, ZNOVA_TT_ACCGL e ZNOVA_TT_ACCCR; un trasporto per wave nel package deciso da D-ABAP-CLOUD-TARGET",
     "dependsOn": [
       "D-WRITE-API",
       "D-ABAP-CLOUD-TARGET"
     ],
     "prerequisites": [
       "Package ZNOVA_FI_CLOUD (nome proposto) con ABAP for Cloud Development approvato in D-ABAP-CLOUD-TARGET",
-      "Accesso ADT per leggere la BDEF di I_JournalEntryTP (azioni, campi, messaggi)",
+      "Accesso ADT per confermare i nomi dei componenti dei parametri di Post e Validate (la BDEF è già letta)",
       "Elenco dei chiamanti esterni dal Basis (registro delle chiamate RFC e destinazioni SM59)",
       "Società di prova su S4Q con dati contabili per confrontare la BAPI e la EML"
     ],
     "steps": [
       {
-        "title": "Leggere la BDEF di I_JournalEntryTP e chiudere D-WRITE-API",
+        "title": "Chiudere D-WRITE-API: BDEF di I_JournalEntryTP già letta, restano i campi usati dal chiamante",
         "kind": "ORGANISATIONAL",
         "objects": [
           "BDEF I_JournalEntryTP"
         ],
-        "change": "In ADT si leggono azioni, campi di testata e di riga, importi per valuta e messaggi della BDEF; si verifica se esiste un modo di controllare senza registrare (altrimenti si usa ROLLBACK ENTITIES dopo MODIFY ENTITIES); si confronta ogni campo di BAPIACHE09, BAPIACGL09 e BAPIACCR09 realmente valorizzato dai chiamanti con le entità della BDEF.",
+        "change": "La BDEF è già letta (azione Post, funzione Validate, mappa dei campi nella scheda): con il chiamante si confronta ogni campo di BAPIACHE09, BAPIACGL09 e BAPIACCR09 realmente valorizzato con i parametri letti, in particolare OBJ_TYPE, OBJ_KEY, OBJ_SYS e ACC_PRINCIPLE che non hanno parametro in Post; si verifica il remote enablement.",
         "check": "Tabella di copertura campo per campo firmata dal responsabile FI: nessun campo dei chiamanti senza entità, oppure i campi senza copertura elencati con la decisione",
-        "effortLowPd": 0.5,
-        "effortHighPd": 1,
-        "effortWhy": "una BDEF da leggere, tre strutture BAPI da confrontare e i chiamanti da chiedere al Basis; nessun codice scritto",
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "nessun codice: BDEF già letta; si chiudono con il chiamante i campi senza parametro (OBJ_TYPE, OBJ_KEY, OBJ_SYS, ACC_PRINCIPLE) e il remote enablement",
         "risks": [
-          "La BDEF non copre un campo usato dai chiamanti: il passo 2 si ferma e D-WRITE-API sceglie un'altra via"
+          "Un campo usato dal chiamante non ha parametro in Post (OBJ_TYPE, OBJ_KEY, OBJ_SYS, ACC_PRINCIPLE): D-WRITE-API sceglie un'altra via o accetta la differenza"
         ],
         "n": 1
       },
       {
-        "title": "Classe ZCL_NOVA_FI_POST_DOC con MODIFY ENTITIES su I_JournalEntryTP al posto delle due BAPI",
+        "title": "Classe ZCL_NOVA_FI_POST_DOC con azione Post e funzione Validate di I_JournalEntryTP al posto delle due BAPI",
         "create": [
           {
             "type": "CLAS",
@@ -690,8 +841,8 @@
             "lines": "46-77"
           }
         ],
-        "technique": "MODIFY ENTITIES OF I_JournalEntryTP con l'azione di registrazione, COMMIT ENTITIES per la registrazione reale, ROLLBACK ENTITIES per la prova",
-        "change": "BAPI_ACC_DOCUMENT_CHECK diventa MODIFY ENTITIES seguita da ROLLBACK ENTITIES; BAPI_ACC_DOCUMENT_POST e BAPI_TRANSACTION_COMMIT diventano MODIFY ENTITIES e COMMIT ENTITIES; BAPIRET2_T si ricostruisce dai messaggi di reported e failed; AWKEY si compone con documento, società ed esercizio del documento creato.",
+        "technique": "MODIFY ENTITIES OF I_JournalEntryTP con l'azione statica Post e COMMIT ENTITIES per la registrazione reale; funzione Validate con lo stesso parametro per la prova (la chiave del documento si ottiene dopo COMMIT ENTITIES con CONVERT KEY)",
+        "change": "BAPI_ACC_DOCUMENT_CHECK diventa la funzione Validate con lo stesso parametro di Post; BAPI_ACC_DOCUMENT_POST e BAPI_TRANSACTION_COMMIT diventano MODIFY ENTITIES e COMMIT ENTITIES; BAPIRET2_T si ricostruisce dai messaggi di reported e failed; AWKEY si compone con documento, società ed esercizio del documento creato.",
         "before": {
           "object": "FUGR ZNOVA_FI_POSTING",
           "include": "LZNOVA_FI_POSTINGU01",
@@ -700,30 +851,30 @@
         },
         "after": {
           "object": "CLAS ZCL_NOVA_FI_POST_DOC",
-          "code": "CLASS zcl_nova_fi_post_doc DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES ty_return TYPE STANDARD TABLE OF bapiret2 WITH EMPTY KEY.\n    TYPES ty_post   TYPE STRUCTURE FOR ACTION IMPORT i_journalentrytp~post.\n\n    \"! Registra (iv_test = abap_false) oppure controlla soltanto (iv_test = abap_true) l'accantonamento\n    METHODS post\n      IMPORTING is_post    TYPE ty_post\n                iv_test    TYPE abap_bool DEFAULT abap_true\n      EXPORTING ev_obj_key TYPE awkey\n                et_return  TYPE ty_return.\nENDCLASS.\n\nCLASS zcl_nova_fi_post_doc IMPLEMENTATION.\n  METHOD post.\n    \" Nomi di azione, entità e campi da confermare con la BDEF letta nel passo 1\n    MODIFY ENTITIES OF i_journalentrytp\n      ENTITY journalentry\n        EXECUTE post FROM VALUE #( ( is_post ) )\n      FAILED   DATA(ls_failed)\n      REPORTED DATA(ls_reported)\n      MAPPED   DATA(ls_mapped).\n\n    LOOP AT ls_reported-journalentry ASSIGNING FIELD-SYMBOL(<ls_rep>).\n      APPEND VALUE #( type    = SWITCH #( <ls_rep>-%msg->m_severity\n                                WHEN if_abap_behv_message=>severity-error   THEN 'E'\n                                WHEN if_abap_behv_message=>severity-warning THEN 'W'\n                                ELSE 'S' )\n                      message = <ls_rep>-%msg->if_message~get_text( ) ) TO et_return.\n    ENDLOOP.\n\n    IF iv_test = abap_true OR ls_failed-journalentry IS NOT INITIAL.\n      ROLLBACK ENTITIES.\n      RETURN.\n    ENDIF.\n\n    COMMIT ENTITIES RESPONSE OF i_journalentrytp\n      FAILED   DATA(ls_commit_failed)\n      REPORTED DATA(ls_commit_reported).\n    IF ls_commit_failed-journalentry IS NOT INITIAL.\n      RETURN.\n    ENDIF.\n\n    CONVERT KEY OF i_journalentrytp FROM ls_mapped-journalentry[ 1 ]-%pid TO DATA(ls_key).\n    ev_obj_key = |{ ls_key-accountingdocument }{ ls_key-companycode }{ ls_key-fiscalyear }|.\n  ENDMETHOD.\nENDCLASS."
+          "code": "CLASS zcl_nova_fi_post_doc DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES ty_return TYPE STANDARD TABLE OF bapiret2 WITH EMPTY KEY.\n    TYPES ty_post   TYPE STRUCTURE FOR ACTION IMPORT i_journalentrytp~post.\n\n    \"! Registra (iv_test = abap_false) oppure controlla soltanto (iv_test = abap_true) l'accantonamento\n    METHODS post\n      IMPORTING is_post    TYPE ty_post\n                iv_test    TYPE abap_bool DEFAULT abap_true\n      EXPORTING ev_obj_key TYPE awkey\n                et_return  TYPE ty_return.\nENDCLASS.\n\nCLASS zcl_nova_fi_post_doc IMPLEMENTATION.\n  METHOD post.\n    \" Nomi di azione, entità e componente %param da confermare in ADT (BDEF I_JournalEntryTP: azione statica Post e funzione Validate)\n    DATA ls_failed   TYPE RESPONSE FOR FAILED   i_journalentrytp.\n    DATA ls_reported TYPE RESPONSE FOR REPORTED i_journalentrytp.\n    DATA ls_mapped   TYPE RESPONSE FOR MAPPED   i_journalentrytp.\n\n    IF iv_test = abap_true.\n      \" Prova senza registrare: funzione Validate con lo stesso parametro di Post\n      READ ENTITIES OF i_journalentrytp\n        ENTITY journalentry\n          EXECUTE validate FROM VALUE #( ( %param = is_post-%param ) )\n        RESULT   DATA(lt_validate)\n        FAILED   ls_failed\n        REPORTED ls_reported.\n    ELSE.\n      MODIFY ENTITIES OF i_journalentrytp\n        ENTITY journalentry\n          EXECUTE post FROM VALUE #( ( is_post ) )\n        FAILED   ls_failed\n        REPORTED ls_reported\n        MAPPED   ls_mapped.\n    ENDIF.\n\n    LOOP AT ls_reported-journalentry ASSIGNING FIELD-SYMBOL(<ls_rep>).\n      APPEND VALUE #( type    = SWITCH #( <ls_rep>-%msg->m_severity\n                                WHEN if_abap_behv_message=>severity-error   THEN 'E'\n                                WHEN if_abap_behv_message=>severity-warning THEN 'W'\n                                ELSE 'S' )\n                      message = <ls_rep>-%msg->if_message~get_text( ) ) TO et_return.\n    ENDLOOP.\n\n    IF iv_test = abap_true.\n      RETURN.\n    ENDIF.\n    IF ls_failed-journalentry IS NOT INITIAL.\n      ROLLBACK ENTITIES.\n      RETURN.\n    ENDIF.\n\n    COMMIT ENTITIES RESPONSE OF i_journalentrytp\n      FAILED   DATA(ls_commit_failed)\n      REPORTED DATA(ls_commit_reported).\n    IF ls_commit_failed-journalentry IS NOT INITIAL.\n      RETURN.\n    ENDIF.\n\n    \" Numerazione tardiva: la chiave è disponibile dopo il COMMIT; AWKEY va ricostruita nel formato di oggi\n    CONVERT KEY OF i_journalentrytp FROM ls_mapped-journalentry[ 1 ]-%pid TO DATA(ls_key).\n    ev_obj_key = |{ ls_key-accountingdocument }{ ls_key-companycode }{ ls_key-fiscalyear }|.\n  ENDMETHOD.\nENDCLASS."
         },
         "fieldMap": [
           {
             "from": "IS_HEADER (BAPIACHE09)",
             "to": "is_post-%param, campi di testata di I_JournalEntryTP",
             "type": "STRUCTURE BAPIACHE09 → STRUCTURE FOR ACTION IMPORT",
-            "note": "nomi e lunghezze dei campi da confermare con la BDEF: i campi di BAPIACHE09 realmente valorizzati dai chiamanti non sono noti"
+            "note": "campi di testata verificati nella BDEF (vedi mappa); i campi di BAPIACHE09 realmente valorizzati dal chiamante non sono noti, e OBJ_TYPE, OBJ_KEY, OBJ_SYS, ACC_PRINCIPLE non hanno parametro"
           },
           {
             "from": "IT_GLACCOUNT (BAPIACGL09)",
             "to": "is_post-%param, entità delle righe di conto di mastro",
             "type": "TABLE OF BAPIACGL09 → TABLE nella %param",
-            "note": "copertura campo per campo non verificata: BDEF non letta"
+            "note": "righe G/L verificate nella BDEF (D_JournalEntryPostGLItemP); BAPIACGL09-MATERIAL corrisponde a Material di tipo matnr40"
           },
           {
             "from": "IT_AMOUNT (BAPIACCR09)",
             "to": "is_post-%param, importi per valuta della riga",
             "type": "TABLE OF BAPIACCR09 → TABLE nella %param",
-            "note": "ruolo di valuta e segno dell'importo da verificare con la BDEF"
+            "note": "verificato nella BDEF (D_JournalEntryPostCurrencyAmtP: ruolo di valuta, valuta, importo, cambio, base imponibile e imposta); segno dell'importo da provare a runtime"
           },
           {
             "from": "IV_TEST",
-            "to": "ROLLBACK ENTITIES (vero) oppure COMMIT ENTITIES (falso)",
+            "to": "funzione Validate (vero) oppure azione Post con COMMIT ENTITIES (falso)",
             "type": "ABAP_BOOL CHAR 1 = ABAP_BOOL CHAR 1",
             "note": "stesso valore predefinito: prova"
           },
@@ -731,7 +882,7 @@
             "from": "EV_OBJ_KEY",
             "to": "AccountingDocument + CompanyCode + FiscalYear del documento creato",
             "type": "AWKEY CHAR 20 ← CHAR 10 + CHAR 4 + NUMC 4",
-            "note": "composizione di AWKEY con documento, società ed esercizio: ordine da confermare confrontando con il valore della BAPI"
+            "note": "OBJ_KEY non ha parametro in Post: AWKEY si ricostruisce dalla chiave tornata dopo COMMIT ENTITIES (CONVERT KEY); ordine da confermare confrontando con il valore della BAPI"
           },
           {
             "from": "ET_RETURN (BAPIRET2_T)",
@@ -740,7 +891,7 @@
             "note": "si valorizzano tipo e testo; ID, numero e variabili solo se servono ai chiamanti"
           }
         ],
-        "authorization": "Nel sorgente di oggi non c'è AUTHORITY-CHECK: i diritti sono quelli controllati dentro la BAPI. Con il BO i diritti contabili li applica la BDEF (o la sua DCL): non letta, da confermare.",
+        "authorization": "Nel sorgente di oggi non c'è AUTHORITY-CHECK: i diritti sono quelli controllati dentro la BAPI. Con il BO i diritti contabili li applica la BDEF (o la sua DCL): implementazione non leggibile, da provare a runtime.",
         "performance": "Come oggi una registrazione per chiamata. Se il foglio di budget invia molti accantonamenti, un solo MODIFY ENTITIES con più righe di %cid e un solo COMMIT ENTITIES per lotto.",
         "ui": "Nessuna interfaccia utente.",
         "callers": [
@@ -755,27 +906,33 @@
             "case": "prova senza registrare",
             "input": "IV_TEST = X, testata e due righe bilanciate (dare e avere uguali) su BUKRS 1000, S4Q",
             "expected": "nessun documento nuovo in BKPF e nessun messaggio di tipo E in ET_RETURN",
-            "compare": "si confrontano i messaggi di ET_RETURN della funzione di oggi con quelli della classe nuova, uno per uno"
+            "compare": "si confrontano i messaggi di ET_RETURN della funzione di oggi con quelli di reported e failed della funzione Validate, uno per uno"
           },
           {
             "case": "registrazione reale",
             "input": "IV_TEST vuoto con le stesse righe, società di prova di S4Q",
             "expected": "un documento in BKPF con conti, importi e valuta passati, EV_OBJ_KEY valorizzata e uguale alla composizione documento, società, esercizio",
-            "compare": "documento creato dalla BAPI e documento creato dalla EML: BKPF e BSEG riga per riga"
+            "compare": "documento creato dalla BAPI e documento creato dall'azione Post: BKPF e BSEG riga per riga, e EV_OBJ_KEY ricostruita uguale a quella della BAPI"
           },
           {
             "case": "righe sbilanciate",
             "input": "dare diverso da avere, IV_TEST vuoto",
             "expected": "almeno un messaggio di tipo E in ET_RETURN, nessun documento creato, nessun commit",
             "compare": "tipo e testo dei messaggi di errore di vecchio e nuovo"
+          },
+          {
+            "case": "campi senza parametro in Post",
+            "input": "testata con OBJ_TYPE, OBJ_KEY e OBJ_SYS valorizzati come li passa il chiamante",
+            "expected": "il documento si registra senza quei campi e la differenza è documentata, oppure il chiamante viene adeguato",
+            "compare": "documento della BAPI e documento di Post: campi di riferimento della testata in BKPF"
           }
         ],
         "check": "Test unitari verdi con il test double della EML (nome del framework da confermare), ATC Clean Core a 0 rilievi sulla classe e confronto BKPF/BSEG pari tra BAPI ed EML su S4Q",
         "effortLowPd": 3,
         "effortHighPd": 5.5,
-        "effortWhy": "una classe di circa 50 righe, tre strutture da mappare senza la BDEF letta, la gestione di failed e reported, tre casi di test con confronto contabile; la scrittura di dati contabili richiede cautela",
+        "effortWhy": "una classe di circa 50 righe, la mappa dei campi già letta, la gestione di failed e reported, la ricostruzione di AWKEY, quattro casi di test con confronto contabile; la scrittura di dati contabili richiede cautela e le regole di controllo si provano solo a runtime",
         "risks": [
-          "Un campo usato dal foglio di budget non esiste nella BDEF: mitigazione, lo si scopre nel passo 1 e D-WRITE-API sceglie un'altra via",
+          "Un campo usato dal foglio di budget non ha parametro in Post: mitigazione, lo si scopre nel passo 1 e D-WRITE-API sceglie un'altra via",
           "La EML crea un documento diverso dalla BAPI (per esempio segni o valute): mitigazione, confronto di BKPF e BSEG su S4Q prima del passaggio in produzione"
         ],
         "n": 2
@@ -828,8 +985,8 @@
     ],
     "risks": [
       {
-        "what": "La copertura campo per campo della BDEF di I_JournalEntryTP è un'ipotesi: la BDEF non è stata letta",
-        "mitigation": "Passo 1 in ADT prima di scrivere codice"
+        "what": "Per i campi dei conti G/L e degli importi la copertura della BDEF è letta; restano senza parametro OBJ_TYPE, OBJ_KEY, OBJ_SYS e ACC_PRINCIPLE, e le regole di controllo (derivazioni, conti di riconciliazione) si provano solo a runtime",
+        "mitigation": "Passo 1 con il chiamante prima di scrivere codice; prova a runtime su S4Q"
       },
       {
         "what": "Conflitto aperto tra ATC (B) e API_STATE o repository (C) sulle due BAPI",
@@ -841,8 +998,8 @@
       }
     ],
     "openPoints": [
-      "BDEF di I_JournalEntryTP non letta: nome dell'azione, dell'entità e dei campi usati nel codice proposto da confermare",
-      "Esistenza di un controllo senza registrazione nella BDEF; in alternativa vale ROLLBACK ENTITIES (ipotesi)",
+      "Nome del componente dei parametri (%param), dell'entità e dei campi usati nel codice proposto: da confermare in ADT sulla BDEF letta",
+      "Funzione Validate: letta nella BDEF; la forma EML di invocazione (le funzioni si invocano con READ ENTITIES) da confermare in ADT",
       "Nome del test double della EML per i test unitari: non verificato",
       "Chiamanti esterni e remote enablement della funzione: non verificati",
       "Ordine di composizione di AWKEY e campi di BAPIACHE09 realmente usati: da confrontare con il valore prodotto oggi dalla BAPI"
@@ -857,7 +1014,16 @@
         "ref": "DSAG ABAP Guide, Clean Core solution approach"
       }
     ],
-    "effortLowPd": 4.25,
-    "effortHighPd": 9
+    "effortLowPd": 4,
+    "effortHighPd": 8.5
+  },
+  "review": {
+    "answer": "TO_CONFIRM",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "2026-12-12",
+    "reason": "BDEF I_JournalEntryTP (C1 RELEASED) letta: azione statica Post e funzione Validate con parametro D_JournalEntryPostParameter; la mappa BAPIACHE09/BAPIACGL09/BAPIACCR09 → Post/_GLItems/_CurrencyAmount è completa per i campi usati da conti G/L e importi. Validate sostituisce BAPI_ACC_DOCUMENT_CHECK.",
+    "toVerify": "Vuoto reale: BAPIACHE09-OBJ_TYPE, OBJ_KEY, OBJ_SYS, ACC_PRINCIPLE (e FISC_YEAR, CLOSINGSTEP, FULFILLDATE) non hanno parametro in Post; EV_OBJ_KEY (AWKEY) cambia origine. Va verificato quali campi passa il chiamante (foglio di budget, fuori perimetro) e il remote enablement",
+    "planVerdict": "piano corretto"
   }
 }

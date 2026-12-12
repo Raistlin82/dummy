@@ -5,7 +5,7 @@
 - **Package**: ZNOVA_FI
 - **Livello oggi → raggiungibile**: C (ATC: 3 finding «Use of Native SQL» di Critical Statements, prio 2) → A (confermato: mappa campi verificata)
 - **Strada**: adeguamento on-stack a livello A (stato del livello raggiungibile nel registro: confirmed)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermato, 12/12/2026, Native SQL su BKPF → ABAP SQL con GROUP BY su I_JournalEntry (C1 RELEASED); I_JournalEntry legge P_BKPF_COM senza filtro: stesso insieme di documenti di BKPF (P_BKPF_COM non letta).
 - **Sistema e data**: S4H (S/4HANA 2025 on-premise di sviluppo, SAP_BASIS 816, S4CORE 109), letture del 12/12/2026, sola lettura; nessuna scrittura in SAP.
 
 ## Analisi funzionale
@@ -72,6 +72,10 @@ Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean
 **Tecnica**: On-stack livello A: ABAP SQL con GROUP BY su I_JOURNALENTRY al posto del Native SQL e del conteggio manuale · Interfaccia secondo D-CLASSIC-REPORT-UI · Il motivo storico (velocità sul vecchio DB) non regge su HANA (HANA dedotta dai componenti, verifica diretta non riuscita)
 
 **Stima dell'impegno**: 2-4.1 giorni persona, confidenza media. La stima non cambia il livello né la strada: ricalcola l'impegno del primo ragionamento dal piano di implementazione.
+
+**Revisione di A-02** (12/12/2026): confermato; piano confermato. Native SQL su BKPF → ABAP SQL con GROUP BY su I_JournalEntry (C1 RELEASED); I_JournalEntry legge P_BKPF_COM senza filtro: stesso insieme di documenti di BKPF (P_BKPF_COM non letta).
+
+Rettifica dopo la revisione di A-02: nessun cambio al codice; si aggiunge al test il confronto del conteggio per giorno con il report di oggi, includendo i documenti con categoria diversa da spazio, perché la vista legge P_BKPF_COM senza filtro (P_BKPF_COM non letta).
 
 ## Opzioni
 

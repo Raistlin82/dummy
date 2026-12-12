@@ -3,7 +3,7 @@
   "effortLowPd": 2.3,
   "effortHighPd": 4.3,
   "confidence": "media",
-  "effortWhy": "report di 28 righe con una SELECT da riscrivere con JOIN e una schermata da rifare in abap2UI5; l'equivalenza di BSIS con la vista va provata su dati reali",
+  "effortWhy": "report di 28 righe con una SELECT da riscrivere e una schermata da rifare in abap2UI5; l'equivalenza di BSIS con la vista va provata su dati reali",
   "title": "Partite aperte dei conti di transito (checklist di chiusura)",
   "functional": "Elenca le partite aperte di un conto di mastro di transito e ne calcola il saldo, a supporto della chiusura.",
   "technical": "Un report con lista WRITE che legge BSIS, vista di compatibilità non rilasciata, e somma gli importi con REDUCE.",
@@ -14,8 +14,8 @@
     ]
   },
   "toBe": {
-    "where": "Sullo stack, con le viste rilasciate I_OperationalAcctgDocItem e I_GLAccountInCompanyCode e una interfaccia nuova.",
-    "how": "La SELECT su BSIS diventa una SELECT su I_OperationalAcctgDocItem unita a I_GLAccountInCompanyCode, con documento di compensazione iniziale e solo conti a partite aperte; la lista WRITE diventa un'app abap2UI5 con il saldo.",
+    "where": "Sullo stack, con la vista rilasciata I_OperationalAcctgDocItem e una interfaccia nuova.",
+    "how": "La SELECT su BSIS diventa una SELECT su I_OperationalAcctgDocItem con tipo conto G/L e documento di compensazione iniziale; la lista WRITE diventa un'app abap2UI5 con il saldo.",
     "when": "In wave dopo la chiusura delle decisioni comuni D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET, ancora aperte.",
     "priority": "media",
     "prerequisites": [
@@ -28,7 +28,7 @@
     {
       "kind": "ON_STACK",
       "applicable": true,
-      "summary": "La SELECT su BSIS diventa una SELECT su I_OperationalAcctgDocItem unita a I_GLAccountInCompanyCode, con documento di compensazione iniziale e solo conti a partite aperte; la lista WRITE diventa un'app abap2UI5 con il saldo.",
+      "summary": "La SELECT su BSIS diventa una SELECT su I_OperationalAcctgDocItem con tipo conto G/L e documento di compensazione iniziale; la lista WRITE diventa un'app abap2UI5 con il saldo.",
       "pros": [
         "Il successore rilasciato esiste e il saldo si calcola come oggi",
         "L'interfaccia nuova è scritta in ABAP, senza OData né progetto frontend"
@@ -51,7 +51,7 @@
         },
         "RISK": {
           "score": 4,
-          "source": "Stima qualitativa dell'analisi (ipotesi): rischio basso. Sola lettura; il punto aperto è la semantica di ClearingAccountingDocument."
+          "source": "Stima qualitativa dell'analisi (ipotesi): rischio basso. Sola lettura; il punto aperto è la prova su dati reali della semantica delle partite aperte."
         },
         "BUSINESS": {
           "score": 4,
@@ -208,7 +208,7 @@
     }
   ],
   "unverified": [
-    "Semantica aperta su ClearingAccountingDocument: ipotesi.",
+    "Semantica delle partite aperte: letta nella vista (tipo conto G/L e ClearingJournalEntry iniziale), da provare su dati reali.",
     "abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati.",
     "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
     "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
@@ -245,11 +245,11 @@
     "replacements": [
       {
         "from": "TABL BSIS",
-        "to": "SELECT AccountingDocument, FiscalYear, AccountingDocumentItem, PostingDate, DebitCreditCode, AbsoluteAmountInCoCodeCrcy FROM I_OPERATIONALACCTGDOCITEM WHERE CompanyCode = @p_bukrs AND GLAccount = @p_hkont AND ClearingAccountingDocument = space",
+        "to": "SELECT AccountingDocument, FiscalYear, AccountingDocumentItem, PostingDate, DebitCreditCode, AbsoluteAmountInCoCodeCrcy FROM I_OPERATIONALACCTGDOCITEM WHERE CompanyCode = @p_bukrs AND GLAccount = @p_hkont AND FinancialAccountType = 'S' AND ClearingJournalEntry = space",
         "toKind": "vista CDS rilasciata",
         "releaseState": "C1 RELEASED",
         "source": "API_STATE sul sistema, 12/12/2026",
-        "note": "ipotesi: ClearingAccountingDocument iniziale = partita aperta"
+        "note": "verificato: ClearingJournalEntry iniziale = partita aperta (BSIS = righe G/L non compensate); da provare con un test"
       },
       {
         "from": "WRITE / schermata di selezione",
@@ -261,55 +261,40 @@
       }
     ],
     "technique": [
-      "On-stack livello A: SELECT su I_OPERATIONALACCTGDOCITEM con ClearingAccountingDocument iniziale al posto di BSIS",
+      "On-stack livello A: SELECT su I_OPERATIONALACCTGDOCITEM con FinancialAccountType = 'S' e ClearingJournalEntry iniziale al posto di BSIS",
       "Saldo con REDUCE invariato su DebitCreditCode e importo assoluto",
       "Interfaccia secondo D-CLASSIC-REPORT-UI; app standard F2217 candidata (parità non verificata)"
     ],
     "fieldMap": [
       {
-        "from": "BSIS-BUKRS",
-        "to": "I_OPERATIONALACCTGDOCITEM.CompanyCode",
-        "note": "verificato"
+        "from": "BSIS-BUKRS/HKONT",
+        "to": "I_OperationalAcctgDocItem.CompanyCode/GLAccount (r.434)",
+        "note": "verificato; fonte: DDLS I_OPERATIONALACCTGDOCITEM"
       },
       {
-        "from": "BSIS-HKONT",
-        "to": "I_OPERATIONALACCTGDOCITEM.GLAccount",
-        "note": "verificato"
-      },
-      {
-        "from": "BSIS-BELNR",
-        "to": "I_OPERATIONALACCTGDOCITEM.AccountingDocument",
-        "note": "verificato"
-      },
-      {
-        "from": "BSIS-GJAHR",
-        "to": "I_OPERATIONALACCTGDOCITEM.FiscalYear",
-        "note": "verificato"
-      },
-      {
-        "from": "BSIS-BUZEI",
-        "to": "I_OPERATIONALACCTGDOCITEM.AccountingDocumentItem",
+        "from": "BSIS-BELNR/GJAHR/BUZEI",
+        "to": "…AccountingDocument/FiscalYear/AccountingDocumentItem",
         "note": "verificato"
       },
       {
         "from": "BSIS-BUDAT",
-        "to": "I_OPERATIONALACCTGDOCITEM.PostingDate",
+        "to": "…PostingDate (r.688)",
         "note": "verificato"
       },
       {
         "from": "BSIS-SHKZG",
-        "to": "I_OPERATIONALACCTGDOCITEM.DebitCreditCode",
+        "to": "…DebitCreditCode (r.321)",
         "note": "verificato"
       },
       {
         "from": "BSIS-DMBTR",
-        "to": "I_OPERATIONALACCTGDOCITEM.AbsoluteAmountInCoCodeCrcy",
-        "note": "verificato: importo assoluto, come DMBTR"
+        "to": "…AbsoluteAmountInCoCodeCrcy",
+        "note": "verificato"
       },
       {
-        "from": "partita aperta (BSIS)",
-        "to": "ClearingAccountingDocument iniziale",
-        "note": "ipotesi: campo presente, semantica da confermare"
+        "from": "BSIS (non compensata, G/L)",
+        "to": "FinancialAccountType = 'S' AND ClearingJournalEntry = space",
+        "note": "verificato (r.304, r.315)"
       }
     ],
     "atc": [
@@ -330,7 +315,7 @@
         "priority": 2,
         "line": "15",
         "quickFix": "no",
-        "solution": "FROM bsis → I_OPERATIONALACCTGDOCITEM con ClearingAccountingDocument iniziale (ipotesi sulla semantica)."
+        "solution": "FROM bsis → I_OPERATIONALACCTGDOCITEM con FinancialAccountType = 'S' e ClearingJournalEntry iniziale."
       }
     ],
     "sap": [
@@ -432,7 +417,7 @@
           },
           "RISK": {
             "score": 4,
-            "source": "Stima qualitativa dell'analisi (ipotesi): rischio basso. Sola lettura; il punto aperto è la semantica di ClearingAccountingDocument."
+            "source": "Stima qualitativa dell'analisi (ipotesi): rischio basso. Sola lettura; il punto aperto è la prova su dati reali della semantica delle partite aperte."
           },
           "BUSINESS": {
             "score": 4,
@@ -468,7 +453,7 @@
           },
           "RISK": {
             "score": 4,
-            "source": "Stima qualitativa dell'analisi (ipotesi): rischio basso. Sola lettura; il punto aperto è la semantica di ClearingAccountingDocument."
+            "source": "Stima qualitativa dell'analisi (ipotesi): rischio basso. Sola lettura; il punto aperto è la prova su dati reali della semantica delle partite aperte."
           },
           "BUSINESS": {
             "score": 4,
@@ -559,8 +544,8 @@
     "decision": "D-CLASSIC-REPORT-UI (strada dei report classici) e D-ABAP-CLOUD-TARGET (package ABAP Cloud di destinazione): l'unità entra in wave dopo di esse.",
     "gaps": [
       {
-        "what": "Semantica partite aperte su ClearingAccountingDocument",
-        "handling": "Ipotesi: provare con dati reali il confronto fra BSIS e la vista."
+        "what": "Semantica partite aperte (ClearingJournalEntry iniziale) rispetto a BSIS",
+        "handling": "Campo letto nella definizione della vista; resta il confronto con BSIS su dati reali, come test e non come vuoto."
       },
       {
         "what": "Funzione SAP standard per l'elenco partite aperte di un conto",
@@ -574,7 +559,7 @@
     ],
     "notVerified": [
       {
-        "what": "Semantica partite aperte (ClearingAccountingDocument)",
+        "what": "Semantica partite aperte (ClearingJournalEntry) su dati reali",
         "how": "Confronto dei risultati su dati reali"
       },
       {
@@ -653,15 +638,15 @@
       },
       {
         "title": "Rilievi ATC",
-        "text": "Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core), esecuzione del 12/12/2026 con variantSource=requested, complete=true, nessun troncamento. Output originale: docs/program/research/atc-ZNOVA_FI.json. 11 finding di altri check non Clean Core non conteggiati (SLIN, ORDER BY).\n\n| Oggetto | Check | Messaggio | Prio | Riga | Quick fix | Soluzione progettata |\n|---|---|---|---|---|---|---|\n| PROG ZNOVA_FI_OPEN_ITEMS | Usage of APIs | Usage of internal API | 2 | 15 | no | FROM bsis → I_OPERATIONALACCTGDOCITEM con ClearingAccountingDocument iniziale (ipotesi sulla semantica). |"
+        "text": "Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core), esecuzione del 12/12/2026 con variantSource=requested, complete=true, nessun troncamento. Output originale: docs/program/research/atc-ZNOVA_FI.json. 11 finding di altri check non Clean Core non conteggiati (SLIN, ORDER BY).\n\n| Oggetto | Check | Messaggio | Prio | Riga | Quick fix | Soluzione progettata |\n|---|---|---|---|---|---|---|\n| PROG ZNOVA_FI_OPEN_ITEMS | Usage of APIs | Usage of internal API | 2 | 15 | no | FROM bsis → I_OPERATIONALACCTGDOCITEM con FinancialAccountType = 'S' e ClearingJournalEntry iniziale. |"
       },
       {
         "title": "Ragionamento",
-        "text": "**Fatti**: BSIS è una vista di compatibilità su BKPF/BSEG (fonti del ricercatore), senza contratto in API_STATE (C3=NOT_RELEASED); l'ATC dà «Usage of internal API» (C). Il successore I_OPERATIONALACCTGDOCITEM (C1=RELEASED) ha tutti i campi usati, verificati nel DDLS; la selezione delle partite aperte via ClearingAccountingDocument è un'ipotesi.\n\n**Livello raggiungibile**: A, **to_confirm**. **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60). L'UI classica richiede la scelta comune D-CLASSIC-REPORT-UI. F2217 è candidata come back to standard (partite di un conto GL) ma la parità non è verificata; F2141 non copre il caso (filtri diversi).\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\n| Campo di oggi | Successore | Nota |\n|---|---|---|\n| BSIS-BUKRS | I_OPERATIONALACCTGDOCITEM.CompanyCode | verificato |\n| BSIS-HKONT | I_OPERATIONALACCTGDOCITEM.GLAccount | verificato |\n| BSIS-BELNR | I_OPERATIONALACCTGDOCITEM.AccountingDocument | verificato |\n| BSIS-GJAHR | I_OPERATIONALACCTGDOCITEM.FiscalYear | verificato |\n| BSIS-BUZEI | I_OPERATIONALACCTGDOCITEM.AccountingDocumentItem | verificato |\n| BSIS-BUDAT | I_OPERATIONALACCTGDOCITEM.PostingDate | verificato |\n| BSIS-SHKZG | I_OPERATIONALACCTGDOCITEM.DebitCreditCode | verificato |\n| BSIS-DMBTR | I_OPERATIONALACCTGDOCITEM.AbsoluteAmountInCoCodeCrcy | verificato: importo assoluto, come DMBTR |\n| partita aperta (BSIS) | ClearingAccountingDocument iniziale | ipotesi: campo presente, semantica da confermare |\n\n**Tecnica**: On-stack livello A: SELECT su I_OPERATIONALACCTGDOCITEM con ClearingAccountingDocument iniziale al posto di BSIS · Saldo con REDUCE invariato su DebitCreditCode e importo assoluto · Interfaccia secondo D-CLASSIC-REPORT-UI; app standard F2217 candidata (parità non verificata)"
+        "text": "**Fatti**: BSIS è una vista di compatibilità su BKPF/BSEG (fonti del ricercatore), senza contratto in API_STATE (C3=NOT_RELEASED); l'ATC dà «Usage of internal API» (C). Il successore I_OPERATIONALACCTGDOCITEM (C1=RELEASED) ha tutti i campi usati, verificati nel DDLS; la selezione delle partite aperte via ClearingJournalEntry è letta nella vista (stesso campo di AUGBL): resta il test su dati reali.\n\n**Livello raggiungibile**: A, **confirmed** dopo la revisione di A-02. **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60). L'UI classica richiede la scelta comune D-CLASSIC-REPORT-UI. F2217 è candidata come back to standard (partite di un conto GL) ma la parità non è verificata; F2141 non copre il caso (filtri diversi).\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\n| Campo di oggi | Successore | Nota |\n|---|---|---|\n| BSIS-BUKRS/HKONT | I_OperationalAcctgDocItem.CompanyCode/GLAccount (r.434) | verificato; fonte: DDLS I_OPERATIONALACCTGDOCITEM |\n| BSIS-BELNR/GJAHR/BUZEI | …AccountingDocument/FiscalYear/AccountingDocumentItem | verificato |\n| BSIS-BUDAT | …PostingDate (r.688) | verificato |\n| BSIS-SHKZG | …DebitCreditCode (r.321) | verificato |\n| BSIS-DMBTR | …AbsoluteAmountInCoCodeCrcy | verificato |\n| BSIS (non compensata, G/L) | FinancialAccountType = 'S' AND ClearingJournalEntry = space | verificato (r.304, r.315) |\n\n**Tecnica**: On-stack livello A: SELECT su I_OPERATIONALACCTGDOCITEM con FinancialAccountType = 'S' e ClearingJournalEntry iniziale al posto di BSIS · Saldo con REDUCE invariato su DebitCreditCode e importo assoluto · Interfaccia secondo D-CLASSIC-REPORT-UI; app standard F2217 candidata (parità non verificata)\n\n**Revisione di A-02** (12/12/2026): confermato; piano corretto. BSIS ha il successore rilasciato I_OperationalAcctgDocItem con tutti i campi usati; BSIS = righe G/L non compensate (augbl iniziale) anche per i conti senza gestione partite aperte: nessun campo manca.\n\nRettifica dopo la revisione di A-02: il join con I_GLAccountInCompanyCode («solo conti a partite aperte») è tolto: BSIS contiene anche le righe dei conti non gestiti a partite aperte; il filtro equivalente è tipo conto G/L (FinancialAccountType = S) con documento di compensazione iniziale; ClearingAccountingDocument è deprecato nella definizione della vista, si usa ClearingJournalEntry (stesso campo di AUGBL, successore indicato dalla vista); la semantica di partita aperta non è più un'ipotesi sul campo ma un test su dati reali.\n"
       },
       {
         "title": "Opzioni",
-        "text": "Punteggi da 1 a 5 (5 = il migliore) sui sette criteri del metodo, senza pesi; ogni punteggio ha la fonte o il fatto, altrimenti «ipotesi». Il totale lo calcola WOLF.\n\n### On-stack livello A: letture da viste rilasciate + interfaccia abap2UI5 (livello A)\n\nSostituire le letture con le viste rilasciate (quick fix ATC dove c'è) e rifare la schermata di selezione e la lista in abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend). La lista WRITE e la schermata di selezione non sono ABAP Cloud (DSAG: «reports are no longer part of ABAP Cloud»): il livello A richiede anche un'interfaccia nuova. Stato di abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. \n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 5 | Cosa dice SAP: I_OPERATIONALACCTGDOCITEM C1=RELEASED letta sul sistema; campi verificati. Il livello lo misura l'ATC sul codice dell'app: abap2UI5 non lo alza da solo. |\n| impegno | 3 | Stima qualitativa dell'analisi (ipotesi): impegno medio. Una SELECT su BSIS, ma lista WRITE e schermata da rifare e semantica aperta/compensata da provare. |\n| rischio | 4 | Stima qualitativa dell'analisi (ipotesi): rischio basso. Sola lettura; il punto aperto è la semantica di ClearingAccountingDocument. |\n| impatto sul business | 4 | Fatto: stessa funzione (partite aperte di un conto di transito e saldo); la forma della lista cambia; utenti non noti. |\n| dipendenze e prerequisiti | 2 | Fatto: abap2UI5 installato, ramo e compatibilità con SAP_BASIS 816 non verificati; abapGit non disponibile su S4H e da SAP_BASIS 816 fallisce sui package (issue abapGit #7479); serve il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta). |\n| sostenibilità negli upgrade | 3 | Ipotesi: progetto community senza supporto SAP (MIT), compatibilità con SAP_BASIS 816 non verificata; le viste rilasciate sono stabili (C1 RELEASED). |\n| costo | 3 | Ipotesi: segue l'impegno medio più l'installazione/aggiornamento del framework da parte del Basis. |\n\n### On-stack livello A: letture da viste rilasciate + RAP con Fiori elements (livello A)\n\nStesse letture rilasciate, ma l'interfaccia diventa un servizio RAP con app Fiori elements: strada standard per le app di business; per un report piccolo e interno con pochi utenti (ipotesi: il numero di utenti non è noto) è sproporzionata. \n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 5 | Cosa dice SAP: I_OPERATIONALACCTGDOCITEM C1=RELEASED letta sul sistema; campi verificati. Il livello lo misura l'ATC sul codice dell'app. |\n| impegno | 2 | Ipotesi: modello CDS, BDEF/servizio e app Fiori elements in più rispetto a abap2UI5; impegno medio → più alto. |\n| rischio | 4 | Stima qualitativa dell'analisi (ipotesi): rischio basso. Sola lettura; il punto aperto è la semantica di ClearingAccountingDocument. |\n| impatto sul business | 4 | Fatto: stessa funzione (partite aperte di un conto di transito e saldo); la forma della lista cambia; utenti non noti. |\n| dipendenze e prerequisiti | 3 | Fatto: richiede il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta) e il frontend Fiori; nessun framework community da installare. |\n| sostenibilità negli upgrade | 5 | Fonte DSAG: successore Fiori app (RAP) dei report classici; modello supportato da SAP. |\n| costo | 2 | Ipotesi: più oggetti da sviluppare e da trasportare (CDS, servizio, app). |\n\n### Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma) (livello A)\n\nRicostruire l'elenco delle partite aperte fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti). \n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 4 | Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi. |\n| impegno | 1 | Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire. |\n| rischio | 2 | Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire. |\n| impatto sul business | 2 | Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). |\n| dipendenze e prerequisiti | 1 | Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto. |\n| sostenibilità negli upgrade | 4 | Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP. |\n| costo | 1 | Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura. |\n\n### Ritorno allo standard\n\nNessuna funzione standard identificata con parità verificata. Candidata: F2217 «Display Line Items in General Ledger» (SAP Help 2025.002); F2141 «Display G/L Account Balances» verificata ma con filtri diversi (saldi, non partite aperte di un conto di transito). Nessun punteggio.\n\n### Ritiro\n\nCandidato alla verifica nel programma di decommissioning solo se l'uso risulta nullo; oggi nessun segnale di non uso letto (una sola revisione per oggetto non è un segnale; SCMON/SUSG non letti; l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico). Nessun punteggio."
+        "text": "Punteggi da 1 a 5 (5 = il migliore) sui sette criteri del metodo, senza pesi; ogni punteggio ha la fonte o il fatto, altrimenti «ipotesi». Il totale lo calcola WOLF.\n\n### On-stack livello A: letture da viste rilasciate + interfaccia abap2UI5 (livello A)\n\nSostituire le letture con le viste rilasciate (quick fix ATC dove c'è) e rifare la schermata di selezione e la lista in abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend). La lista WRITE e la schermata di selezione non sono ABAP Cloud (DSAG: «reports are no longer part of ABAP Cloud»): il livello A richiede anche un'interfaccia nuova. Stato di abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. \n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 5 | Cosa dice SAP: I_OPERATIONALACCTGDOCITEM C1=RELEASED letta sul sistema; campi verificati. Il livello lo misura l'ATC sul codice dell'app: abap2UI5 non lo alza da solo. |\n| impegno | 3 | Stima qualitativa dell'analisi (ipotesi): impegno medio. Una SELECT su BSIS, ma lista WRITE e schermata da rifare e semantica aperta/compensata da provare. |\n| rischio | 4 | Stima qualitativa dell'analisi (ipotesi): rischio basso. Sola lettura; il punto aperto è la prova su dati reali della semantica delle partite aperte. |\n| impatto sul business | 4 | Fatto: stessa funzione (partite aperte di un conto di transito e saldo); la forma della lista cambia; utenti non noti. |\n| dipendenze e prerequisiti | 2 | Fatto: abap2UI5 installato, ramo e compatibilità con SAP_BASIS 816 non verificati; abapGit non disponibile su S4H e da SAP_BASIS 816 fallisce sui package (issue abapGit #7479); serve il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta). |\n| sostenibilità negli upgrade | 3 | Ipotesi: progetto community senza supporto SAP (MIT), compatibilità con SAP_BASIS 816 non verificata; le viste rilasciate sono stabili (C1 RELEASED). |\n| costo | 3 | Ipotesi: segue l'impegno medio più l'installazione/aggiornamento del framework da parte del Basis. |\n\n### On-stack livello A: letture da viste rilasciate + RAP con Fiori elements (livello A)\n\nStesse letture rilasciate, ma l'interfaccia diventa un servizio RAP con app Fiori elements: strada standard per le app di business; per un report piccolo e interno con pochi utenti (ipotesi: il numero di utenti non è noto) è sproporzionata. \n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 5 | Cosa dice SAP: I_OPERATIONALACCTGDOCITEM C1=RELEASED letta sul sistema; campi verificati. Il livello lo misura l'ATC sul codice dell'app. |\n| impegno | 2 | Ipotesi: modello CDS, BDEF/servizio e app Fiori elements in più rispetto a abap2UI5; impegno medio → più alto. |\n| rischio | 4 | Stima qualitativa dell'analisi (ipotesi): rischio basso. Sola lettura; il punto aperto è la prova su dati reali della semantica delle partite aperte. |\n| impatto sul business | 4 | Fatto: stessa funzione (partite aperte di un conto di transito e saldo); la forma della lista cambia; utenti non noti. |\n| dipendenze e prerequisiti | 3 | Fatto: richiede il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta) e il frontend Fiori; nessun framework community da installare. |\n| sostenibilità negli upgrade | 5 | Fonte DSAG: successore Fiori app (RAP) dei report classici; modello supportato da SAP. |\n| costo | 2 | Ipotesi: più oggetti da sviluppare e da trasportare (CDS, servizio, app). |\n\n### Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma) (livello A)\n\nRicostruire l'elenco delle partite aperte fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti). \n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 4 | Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi. |\n| impegno | 1 | Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire. |\n| rischio | 2 | Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire. |\n| impatto sul business | 2 | Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). |\n| dipendenze e prerequisiti | 1 | Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto. |\n| sostenibilità negli upgrade | 4 | Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP. |\n| costo | 1 | Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura. |\n\n### Ritorno allo standard\n\nNessuna funzione standard identificata con parità verificata. Candidata: F2217 «Display Line Items in General Ledger» (SAP Help 2025.002); F2141 «Display G/L Account Balances» verificata ma con filtri diversi (saldi, non partite aperte di un conto di transito). Nessun punteggio.\n\n### Ritiro\n\nCandidato alla verifica nel programma di decommissioning solo se l'uso risulta nullo; oggi nessun segnale di non uso letto (una sola revisione per oggetto non è un segnale; SCMON/SUSG non letti; l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico). Nessun punteggio."
       },
       {
         "title": "Alternative scartate",
@@ -673,7 +658,7 @@
       },
       {
         "title": "Dubbi",
-        "text": "- Semantica aperta su ClearingAccountingDocument: ipotesi.\n- abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati.\n- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.\n- Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).\n- Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.\n- Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).\n- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.\n- Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
+        "text": "- Semantica delle partite aperte: letta nella vista (tipo conto G/L e ClearingJournalEntry iniziale), da provare su dati reali.\n- abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati.\n- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.\n- Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).\n- Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.\n- Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).\n- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.\n- Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
       }
     ]
   },
@@ -683,7 +668,7 @@
       "name": "ZNOVA_FI_CLOUD",
       "languageVersion": "ABAP for Cloud Development"
     },
-    "summary": "La SELECT su BSIS diventa una SELECT su I_OperationalAcctgDocItem unita a I_GLAccountInCompanyCode (solo conti a partite aperte, documento di compensazione iniziale); la lista WRITE diventa un'app abap2UI5 con il saldo.",
+    "summary": "La SELECT su BSIS diventa una SELECT su I_OperationalAcctgDocItem con tipo conto G/L e documento di compensazione iniziale; la lista WRITE diventa un'app abap2UI5 con il saldo.",
     "ui": {
       "today": "schermata di selezione con due PARAMETERS (società, conto) e lista WRITE con saldo finale",
       "technology": "ABAP2UI5",
@@ -702,7 +687,7 @@
     ],
     "steps": [
       {
-        "title": "Partite aperte: SELECT su I_OperationalAcctgDocItem unita a I_GLAccountInCompanyCode al posto di BSIS",
+        "title": "Partite aperte: SELECT su I_OperationalAcctgDocItem al posto di BSIS",
         "objects": [
           "PROG ZNOVA_FI_OPEN_ITEMS"
         ],
@@ -721,8 +706,8 @@
             "lines": "14-18"
           }
         ],
-        "technique": "SELECT sulla vista rilasciata con INNER JOIN sul conto di mastro per la gestione a partite aperte",
-        "change": "FROM bsis diventa FROM i_operationalacctgdocitem con documento di compensazione iniziale; la JOIN su i_glaccountincompanycode con IsOpenItemManaged = abap_true riproduce il fatto che BSIS contiene solo conti a partite aperte; il calcolo del saldo con REDUCE resta uguale perché i campi hanno gli stessi nomi.",
+        "technique": "SELECT sulla vista rilasciata con tipo conto G/L e documento di compensazione iniziale",
+        "change": "FROM bsis diventa FROM i_operationalacctgdocitem con FinancialAccountType = 'S' e ClearingJournalEntry iniziale (BSIS contiene anche le righe dei conti non gestiti a partite aperte, quindi nessun join con il conto di mastro); il calcolo del saldo con REDUCE resta uguale perché i campi hanno gli stessi nomi.",
         "before": {
           "object": "PROG ZNOVA_FI_OPEN_ITEMS",
           "include": "main",
@@ -731,7 +716,7 @@
         },
         "after": {
           "object": "CLAS ZCL_NOVA_FI_OPEN_ITEMS_APP",
-          "code": "    SELECT item~accountingdocument     AS belnr,\n           item~fiscalyear             AS gjahr,\n           item~accountingdocumentitem AS buzei,\n           item~postingdate            AS budat,\n           item~debitcreditcode        AS shkzg,\n           item~absoluteamountincocodecrcy AS dmbtr\n      FROM i_operationalacctgdocitem AS item\n        INNER JOIN i_glaccountincompanycode AS acc\n          ON  acc~companycode = item~companycode\n          AND acc~glaccount   = item~glaccount\n      WHERE item~companycode = @mv_bukrs\n        AND item~glaccount   = @mv_hkont\n        AND acc~isopenitemmanaged = @abap_true\n        AND item~clearingaccountingdocument = ''\n      INTO TABLE @DATA(lt_items)."
+          "code": "    SELECT accountingdocument          AS belnr,\n           fiscalyear                  AS gjahr,\n           accountingdocumentitem      AS buzei,\n           postingdate                 AS budat,\n           debitcreditcode             AS shkzg,\n           absoluteamountincocodecrcy  AS dmbtr\n      FROM i_operationalacctgdocitem\n      WHERE companycode          = @mv_bukrs\n        AND glaccount            = @mv_hkont\n        AND financialaccounttype = 'S'\n        AND clearingjournalentry = ''\n      INTO TABLE @DATA(lt_items)."
         },
         "fieldMap": [
           {
@@ -783,14 +768,14 @@
             "note": "verificato"
           },
           {
-            "from": "BSIS (solo conti a partite aperte)",
-            "to": "I_GLAccountInCompanyCode.IsOpenItemManaged",
+            "from": "BSIS (righe G/L non compensate)",
+            "to": "FinancialAccountType = 'S' e ClearingJournalEntry iniziale (stesso campo di AUGBL)",
             "type": "CHAR 1 = CHAR 1",
-            "note": "condizione aggiunta; verificato l'elemento, non la corrispondenza completa con il contenuto di BSIS"
+            "note": "verificato nella definizione della vista (r.304 e r.315); da provare con un test"
           }
         ],
         "authorization": "Le due viste hanno authorizationCheck #CHECK (DDLS lette); DCL non lette. BSIS oggi si legge senza controllo.",
-        "performance": "Filtro per società, conto e documento di compensazione: stessi predicati di BSIS; la JOIN è su chiave completa del conto e non aggiunge letture significative.",
+        "performance": "Filtro per società, conto e documento di compensazione: stessi predicati di BSIS, senza join.",
         "ui": "La lista diventa la tabella dell'app (passo 2).",
         "callers": [
           {
@@ -802,23 +787,23 @@
         "testCases": [
           {
             "case": "conto a partite aperte con cinque partite",
-            "input": "test double delle due viste: conto 0000199999 a partite aperte con cinque righe senza compensazione e due compensate, società 1000",
+            "input": "test double della vista: conto 0000199999 a partite aperte con cinque righe senza compensazione e due compensate, società 1000",
             "expected": "cinque righe e il saldo come somma dei dare meno i avere",
             "compare": "BSIS dello stesso conto su S4Q: stesse righe e stesso saldo della lista vecchia"
           },
           {
-            "case": "conto non a partite aperte",
-            "input": "conto con IsOpenItemManaged vuoto e righe senza compensazione",
-            "expected": "nessuna riga e saldo zero",
-            "compare": "BSIS per lo stesso conto: nessuna riga"
+            "case": "conto non gestito a partite aperte",
+            "input": "conto con la gestione a partite aperte spenta e righe senza compensazione",
+            "expected": "le righe non compensate compaiono e il saldo è la loro somma, come in BSIS",
+            "compare": "BSIS per lo stesso conto: stesse righe e stesso saldo"
           }
         ],
         "check": "Test con CL_CDS_TEST_ENVIRONMENT verdi e confronto del saldo con BSIS su S4Q a differenza zero per due conti",
         "effortLowPd": 0.5,
         "effortHighPd": 1.2,
-        "effortWhy": "una SELECT di 5 righe diventa una SELECT con JOIN di circa 15 righe, la mappa di 9 voci e due test; il confronto con BSIS può richiedere un aggiustamento della condizione",
+        "effortWhy": "una SELECT di 5 righe diventa una SELECT di circa 8 righe, la mappa di 9 voci e due test; il confronto con BSIS può richiedere un aggiustamento della condizione",
         "risks": [
-          "La condizione di partita aperta (documento di compensazione iniziale e conto a partite aperte) non coincide con il contenuto di BSIS: mitigazione, confronto su due conti reali prima della consegna"
+          "La condizione di partita aperta (tipo conto G/L e documento di compensazione iniziale) non coincide con il contenuto di BSIS: mitigazione, confronto su due conti reali prima della consegna"
         ],
         "n": 1
       },
@@ -964,7 +949,7 @@
     ],
     "risks": [
       {
-        "what": "La definizione di partita aperta con ClearingAccountingDocument iniziale è un'ipotesi",
+        "what": "La definizione di partita aperta con ClearingJournalEntry iniziale è letta nella vista ma non provata su dati reali",
         "mitigation": "Confronto con BSIS su dati reali nel passo 1"
       },
       {
@@ -973,7 +958,7 @@
       }
     ],
     "openPoints": [
-      "Semantica di ClearingAccountingDocument iniziale rispetto al contenuto di BSIS: da provare su dati reali",
+      "Semantica di ClearingJournalEntry iniziale rispetto al contenuto di BSIS: letta nella vista, da provare su dati reali con un conto a partite aperte e uno senza",
       "Parità con Display Line Items in General Ledger (F2217): non verificata",
       "Sintassi di abap2UI5 e ramo installato: da confermare",
       "DCL delle viste: non letta"
@@ -981,7 +966,7 @@
     "sources": [
       {
         "kind": "CR",
-        "ref": "API_STATE: I_OPERATIONALACCTGDOCITEM e I_GLACCOUNTINCOMPANYCODE rilasciate (C1)"
+        "ref": "API_STATE: I_OPERATIONALACCTGDOCITEM rilasciata (C1)"
       },
       {
         "kind": "HELP",
@@ -990,5 +975,14 @@
     ],
     "effortLowPd": 2.3,
     "effortHighPd": 4.3
+  },
+  "review": {
+    "answer": "CONFIRMED",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "2026-12-12",
+    "reason": "BSIS ha il successore rilasciato I_OperationalAcctgDocItem con tutti i campi usati; BSIS = righe G/L non compensate (augbl iniziale) anche per i conti senza gestione partite aperte: nessun campo manca.",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
   }
 }

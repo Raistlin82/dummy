@@ -3,10 +3,12 @@
 - **Unità**: ZCL_NOVA_LOGGER
 - **Oggetti**: CLAS ZCL_NOVA_LOGGER; INTF ZIF_NOVA_LOGGER; TABL ZNOVA_RUNLOG; DTEL ZNOVA_RUN_ID; DTEL ZNOVA_RUN_STATUS; DOMA ZNOVA_RUN_STATUS
 - **Package**: ZNOVA
-- **Livello oggi → raggiungibile**: A → A
-- **Strada**: mantenimento a livello A (già al livello obiettivo; nessun intervento)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Livello oggi → raggiungibile**: A → A (confermato dopo la revisione)
+- **Strada**: mantenimento a livello A, con prova nel package cloud (D-ABAP-CLOUD-TARGET)
+- **Revisione A-02**: CONFERMATA, 12/12/2026: Classe, interfaccia, tabella e tipi propri usano solo API rilasciate (nessun rilievo Clean Core); non c'è nessuna dipendenza SAP da sostituire; serve solo la prova nel package cloud (D-ABAP-CLOUD-TARGET).
 - **Letture**: 12/12/2026, sola lettura (Nova ARC-1), fonti in docs/program/research/ e docs/program/estimate/ZNOVA.md
+
+> Rettifica dopo la revisione di A-02: il piano resta di due passi senza riscrittura, ma ora l'impegno è ripartito per passo (spostamento nel package cloud 0,25-0,5, sintassi e ATC cloud 0,25-0,5; totale invariato 0,5-1); per utente e ora il codice proposto usa CL_ABAP_CONTEXT_INFO (rilasciata, C1) se la sintassi cloud contesta SY-UNAME o SY-UZEIT al posto di una classe «non verificata come rilasciata»; il ripiego del costruttore (SY-UZEIT in un run id di 32 caratteri) entra nei rischi di qualità.
 
 ## Analisi funzionale
 
@@ -45,6 +47,9 @@
 - **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
 - **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach: marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/ (nota 3578329 citata, testo non letto) · letto il 2026-12-12. Dice: Livello A = rilasciato / ABAP Cloud; livello B = API classiche (per esempio IDoc o ALV Grid); livello C = oggetti interni SAP; livello D = nessuna API. Perché conta: Definisce i quattro livelli e dice che il livello B è ammesso on-premise come ripiego.
 
+- **API_HUB** — CL_ABAP_CONTEXT_INFO, stato di rilascio letto sul sistema · stato: C1 RELEASED · letto il 2026-12-12. Dice: Classe rilasciata con GET_USER_TECHNICAL_NAME, GET_SYSTEM_DATE e GET_SYSTEM_TIME (file grezzo review/API_STATE-CLAS-CL_ABAP_CONTEXT_INFO.json). Perché conta: È la sostituzione rilasciata di SY-UNAME e SY-UZEIT se la sintassi cloud li segnala.
+- **API_HUB** — CL_SYSTEM_UUID, stato di rilascio riletto sul sistema · stato: C1 RELEASED · letto il 2026-12-12. Dice: Classe rilasciata per generare UUID (review/API_STATE-CLAS-CL_SYSTEM_UUID.json). Perché conta: Serve anche per correggere il ripiego del costruttore, che oggi riempie il run id con l'ora.
+
 ## Rilievi ATC
 
 Nessun finding Clean Core.
@@ -55,6 +60,8 @@ Nessun finding Clean Core. Dei 2 finding totali (CLAS e INTF, priorità 3, check
 
 Fatti: (1) i 6 membri hanno 0 finding Clean Core con la variante Z_CLEAN_CORE (atc-ZNOVA.json), quindi livello A per la regola del programma (nessun finding = A); (2) il codice usa solo ABAP SQL su una tabella Z (MODIFY) e due oggetti SAP, CL_SYSTEM_UUID e CX_UUID_ERROR, entrambi C1=RELEASED sul sistema; (3) nessun Native SQL, nessuna chiamata dinamica, nessuna UI. Ne segue che l'unità è già al livello obiettivo e la matrice (DECISION_MATRIX) dà mantenimento a livello A: non c'è nulla da portare a un livello più alto e nessuna estensione su SAP BTP è necessaria. Il solo limite dell'evidenza è che A deriva dall'assenza di finding: la language version del package non è stata letta (invariante 6), quindi la conferma resta al gate del piano. Il ritiro non è un'alternativa: c'è un chiamante statico (Z_NOVA_SD_CHECK_ORDER) e non c'è alcun segnale di non uso; il back to standard non ha una funzione SAP verificata che copra la tracciatura applicativa.
 - Stima (CR_ESTIMATE): il piano dà da 0,5 a 1,0 giorni persona con confidenza media; non cambia il livello né la strada.
+
+**Giudizio di A-02 (12/12/2026): CONFERMATA, livello A.** La classe, l'interfaccia, la tabella e i tipi usano solo API rilasciate e non c'è nulla da sostituire; il livello A resta e la prova è il controllo di sintassi e ATC nel package cloud. Piano corretto: impegno ripartito per passo (0,25-0,5 + 0,25-0,5; totale 0,5-1) e per utente e ora CL_ABAP_CONTEXT_INFO (C1 rilasciata) se la sintassi cloud contesta SY-UNAME e SY-UZEIT. Rischio di qualità non Clean Core: il ripiego del costruttore riempie il run id di 32 caratteri con SY-UZEIT; si propone CL_SYSTEM_UUID.
 
 ## Opzioni
 
@@ -122,10 +129,13 @@ Nessuna decisione comune: l'unità è già al livello A. Resta un caso fuori dal
 - Osservazione non ATC: il ripiego del costruttore assegna SY-UZEIT (ora, 6 caratteri) a un run id di 32 caratteri; è un tema di qualità, non di Clean Core. — Decide il team se correggere il ripiego del costruttore; non incide sul livello.
 - Chiamanti esterni e dinamici non visibili al where-used statico. — Servirebbero i log di esecuzione o SCMON.
 
+- Dopo la revisione di A-02 resta solo la prova nel package cloud (D-ABAP-CLOUD-TARGET) e se SY-UNAME e SY-UZEIT sono contestati dalla sintassi cloud. — Controllo di sintassi e ATC nel package di destinazione.
+- Mappa campo per campo: non applicabile, nessuna tabella SAP è letta o scritta (la tabella è del cliente).
+
 ## Stima dell'impegno
 
 - Impegno: da 0,5 a 1,0 giorni persona; confidenza media.
-- Perché: solo spostamento e controllo di una classe di 49 righe senza finding ATC; nessuna riscrittura; confidenza media perché la language version del package non è provata.
+- Perché: solo spostamento e controllo di una classe di 49 righe senza finding ATC; nessuna riscrittura; confidenza media perché la language version del package non è provata
 - Livello obiettivo del piano: A.
 
 Sintesi del piano:
@@ -138,4 +148,5 @@ Dipende da: D-ABAP-CLOUD-TARGET.
 
 Punti aperti:
 - Package di destinazione e language version: D-ABAP-CLOUD-TARGET è aperta.
-- Se SY-UNAME e GET TIME STAMP sono ammessi in ABAP for Cloud Development: non letto sul sistema, lo dice il controllo di sintassi del passo 2.
+- Se SY-UNAME e GET TIME STAMP sono ammessi in ABAP for Cloud Development lo dice il controllo di sintassi del passo 2; la sostituzione con la classe di contesto rilasciata è già indicata.
+- Run id di 32 caratteri riempito dall'ora nel ripiego del costruttore: difetto di qualità che il team decide se correggere.

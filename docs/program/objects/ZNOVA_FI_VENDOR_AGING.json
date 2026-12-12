@@ -200,7 +200,7 @@
     }
   ],
   "unverified": [
-    "Semantica aperta/compensata: ipotesi.",
+    "Semantica aperta/compensata: letta nella vista (stesso campo di AUGBL), da provare su dati reali.",
     "sy-datum nel package ABAP Cloud: ipotesi, lo dirà l'ATC sul package di destinazione.",
     "abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati.",
     "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
@@ -247,19 +247,19 @@
     "replacements": [
       {
         "from": "TABL BSIK",
-        "to": "SELECT Supplier, DueCalculationBaseDate, CashDiscount1Days, AbsoluteAmountInCoCodeCrcy, DebitCreditCode FROM I_OPERATIONALACCTGDOCITEM WHERE CompanyCode = @p_bukrs AND Supplier <> space AND ClearingAccountingDocument = space",
+        "to": "SELECT Supplier, DueCalculationBaseDate, CashDiscount1Days, AbsoluteAmountInCoCodeCrcy, DebitCreditCode FROM I_OPERATIONALACCTGDOCITEM WHERE CompanyCode = @p_bukrs AND FinancialAccountType = 'K' AND ClearingJournalEntry = space",
         "toKind": "vista CDS rilasciata",
         "releaseState": "C1 RELEASED",
         "source": "API_STATE sul sistema, 12/12/2026",
-        "note": "ipotesi: ClearingAccountingDocument iniziale = partita aperta"
+        "note": "verificato: ClearingJournalEntry iniziale = partita aperta (stesso campo di AUGBL)"
       },
       {
         "from": "TABL BSAK (COUNT)",
-        "to": "SELECT COUNT(*) FROM I_OPERATIONALACCTGDOCITEM WHERE CompanyCode = @p_bukrs AND Supplier <> space AND ClearingDate >= @( sy-datum - 30 ) INTO @DATA(lv_cleared)",
+        "to": "SELECT COUNT(*) FROM I_OPERATIONALACCTGDOCITEM WHERE CompanyCode = @p_bukrs AND FinancialAccountType = 'K' AND ClearingJournalEntry <> space AND ClearingDate >= @( sy-datum - 30 ) INTO @DATA(lv_cleared)",
         "toKind": "vista CDS rilasciata",
         "releaseState": "C1 RELEASED",
         "source": "API_STATE sul sistema, 12/12/2026",
-        "note": "ipotesi: compensata = ClearingAccountingDocument valorizzato; il conteggio non usa più sy-dbcnt"
+        "note": "verificato: compensata = ClearingJournalEntry valorizzato; il conteggio non usa più sy-dbcnt"
       },
       {
         "from": "WRITE / schermata di selezione",
@@ -278,43 +278,38 @@
     "fieldMap": [
       {
         "from": "BSIK/BSAK-BUKRS",
-        "to": "I_OPERATIONALACCTGDOCITEM.CompanyCode",
-        "note": "verificato"
+        "to": "I_OperationalAcctgDocItem.CompanyCode",
+        "note": "verificato; fonte: DDLS I_OPERATIONALACCTGDOCITEM"
       },
       {
         "from": "BSIK-LIFNR",
-        "to": "I_OPERATIONALACCTGDOCITEM.Supplier",
+        "to": "…Supplier (r.438) + FinancialAccountType = 'K'",
         "note": "verificato"
       },
       {
         "from": "BSIK-ZFBDT",
-        "to": "I_OPERATIONALACCTGDOCITEM.DueCalculationBaseDate",
+        "to": "…DueCalculationBaseDate (r.444)",
         "note": "verificato"
       },
       {
         "from": "BSIK-ZBD1T",
-        "to": "I_OPERATIONALACCTGDOCITEM.CashDiscount1Days",
+        "to": "…CashDiscount1Days (r.446)",
         "note": "verificato"
       },
       {
-        "from": "BSIK-DMBTR",
-        "to": "I_OPERATIONALACCTGDOCITEM.AbsoluteAmountInCoCodeCrcy",
-        "note": "verificato: importo assoluto, come DMBTR"
-      },
-      {
-        "from": "BSIK-SHKZG",
-        "to": "I_OPERATIONALACCTGDOCITEM.DebitCreditCode",
+        "from": "BSIK-DMBTR/SHKZG",
+        "to": "…AbsoluteAmountInCoCodeCrcy/DebitCreditCode",
         "note": "verificato"
       },
       {
         "from": "BSAK-AUGDT",
-        "to": "I_OPERATIONALACCTGDOCITEM.ClearingDate",
+        "to": "…ClearingDate (r.290)",
         "note": "verificato"
       },
       {
-        "from": "aperta (BSIK) / compensata (BSAK)",
-        "to": "ClearingAccountingDocument iniziale = aperta; valorizzato = compensata",
-        "note": "ipotesi: campo presente, semantica da confermare"
+        "from": "aperta/compensata",
+        "to": "ClearingJournalEntry = space / <> space",
+        "note": "verificato; fonte: idem r.304"
       }
     ],
     "atc": [
@@ -564,8 +559,8 @@
     "decision": "D-CLASSIC-REPORT-UI (strada dei report classici) e D-ABAP-CLOUD-TARGET (package ABAP Cloud di destinazione): l'unità entra in wave dopo di esse.",
     "gaps": [
       {
-        "what": "Semantica aperta/compensata su ClearingAccountingDocument",
-        "handling": "Ipotesi: provare con dati reali (confronto BSIK/BSAK)."
+        "what": "Semantica aperta/compensata su ClearingJournalEntry",
+        "handling": "Campo letto nella definizione della vista; resta il confronto con BSIK e BSAK su dati reali, come test e non come vuoto."
       },
       {
         "what": "Funzione standard di analisi scadenze fornitori",
@@ -656,7 +651,7 @@
       },
       {
         "title": "Ragionamento",
-        "text": "**Fatti**: BSIK e BSAK sono viste di compatibilità (C3=NOT_RELEASED, nessun contratto); l'ATC dà C. I_OPERATIONALACCTGDOCITEM (C1=RELEASED) ha DueCalculationBaseDate, CashDiscount1Days e ClearingDate verificati; I_JOURNALENTRYITEM non ha DueCalculationBaseDate e CashDiscount1Days (NetDueDate presente): la vista giusta è quella operativa.\n\n**Livello raggiungibile**: A, **to_confirm** (semantica aperta/compensata = ipotesi). **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60). L'UI classica richiede D-CLASSIC-REPORT-UI. Back to standard: F0701/F0701A coprono i saldi fornitori, non le fasce di scadenza; nessuna app di analisi scadenze fornitori verificata.\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\n| Campo di oggi | Successore | Nota |\n|---|---|---|\n| BSIK/BSAK-BUKRS | I_OPERATIONALACCTGDOCITEM.CompanyCode | verificato |\n| BSIK-LIFNR | I_OPERATIONALACCTGDOCITEM.Supplier | verificato |\n| BSIK-ZFBDT | I_OPERATIONALACCTGDOCITEM.DueCalculationBaseDate | verificato |\n| BSIK-ZBD1T | I_OPERATIONALACCTGDOCITEM.CashDiscount1Days | verificato |\n| BSIK-DMBTR | I_OPERATIONALACCTGDOCITEM.AbsoluteAmountInCoCodeCrcy | verificato: importo assoluto, come DMBTR |\n| BSIK-SHKZG | I_OPERATIONALACCTGDOCITEM.DebitCreditCode | verificato |\n| BSAK-AUGDT | I_OPERATIONALACCTGDOCITEM.ClearingDate | verificato |\n| aperta (BSIK) / compensata (BSAK) | ClearingAccountingDocument iniziale = aperta; valorizzato = compensata | ipotesi: campo presente, semantica da confermare |\n\n**Tecnica**: On-stack livello A: due SELECT su I_OPERATIONALACCTGDOCITEM (non su I_JOURNALENTRYITEM, che non ha DueCalculationBaseDate e CashDiscount1Days) · Calcolo delle fasce invariato; il conteggio delle compensate con INTO al posto di sy-dbcnt · Interfaccia secondo D-CLASSIC-REPORT-UI"
+        "text": "**Fatti**: BSIK e BSAK sono viste di compatibilità (C3=NOT_RELEASED, nessun contratto); l'ATC dà C. I_OPERATIONALACCTGDOCITEM (C1=RELEASED) ha DueCalculationBaseDate, CashDiscount1Days e ClearingDate verificati; I_JOURNALENTRYITEM non ha DueCalculationBaseDate e CashDiscount1Days (NetDueDate presente): la vista giusta è quella operativa.\n\n**Livello raggiungibile**: A, **confirmed** dopo la revisione di A-02. **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60). L'UI classica richiede D-CLASSIC-REPORT-UI. Back to standard: F0701/F0701A coprono i saldi fornitori, non le fasce di scadenza; nessuna app di analisi scadenze fornitori verificata.\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\n| Campo di oggi | Successore | Nota |\n|---|---|---|\n| BSIK/BSAK-BUKRS | I_OperationalAcctgDocItem.CompanyCode | verificato; fonte: DDLS I_OPERATIONALACCTGDOCITEM |\n| BSIK-LIFNR | …Supplier (r.438) + FinancialAccountType = 'K' | verificato |\n| BSIK-ZFBDT | …DueCalculationBaseDate (r.444) | verificato |\n| BSIK-ZBD1T | …CashDiscount1Days (r.446) | verificato |\n| BSIK-DMBTR/SHKZG | …AbsoluteAmountInCoCodeCrcy/DebitCreditCode | verificato |\n| BSAK-AUGDT | …ClearingDate (r.290) | verificato |\n| aperta/compensata | ClearingJournalEntry = space / <> space | verificato; fonte: idem r.304 |\n\n**Tecnica**: On-stack livello A: due SELECT su I_OPERATIONALACCTGDOCITEM (non su I_JOURNALENTRYITEM, che non ha DueCalculationBaseDate e CashDiscount1Days) · Calcolo delle fasce invariato; il conteggio delle compensate con INTO al posto di sy-dbcnt · Interfaccia secondo D-CLASSIC-REPORT-UI\n\n**Revisione di A-02** (12/12/2026): confermato; piano corretto. BSIK/BSAK → I_OperationalAcctgDocItem con tutti i campi usati (Supplier, DueCalculationBaseDate, CashDiscount1Days, ClearingDate, importi): nessun campo manca.\n\nRettifica dopo la revisione di A-02: ClearingAccountingDocument è deprecato nella definizione della vista: il codice usa ClearingJournalEntry (stesso campo di AUGBL, successore indicato dalla vista); il filtro sul fornitore diventa tipo conto K (FinancialAccountType = K) al posto di «Supplier <> space», perché BSIK contiene solo righe con tipo conto K e il solo filtro sul fornitore non lo garantisce (ipotesi, da provare con un test); il conteggio delle compensate degli ultimi 30 giorni filtra tipo conto K, documento di compensazione valorizzato e data di compensazione.\n"
       },
       {
         "title": "Opzioni",
@@ -672,7 +667,7 @@
       },
       {
         "title": "Dubbi",
-        "text": "- Semantica aperta/compensata: ipotesi.\n- sy-datum nel package ABAP Cloud: ipotesi, lo dirà l'ATC sul package di destinazione.\n- abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati.\n- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.\n- Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).\n- Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.\n- Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).\n- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.\n- Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
+        "text": "- Semantica aperta/compensata: letta nella vista (stesso campo di AUGBL), da provare su dati reali.\n- sy-datum nel package ABAP Cloud: ipotesi, lo dirà l'ATC sul package di destinazione.\n- abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati.\n- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.\n- Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).\n- Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.\n- Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).\n- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.\n- Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
       }
     ]
   },
@@ -721,7 +716,7 @@
           }
         ],
         "technique": "SELECT sulla vista rilasciata con tipo conto fornitore e documento di compensazione iniziale",
-        "change": "FROM bsik diventa FROM i_operationalacctgdocitem con FinancialAccountType = 'K' e ClearingAccountingDocument iniziale; DueCalculationBaseDate e CashDiscount1Days portano ZFBDT e ZBD1T, che I_JournalEntryItem non espone.",
+        "change": "FROM bsik diventa FROM i_operationalacctgdocitem con FinancialAccountType = 'K' e ClearingJournalEntry iniziale; DueCalculationBaseDate e CashDiscount1Days portano ZFBDT e ZBD1T, che I_JournalEntryItem non espone.",
         "before": {
           "object": "PROG ZNOVA_FI_VENDOR_AGING",
           "include": "main",
@@ -730,7 +725,7 @@
         },
         "after": {
           "object": "CLAS ZCL_NOVA_FI_VENDOR_AGING_APP",
-          "code": "    SELECT FROM i_operationalacctgdocitem\n      FIELDS supplier                   AS lifnr,\n             duecalculationbasedate     AS zfbdt,\n             cashdiscount1days          AS zbd1t,\n             absoluteamountincocodecrcy AS dmbtr,\n             debitcreditcode            AS shkzg\n      WHERE companycode = @mv_bukrs\n        AND financialaccounttype = 'K'\n        AND clearingaccountingdocument = ''\n      INTO TABLE @DATA(lt_open)."
+          "code": "    SELECT FROM i_operationalacctgdocitem\n      FIELDS supplier                   AS lifnr,\n             duecalculationbasedate     AS zfbdt,\n             cashdiscount1days          AS zbd1t,\n             absoluteamountincocodecrcy AS dmbtr,\n             debitcreditcode            AS shkzg\n      WHERE companycode = @mv_bukrs\n        AND financialaccounttype = 'K'\n        AND clearingjournalentry = ''\n      INTO TABLE @DATA(lt_open)."
         },
         "fieldMap": [
           {
@@ -792,6 +787,12 @@
             "input": "una riga con shkzg = 'S' sullo stesso fornitore",
             "expected": "importo con segno negativo come nel report vecchio",
             "compare": "stesso fornitore nel report vecchio"
+          },
+          {
+            "case": "riga con fornitore valorizzato e tipo conto diverso da K",
+            "input": "test double con una riga con Supplier valorizzato e FinancialAccountType diverso da K",
+            "expected": "la riga non entra nelle partite aperte",
+            "compare": "BSIK per lo stesso fornitore: la riga non c'è"
           }
         ],
         "check": "Test con CL_CDS_TEST_ENVIRONMENT verdi e confronto per fornitore e fascia con il report vecchio su S4Q a differenza zero",
@@ -817,7 +818,7 @@
           }
         ],
         "technique": "SELECT COUNT con INTO esplicito al posto del valore di sy-dbcnt",
-        "change": "FROM bsak diventa FROM i_operationalacctgdocitem con ClearingAccountingDocument valorizzato e ClearingDate >= data di sistema meno 30; il numero si legge con INTO e non da sy-dbcnt.",
+        "change": "FROM bsak diventa FROM i_operationalacctgdocitem con ClearingJournalEntry valorizzato e ClearingDate >= data di sistema meno 30; il numero si legge con INTO e non da sy-dbcnt.",
         "before": {
           "object": "PROG ZNOVA_FI_VENDOR_AGING",
           "include": "main",
@@ -826,7 +827,7 @@
         },
         "after": {
           "object": "CLAS ZCL_NOVA_FI_VENDOR_AGING_APP",
-          "code": "    DATA(lv_today) = cl_abap_context_info=>get_system_date( ).\n    SELECT COUNT( * )\n      FROM i_operationalacctgdocitem\n      WHERE companycode = @mv_bukrs\n        AND financialaccounttype = 'K'\n        AND clearingaccountingdocument <> ''\n        AND clearingdate >= @( lv_today - 30 )\n      INTO @DATA(lv_cleared)."
+          "code": "    DATA(lv_today) = cl_abap_context_info=>get_system_date( ).\n    SELECT COUNT( * )\n      FROM i_operationalacctgdocitem\n      WHERE companycode = @mv_bukrs\n        AND financialaccounttype = 'K'\n        AND clearingjournalentry <> ''\n        AND clearingdate >= @( lv_today - 30 )\n      INTO @DATA(lv_cleared)."
         },
         "fieldMap": [
           {
@@ -864,6 +865,12 @@
             "input": "test double con quattro partite fornitori compensate: due 5 giorni fa, una 29 giorni fa, una 45 giorni fa, società 1000",
             "expected": "lv_cleared = 3",
             "compare": "numero stampato dal report vecchio con gli stessi dati su S4Q, dopo aver chiarito se stampa il conteggio reale"
+          },
+          {
+            "case": "conteggio compensate con data di compensazione di 30 giorni fa",
+            "input": "righe di tipo conto K compensate 29, 30 e 31 giorni fa",
+            "expected": "conteggio con le sole righe con data di compensazione >= data di sistema meno 30",
+            "compare": "BSAK su S4Q con lo stesso intervallo: stesso conteggio (il report vecchio stampa sy-dbcnt, vedi punti aperti)"
           }
         ],
         "check": "Test verdi e confronto del numero con il report vecchio su S4Q, con la differenza di sy-dbcnt spiegata se c'è",
@@ -1005,7 +1012,7 @@
     ],
     "risks": [
       {
-        "what": "Semantica aperta e compensata su ClearingAccountingDocument è un'ipotesi",
+        "what": "Semantica aperta e compensata su ClearingJournalEntry è letta nella vista ma non provata su dati reali",
         "mitigation": "Confronto con BSIK e BSAK su dati reali"
       },
       {
@@ -1028,5 +1035,14 @@
     ],
     "effortLowPd": 2.8,
     "effortHighPd": 5.6
+  },
+  "review": {
+    "answer": "CONFIRMED",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "2026-12-12",
+    "reason": "BSIK/BSAK → I_OperationalAcctgDocItem con tutti i campi usati (Supplier, DueCalculationBaseDate, CashDiscount1Days, ClearingDate, importi): nessun campo manca.",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
   }
 }

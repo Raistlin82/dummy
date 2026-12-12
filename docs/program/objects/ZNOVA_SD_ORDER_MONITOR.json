@@ -122,7 +122,7 @@
   },
   "firstVsSecond": "Il livello B perderebbe: sostituisce solo le SELECT e tiene CL_SALV_TABLE, API classica fuori da ABAP Cloud, mentre le viste rilasciate permettono già il livello A; il side-by-side su SAP BTP non ha una fonte SAP che lo raccomandi per un ALV interno.",
   "reversal": "Se il report ha pochi utenti e la nuova interfaccia non viene finanziata, il livello B (tenere CL_SALV_TABLE con le viste rilasciate) è il ripiego; se il package ABAP Cloud non viene approvato, la scelta cade su B.",
-  "reasoning": "VBAK e KNA1 hanno viste rilasciate con campi verificati e l'ALV si sostituisce con una interfaccia nuova: il livello A è raggiungibile sullo stack.",
+  "reasoning": "VBAK e KNA1 hanno viste rilasciate con campi verificati e l'ALV si sostituisce con una interfaccia nuova: il livello A è raggiungibile sullo stack. Revisione dopo il confronto con l'architetto (12/12/2026): confermato il livello A sullo stack: KNA1 e VBAK passano a I_SalesDocument con join a I_Customer e l'ALV diventa abap2UI5; la mappa è verificata e non resta nulla da leggere.",
   "sap": [
     {
       "type": "CR",
@@ -302,49 +302,49 @@
         "from": "KNA1-KUNNR",
         "to": "I_Customer.Customer",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "KNA1-NAME1",
         "to": "I_Customer.OrganizationBPName1",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "KNA1-LOEVM",
         "to": "I_Customer.DeletionIndicator",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBAK-KUNNR",
         "to": "I_SalesDocument.SoldToParty",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBAK-NETWR",
         "to": "I_SalesDocument.TotalNetAmount",
         "type": "importo; tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBAK-WAERK",
         "to": "I_SalesDocument.TransactionCurrency",
         "type": "valuta; tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBAK-ERDAT",
         "to": "I_SalesDocument.CreationDate",
         "type": "data",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBAK-VKORG",
         "to": "I_SalesDocument.SalesOrganization",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       }
     ],
     "atc": [
@@ -989,5 +989,14 @@
     "effortLowPd": 2.7,
     "effortHighPd": 4.7,
     "effortWhy": "Report di 57 righe: due SELECT e un ciclo di aggregazione diventano una SELECT con join e GROUP BY, l'ALV diventa una app abap2UI5 con un intervallo di date; due classi nuove con test double e una differenza di risultato da accettare (raggruppamento per valuta)."
+  },
+  "review": {
+    "answer": "confermato",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "12/12/2026",
+    "reason": "KNA1 e VBAK si leggono con I_SalesDocument e un join a I_Customer; l'ALV classico diventa abap2UI5: la mappa degli otto campi è verificata.",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
   }
 }

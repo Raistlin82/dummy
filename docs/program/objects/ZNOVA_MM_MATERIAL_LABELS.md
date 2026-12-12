@@ -3,10 +3,10 @@
 - **Unità**: ZNOVA_MM_MATERIAL_LABELS
 - **Oggetti**: PROG ZNOVA_MM_MATERIAL_LABELS (package ZNOVA_MM, livello di partenza C)
 - **Package**: ZNOVA_MM
-- **Livello oggi → raggiungibile**: C → A (da confermare)
-- **Strada**: adeguamento on-stack a livello A
+- **Livello oggi → raggiungibile dopo la revisione**: C → A (da confermare: canale di stampa senza uscita rilasciata letta)
+- **Strada dopo la revisione**: adeguamento on-stack a livello A (invariata)
 - **Impegno (ipotesi, qualitativo)**: medio · **Rischio**: medio
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: da confermare, 12/12/2026, MARD → I_ProductStorageLocationBasic e MAKT → I_ProductText rilasciate; la stampa a colonne fisse non ha un'uscita rilasciata letta
 
 _Fatti letti il 12/12/2026 sul sistema S4H (S/4HANA 2025 on-premise, SAP_BASIS 816, S4CORE 109) con Nova ARC-1 in sola lettura; fonti SAP dal ricercatore del passo. Ciò che non è nelle fonti è in «Dubbi»._
 
@@ -56,6 +56,25 @@ Rilievi non Clean Core: warning SLIN su MARD («has a replacement object»), «W
 I fatti: due rilievi Clean Core sulla SELECT con JOIN MARD-MAKT (livello C; per MARD il successore è disponibile, per MAKT API_STATE non ne dichiara uno). Le fonti: I_PRODUCTSTORAGELOCATIONBASIC e I_PRODUCTTEXT sono rilasciate (C1) e i campi usati (chiave e descrizione) sono verificati, salvo l'elemento di lingua. Il livello raggiungibile è A solo se anche l'output a colonne fisse per stampante ad aghi trova una soluzione ABAP Cloud: WRITE e schermata di selezione non sono rilasciati (guida DSAG) e la strada di stampa (form, Adobe Forms, stampante) non è stata letta: per questo la destinazione resta «da confermare» e il rischio è medio. La parte dati è sullo stack e a basso rischio; la parte output dipende dalla decisione comune sui report classici e da chi stampa le etichette. Il ritorno allo standard non è punteggiato: nessuna app per le etichette scaffale è stata trovata.
 
 Stima: l'impegno del piano è 3-6 giorni persona con confidenza bassa; non cambia il livello obiettivo né la strada.
+
+**Revisione di A-02 (12/12/2026)**: da confermare, livello A. Le letture (MARD → I_ProductStorageLocationBasic, MAKT → I_ProductText) sono rilasciate e mappate; il punto aperto è il canale di stampa a colonne fisse, per il quale non c'è un'uscita rilasciata letta.
+
+Rettifica dopo la revisione di A-02: l'associazione _Stock di I_ProductStorageLocationBasic è deprecata (successore _MaterialStock): non usarla se serve la giacenza; la stampa taglia Product oltre le diciotto colonne mentre MATNR è CHAR 40 sul sistema: il layout dell'etichetta si decide con D-MATNR-40.
+
+Punto da verificare e impegno: canale di stampa (oggi lista WRITE stampata) senza API di stampa rilasciata letta; elemento Language di I_ProductText non letto. Impegno 0,5-1 pd (passo 3).
+
+## Mappa campo per campo dopo la revisione
+
+Letta sul sistema S4H il 12/12/2026 (revisione di A-02):
+
+| Campo oggi | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| MARD-MATNR | I_PRODUCTSTORAGELOCATIONBASIC.Product | verificato (scheda) | mappa precedente della scheda |
+| MARD-WERKS | I_PRODUCTSTORAGELOCATIONBASIC.Plant | verificato (scheda) | mappa precedente della scheda |
+| MARD-LGORT | I_PRODUCTSTORAGELOCATIONBASIC.StorageLocation | verificato (scheda) | mappa precedente della scheda |
+| MAKT-MATNR | I_PRODUCTTEXT.Product | chiave del JOIN; ipotesi per conoscenza del modello | mappa precedente della scheda |
+| MAKT-MAKTX | I_PRODUCTTEXT.ProductDescription | verificato (scheda) | mappa precedente della scheda |
+| MAKT-SPRAS | I_PRODUCTTEXT.Language | ipotesi: elemento di lingua da confermare nella vista | mappa precedente della scheda |
 
 ## Opzioni
 
@@ -162,3 +181,5 @@ Cosa servirebbe per verificare:
 - Elemento di lingua di I_ProductText: ipotesi
 - Uso reale del report: dati d'uso non disponibili
 - Compatibilità di abap2UI5 con SAP_BASIS 816: non verificata; Metodi e nomi del framework come nel ramo main di abap2UI5: da confrontare con la versione installata sul sistema (ramo non determinato).
+- Layout dell'etichetta con MATNR di 40 caratteri (la stampa oggi taglia a 18 colonne): decisione D-MATNR-40
+- L'associazione _Stock di I_ProductStorageLocationBasic è deprecata: se serve la giacenza usare _MaterialStock

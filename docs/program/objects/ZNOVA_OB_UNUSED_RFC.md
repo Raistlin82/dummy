@@ -4,9 +4,11 @@
 - **Oggetti**: FUGR ZNOVA_OB_UNUSED_RFC
 - **Package**: ZNOVA_OBSOLETE
 - **Livello oggi → raggiungibile**: C → ritiro (nessun livello obiettivo)
-- **Strada**: ANY_TO_REMOVED (candidata alla verifica nel decommissioning; segnale debole, consumer esterni)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Strada**: ritiro, candidata alla verifica nel programma di decommissioning (nessun punteggio, nessun livello obiettivo)
+- **Revisione A-02**: RITIRO, 12/12/2026: Ritiro: candidato al decommissioning. Interfaccia verso ACME_WMS_OLD; i consumer RFC esterni non sono visibili (D-RFC-INTERFACES).
 - **Letture**: 12/12/2026, sola lettura (Nova ARC-1), fonti in docs/program/research/ e docs/program/estimate/ZNOVA_OBSOLETE.md
+
+> Rettifica dopo la revisione di A-02: I_MaterialStock è deprecata (successore I_MaterialStock_2, C1 rilasciata, review/DDLS-I_MATERIALSTOCK.txt r.24-25): se l'uso fosse confermato la mappa e la sostituzione usano I_MaterialStock_2, con la stessa quantità MatlWrhsStkQtyInMatlBaseUnit; il valore del tipo stock per il libero utilizzo resta un'ipotesi.
 
 ## Analisi funzionale
 
@@ -28,20 +30,28 @@
 
 | Oggetto | Uso | Stato | Successore | Fonte |
 |---|---|---|---|---|
-| TABL MARD | SELECT SUM( labst ) per MATNR e WERKS (r.46) | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED | I_PRODUCTSTORAGELOCATIONBASIC (solo chiave); per le quantità I_MATERIALSTOCK | Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: MARD → I_PRODUCTSTORAGELOCATIONBASIC — nessun conflitto; I_PRODUCTSTORAGELOCATIONBASIC non contiene quantità |
+| TABL MARD | SELECT SUM( labst ) per MATNR e WERKS (r.46) | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED | I_PRODUCTSTORAGELOCATIONBASIC (solo chiave); per le quantità I_MaterialStock_2 | Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: MARD → I_PRODUCTSTORAGELOCATIONBASIC — nessun conflitto; I_PRODUCTSTORAGELOCATIONBASIC non contiene quantità |
 | DTEL ZNOVA_MATNR18 (unità ZNOVA_MATNR18) | tipo del parametro IV_MATNR | A (misurato dall'ATC) | — | ATC Z_CLEAN_CORE 12/12/2026 — tipo a 18 caratteri |
 
 **Mappa campo per campo**:
 
 | Da | A | Nota |
 |---|---|---|
-| MARD-MATNR | I_MATERIALSTOCK.Material | verificato (su I_PRODUCTSTORAGELOCATIONBASIC: Product) |
-| MARD-WERKS | I_MATERIALSTOCK.Plant | verificato |
-| MARD-LABST | I_MATERIALSTOCK.MatlWrhsStkQtyInMatlBaseUnit con InventoryStockType = libero utilizzo | elemento verificato; valore del tipo stock ('01') ipotesi |
+| MARD-MATNR | I_MaterialStock_2.Material | verificato (su I_PRODUCTSTORAGELOCATIONBASIC: Product) |
+| MARD-WERKS | I_MaterialStock_2.Plant | verificato |
+| MARD-LABST | I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit con InventoryStockType = libero utilizzo | elemento verificato; valore del tipo stock ('01') ipotesi |
+
+**Mappa campo per campo corretta dopo la revisione (letta sul sistema, 12/12/2026)**:
+
+| Da | A | Nota |
+|---|---|---|
+| MARD-MATNR | I_MaterialStock_2.Material | I_MaterialStock è deprecata, successore I_MaterialStock_2 |
+| MARD-WERKS | I_MaterialStock_2.Plant | verificato |
+| MARD-LABST | I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit con InventoryStockType = libero utilizzo | elemento verificato; valore del tipo stock ('01') ipotesi |
 
 ## Cosa dice SAP
 
-- **CR** — Cloudification Repository / API Release State, MARD; sorgenti DDLS I_MATERIALSTOCK e I_PRODUCTSTORAGELOCATIONBASIC · stato: C1 NOT_TO_BE_RELEASED -> I_PRODUCTSTORAGELOCATIONBASIC · successore: I_PRODUCTSTORAGELOCATIONBASIC (solo chiave); I_MATERIALSTOCK per le quantità · letto il 2026-12-12. Dice: MARD notToBeReleased C; I_MATERIALSTOCK released A (S4CORE); I_PRODUCTSTORAGELOCATIONBASIC letta senza elementi di quantità. Perché conta: Per sostituire SUM(LABST) serve I_MATERIALSTOCK, non il successore indicato da API_STATE.
+- **CR** — Cloudification Repository / API Release State, MARD; sorgenti DDLS I_MaterialStock_2 e I_PRODUCTSTORAGELOCATIONBASIC · stato: C1 NOT_TO_BE_RELEASED -> I_PRODUCTSTORAGELOCATIONBASIC · successore: I_PRODUCTSTORAGELOCATIONBASIC (solo chiave); I_MaterialStock_2 per le quantità · letto il 2026-12-12. Dice: MARD notToBeReleased C; I_MaterialStock_2 released A (S4CORE); I_PRODUCTSTORAGELOCATIONBASIC letta senza elementi di quantità. Perché conta: Per sostituire SUM(LABST) serve I_MaterialStock_2, non il successore indicato da API_STATE.
 - **SIMPLIFICATION_ITEM** — Field Length Extension (MATNR 18 → 40 caratteri), SAP Help S/4HANA on-premise 2025.002: help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html; Simplification List 2025 (snippet) · letto il 2026-12-12. Dice: «the field length of the MATNR field on the database has been extended from 18 to 40 characters». ID dell'item 2025 e nota: non verificati (il PDF SIMPL_OP2025 non è leggibile). Perché conta: I campi a 18 caratteri troncano i material number lunghi dove il dato lascia il sistema.
 - **NOTE** — SAP Note 3690029 (interfacce RFC, citata dalla procedura del passo; testo non letto né verificato dal ricercatore) · letto il 2026-12-12. Dice: Non letta. Perché conta: Riferita dalla decisione comune sulle interfacce RFC: il consumer va individuato prima del ritiro.
 - **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
@@ -50,18 +60,20 @@
 
 | Check | Messaggio | Prio | N. | Quick fix | Soluzione progettata |
 |---|---|---|---|---|---|
-| Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | 1 | no | SELECT SUM( labst ) FROM mard (r.15 dell'include) → I_MATERIALSTOCK; solo se l'uso fosse confermato. |
+| Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | 1 | no | SELECT SUM( labst ) FROM mard (r.15 dell'include) → I_MaterialStock_2; solo se l'uso fosse confermato. |
 
 | Oggetto | Riga | Check | Messaggio | Prio | Quick fix | Soluzione |
 |---|---|---|---|---|---|---|
-| FUGR ZNOVA_OB_UNUSED_RFC | 15 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | no | MARD → I_MATERIALSTOCK per la quantità libera (I_PRODUCTSTORAGELOCATIONBASIC non ha quantità). |
+| FUGR ZNOVA_OB_UNUSED_RFC | 15 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | no | MARD → I_MaterialStock_2 per la quantità libera (I_PRODUCTSTORAGELOCATIONBASIC non ha quantità). |
 
 1 finding Clean Core, 2 di altri check (SLIN fusi orari, warning di sintassi «MARD has a replacement object»). Output originale: docs/program/research/atc-<package>.json. Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core); la coincidenza dei finding con ABAP_CLEAN_CORE_DEVELOPMENT non è verificata. I finding non Clean Core (SLIN, ordinamento, buffer) non contano nel livello.
 
 ## Ragionamento
 
-Fatti: (1) un solo finding Clean Core (lettura di MARD, C) con successore I_PRODUCTSTORAGELOCATIONBASIC che però non ha quantità: per la quantità serve I_MATERIALSTOCK (letto); (2) il segnale di non uso è debole: il nome («unused») e il package; il sorgente dice «Stock for the old WMS interface (RFC destination ACME_WMS_OLD)», non che sia dismessa; (3) è un modulo pensato per l'RFC: i consumer esterni non compaiono nel where-used statico (D-RFC-INTERFACES). Strada ANY_TO_REMOVED, candidata alla verifica nel decommissioning, che deve controllare uso e consumer (SM59, SMGW, log RFC: non letti); senza ulteriori prove la scelta è debole. Un eventuale adeguamento sarebbe una lettura da I_MATERIALSTOCK dietro un'interfaccia concordata con il consumer, con il materiale a 18 caratteri da riguardare.
+Fatti: (1) un solo finding Clean Core (lettura di MARD, C) con successore I_PRODUCTSTORAGELOCATIONBASIC che però non ha quantità: per la quantità serve I_MaterialStock_2 (letto); (2) il segnale di non uso è debole: il nome («unused») e il package; il sorgente dice «Stock for the old WMS interface (RFC destination ACME_WMS_OLD)», non che sia dismessa; (3) è un modulo pensato per l'RFC: i consumer esterni non compaiono nel where-used statico (D-RFC-INTERFACES). Strada ANY_TO_REMOVED, candidata alla verifica nel decommissioning, che deve controllare uso e consumer (SM59, SMGW, log RFC: non letti); senza ulteriori prove la scelta è debole. Un eventuale adeguamento sarebbe una lettura da I_MaterialStock_2 dietro un'interfaccia concordata con il consumer, con il materiale a 18 caratteri da riguardare.
 - Stima (CR_ESTIMATE): nessuna stima di refactoring, candidato al decommissioning.
+
+**Giudizio di A-02 (12/12/2026): RITIRO, candidata al decommissioning, nessun punteggio.** Ritiro: candidato al decommissioning. Interfaccia verso ACME_WMS_OLD; i consumer RFC esterni non sono visibili (D-RFC-INTERFACES). Nessun piano di refactoring e nessun impegno di stima: ritirare costa meno che adeguare, e la verifica d'uso (SCMON e SUSG non attivi) spetta al programma di decommissioning.
 
 ## Opzioni
 
@@ -81,11 +93,11 @@ Contro:
 
 ### Adeguare on-stack a livello A solo se l'uso fosse confermato (adeguamento on-stack a livello A)  (ON_STACK, livello A)
 
-Se l'uso fosse confermato: lettura da I_MATERIALSTOCK dietro un servizio rilasciato concordato con il consumer del vecchio WMS.
+Se l'uso fosse confermato: lettura da I_MaterialStock_2 dietro un servizio rilasciato concordato con il consumer del vecchio WMS.
 
 | Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |
 |---|---|---|
-| Livello Clean Core raggiunto | 4 | Cosa dice SAP: I_MATERIALSTOCK è released A con Material, Plant, StorageLocation e quantità; ipotesi sul valore del tipo stock e su come esporre il servizio. |
+| Livello Clean Core raggiunto | 4 | Cosa dice SAP: I_MaterialStock_2 è released A con Material, Plant, StorageLocation e quantità; ipotesi sul valore del tipo stock e su come esporre il servizio. |
 | Impegno | 3 | Fatto: una SELECT in 50 righe; ipotesi: servizio rilasciato e contratto con il consumer da progettare. |
 | Rischio | 2 | Fatto: i consumer esterni non sono visibili; ipotesi: l'interfaccia con il vecchio WMS potrebbe rompersi (18 caratteri per il materiale). |
 | Impatto sul business | 2 | Fatto: il nome indica che non è usata; ipotesi: valore da verificare con il proprietario del vecchio WMS. |
@@ -136,7 +148,7 @@ D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le
 - Dati d'uso reali: SCMON/SUSG non attivi (il rilievo d'uso del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.
 - Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede. — Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis.
 - Consumer RFC esterni (destinazione ACME_WMS_OLD): non elencati; attributo remote-enabled del modulo non letto (solo commento e parametri per valore). — Basis: SM59, SMGW e log RFC; lettura degli attributi del modulo in SE37/ADT.
-- Valore del tipo stock libero utilizzo in I_MATERIALSTOCK ('01'): ipotesi. — Lettura della BDEF/DDLS e dei dati.
+- Valore del tipo stock libero utilizzo in I_MaterialStock_2 ('01'): ipotesi. — Lettura della BDEF/DDLS e dei dati.
 - SAP Note 3690029 e ID del Simplification Item 2025 per MATNR: non letti/verificati. — me.sap.com e PDF SIMPL_OP2025.
 
 ## Stima dell'impegno

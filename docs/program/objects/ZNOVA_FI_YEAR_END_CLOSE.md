@@ -3,9 +3,9 @@
 - **Unità**: ZNOVA_FI_YEAR_END_CLOSE
 - **Oggetti**: PROG ZNOVA_FI_YEAR_END_CLOSE
 - **Package**: ZNOVA_FI
-- **Livello oggi → raggiungibile**: C (ATC: 1 finding «Reading from DDIC database tables… (successor available)», prio 2, con quick fix) → A (to_confirm: I_JOURNALENTRY potrebbe non esporre i documenti parcheggiati)
-- **Strada**: adeguamento on-stack a livello A (stato del livello raggiungibile nel registro: to_confirm)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Livello oggi → raggiungibile**: C (ATC: 1 finding «Reading from DDIC database tables… (successor available)», prio 2, con quick fix) → A (confermato dopo la revisione di A-02: la vista non filtra per stato e include i documenti parcheggiati)
+- **Strada**: adeguamento sullo stack a livello A (stato del livello raggiungibile nel registro: confermato)
+- **Revisione A-02**: confermato, 12/12/2026, AccountingDocumentCategory è nella vista e la vista non filtra per stato: include i documenti parcheggiati
 - **Sistema e data**: S4H (S/4HANA 2025 on-premise di sviluppo, SAP_BASIS 816, S4CORE 109), letture del 12/12/2026, sola lettura; nessuna scrittura in SAP.
 
 ## Analisi funzionale
@@ -50,13 +50,13 @@ Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean
 
 | Oggetto | Check | Messaggio | Prio | Riga | Quick fix | Soluzione progettata |
 |---|---|---|---|---|---|---|
-| PROG ZNOVA_FI_YEAR_END_CLOSE | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | 18 | sì | FROM bkpf → FROM I_JOURNALENTRY con AccountingDocumentCategory = V (copertura da verificare). |
+| PROG ZNOVA_FI_YEAR_END_CLOSE | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | 18 | sì | FROM bkpf → FROM I_JOURNALENTRY con AccountingDocumentCategory = V (la vista non filtra per stato). |
 
 ## Ragionamento
 
 **Fatti**: BKPF ha C1=NOT_TO_BE_RELEASED con successore I_JOURNALENTRY (C1=RELEASED, letto); l'ATC dà C con quick fix. AccountingDocumentCategory (BSTAT) è un elemento verificato, ma che la vista contenga i documenti parcheggiati (BSTAT = V) non è verificato.
 
-**Livello raggiungibile**: A, **to_confirm**: se I_JOURNALENTRY non include i parcheggiati serve un'altra vista (non letta); il livello resterebbe A ma con una vista diversa. **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60). L'UI classica richiede D-CLASSIC-REPORT-UI. Rischio medio: report di chiusura annuale.
+**Livello raggiungibile**: A, **confirmed** dopo la revisione di A-02: I_JOURNALENTRY non filtra per stato e include i parcheggiati. **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60). L'UI classica richiede D-CLASSIC-REPORT-UI. Rischio medio: report di chiusura annuale.
 
 **Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):
 
@@ -64,15 +64,19 @@ Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean
 |---|---|---|
 | BKPF-BUKRS | I_JOURNALENTRY.CompanyCode | verificato |
 | BKPF-GJAHR | I_JOURNALENTRY.FiscalYear | verificato |
-| BKPF-BSTAT | I_JOURNALENTRY.AccountingDocumentCategory | verificato come elemento; copertura del valore V (parcheggiati) non verificata: ipotesi |
+| BKPF-BSTAT | I_JOURNALENTRY.AccountingDocumentCategory | verificato: elemento AccountingDocumentCategory (r.164 della definizione) e nessun filtro sullo stato nella vista (r.47); prova su dati reali di controllo |
 | BKPF-BELNR | I_JOURNALENTRY.AccountingDocument | verificato |
 | BKPF-BLART | I_JOURNALENTRY.AccountingDocumentType | verificato |
 | BKPF-BLDAT | I_JOURNALENTRY.DocumentDate | verificato |
 | BKPF-USNAM | I_JOURNALENTRY.AccountingDocCreatedByUser | verificato |
 
-**Tecnica**: On-stack livello A: quick fix ATC su BKPF → I_JOURNALENTRY con AccountingDocumentCategory · Prima di sostituire: verificare su dati reali che I_JOURNALENTRY esponga i documenti parcheggiati; altrimenti cercare un'altra vista (non letta) · Interfaccia secondo D-CLASSIC-REPORT-UI
+**Tecnica**: On-stack livello A: quick fix ATC su BKPF → I_JOURNALENTRY con AccountingDocumentCategory · Prova su dati reali di controllo: la definizione di I_JOURNALENTRY non filtra per stato e include i parcheggiati · Interfaccia secondo D-CLASSIC-REPORT-UI
 
 **Stima dell'impegno**: 2-4.6 giorni persona, confidenza media. La stima tiene conto che I_JournalEntry potrebbe non esporre i documenti parcheggiati: se è così serve un'altra vista (non letta) e l'impegno del primo passo sale.
+
+**Revisione di A-02** (12/12/2026): confermato; piano corretto. BKPF-BSTAT → I_JournalEntry.AccountingDocumentCategory; la vista legge P_BKPF_COM senza WHERE (r.47), quindi espone anche i parcheggiati (BSTAT = V): nessun campo manca.
+
+Rettifica dopo la revisione di A-02: la domanda «la vista contiene i parcheggiati?» è chiusa dalla definizione della vista: nessun filtro sullo stato (la vista legge P_BKPF_COM senza condizioni) e AccountingDocumentCategory corrisponde a BSTAT, quindi il valore V è incluso; resta una prova su dati reali perché P_BKPF_COM non è stata letta (passo 1, 0,5-1,5 giorni persona); lo stato dell'obiettivo passa da da confermare a confermato.
 
 ## Opzioni
 
@@ -134,7 +138,7 @@ Candidato alla verifica nel programma di decommissioning solo se l'uso risulta n
 - **Key User on-stack**: Non applicabile a ZNOVA_FI_YEAR_END_CLOSE: è un report/logica dati, non un'estensione di campo, UI o form di un'app standard; nessun punto di estensione Key User letto.
 - **Ibrido**: Nessuna divisione fra parte transazionale on-stack e parte side-by-side in ZNOVA_FI_YEAR_END_CLOSE.
 - **Side-by-side su SAP BTP**: Seconda scelta in classifica (punteggi bassi, quasi tutti ipotesi): Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Per ZNOVA_FI_YEAR_END_CLOSE richiederebbe servizi rilasciati e una destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo autonomo) letto.
-- **Wrapper**: Non serve: I_JOURNALENTRY è il successore rilasciato per BKPF, salvo il gap sui parcheggiati.
+- **Wrapper**: Non serve: I_JOURNALENTRY è il successore rilasciato per BKPF, con la sola prova su dati reali per i parcheggiati.
 - **Livello B**: Ripiego ammesso on-premise (A preferito, B permesso; DSAG: classic API = B, nota 3578329 non letta), non primario perché A è raggiungibile. Per ZNOVA_FI_YEAR_END_CLOSE il B non è dimostrato: BKPF non è un'API classica documentata e la lista WRITE resta non ABAP Cloud.
 - **Ritiro**: Nessun segnale di non uso letto (una sola revisione per oggetto, SCMON/SUSG non letti, l'assenza di chiamanti statici è normale per report lanciati a mano o da job); candidato alla verifica nel decommissioning solo con uso nullo provato. Nessun punteggio.
 
@@ -144,7 +148,7 @@ Dipende da **D-CLASSIC-REPORT-UI** (strada dei report classici: abap2UI5, RAP co
 
 ## Dubbi
 
-- I_JOURNALENTRY potrebbe non esporre i documenti parcheggiati: non verificato.
+- La definizione di I_JOURNALENTRY non filtra per stato e include i parcheggiati; resta la prova su dati reali (la vista di base P_BKPF_COM non è stata letta).
 - sy-datum nel package ABAP Cloud (default dell'anno corrente): ipotesi, lo dirà l'ATC sul package di destinazione.
 - abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati.
 - Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.
@@ -157,16 +161,16 @@ Dipende da **D-CLASSIC-REPORT-UI** (strada dei report classici: abap2UI5, RAP co
 ## Stima dell'impegno
 
 - **Impegno**: 2-4.6 giorni persona (somma dei passi del piano di implementazione, livello obiettivo A); **confidenza**: media.
-- **Da cosa dipende**: report di 31 righe con una SELECT da sostituire e una schermata da rifare; resta da provare su dati reali che la vista esponga i documenti parcheggiati. Dipendenze: D-CLASSIC-REPORT-UI, D-ABAP-CLOUD-TARGET.
-- **Piano in breve**: La SELECT dei documenti parcheggiati su BKPF diventa una SELECT su I_JournalEntry con AccountingDocumentCategory; prima si prova su dati reali che la vista esponga i parcheggiati; la lista WRITE diventa un'app abap2UI5.
+- **Da cosa dipende**: report di 31 righe con una SELECT da sostituire e una schermata da rifare; la prova su dati reali conferma che la vista espone i parcheggiati (la definizione della vista non li esclude). Dipendenze: D-CLASSIC-REPORT-UI, D-ABAP-CLOUD-TARGET.
+- **Piano in breve**: La SELECT dei documenti parcheggiati su BKPF diventa una SELECT su I_JournalEntry con AccountingDocumentCategory; la vista non filtra per stato e include i parcheggiati, e si ripete la prova su dati reali come controllo; la lista WRITE diventa un'app abap2UI5.
 - **Package di destinazione** (nome proposto, da decidere in D-ABAP-CLOUD-TARGET): ZNOVA_FI_CLOUD, ABAP for Cloud Development. **Interfaccia**: ABAP2UI5 (ALV, dynpro e WRITE non sono rilasciati per ABAP Cloud; il report gira una volta l'anno per il team contabile, quindi abap2UI5 (poche decine di righe). In alternativa Manage Journal Entries (F0717A), parità non verificata).
 
-- Passo 1: Documenti parcheggiati: SELECT su I_JournalEntry al posto di BKPF — 0.5-1.5 giorni persona. una SELECT di 7 righe, la mappa di 7 voci e due test; l'intervallo è largo perché la vista potrebbe non esporre i parcheggiati e servirebbe un'altra vista.
+- Passo 1: Documenti parcheggiati: SELECT su I_JournalEntry al posto di BKPF — 0.5-1.5 giorni persona. una SELECT di 7 righe, la mappa di 7 voci e due test; l'intervallo comprende la prova su dati reali di controllo.
 - Passo 2: App abap2UI5 ZCL_NOVA_FI_YEAR_END_APP al posto di PARAMETERS, INITIALIZATION e WRITE — 1.2-2.5 giorni persona. una classe di circa 50 righe con due campi, un messaggio e una tabella, la conversione della lista WRITE e prove manuali; abap2UI5 non è stato provato su questo sistema.
 - Passo 3 (organizzativo): Spostare nel package cloud, eseguire l'ATC con la variante Clean Core e trasportare — 0.3-0.6 giorni persona. un solo trasporto per la wave, nessuna riscrittura: lavoro di Basis e di sviluppo per package, language version e controllo ATC.
 
 **Punti aperti del piano**:
-- Se I_JournalEntry contiene i documenti con AccountingDocumentCategory V: non verificato, serve una prova su dati reali
+- Se I_JournalEntry contiene i documenti con AccountingDocumentCategory V: la definizione della vista non filtra per stato; resta la prova su dati reali
 - Parità con Manage Journal Entries (F0717A): non verificata
 - Sintassi di abap2UI5 e ramo installato: da confermare
 - DCL della vista: non letta

@@ -1,9 +1,9 @@
 {
   "unit": "ZNOVA_SD_ORDER_UPLOAD",
-  "effortLowPd": 5.5,
-  "effortHighPd": 11,
+  "effortLowPd": 5,
+  "effortHighPd": 10,
   "confidence": "bassa",
-  "effortWhy": "Report di 92 righe con BAPI_SALESORDER_CREATEFROMDAT2, caricamento del file con GUI_UPLOAD e lista WRITE: la creazione passa a EML su I_SalesOrderTP la cui BDEF non è stata letta (campi e entità sono ipotesi), il caricamento diventa una app e la modalità di prova va rifatta con ROLLBACK ENTITIES; una classe di elaborazione, una app, test su ordini veri e un confronto con il vecchio report.",
+  "effortWhy": "Report di 92 righe con BAPI_SALESORDER_CREATEFROMDAT2, caricamento del file con GUI_UPLOAD e lista WRITE: la creazione passa a EML su I_SalesOrderTP, la cui BDEF è letta e copre tutti i campi del file; restano la modalità di prova da rifare con ROLLBACK ENTITIES (la BAPI aveva TESTRUN, il business object no), la numerazione tardiva della posizione e il materiale di quaranta caratteri, il caricamento diventa una app; l'intervallo resta largo perché le restrizioni dinamiche si provano solo a runtime.",
   "title": "Creazione ordini cliente dal file CSV dell'e-shop",
   "functional": "Caricamento degli ordini dell'e-shop: legge un file CSV con cliente, materiale e quantità e crea un ordine cliente per riga. Parte in modalità test e crea ordini veri solo se l'utente disattiva il flag.",
   "technical": "Report ZNOVA_SD_ORDER_UPLOAD. Carica il file dal PC con GUI_UPLOAD, divide le righe e per ognuna chiama la BAPI di creazione ordine con testata, posizione, partner e schedulazione, poi il commit se non è in test. Nessun accesso diretto alle tabelle; i messaggi di ritorno della BAPI non sono controllati. Nessun chiamante statico; il driver di test lo richiama senza parametri.",
@@ -17,10 +17,10 @@
   "toBe": {
     "where": "Sullo stack, con il business object rilasciato I_SalesOrderTP e una nuova schermata di upload.",
     "how": "La BAPI diventa MODIFY ENTITIES su I_SalesOrderTP con gestione di failed e reported; GUI_UPLOAD è sostituita dal caricamento della nuova interfaccia.",
-    "when": "Dopo la lettura della BDEF e le decisioni comuni sulle scritture, sulla interfaccia dei report e sul package ABAP Cloud.",
+    "when": "Dopo la decisione sul canale del file e la prova della simulazione, e dopo le decisioni comuni sulle scritture, sulla interfaccia dei report e sul package ABAP Cloud.",
     "priority": "media",
     "prerequisites": [
-      "Lettura della BDEF di I_SalesOrderTP in ADT",
+      "Decisione sul canale del file e prova della simulazione con ROLLBACK ENTITIES",
       "Decisione comune sulle scritture dirette sui dati SAP",
       "Decisione sul modo in cui l'e-shop consegna il file",
       "Package ABAP Cloud di destinazione approvato"
@@ -36,7 +36,7 @@
         "Si può controllare finalmente l'esito di ogni ordine con failed e reported"
       ],
       "cons": [
-        "La BDEF non è letta: la copertura dei campi è ipotesi",
+        "La BDEF è letta ma le restrizioni dinamiche (features: instance) e la simulazione si provano solo a runtime",
         "Il caricamento del file dal PC va riprogettato"
       ],
       "effort": "alto",
@@ -44,15 +44,15 @@
       "scores": {
         "CLEAN_CORE": {
           "score": 5,
-          "source": "I_SalesOrderTP è un business object rilasciato (released A, SD-SLS-API) e successore indicato da API_STATE e dataset: ZNOVA_SD_ORDER_UPLOAD non userebbe più API classiche; vale se la BDEF copre i campi (non letta)."
+          "source": "I_SalesOrderTP è un business object rilasciato (BDEF C0 e C1 RELEASED, area SD-SLS-API) e successore indicato da API_STATE e dataset: la BDEF di base letta nella revisione copre tutti i campi del file, quindi ZNOVA_SD_ORDER_UPLOAD non userebbe più API classiche."
         },
         "EFFORT": {
           "score": 1,
-          "source": "Impegno alto (estimate): lettura della BDEF, riscrittura della creazione ordine con EML e gestione di failed e reported, nuovo modo di caricare il file, test di creazione ordini e conversione del materiale."
+          "source": "Impegno alto (estimate): riscrittura della creazione ordine con EML e gestione di failed e reported, simulazione con ROLLBACK ENTITIES al posto di TESTRUN, nuovo modo di caricare il file, test di creazione ordini e conversione del materiale di quaranta caratteri."
         },
         "RISK": {
           "score": 3,
-          "source": "Rischio medio (estimate): la copertura dei campi è ipotesi; ZNOVA_SD_ORDER_UPLOAD scrive ordini veri, ma ha già la modalità test di default e la nuova versione può ripeterla."
+          "source": "Rischio medio (estimate): campi coperti e verificati nella BDEF, ma la simulazione non ha un parametro di test e le restrizioni dinamiche si provano a runtime; ZNOVA_SD_ORDER_UPLOAD scrive ordini veri, ma ha già la modalità test di default e la nuova versione può ripeterla."
         },
         "BUSINESS": {
           "score": 4,
@@ -120,11 +120,11 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Il business object rilasciato I_SalesOrderTP è il successore concordato da due fonti e porta ZNOVA_SD_ORDER_UPLOAD al livello A; il livello B non è dimostrato per il conflitto sulla BAPI."
+    "why": "Il business object rilasciato I_SalesOrderTP è il successore concordato da due fonti e la sua BDEF, letta nella revisione, copre tutti i campi del file: porta ZNOVA_SD_ORDER_UPLOAD al livello A; il livello B non è dimostrato per il conflitto sulla BAPI."
   },
   "firstVsSecond": "Il livello B con wrapper delle API classiche perderebbe: la BAPI di creazione ordine ha livelli in conflitto (ATC B, repository C), quindi il B non è dimostrato, mentre I_SalesOrderTP è indicato come successore da API_STATE e dataset; il side-by-side su SAP BTP perderebbe perché la creazione ordine deve restare nel commit locale di S/4.",
-  "reversal": "Se la BDEF di I_SalesOrderTP non copre i campi di testata, posizione, partner o schedulazione, o se il repository della release esatta conferma la BAPI a livello B senza conflitto, il livello B con wrapper diventa la strada più economica.",
-  "reasoning": "Il successore rilasciato esiste e le fonti concordano su di esso; resta da leggere la BDEF e da riprogettare il caricamento del file, quindi il livello A è da confermare.",
+  "reversal": "Se un controllo dinamico del business object blocca un campo di testata, posizione, partner o schedulazione, o se il repository della release esatta conferma la BAPI a livello B senza conflitto, il livello B con wrapper diventa la strada più economica.",
+  "reasoning": "Il successore rilasciato esiste e le fonti concordano su di esso; la revisione ha letto la BDEF di I_SalesOrderTP: tutti i campi del file sono creabili, SalesOrderItem è di sola lettura (numerazione tardiva) e non esiste un parametro di prova. Restano da decidere il canale del file e da provare a runtime la simulazione, quindi il livello A è da confermare.",
   "sap": [
     {
       "type": "CR",
@@ -141,7 +141,7 @@
       "releaseState": "released A",
       "successor": "",
       "says": "Business object ordine cliente rilasciato; il tool non espone le BDEF: campi e azioni NON letti.",
-      "why": "È il bersaglio della scrittura rilasciata; la copertura di BAPISDHD1, BAPISDITM, BAPIPARNR, BAPISCHDL è ipotesi finché la BDEF non è letta in ADT.",
+      "why": "È il bersaglio della scrittura rilasciata; la copertura di BAPISDHD1, BAPISDITM, BAPIPARNR, BAPISCHDL è verificata nella BDEF di base letta nella revisione.",
       "date": "2026-12-12"
     },
     {
@@ -218,7 +218,7 @@
     }
   ],
   "unverified": [
-    "Campi della BDEF di I_SalesOrderTP non letti.",
+    "Restrizioni dinamiche (features: instance) e simulazione con ROLLBACK ENTITIES di I_SalesOrderTP da provare a runtime.",
     "Conflitto sul livello della BAPI non risolto.",
     "Modo in cui l'e-shop consegna il file non verificato."
   ],
@@ -273,7 +273,7 @@
         "kind": "TABL",
         "how": "Strutture dei parametri della BAPI (testata, posizioni, partner, schedulazioni)",
         "releaseState": "NOT_RELEASED (C0, C1); non presenti nel dataset",
-        "successor": "strutture della BDEF I_SALESORDERTP (non lette)",
+        "successor": "strutture della BDEF I_SALESORDERTP (campi letti nella revisione)",
         "source": "API_STATE sul sistema S4H, 12/12/2026",
         "note": ""
       },
@@ -294,7 +294,7 @@
         "toKind": "RAP business object + EML",
         "releaseState": "released A (dataset, area SD-SLS-API)",
         "source": "API_STATE sul sistema S4H e Cloudification Repository, 12/12/2026",
-        "note": "Campi e azioni della BDEF non letti: la copertura di testata, posizioni, partner e schedulazioni è ipotesi."
+        "note": "Campi della BDEF di base letti nella revisione: testata, posizioni, partner e schedulazioni sono creabili (SalesOrderType obbligatorio in creazione, SalesOrderItem di sola lettura con numerazione tardiva); nessun parametro di prova."
       },
       {
         "from": "FUNC GUI_UPLOAD",
@@ -308,8 +308,8 @@
         "from": "FUNC BAPI_TRANSACTION_COMMIT",
         "to": "COMMIT ENTITIES (EML)",
         "toKind": "istruzione EML",
-        "releaseState": "non letta in questa analisi",
-        "source": "ipotesi per conoscenza del modello RAP",
+        "releaseState": "pratica RAP (COMMIT ENTITIES), non letta come oggetto",
+        "source": "conoscenza del modello RAP; letta la BDEF di I_SalesOrderTP nella revisione",
         "note": "Va confermato nella documentazione ABAP al momento dell'implementazione."
       }
     ],
@@ -321,57 +321,69 @@
     "fieldMap": [
       {
         "from": "BAPISDHD1-DOC_TYPE",
-        "to": "campo del tipo ordine in I_SALESORDERTP (nome non letto)",
+        "to": "I_SalesOrderTP.SalesOrderType (obbligatorio in creazione, di sola lettura in modifica)",
         "type": "tipo non letto",
-        "note": "ipotesi: BDEF non letta"
+        "note": "verificato nella BDEF di base letta nella revisione"
       },
       {
         "from": "BAPISDHD1-SALES_ORG",
-        "to": "campo dell'organizzazione commerciale in I_SALESORDERTP (nome non letto)",
+        "to": "I_SalesOrderTP.SalesOrganization (features: instance)",
         "type": "tipo non letto",
-        "note": "ipotesi: BDEF non letta"
+        "note": "verificato nella BDEF di base letta nella revisione"
       },
       {
         "from": "BAPISDHD1-DISTR_CHAN",
-        "to": "campo del canale di distribuzione in I_SALESORDERTP (nome non letto)",
+        "to": "I_SalesOrderTP.DistributionChannel (features: instance)",
         "type": "tipo non letto",
-        "note": "ipotesi: BDEF non letta"
+        "note": "verificato nella BDEF di base letta nella revisione"
       },
       {
         "from": "BAPISDHD1-DIVISION",
-        "to": "campo del settore in I_SALESORDERTP (nome non letto)",
+        "to": "I_SalesOrderTP.OrganizationDivision (features: instance)",
         "type": "tipo non letto",
-        "note": "ipotesi: BDEF non letta"
+        "note": "verificato nella BDEF di base letta nella revisione"
       },
       {
         "from": "BAPISDITM-ITM_NUMBER",
-        "to": "campo della posizione in I_SALESORDERTP (nome non letto)",
+        "to": "I_SalesOrderItemTP.SalesOrderItem (di sola lettura: numerazione tardiva, la posizione si identifica con %cid)",
         "type": "tipo non letto",
-        "note": "ipotesi: BDEF non letta; oggi fisso 000010"
+        "note": "verificato: oggi la posizione è fissa 000010, con il business object il numero lo assegna il framework"
       },
       {
         "from": "BAPISDITM-MATERIAL",
-        "to": "campo del materiale della posizione in I_SALESORDERTP (nome non letto)",
+        "to": "I_SalesOrderItemTP.Product (MATNR di quaranta caratteri)",
         "type": "MATNR 40 caratteri in S/4HANA 2025; il campo del file è C(18)",
-        "note": "ipotesi: BDEF non letta; il file ha materiale a 18 caratteri"
+        "note": "verificato; il file ha materiale a 18 caratteri contro Product di quaranta caratteri: D-MATNR-40"
       },
       {
         "from": "BAPISCHDL-REQ_QTY",
-        "to": "campo della quantità di schedulazione in I_SALESORDERTP (nome non letto)",
+        "to": "I_SalesOrderItemTP.RequestedQuantity con RequestedQuantityUnit, oppure ScheduleLineOrderQuantity nella schedulazione",
         "type": "quantità; il file ha C(13)",
-        "note": "ipotesi: BDEF non letta; conversione da testo del file a quantità"
+        "note": "verificato; la conversione da testo va provata con quantità decimali"
       },
       {
         "from": "BAPIPARNR-PARTN_ROLE",
-        "to": "ruolo partner nel nodo partner di I_SALESORDERTP (nome non letto)",
+        "to": "ruolo AG (cliente) implicito in SoldToParty, oppure _Partner con PartnerFunction",
         "type": "tipo non letto",
-        "note": "ipotesi: BDEF non letta; oggi fisso AG"
+        "note": "verificato: il committente è un campo di testata"
       },
       {
         "from": "BAPIPARNR-PARTN_NUMB",
-        "to": "numero del cliente nel nodo partner di I_SALESORDERTP (nome non letto)",
+        "to": "I_SalesOrderTP.SoldToParty, oppure _Partner con Customer",
         "type": "KUNNR 10 caratteri; il file ha C(10)",
-        "note": "ipotesi: BDEF non letta"
+        "note": "verificato; ALPHA = IN sul numero cliente del file"
+      },
+      {
+        "from": "TESTRUN",
+        "to": "nessun parametro: simulazione con MODIFY senza COMMIT e ROLLBACK ENTITIES",
+        "type": "CHAR 1 → —",
+        "note": "vuoto reale: nessun test run nel business object; da provare a runtime"
+      },
+      {
+        "from": "BAPI_TRANSACTION_COMMIT",
+        "to": "COMMIT ENTITIES",
+        "type": "istruzione",
+        "note": "pratica RAP: il commit lo gestisce il framework"
       }
     ],
     "atc": [
@@ -409,7 +421,7 @@
         "message": "Usage of classic API (successor available)",
         "priority": 3,
         "quickFix": "no",
-        "solution": "Sostituire CALL FUNCTION BAPI_SALESORDER_CREATEFROMDAT2 con MODIFY ENTITIES OF I_SalesOrderTP ENTITY SalesOrder CREATE (testata, posizioni, partner, schedulazioni) con FAILED e REPORTED controllati, poi COMMIT ENTITIES; i campi vanno presi dalla BDEF dopo la lettura. La modalità test diventa una esecuzione senza COMMIT con rollback."
+        "solution": "Sostituire CALL FUNCTION BAPI_SALESORDER_CREATEFROMDAT2 con MODIFY ENTITIES OF I_SalesOrderTP ENTITY SalesOrder CREATE FIELDS (SalesOrderType, SalesOrganization, DistributionChannel, OrganizationDivision, SoldToParty) WITH ... CREATE BY _Item FIELDS (Product, RequestedQuantity) WITH ..., con %cid per testata e posizione, FAILED e REPORTED controllati, poi COMMIT ENTITIES solo fuori dalla simulazione; la modalità test diventa una esecuzione senza COMMIT con ROLLBACK ENTITIES."
       }
     ],
     "sap": [
@@ -428,7 +440,7 @@
         "releaseState": "released A",
         "successor": "",
         "says": "Business object ordine cliente rilasciato; il tool non espone le BDEF: campi e azioni NON letti.",
-        "why": "È il bersaglio della scrittura rilasciata; la copertura di BAPISDHD1, BAPISDITM, BAPIPARNR, BAPISCHDL è ipotesi finché la BDEF non è letta in ADT.",
+        "why": "È il bersaglio della scrittura rilasciata; la copertura di BAPISDHD1, BAPISDITM, BAPIPARNR, BAPISCHDL è verificata nella BDEF di base letta nella revisione.",
         "date": "2026-12-12"
       },
       {
@@ -513,15 +525,15 @@
         "scores": {
           "CLEAN_CORE": {
             "score": 5,
-            "source": "I_SalesOrderTP è un business object rilasciato (released A, SD-SLS-API) e successore indicato da API_STATE e dataset: ZNOVA_SD_ORDER_UPLOAD non userebbe più API classiche; vale se la BDEF copre i campi (non letta)."
+            "source": "I_SalesOrderTP è un business object rilasciato (BDEF C0 e C1 RELEASED, area SD-SLS-API) e successore indicato da API_STATE e dataset: la BDEF di base letta nella revisione copre tutti i campi del file, quindi ZNOVA_SD_ORDER_UPLOAD non userebbe più API classiche."
           },
           "EFFORT": {
             "score": 1,
-            "source": "Impegno alto (estimate): lettura della BDEF, riscrittura della creazione ordine con EML e gestione di failed e reported, nuovo modo di caricare il file, test di creazione ordini e conversione del materiale."
+            "source": "Impegno alto (estimate): riscrittura della creazione ordine con EML e gestione di failed e reported, simulazione con ROLLBACK ENTITIES al posto di TESTRUN, nuovo modo di caricare il file, test di creazione ordini e conversione del materiale di quaranta caratteri."
           },
           "RISK": {
             "score": 3,
-            "source": "Rischio medio (estimate): la copertura dei campi è ipotesi; ZNOVA_SD_ORDER_UPLOAD scrive ordini veri, ma ha già la modalità test di default e la nuova versione può ripeterla."
+            "source": "Rischio medio (estimate): campi coperti e verificati nella BDEF, ma la simulazione non ha un parametro di test e le restrizioni dinamiche si provano a runtime; ZNOVA_SD_ORDER_UPLOAD scrive ordini veri, ma ha già la modalità test di default e la nuova versione può ripeterla."
           },
           "BUSINESS": {
             "score": 4,
@@ -617,12 +629,16 @@
     "decision": "Scritture sui dati SAP, interfaccia dei report classici e package ABAP Cloud di destinazione",
     "gaps": [
       {
-        "what": "BDEF di I_SalesOrderTP non letta",
-        "handling": "Leggerla in ADT prima di scrivere la mappa campi definitiva e il piano."
+        "what": "Simulazione senza parametro di test e posizione senza numero assegnabile",
+        "handling": "Vuoto reale letto nella BDEF: nessun TESTRUN (serve MODIFY senza COMMIT più ROLLBACK ENTITIES, da provare a runtime) e SalesOrderItem di sola lettura (numerazione tardiva: si usa %cid)."
       },
       {
         "what": "Sostituto di GUI_UPLOAD in ABAP Cloud",
         "handling": "Schermata di upload della nuova interfaccia (abap2UI5) o consegna del file in una cartella applicativa letta da un job."
+      },
+      {
+        "what": "Materiale del file a 18 caratteri contro Product di quaranta caratteri",
+        "handling": "Il dominio MATNR è CHAR 40 sul sistema: il file esistente deve essere accettato come oggi (D-MATNR-40); ALPHA = IN sul materiale da provare."
       }
     ],
     "verified": [
@@ -630,7 +646,9 @@
       "ATC con la variante Z_CLEAN_CORE eseguita il 12/12/2026, variante richiesta, esecuzione completa e senza troncamenti: i rilievi riportati sono quelli letti.",
       "Stato di rilascio delle tabelle e dei successori letto sul sistema S4H (contratti C0, C1, C3 dove presenti) il 12/12/2026.",
       "Chiamate a BAPI_SALESORDER_CREATEFROMDAT2, GUI_UPLOAD e BAPI_TRANSACTION_COMMIT lette nel sorgente (r.35, r.75, r.88).",
-      "Stato di rilascio della BAPI letto sul sistema e confrontato con l'ATC e con il dataset: conflitto documentato, non risolto."
+      "Stato di rilascio della BAPI letto sul sistema e confrontato con l'ATC e con il dataset: conflitto documentato, non risolto.",
+      "Letta nella revisione la BDEF di base di I_SalesOrderTP: SalesOrderType è obbligatorio in creazione e di sola lettura in modifica; SalesOrganization, DistributionChannel, OrganizationDivision, SoldToParty e Product sono creabili; SalesOrderItem è di sola lettura (numerazione tardiva); nessun parametro di prova.",
+      "Letto sul sistema che il dominio MATNR è CHAR 40 (exit di conversione MATN1)."
     ],
     "notVerified": [
       {
@@ -646,8 +664,8 @@
         "how": "Leggere la nota in SNOTE sul sistema e il Cloudification Repository della release esatta."
       },
       {
-        "what": "Campi e azioni della BDEF di I_SalesOrderTP (copertura di BAPISDHD1, BAPISDITM, BAPIPARNR, BAPISCHDL)",
-        "how": "Leggere la BDEF in ADT (il tool di ricerca non espone le BDEF) e provare una MODIFY ENTITIES in sviluppo."
+        "what": "Restrizioni dinamiche di I_SalesOrderTP (features: instance) e simulazione con ROLLBACK ENTITIES",
+        "how": "Provare una MODIFY ENTITIES con ROLLBACK ENTITIES in un sistema di sviluppo e confrontare i controlli con il testrun della BAPI; la BDEF statica è già letta."
       },
       {
         "what": "Livello della BAPI nella release esatta (conflitto ATC B contro repository C)",
@@ -687,7 +705,7 @@
   },
   "implementation": {
     "target": "A",
-    "summary": "Si legge la BDEF di I_SalesOrderTP e si decide come l'e-shop consegna il file; una classe ZCL_NOVA_SD_ORDUPL_PROC legge le righe e crea gli ordini con EML; una app abap2UI5 ZCL_NOVA_SD_ORDUPL_APP carica il file; parallelo in modalità di prova e dismissione.",
+    "summary": "Si decide il canale del file dell'e-shop e si prova la simulazione (la BDEF di I_SalesOrderTP è letta); una classe ZCL_NOVA_SD_ORDUPL_PROC legge le righe e crea gli ordini con EML; una app abap2UI5 ZCL_NOVA_SD_ORDUPL_APP carica il file; parallelo in modalità di prova e dismissione.",
     "package": {
       "name": "ZNOVA_SD_CLOUD (nome da decidere)",
       "languageVersion": "ABAP for Cloud Development"
@@ -698,7 +716,7 @@
       "why": "La schermata serve a scegliere un file da caricare e a vedere gli ordini creati: GUI_UPLOAD, WRITE e schermata di selezione non sono rilasciati per ABAP Cloud; abap2UI5 per la sola schermata di upload (D-CLASSIC-REPORT-UI), mentre la creazione ordini passa da EML.",
       "decision": "D-CLASSIC-REPORT-UI (aperta: abap2UI5 per i report piccoli e interni) e D-WRITE-API (aperta)"
     },
-    "order": "Dopo D-WRITE-API, D-ABAP-CLOUD-TARGET e D-CLASSIC-REPORT-UI e dopo la lettura della BDEF (passo 1); i passi 2 e 3 nello stesso trasporto, parallelo solo su sistema di test.",
+    "order": "Dopo D-WRITE-API, D-ABAP-CLOUD-TARGET e D-CLASSIC-REPORT-UI e dopo la decisione sul canale del file (passo 1); i passi 2 e 3 nello stesso trasporto, parallelo solo su sistema di test.",
     "dependsOn": [
       "D-WRITE-API",
       "D-CLASSIC-REPORT-UI",
@@ -707,22 +725,22 @@
     "prerequisites": [
       "Package ZNOVA_SD_CLOUD (nome da decidere) con language version ABAP for Cloud Development approvato",
       "Framework abap2UI5 installato in produzione dal Basis, ramo compatibile con SAP_BASIS 816 (attività preliminare una tantum per sistema, fuori dalle unità)",
-      "BDEF di I_SalesOrderTP letta in ADT (entità, campi creabili, azioni)",
+      "Prova della simulazione con ROLLBACK ENTITIES in sviluppo (la BDEF è già letta)",
       "Decisione sul modo in cui l'e-shop consegna il file"
     ],
     "steps": [
       {
-        "title": "Lettura della BDEF di I_SalesOrderTP e decisione sul canale del file dell'e-shop",
+        "title": "Decisione sul canale del file dell'e-shop e prova della simulazione con ROLLBACK ENTITIES",
         "kind": "ORGANISATIONAL",
         "objects": [
           "PROG ZNOVA_SD_ORDER_UPLOAD"
         ],
-        "change": "In ADT si legge la BDEF di I_SalesOrderTP (nome delle entità, campi creabili di testata e posizione, association verso le posizioni, partner e schedulazioni) e si correggono i nomi del passo 2; con l'e-shop e il Basis si decide se il file arriva da un caricamento dalla app abap2UI5 o in una cartella letta da un job.",
+        "change": "La BDEF di I_SalesOrderTP è già letta (campi creabili verificati); con l'e-shop e il Basis si decide se il file arriva da un caricamento dalla app abap2UI5 o in una cartella letta da un job; in sviluppo si prova una MODIFY ENTITIES con ROLLBACK ENTITIES per verificare che la simulazione sostituisca TESTRUN, e si conferma il comportamento della posizione senza numero assegnabile (%cid).",
         "effortPd": [
           0.5,
-          1.5
+          1
         ],
-        "effortWhy": "Lettura di una sola BDEF e una riunione con l'e-shop; il margine alto copre campi mancanti nella BDEF e il confronto con la mappa dei campi.",
+        "effortWhy": "Una riunione con l'e-shop e una prova di simulazione in sviluppo; la lettura della BDEF è già fatta e il margine alto copre un controllo dinamico che blocca un campo.",
         "n": 1
       },
       {
@@ -744,7 +762,7 @@
             "lines": "58-93"
           }
         ],
-        "technique": "MODIFY ENTITIES OF I_SalesOrderTP con CREATE di testata e CREATE BY _Item, gestione di failed e reported, ROLLBACK ENTITIES in modalità di prova e COMMIT ENTITIES altrimenti; BAPI_TRANSACTION_COMMIT sparisce. Nomi di entità e campi da confermare con la BDEF letta nel passo 1.",
+        "technique": "MODIFY ENTITIES OF I_SalesOrderTP con CREATE FIELDS di testata e CREATE BY _Item FIELDS di posizione, con %cid per testata e posizione (SalesOrderItem è di sola lettura: numerazione tardiva), gestione di failed e reported, ROLLBACK ENTITIES in modalità di prova (la BAPI aveva TESTRUN, il business object no) e COMMIT ENTITIES altrimenti; BAPI_TRANSACTION_COMMIT sparisce. Nomi di entità e campi letti nella BDEF di base.",
         "before": {
           "object": "PROG ZNOVA_SD_ORDER_UPLOAD",
           "lines": "58-93",
@@ -757,57 +775,57 @@
         "fieldMap": [
           {
             "from": "BAPISDHD1-DOC_TYPE",
-            "to": "I_SalesOrderTP.SalesOrderType (nome da confermare con la BDEF)",
+            "to": "I_SalesOrderTP.SalesOrderType (obbligatorio in creazione, di sola lettura in modifica)",
             "type": "CHAR 4 → CHAR 4",
-            "note": "ipotesi: BDEF non letta"
+            "note": "verificato nella BDEF di base letta nella revisione"
           },
           {
             "from": "BAPISDHD1-SALES_ORG",
-            "to": "I_SalesOrderTP.SalesOrganization (nome da confermare)",
+            "to": "I_SalesOrderTP.SalesOrganization (features: instance)",
             "type": "CHAR 4 → CHAR 4",
-            "note": "ipotesi: BDEF non letta"
+            "note": "verificato nella BDEF di base letta nella revisione"
           },
           {
             "from": "BAPISDHD1-DISTR_CHAN",
-            "to": "I_SalesOrderTP.DistributionChannel (nome da confermare)",
+            "to": "I_SalesOrderTP.DistributionChannel (features: instance)",
             "type": "CHAR 2 → CHAR 2",
-            "note": "ipotesi: BDEF non letta"
+            "note": "verificato nella BDEF di base letta nella revisione"
           },
           {
             "from": "BAPISDHD1-DIVISION",
-            "to": "I_SalesOrderTP.OrganizationDivision (nome da confermare)",
+            "to": "I_SalesOrderTP.OrganizationDivision (features: instance)",
             "type": "CHAR 2 → CHAR 2",
-            "note": "ipotesi: BDEF non letta"
+            "note": "verificato nella BDEF di base letta nella revisione"
           },
           {
             "from": "BAPISDITM-ITM_NUMBER",
-            "to": "numero posizione assegnato dal business object (era fisso 000010)",
+            "to": "SalesOrderItem assegnato dal business object (era fisso 000010)",
             "type": "NUMC 6 → NUMC 6",
-            "note": "ipotesi: il numero posizione lo propone il BO; da confermare con la BDEF"
+            "note": "verificato: oggi la posizione è fissa 000010, con il business object il numero lo assegna il framework"
           },
           {
             "from": "BAPISDITM-MATERIAL",
-            "to": "I_SalesOrderItemTP.Product (nome da confermare)",
+            "to": "I_SalesOrderItemTP.Product (MATNR di quaranta caratteri)",
             "type": "CHAR 18 → CHAR 40",
-            "note": "ipotesi: BDEF non letta; il campo del file è C 18, ora C 40 con ALPHA = IN per i materiali numerici"
+            "note": "verificato; il file ha materiale a 18 caratteri contro Product di quaranta caratteri: D-MATNR-40"
           },
           {
             "from": "BAPISCHDL-REQ_QTY",
-            "to": "I_SalesOrderItemTP.RequestedQuantity (nome da confermare)",
+            "to": "I_SalesOrderItemTP.RequestedQuantity con RequestedQuantityUnit, oppure ScheduleLineOrderQuantity nella schedulazione",
             "type": "QUAN 13,3 → QUAN 15,3 da testo C 13",
-            "note": "ipotesi: BDEF non letta; la schedulazione BAPI diventa la quantità richiesta della posizione; la conversione da testo va provata con quantità decimali"
+            "note": "verificato; la conversione da testo va provata con quantità decimali"
           },
           {
             "from": "BAPIPARNR-PARTN_ROLE",
             "to": "ruolo AG (cliente) implicito in SoldToParty",
             "type": "CHAR 2 → implicito",
-            "note": "ipotesi: il committente è un campo di testata, non una riga partner"
+            "note": "verificato: il committente è un campo di testata"
           },
           {
             "from": "BAPIPARNR-PARTN_NUMB",
-            "to": "I_SalesOrderTP.SoldToParty (nome da confermare)",
+            "to": "I_SalesOrderTP.SoldToParty, oppure _Partner con Customer",
             "type": "CHAR 10 → CHAR 10",
-            "note": "ipotesi: BDEF non letta; ALPHA = IN sul numero cliente del file"
+            "note": "verificato; ALPHA = IN sul numero cliente del file"
           }
         ],
         "authorization": "La BAPI controlla le autorizzazioni dell'utente che lancia il report; il business object RAP applica i propri controlli di autorizzazione (non letti) con l'utente che esegue la classe: va deciso con il Basis quale utente crea gli ordini.",
@@ -842,11 +860,11 @@
         "check": "ATC Clean Core a zero rilievi sulla classe; test unitari con test double EML (CL_BOTD_MOCKEMLAPI_BO_STUB) per la gestione di failed; confronto con il vecchio report sul sistema di test.",
         "effortPd": [
           2.5,
-          4.5
+          5
         ],
-        "effortWhy": "Una creazione di 36 righe con BAPI e 9 campi mappati diventa una MODIFY ENTITIES profonda con failed, reported, rollback e commit; entità e campi sono ipotesi finché non si legge la BDEF; tre test con test double e prova su ordini veri.",
+        "effortWhy": "Una creazione di 36 righe con BAPI e 9 campi mappati e verificati diventa una MODIFY ENTITIES profonda con failed, reported, rollback e commit; tre test con test double e prova su ordini veri; il margine alto copre la simulazione e le restrizioni dinamiche a runtime.",
         "risks": [
-          "Nomi di entità e campi della BDEF possono differire da quelli scritti: la classe non compila finché non si corregge.",
+          "Il business object può richiedere campi aggiuntivi o controlli dinamici (features: instance) non visibili nella BDEF statica: la classe va provata sul sistema di test.",
           "La BAPI creava anche schedulazione e partner con regole proprie: il business object può richiedere campi aggiuntivi obbligatori (ad esempio organizzazione o condizioni di pagamento).",
           "La modalità di prova con ROLLBACK ENTITIES non esegue gli stessi controlli di BAPI testrun."
         ],
@@ -971,10 +989,10 @@
           }
         ],
         "effortPd": [
-          1,
-          2
+          0.5,
+          1
         ],
-        "effortWhy": "Confronto di ordini veri creati dai due strumenti su clienti di prova, con testata, posizione e schedulazione, e la firma del responsabile vendite; il margine alto copre un secondo giro dopo le correzioni.",
+        "effortWhy": "Confronto di ordini veri creati dai due strumenti su clienti di prova, con testata, posizione e schedulazione, e la firma del responsabile vendite.",
         "n": 4
       }
     ],
@@ -991,8 +1009,8 @@
     ],
     "risks": [
       {
-        "what": "La BDEF di I_SalesOrderTP non ammette i campi usati dal report",
-        "mitigation": "Il passo 1 legge la BDEF prima di ogni codice; se mancano campi, il livello B con la BAPI resta il ripiego e il caso torna singolo."
+        "what": "Un controllo dinamico del business object (features: instance) blocca un campo usato dal report",
+        "mitigation": "La BDEF è letta e i campi del file sono creabili; il passo 1 decide il canale del file e prova la simulazione; se un controllo dinamico blocca un campo, il livello B con la BAPI resta il ripiego e il caso torna singolo."
       },
       {
         "what": "Conflitto non risolto fra le fonti sul livello della BAPI (classica con successore, non da rilasciare, rilasciata C0)",
@@ -1000,12 +1018,12 @@
       }
     ],
     "openPoints": [
-      "BDEF di I_SalesOrderTP non letta: entità, campi, association verso posizioni e partner sono ipotesi.",
+      "BDEF di I_SalesOrderTP letta nella revisione (campi creabili verificati); restano le restrizioni dinamiche (features: instance) da provare a runtime.",
       "Conflitto sul livello di BAPI_SALESORDER_CREATEFROMDAT2 non risolto: il livello B non è dimostrato.",
       "Come l'e-shop consegna il file non verificato.",
       "Simulazione con ROLLBACK ENTITIES non confrontata con il testrun della BAPI.",
       "Firme di cl_web_http_utility, cl_abap_conv_codepage e del caricamento di file in abap2UI5 da verificare sul sistema.",
-      "Un file con materiali di 18 caratteri deve essere accettato come oggi: ALPHA = IN sul materiale è un'ipotesi da provare.",
+      "Un file con materiali di 18 caratteri deve essere accettato come oggi: il dominio MATNR è CHAR 40 sul sistema e Product è di quaranta caratteri (D-MATNR-40); ALPHA = IN sul materiale è un'ipotesi da provare.",
       "I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.",
       "La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare."
     ],
@@ -1019,8 +1037,17 @@
         "ref": "DSAG ABAP Guide, successori di GUI_UPLOAD e liste classiche"
       }
     ],
-    "effortLowPd": 5.5,
-    "effortHighPd": 11,
-    "effortWhy": "Report di 92 righe con BAPI_SALESORDER_CREATEFROMDAT2, caricamento del file con GUI_UPLOAD e lista WRITE: la creazione passa a EML su I_SalesOrderTP la cui BDEF non è stata letta (campi e entità sono ipotesi), il caricamento diventa una app e la modalità di prova va rifatta con ROLLBACK ENTITIES; una classe di elaborazione, una app, test su ordini veri e un confronto con il vecchio report."
+    "effortLowPd": 5,
+    "effortHighPd": 10,
+    "effortWhy": "Report di 92 righe con BAPI_SALESORDER_CREATEFROMDAT2, caricamento del file con GUI_UPLOAD e lista WRITE: la creazione passa a EML su I_SalesOrderTP, la cui BDEF è letta e copre tutti i campi del file; restano la modalità di prova da rifare con ROLLBACK ENTITIES (la BAPI aveva TESTRUN, il business object no), la numerazione tardiva della posizione e il materiale di quaranta caratteri, il caricamento diventa una app; l'intervallo resta largo perché le restrizioni dinamiche si provano solo a runtime."
+  },
+  "review": {
+    "answer": "da confermare",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "12/12/2026",
+    "reason": "BAPI_SALESORDER_CREATEFROMDAT2 si sostituisce con I_SalesOrderTP (BDEF rilasciata, C0 e C1 RELEASED): tutti i campi del file sono creabili (tipo ordine obbligatorio in creazione, organizzazione commerciale, canale, settore, committente, prodotto, quantità richiesta o quantità di schedulazione).",
+    "toVerify": "Vuoto reale: la BAPI ha TESTRUN e il business object no (la simulazione diventa MODIFY senza COMMIT più ROLLBACK ENTITIES, da provare a runtime); SalesOrderItem è di sola lettura (numerazione tardiva: la posizione 000010 fissa di oggi diventa un identificativo %cid); canale del file (GUI_UPLOAD non esiste in ABAP Cloud). La verifica è il primo passo del piano.",
+    "planVerdict": "piano corretto"
   }
 }

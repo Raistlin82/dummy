@@ -3,9 +3,9 @@
 - **Unità**: ZNOVA_FI_VENDOR_AGING
 - **Oggetti**: PROG ZNOVA_FI_VENDOR_AGING
 - **Package**: ZNOVA_FI
-- **Livello oggi → raggiungibile**: C (ATC: 2 finding «Usage of internal API», prio 2) → A (to_confirm: semantica aperta/compensata = ipotesi)
-- **Strada**: adeguamento on-stack a livello A (stato del livello raggiungibile nel registro: to_confirm)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Livello oggi → raggiungibile**: C (ATC: 2 finding «Usage of internal API», prio 2) → A (confermato dopo la revisione di A-02: tutti i campi usati sono nella vista rilasciata)
+- **Strada**: adeguamento sullo stack a livello A (stato del livello raggiungibile nel registro: confermato)
+- **Revisione A-02**: confermato, 12/12/2026, tutti i campi della vista letti (fornitore, data base, giorni di sconto, data di compensazione, importi)
 - **Sistema e data**: S4H (S/4HANA 2025 on-premise di sviluppo, SAP_BASIS 816, S4CORE 109), letture del 12/12/2026, sola lettura; nessuna scrittura in SAP.
 
 ## Analisi funzionale
@@ -59,24 +59,27 @@ Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean
 
 **Fatti**: BSIK e BSAK sono viste di compatibilità (C3=NOT_RELEASED, nessun contratto); l'ATC dà C. I_OPERATIONALACCTGDOCITEM (C1=RELEASED) ha DueCalculationBaseDate, CashDiscount1Days e ClearingDate verificati; I_JOURNALENTRYITEM non ha DueCalculationBaseDate e CashDiscount1Days (NetDueDate presente): la vista giusta è quella operativa.
 
-**Livello raggiungibile**: A, **to_confirm** (semantica aperta/compensata = ipotesi). **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60). L'UI classica richiede D-CLASSIC-REPORT-UI. Back to standard: F0701/F0701A coprono i saldi fornitori, non le fasce di scadenza; nessuna app di analisi scadenze fornitori verificata.
+**Livello raggiungibile**: A, **confirmed** dopo la revisione di A-02. **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60). L'UI classica richiede D-CLASSIC-REPORT-UI. Back to standard: F0701/F0701A coprono i saldi fornitori, non le fasce di scadenza; nessuna app di analisi scadenze fornitori verificata.
 
 **Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):
 
 | Campo di oggi | Successore | Nota |
 |---|---|---|
-| BSIK/BSAK-BUKRS | I_OPERATIONALACCTGDOCITEM.CompanyCode | verificato |
-| BSIK-LIFNR | I_OPERATIONALACCTGDOCITEM.Supplier | verificato |
-| BSIK-ZFBDT | I_OPERATIONALACCTGDOCITEM.DueCalculationBaseDate | verificato |
-| BSIK-ZBD1T | I_OPERATIONALACCTGDOCITEM.CashDiscount1Days | verificato |
-| BSIK-DMBTR | I_OPERATIONALACCTGDOCITEM.AbsoluteAmountInCoCodeCrcy | verificato: importo assoluto, come DMBTR |
-| BSIK-SHKZG | I_OPERATIONALACCTGDOCITEM.DebitCreditCode | verificato |
-| BSAK-AUGDT | I_OPERATIONALACCTGDOCITEM.ClearingDate | verificato |
-| aperta (BSIK) / compensata (BSAK) | ClearingAccountingDocument iniziale = aperta; valorizzato = compensata | ipotesi: campo presente, semantica da confermare |
+| BSIK/BSAK-BUKRS | I_OperationalAcctgDocItem.CompanyCode | verificato; fonte: DDLS I_OPERATIONALACCTGDOCITEM |
+| BSIK-LIFNR | …Supplier (r.438) + FinancialAccountType = 'K' | verificato |
+| BSIK-ZFBDT | …DueCalculationBaseDate (r.444) | verificato |
+| BSIK-ZBD1T | …CashDiscount1Days (r.446) | verificato |
+| BSIK-DMBTR/SHKZG | …AbsoluteAmountInCoCodeCrcy/DebitCreditCode | verificato |
+| BSAK-AUGDT | …ClearingDate (r.290) | verificato |
+| aperta/compensata | ClearingJournalEntry = space / <> space | verificato; fonte: idem r.304 |
 
 **Tecnica**: On-stack livello A: due SELECT su I_OPERATIONALACCTGDOCITEM (non su I_JOURNALENTRYITEM, che non ha DueCalculationBaseDate e CashDiscount1Days) · Calcolo delle fasce invariato; il conteggio delle compensate con INTO al posto di sy-dbcnt · Interfaccia secondo D-CLASSIC-REPORT-UI
 
 **Stima dell'impegno**: 2.8-5.6 giorni persona, confidenza media. La stima non cambia il livello né la strada: ricalcola l'impegno del primo ragionamento dal piano di implementazione.
+
+**Revisione di A-02** (12/12/2026): confermato; piano corretto. BSIK/BSAK → I_OperationalAcctgDocItem con tutti i campi usati (Supplier, DueCalculationBaseDate, CashDiscount1Days, ClearingDate, importi): nessun campo manca.
+
+Rettifica dopo la revisione di A-02: ClearingAccountingDocument è deprecato nella definizione della vista: il codice usa ClearingJournalEntry (stesso campo di AUGBL, successore indicato dalla vista); il filtro sul fornitore diventa tipo conto K (FinancialAccountType = K) al posto di «Supplier <> space», perché BSIK contiene solo righe con tipo conto K e il solo filtro sul fornitore non lo garantisce (ipotesi, da provare con un test); il conteggio delle compensate degli ultimi 30 giorni filtra tipo conto K, documento di compensazione valorizzato e data di compensazione.
 
 ## Opzioni
 
@@ -148,7 +151,7 @@ Dipende da **D-CLASSIC-REPORT-UI** (strada dei report classici: abap2UI5, RAP co
 
 ## Dubbi
 
-- Semantica aperta/compensata: ipotesi.
+- Semantica aperta/compensata: letta nella vista (stesso campo di AUGBL), da provare su dati reali.
 - sy-datum nel package ABAP Cloud: ipotesi, lo dirà l'ATC sul package di destinazione.
 - abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati.
 - Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.

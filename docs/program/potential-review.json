@@ -1,0 +1,4094 @@
+{
+ "step": "CC_POTENTIAL_REVIEW",
+ "phase": "2 di 3 — revisione dell'architetto",
+ "author": "A-02 SAP Technical Architect (simulazione, sola lettura)",
+ "basis": "Letture S4H del 12/12/2026 (docs/program/research/review/summary.md e file grezzi), docs/program/research/researcher-CC_POTENTIAL_REVIEW.md, researcher-CR_DISCOVER.md, docs/program/estimate/, schede e registro; sorgenti in .nova-work/abap/; DDLS in docs/program/research/ddls/.",
+ "rules": "Livello dopo la revisione sempre A o B tranne il ritiro; TO_CONFIRM solo con un vuoto reale (campo mancante) o un livello di oggi D/Unknown; LOWERED mai sotto B. Le schede e i dossier NON sono stati scritti in questa fase: planCorrections e fieldMap sono la base per il loro aggiornamento.",
+ "counts": {
+  "units": 54,
+  "objects": 80,
+  "CONFIRMED": 27,
+  "LOWERED": 0,
+  "TO_CONFIRM": 17,
+  "RETIREMENT": 10
+ },
+ "countsByRoute": {
+  "A_RETAIN": {
+   "units": 4,
+   "objects": 14,
+   "low": 1.8,
+   "high": 5.7
+  },
+  "ANY_TO_RESEARCH": {
+   "units": 2,
+   "objects": 3,
+   "low": 5.25,
+   "high": 10.5
+  },
+  "ON_STACK_LEVEL_A": {
+   "units": 37,
+   "objects": 46,
+   "low": 88.6,
+   "high": 177.85
+  },
+  "ANY_TO_REMOVED": {
+   "units": 10,
+   "objects": 14,
+   "low": 0,
+   "high": 0
+  },
+  "MECHANICAL_REMEDIATION": {
+   "units": 1,
+   "objects": 3,
+   "low": 1,
+   "high": 2.5
+  }
+ },
+ "effortTotalPd": {
+  "low": 96.65,
+  "high": 196.55,
+  "low0": 101.95,
+  "high0": 206.9,
+  "source": "somma di effortLowPd/effortHighPd delle 54 schede docs/program/objects/*.json dopo il loro aggiornamento"
+ },
+ "registryStatusAfter": {
+  "NO_CHANGE": 20,
+  "TO_ADAPT": 43,
+  "(nessuno)": 17
+ },
+ "byArea": {
+  "Trasversale": {
+   "units": 3,
+   "A": 13,
+   "B": 0,
+   "ritiro": 0,
+   "uA": 3,
+   "uB": 0,
+   "uR": 0,
+   "low": 1.25,
+   "high": 4.5
+  },
+  "FI": {
+   "units": 11,
+   "A": 15,
+   "B": 0,
+   "ritiro": 0,
+   "uA": 11,
+   "uB": 0,
+   "uR": 0,
+   "low": 24.05,
+   "high": 50.35
+  },
+  "MM": {
+   "units": 11,
+   "A": 12,
+   "B": 0,
+   "ritiro": 1,
+   "uA": 10,
+   "uB": 0,
+   "uR": 1,
+   "low": 19.75,
+   "high": 38.75
+  },
+  "SD": {
+   "units": 19,
+   "A": 22,
+   "B": 0,
+   "ritiro": 1,
+   "uA": 18,
+   "uB": 0,
+   "uR": 1,
+   "low": 47.85,
+   "high": 94.45
+  },
+  "Strumenti Nova": {
+   "units": 2,
+   "A": 1,
+   "B": 3,
+   "ritiro": 0,
+   "uA": 1,
+   "uB": 1,
+   "uR": 0,
+   "low": 3.75,
+   "high": 8.5
+  },
+  "Obsoleto": {
+   "units": 8,
+   "A": 0,
+   "B": 0,
+   "ritiro": 12,
+   "uA": 0,
+   "uB": 0,
+   "uR": 8,
+   "low": 0,
+   "high": 0
+  }
+ },
+ "byPackageObjects": {
+  "ZNOVA": {
+   "A": 14,
+   "B": 0,
+   "ritiro": 0,
+   "total": 14
+  },
+  "ZNOVA_FI": {
+   "A": 15,
+   "B": 0,
+   "ritiro": 0,
+   "total": 15
+  },
+  "ZNOVA_MM": {
+   "A": 12,
+   "B": 0,
+   "ritiro": 1,
+   "total": 13
+  },
+  "ZNOVA_SD": {
+   "A": 21,
+   "B": 0,
+   "ritiro": 1,
+   "total": 22
+  },
+  "ZNOVA_TOOLS": {
+   "A": 1,
+   "B": 3,
+   "ritiro": 0,
+   "total": 4
+  },
+  "ZNOVA_OBSOLETE": {
+   "A": 0,
+   "B": 0,
+   "ritiro": 12,
+   "total": 12
+  }
+ },
+ "byPackageUnits": {
+  "ZNOVA": {
+   "units": 3,
+   "A": 3,
+   "B": 0,
+   "ritiro": 0,
+   "low": 1.25,
+   "high": 4.5,
+   "CONFIRMED": 1,
+   "TO_CONFIRM": 2,
+   "RETIREMENT": 0,
+   "LOWERED": 0
+  },
+  "ZNOVA_FI": {
+   "units": 11,
+   "A": 11,
+   "B": 0,
+   "ritiro": 0,
+   "low": 24.05,
+   "high": 50.35,
+   "CONFIRMED": 8,
+   "TO_CONFIRM": 3,
+   "RETIREMENT": 0,
+   "LOWERED": 0
+  },
+  "ZNOVA_MM": {
+   "units": 11,
+   "A": 10,
+   "B": 0,
+   "ritiro": 1,
+   "low": 19.75,
+   "high": 38.75,
+   "CONFIRMED": 6,
+   "TO_CONFIRM": 4,
+   "RETIREMENT": 1,
+   "LOWERED": 0
+  },
+  "ZNOVA_SD": {
+   "units": 19,
+   "A": 18,
+   "B": 0,
+   "ritiro": 1,
+   "low": 47.85,
+   "high": 94.45,
+   "CONFIRMED": 12,
+   "TO_CONFIRM": 6,
+   "RETIREMENT": 1,
+   "LOWERED": 0
+  },
+  "ZNOVA_TOOLS": {
+   "units": 2,
+   "A": 1,
+   "B": 1,
+   "ritiro": 0,
+   "low": 3.75,
+   "high": 8.5,
+   "CONFIRMED": 0,
+   "TO_CONFIRM": 2,
+   "RETIREMENT": 0,
+   "LOWERED": 0
+  },
+  "ZNOVA_OBSOLETE": {
+   "units": 8,
+   "A": 0,
+   "B": 0,
+   "ritiro": 8,
+   "low": 0,
+   "high": 0,
+   "CONFIRMED": 0,
+   "TO_CONFIRM": 0,
+   "RETIREMENT": 8,
+   "LOWERED": 0
+  }
+ },
+ "units": [
+  {
+   "unit": "ZCL_NOVA_LOGGER",
+   "package": "ZNOVA",
+   "area": "Trasversale",
+   "objects": [
+    "CLAS ZCL_NOVA_LOGGER",
+    "INTF ZIF_NOVA_LOGGER",
+    "TABL ZNOVA_RUNLOG",
+    "DTEL ZNOVA_RUN_ID",
+    "DTEL ZNOVA_RUN_STATUS",
+    "DOMA ZNOVA_RUN_STATUS"
+   ],
+   "levelToday": "A",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "A_RETAIN",
+   "routeBefore": "A_RETAIN",
+   "reason": "Classe, interfaccia, tabella e tipi propri usano solo API rilasciate (ATC Z_CLEAN_CORE 0 finding); nessuna dipendenza SAP da sostituire; serve solo la prova nel package cloud (D-ABAP-CLOUD-TARGET).",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 0.5,
+   "effortHighPd": 1,
+   "effortBeforeLowPd": 0.5,
+   "effortBeforeHighPd": 1,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Passi senza impegno: passo 1 (spostamento nel package cloud) 0,25-0,5 pd, passo 2 (sintassi e ATC cloud) 0,25-0,5 pd; totale invariato 0,5-1.",
+    "Codice: per utente e ora usare CL_ABAP_CONTEXT_INFO (C1 RELEASED, docs/program/research/review/API_STATE-CLAS-CL_ABAP_CONTEXT_INFO.json: get_user_technical_name, get_system_date/time) al posto di SY-UNAME/SY-UZEIT se la sintassi cloud li segnala; GET TIME STAMP resta.",
+    "Rischio di qualità (non Clean Core) da mantenere nei rischi: run id di 32 caratteri riempito da SY-UZEIT nel ripiego del costruttore; proporre CL_SYSTEM_UUID (C1 RELEASED, review/API_STATE-CLAS-CL_SYSTEM_UUID.json)."
+   ],
+   "fieldMap": [],
+   "levelTodayObjects": [
+    "CLAS ZCL_NOVA_LOGGER: A",
+    "INTF ZIF_NOVA_LOGGER: A",
+    "TABL ZNOVA_RUNLOG: A",
+    "DTEL ZNOVA_RUN_ID: A",
+    "DTEL ZNOVA_RUN_STATUS: A",
+    "DOMA ZNOVA_RUN_STATUS: A"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_MATNR18",
+   "package": "ZNOVA",
+   "area": "Trasversale",
+   "objects": [
+    "TTYP ZNOVA_TT_MATKEY",
+    "TABL ZNOVA_S_MATKEY",
+    "DOMA ZNOVA_MATNR18",
+    "DTEL ZNOVA_MATNR18",
+    "DOMA ZNOVA_DOC_KEY",
+    "DTEL ZNOVA_DOC_KEY"
+   ],
+   "levelToday": "A",
+   "levelProposed": "A",
+   "review": "TO_CONFIRM",
+   "levelAfter": "A",
+   "route": "A_RETAIN",
+   "routeBefore": "A_RETAIN",
+   "reason": "Tipi DDIC propri già A; il TTYP ZNOVA_TT_MATKEY non è misurabile dall'ATC (livello derivato). Il dominio MATNR sul sistema è CHAR 40 (review/DOMA-MATNR.txt, DTEL-MATNR.txt; MARA-MATNR TYPE matnr, TABL-MARA-grepMATNR.txt r.15): ZNOVA_MATNR18 (CHAR 18) e ZNOVA_DOC_KEY (dominio di 30 caratteri: la chiave WMS di oggi è 4+18 = 22; con MATNR a 40 sarebbe 44) non seguono il dominio; l'allargamento non cambia il livello Clean Core ma è un rischio funzionale (troncamento) deciso in D-MATNR-40.",
+   "toVerify": "Livello del TTYP ZNOVA_TT_MATKEY: controllo di sintassi nel package cloud (l'ATC non accetta TTYP). Lunghezza del numero materiale in uso (OMSL, non letta) per D-MATNR-40. Impegno: 0,25-0,5 pd per la prova; 1-2 pd in più se D-MATNR-40 sceglie l'allargamento (ZNOVA_PRCACHE con conversione della tabella).",
+   "singleCase": "",
+   "effortLowPd": 0.5,
+   "effortHighPd": 3,
+   "effortBeforeLowPd": 0.5,
+   "effortBeforeHighPd": 1,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Fatto nuovo: MATNR = CHAR 40 attivo sul sistema (review/DOMA-MATNR.txt, conversion exit MATN1): l'«allargamento non nel piano» va sostituito da un passo condizionato a D-MATNR-40.",
+    "Passi: 1 spostamento dei tipi nel package cloud 0,25-0,5 pd; 2 sintassi cloud del TTYP 0,25-0,5 pd; 3 (solo se D-MATNR-40 = WIDEN_TO_40) ZNOVA_MATNR18 → tipo dell'elemento I_Product-Product (40), ZNOVA_DOC_KEY allargata secondo l'accordo WMS, ZNOVA_PRCACHE con chiave allargata: impatto DDIC sul database (cambio di lunghezza di un campo chiave = conversione della tabella, skill invariante 15: ddic_database_handoff) 0-2 pd. Totale 0,5-3 pd.",
+    "Rischi: troncamento silenzioso dei numeri materiale oltre 18 caratteri in ZNOVA_PRCACHE, Z_NOVA_MM_MATNR_INPUT, ZCL_NOVA_MM_MATERIAL.BUILD_WMS_KEY; consumer WMS della chiave (accordo).",
+    "Test: materiale di 18 e di 40 caratteri attraverso la chiave WMS e la cache prezzi."
+   ],
+   "fieldMap": [],
+   "levelTodayObjects": [
+    "TTYP ZNOVA_TT_MATKEY: A",
+    "TABL ZNOVA_S_MATKEY: A",
+    "DOMA ZNOVA_MATNR18: A",
+    "DTEL ZNOVA_MATNR18: A",
+    "DOMA ZNOVA_DOC_KEY: A",
+    "DTEL ZNOVA_DOC_KEY: A"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "Z_CLEAN_CORE",
+   "package": "ZNOVA",
+   "area": "Trasversale",
+   "objects": [
+    "CHKV Z_CLEAN_CORE"
+   ],
+   "levelToday": "Unknown",
+   "levelProposed": "A",
+   "review": "TO_CONFIRM",
+   "levelAfter": "A",
+   "route": "ANY_TO_RESEARCH",
+   "routeBefore": "ANY_TO_RESEARCH",
+   "reason": "Variante ATC (CHKV): configurazione senza codice e senza API SAP usate; il livello A è quello di una configurazione, ma l'oggetto non è leggibile con SAPRead né controllabile con l'ATC (Unknown oggi).",
+   "toVerify": "Contenuto della variante e check attivi (lettura del Basis in transazione ATC/SCI) e coincidenza con ABAP_CLEAN_CORE_DEVELOPMENT; impegno 0,25-0,5 pd del Basis.",
+   "singleCase": "Resta caso singolo: nessuno strumento del programma (ARC-1) legge o misura un CHKV, quindi neppure dopo D-NOVA-TOOLS il programma la porta avanti da solo; la verifica è manuale del Basis.",
+   "effortLowPd": 0.25,
+   "effortHighPd": 0.5,
+   "effortBeforeLowPd": 0.25,
+   "effortBeforeHighPd": 0.5,
+   "planVerdict": "piano confermato",
+   "planCorrections": [],
+   "fieldMap": [],
+   "levelTodayObjects": [
+    "CHKV Z_CLEAN_CORE: Unknown"
+   ],
+   "confidence": "bassa"
+  },
+  {
+   "unit": "ZNOVA_FI_POSTING",
+   "package": "ZNOVA_FI",
+   "area": "FI",
+   "objects": [
+    "FUGR ZNOVA_FI_POSTING",
+    "TTYP ZNOVA_TT_ACCCR",
+    "TTYP ZNOVA_TT_ACCGL"
+   ],
+   "levelToday": "B (oggetti misti: B 1, Unknown 2; livello dell'unità = peggiore livello noto dei membri, regola di CR_DISCOVER)",
+   "levelProposed": "A",
+   "review": "TO_CONFIRM",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "BDEF I_JournalEntryTP (C1 RELEASED) letta: azione statica Post e funzione Validate con parametro D_JournalEntryPostParameter; la mappa BAPIACHE09/BAPIACGL09/BAPIACCR09 → Post/_GLItems/_CurrencyAmount è completa per i campi usati da conti G/L e importi (review/summary.md A1, DDLS-D_JOURNALENTRYPOST*.txt). Validate sostituisce BAPI_ACC_DOCUMENT_CHECK.",
+   "toVerify": "Vuoto reale: BAPIACHE09-OBJ_TYPE, OBJ_KEY, OBJ_SYS, ACC_PRINCIPLE (e FISC_YEAR, CLOSINGSTEP, FULFILLDATE) non hanno parametro in Post; EV_OBJ_KEY (AWKEY) cambia origine. Va verificato quali campi passa il chiamante (foglio di budget, fuori perimetro) e il remote enablement; impegno 0,5-1 pd (incluso nel passo 3).",
+   "singleCase": "",
+   "effortLowPd": 4,
+   "effortHighPd": 8.5,
+   "effortBeforeLowPd": 4.25,
+   "effortBeforeHighPd": 9,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Passo 1 «leggere la BDEF» fatto (review/BDEF-I_JOURNALENTRYTP.txt, BDEF-R_JOURNALENTRYTP.txt): resta la sola chiusura di D-WRITE-API, 0,25-0,5 pd.",
+    "Codice: non «CREATE» ma azione statica factory: MODIFY ENTITIES OF i_journalentrytp ENTITY journalentry EXECUTE post FROM lt_post (con %cid e %param di D_JournalEntryPostParameter, _GLItems e _CurrencyAmount); modalità di prova IV_TEST = funzione Validate, che come ogni function RAP si invoca con READ ENTITIES OF i_journalentrytp ENTITY journalentry EXECUTE validate FROM lt_validate RESULT DATA(lt_result) (forma EML da confermare in ADT), con lo stesso parametro D_JournalEntryPostParameter; sostituisce BAPI_ACC_DOCUMENT_CHECK: il gap «nessun equivalente» è chiuso.",
+    "Numerazione tardiva: la chiave (CompanyCode, FiscalYear, AccountingDocument; readonly:update) si ottiene dopo COMMIT ENTITIES con CONVERT KEY (pratica RAP, non letta: da verificare in ADT); EV_OBJ_KEY va ricostruita nel formato AWKEY di oggi (BELNR+BUKRS+GJAHR) e confrontata con il valore della BAPI.",
+    "Mappa campi completa in fieldMap (review/summary.md A1); BAPIACGL09-MATERIAL → Material TYPE matnr40.",
+    "TTYP ZNOVA_TT_ACCGL/ZNOVA_TT_ACCCR: sostituiti da TABLE FOR ACTION IMPORT i_journalentrytp~post; si cancellano col gruppo di funzioni dopo il passaggio dei chiamanti.",
+    "Test: stesso documento di accantonamento in Validate e in Post su sistema di sviluppo; confronto AWKEY, righe, importi, messaggi (reported/failed contro BAPIRET2).",
+    "Impegno: 0,25-0,5 + 3-5,5 + 0,5-2 + 0,25-0,5 = 4-8,5 pd (era 4,25-9). Rischio alto: regole di derivazione e controllo provabili solo a runtime."
+   ],
+   "fieldMap": [
+    {
+     "from": "BAPIACHE09-COMP_CODE",
+     "to": "Post.CompanyCode",
+     "status": "verificato",
+     "source": "review/DDLS-D_JOURNALENTRYPOSTPARAMETER.txt"
+    },
+    {
+     "from": "BAPIACHE09-DOC_DATE",
+     "to": "Post.DocumentDate",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACHE09-PSTNG_DATE",
+     "to": "Post.PostingDate",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACHE09-DOC_TYPE",
+     "to": "Post.AccountingDocumentType",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACHE09-HEADER_TXT",
+     "to": "Post.AccountingDocumentHeaderText",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACHE09-REF_DOC_NO",
+     "to": "Post.DocumentReferenceID",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACHE09-USERNAME",
+     "to": "Post.CreatedByUser",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACHE09-BUS_ACT",
+     "to": "Post.BusinessTransactionType",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACHE09-TRANS_DATE",
+     "to": "Post.ExchangeRateDate",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACHE09-FIS_PERIOD",
+     "to": "Post.PostingFiscalPeriod",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACHE09-VATDATE",
+     "to": "Post.TaxReportingDate",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACHE09-INVOICE_REC_DATE",
+     "to": "Post.InvoiceReceiptDate",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACHE09-TAX_CALC_DATE",
+     "to": "Post.TaxDeterminationDate",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACHE09-NEG_POSTNG",
+     "to": "Post.IsNegativePosting",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACHE09-LEDGER_GROUP",
+     "to": "Post.LedgerGroup",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACHE09-OBJ_TYPE/OBJ_KEY/OBJ_SYS",
+     "to": "— nessun parametro",
+     "status": "GAP",
+     "source": "review/summary.md A1"
+    },
+    {
+     "from": "BAPIACHE09-ACC_PRINCIPLE/CLOSINGSTEP/FULFILLDATE",
+     "to": "— nessun parametro",
+     "status": "GAP",
+     "source": "review/summary.md A1"
+    },
+    {
+     "from": "BAPIACHE09-FISC_YEAR",
+     "to": "derivato da PostingDate/PostingFiscalPeriod",
+     "status": "verificato (nessun parametro)",
+     "source": "review/summary.md A1"
+    },
+    {
+     "from": "BAPIACGL09-ITEMNO_ACC",
+     "to": "_GLItems.GLAccountLineItem",
+     "status": "verificato",
+     "source": "review/DDLS-D_JOURNALENTRYPOSTGLITEMP.txt"
+    },
+    {
+     "from": "BAPIACGL09-GL_ACCOUNT",
+     "to": "_GLItems.GLAccount",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACGL09-ITEM_TEXT",
+     "to": "_GLItems.DocumentItemText",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACGL09-ALLOC_NMBR",
+     "to": "_GLItems.AssignmentReference",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACGL09-COSTCENTER/PROFIT_CTR",
+     "to": "_GLItems.CostCenter/ProfitCenter",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACGL09-TAX_CODE/PLANT/QUANTITY/BASE_UOM",
+     "to": "_GLItems.TaxCode/Plant/Quantity/BaseUnit",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACGL09-ORDERID/WBS_ELEMENT/VALUE_DATE/FUNC_AREA",
+     "to": "_GLItems.OrderID/WBSElement/ValueDate/FunctionalArea",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACGL09-MATERIAL",
+     "to": "_GLItems.Material (matnr40)",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACCR09-ITEMNO_ACC",
+     "to": "_GLItems (riga padre) → _CurrencyAmount",
+     "status": "verificato",
+     "source": "review/DDLS-D_JOURNALENTRYPOSTCURRENCYAMTP.txt"
+    },
+    {
+     "from": "BAPIACCR09-CURR_TYPE",
+     "to": "_CurrencyAmount.CurrencyRole",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACCR09-CURRENCY",
+     "to": "_CurrencyAmount.Currency",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACCR09-AMT_DOCCUR",
+     "to": "_CurrencyAmount.JournalEntryItemAmount",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACCR09-EXCH_RATE",
+     "to": "_CurrencyAmount.ExchangeRate",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIACCR09-AMT_BASE/TAX_AMT/DISC_BASE",
+     "to": "_CurrencyAmount.TaxBaseAmount/TaxAmount/CashDiscountBaseAmount",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "IV_TEST (BAPI_ACC_DOCUMENT_CHECK)",
+     "to": "funzione Validate (READ ENTITIES … EXECUTE validate; forma da confermare in ADT)",
+     "status": "verificato",
+     "source": "review/BDEF-I_JOURNALENTRYTP.txt"
+    },
+    {
+     "from": "BAPI_TRANSACTION_COMMIT",
+     "to": "COMMIT ENTITIES",
+     "status": "pratica RAP, non letta",
+     "source": "—"
+    },
+    {
+     "from": "EV_OBJ_KEY (AWKEY)",
+     "to": "chiave tornata dopo COMMIT (CompanyCode+FiscalYear+AccountingDocument, late numbering)",
+     "status": "da ricostruire e confrontare",
+     "source": "review/summary.md A1"
+    }
+   ],
+   "levelTodayObjects": [
+    "FUGR ZNOVA_FI_POSTING: B",
+    "TTYP ZNOVA_TT_ACCCR: Unknown",
+    "TTYP ZNOVA_TT_ACCGL: Unknown"
+   ],
+   "confidence": "bassa"
+  },
+  {
+   "unit": "ZCL_NOVA_FI_CREDIT_EXPOSURE",
+   "package": "ZNOVA_FI",
+   "area": "FI",
+   "objects": [
+    "CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "TO_CONFIRM",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "Il limite ha un successore rilasciato (I_CreditManagementAccount.CustomerCreditLimitAmount, C1 RELEASED) e la vista legge UKMBP_CMS_SGM, cioè SAP Credit Management, sul sistema (review/DDLS-I_CREDITMANAGEMENTACCOUNT.txt); l'esposizione ha una vista rilasciata: I_CreditExposureItem (C1 RELEASED, ExposureAmount per CreditExposureCategory, review/DDLS-I_CREDITEXPOSUREITEM.txt r.29-44). Dipende solo da D-KNKK-CREDIT.",
+   "toVerify": "Vuoto reale: nessun elemento per SKFOR e SSOBL come importi singoli: sono categorie di esposizione (CreditExposureCategory, customizing UKMCOMM_TYPES non letto; I_CreditExposureCategory NOT_RELEASED); mappatura KUNNR → BusinessPartner e KKBER → CreditSegment (customizing non letto). Impegno 0,25-0,75 pd (passo 1).",
+   "singleCase": "",
+   "effortLowPd": 1.5,
+   "effortHighPd": 3.25,
+   "effortBeforeLowPd": 1.75,
+   "effortBeforeHighPd": 4,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Passo 1 «leggere le viste UKM di esposizione» fatto: la vista è I_CreditExposureItem (C1 RELEASED, review/API_STATE-DDLS-I_CREDITEXPOSUREITEM.json); I_CREDITEXPOSURETOTAL, I_CREDITMANAGEMENTITEM, I_BUSINESSPARTNERCREDITPROFILE, CL_UKM_CREDITEXPOSURE_* NOT_RELEASED. Resta: codici di categoria per crediti (SKFOR) e impegni speciali (SSOBL) con il credito, 0,25-0,75 pd.",
+    "Codice: rv_amount = I_CreditManagementAccount.CustomerCreditLimitAmount − SUM( I_CreditExposureItem.ExposureAmount ) WHERE BusinessPartner = <BP del cliente> AND CreditSegment = <segmento dell'area> AND CreditExposureCategory IN ( <categorie SKFOR, SSOBL> ); valuta: CreditSegmentCurrency contro Currency della riga di esposizione (conversione se diverse).",
+    "Rischio: KNKK in S/4HANA non è alimentata dalla gestione del credito (ipotesi, nota non letta): la classe oggi può restituire valori vecchi; il confronto del passo 2 va fatto contro UKM (transazione UKM_BP), non contro KNKK.",
+    "Impegno: 0,25-0,75 + 1-2 + 0,25-0,5 = 1,5-3,25 pd (era 1,75-4)."
+   ],
+   "fieldMap": [
+    {
+     "from": "KNKK-KUNNR",
+     "to": "I_CreditManagementAccount.BusinessPartner / I_CreditExposureItem.BusinessPartner",
+     "status": "elemento verificato; mappatura cliente → BP da confermare",
+     "source": "review/DDLS-I_CREDITMANAGEMENTACCOUNT.txt, DDLS-I_CREDITEXPOSUREITEM.txt r.29"
+    },
+    {
+     "from": "KNKK-KKBER",
+     "to": "…CreditSegment",
+     "status": "elemento verificato; mappatura area → segmento (customizing) da confermare",
+     "source": "idem r.31"
+    },
+    {
+     "from": "KNKK-KLIMK",
+     "to": "I_CreditManagementAccount.CustomerCreditLimitAmount",
+     "status": "verificato (credit_limit)",
+     "source": "review/DDLS-I_CREDITMANAGEMENTACCOUNT.txt"
+    },
+    {
+     "from": "KNKK-SKFOR",
+     "to": "SUM(I_CreditExposureItem.ExposureAmount) per CreditExposureCategory dei crediti",
+     "status": "elementi verificati (r.38, r.41); codice categoria GAP (customizing)",
+     "source": "review/DDLS-I_CREDITEXPOSUREITEM.txt"
+    },
+    {
+     "from": "KNKK-SSOBL",
+     "to": "SUM(ExposureAmount) per categoria impegni speciali",
+     "status": "idem",
+     "source": "idem"
+    },
+    {
+     "from": "valuta",
+     "to": "I_CreditManagementAccount.CreditSegmentCurrency / I_CreditExposureItem.Currency",
+     "status": "verificato",
+     "source": "idem r.44"
+    }
+   ],
+   "levelTodayObjects": [
+    "CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE: C"
+   ],
+   "confidence": "bassa"
+  },
+  {
+   "unit": "ZCL_NOVA_FI_CUSTOMER_ITEMS",
+   "package": "ZNOVA_FI",
+   "area": "FI",
+   "objects": [
+    "CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS",
+    "INTF ZIF_NOVA_FI_ITEMS"
+   ],
+   "levelToday": "C (oggetti misti: C 1, A 1; livello dell'unità = peggiore livello noto dei membri, regola di CR_DISCOVER)",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "I_OperationalAcctgDocItem (C1 RELEASED) legge P_BSEG_COM ed espone tutti i campi di BSID/BSAD usati, incluso il tipo conto (koart → FinancialAccountType, r.315) e il documento di compensazione (augbl → ClearingJournalEntry, r.304): nessun campo manca; la semantica aperta/compensata (augbl iniziale/valorizzato) è quella di BSID/BSAD e si prova con un test, non è un vuoto.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 1.3,
+   "effortHighPd": 2.6,
+   "effortBeforeLowPd": 1.3,
+   "effortBeforeHighPd": 2.6,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "ClearingAccountingDocument è DEPRECATO nella DDLS di I_OperationalAcctgDocItem (docs/program/research/ddls/I_OPERATIONALACCTGDOCITEM.asddls r.305-310, successore ClearingJournalEntry r.304, entrambi = augbl): il codice proposto va scritto con ClearingJournalEntry (= space per aperte, <> space per compensate).",
+    "Aggiungere FinancialAccountType = 'D' a entrambe le SELECT (BSID/BSAD contengono solo righe cliente; Customer è un campo di riga, r.436).",
+    "Test: confronto numero righe e somma DMBTR con BSID/BSAD su un cliente campione, dopo e prima di una compensazione.",
+    "targetStatus confirmed (prima to_confirm per la semantica)."
+   ],
+   "fieldMap": [
+    {
+     "from": "BSID/BSAD-BUKRS",
+     "to": "I_OperationalAcctgDocItem.CompanyCode",
+     "status": "verificato",
+     "source": "docs/program/research/ddls/I_OPERATIONALACCTGDOCITEM.asddls"
+    },
+    {
+     "from": "BSID/BSAD-KUNNR",
+     "to": "…Customer (r.436) + FinancialAccountType = 'D' (r.315)",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BSID/BSAD-BELNR/GJAHR/BUZEI",
+     "to": "…AccountingDocument/FiscalYear/AccountingDocumentItem",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BSID/BSAD-DMBTR",
+     "to": "…AbsoluteAmountInCoCodeCrcy",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BSID-AUGBL = space / BSAD-AUGBL <> space",
+     "to": "…ClearingJournalEntry (r.304; ClearingAccountingDocument deprecato r.305-310)",
+     "status": "verificato",
+     "source": "idem"
+    }
+   ],
+   "levelTodayObjects": [
+    "CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS: C",
+    "INTF ZIF_NOVA_FI_ITEMS: A"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZCL_NOVA_FI_GL_ACCOUNTS",
+   "package": "ZNOVA_FI",
+   "area": "FI",
+   "objects": [
+    "CLAS ZCL_NOVA_FI_GL_ACCOUNTS"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "SKB1 e SKAT hanno successori rilasciati con mappa interamente verificata (I_GLAccountInCompanyCode.IsOpenItemManaged, I_GLAccountText.GLAccountLongName) e quick fix ATC.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 0.95,
+   "effortHighPd": 1.9,
+   "effortBeforeLowPd": 0.95,
+   "effortBeforeHighPd": 1.9,
+   "planVerdict": "piano confermato",
+   "planCorrections": [],
+   "fieldMap": [
+    {
+     "from": "SKB1-BUKRS",
+     "to": "I_GLACCOUNTINCOMPANYCODE.CompanyCode",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_FI_GL_ACCOUNTS.json solution.fieldMap"
+    },
+    {
+     "from": "SKB1-SAKNR",
+     "to": "I_GLACCOUNTINCOMPANYCODE.GLAccount",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_FI_GL_ACCOUNTS.json solution.fieldMap"
+    },
+    {
+     "from": "SKB1-XOPVW",
+     "to": "I_GLACCOUNTINCOMPANYCODE.IsOpenItemManaged",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_FI_GL_ACCOUNTS.json solution.fieldMap"
+    },
+    {
+     "from": "SKAT-SPRAS",
+     "to": "I_GLACCOUNTTEXT.Language",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_FI_GL_ACCOUNTS.json solution.fieldMap"
+    },
+    {
+     "from": "SKAT-KTOPL",
+     "to": "I_GLACCOUNTTEXT.ChartOfAccounts",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_FI_GL_ACCOUNTS.json solution.fieldMap"
+    },
+    {
+     "from": "SKAT-SAKNR",
+     "to": "I_GLACCOUNTTEXT.GLAccount",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_FI_GL_ACCOUNTS.json solution.fieldMap"
+    },
+    {
+     "from": "SKAT-TXT50",
+     "to": "I_GLACCOUNTTEXT.GLAccountLongName",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_FI_GL_ACCOUNTS.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "CLAS ZCL_NOVA_FI_GL_ACCOUNTS: C"
+   ],
+   "confidence": "alta"
+  },
+  {
+   "unit": "ZCL_NOVA_FI_JOURNAL_READER",
+   "package": "ZNOVA_FI",
+   "area": "FI",
+   "objects": [
+    "CLAS ZCL_NOVA_FI_JOURNAL_READER"
+   ],
+   "levelToday": "A",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "A_RETAIN",
+   "routeBefore": "A_RETAIN",
+   "reason": "Legge solo I_JournalEntry (rilasciata), 0 finding ATC; resta la prova della language version nel package cloud.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 0.3,
+   "effortHighPd": 0.7,
+   "effortBeforeLowPd": 0.3,
+   "effortBeforeHighPd": 0.7,
+   "planVerdict": "piano confermato",
+   "planCorrections": [],
+   "fieldMap": [],
+   "levelTodayObjects": [
+    "CLAS ZCL_NOVA_FI_JOURNAL_READER: A"
+   ],
+   "confidence": "alta"
+  },
+  {
+   "unit": "ZNOVA_FI_DOC_REPORT",
+   "package": "ZNOVA_FI",
+   "area": "FI",
+   "objects": [
+    "PROG ZNOVA_FI_DOC_REPORT"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "BKPF e BSEG hanno successori rilasciati con mappa verificata (I_JournalEntry, I_OperationalAcctgDocItem); la UI WRITE diventa abap2UI5 (D-CLASSIC-REPORT-UI); F2217/F0717A restano l'alternativa standard da provare con l'utente.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 2.6,
+   "effortHighPd": 5.2,
+   "effortBeforeLowPd": 2.6,
+   "effortBeforeHighPd": 5.2,
+   "planVerdict": "piano confermato",
+   "planCorrections": [],
+   "fieldMap": [
+    {
+     "from": "BKPF-BUKRS",
+     "to": "I_JOURNALENTRY.CompanyCode",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_DOC_REPORT.json solution.fieldMap"
+    },
+    {
+     "from": "BKPF-BELNR",
+     "to": "I_JOURNALENTRY.AccountingDocument",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_DOC_REPORT.json solution.fieldMap"
+    },
+    {
+     "from": "BKPF-GJAHR",
+     "to": "I_JOURNALENTRY.FiscalYear",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_DOC_REPORT.json solution.fieldMap"
+    },
+    {
+     "from": "BKPF-BLART",
+     "to": "I_JOURNALENTRY.AccountingDocumentType",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_DOC_REPORT.json solution.fieldMap"
+    },
+    {
+     "from": "BKPF-BUDAT",
+     "to": "I_JOURNALENTRY.PostingDate",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_DOC_REPORT.json solution.fieldMap"
+    },
+    {
+     "from": "BKPF-WAERS",
+     "to": "I_JOURNALENTRY.TransactionCurrency",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_DOC_REPORT.json solution.fieldMap"
+    },
+    {
+     "from": "BSEG-BUKRS, BELNR, GJAHR",
+     "to": "I_OPERATIONALACCTGDOCITEM.CompanyCode, AccountingDocument, FiscalYear",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_DOC_REPORT.json solution.fieldMap"
+    },
+    {
+     "from": "BSEG-BUZEI",
+     "to": "I_OPERATIONALACCTGDOCITEM.AccountingDocumentItem",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_DOC_REPORT.json solution.fieldMap"
+    },
+    {
+     "from": "BSEG-KOART",
+     "to": "I_OPERATIONALACCTGDOCITEM.FinancialAccountType",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_DOC_REPORT.json solution.fieldMap"
+    },
+    {
+     "from": "BSEG-HKONT",
+     "to": "I_OPERATIONALACCTGDOCITEM.GLAccount",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_DOC_REPORT.json solution.fieldMap"
+    },
+    {
+     "from": "BSEG-SHKZG",
+     "to": "I_OPERATIONALACCTGDOCITEM.DebitCreditCode",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_DOC_REPORT.json solution.fieldMap"
+    },
+    {
+     "from": "BSEG-DMBTR",
+     "to": "I_OPERATIONALACCTGDOCITEM.AbsoluteAmountInCoCodeCrcy",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_DOC_REPORT.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_FI_DOC_REPORT: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_FI_DUNNING_NOTES",
+   "package": "ZNOVA_FI",
+   "area": "FI",
+   "objects": [
+    "PROG ZNOVA_FI_DUNNING_NOTES",
+    "PROG ZNOVA_FI_DUNNING_NOTES_TOP"
+   ],
+   "levelToday": "D",
+   "levelProposed": "A",
+   "review": "TO_CONFIRM",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ANY_TO_RESEARCH",
+   "reason": "Oggetto D che scrive (UPDATE BKPF-XBLNR): la scrittura rilasciata esiste: azione Change di I_JournalEntryTP (C1 RELEASED) con DocumentReferenceID : xblnr1, lo stesso tipo di gv_xblnr (review/DDLS-D_JOURNALENTRYCHANGEPARAMETER.txt r.8); la lettura BSID-MADAT ha LastDunningDate (r.487). Il caso singolo di CR_DISCOVER («nessuna API di scrittura verificata») è chiuso: dipende ora solo da D-WRITE-API, D-CLASSIC-REPORT-UI, D-ABAP-CLOUD-TARGET.",
+   "toVerify": "Restrizioni dinamiche di Change non leggibili (CL_FINS_JE_BDEF_IMPL): regole di modifica dei documenti (OB32) per XBLNR, periodo chiuso, autorizzazione F_BKPF_BUK; i documenti sono aperti (letti da BSID), quindi non compensati. Impegno 0,5-1 pd (prova su sviluppo). Livello di oggi D: rischio alto.",
+   "singleCase": "",
+   "effortLowPd": 4.3,
+   "effortHighPd": 9.6,
+   "effortBeforeLowPd": 4.8,
+   "effortBeforeHighPd": 10.6,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Passo 1 «ricerca della scrittura» chiuso dalla lettura: diventa prova di Change su un documento di sviluppo + controllo OB32 per XBLNR, 0,5-1 pd (era 1-2).",
+    "Codice passo 3: MODIFY ENTITIES OF i_journalentrytp ENTITY journalentry EXECUTE change FROM VALUE #( ( CompanyCode = … FiscalYear = … AccountingDocument = … %param-DocumentReferenceID = gv_xblnr ) ) (nome del componente %param da confermare in ADT) e COMMIT ENTITIES solo con p_upd = 'X' (senza p_upd: nessun MODIFY, come oggi).",
+    "Un documento ha più righe sollecitate: deduplicare per CompanyCode/FiscalYear/AccountingDocument prima di Change (oggi l'UPDATE ripetuto è innocuo, un'azione ripetuta no).",
+    "Lettura passo 2: I_OperationalAcctgDocItem WHERE CompanyCode = p_bukrs AND LastDunningDate = p_laufd AND FinancialAccountType = 'D' AND ClearingJournalEntry = space (ClearingAccountingDocument è DEPRECATO nella DDLS di I_Opera…).",
+    "Test: run con p_upd vuoto (nessuna modifica), run con p_upd su un documento di prova (XBLNR = DUN<data>), documento in periodo chiuso (errore atteso, messaggio in reported).",
+    "Impegno: 0,5-1 + 0,5-1 + 1,5-4 + 1,5-3 + 0,3-0,6 = 4,3-9,6 pd (era 4,8-10,6); rischio alto dichiarato."
+   ],
+   "fieldMap": [
+    {
+     "from": "BSID-BUKRS/BELNR/GJAHR",
+     "to": "I_OperationalAcctgDocItem.CompanyCode/AccountingDocument/FiscalYear",
+     "status": "verificato",
+     "source": "ddls/I_OPERATIONALACCTGDOCITEM.asddls"
+    },
+    {
+     "from": "BSID-MADAT",
+     "to": "…LastDunningDate",
+     "status": "verificato (r.487)",
+     "source": "idem; review/summary.md B2"
+    },
+    {
+     "from": "BSID (aperta, cliente)",
+     "to": "FinancialAccountType = 'D' AND ClearingJournalEntry = space",
+     "status": "verificato (r.304, r.315)",
+     "source": "idem"
+    },
+    {
+     "from": "BKPF-XBLNR (UPDATE)",
+     "to": "I_JournalEntryTP azione Change → DocumentReferenceID : xblnr1",
+     "status": "verificato (modificabile staticamente)",
+     "source": "review/DDLS-D_JOURNALENTRYCHANGEPARAMETER.txt r.8"
+    },
+    {
+     "from": "BKPF-BUKRS/BELNR/GJAHR (WHERE)",
+     "to": "chiave CompanyCode/AccountingDocument/FiscalYear",
+     "status": "verificato (readonly:update)",
+     "source": "review/BDEF-R_JOURNALENTRYTP.txt"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_FI_DUNNING_NOTES: D",
+    "PROG ZNOVA_FI_DUNNING_NOTES_TOP: D"
+   ],
+   "confidence": "bassa"
+  },
+  {
+   "unit": "ZNOVA_FI_OPEN_ITEMS",
+   "package": "ZNOVA_FI",
+   "area": "FI",
+   "objects": [
+    "PROG ZNOVA_FI_OPEN_ITEMS"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "BSIS ha il successore rilasciato I_OperationalAcctgDocItem con tutti i campi usati; BSIS = righe G/L non compensate (augbl iniziale) anche per i conti senza gestione partite aperte: nessun campo manca.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 2.3,
+   "effortHighPd": 4.3,
+   "effortBeforeLowPd": 2.3,
+   "effortBeforeHighPd": 4.3,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Togliere il join restrittivo con I_GLAccountInCompanyCode («solo conti a partite aperte»): BSIS contiene anche le righe dei conti non gestiti a partite aperte; filtro equivalente: FinancialAccountType = 'S' AND ClearingJournalEntry = space.",
+    "ClearingAccountingDocument è DEPRECATO nella DDLS di I_OperationalAcctgDocItem (docs/program/research/ddls/I_OPERATIONALACCTGDOCITEM.asddls r.305-310, successore ClearingJournalEntry r.304, entrambi = augbl): il codice proposto va scritto con ClearingJournalEntry.",
+    "Test: saldo e numero righe su p_hkont campione (un conto a partite aperte e uno no) contro BSIS.",
+    "targetStatus confirmed."
+   ],
+   "fieldMap": [
+    {
+     "from": "BSIS-BUKRS/HKONT",
+     "to": "I_OperationalAcctgDocItem.CompanyCode/GLAccount (r.434)",
+     "status": "verificato",
+     "source": "ddls/I_OPERATIONALACCTGDOCITEM.asddls"
+    },
+    {
+     "from": "BSIS-BELNR/GJAHR/BUZEI",
+     "to": "…AccountingDocument/FiscalYear/AccountingDocumentItem",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BSIS-BUDAT",
+     "to": "…PostingDate (r.688)",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BSIS-SHKZG",
+     "to": "…DebitCreditCode (r.321)",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BSIS-DMBTR",
+     "to": "…AbsoluteAmountInCoCodeCrcy",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BSIS (non compensata, G/L)",
+     "to": "FinancialAccountType = 'S' AND ClearingJournalEntry = space",
+     "status": "verificato (r.304, r.315)",
+     "source": "idem"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_FI_OPEN_ITEMS: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_FI_PAYMENT_LIST",
+   "package": "ZNOVA_FI",
+   "area": "FI",
+   "objects": [
+    "PROG ZNOVA_FI_PAYMENT_LIST"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "Native SQL su BKPF → ABAP SQL con GROUP BY su I_JournalEntry (C1 RELEASED); I_JournalEntry legge P_BKPF_COM senza filtro (ddls/I_JOURNALENTRY.asddls r.47): stesso insieme di documenti di BKPF (P_BKPF_COM non letta).",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 2,
+   "effortHighPd": 4.1,
+   "effortBeforeLowPd": 2,
+   "effortBeforeHighPd": 4.1,
+   "planVerdict": "piano confermato",
+   "planCorrections": [
+    "Aggiungere al test il confronto del conteggio per giorno con il report di oggi (documenti con AccountingDocumentCategory diverso da spazio inclusi)."
+   ],
+   "fieldMap": [
+    {
+     "from": "BKPF-BUKRS",
+     "to": "I_JOURNALENTRY.CompanyCode",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_PAYMENT_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "BKPF-BLART",
+     "to": "I_JOURNALENTRY.AccountingDocumentType",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_PAYMENT_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "BKPF-BUDAT",
+     "to": "I_JOURNALENTRY.PostingDate",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_PAYMENT_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "BKPF-MANDT (WHERE mandt = :sy-mandt)",
+     "to": "—",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_PAYMENT_LIST.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_FI_PAYMENT_LIST: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_FI_VENDOR_AGING",
+   "package": "ZNOVA_FI",
+   "area": "FI",
+   "objects": [
+    "PROG ZNOVA_FI_VENDOR_AGING"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "BSIK/BSAK → I_OperationalAcctgDocItem con tutti i campi usati (Supplier, DueCalculationBaseDate, CashDiscount1Days, ClearingDate, importi): nessun campo manca.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 2.8,
+   "effortHighPd": 5.6,
+   "effortBeforeLowPd": 2.8,
+   "effortBeforeHighPd": 5.6,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "ClearingAccountingDocument è DEPRECATO nella DDLS di I_OperationalAcctgDocItem (docs/program/research/ddls/I_OPERATIONALACCTGDOCITEM.asddls r.305-310, successore ClearingJournalEntry r.304, entrambi = augbl): il codice proposto va scritto con ClearingJournalEntry.",
+    "Filtro tipo conto: FinancialAccountType = 'K' al posto di «Supplier <> space» (BSIK contiene solo righe con KOART = K; il solo filtro su Supplier non lo garantisce: ipotesi).",
+    "Conteggio BSAK: FinancialAccountType = 'K' AND ClearingJournalEntry <> space AND ClearingDate >= sy-datum - 30.",
+    "targetStatus confirmed."
+   ],
+   "fieldMap": [
+    {
+     "from": "BSIK/BSAK-BUKRS",
+     "to": "I_OperationalAcctgDocItem.CompanyCode",
+     "status": "verificato",
+     "source": "ddls/I_OPERATIONALACCTGDOCITEM.asddls"
+    },
+    {
+     "from": "BSIK-LIFNR",
+     "to": "…Supplier (r.438) + FinancialAccountType = 'K'",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BSIK-ZFBDT",
+     "to": "…DueCalculationBaseDate (r.444)",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BSIK-ZBD1T",
+     "to": "…CashDiscount1Days (r.446)",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BSIK-DMBTR/SHKZG",
+     "to": "…AbsoluteAmountInCoCodeCrcy/DebitCreditCode",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BSAK-AUGDT",
+     "to": "…ClearingDate (r.290)",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "aperta/compensata",
+     "to": "ClearingJournalEntry = space / <> space",
+     "status": "verificato",
+     "source": "idem r.304"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_FI_VENDOR_AGING: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_FI_YEAR_END_CLOSE",
+   "package": "ZNOVA_FI",
+   "area": "FI",
+   "objects": [
+    "PROG ZNOVA_FI_YEAR_END_CLOSE"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "BKPF-BSTAT → I_JournalEntry.AccountingDocumentCategory (ddls/I_JOURNALENTRY.asddls r.164); la vista legge P_BKPF_COM senza WHERE (r.47), quindi espone anche i parcheggiati (BSTAT = V): nessun campo manca.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 2,
+   "effortHighPd": 4.6,
+   "effortBeforeLowPd": 2,
+   "effortBeforeHighPd": 4.6,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Il punto «la vista contiene i parcheggiati?» è chiuso dalla DDLS (nessun filtro su bstat, r.47 e r.164); resta un test su dati reali (P_BKPF_COM non letta). Il passo 1 resta 0,5-1,5 pd per il test.",
+    "targetStatus confirmed."
+   ],
+   "fieldMap": [
+    {
+     "from": "BKPF-BUKRS",
+     "to": "I_JOURNALENTRY.CompanyCode",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_YEAR_END_CLOSE.json solution.fieldMap"
+    },
+    {
+     "from": "BKPF-GJAHR",
+     "to": "I_JOURNALENTRY.FiscalYear",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_YEAR_END_CLOSE.json solution.fieldMap"
+    },
+    {
+     "from": "BKPF-BSTAT",
+     "to": "I_JOURNALENTRY.AccountingDocumentCategory",
+     "status": "verificato: bstat as AccountingDocumentCategory (r.164), vista su P_BKPF_COM senza filtro su bstat (r.47): i parcheggiati (V) sono inclusi; prova su dati nel test",
+     "source": "docs/program/research/ddls/I_JOURNALENTRY.asddls"
+    },
+    {
+     "from": "BKPF-BELNR",
+     "to": "I_JOURNALENTRY.AccountingDocument",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_YEAR_END_CLOSE.json solution.fieldMap"
+    },
+    {
+     "from": "BKPF-BLART",
+     "to": "I_JOURNALENTRY.AccountingDocumentType",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_YEAR_END_CLOSE.json solution.fieldMap"
+    },
+    {
+     "from": "BKPF-BLDAT",
+     "to": "I_JOURNALENTRY.DocumentDate",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_YEAR_END_CLOSE.json solution.fieldMap"
+    },
+    {
+     "from": "BKPF-USNAM",
+     "to": "I_JOURNALENTRY.AccountingDocCreatedByUser",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_FI_YEAR_END_CLOSE.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_FI_YEAR_END_CLOSE: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_MM_UTIL",
+   "package": "ZNOVA_MM",
+   "area": "MM",
+   "objects": [
+    "FUGR ZNOVA_MM_UTIL"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "TO_CONFIRM",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "MARA → I_Product e MARD → I_MaterialStock_2 rilasciate; la conversione MATN1 non ha un successore rilasciato letto.",
+   "toVerify": "Vuoto reale: CONVERSION_EXIT_MATN1_INPUT senza successore rilasciato letto (in ABAP Cloud: ALPHA = IN dei template di stringa copre solo il formato numerico con zeri iniziali, OMSL non letta); valori di InventoryStockType per LABST ('01') e INSME ('02') non letti; uscita EV_MATNR di 18 caratteri (D-MATNR-40); remote enablement dei moduli. Impegno 0,25-0,5 pd (incluso nel passo 3).",
+   "singleCase": "",
+   "effortLowPd": 1.5,
+   "effortHighPd": 3,
+   "effortBeforeLowPd": 1.5,
+   "effortBeforeHighPd": 3,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "I_MaterialStock è DEPRECATA, successore I_MaterialStock_2 (C1 RELEASED; review/DDLS-I_MATERIALSTOCK.txt r.24-25, API_STATE-DDLS-I_MATERIALSTOCK_2.json): il piano e la mappa vanno scritti su I_MaterialStock_2.",
+    "Filtro di MARD (solo stock proprio): InventorySpecialStockType = space oltre a InventoryStockType; LABST = '01', INSME = '02' (valori ipotesi, dominio non letto: test contro MARD).",
+    "Conversione: se OMSL è numerica con zeri iniziali, |{ iv_matnr ALPHA = IN }| sostituisce MATN1 al livello A; altrimenti wrapper isolato (A consumer + wrapper).",
+    "EV_MATNR: tipo dell'elemento I_Product-Product (40) se D-MATNR-40 sceglie l'allargamento."
+   ],
+   "fieldMap": [
+    {
+     "from": "MARA-MATNR",
+     "to": "I_Product.Product",
+     "status": "verificato",
+     "source": "docs/program/research/ddls/I_PRODUCT.asddls"
+    },
+    {
+     "from": "MARD-MATNR",
+     "to": "I_MaterialStock_2.Material",
+     "status": "verificato",
+     "source": "review/DDLS-I_MATERIALSTOCK_2.txt r.51"
+    },
+    {
+     "from": "MARD-WERKS",
+     "to": "I_MaterialStock_2.Plant",
+     "status": "verificato",
+     "source": "idem r.53"
+    },
+    {
+     "from": "MARD-LGORT",
+     "to": "I_MaterialStock_2.StorageLocation",
+     "status": "verificato",
+     "source": "idem r.55"
+    },
+    {
+     "from": "MARD-LABST",
+     "to": "SUM(MatlWrhsStkQtyInMatlBaseUnit) WHERE InventoryStockType = '01' AND InventorySpecialStockType = space",
+     "status": "elementi verificati; valori ipotesi",
+     "source": "idem r.67-69, r.88"
+    },
+    {
+     "from": "MARD-INSME",
+     "to": "idem con InventoryStockType = '02'",
+     "status": "elementi verificati; valore ipotesi",
+     "source": "idem"
+    },
+    {
+     "from": "CONVERSION_EXIT_MATN1_INPUT",
+     "to": "— nessun successore rilasciato letto (ALPHA = IN solo per numerico)",
+     "status": "GAP",
+     "source": "—"
+    }
+   ],
+   "levelTodayObjects": [
+    "FUGR ZNOVA_MM_UTIL: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZCL_NOVA_MM_MATERIAL",
+   "package": "ZNOVA_MM",
+   "area": "MM",
+   "objects": [
+    "CLAS ZCL_NOVA_MM_MATERIAL"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "MARA → I_Product con mappa verificata; il livello A non dipende dalla lunghezza della chiave WMS, che è un tema funzionale di D-MATNR-40.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 0.75,
+   "effortHighPd": 1.5,
+   "effortBeforeLowPd": 0.75,
+   "effortBeforeHighPd": 1.5,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Fatto nuovo: MATNR = CHAR 40 sul sistema (review/DOMA-MATNR.txt): la chiave WMS di 22 posizioni (4+18) tronca i numeri oltre 18; il formato si decide in D-MATNR-40 (dominio ZNOVA_DOC_KEY di 30 caratteri: 4+40 = 44 non ci sta).",
+    "Test: materiale di 40 caratteri in BUILD_WMS_KEY (atteso: errore esplicito o chiave nuova, non troncamento silenzioso)."
+   ],
+   "fieldMap": [
+    {
+     "from": "MARA-MTART",
+     "to": "I_PRODUCT.ProductType",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_MM_MATERIAL.json solution.fieldMap"
+    },
+    {
+     "from": "MARA-MATNR",
+     "to": "I_PRODUCT.Product",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_MM_MATERIAL.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "CLAS ZCL_NOVA_MM_MATERIAL: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZCL_NOVA_MM_PURCHASING",
+   "package": "ZNOVA_MM",
+   "area": "MM",
+   "objects": [
+    "CLAS ZCL_NOVA_MM_PURCHASING"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "EKKO → I_PurchaseOrderAPI01 (C0/C1 RELEASED) con mappa verificata; il filtro BSTYP = 'F' è già nella vista (R_PurchaseOrder: PurchasingDocumentCategory = 'F', review/DDLS-R_PURCHASEORDER.txt r.207).",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 0.75,
+   "effortHighPd": 1.5,
+   "effortBeforeLowPd": 0.75,
+   "effortBeforeHighPd": 1.5,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Gap «filtro BSTYP» chiuso: nessuna condizione sulla categoria nel codice nuovo (review/summary.md A5).",
+    "targetStatus confirmed."
+   ],
+   "fieldMap": [
+    {
+     "from": "EKKO-EBELN",
+     "to": "I_PURCHASEORDERAPI01.PurchaseOrder",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_MM_PURCHASING.json solution.fieldMap"
+    },
+    {
+     "from": "EKKO-LIFNR",
+     "to": "I_PURCHASEORDERAPI01.Supplier",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_MM_PURCHASING.json solution.fieldMap"
+    },
+    {
+     "from": "EKKO-BEDAT",
+     "to": "I_PURCHASEORDERAPI01.PurchaseOrderDate",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_MM_PURCHASING.json solution.fieldMap"
+    },
+    {
+     "from": "EKKO-LOEKZ",
+     "to": "I_PURCHASEORDERAPI01.PurchasingDocumentDeletionCode (alias PurchaseOrderDeletionCode)",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_MM_PURCHASING.json solution.fieldMap"
+    },
+    {
+     "from": "EKKO-BSTYP = 'F'",
+     "to": "filtro già nella vista: R_PurchaseOrder PurchasingDocumentCategory = 'F' (base di I_PurchaseOrderAPI01): nessuna condizione nel codice",
+     "status": "verificato",
+     "source": "review/DDLS-R_PURCHASEORDER.txt r.207; review/summary.md A5"
+    }
+   ],
+   "levelTodayObjects": [
+    "CLAS ZCL_NOVA_MM_PURCHASING: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZCL_NOVA_MM_STOCK",
+   "package": "ZNOVA_MM",
+   "area": "MM",
+   "objects": [
+    "CLAS ZCL_NOVA_MM_STOCK",
+    "INTF ZIF_NOVA_MM_STOCK"
+   ],
+   "levelToday": "C (oggetti misti: C 1, A 1; livello dell'unità = peggiore livello noto dei membri, regola di CR_DISCOVER)",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "MARD → I_MaterialStock_2 (C1 RELEASED) con Material, Plant, InventoryStockType, InventorySpecialStockType e MatlWrhsStkQtyInMatlBaseUnit: nessun campo manca; il valore del tipo stock si prova con un test.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 0.75,
+   "effortHighPd": 1.75,
+   "effortBeforeLowPd": 0.75,
+   "effortBeforeHighPd": 1.75,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "I_MaterialStock è DEPRECATA, successore I_MaterialStock_2 (C1 RELEASED; review/DDLS-I_MATERIALSTOCK.txt r.24-25, API_STATE-DDLS-I_MATERIALSTOCK_2.json): sostituire I_MaterialStock con I_MaterialStock_2 nel codice proposto.",
+    "Filtro: InventoryStockType = '01' AND InventorySpecialStockType = space (MARD = solo stock proprio; valori ipotesi, test contro MARD).",
+    "targetStatus confirmed."
+   ],
+   "fieldMap": [
+    {
+     "from": "MARD-WERKS",
+     "to": "I_MaterialStock_2.Plant",
+     "status": "verificato",
+     "source": "review/DDLS-I_MATERIALSTOCK_2.txt r.53"
+    },
+    {
+     "from": "MARD-MATNR",
+     "to": "I_MaterialStock_2.Material",
+     "status": "verificato",
+     "source": "idem r.51"
+    },
+    {
+     "from": "MARD-LABST",
+     "to": "SUM(MatlWrhsStkQtyInMatlBaseUnit) WHERE InventoryStockType = '01' AND InventorySpecialStockType = space",
+     "status": "elementi verificati; valori '01'/space ipotesi (assunzione CC_POTENTIAL_REVIEW, test contro MARD)",
+     "source": "idem r.67-69, r.88"
+    }
+   ],
+   "levelTodayObjects": [
+    "CLAS ZCL_NOVA_MM_STOCK: C",
+    "INTF ZIF_NOVA_MM_STOCK: A"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZCL_NOVA_MM_VALUATION",
+   "package": "ZNOVA_MM",
+   "area": "MM",
+   "objects": [
+    "CLAS ZCL_NOVA_MM_VALUATION"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "TO_CONFIRM",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "Correzione della lettura: in I_ProductValuation LBKUM e SALK3 sono commentati (non elementi) e la vista è DEPRECATA (successore I_ProductValuationBasic, senza quantità né valore) (review/DDLS-I_PRODUCTVALUATION.txt r.84, r.92). Strada A rilasciata: quantità da I_MaterialStock_2 (C1) e prezzo da I_InventoryPriceByKeyDate (C1 RELEASED; I_InvtryPrcBasicByKeyDate è NOT_RELEASED) per CostEstimate.",
+   "toVerify": "Vuoto reale: nessun elemento rilasciato per SALK3 (valore) e LBKUM (quantità valutata) come dato memorizzato; valore = Σ quantità × InventoryPrice / MaterialPriceUnitQty può differire da SALK3 (arrotondamenti, prezzo medio). Confronto con Finance su un'area campione: 0,5-1,5 pd.",
+   "singleCase": "",
+   "effortLowPd": 1.25,
+   "effortHighPd": 3,
+   "effortBeforeLowPd": 1,
+   "effortBeforeHighPd": 2.5,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "La SELECT su I_ProductValuation del piano non compila (TotalValStockQuantity e TotalValStockValue non esistono) ed è su una vista deprecata: sostituire.",
+    "Codice: SELECT FROM I_MaterialStock_2 AS s INNER JOIN I_InventoryPriceByKeyDate( P_CalendarDate = @sy-datum ) AS p ON p~CostEstimate = s~CostEstimate AND p~CurrencyRole = '10' FIELDS s~Material, p~ValuationArea, SUM( s~MatlWrhsStkQtyInMatlBaseUnit ), SUM( valore ) WHERE p~ValuationArea = @iv_bwkey GROUP BY … HAVING quantità <> 0 (CurrencyRole '10' come l'associazione della vista, r.83-84).",
+    "Mappa e test di riconciliazione con MBEW su un'area campione prima del rilascio.",
+    "Impegno: 0,75-1,5 + 0,5-1,5 = 1,25-3 pd (era 1-2,5)."
+   ],
+   "fieldMap": [
+    {
+     "from": "MBEW-MATNR",
+     "to": "I_InventoryPriceByKeyDate.Material / I_MaterialStock_2.Material",
+     "status": "verificato",
+     "source": "review/DDLS-I_INVENTORYPRICEBYKEYDATE.txt, DDLS-I_MATERIALSTOCK_2.txt"
+    },
+    {
+     "from": "MBEW-BWKEY",
+     "to": "I_InventoryPriceByKeyDate.ValuationArea",
+     "status": "verificato",
+     "source": "review/DDLS-I_INVENTORYPRICEBYKEYDATE.txt"
+    },
+    {
+     "from": "MBEW (segmento di valutazione)",
+     "to": "CostEstimate (join I_MaterialStock_2 ↔ I_InventoryPriceByKeyDate, CurrencyRole '10')",
+     "status": "verificato",
+     "source": "review/DDLS-I_MATERIALSTOCK_2.txt r.78-84"
+    },
+    {
+     "from": "MBEW-LBKUM",
+     "to": "SUM(I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit) per CostEstimate",
+     "status": "elemento verificato; equivalenza da provare",
+     "source": "review/DDLS-I_MATERIALSTOCK_2.txt r.88"
+    },
+    {
+     "from": "MBEW-SALK3",
+     "to": "Σ quantità × InventoryPrice / MaterialPriceUnitQty",
+     "status": "GAP (nessun elemento SALK3; valore calcolato)",
+     "source": "review/summary.md B13"
+    },
+    {
+     "from": "I_ProductValuation.TotalValStockQuantity/Value",
+     "to": "— non esistono (righe commentate), vista deprecata",
+     "status": "correzione",
+     "source": "review/DDLS-I_PRODUCTVALUATION.txt r.84, r.92"
+    }
+   ],
+   "levelTodayObjects": [
+    "CLAS ZCL_NOVA_MM_VALUATION: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_MM_GOODS_MVT_LIST",
+   "package": "ZNOVA_MM",
+   "area": "MM",
+   "objects": [
+    "PROG ZNOVA_MM_GOODS_MVT_LIST"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "MKPF/MSEG → I_MaterialDocumentHeader_2/I_MaterialDocumentItem_2 con mappa verificata; UI abap2UI5 dopo D-CLASSIC-REPORT-UI.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 2.5,
+   "effortHighPd": 4.5,
+   "effortBeforeLowPd": 2.5,
+   "effortBeforeHighPd": 4.5,
+   "planVerdict": "piano confermato",
+   "planCorrections": [],
+   "fieldMap": [
+    {
+     "from": "MKPF-MBLNR",
+     "to": "I_MATERIALDOCUMENTHEADER_2.MaterialDocument",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_GOODS_MVT_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "MKPF-MJAHR",
+     "to": "I_MATERIALDOCUMENTHEADER_2.MaterialDocumentYear",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_GOODS_MVT_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "MKPF-BUDAT",
+     "to": "I_MATERIALDOCUMENTHEADER_2.PostingDate",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_GOODS_MVT_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "MSEG-MBLNR",
+     "to": "I_MATERIALDOCUMENTITEM_2.MaterialDocument",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_GOODS_MVT_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "MSEG-MJAHR",
+     "to": "I_MATERIALDOCUMENTITEM_2.MaterialDocumentYear",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_GOODS_MVT_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "MSEG-ZEILE",
+     "to": "I_MATERIALDOCUMENTITEM_2.MaterialDocumentItem",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_GOODS_MVT_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "MSEG-MATNR",
+     "to": "I_MATERIALDOCUMENTITEM_2.Material",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_GOODS_MVT_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "MSEG-MENGE",
+     "to": "I_MATERIALDOCUMENTITEM_2.QuantityInBaseUnit",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_GOODS_MVT_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "MSEG-MEINS",
+     "to": "I_MATERIALDOCUMENTITEM_2.MaterialBaseUnit",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_GOODS_MVT_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "MSEG-WERKS",
+     "to": "I_MATERIALDOCUMENTITEM_2.Plant",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_GOODS_MVT_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "MSEG-BWART",
+     "to": "I_MATERIALDOCUMENTITEM_2.GoodsMovementType",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_GOODS_MVT_LIST.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_MM_GOODS_MVT_LIST: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_MM_INVENTORY_LIST",
+   "package": "ZNOVA_MM",
+   "area": "MM",
+   "objects": [
+    "PROG ZNOVA_MM_INVENTORY_LIST"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "MARA → I_Product con mappa verificata; UI abap2UI5 dopo D-CLASSIC-REPORT-UI.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 2.5,
+   "effortHighPd": 4.5,
+   "effortBeforeLowPd": 2.5,
+   "effortBeforeHighPd": 4.5,
+   "planVerdict": "piano confermato",
+   "planCorrections": [],
+   "fieldMap": [
+    {
+     "from": "MARA-MATKL",
+     "to": "I_PRODUCT.ProductGroup",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_INVENTORY_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "MARA-MATNR",
+     "to": "I_PRODUCT.Product",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_INVENTORY_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "MARA-MTART",
+     "to": "I_PRODUCT.ProductType",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_INVENTORY_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "MARA-LVORM",
+     "to": "I_PRODUCT.IsMarkedForDeletion",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_INVENTORY_LIST.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_MM_INVENTORY_LIST: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_MM_MASS_CHANGE",
+   "package": "ZNOVA_MM",
+   "area": "MM",
+   "objects": [
+    "PROG ZNOVA_MM_MASS_CHANGE",
+    "PROG ZNOVA_MM_MASS_CHANGE_TOP"
+   ],
+   "levelToday": "B",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "Il batch input MM02 cambia MARA-MATKL: la BDEF R_ProductTP (base di I_ProductTP_2, C1 RELEASED) non ha ProductGroup fra i readonly (review/BDEF-R_PRODUCTTP.txt r.70-80) e l'update è esposto: scrittura rilasciata al livello A, nessun campo manca. Rischio alto dichiarato (dato anagrafico, validazioni validateAll al salvataggio).",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 3,
+   "effortHighPd": 5.5,
+   "effortBeforeLowPd": 3.5,
+   "effortBeforeHighPd": 7,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Passo 3 «leggere la definizione di I_ProductTP_2» fatto: si toglie (era 0,5-1,5 pd); resta la scelta del ripiego B solo se il test fallisce.",
+    "Codice: MODIFY ENTITIES OF i_producttp_2 ENTITY product UPDATE FIELDS ( ProductGroup ) WITH VALUE #( ( Product = p_matnr ProductGroup = p_matkl ) ) FAILED … REPORTED …; COMMIT ENTITIES; p_test = 'X' → nessun MODIFY (come oggi).",
+    "BDEF managed with unmanaged save ed etag master LastChangeDateTime (review/BDEF-R_PRODUCTTP.txt r.1, r.61-83): verificare in ADT se l'EML locale richiede l'ETag.",
+    "Messaggi: REPORTED al posto di gt_messages di CALL TRANSACTION.",
+    "Impegno: 1,5-3 + 1,5-2,5 = 3-5,5 pd (era 3,5-7). targetStatus confirmed."
+   ],
+   "fieldMap": [
+    {
+     "from": "RMMG1-MATNR (P_MATNR)",
+     "to": "I_ProductTP_2.Product (chiave, readonly:update)",
+     "status": "verificato",
+     "source": "review/BDEF-R_PRODUCTTP.txt"
+    },
+    {
+     "from": "MARA-MATKL (P_MATKL)",
+     "to": "I_ProductTP_2.ProductGroup (modificabile)",
+     "status": "verificato",
+     "source": "review/DDLS-I_PRODUCTTP_2.txt r.41; BDEF-R_PRODUCTTP.txt r.70-80"
+    },
+    {
+     "from": "CALL TRANSACTION … MESSAGES INTO",
+     "to": "FAILED/REPORTED dell'EML",
+     "status": "pratica RAP",
+     "source": "—"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_MM_MASS_CHANGE: B",
+    "PROG ZNOVA_MM_MASS_CHANGE_TOP: B"
+   ],
+   "confidence": "bassa"
+  },
+  {
+   "unit": "ZNOVA_MM_MATERIAL_LABELS",
+   "package": "ZNOVA_MM",
+   "area": "MM",
+   "objects": [
+    "PROG ZNOVA_MM_MATERIAL_LABELS"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "TO_CONFIRM",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "MARD → I_ProductStorageLocationBasic (C0/C1 RELEASED) e MAKT → I_ProductText rilasciate; la stampa a colonne fisse non ha un'uscita rilasciata letta.",
+   "toVerify": "Vuoto reale: canale di stampa (oggi lista WRITE stampata) senza API di stampa rilasciata letta; elemento Language di I_ProductText non letto. Impegno 0,5-1 pd (passo 3).",
+   "singleCase": "",
+   "effortLowPd": 3,
+   "effortHighPd": 6,
+   "effortBeforeLowPd": 3,
+   "effortBeforeHighPd": 6,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "In I_ProductStorageLocationBasic l'associazione _Stock è DEPRECATA (successore _MaterialStock, review/summary.md B12): non usarla se serve la giacenza.",
+    "Fatto MATNR 40: la stampa taglia Product a 18 colonne: layout dell'etichetta da decidere con D-MATNR-40."
+   ],
+   "fieldMap": [
+    {
+     "from": "MARD-MATNR",
+     "to": "I_PRODUCTSTORAGELOCATIONBASIC.Product",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_MATERIAL_LABELS.json solution.fieldMap"
+    },
+    {
+     "from": "MARD-WERKS",
+     "to": "I_PRODUCTSTORAGELOCATIONBASIC.Plant",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_MATERIAL_LABELS.json solution.fieldMap"
+    },
+    {
+     "from": "MARD-LGORT",
+     "to": "I_PRODUCTSTORAGELOCATIONBASIC.StorageLocation",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_MATERIAL_LABELS.json solution.fieldMap"
+    },
+    {
+     "from": "MAKT-MATNR",
+     "to": "I_PRODUCTTEXT.Product",
+     "status": "chiave del JOIN; ipotesi per conoscenza del modello",
+     "source": "docs/program/objects/ZNOVA_MM_MATERIAL_LABELS.json solution.fieldMap"
+    },
+    {
+     "from": "MAKT-MAKTX",
+     "to": "I_PRODUCTTEXT.ProductDescription",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_MATERIAL_LABELS.json solution.fieldMap"
+    },
+    {
+     "from": "MAKT-SPRAS",
+     "to": "I_PRODUCTTEXT.Language",
+     "status": "ipotesi: elemento di lingua da confermare nella vista",
+     "source": "docs/program/objects/ZNOVA_MM_MATERIAL_LABELS.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_MM_MATERIAL_LABELS: C"
+   ],
+   "confidence": "bassa"
+  },
+  {
+   "unit": "ZNOVA_MM_MVT_TEXT_FIX",
+   "package": "ZNOVA_MM",
+   "area": "MM",
+   "objects": [
+    "PROG ZNOVA_MM_MVT_TEXT_FIX"
+   ],
+   "levelToday": "D",
+   "levelProposed": "ritiro",
+   "review": "RETIREMENT",
+   "levelAfter": null,
+   "route": "ANY_TO_REMOVED",
+   "routeBefore": "ANY_TO_REMOVED",
+   "reason": "Ritiro: candidato al decommissioning (correttivo una tantum del 2011 dichiarato dal sorgente). Se l'uso fosse confermato: MSEG-SGTXT → MaterialDocumentItemText di I_MaterialDocumentTP non è readonly (review/BDEF-R_MATERIALDOCUMENTTP.txt r.90-109, 162), ma Edit su un documento contabilizzato non è verificato.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 0,
+   "effortHighPd": 0,
+   "effortBeforeLowPd": 0,
+   "effortBeforeHighPd": 0,
+   "planVerdict": "piano confermato",
+   "planCorrections": [
+    "Nel dossier: la scrittura rilasciata esiste staticamente (update con features/precheck su bozza); resta non verificato Edit su documento registrato (review/summary.md B4)."
+   ],
+   "fieldMap": [
+    {
+     "from": "MSEG-MBLNR",
+     "to": "I_MATERIALDOCUMENTITEM_2.MaterialDocument",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_MVT_TEXT_FIX.json solution.fieldMap"
+    },
+    {
+     "from": "MSEG-MJAHR",
+     "to": "I_MATERIALDOCUMENTITEM_2.MaterialDocumentYear",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_MM_MVT_TEXT_FIX.json solution.fieldMap"
+    },
+    {
+     "from": "MSEG-SGTXT",
+     "to": "I_MATERIALDOCUMENTITEM_2.MaterialDocumentItemText",
+     "status": "verificato in lettura; le viste CDS non scrivono: nessun elemento di scrittura (gap)",
+     "source": "docs/program/objects/ZNOVA_MM_MVT_TEXT_FIX.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_MM_MVT_TEXT_FIX: D"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_MM_PO_UPLOAD",
+   "package": "ZNOVA_MM",
+   "area": "MM",
+   "objects": [
+    "PROG ZNOVA_MM_PO_UPLOAD"
+   ],
+   "levelToday": "B",
+   "levelProposed": "A",
+   "review": "TO_CONFIRM",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "BAPI_PO_CHANGE → I_PurchaseOrderTP_2 (C1 RELEASED): ScheduleLineDeliveryDate (eindt) è modificabile, chiavi PurchaseOrder/PurchaseOrderItem/ScheduleLine, mapping sulle stesse strutture BAPIMEPOSCHEDULE/X (review/BDEF-R_PURCHASEORDERTP.txt r.625-672).",
+   "toVerify": "Vuoto reale: TESTRUN senza parametro nel BO (simulazione = MODIFY senza COMMIT + ROLLBACK ENTITIES, da provare a runtime); GUI_UPLOAD senza successore (file da abap2UI5). Impegno 0,25-0,5 pd.",
+   "singleCase": "",
+   "effortLowPd": 3.75,
+   "effortHighPd": 7.5,
+   "effortBeforeLowPd": 4,
+   "effortBeforeHighPd": 8.5,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Passo 3 «leggere la definizione» fatto: diventa prova a runtime della simulazione, 0,25-0,5 pd (era 0,5-1,5).",
+    "Codice: MODIFY ENTITIES OF i_purchaseordertp_2 ENTITY purchaseorderschedulelinetp (nome dell'entità da confermare in ADT) UPDATE FIELDS ( ScheduleLineDeliveryDate ) WITH VALUE #( ( PurchaseOrder = ebeln PurchaseOrderItem = ebelp ScheduleLine = '0001' ScheduleLineDeliveryDate = CONV d( eindt ) ) ); p_test = 'X' → ROLLBACK ENTITIES, altrimenti COMMIT ENTITIES.",
+    "TY_LINE-MATNR (C 18) è solo stampato: con MATNR 40 il campo del file va allargato o tolto (D-MATNR-40).",
+    "Impegno: 2-4 + 1,5-3 + 0,25-0,5 = 3,75-7,5 pd (era 4-8,5)."
+   ],
+   "fieldMap": [
+    {
+     "from": "BAPI_PO_CHANGE-PURCHASEORDER",
+     "to": "I_PurchaseOrderTP_2.PurchaseOrder (chiave)",
+     "status": "verificato",
+     "source": "review/BDEF-R_PURCHASEORDERTP.txt"
+    },
+    {
+     "from": "BAPIMEPOSCHEDULE-PO_ITEM",
+     "to": "PurchaseOrderItem (chiave, readonly:update)",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIMEPOSCHEDULE-SCHED_LINE",
+     "to": "ScheduleLine (chiave, mapping etenr)",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPIMEPOSCHEDULE-DELIVERY_DATE",
+     "to": "ScheduleLineDeliveryDate (mapping eindt, modificabile)",
+     "status": "verificato",
+     "source": "idem r.633-640"
+    },
+    {
+     "from": "BAPIMEPOSCHEDULX",
+     "to": "%control dell'EML",
+     "status": "verificato (mapping for meposchedule control meposchedulex)",
+     "source": "idem"
+    },
+    {
+     "from": "TESTRUN",
+     "to": "— nessun parametro",
+     "status": "GAP",
+     "source": "review/summary.md A5"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_MM_PO_UPLOAD: B"
+   ],
+   "confidence": "bassa"
+  },
+  {
+   "unit": "ZNOVA_SD_BILLING_RUN",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "PROG ZNOVA_SD_BILLING_RUN",
+    "PROG ZNOVA_SD_BILLING_RUN_F01"
+   ],
+   "levelToday": "D",
+   "levelProposed": "A",
+   "review": "TO_CONFIRM",
+   "levelAfter": "A",
+   "route": "ANY_TO_RESEARCH",
+   "routeBefore": "ANY_TO_RESEARCH",
+   "reason": "Oggetto D che scrive VBRK-ZUONR: la scrittura rilasciata I_BillingDocumentTP (C1 RELEASED) NON copre il campo: AssignmentReference è nell'elenco field(readonly) di R_BillingDocumentTP (review/BDEF-R_BILLINGDOCUMENTTP.txt r.99-109) e nessuna azione lo espone (D_BillgDocCrteFrmSDDocP, D_BillgDocCrteCanclnDocP). Nessuna BAPI rilasciata cambia VBRK-ZUONR. Change di I_JournalEntryTP cambia BSEG-ZUONR, non VBRK (non equivalente). Strada A: assegnare ZUONR alla creazione della fattura con un punto di estensione rilasciato della fatturazione (non verificato) o con il customizing standard del tipo fattura.",
+   "toVerify": "Vuoto reale: campo VBRK-ZUONR (AssignmentReference) non modificabile con API rilasciate dopo la creazione; esistenza e rilascio on-premise 2025 di un BAdI della fatturazione che imposti AssignmentReference alla creazione (ricercatore: BADI_SD_BILLING non trovato). Impegno della verifica 0,5-1 pd.",
+   "singleCase": "Resta caso singolo: neppure dopo D-WRITE-API il programma sa portarla avanti, perché il campo è readonly nel BO rilasciato e la scelta (determinazione alla creazione con BAdI o customizing, o spostare il riferimento sulla riga contabile) cambia il processo di fatturazione ed è propria di questa unità (SD e contabilità clienti).",
+   "effortLowPd": 5,
+   "effortHighPd": 10,
+   "effortBeforeLowPd": 5,
+   "effortBeforeHighPd": 10,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Passo 3 «EML su I_BillingDocumentTP per AssignmentReference» non realizzabile: AssignmentReference readonly (review/BDEF-R_BILLINGDOCUMENTTP.txt r.99-109): sostituire con «determinazione di ZUONR = VKORG+VBELN alla creazione della fattura» con punto di estensione rilasciato o customizing del tipo fattura (opzione standard da verificare con SD).",
+    "Mappa di lettura confermata su I_BillingDocument (FKDAT, VKORG, FKSTO, ZUONR).",
+    "Opzioni da riportare nel dossier: (a) determinazione alla creazione (A, rilascio del BAdI da verificare); (b) Change di I_JournalEntryTP su _APARItems.AssignmentReference (A, non equivalente: cambia BSEG non VBRK); (c) back to standard: opzione standard di assegnazione del tipo fattura se il business accetta un altro formato.",
+    "Le fatture già create non si possono riallineare con API rilasciate: dichiararlo nei rischi.",
+    "Impegno per passo: 1 ricerca BAdI/customizing 0,5-1; 2 lettura I_BillingDocument 0,5-1; 3 determinazione alla creazione 2-4; 4 abap2UI5 elenco/log 1,5-3; 5 parallelo e dismissione 0,5-1 (totale 5-10, invariato)."
+   ],
+   "fieldMap": [
+    {
+     "from": "VBRK-VBELN",
+     "to": "I_BillingDocument.BillingDocument",
+     "status": "verificato",
+     "source": "docs/program/research/ddls/I_BILLINGDOCUMENT.asddls"
+    },
+    {
+     "from": "VBRK-FKDAT",
+     "to": "…BillingDocumentDate",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "VBRK-VKORG",
+     "to": "…SalesOrganization",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "VBRK-FKSTO",
+     "to": "…BillingDocumentIsCancelled",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "VBRK-ZUONR (lettura)",
+     "to": "…AssignmentReference",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "VBRK-ZUONR (UPDATE)",
+     "to": "I_BillingDocumentTP.AssignmentReference",
+     "status": "GAP: field(readonly)",
+     "source": "review/BDEF-R_BILLINGDOCUMENTTP.txt r.99-109"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_SD_BILLING_RUN: D",
+    "PROG ZNOVA_SD_BILLING_RUN_F01: D"
+   ],
+   "confidence": "bassa"
+  },
+  {
+   "unit": "ZNOVA_SD_CREDIT_CHECK",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "PROG ZNOVA_SD_CREDIT_CHECK"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "TO_CONFIRM",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "Limite → I_CreditManagementAccount (C1, legge UKM sul sistema); esposizione → I_CreditExposureItem (C1 RELEASED) per categoria; job notturno → application job (CL_APJ_RT_API C1, IF_APJ_RT_RUN raccomandata) con log BALI (CL_BALI_LOG C1). Dipende solo da D-KNKK-CREDIT.",
+   "toVerify": "Vuoto reale: SKFOR, SSOBL, SAUFT non sono elementi ma categorie di esposizione (codici in UKMCOMM_TYPES, non letti); mappatura KUNNR → BP e KKBER → CreditSegment. Impegno 0,5-1 pd (passo 1).",
+   "singleCase": "",
+   "effortLowPd": 3.5,
+   "effortHighPd": 7,
+   "effortBeforeLowPd": 4,
+   "effortBeforeHighPd": 8,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Togliere il passo 2 «wrapper tempificato su KNKK» (strada C, e KNKK non è la fonte del credito in S/4HANA: ipotesi): la lettura va su I_CreditManagementAccount + I_CreditExposureItem.",
+    "Codice: lv_used = SUM( ExposureAmount ) FROM I_CreditExposureItem WHERE CreditSegment = <segmento di p_kkber> GROUP BY BusinessPartner (categorie SKFOR+SSOBL+SAUFT = tutte le categorie rilevanti per il limite); lv_pct = lv_used * 100 / CustomerCreditLimitAmount.",
+    "Job: classe con IF_APJ_DT_EXEC_OBJECT/IF_APJ_RT_EXEC_OBJECT o IF_APJ_RT_RUN (SAP Help BTP, ricercatore) + job catalog e template (oggetti SAJC/SAJT); log con CL_BALI_LOG al posto di WRITE.",
+    "Impegno per passo: 1 decisione e categorie 0,5-1; 2 classe dati 1-2; 3 application job e log 1,5-3; 4 parallelo e dismissione 0,5-1 = 3,5-7 pd (era 4-8)."
+   ],
+   "fieldMap": [
+    {
+     "from": "KNKK-KUNNR",
+     "to": "I_CreditManagementAccount.BusinessPartner",
+     "status": "elemento verificato; mappatura da confermare",
+     "source": "review/DDLS-I_CREDITMANAGEMENTACCOUNT.txt"
+    },
+    {
+     "from": "KNKK-KKBER",
+     "to": "…CreditSegment",
+     "status": "elemento verificato; mappatura da confermare",
+     "source": "idem"
+    },
+    {
+     "from": "KNKK-KLIMK",
+     "to": "…CustomerCreditLimitAmount",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "KNKK-SKFOR + SSOBL + SAUFT",
+     "to": "SUM(I_CreditExposureItem.ExposureAmount) per CreditExposureCategory",
+     "status": "elementi verificati; codici di categoria GAP",
+     "source": "review/DDLS-I_CREDITEXPOSUREITEM.txt r.38, r.41"
+    },
+    {
+     "from": "WRITE (lista)",
+     "to": "CL_BALI_LOG / IF_BALI_LOG (C1 RELEASED)",
+     "status": "verificato",
+     "source": "review/API_STATE-CLAS-CL_BALI_LOG.json"
+    },
+    {
+     "from": "job notturno (SM36)",
+     "to": "CL_APJ_RT_API + job template",
+     "status": "verificato (C1), template da creare",
+     "source": "review/CLAS-CL_APJ_RT_API-lines440-500.txt"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_SD_CREDIT_CHECK: C"
+   ],
+   "confidence": "bassa"
+  },
+  {
+   "unit": "ZNOVA_SD_DELIVERY_DUE",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "PROG ZNOVA_SD_DELIVERY_DUE"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "VBAP+VBUP → una SELECT su I_SalesDocumentItem (DeliveryStatus = vbap.lfsta): mappa interamente verificata.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 2,
+   "effortHighPd": 4,
+   "effortBeforeLowPd": 2,
+   "effortBeforeHighPd": 4,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Impegno per passo (oggi solo il totale): 1 SELECT 0,5-1; 2 abap2UI5 1-2; 3 parallelo 0,5-1."
+   ],
+   "fieldMap": [
+    {
+     "from": "VBAP-VBELN",
+     "to": "I_SalesDocumentItem.SalesDocument",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_DELIVERY_DUE.json solution.fieldMap"
+    },
+    {
+     "from": "VBAP-POSNR",
+     "to": "I_SalesDocumentItem.SalesDocumentItem",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_DELIVERY_DUE.json solution.fieldMap"
+    },
+    {
+     "from": "VBAP-MATNR",
+     "to": "I_SalesDocumentItem.Material",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_DELIVERY_DUE.json solution.fieldMap"
+    },
+    {
+     "from": "VBAP-KWMENG",
+     "to": "I_SalesDocumentItem.OrderQuantity",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_DELIVERY_DUE.json solution.fieldMap"
+    },
+    {
+     "from": "VBAP-VRKME",
+     "to": "I_SalesDocumentItem.OrderQuantityUnit",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_DELIVERY_DUE.json solution.fieldMap"
+    },
+    {
+     "from": "VBAP-WERKS",
+     "to": "I_SalesDocumentItem.Plant",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_DELIVERY_DUE.json solution.fieldMap"
+    },
+    {
+     "from": "VBAP-ABGRU",
+     "to": "I_SalesDocumentItem.SalesDocumentRjcnReason",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_DELIVERY_DUE.json solution.fieldMap"
+    },
+    {
+     "from": "VBUP-VBELN",
+     "to": "I_SalesDocumentItem.SalesDocument",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_DELIVERY_DUE.json solution.fieldMap"
+    },
+    {
+     "from": "VBUP-POSNR",
+     "to": "I_SalesDocumentItem.SalesDocumentItem",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_DELIVERY_DUE.json solution.fieldMap"
+    },
+    {
+     "from": "VBUP-LFSTA",
+     "to": "I_SalesDocumentItem.DeliveryStatus",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_DELIVERY_DUE.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_SD_DELIVERY_DUE: C"
+   ],
+   "confidence": "alta"
+  },
+  {
+   "unit": "ZNOVA_SD_ORDER_ENTRY",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "PROG ZNOVA_SD_ORDER_ENTRY"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "VBAK → I_SalesDocument per i tre campi letti; il dynpro 100 diventa abap2UI5.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 1.9,
+   "effortHighPd": 3.5,
+   "effortBeforeLowPd": 1.9,
+   "effortBeforeHighPd": 3.5,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Programma letto con gli include (review/PROG-ZNOVA_SD_ORDER_ENTRY-expanded.txt): CALL SCREEN 100, STATUS_0100 con SELECT SINGLE kunnr netwr waerk FROM vbak; campi della schermata = gv_vbeln, gv_kunnr, gv_netwr, gv_waerk. Il passo 1 si riduce al solo layout (SAPRead non legge i dynpro).",
+    "Impegno per passo: 1 0,4-0,75; 2 0,25-0,5; 3 1-1,75; 4 0,25-0,5."
+   ],
+   "fieldMap": [
+    {
+     "from": "VBAK-VBELN",
+     "to": "I_SalesDocument.SalesDocument",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_ENTRY.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-KUNNR",
+     "to": "I_SalesDocument.SoldToParty",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_ENTRY.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-NETWR",
+     "to": "I_SalesDocument.TotalNetAmount",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_ENTRY.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-WAERK",
+     "to": "I_SalesDocument.TransactionCurrency",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_ENTRY.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_SD_ORDER_ENTRY: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_SD_ORDER_MONITOR",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "PROG ZNOVA_SD_ORDER_MONITOR"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "KNA1+VBAK → I_SalesDocument con join a I_Customer; ALV → abap2UI5: mappa verificata.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 2.7,
+   "effortHighPd": 4.7,
+   "effortBeforeLowPd": 2.7,
+   "effortBeforeHighPd": 4.7,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Impegno per passo: 1 0,7-1,2; 2 1,5-2,5; 3 0,5-1."
+   ],
+   "fieldMap": [
+    {
+     "from": "KNA1-KUNNR",
+     "to": "I_Customer.Customer",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_MONITOR.json solution.fieldMap"
+    },
+    {
+     "from": "KNA1-NAME1",
+     "to": "I_Customer.OrganizationBPName1",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_MONITOR.json solution.fieldMap"
+    },
+    {
+     "from": "KNA1-LOEVM",
+     "to": "I_Customer.DeletionIndicator",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_MONITOR.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-KUNNR",
+     "to": "I_SalesDocument.SoldToParty",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_MONITOR.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-NETWR",
+     "to": "I_SalesDocument.TotalNetAmount",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_MONITOR.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-WAERK",
+     "to": "I_SalesDocument.TransactionCurrency",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_MONITOR.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-ERDAT",
+     "to": "I_SalesDocument.CreationDate",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_MONITOR.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-VKORG",
+     "to": "I_SalesDocument.SalesOrganization",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_MONITOR.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_SD_ORDER_MONITOR: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_SD_ORDER_STATUS",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "PROG ZNOVA_SD_ORDER_STATUS"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "VBAK/VBUK/VBUP → I_SalesDocument e I_SalesDocumentItem (stati nelle tabelle di testata e posizione): mappa verificata.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 2.5,
+   "effortHighPd": 4.5,
+   "effortBeforeLowPd": 2.5,
+   "effortBeforeHighPd": 4.5,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Impegno per passo: 1 0,5-1; 2 1,5-2,5; 3 0,5-1."
+   ],
+   "fieldMap": [
+    {
+     "from": "VBAK-VBELN",
+     "to": "I_SalesDocument.SalesDocument",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_STATUS.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-ERDAT",
+     "to": "I_SalesDocument.CreationDate",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_STATUS.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-KUNNR",
+     "to": "I_SalesDocument.SoldToParty",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_STATUS.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-VKORG",
+     "to": "I_SalesDocument.SalesOrganization",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_STATUS.json solution.fieldMap"
+    },
+    {
+     "from": "VBUK-VBELN",
+     "to": "I_SalesDocument.SalesDocument",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_STATUS.json solution.fieldMap"
+    },
+    {
+     "from": "VBUK-GBSTK",
+     "to": "I_SalesDocument.OverallSDProcessStatus",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_STATUS.json solution.fieldMap"
+    },
+    {
+     "from": "VBUK-LFSTK",
+     "to": "I_SalesDocument.OverallDeliveryStatus",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_STATUS.json solution.fieldMap"
+    },
+    {
+     "from": "VBUP-VBELN",
+     "to": "I_SalesDocumentItem.SalesDocument",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_STATUS.json solution.fieldMap"
+    },
+    {
+     "from": "VBUP-POSNR",
+     "to": "I_SalesDocumentItem.SalesDocumentItem",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_STATUS.json solution.fieldMap"
+    },
+    {
+     "from": "VBUP-GBSTA",
+     "to": "I_SalesDocumentItem.SDProcessStatus",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_ORDER_STATUS.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_SD_ORDER_STATUS: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_SD_ORDER_UPLOAD",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "PROG ZNOVA_SD_ORDER_UPLOAD"
+   ],
+   "levelToday": "B",
+   "levelProposed": "A",
+   "review": "TO_CONFIRM",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "BAPI_SALESORDER_CREATEFROMDAT2 → I_SalesOrderTP (BDEF C0/C1 RELEASED): tutti i campi del file sono creabili (SalesOrderType mandatory:create, SalesOrganization, DistributionChannel, OrganizationDivision, SoldToParty, Product, RequestedQuantity/ScheduleLineOrderQuantity) (review/BDEF-R_SALESORDERTP.txt r.148-460).",
+   "toVerify": "Vuoto reale: TESTRUN senza parametro (simulazione = MODIFY senza COMMIT + ROLLBACK ENTITIES, runtime); SalesOrderItem readonly (numerazione tardiva: l'item 000010 fisso di oggi diventa %cid); canale del file (GUI_UPLOAD). Impegno 0,5-1 pd.",
+   "singleCase": "",
+   "effortLowPd": 5,
+   "effortHighPd": 10,
+   "effortBeforeLowPd": 5.5,
+   "effortBeforeHighPd": 11,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Passo 1 «leggere la BDEF» fatto: resta decisione del canale del file e prova della simulazione, 0,5-1 pd.",
+    "Mappa completa (fieldMap) al posto di «nome non letto».",
+    "Codice: MODIFY ENTITIES OF i_salesordertp ENTITY salesorder CREATE FIELDS ( SalesOrderType SalesOrganization DistributionChannel OrganizationDivision SoldToParty ) WITH … CREATE BY \\_item FIELDS ( Product RequestedQuantity ) WITH … (%cid per testata e posizione); COMMIT ENTITIES solo fuori dalla simulazione.",
+    "MATERIAL del file a 18 caratteri contro Product a 40: D-MATNR-40.",
+    "Impegno per passo: 1 0,5-1; 2 2,5-5; 3 1,5-3; 4 0,5-1 = 5-10 pd (era 5,5-11)."
+   ],
+   "fieldMap": [
+    {
+     "from": "BAPISDHD1-DOC_TYPE",
+     "to": "I_SalesOrderTP.SalesOrderType (mandatory:create, readonly:update)",
+     "status": "verificato",
+     "source": "review/BDEF-R_SALESORDERTP.txt r.211-212"
+    },
+    {
+     "from": "BAPISDHD1-SALES_ORG/DISTR_CHAN/DIVISION",
+     "to": "SalesOrganization/DistributionChannel/OrganizationDivision",
+     "status": "verificato (features:instance)",
+     "source": "idem r.223-224"
+    },
+    {
+     "from": "BAPIPARNR AG (PARTN_NUMB)",
+     "to": "SoldToParty (testata) o _Partner (PartnerFunction, Customer)",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPISDITM-ITM_NUMBER",
+     "to": "SalesOrderItem (readonly, late numbering → %cid)",
+     "status": "verificato",
+     "source": "review/summary.md A2"
+    },
+    {
+     "from": "BAPISDITM-MATERIAL",
+     "to": "I_SalesOrderItemTP.Product (matnr 40)",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "BAPISCHDL-REQ_QTY",
+     "to": "RequestedQuantity (+RequestedQuantityUnit) o _ScheduleLine.ScheduleLineOrderQuantity",
+     "status": "verificato",
+     "source": "idem r.453"
+    },
+    {
+     "from": "TESTRUN",
+     "to": "— nessun parametro",
+     "status": "GAP",
+     "source": "review/summary.md A2"
+    },
+    {
+     "from": "BAPI_TRANSACTION_COMMIT",
+     "to": "COMMIT ENTITIES",
+     "status": "pratica RAP",
+     "source": "—"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_SD_ORDER_UPLOAD: B"
+   ],
+   "confidence": "bassa"
+  },
+  {
+   "unit": "ZNOVA_SD_OUTPUT_MONITOR",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "PROG ZNOVA_SD_OUTPUT_MONITOR"
+   ],
+   "levelToday": "C",
+   "levelProposed": "B",
+   "review": "TO_CONFIRM",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ANY_TO_RESEARCH",
+   "reason": "Livello rialzato da B (provvisorio) ad A: CL_APOC_OUTPUT_REQUEST_API è C1 RELEASED e restituisce per oggetto applicativo lo stato dell'output (dominio APOC_OR_OUTPUT_STATUS: 5 = Errore), tipo documento di output, canale e data di modifica (review/CLAS-CL_APOC_OUTPUT_REQUEST_API.txt, DOMA-APOC_OR_OUTPUT_STATUS.txt). Le viste I_OutputRequest* e I_OutputRequestTP sono NOT_RELEASED. Non più caso singolo: dipende da D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET.",
+   "toVerify": "Vuoto reale: nessun elenco rilasciato per stato e data su tutti gli oggetti (NAST-VSTAT = '2' AND ERDAT >= …): si enumerano i documenti (I_SalesDocument per V1, I_BillingDocument per V3) e si chiama l'API per ognuno; ERDAT (creazione dell'output) non c'è, solo lastchangedatetime; se V1/V3 usano ancora l'output classico NAST (configurazione non letta) l'API non vede nulla. Impegno 0,25-0,5 pd (verifica della configurazione).",
+   "singleCase": "",
+   "effortLowPd": 2.5,
+   "effortHighPd": 5,
+   "effortBeforeLowPd": 1.3,
+   "effortBeforeHighPd": 3.1,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Il piano B «wrapper su NAST + lista WRITE» è sostituito dal piano A: 1 verifica del modello di output per V1/V3 (0,25-0,5); 2 classe dati: documenti creati o modificati da p_days giorni (I_SalesDocument/I_BillingDocument) + get_output_request_items per documento, filtro stato 5 (1-2); 3 abap2UI5 al posto di WRITE (1-2); 4 parallelo e dismissione (0,25-0,5) = 2,5-5 pd (era 1,3-3,1).",
+    "Rischio: prestazioni dell'enumerazione per documento (una chiamata per documento).",
+    "Se la verifica del passo 1 trova NAST per V1/V3: nessuna API rilasciata legge NAST; la scelta torna al programma (eccezione C con owner e scadenza fuori da questa analisi)."
+   ],
+   "fieldMap": [
+    {
+     "from": "NAST-KAPPL (V1/V3)",
+     "to": "outputcontrolapplobjecttype (tipo di oggetto applicativo)",
+     "status": "verificato (parametro)",
+     "source": "review/CLAS-CL_APOC_OUTPUT_REQUEST_API.txt"
+    },
+    {
+     "from": "NAST-OBJKY",
+     "to": "outputcontrolapplicationobject (numero documento)",
+     "status": "verificato (parametro)",
+     "source": "idem"
+    },
+    {
+     "from": "NAST-KSCHL",
+     "to": "outputrequestitems-outputdocumenttype",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "NAST-NACHA",
+     "to": "outputrequestitems-outputchannel",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "NAST-VSTAT = '2'",
+     "to": "outputrequestitems-outputrequestitemstatus = '5' (Errore)",
+     "status": "verificato",
+     "source": "review/DOMA-APOC_OR_OUTPUT_STATUS.txt"
+    },
+    {
+     "from": "NAST-ERDAT",
+     "to": "lastchangedatetime (non è la data di creazione)",
+     "status": "GAP parziale",
+     "source": "review/CLAS-CL_APOC_OUTPUT_REQUEST_API.txt"
+    },
+    {
+     "from": "elenco per stato/data",
+     "to": "— nessun elenco rilasciato: enumerazione dei documenti",
+     "status": "GAP",
+     "source": "review/summary.md B14"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_SD_OUTPUT_MONITOR: C"
+   ],
+   "confidence": "bassa"
+  },
+  {
+   "unit": "ZNOVA_SD_PRICE_LIST",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "PROG ZNOVA_SD_PRICE_LIST",
+    "TABL ZNOVA_PRCACHE"
+   ],
+   "levelToday": "C (oggetti misti: C 1, A 1; livello dell'unità = peggiore livello noto dei membri, regola di CR_DISCOVER)",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "MARA → I_Product (Product, CreationDate) verificati; ZNOVA_PRCACHE è tabella cliente già A; il livello A non dipende dalla lunghezza del materiale.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 3,
+   "effortHighPd": 6.5,
+   "effortBeforeLowPd": 3,
+   "effortBeforeHighPd": 6.5,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Fatto MATNR 40 (review/DOMA-MATNR.txt): ZNOVA_PRCACHE-MATNR18 tronca i numeri oltre 18 e il record a formato fisso va concordato (D-MATNR-40); un allargamento della chiave di ZNOVA_PRCACHE ha impatto sul database (conversione della tabella, invariante 15 della skill).",
+    "Impegno per passo: 1 0,5-1; 2 1-2; 3 1-2,5; 4 0,5-1.",
+    "targetStatus confirmed."
+   ],
+   "fieldMap": [
+    {
+     "from": "MARA-MATNR",
+     "to": "I_Product.Product",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_PRICE_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "MARA-ERSDA",
+     "to": "I_Product.CreationDate",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_PRICE_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "ZNOVA_PRCACHE-MATNR18",
+     "to": "ZNOVA_PRCACHE-MATNR18 (nessuna sostituzione)",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_PRICE_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "ZNOVA_PRCACHE-VKORG",
+     "to": "ZNOVA_PRCACHE-VKORG (nessuna sostituzione)",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_PRICE_LIST.json solution.fieldMap"
+    },
+    {
+     "from": "ZNOVA_PRCACHE-KBETR",
+     "to": "ZNOVA_PRCACHE-KBETR (nessuna sostituzione)",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_PRICE_LIST.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_SD_PRICE_LIST: C",
+    "TABL ZNOVA_PRCACHE: A"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_SD_PRICING_REPORT",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "PROG ZNOVA_SD_PRICING_REPORT"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "VBAK+KONV → I_SalesDocument e viste PricingElement (C1 RELEASED, output API_STATE ora archiviato: review/API_STATE-DDLS-I_SALESDOC*PRICINGELEMENT.json): tutti i campi presenti.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 3.5,
+   "effortHighPd": 6,
+   "effortBeforeLowPd": 3.5,
+   "effortBeforeHighPd": 6,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Mappa KONV corretta: KNUMV non è un elemento «PricingDocument» delle viste PricingElement; la chiave è SalesDocument (join su SalesDocumentCondition, review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-36); KPOSN → SalesDocumentItem (r.38), posizione 000000 solo in I_SalesDocumentPricingElement (r.28 della vista di testata).",
+    "Stato di rilascio delle tre viste PricingElement riletto (C1 RELEASED): punto aperto chiuso.",
+    "KBETR: ConditionRateValue per percentuali/valori generici, ConditionRateAmount per i tassi in importo (scelta per ConditionCalculationType).",
+    "Impegno per passo: 1 1-1,5; 2 1,5-3; 3 1-1,5."
+   ],
+   "fieldMap": [
+    {
+     "from": "VBAK-VBELN",
+     "to": "I_SalesDocument.SalesDocument",
+     "status": "verificato",
+     "source": "ddls/I_SALESDOCUMENT.asddls"
+    },
+    {
+     "from": "VBAK-WAERK/ERDAT",
+     "to": "…TransactionCurrency/CreationDate",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "VBAK-KNUMV / KONV-KNUMV",
+     "to": "SalesDocument (chiave delle viste PricingElement; nessun elemento PricingDocument)",
+     "status": "verificato",
+     "source": "review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-36"
+    },
+    {
+     "from": "KONV-KPOSN",
+     "to": "I_SalesDocItemPricingElement.SalesDocumentItem; 000000 → I_SalesDocumentPricingElement",
+     "status": "verificato",
+     "source": "idem r.28, r.38"
+    },
+    {
+     "from": "KONV-STUNR/ZAEHK",
+     "to": "PricingProcedureStep/PricingProcedureCounter",
+     "status": "verificato",
+     "source": "idem r.39-40"
+    },
+    {
+     "from": "KONV-KSCHL",
+     "to": "ConditionType",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "KONV-KBETR",
+     "to": "ConditionRateValue / ConditionRateAmount",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "KONV-KWERT",
+     "to": "ConditionAmount",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "KONV-KINAK",
+     "to": "ConditionInactiveReason",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "KONV-WAERS",
+     "to": "ConditionCurrency / TransactionCurrency",
+     "status": "verificato",
+     "source": "idem"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_SD_PRICING_REPORT: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZCL_NOVA_SD_PRICING",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "CLAS ZCL_NOVA_SD_PRICING",
+    "INTF ZIF_NOVA_SD_PRICING"
+   ],
+   "levelToday": "C (oggetti misti: C 1, A 1; livello dell'unità = peggiore livello noto dei membri, regola di CR_DISCOVER)",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "JOIN VBAK–KONV → I_SalesDocItemPricingElement + I_SalesDocumentPricingElement (C1 RELEASED): tutti i campi (SalesDocument, SalesDocumentItem, ConditionType, ConditionAmount, ConditionInactiveReason) presenti; KINAK = ConditionInactiveReason (iniziale = attiva) è lo stesso campo del pricing element.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 1,
+   "effortHighPd": 2,
+   "effortBeforeLowPd": 1,
+   "effortBeforeHighPd": 2,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Stato di rilascio delle viste riletto (review/API_STATE-DDLS-I_SALESDOCITEMPRICINGELEMENT.json, …DOCUMENTPRICINGELEMENT.json: C1 RELEASED).",
+    "targetStatus confirmed."
+   ],
+   "fieldMap": [
+    {
+     "from": "VBAK-VBELN",
+     "to": "I_SalesDocItemPricingElement.SalesDocument / I_SalesDocumentPricingElement.SalesDocument",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_PRICING.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-KNUMV",
+     "to": "— non esposto (non serve più)",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_PRICING.json solution.fieldMap"
+    },
+    {
+     "from": "KONV-KPOSN",
+     "to": "I_SalesDocItemPricingElement.SalesDocumentItem (posizioni); testata = vista di testata (item 000000)",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_PRICING.json solution.fieldMap"
+    },
+    {
+     "from": "KONV-KSCHL",
+     "to": "…ConditionType",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_PRICING.json solution.fieldMap"
+    },
+    {
+     "from": "KONV-KWERT",
+     "to": "…ConditionAmount",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_PRICING.json solution.fieldMap"
+    },
+    {
+     "from": "KONV-KINAK",
+     "to": "…ConditionInactiveReason (iniziale = attiva)",
+     "status": "verificato: PricingElement.ConditionInactiveReason (stesso campo del pricing element, iniziale = attiva; prova nel test)",
+     "source": "review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-40; DDLS-I_SALESDOCUMENTPRICINGELEMENT.txt r.26-36"
+    }
+   ],
+   "levelTodayObjects": [
+    "CLAS ZCL_NOVA_SD_PRICING: C",
+    "INTF ZIF_NOVA_SD_PRICING: A"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_SD_RFC",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "FUGR ZNOVA_SD_RFC",
+    "TABL ZNOVA_S_COND"
+   ],
+   "levelToday": "C (oggetti misti: C 1, A 1; livello dell'unità = peggiore livello noto dei membri, regola di CR_DISCOVER)",
+   "levelProposed": "A",
+   "review": "TO_CONFIRM",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "Le due letture hanno successori rilasciati verificati (I_SalesDocument, viste PricingElement C1); l'interfaccia RFC verso l'e-shop è un asse separato (integrazione, nota 3690029 non letta) e dipende da D-RFC-INTERFACES.",
+   "toVerify": "Consumer reali della RFC (SM59/SMGW, non letti) e se una funzione remote-enabled può stare nel package ABAP Cloud; impegno 1-3 pd (passo 3).",
+   "singleCase": "",
+   "effortLowPd": 6.75,
+   "effortHighPd": 14.5,
+   "effortBeforeLowPd": 6.75,
+   "effortBeforeHighPd": 14.5,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Mappa KONV corretta: KNUMV non è un elemento «PricingDocument» delle viste PricingElement; la chiave è SalesDocument (join su SalesDocumentCondition, review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-36); KPOSN → SalesDocumentItem (r.38), posizione 000000 solo in I_SalesDocumentPricingElement (r.28 della vista di testata).",
+    "Separare nel piano: passi 1, 2, 5 (1,75-3,5 pd) portano l'estensione al livello A; passi 3, 4 (5-11 pd) sono l'asse integrazione e dipendono da D-RFC-INTERFACES."
+   ],
+   "fieldMap": [
+    {
+     "from": "VBAK-NETWR",
+     "to": "I_SalesDocument.TotalNetAmount",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_RFC.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-WAERK",
+     "to": "I_SalesDocument.TransactionCurrency",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_RFC.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-KNUMV",
+     "to": "— non esposto",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_RFC.json solution.fieldMap"
+    },
+    {
+     "from": "KONV-KPOSN",
+     "to": "…SalesDocumentItem",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_RFC.json solution.fieldMap"
+    },
+    {
+     "from": "KONV-KSCHL",
+     "to": "…ConditionType",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_RFC.json solution.fieldMap"
+    },
+    {
+     "from": "KONV-KWERT",
+     "to": "…ConditionAmount (valuta: ConditionCurrency)",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_RFC.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "FUGR ZNOVA_SD_RFC: C",
+    "TABL ZNOVA_S_COND: A"
+   ],
+   "confidence": "bassa"
+  },
+  {
+   "unit": "ZNOVA_SD_EXIT",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "FUGR ZNOVA_SD_EXIT"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "RETIREMENT",
+   "levelAfter": null,
+   "route": "ANY_TO_REMOVED",
+   "routeBefore": "ANY_TO_RESEARCH",
+   "reason": "Ritiro: candidato al decommissioning. Fatto nuovo: USEREXIT_SAVE_DOCUMENT_PREPARE di MV45AFZZ è vuoto e l'include non contiene né Z_NOVA_ né ZNOVA (review/INCL-MV45AFZZ.txt r.260-263, INCL-MV45AFZZ-grep-exit.txt); where-used di Z_NOVA_SD_CHECK_ORDER: 0 (review/WHEREUSED-Z_NOVA_SD_CHECK_ORDER.txt); l'unico richiamo è dinamico dal driver di test del pilota (zcl_nova_usage_driver.clas.abap r.102), che non è uso di business. Il commento «Called from the user exit» non è confermato. Se il decommissioning trovasse un uso: A con controllo al salvataggio dell'ordine su un punto di estensione rilasciato (BADI_SD_SALES: IF_EX_BADI_SD_SALES C1 NOT_RELEASED; BAdI rilasciata non verificata) e lettura I_Customer.OrderIsBlockedForCustomer.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 0,
+   "effortHighPd": 0,
+   "effortBeforeLowPd": 3.25,
+   "effortBeforeHighPd": 6.5,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Strada da ANY_TO_RESEARCH a ANY_TO_REMOVED (D-OBSOLETE-DECOM); impegno di refactoring 0 (era 3,25-6,5); piano di adeguamento conservato nel dossier come opzione se l'uso è confermato."
+   ],
+   "fieldMap": [
+    {
+     "from": "KNA1-KUNNR",
+     "to": "I_Customer.Customer",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_EXIT.json solution.fieldMap"
+    },
+    {
+     "from": "KNA1-AUFSD",
+     "to": "I_Customer.OrderIsBlockedForCustomer",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_SD_EXIT.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "FUGR ZNOVA_SD_EXIT: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZCL_NOVA_SD_CUSTOMER",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "CLAS ZCL_NOVA_SD_CUSTOMER"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "KNA1 → I_Customer con mappa interamente verificata.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 1.25,
+   "effortHighPd": 2.25,
+   "effortBeforeLowPd": 1.25,
+   "effortBeforeHighPd": 2.25,
+   "planVerdict": "piano confermato",
+   "planCorrections": [],
+   "fieldMap": [
+    {
+     "from": "KNA1-KUNNR",
+     "to": "I_Customer.Customer",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_CUSTOMER.json solution.fieldMap"
+    },
+    {
+     "from": "KNA1-NAME1",
+     "to": "I_Customer.OrganizationBPName1",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_CUSTOMER.json solution.fieldMap"
+    },
+    {
+     "from": "KNA1-ORT01",
+     "to": "I_Customer.CityName",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_CUSTOMER.json solution.fieldMap"
+    },
+    {
+     "from": "KNA1-LAND1",
+     "to": "I_Customer.Country",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_CUSTOMER.json solution.fieldMap"
+    },
+    {
+     "from": "KNA1-AUFSD",
+     "to": "I_Customer.OrderIsBlockedForCustomer",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_CUSTOMER.json solution.fieldMap"
+    },
+    {
+     "from": "KNA1-SPERR",
+     "to": "I_Customer.PostingIsBlocked",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_CUSTOMER.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "CLAS ZCL_NOVA_SD_CUSTOMER: C"
+   ],
+   "confidence": "alta"
+  },
+  {
+   "unit": "ZCL_NOVA_SD_DOC_FLOW",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "CLAS ZCL_NOVA_SD_DOC_FLOW"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "VBFA → I_SDDocumentProcessFlow (C1 RELEASED, output API_STATE ora archiviato) con mappa verificata.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 1,
+   "effortHighPd": 2,
+   "effortBeforeLowPd": 1,
+   "effortBeforeHighPd": 2,
+   "planVerdict": "piano confermato",
+   "planCorrections": [],
+   "fieldMap": [
+    {
+     "from": "VBFA-VBELV",
+     "to": "I_SDDocumentProcessFlow.PrecedingDocument",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_DOC_FLOW.json solution.fieldMap"
+    },
+    {
+     "from": "VBFA-VBELN",
+     "to": "…SubsequentDocument",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_DOC_FLOW.json solution.fieldMap"
+    },
+    {
+     "from": "VBFA-POSNN",
+     "to": "…SubsequentDocumentItem",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_DOC_FLOW.json solution.fieldMap"
+    },
+    {
+     "from": "VBFA-VBTYP_N",
+     "to": "…SubsequentDocumentCategory",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_DOC_FLOW.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "CLAS ZCL_NOVA_SD_DOC_FLOW: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZCL_NOVA_SD_ORDER_API",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "CLAS ZCL_NOVA_SD_ORDER_API"
+   ],
+   "levelToday": "B",
+   "levelProposed": "A",
+   "review": "TO_CONFIRM",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "BAPI_SALESORDER_CHANGE (PURCH_NO_C) → I_SalesOrderTP.PurchaseOrderByCustomer, non readonly (review/BDEF-R_SALESORDERTP.txt r.214-225); READ_TEXT VBBK 0001 → I_SalesOrderTextTP (C1 RELEASED: LongTextID, LongText, Language) con READ ENTITIES BY \\_Text: entrambe le API rilasciate esistono.",
+   "toVerify": "Vuoto reale: modalità di simulazione (TESTRUN) senza parametro: MODIFY senza COMMIT + ROLLBACK ENTITIES da provare; update (features: instance) a livello di istanza (ordini bloccati/chiusi) da provare. Impegno 0,25-0,5 pd.",
+   "singleCase": "",
+   "effortLowPd": 3,
+   "effortHighPd": 6,
+   "effortBeforeLowPd": 3.75,
+   "effortBeforeHighPd": 7.5,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Passo 1 «leggere la BDEF» fatto: diventa prova a runtime, 0,25-0,5 pd.",
+    "Passo 3: niente wrapper su READ_TEXT: READ ENTITIES OF i_salesordertp ENTITY salesorder BY \\_text FIELDS ( LongTextID Language LongText ) WITH VALUE #( ( SalesOrder = iv_vbeln ) ) e filtro LongTextID = '0001' (review/DDLS-I_SALESORDERTEXTTP.txt), 0,5-1 pd (era 1-2).",
+    "Il ripiego «la classe resta B» cade: entrambe le API rilasciate esistono.",
+    "Impegno: 0,25-0,5 + 2-4 + 0,5-1 + 0,25-0,5 = 3-6 pd (era 3,75-7,5)."
+   ],
+   "fieldMap": [
+    {
+     "from": "BAPISDH1-PURCH_NO_C + BAPISDH1X",
+     "to": "I_SalesOrderTP.PurchaseOrderByCustomer (+ %control)",
+     "status": "verificato (non readonly)",
+     "source": "review/DDLS-I_SALESORDERTP.txt r.48; BDEF-R_SALESORDERTP.txt r.214-225"
+    },
+    {
+     "from": "SALESDOCUMENT",
+     "to": "SalesOrder (chiave)",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "TESTRUN",
+     "to": "— nessun parametro",
+     "status": "GAP",
+     "source": "review/summary.md A2"
+    },
+    {
+     "from": "READ_TEXT ID 0001 / OBJECT VBBK / NAME VBELN",
+     "to": "I_SalesOrderTextTP.LongTextID = '0001' / SalesOrder",
+     "status": "verificato",
+     "source": "review/DDLS-I_SALESORDERTEXTTP.txt"
+    },
+    {
+     "from": "READ_TEXT LANGUAGE",
+     "to": "…Language",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "TLINE-TDLINE",
+     "to": "…LongText (stringa unica)",
+     "status": "verificato",
+     "source": "idem"
+    }
+   ],
+   "levelTodayObjects": [
+    "CLAS ZCL_NOVA_SD_ORDER_API: B"
+   ],
+   "confidence": "bassa"
+  },
+  {
+   "unit": "ZCL_NOVA_SD_ORDER_DAO",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "CLAS ZCL_NOVA_SD_ORDER_DAO"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "VBAK/VBAP SELECT * → I_SalesDocument/I_SalesDocumentItem con campi espliciti: le viste ci sono, i campi si fissano col censimento dei chiamanti.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 1.75,
+   "effortHighPd": 3.5,
+   "effortBeforeLowPd": 1.75,
+   "effortBeforeHighPd": 3.5,
+   "planVerdict": "piano confermato",
+   "planCorrections": [],
+   "fieldMap": [
+    {
+     "from": "VBAK-VBELN",
+     "to": "I_SalesDocument.SalesDocument",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_ORDER_DAO.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-ERDAT",
+     "to": "…CreationDate",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_ORDER_DAO.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-VKORG",
+     "to": "…SalesOrganization",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_ORDER_DAO.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-KUNNR",
+     "to": "…SoldToParty",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_ORDER_DAO.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-NETWR",
+     "to": "…TotalNetAmount",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_ORDER_DAO.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-WAERK",
+     "to": "…TransactionCurrency",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_ORDER_DAO.json solution.fieldMap"
+    },
+    {
+     "from": "VBAP-POSNR",
+     "to": "I_SalesDocumentItem.SalesDocumentItem",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_ORDER_DAO.json solution.fieldMap"
+    },
+    {
+     "from": "VBAP-MATNR",
+     "to": "…Material",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_ORDER_DAO.json solution.fieldMap"
+    },
+    {
+     "from": "VBAP-KWMENG / VRKME",
+     "to": "…OrderQuantity / OrderQuantityUnit",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_ORDER_DAO.json solution.fieldMap"
+    },
+    {
+     "from": "VBAP-WERKS",
+     "to": "…Plant",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_ORDER_DAO.json solution.fieldMap"
+    },
+    {
+     "from": "VBAP-ABGRU",
+     "to": "…SalesDocumentRjcnReason",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_ORDER_DAO.json solution.fieldMap"
+    },
+    {
+     "from": "Altri campi di VBAK e VBAP (SELECT *)",
+     "to": "campi da fissare con i chiamanti",
+     "status": "da fissare con il censimento dei chiamanti (passo 1): non è un campo mancante delle viste",
+     "source": "docs/program/objects/ZCL_NOVA_SD_ORDER_DAO.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "CLAS ZCL_NOVA_SD_ORDER_DAO: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZCL_NOVA_SD_ORDER_READER",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "CLAS ZCL_NOVA_SD_ORDER_READER"
+   ],
+   "levelToday": "A",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "A_RETAIN",
+   "routeBefore": "A_RETAIN",
+   "reason": "Legge solo I_SalesDocumentItem, 0 finding ATC.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 0.5,
+   "effortHighPd": 1,
+   "effortBeforeLowPd": 0.5,
+   "effortBeforeHighPd": 1,
+   "planVerdict": "piano confermato",
+   "planCorrections": [],
+   "fieldMap": [],
+   "levelTodayObjects": [
+    "CLAS ZCL_NOVA_SD_ORDER_READER: A"
+   ],
+   "confidence": "alta"
+  },
+  {
+   "unit": "ZCL_NOVA_SD_TOP_CUSTOMERS",
+   "package": "ZNOVA_SD",
+   "area": "SD",
+   "objects": [
+    "CLAS ZCL_NOVA_SD_TOP_CUSTOMERS"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "CONFIRMED",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ON_STACK_LEVEL_A",
+   "reason": "VBAK aggregata → I_SalesDocument senza hint Oracle: mappa verificata.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 1,
+   "effortHighPd": 2,
+   "effortBeforeLowPd": 1,
+   "effortBeforeHighPd": 2,
+   "planVerdict": "piano confermato",
+   "planCorrections": [],
+   "fieldMap": [
+    {
+     "from": "VBAK-KUNNR",
+     "to": "I_SalesDocument.SoldToParty",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_TOP_CUSTOMERS.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-NETWR",
+     "to": "…TotalNetAmount",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_TOP_CUSTOMERS.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-VKORG",
+     "to": "…SalesOrganization",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_TOP_CUSTOMERS.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-ERDAT",
+     "to": "…CreationDate",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_TOP_CUSTOMERS.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-VBTYP (non usato oggi)",
+     "to": "I_SalesOrder: SDDocumentCategory = C",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZCL_NOVA_SD_TOP_CUSTOMERS.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "CLAS ZCL_NOVA_SD_TOP_CUSTOMERS: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_USAGE_JOB",
+   "package": "ZNOVA_TOOLS",
+   "area": "Strumenti Nova",
+   "objects": [
+    "PROG ZNOVA_USAGE_JOB",
+    "PROG ZNOVA_USAGE_DRIVER",
+    "CLAS ZCL_NOVA_USAGE_DRIVER"
+   ],
+   "levelToday": "B (oggetti misti: B 1, A 1, Unknown 1; livello dell'unità = peggiore livello noto dei membri, regola di CR_DISCOVER)",
+   "levelProposed": "B",
+   "review": "TO_CONFIRM",
+   "levelAfter": "B",
+   "route": "MECHANICAL_REMEDIATION",
+   "routeBefore": "ANY_TO_RESEARCH",
+   "reason": "Lo strumento per scopo esegue codice classico con SUBMIT dinamico (47 passi del driver): in ABAP Cloud non è ammesso, quindi A richiederebbe di cambiare lo scopo dello strumento; B (classic API JOB_OPEN/JOB_CLOSE, misura ATC B) è il livello più alto per questo scopo. CL_APJ_RT_API (C1 RELEASED) richiede un job template e una classe di job (review/CLAS-CL_APJ_RT_API-lines440-500.txt): non schedula un SUBMIT. Sintassi di ZNOVA_USAGE_JOB pulita (review/SYNTAX-ZNOVA_USAGE_JOB.txt); PRDDAYS = NUMC 3 (review/DTEL-BTCPDAY.txt, FUNC-JOB_CLOSE.txt).",
+   "toVerify": "Livello vero di ZCL_NOVA_USAGE_DRIVER dopo la correzione della r.221 (Unknown oggi) e conflitto ATC B / repository C su JOB_OPEN e JOB_CLOSE; impegno 0,5-1,25 pd (rilettura ATC).",
+   "singleCase": "",
+   "effortLowPd": 1,
+   "effortHighPd": 2.5,
+   "effortBeforeLowPd": 1,
+   "effortBeforeHighPd": 2.5,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Tipo di PRDDAYS letto: TBTCO-PRDDAYS → BTCPDAY → NUMC 3 (review/DTEL-BTCPDAY.txt); P_DAYS TYPE i va convertito (CONV btcpday) o dichiarato TYPE btcpday: il passo 2 non è più un'ipotesi.",
+    "Sintassi di ZNOVA_USAGE_JOB: hasErrors=false (review/SYNTAX-ZNOVA_USAGE_JOB.txt); il SLIN p1 r.65 non è bloccante.",
+    "Strada: non più caso singolo (dipende solo da D-NOVA-TOOLS e da una correzione meccanica): MECHANICAL_REMEDIATION al livello B.",
+    "Impegno per passo: 1 r.221 0,25-0,75; 2 P_DAYS 0,25-0,5; 3 ATC sui tre oggetti 0,5-1,25 pd (totale invariato 1-2,5).",
+    "Alternativa A scartata per questa unità: riscrittura come application job (IF_APJ_RT_RUN raccomandata da SAP Help BTP, researcher-CC_POTENTIAL_REVIEW.md) non elimina il SUBMIT dei report classici del pilota."
+   ],
+   "fieldMap": [],
+   "levelTodayObjects": [
+    "PROG ZNOVA_USAGE_JOB: B",
+    "PROG ZNOVA_USAGE_DRIVER: A",
+    "CLAS ZCL_NOVA_USAGE_DRIVER: Unknown"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_PILOT_PREFLIGHT",
+   "package": "ZNOVA_TOOLS",
+   "area": "Strumenti Nova",
+   "objects": [
+    "PROG ZNOVA_PILOT_PREFLIGHT"
+   ],
+   "levelToday": "C",
+   "levelProposed": "A",
+   "review": "TO_CONFIRM",
+   "levelAfter": "A",
+   "route": "ON_STACK_LEVEL_A",
+   "routeBefore": "ANY_TO_RESEARCH",
+   "reason": "TADIR per i package cliente ha un successore rilasciato letto (I_CustABAPObjDirectoryEntry C1 RELEASED, elementi letti: review/DDLS-I_CUSTABAPOBJDIRECTORYENTRY.txt); l'esistenza di oggetti SAP (tabelle, DDLS, funzioni) ha API rilasciate dal ricercatore (XCO_CP_ABAP_REPOSITORY e CL_ABAP_TYPEDESCR released A; review/API_STATE-CLAS-CL_ABAP_TYPEDESCR.json C1); I_ABAPObjectDirectoryEntry NOT_RELEASED.",
+   "toVerify": "Vuoto reale: DD02L-TABCLASS e DD02L-VIEWREF (oggetto sostitutivo di una tabella) senza elemento rilasciato; se XCO vede oggetti SAP non rilasciati in ABAP Cloud: prova in ADT. Impegno della verifica 0,5-1 pd (incluso nel passo 2).",
+   "singleCase": "",
+   "effortLowPd": 2.75,
+   "effortHighPd": 6,
+   "effortBeforeLowPd": 2.75,
+   "effortBeforeHighPd": 6,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Non più caso singolo: dipende da D-NOVA-TOOLS, D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET (decisioni comuni); strada ON_STACK_LEVEL_A in wave dopo D-NOVA-TOOLS.",
+    "Passo 3: non togliere il controllo delle funzioni (cambierebbe il comportamento): esistenza del modulo con XCO_CP_ABAP_REPOSITORY (released A, ricercatore; SAP Help «SAP Object Types», IF_XCO_AR_OBJECT~EXISTS).",
+    "Passo 5: mappa TADIR → I_CustABAPObjDirectoryEntry letta (PGMID → ABAPObjectCategory, OBJECT → ABAPObjectType, OBJ_NAME → ABAPObject, DEVCLASS → ABAPPackage; solo package cliente di componente 'C').",
+    "Passo 2: TABCLASS e VIEWREF restano senza successore: o si riduce il controllo all'esistenza (decisione del team Nova in D-NOVA-TOOLS) o si tiene un wrapper isolato.",
+    "Impegno per passo: 1 0,25-0,5; 2 0,5-1; 3 0,25-0,5; 4 0,25-0,5; 5 0,25-0,5; 6 abap2UI5 1-2,5; 7 0,25-0,5 (totale invariato 2,75-6)."
+   ],
+   "fieldMap": [
+    {
+     "from": "TADIR-PGMID",
+     "to": "I_CustABAPObjDirectoryEntry.ABAPObjectCategory",
+     "status": "verificato",
+     "source": "review/DDLS-I_CUSTABAPOBJDIRECTORYENTRY.txt"
+    },
+    {
+     "from": "TADIR-OBJECT",
+     "to": "I_CustABAPObjDirectoryEntry.ABAPObjectType",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "TADIR-OBJ_NAME",
+     "to": "I_CustABAPObjDirectoryEntry.ABAPObject",
+     "status": "verificato",
+     "source": "idem"
+    },
+    {
+     "from": "TADIR-DEVCLASS",
+     "to": "I_CustABAPObjDirectoryEntry.ABAPPackage",
+     "status": "verificato (solo package cliente)",
+     "source": "idem"
+    },
+    {
+     "from": "TADIR (oggetti SAP, R3TR DDLS)",
+     "to": "XCO_CP_ABAP_REPOSITORY (esistenza)",
+     "status": "API released A (ricercatore), comportamento non provato",
+     "source": "researcher-CC_POTENTIAL_REVIEW.md"
+    },
+    {
+     "from": "DD02L-TABNAME/AS4LOCAL",
+     "to": "XCO_CP_ABAP_REPOSITORY / CL_ABAP_TYPEDESCR=>describe_by_name",
+     "status": "API rilasciata, prova a runtime",
+     "source": "review/API_STATE-CLAS-CL_ABAP_TYPEDESCR.json"
+    },
+    {
+     "from": "DD02L-TABCLASS",
+     "to": "— nessun elemento rilasciato",
+     "status": "GAP",
+     "source": "review/summary.md B15"
+    },
+    {
+     "from": "DD02L-VIEWREF",
+     "to": "— nessun elemento rilasciato",
+     "status": "GAP",
+     "source": "review/summary.md B15"
+    },
+    {
+     "from": "TFDIR-FUNCNAME",
+     "to": "XCO_CP_ABAP_REPOSITORY (esistenza del modulo)",
+     "status": "API released A (ricercatore), non provata",
+     "source": "researcher-CC_POTENTIAL_REVIEW.md"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_PILOT_PREFLIGHT: C"
+   ],
+   "confidence": "bassa"
+  },
+  {
+   "unit": "ZNOVA_OB_EDI_EXPORT",
+   "package": "ZNOVA_OBSOLETE",
+   "area": "Obsoleto",
+   "objects": [
+    "PROG ZNOVA_OB_EDI_EXPORT",
+    "FUGR ZNOVA_OB_EDI",
+    "CLAS ZCL_NOVA_OB_EDI_MAPPER",
+    "INTF ZIF_NOVA_OB_EDI_FORMAT",
+    "TABL ZNOVA_OBEDILOG"
+   ],
+   "levelToday": "C (oggetti misti: C 2, A 3; livello dell'unità = peggiore livello noto dei membri, regola di CR_DISCOVER)",
+   "levelProposed": "ritiro",
+   "review": "RETIREMENT",
+   "levelAfter": null,
+   "route": "ANY_TO_REMOVED",
+   "routeBefore": "ANY_TO_REMOVED",
+   "reason": "Ritiro: candidato al decommissioning. Portale spento dal 31/01/2019 (dichiarato dal sorgente).",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 0,
+   "effortHighPd": 0,
+   "effortBeforeLowPd": 0,
+   "effortBeforeHighPd": 0,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Mappa KONV corretta: KNUMV non è un elemento «PricingDocument» delle viste PricingElement; la chiave è SalesDocument (join su SalesDocumentCondition, review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-36); KPOSN → SalesDocumentItem (r.38), posizione 000000 solo in I_SalesDocumentPricingElement (r.28 della vista di testata): correggere la mappa della scheda (KNUMV → PricingDocument non esiste)."
+   ],
+   "fieldMap": [
+    {
+     "from": "KONV-KNUMV",
+     "to": "SalesDocument (chiave di I_SalesDocItemPricingElement/I_SalesDocumentPricingElement; join interno su SalesDocumentCondition; KNUMV non è un elemento)",
+     "status": "verificato",
+     "source": "review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-40; DDLS-I_SALESDOCUMENTPRICINGELEMENT.txt r.26-36"
+    },
+    {
+     "from": "KONV-KPOSN",
+     "to": "I_SalesDocItemPricingElement.SalesDocumentItem; posizione 000000 → I_SalesDocumentPricingElement",
+     "status": "verificato",
+     "source": "review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-40; DDLS-I_SALESDOCUMENTPRICINGELEMENT.txt r.26-36"
+    },
+    {
+     "from": "KONV-KSCHL",
+     "to": "ConditionType",
+     "status": "verificato",
+     "source": "review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-40; DDLS-I_SALESDOCUMENTPRICINGELEMENT.txt r.26-36"
+    },
+    {
+     "from": "KONV-KBETR",
+     "to": "ConditionRateValue (ConditionRateAmount per i tassi in importo)",
+     "status": "verificato",
+     "source": "review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-40; DDLS-I_SALESDOCUMENTPRICINGELEMENT.txt r.26-36"
+    },
+    {
+     "from": "KONP-KNUMH/KBETR, A004-MATNR/KSCHL/DATBI/KNUMH",
+     "to": "I_SlsPrcgConditionRecord (C1 RELEASED; elementi non mappati)",
+     "status": "GAP non chiuso (unità al ritiro); A004 senza successore",
+     "source": "review/API_STATE-DDLS-I_SLSPRCGCONDITIONRECORD.json"
+    },
+    {
+     "from": "GUI_DOWNLOAD",
+     "to": "— nessuna API rilasciata",
+     "status": "GAP (unità al ritiro)",
+     "source": "scheda"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_OB_EDI_EXPORT: C",
+    "FUGR ZNOVA_OB_EDI: C",
+    "CLAS ZCL_NOVA_OB_EDI_MAPPER: A",
+    "INTF ZIF_NOVA_OB_EDI_FORMAT: A",
+    "TABL ZNOVA_OBEDILOG: A"
+   ],
+   "confidence": "alta"
+  },
+  {
+   "unit": "ZCL_NOVA_OB_OLD_PRICING",
+   "package": "ZNOVA_OBSOLETE",
+   "area": "Obsoleto",
+   "objects": [
+    "CLAS ZCL_NOVA_OB_OLD_PRICING"
+   ],
+   "levelToday": "C",
+   "levelProposed": "ritiro",
+   "review": "RETIREMENT",
+   "levelAfter": null,
+   "route": "ANY_TO_REMOVED",
+   "routeBefore": "ANY_TO_REMOVED",
+   "reason": "Ritiro: candidato al decommissioning. Sostituita nel 2017 (dichiarato dal sorgente).",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 0,
+   "effortHighPd": 0,
+   "effortBeforeLowPd": 0,
+   "effortBeforeHighPd": 0,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Mappa KONV corretta: KNUMV non è un elemento «PricingDocument» delle viste PricingElement; la chiave è SalesDocument (join su SalesDocumentCondition, review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-36); KPOSN → SalesDocumentItem (r.38), posizione 000000 solo in I_SalesDocumentPricingElement (r.28 della vista di testata): correggere la mappa della scheda."
+   ],
+   "fieldMap": [
+    {
+     "from": "KONV-KNUMV",
+     "to": "SalesDocument (chiave delle viste PricingElement; KNUMV non è un elemento)",
+     "status": "verificato",
+     "source": "review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-40; DDLS-I_SALESDOCUMENTPRICINGELEMENT.txt r.26-36"
+    },
+    {
+     "from": "KONV-KPOSN",
+     "to": "SalesDocumentItem (vista di posizione); 000000 → I_SalesDocumentPricingElement",
+     "status": "verificato",
+     "source": "review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-40; DDLS-I_SALESDOCUMENTPRICINGELEMENT.txt r.26-36"
+    },
+    {
+     "from": "KONV-KSCHL",
+     "to": "ConditionType",
+     "status": "verificato",
+     "source": "review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-40; DDLS-I_SALESDOCUMENTPRICINGELEMENT.txt r.26-36"
+    },
+    {
+     "from": "KONV-KWERT",
+     "to": "ConditionAmount",
+     "status": "verificato",
+     "source": "review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-40; DDLS-I_SALESDOCUMENTPRICINGELEMENT.txt r.26-36"
+    }
+   ],
+   "levelTodayObjects": [
+    "CLAS ZCL_NOVA_OB_OLD_PRICING: C"
+   ],
+   "confidence": "alta"
+  },
+  {
+   "unit": "ZNOVA_OB_KONV_FIX_2014",
+   "package": "ZNOVA_OBSOLETE",
+   "area": "Obsoleto",
+   "objects": [
+    "PROG ZNOVA_OB_KONV_FIX_2014"
+   ],
+   "levelToday": "D",
+   "levelProposed": "ritiro",
+   "review": "RETIREMENT",
+   "levelAfter": null,
+   "route": "ANY_TO_REMOVED",
+   "routeBefore": "ANY_TO_REMOVED",
+   "reason": "Ritiro: candidato al decommissioning. Correttivo una tantum del 2014 (dichiarato dal sorgente). Se servisse: KBETR → ConditionRateAmount/Ratio di I_SalesOrderItemPrcgElmntTP (update features:instance, review/BDEF-R_SALESORDERTP.txt r.464-478) solo per ordini di vendita.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 0,
+   "effortHighPd": 0,
+   "effortBeforeLowPd": 0,
+   "effortBeforeHighPd": 0,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Mappa KONV corretta: KNUMV non è un elemento «PricingDocument» delle viste PricingElement; la chiave è SalesDocument (join su SalesDocumentCondition, review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-36); KPOSN → SalesDocumentItem (r.38), posizione 000000 solo in I_SalesDocumentPricingElement (r.28 della vista di testata).",
+    "Nel dossier: la scrittura rilasciata per le condizioni d'ordine esiste (review/summary.md B5); per KNUMV di fatture no."
+   ],
+   "fieldMap": [
+    {
+     "from": "KONV-KNUMV",
+     "to": "SalesDocument (chiave delle viste PricingElement; KNUMV non è un elemento): l'UPDATE per KNUMV va prima ricondotto al documento",
+     "status": "verificato",
+     "source": "review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-40; DDLS-I_SALESDOCUMENTPRICINGELEMENT.txt r.26-36"
+    },
+    {
+     "from": "KONV-KPOSN",
+     "to": "SalesDocumentItem",
+     "status": "verificato",
+     "source": "review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-40; DDLS-I_SALESDOCUMENTPRICINGELEMENT.txt r.26-36"
+    },
+    {
+     "from": "KONV-KSCHL",
+     "to": "ConditionType (readonly:update nel BO)",
+     "status": "verificato",
+     "source": "review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-40; DDLS-I_SALESDOCUMENTPRICINGELEMENT.txt r.26-36; review/BDEF-R_SALESORDERTP.txt r.464-478"
+    },
+    {
+     "from": "KONV-KBETR (lettura)",
+     "to": "ConditionRateValue / ConditionRateAmount",
+     "status": "verificato",
+     "source": "review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-40; DDLS-I_SALESDOCUMENTPRICINGELEMENT.txt r.26-36"
+    },
+    {
+     "from": "KONV-KBETR (UPDATE)",
+     "to": "I_SalesOrderItemPrcgElmntTP.ConditionRateAmount (update features:instance) — solo condizioni di ordini di vendita",
+     "status": "verificato staticamente; fatture non coperte",
+     "source": "review/BDEF-R_SALESORDERTP.txt r.464-478"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_OB_KONV_FIX_2014: D"
+   ],
+   "confidence": "alta"
+  },
+  {
+   "unit": "ZNOVA_OB_MATNR_CONVERT",
+   "package": "ZNOVA_OBSOLETE",
+   "area": "Obsoleto",
+   "objects": [
+    "PROG ZNOVA_OB_MATNR_CONVERT"
+   ],
+   "levelToday": "C",
+   "levelProposed": "ritiro",
+   "review": "RETIREMENT",
+   "levelAfter": null,
+   "route": "ANY_TO_REMOVED",
+   "routeBefore": "ANY_TO_REMOVED",
+   "reason": "Ritiro: candidato al decommissioning. Segnale debole (solo data 2002); il decommissioning verifica l'uso. Con MATNR 40 sul sistema il confronto del prefisso va rivisto se l'uso è confermato.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 0,
+   "effortHighPd": 0,
+   "effortBeforeLowPd": 0,
+   "effortBeforeHighPd": 0,
+   "planVerdict": "piano confermato",
+   "planCorrections": [],
+   "fieldMap": [
+    {
+     "from": "MARA-MATNR",
+     "to": "I_PRODUCT.Product",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_OB_MATNR_CONVERT.json solution.fieldMap"
+    },
+    {
+     "from": "MARA-BISMT",
+     "to": "I_PRODUCT.ProductOldID",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_OB_MATNR_CONVERT.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_OB_MATNR_CONVERT: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_OB_MIGRATION_1999",
+   "package": "ZNOVA_OBSOLETE",
+   "area": "Obsoleto",
+   "objects": [
+    "PROG ZNOVA_OB_MIGRATION_1999"
+   ],
+   "levelToday": "C",
+   "levelProposed": "ritiro",
+   "review": "RETIREMENT",
+   "levelAfter": null,
+   "route": "ANY_TO_REMOVED",
+   "routeBefore": "ANY_TO_REMOVED",
+   "reason": "Ritiro: candidato al decommissioning. Migrazione del 1999 dichiarata dal sorgente.",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 0,
+   "effortHighPd": 0,
+   "effortBeforeLowPd": 0,
+   "effortBeforeHighPd": 0,
+   "planVerdict": "piano confermato",
+   "planCorrections": [],
+   "fieldMap": [
+    {
+     "from": "KNA1-KUNNR",
+     "to": "I_CUSTOMER.Customer",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_OB_MIGRATION_1999.json solution.fieldMap"
+    },
+    {
+     "from": "KNA1-SORTL",
+     "to": "I_CUSTOMER.SortField",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_OB_MIGRATION_1999.json solution.fieldMap"
+    },
+    {
+     "from": "KNA1-NAME1",
+     "to": "I_CUSTOMER.OrganizationBPName1",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_OB_MIGRATION_1999.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_OB_MIGRATION_1999: C"
+   ],
+   "confidence": "alta"
+  },
+  {
+   "unit": "ZNOVA_OB_STATUS_REPAIR",
+   "package": "ZNOVA_OBSOLETE",
+   "area": "Obsoleto",
+   "objects": [
+    "PROG ZNOVA_OB_STATUS_REPAIR"
+   ],
+   "levelToday": "C",
+   "levelProposed": "ritiro",
+   "review": "RETIREMENT",
+   "levelAfter": null,
+   "route": "ANY_TO_REMOVED",
+   "routeBefore": "ANY_TO_REMOVED",
+   "reason": "Ritiro: candidato al decommissioning. Segnale debole (solo data 2003).",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 0,
+   "effortHighPd": 0,
+   "effortBeforeLowPd": 0,
+   "effortBeforeHighPd": 0,
+   "planVerdict": "piano confermato",
+   "planCorrections": [],
+   "fieldMap": [
+    {
+     "from": "VBAK-VBELN",
+     "to": "I_SALESDOCUMENT.SalesDocument",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_OB_STATUS_REPAIR.json solution.fieldMap"
+    },
+    {
+     "from": "VBAK-ERDAT",
+     "to": "I_SALESDOCUMENT.CreationDate",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_OB_STATUS_REPAIR.json solution.fieldMap"
+    },
+    {
+     "from": "VBUK-VBELN",
+     "to": "I_SALESDOCUMENT.SalesDocument",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_OB_STATUS_REPAIR.json solution.fieldMap"
+    },
+    {
+     "from": "VBUK-GBSTK",
+     "to": "I_SALESDOCUMENT.OverallSDProcessStatus",
+     "status": "verificato (scheda)",
+     "source": "docs/program/objects/ZNOVA_OB_STATUS_REPAIR.json solution.fieldMap"
+    }
+   ],
+   "levelTodayObjects": [
+    "PROG ZNOVA_OB_STATUS_REPAIR: C"
+   ],
+   "confidence": "media"
+  },
+  {
+   "unit": "ZNOVA_OB_TEST_JSB",
+   "package": "ZNOVA_OBSOLETE",
+   "area": "Obsoleto",
+   "objects": [
+    "PROG ZNOVA_OB_TEST_JSB"
+   ],
+   "levelToday": "A",
+   "levelProposed": "ritiro",
+   "review": "RETIREMENT",
+   "levelAfter": null,
+   "route": "ANY_TO_REMOVED",
+   "routeBefore": "ANY_TO_REMOVED",
+   "reason": "Ritiro: candidato al decommissioning. Programma di prova «do not transport».",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 0,
+   "effortHighPd": 0,
+   "effortBeforeLowPd": 0,
+   "effortBeforeHighPd": 0,
+   "planVerdict": "piano confermato",
+   "planCorrections": [],
+   "fieldMap": [],
+   "levelTodayObjects": [
+    "PROG ZNOVA_OB_TEST_JSB: A"
+   ],
+   "confidence": "alta"
+  },
+  {
+   "unit": "ZNOVA_OB_UNUSED_RFC",
+   "package": "ZNOVA_OBSOLETE",
+   "area": "Obsoleto",
+   "objects": [
+    "FUGR ZNOVA_OB_UNUSED_RFC"
+   ],
+   "levelToday": "C",
+   "levelProposed": "ritiro",
+   "review": "RETIREMENT",
+   "levelAfter": null,
+   "route": "ANY_TO_REMOVED",
+   "routeBefore": "ANY_TO_REMOVED",
+   "reason": "Ritiro: candidato al decommissioning. Interfaccia verso ACME_WMS_OLD; consumer RFC esterni non visibili (D-RFC-INTERFACES).",
+   "toVerify": "",
+   "singleCase": "",
+   "effortLowPd": 0,
+   "effortHighPd": 0,
+   "effortBeforeLowPd": 0,
+   "effortBeforeHighPd": 0,
+   "planVerdict": "piano corretto",
+   "planCorrections": [
+    "Se l'uso fosse confermato: MARD → I_MaterialStock_2 (I_MaterialStock è DEPRECATA, review/DDLS-I_MATERIALSTOCK.txt r.24-25)."
+   ],
+   "fieldMap": [
+    {
+     "from": "MARD-MATNR",
+     "to": "I_MaterialStock_2.Material",
+     "status": "verificato",
+     "source": "review/DDLS-I_MATERIALSTOCK_2.txt r.51"
+    },
+    {
+     "from": "MARD-WERKS",
+     "to": "I_MaterialStock_2.Plant",
+     "status": "verificato",
+     "source": "idem r.53"
+    },
+    {
+     "from": "MARD-LABST",
+     "to": "SUM(I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit) WHERE InventoryStockType = '01' AND InventorySpecialStockType = space",
+     "status": "elementi verificati; valori ipotesi (assunzione CC_POTENTIAL_REVIEW)",
+     "source": "idem r.67-69, r.88; I_MaterialStock DEPRECATA (DDLS-I_MATERIALSTOCK.txt r.24-25)"
+    }
+   ],
+   "levelTodayObjects": [
+    "FUGR ZNOVA_OB_UNUSED_RFC: C"
+   ],
+   "confidence": "media"
+  }
+ ],
+ "registryChanges": [
+  {
+   "object": "CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS",
+   "unit": "ZCL_NOVA_FI_CUSTOMER_ITEMS",
+   "field": "targetStatus",
+   "old": "to_confirm",
+   "new": "confirmed"
+  },
+  {
+   "object": "INTF ZIF_NOVA_FI_ITEMS",
+   "unit": "ZCL_NOVA_FI_CUSTOMER_ITEMS",
+   "field": "targetStatus",
+   "old": "to_confirm",
+   "new": "confirmed"
+  },
+  {
+   "object": "PROG ZNOVA_FI_DUNNING_NOTES",
+   "unit": "ZNOVA_FI_DUNNING_NOTES",
+   "field": "route",
+   "old": "ANY_TO_RESEARCH",
+   "new": "ON_STACK_LEVEL_A"
+  },
+  {
+   "object": "PROG ZNOVA_FI_DUNNING_NOTES",
+   "unit": "ZNOVA_FI_DUNNING_NOTES",
+   "field": "status",
+   "old": "",
+   "new": "TO_ADAPT"
+  },
+  {
+   "object": "PROG ZNOVA_FI_DUNNING_NOTES_TOP",
+   "unit": "ZNOVA_FI_DUNNING_NOTES",
+   "field": "route",
+   "old": "ANY_TO_RESEARCH",
+   "new": "ON_STACK_LEVEL_A"
+  },
+  {
+   "object": "PROG ZNOVA_FI_DUNNING_NOTES_TOP",
+   "unit": "ZNOVA_FI_DUNNING_NOTES",
+   "field": "status",
+   "old": "",
+   "new": "TO_ADAPT"
+  },
+  {
+   "object": "PROG ZNOVA_FI_OPEN_ITEMS",
+   "unit": "ZNOVA_FI_OPEN_ITEMS",
+   "field": "targetStatus",
+   "old": "to_confirm",
+   "new": "confirmed"
+  },
+  {
+   "object": "PROG ZNOVA_FI_VENDOR_AGING",
+   "unit": "ZNOVA_FI_VENDOR_AGING",
+   "field": "targetStatus",
+   "old": "to_confirm",
+   "new": "confirmed"
+  },
+  {
+   "object": "PROG ZNOVA_FI_YEAR_END_CLOSE",
+   "unit": "ZNOVA_FI_YEAR_END_CLOSE",
+   "field": "targetStatus",
+   "old": "to_confirm",
+   "new": "confirmed"
+  },
+  {
+   "object": "CLAS ZCL_NOVA_MM_PURCHASING",
+   "unit": "ZCL_NOVA_MM_PURCHASING",
+   "field": "targetStatus",
+   "old": "to_confirm",
+   "new": "confirmed"
+  },
+  {
+   "object": "CLAS ZCL_NOVA_MM_STOCK",
+   "unit": "ZCL_NOVA_MM_STOCK",
+   "field": "targetStatus",
+   "old": "to_confirm",
+   "new": "confirmed"
+  },
+  {
+   "object": "INTF ZIF_NOVA_MM_STOCK",
+   "unit": "ZCL_NOVA_MM_STOCK",
+   "field": "targetStatus",
+   "old": "to_confirm",
+   "new": "confirmed"
+  },
+  {
+   "object": "PROG ZNOVA_MM_MASS_CHANGE",
+   "unit": "ZNOVA_MM_MASS_CHANGE",
+   "field": "targetStatus",
+   "old": "to_confirm",
+   "new": "confirmed"
+  },
+  {
+   "object": "PROG ZNOVA_MM_MASS_CHANGE_TOP",
+   "unit": "ZNOVA_MM_MASS_CHANGE",
+   "field": "targetStatus",
+   "old": "to_confirm",
+   "new": "confirmed"
+  },
+  {
+   "object": "PROG ZNOVA_SD_OUTPUT_MONITOR",
+   "unit": "ZNOVA_SD_OUTPUT_MONITOR",
+   "field": "levelReachable",
+   "old": "B",
+   "new": "A"
+  },
+  {
+   "object": "PROG ZNOVA_SD_OUTPUT_MONITOR",
+   "unit": "ZNOVA_SD_OUTPUT_MONITOR",
+   "field": "route",
+   "old": "ANY_TO_RESEARCH",
+   "new": "ON_STACK_LEVEL_A"
+  },
+  {
+   "object": "PROG ZNOVA_SD_OUTPUT_MONITOR",
+   "unit": "ZNOVA_SD_OUTPUT_MONITOR",
+   "field": "status",
+   "old": "",
+   "new": "TO_ADAPT"
+  },
+  {
+   "object": "PROG ZNOVA_SD_PRICE_LIST",
+   "unit": "ZNOVA_SD_PRICE_LIST",
+   "field": "targetStatus",
+   "old": "to_confirm",
+   "new": "confirmed"
+  },
+  {
+   "object": "TABL ZNOVA_PRCACHE",
+   "unit": "ZNOVA_SD_PRICE_LIST",
+   "field": "targetStatus",
+   "old": "to_confirm",
+   "new": "confirmed"
+  },
+  {
+   "object": "CLAS ZCL_NOVA_SD_PRICING",
+   "unit": "ZCL_NOVA_SD_PRICING",
+   "field": "targetStatus",
+   "old": "to_confirm",
+   "new": "confirmed"
+  },
+  {
+   "object": "INTF ZIF_NOVA_SD_PRICING",
+   "unit": "ZCL_NOVA_SD_PRICING",
+   "field": "targetStatus",
+   "old": "to_confirm",
+   "new": "confirmed"
+  },
+  {
+   "object": "FUGR ZNOVA_SD_EXIT",
+   "unit": "ZNOVA_SD_EXIT",
+   "field": "levelReachable",
+   "old": "A",
+   "new": ""
+  },
+  {
+   "object": "FUGR ZNOVA_SD_EXIT",
+   "unit": "ZNOVA_SD_EXIT",
+   "field": "route",
+   "old": "ANY_TO_RESEARCH",
+   "new": "ANY_TO_REMOVED"
+  },
+  {
+   "object": "FUGR ZNOVA_SD_EXIT",
+   "unit": "ZNOVA_SD_EXIT",
+   "field": "targetStatus",
+   "old": "to_confirm",
+   "new": "retire"
+  },
+  {
+   "object": "PROG ZNOVA_USAGE_JOB",
+   "unit": "ZNOVA_USAGE_JOB",
+   "field": "route",
+   "old": "ANY_TO_RESEARCH",
+   "new": "MECHANICAL_REMEDIATION"
+  },
+  {
+   "object": "PROG ZNOVA_USAGE_JOB",
+   "unit": "ZNOVA_USAGE_JOB",
+   "field": "status",
+   "old": "",
+   "new": "NO_CHANGE"
+  },
+  {
+   "object": "PROG ZNOVA_USAGE_DRIVER",
+   "unit": "ZNOVA_USAGE_JOB",
+   "field": "route",
+   "old": "ANY_TO_RESEARCH",
+   "new": "MECHANICAL_REMEDIATION"
+  },
+  {
+   "object": "PROG ZNOVA_USAGE_DRIVER",
+   "unit": "ZNOVA_USAGE_JOB",
+   "field": "status",
+   "old": "",
+   "new": "NO_CHANGE"
+  },
+  {
+   "object": "CLAS ZCL_NOVA_USAGE_DRIVER",
+   "unit": "ZNOVA_USAGE_JOB",
+   "field": "route",
+   "old": "ANY_TO_RESEARCH",
+   "new": "MECHANICAL_REMEDIATION"
+  },
+  {
+   "object": "CLAS ZCL_NOVA_USAGE_DRIVER",
+   "unit": "ZNOVA_USAGE_JOB",
+   "field": "status",
+   "old": "",
+   "new": "TO_ADAPT"
+  },
+  {
+   "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+   "unit": "ZNOVA_PILOT_PREFLIGHT",
+   "field": "route",
+   "old": "ANY_TO_RESEARCH",
+   "new": "ON_STACK_LEVEL_A"
+  },
+  {
+   "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+   "unit": "ZNOVA_PILOT_PREFLIGHT",
+   "field": "status",
+   "old": "",
+   "new": "TO_ADAPT"
+  }
+ ],
+ "confidenceRule": "Confidenza dell'unità = campo confidence della scheda docs/program/objects/<UNITÀ>.json (alta/media/bassa), riletto dopo l'aggiornamento delle schede: A-02 non la ricalcola.",
+ "confidenceCounts": {
+  "media": 30,
+  "bassa": 14,
+  "alta": 10
+ },
+ "finalCorrections": [
+  "fieldMap KONV (ZNOVA_OB_EDI_EXPORT, ZCL_NOVA_OB_OLD_PRICING, ZNOVA_OB_KONV_FIX_2014): KNUMV → SalesDocument, KPOSN → SalesDocumentItem (non PricingDocument/PricingDocumentItem)",
+  "ZNOVA_OB_UNUSED_RFC: I_MaterialStock_2 al posto di I_MATERIALSTOCK (deprecata)",
+  "ZCL_NOVA_MM_PURCHASING: EKKO-BSTYP='F' verificato (R_PurchaseOrder r.207)",
+  "ZNOVA_FI_YEAR_END_CLOSE (BSTAT), ZCL_NOVA_SD_PRICING (KINAK), ZCL_NOVA_SD_ORDER_DAO, ZCL_NOVA_MM_STOCK: stato della fieldMap allineato alla risposta CONFIRMED",
+  "ZNOVA_FI_POSTING: Validate con READ ENTITIES … EXECUTE (function), non MODIFY",
+  "levelToday con oggetti misti spiegato (levelTodayObjects); campo confidence per unità dalle schede",
+  "impegni e totali riletti dalle 54 schede",
+  "objects-registry.json: evidence riallineata a route e targetStatus dopo la revisione"
+ ]
+}

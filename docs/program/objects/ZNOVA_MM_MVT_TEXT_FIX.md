@@ -3,10 +3,10 @@
 - **Unità**: ZNOVA_MM_MVT_TEXT_FIX
 - **Oggetti**: PROG ZNOVA_MM_MVT_TEXT_FIX (package ZNOVA_MM, livello di partenza D)
 - **Package**: ZNOVA_MM
-- **Livello oggi → raggiungibile**: D → ritiro (nessun livello raggiungibile)
-- **Strada**: ANY_TO_REMOVED (candidato al decommissioning; provvisoria, dipende dalla verifica d'uso)
+- **Livello oggi → raggiungibile dopo la revisione**: D → ritiro (nessun livello raggiungibile): candidato al decommissioning
+- **Strada dopo la revisione**: ritiro: candidato al decommissioning, nessun punteggio (provvisorio, dipende dalla verifica d'uso)
 - **Impegno (ipotesi, qualitativo)**: basso · **Rischio**: basso
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: candidato al ritiro, 12/12/2026, candidato al decommissioning: correttivo una tantum del 2011 dichiarato dal sorgente; nessun punteggio
 
 _Fatti letti il 12/12/2026 sul sistema S4H (S/4HANA 2025 on-premise, SAP_BASIS 816, S4CORE 109) con Nova ARC-1 in sola lettura; fonti SAP dal ricercatore del passo. Ciò che non è nelle fonti è in «Dubbi»._
 
@@ -53,6 +53,20 @@ Rilievi non Clean Core: warning SLIN su MSEG (r.16, r.22, «has a replacement ob
 I fatti: due rilievi Clean Core, la lettura di MSEG (livello C) e soprattutto l'UPDATE diretto di MSEG-SGTXT, che l'ATC classifica D (priorità 1, «not allowed»); il controllo di sintassi è senza errori, quindi il D è un finding dell'ATC e non una mancanza di evidenza. Le fonti: per la lettura c'è il successore I_MATERIALDOCUMENTITEM_2; per la scrittura nessun successore rilasciato letto (I_MaterialDocumentTP gestisce creazione e storno). Il sorgente dichiara il report una correzione una tantum del 2011 dopo l'inventario 2010: è un segnale di non uso, non una prova (dati d'uso non letti, versione unica, assenza di chiamanti statici non conta). La strada è quindi il ritiro tramite il programma di decommissioning, che verifica l'uso, mette in quarantena e sa ripristinare; non ha livello raggiungibile né punteggio. Se l'uso risultasse ricorrente la strada valida sarebbe sullo stack a livello A, ma richiederebbe un'API di scrittura che oggi non è stata letta.
 
 Stima: nessuna stima di refactoring, candidato al decommissioning.
+
+**Revisione di A-02 (12/12/2026)**: candidato al ritiro (decommissioning), nessun punteggio. Il sorgente dichiara un correttivo una tantum del 2011. Se l'uso fosse confermato, la scrittura rilasciata esiste staticamente: MSEG-SGTXT → MaterialDocumentItemText di I_MaterialDocumentTP non è in sola lettura (update con features e precheck su un documento in bozza), ma Edit su un documento già contabilizzato non è verificato.
+
+Rettifica dopo la revisione di A-02: il dossier diceva che non c'era alcun successore di scrittura letto: la scrittura rilasciata esiste staticamente (update su bozza); resta non verificato Edit su un documento registrato, che dipende dal controllo a runtime.
+
+## Mappa campo per campo dopo la revisione
+
+Letta sul sistema S4H il 12/12/2026 (revisione di A-02):
+
+| Campo oggi | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| MSEG-MBLNR | I_MATERIALDOCUMENTITEM_2.MaterialDocument | verificato (scheda) | mappa precedente della scheda |
+| MSEG-MJAHR | I_MATERIALDOCUMENTITEM_2.MaterialDocumentYear | verificato (scheda) | mappa precedente della scheda |
+| MSEG-SGTXT | I_MATERIALDOCUMENTITEM_2.MaterialDocumentItemText | verificato in lettura; le viste CDS non scrivono: nessun elemento di scrittura (gap) | mappa precedente della scheda |
 
 ## Opzioni
 
@@ -119,13 +133,13 @@ Non è un caso singolo né una wave automatica: va al programma di decommissioni
 ## Dubbi
 
 - Dati d'uso non disponibili: il ritiro è un segnale di non uso, non una prova.
-- Successore di scrittura per MSEG-SGTXT: non letto.
+- Edit su un documento materiale già contabilizzato (I_MaterialDocumentTP): non verificato, dipende dal controllo a runtime; lo storno (Cancel) non è una correzione del testo.
 - ID del Simplification Item MKPF/MSEG → MATDOC per la 2025: non verificato (fonte community).
 
 Cosa servirebbe per verificare:
 
 - Uso reale del report: SCMON/SUSG o log di esecuzione con Basis, nel programma di decommissioning
-- API rilasciata per modificare il testo riga di MSEG: Cloudification Repository e BDEF di I_MATERIALDOCUMENTTP in ADT
+- Edit su un documento materiale registrato (I_MaterialDocumentTP): Controllo di abilitazione a runtime in un mandante di prova
 
 ## Stima dell'impegno
 

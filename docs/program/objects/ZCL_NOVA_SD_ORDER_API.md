@@ -3,10 +3,10 @@
 - **Unità**: ZCL_NOVA_SD_ORDER_API
 - **Oggetti** (TYPE NAME, livello di partenza, stato nel registro): CLAS ZCL_NOVA_SD_ORDER_API (B, TO_ADAPT)
 - **Package**: ZNOVA_SD
-- **Livello oggi → raggiungibile**: B → A (to_confirm)
-- **Strada**: adeguamento on-stack a livello A
+- **Livello oggi → raggiungibile DOPO la revisione di A-02**: B → A (da confermare con due prove a runtime)
+- **Strada dopo la revisione**: adeguamento sullo stack a livello A (EML sulla scrittura, READ ENTITIES sui testi, senza wrapper)
 - **Impegno e rischio** (ipotesi qualitative dell'estimate): medio / medio
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: da confermare; BAPI_SALESORDER_CHANGE (PURCH_NO_C) → I_SalesOrderTP.PurchaseOrderByCustomer, che non è in sola lettura (BDEF di base letta sul sistema); la lettura dei testi (READ_TEXT, testo di testata 0001) → I_SalesOrderTextTP (C1 rilasciata: LongTextID, LongText, Language) con READ ENTITIES sull'associazione dei testi. Entrambe le API rilasciate esistono. Da verificare: Vuoto reale: la modalità di simulazione (TESTRUN) non ha un parametro equivalente: MODIFY senza COMMIT ENTITIES e con ROLLBACK ENTITIES da provare a runtime; l'update a livello di istanza (features: instance, per esempio ordini bloccati o chiusi) da provare a runtime. Impegno 0.25–0.5 (passo 1 del piano). (12/12/2026)
 - **Fonti**: letture in sola lettura sul sistema S4H del 12/12/2026 (ATC Z_CLEAN_CORE, API Release State, DDLS, where-used, sorgenti locali) e ricerca del ricercatore; estimate docs/program/estimate/ZNOVA_SD.md.
 
 ## Analisi funzionale
@@ -28,25 +28,38 @@ Oggetti SAP usati e stato di rilascio:
 
 | Oggetto | Uso | Stato di rilascio | Successore | Fonte |
 |---|---|---|---|---|
-| FUNC BAPI_SALESORDER_CHANGE | CALL FUNCTION con order_header_in/inx (PURCH_NO_C), simulation = iv_test | CLASSIC_API (livello B; C0=RELEASED, C1=NOT_RELEASED) | BDEF I_SalesOrderTP (RELEASED A, SD-SLS-API) con EML — campi non letti | API_STATE sistema S4H (C0=RELEASED; C1=NOT_RELEASED); dataset on_premise: B classicAPI; ATC: «Usage of classic API» priorità 3; 12/12/2026. nessun conflitto fra ATC e repository |
-| FUNC READ_TEXT | CALL FUNCTION id 0001, object VBBK, name = ordine | CLASSIC_API (livello B; C0=NOT_RELEASED, C1=NOT_RELEASED) | nessun successore letto | API_STATE sistema S4H; dataset on_premise: B; ATC: «Usage of transactional-consistent classic API» priorità 3; 12/12/2026. la lettura dei testi con una vista rilasciata non è verificata |
+| FUNC BAPI_SALESORDER_CHANGE | CALL FUNCTION con order_header_in/inx (PURCH_NO_C), simulation = iv_test | CLASSIC_API (livello B; C0=RELEASED, C1=NOT_RELEASED) | BDEF I_SalesOrderTP (RELEASED, C0 e C1) con EML; PurchaseOrderByCustomer non è in sola lettura | API_STATE sistema S4H (C0=RELEASED; C1=NOT_RELEASED); dataset on_premise: B classicAPI; ATC: «Usage of classic API» priorità 3; 12/12/2026; BDEF di base letta nella revisione |
+| FUNC READ_TEXT | CALL FUNCTION id 0001, object VBBK, name = ordine | CLASSIC_API (livello B; C0=NOT_RELEASED, C1=NOT_RELEASED) | I_SalesOrderTextTP (RELEASED, C1) con READ ENTITIES | API_STATE sistema S4H; dataset on_premise: B; ATC: «Usage of transactional-consistent classic API» priorità 3; 12/12/2026. Rettifica dopo la revisione di A-02: successore rilasciato letto sul sistema (LongTextID, LongText, Language) |
 | FUNC BAPI_TRANSACTION_COMMIT | commit con wait dopo la BAPI (se non simulazione e senza errori) | RELEASED (C1) | — | API_STATE sistema S4H (C0=NOT_RELEASED; C1=RELEASED); dataset on_premise: A released; 12/12/2026. nessun finding ATC |
 | TABL BAPISDH1 / BAPISDH1X | strutture di testata della BAPI | NOT_RELEASED (C1) | — | API_STATE sistema S4H; non nel dataset; 12/12/2026. tipi non segnalati dall'ATC |
 | TABL TLINE | righe di testo di READ_TEXT | NOT_RELEASED (C1) | — | API_STATE sistema S4H; non nel dataset; 12/12/2026. tipo non segnalato dall'ATC |
 | TABL BAPIRET2 | messaggi di ritorno (bapiret2_t) | RELEASED (C1) | — | API_STATE sistema S4H (C1=RELEASED); dataset: A released; 12/12/2026 |
 
+## Mappa campo per campo (letta sul sistema, revisione A-02)
+
+Mappa dalla BAPI e da READ_TEXT al business object rilasciato, letta sulla BDEF e sui DDLS di I_SalesOrderTP e I_SalesOrderTextTP il 12/12/2026. Rettifica dopo la revisione di A-02: il campo PurchaseOrderByCustomer è verificato (prima era un'ipotesi) e il testo di testata si legge con una vista rilasciata, quindi il wrapper su READ_TEXT non serve più.
+
+| Campo di oggi | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| BAPISDH1-PURCH_NO_C + BAPISDH1X | I_SalesOrderTP.PurchaseOrderByCustomer (+ %control) | verificato (non readonly) | DDLS di I_SalesOrderTP e BDEF di base letti sul sistema il 12/12/2026 (campo non in sola lettura) |
+| SALESDOCUMENT | SalesOrder (chiave) | verificato | DDLS di I_SalesOrderTP e BDEF di base letti sul sistema il 12/12/2026 (campo non in sola lettura) |
+| TESTRUN | — nessun parametro | vuoto reale: nessun parametro di simulazione | BDEF di base letta sul sistema il 12/12/2026: nessun parametro di test |
+| READ_TEXT ID 0001 / OBJECT VBBK / NAME VBELN | I_SalesOrderTextTP.LongTextID = '0001' / SalesOrder | verificato | DDLS di I_SalesOrderTextTP letto sul sistema il 12/12/2026 |
+| READ_TEXT LANGUAGE | …Language | verificato | DDLS di I_SalesOrderTextTP letto sul sistema il 12/12/2026 |
+| TLINE-TDLINE | …LongText (stringa unica) | verificato | DDLS di I_SalesOrderTextTP letto sul sistema il 12/12/2026 |
+
 ## Cosa dice SAP
 
 - **NOTE** — Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025 · letto il 12/12/2026. Estratto: Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile). Perché conta: Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.
 - **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/) · letto il 12/12/2026. Estratto: Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job. Perché conta: Dà la scala dei livelli usata per le opzioni A e B dell'unità.
-- **CR** — API Release State del sistema S4H, FUNC BAPI_SALESORDER_CHANGE · stato: CLASSIC_API (livello B; C0=RELEASED, C1=NOT_RELEASED) · successore: BDEF I_SalesOrderTP (RELEASED A, SD-SLS-API) con EML — campi non letti · letto il 12/12/2026. Estratto: API_STATE sistema S4H (C0=RELEASED; C1=NOT_RELEASED); dataset on_premise: B classicAPI; ATC: «Usage of classic API» priorità 3; 12/12/2026. nessun conflitto fra ATC e repository Perché conta: Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_ORDER_API: decide il livello di partenza e la sostituzione.
-- **CR** — API Release State del sistema S4H, FUNC READ_TEXT · stato: CLASSIC_API (livello B; C0=NOT_RELEASED, C1=NOT_RELEASED) · successore: nessun successore letto · letto il 12/12/2026. Estratto: API_STATE sistema S4H; dataset on_premise: B; ATC: «Usage of transactional-consistent classic API» priorità 3; 12/12/2026. la lettura dei testi con una vista rilasciata non è verificata Perché conta: Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_ORDER_API: decide il livello di partenza e la sostituzione.
+- **CR** — API Release State del sistema S4H, FUNC BAPI_SALESORDER_CHANGE · stato: CLASSIC_API (livello B; C0=RELEASED, C1=NOT_RELEASED) · successore: BDEF I_SalesOrderTP (RELEASED A, SD-SLS-API) con EML · letto il 12/12/2026. Estratto: API_STATE sistema S4H (C0=RELEASED; C1=NOT_RELEASED); dataset on_premise: B classicAPI; ATC: «Usage of classic API» priorità 3; 12/12/2026. nessun conflitto fra ATC e repository Perché conta: Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_ORDER_API: decide il livello di partenza e la sostituzione.
+- **CR** — API Release State del sistema S4H, FUNC READ_TEXT · stato: CLASSIC_API (livello B; C0=NOT_RELEASED, C1=NOT_RELEASED) · successore: I_SalesOrderTextTP (RELEASED, C1) · letto il 12/12/2026. Estratto: API_STATE sistema S4H; dataset on_premise: B; ATC: «Usage of transactional-consistent classic API» priorità 3; 12/12/2026. successore rilasciato letto sul sistema nella revisione: I_SalesOrderTextTP Perché conta: Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_ORDER_API: decide il livello di partenza e la sostituzione.
 - **CR** — API Release State del sistema S4H, FUNC BAPI_TRANSACTION_COMMIT · stato: RELEASED (C1) · letto il 12/12/2026. Estratto: API_STATE sistema S4H (C0=NOT_RELEASED; C1=RELEASED); dataset on_premise: A released; 12/12/2026. nessun finding ATC Perché conta: Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_ORDER_API: decide il livello di partenza e la sostituzione.
 - **CR** — API Release State del sistema S4H, TABL BAPISDH1 / BAPISDH1X · stato: NOT_RELEASED (C1) · letto il 12/12/2026. Estratto: API_STATE sistema S4H; non nel dataset; 12/12/2026. tipi non segnalati dall'ATC Perché conta: Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_ORDER_API: decide il livello di partenza e la sostituzione.
 - **CR** — API Release State del sistema S4H, TABL TLINE · stato: NOT_RELEASED (C1) · letto il 12/12/2026. Estratto: API_STATE sistema S4H; non nel dataset; 12/12/2026. tipo non segnalato dall'ATC Perché conta: Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_ORDER_API: decide il livello di partenza e la sostituzione.
 - **CR** — API Release State del sistema S4H, TABL BAPIRET2 · stato: RELEASED (C1) · letto il 12/12/2026. Estratto: API_STATE sistema S4H (C1=RELEASED); dataset: A released; 12/12/2026 Perché conta: Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_ORDER_API: decide il livello di partenza e la sostituzione.
 - **CR** — Cloudification Repository on_premise, I_SALESORDERTP (BDEF) e FUNC BAPI_SALESORDER_CHANGE / BAPI_SALESORDER_CREATEFROMDAT2 · stato: I_SALESORDERTP RELEASED A; BAPI_SALESORDER_CHANGE B classicAPI; BAPI_SALESORDER_CREATEFROMDAT2 C → I_SALESORDERTP · successore: I_SalesOrderTP · letto il 12/12/2026. Estratto: La BDEF I_SalesOrderTP (SD-SLS-API) è rilasciata A; campi e azioni modificabili non letti (il tool non espone le BDEF). Perché conta: È l'unico successore di scrittura rilasciato per la BAPI; la copertura del campo è l'ipotesi su cui poggia il livello A.
-- **CR** — Cloudification Repository on_premise, FUNC READ_TEXT · stato: B classicAPI · successore: nessuno · letto il 12/12/2026. Estratto: READ_TEXT è API classica; nessun successore letto. Perché conta: Per i testi d'ordine A richiede una lettura rilasciata ancora da trovare o un wrapper.
+- **CR** — Cloudification Repository on_premise, FUNC READ_TEXT · stato: B classicAPI · successore: I_SalesOrderTextTP · letto il 12/12/2026. Estratto: READ_TEXT è API classica; successore rilasciato letto sul sistema: I_SalesOrderTextTP (C1 rilasciata) con READ ENTITIES sull'associazione dei testi. Perché conta: Per i testi d'ordine il livello A si ottiene con la lettura rilasciata dei testi, senza wrapper.
 
 ## Rilievi ATC
 
@@ -61,45 +74,35 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output originale in docs/progr
 
 Fatti: la classe usa due API classiche (BAPI_SALESORDER_CHANGE e READ_TEXT, ATC priorità 3 = B) più BAPI_TRANSACTION_COMMIT rilasciata; nessuna lettura diretta di tabelle. Livello di partenza B; ATC e repository coincidono (nessun conflitto).
 
-Dalle fonti: la BAPI ha un successore rilasciato, il BO I_SalesOrderTP, che può modificare l'ordine via EML (A, sesta tornata), ma i campi modificabili non sono stati letti. READ_TEXT non ha successore letto.
+Dalle fonti (rilette nella revisione): la BAPI ha un successore rilasciato, il BO I_SalesOrderTP, e la BDEF di base è stata letta sul sistema: PurchaseOrderByCustomer non è in sola lettura e non è soggetto a features: instance (l'update resta a livello di istanza); il BO non ha un parametro di simulazione. I testi hanno un successore rilasciato: I_SalesOrderTextTP (LongTextID, LongText, Language) con READ ENTITIES sull'associazione dei testi.
 
-Conclusione: il livello raggiungibile è A (anche con riscrittura), ma «to_confirm»: dipende dalla BDEF e da una lettura rilasciata dei testi, o da un wrapper per READ_TEXT (consumer A + wrapper B). B resta il ripiego on-premise ed è già raggiunto. Dipende dalla decisione comune D-WRITE-API sulle scritture.
+Conclusione: il livello raggiungibile è A, «to_confirm» solo per due prove a runtime (simulazione con MODIFY senza COMMIT ENTITIES e ROLLBACK ENTITIES; update a livello di istanza su ordini bloccati o chiusi). Il ripiego «la classe resta B» e il wrapper su READ_TEXT cadono: entrambe le API rilasciate esistono. Dipende dalla decisione comune D-WRITE-API sulle scritture.
 
+**Giudizio di A-02 (12/12/2026)**: da confermare, livello A. Il campo PurchaseOrderByCustomer non è in sola lettura (BDEF di base letta sul sistema; resta l'update a livello di istanza con features: instance) e il testo di testata 0001 si legge da I_SalesOrderTextTP (C1 rilasciata: LongTextID, LongText, Language) con READ ENTITIES: entrambe le API rilasciate esistono. Rettifica dopo la revisione di A-02: il ripiego «la classe resta B» e il wrapper su READ_TEXT cadono. Vuoto reale: il business object non ha un parametro di simulazione (TESTRUN): MODIFY senza COMMIT ENTITIES e con ROLLBACK ENTITIES da provare a runtime, e l'update su ordini bloccati o chiusi. Piano corretto: passo 1 «leggere la BDEF» fatto, diventa prova a runtime (0.25–0.5 giorni persona); passo 3 senza wrapper (0.5–1, prima 1–2). Impegno: 0.25–0.5 + 2–4 + 0.5–1 + 0.25–0.5 = 3–6 giorni persona (prima 3.75–7.5).
 
-
-- Stima (CR_ESTIMATE): l'impegno è 3.75–7.5 giorni persona con confidenza bassa; il piano passo per passo è nella scheda (campo implementation) e nella sezione «Stima dell'impegno».
+- Stima (CR_ESTIMATE): dopo la revisione di A-02 l'impegno è 3–6 giorni persona con confidenza bassa (prima 3.75–7.5); il piano passo per passo è nella scheda (campo implementation) e nella sezione «Stima dell'impegno».
 
 ## Opzioni
 
 Punteggi da 1 a 5 (5 il migliore), nessun peso; ogni punteggio ha la fonte o il fatto che lo giustifica, altrimenti «ipotesi».
 
-### Sullo stack, livello A: EML su I_SalesOrderTP e lettura rilasciata dei testi
+### Sullo stack, livello A: EML su I_SalesOrderTP e READ ENTITIES sui testi
 
-EML su I_SalesOrderTP per la scrittura e lettura rilasciata dei testi.
+EML su I_SalesOrderTP per la scrittura (PurchaseOrderByCustomer non è in sola lettura) e READ ENTITIES su I_SalesOrderTextTP per il testo di testata 0001: entrambe rilasciate, nessun wrapper.
 
 | Criterio | Punteggio | Fonte o fatto |
 |---|---|---|
-| Livello Clean Core raggiunto | 5 | I_SalesOrderTP RELEASED A (dataset, sesta tornata); la lettura rilasciata dei testi non è verificata |
-| Impegno | 2 | ipotesi: riscrittura di una scrittura transazionale con gestione di failed e reported, più ricerca della lettura dei testi |
-| Rischio | 2 | scrittura d'ordine con commit: rischio sui dati; BDEF non letta (estimate: rischio medio) |
+| Livello Clean Core raggiunto | 5 | I_SalesOrderTP e I_SalesOrderTextTP rilasciate (C1); PurchaseOrderByCustomer non è in sola lettura e il testo si legge con READ ENTITIES (BDEF e DDLS letti sul sistema il 12/12/2026) |
+| Impegno | 2 | ipotesi: riscrittura di una scrittura transazionale con gestione di failed e reported; la lettura dei testi è una READ ENTITIES senza wrapper |
+| Rischio | 2 | scrittura d'ordine con commit: rischio sui dati; BDEF letta, ma simulazione (nessun parametro di test) e update a livello di istanza vanno provati a runtime (estimate: rischio medio) |
 | Impatto sul business | 3 | nessun chiamante statico; scrive dati d'ordine, quindi un errore ha effetto sul business |
-| Dipendenze e prerequisiti | 2 | dipende da D-WRITE-API e D-ABAP-CLOUD-TARGET (OPEN) e dalla lettura delle BDEF |
-| Sostenibilità negli upgrade | 5 | BO rilasciato con contratto: stabile negli upgrade (dataset) |
+| Dipendenze e prerequisiti | 2 | dipende da D-WRITE-API e D-ABAP-CLOUD-TARGET (OPEN); la BDEF è già stata letta |
+| Sostenibilità negli upgrade | 5 | BO rilasciato con contratto (C1 rilasciata letta sul sistema): stabile negli upgrade |
 | Costo | 2 | ipotesi: impegno medio-alto per scrittura e test |
 
-### Sullo stack, livello A con wrapper isolato per READ_TEXT
+### Sullo stack, livello A con wrapper isolato per READ_TEXT (non più applicabile)
 
-La scrittura passa a EML; la lettura dei testi resta su READ_TEXT dentro un wrapper isolato fuori dal package cloud (consumer A + wrapper B).
-
-| Criterio | Punteggio | Fonte o fatto |
-|---|---|---|
-| Livello Clean Core raggiunto | 4 | consumer A con wrapper B su READ_TEXT: wrapper classico ammesso (guida DSAG, nota 3578329 non letta) |
-| Impegno | 3 | ipotesi: un wrapper in più da creare e rilasciare |
-| Rischio | 3 | ipotesi: READ_TEXT resta API classica ma isolata |
-| Impatto sul business | 3 | stesso effetto sul business dell'opzione A |
-| Dipendenze e prerequisiti | 2 | D-WRITE-API e D-ABAP-CLOUD-TARGET (OPEN); nuovo package per il wrapper |
-| Sostenibilità negli upgrade | 3 | READ_TEXT è API classica: stabilità non garantita come per un oggetto rilasciato |
-| Costo | 3 | ipotesi |
+Non più necessaria dopo la revisione: il wrapper su READ_TEXT serviva solo se non esisteva una lettura rilasciata dei testi, ma I_SalesOrderTextTP (C1 rilasciata) espone LongTextID, LongText e Language; ZCL_NOVA_SD_ORDER_API non ha bisogno di un wrapper su READ_TEXT. I punteggi della versione precedente non sono più validi.
 
 ### Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)
 
@@ -128,8 +131,8 @@ Nessuna funzione standard identificata (app, transazione o processo verificati n
 - **Ritorno allo standard**: Nessuna funzione standard SAP verificata che copra l'impostazione del numero ordine cliente e la lettura della nota di testata: il ricercatore non ha confermato nessuna app per ZCL_NOVA_SD_ORDER_API (modifica numero ordine cliente, nota di testata) (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZCL_NOVA_SD_ORDER_API va al decommissioning.
 - **Key User extensibility**: Non applicabile a ZCL_NOVA_SD_ORDER_API: non è un'estensione di campo, UI o form di un'app standard ma logica dati; nessun punto di estensione Key User letto.
 - **Ibrido (HYBRID)**: Nessuna divisione di responsabilità fra una parte transazionale sullo stack e una side-by-side: ZCL_NOVA_SD_ORDER_API è una sola logica sui dati locali (l'ordine (BAPI_SALESORDER_CHANGE) e i testi (READ_TEXT)).
-- **Wrapper**: Valutato come variante dell'opzione A: un wrapper isolato su READ_TEXT (consumer A + wrapper B) è l'unica via se la lettura rilasciata dei testi non esiste; per BAPI_SALESORDER_CHANGE esiste invece un successore (I_SalesOrderTP) e il wrapper non serve.
-- **Livello B**: Già raggiunto (le due API classiche sono livello B secondo l'ATC) e ammesso on-premise come ripiego; non è la prima strada perché esiste un business object rilasciato (I_SalesOrderTP) per il livello A, con copertura dei campi e dei testi da verificare. Se la BDEF non copre il campo, B resta il risultato.
+- **Wrapper**: Non serve più (rettifica dopo la revisione di A-02): il wrapper isolato su READ_TEXT (consumer A + wrapper B) era l'unica via se la lettura rilasciata dei testi non esisteva, ma I_SalesOrderTextTP è rilasciata; per BAPI_SALESORDER_CHANGE esiste I_SalesOrderTP e il wrapper non serve.
+- **Livello B**: Già raggiunto (le due API classiche sono livello B secondo l'ATC) e ammesso on-premise, ma non è più il ripiego (rettifica dopo la revisione di A-02): PurchaseOrderByCustomer non è in sola lettura e I_SalesOrderTextTP esiste, quindi A è raggiungibile; il ripiego «la classe resta B» cade.
 - **Ritiro**: Nessun segnale di non uso letto per ZCL_NOVA_SD_ORDER_API: l'assenza di chiamanti statici è normale per questo perimetro (il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (rilievo d'uso del 3/12/2026). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio.
 
 ## Decisione comune
@@ -138,30 +141,31 @@ D-WRITE-API (strategia per le scritture sui dati SAP) e D-ABAP-CLOUD-TARGET: l'u
 
 ## Dubbi
 
-- Campi e azioni modificabili di I_SalesOrderTP (BDEF): copertura del numero ordine cliente e semantica della modalità simulazione — per verificare: Leggere la BDEF in ADT; se il campo non è coperto restare a livello B con la BAPI.
-- Lettura rilasciata dei testi d'ordine (VBBK 0001) al posto di READ_TEXT — per verificare: Cercare una vista o un BO rilasciato con i testi; altrimenti wrapper isolato su READ_TEXT (consumer A + wrapper B).
-- Stato di rilascio dei tipi BAPISDH1, BAPISDH1X, TLINE — per verificare: Non rilasciati (API_STATE): spariscono con l'EML; con il wrapper restano nel solo wrapper.
-- BDEF di I_SalesOrderTP non letta (il tool non espone le BDEF): copertura del campo = ipotesi. — per verificare: Lettura in ADT sul sistema S4H.
+- Simulazione (TESTRUN): il business object non ha un parametro di test — per verificare: Provare a runtime MODIFY ENTITIES senza COMMIT ENTITIES e con ROLLBACK ENTITIES su un ordine di test.
+- Update a livello di istanza (features: instance): ordini bloccati o chiusi — per verificare: Provare a runtime su ordini in stati diversi.
+- Stato di rilascio dei tipi BAPISDH1, BAPISDH1X, TLINE — per verificare: Non rilasciati (API_STATE): spariscono con l'EML e con la lettura dei testi.
 - Chiamanti dinamici/esterni: non verificati. — per verificare: SCMON/SUSG attivi per un periodo, oppure log di esecuzione dei job e delle chiamate.
 - Release esatta del Cloudification Repository (dataset senza release dichiarata); stato della nota 3627152 sul sistema: non letto. — per verificare: Confronto con il Cloudification Repository della release S4CORE 109 / SAP_BASIS 816 e stato della nota 3627152 con SNOTE.
+- DCL di I_SalesOrderTextTP non letto: effetto sui diritti di chi chiama get_header_note — per verificare: leggere il DCL e provare con un utente di vendita.
 - Confronto con un oggetto SAP clonato: nessun indizio di clonazione per questa unità (clones.md: cloneOf vuoto, cloneSimilarity 0; confronto solo su 7 originali candidati).
 
 ## Stima dell'impegno
 
-- Impegno: 3.75–7.5 giorni persona (somma dei passi del piano), confidenza bassa.
-- Da cosa dipende: D-WRITE-API, D-ABAP-CLOUD-TARGET. Dopo D-WRITE-API e D-ABAP-CLOUD-TARGET. Passo 1 (lettura della BDEF) prima di tutto; passi 2 e 3 indipendenti tra loro; passo 4 per ultimo, con un solo trasporto per la classe e il wrapper.
+- Impegno: 3–6 giorni persona (somma dei passi del piano), confidenza bassa.
+- Da cosa dipende: D-WRITE-API, D-ABAP-CLOUD-TARGET. Dopo D-WRITE-API e D-ABAP-CLOUD-TARGET. Passo 1 (prova a runtime di simulazione e update a livello di istanza) prima del 2; passi 2 e 3 indipendenti tra loro; passo 4 per ultimo, con un solo trasporto per la classe.
 - Livello obiettivo: A (scelta primaria della scheda).
-- Sintesi del piano: set_customer_reference passa dalla BAPI_SALESORDER_CHANGE all'EML MODIFY ENTITIES su I_SalesOrderTP (con ROLLBACK ENTITIES in simulazione e COMMIT ENTITIES altrimenti); get_header_note passa a un wrapper isolato su READ_TEXT chiamato dal codice cloud; la lettura della BDEF in ADT decide prima se il campo è coperto. Se la BDEF non copre il campo, la classe resta al livello B già raggiunto.
+- Sintesi del piano: set_customer_reference passa dalla BAPI_SALESORDER_CHANGE all'EML MODIFY ENTITIES su I_SalesOrderTP (campo PurchaseOrderByCustomer, con ROLLBACK ENTITIES in simulazione e COMMIT ENTITIES altrimenti); get_header_note passa a READ ENTITIES sui testi dell'ordine (I_SalesOrderTextTP, ID testo 0001), senza wrapper; la BDEF è già stata letta, restano da provare a runtime simulazione e update a livello di istanza.
 
 Passi:
-- Passo 1 (organizzativo): Leggere la BDEF di I_SalesOrderTP e confermare campo, entità e comportamento in simulazione — 0.5–1 giorni persona. lettura di una BDEF e dei sorgenti collegati in ADT, con una prova di MODIFY ENTITIES in un report di prova su un ordine di test
-- Passo 2: set_customer_reference: MODIFY ENTITIES su I_SalesOrderTP al posto di BAPI_SALESORDER_CHANGE — 2–4 giorni persona. un metodo di 23 righe riscritto con EML, la mappa dei messaggi in BAPIRET2, test con test double dell'EML e prove su ordini reali (simulazione, modifica, blocco); i nomi dell'entità e del campo non sono verificati sulla BDEF
-- Passo 3: get_header_note: wrapper isolato su READ_TEXT chiamato dal codice cloud — 1–2 giorni persona. una interfaccia e una classe nuove di una ventina di righe, il rilascio del contratto per ABAP Cloud, il metodo consumer di 7 righe e tre prove (due su ordini reali, una con doppio)
+- Passo 1 (organizzativo): Provare a runtime la simulazione e l'update a livello di istanza di I_SalesOrderTP — 0.25–0.5 giorni persona. una prova di MODIFY ENTITIES con ROLLBACK ENTITIES in un report di prova su un ordine di test e su uno bloccato; la lettura della BDEF è già fatta
+- Passo 2: set_customer_reference: MODIFY ENTITIES su I_SalesOrderTP al posto di BAPI_SALESORDER_CHANGE — 2–4 giorni persona. un metodo di 23 righe riscritto con EML, la mappa dei messaggi in BAPIRET2, test con test double dell'EML e prove su ordini reali (simulazione, modifica, blocco); entità e campo sono verificati sulla BDEF, restano da provare messaggi e simulazione
+- Passo 3: get_header_note: READ ENTITIES su I_SalesOrderTextTP al posto di READ_TEXT — 0.5–1 giorni persona. una READ ENTITIES di una decina di righe al posto di READ_TEXT, nessun wrapper, tre prove (due su ordini reali, una con test double dell'EML) e il confronto del formato del testo
 - Passo 4 (organizzativo): Spostare CLAS ZCL_NOVA_SD_ORDER_API nel package ABAP Cloud e provare il livello A con l'ATC — 0.25–0.5 giorni persona. trasferimento e ATC di un solo oggetto, senza modifiche al codice; il tempo dipende dalla coda dei trasporti
 
 Punti aperti:
-- BDEF di I_SalesOrderTP non letta: nomi dell'entità (salesorder) e del campo (purchaseorderbycustomer) sono ipotesi
+- Simulazione (MODIFY senza COMMIT ENTITIES e ROLLBACK ENTITIES) e update a livello di istanza: da provare a runtime sul sistema
 - Componenti dei messaggi di EML (m_severity, if_message~get_text) e sintassi del codice proposto non verificate: non c'è sistema in questa analisi
-- Lettura rilasciata dei testi d'ordine (vista o BO): non trovata, il wrapper è il ripiego
+- DCL di I_SalesOrderTextTP non letto: effetto sui diritti di chi chiama get_header_note
 - Nome del framework di test per l'EML: da verificare in ADT
 - Messaggi BAPIRET2: id, numero e variabili non riempiti dal codice proposto, decidere con i chiamanti se servono
+

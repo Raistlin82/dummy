@@ -4,9 +4,11 @@
 - **Oggetti**: PROG ZNOVA_OB_KONV_FIX_2014
 - **Package**: ZNOVA_OBSOLETE
 - **Livello oggi → raggiungibile**: D → ritiro (nessun livello obiettivo)
-- **Strada**: ANY_TO_REMOVED (candidata alla verifica nel decommissioning)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Strada**: ritiro, candidata alla verifica nel programma di decommissioning (nessun punteggio, nessun livello obiettivo)
+- **Revisione A-02**: RITIRO, 12/12/2026: Ritiro: candidato al decommissioning. Correttivo una tantum del 2014 (dichiarato dal sorgente). Se servisse: KBETR → ConditionRateAmount o ConditionRateRatio di I_SalesOrderItemPrcgElmntTP (update con features: instance) solo per ordini di vendita.
 - **Letture**: 12/12/2026, sola lettura (Nova ARC-1), fonti in docs/program/research/ e docs/program/estimate/ZNOVA_OBSOLETE.md
+
+> Rettifica dopo la revisione di A-02: (1) la mappa di KONV è corretta: KNUMV → SalesDocument (non esiste un elemento PricingDocument), KPOSN → SalesDocumentItem, posizione 000000 solo in I_SalesDocumentPricingElement; (2) la scrittura rilasciata per le condizioni d'ordine esiste: I_SalesOrderItemPrcgElmntTP (C1 rilasciata, entità figlia di I_SalesOrderTP) espone update e delete con features: instance, e ConditionRateAmount, ConditionRateRatio e ConditionCurrency sono modificabili (review/BDEF-R_SALESORDERTP.txt r.464-478); vale solo per le condizioni di ordini di vendita, per il KNUMV di fatture non c'è una scrittura rilasciata. Il «successore di scrittura non letto» del dossier è quindi chiuso.
 
 ## Analisi funzionale
 
@@ -34,9 +36,21 @@
 
 | Da | A | Nota |
 |---|---|---|
-| KONV-KNUMV | I_SALESDOCITEMPRICINGELEMENT.PricingDocument | verificato (lettura) |
+| KONV-KNUMV | I_SALESDOCITEMPRICINGELEMENT.SalesDocument | verificato (lettura) |
 | KONV-KSCHL | I_SALESDOCITEMPRICINGELEMENT.ConditionType | verificato (lettura) |
 | KONV-KBETR | I_SALESDOCITEMPRICINGELEMENT.ConditionRateValue | verificato in lettura; UPDATE KONV SET KBETR: nessun successore di scrittura letto (gap) |
+
+**Mappa campo per campo corretta dopo la revisione (letta sul sistema, 12/12/2026)**:
+
+| Da | A | Nota |
+|---|---|---|
+| KONV-KNUMV | I_SalesDocItemPricingElement.SalesDocument | la vista unisce per SalesDocumentCondition: la chiave è SalesDocument, non esiste un elemento PricingDocument (review/DDLS-I_SALESDOCITEMPRICINGELEMENT.txt r.26-36) |
+| KONV-KPOSN | SalesDocumentItem (r.38) | la posizione 000000 (testata) è solo in I_SalesDocumentPricingElement (r.28 della vista di testata) |
+| KONV-KSCHL | ConditionType | verificato |
+| KONV-KBETR | ConditionRateValue (r.52) / ConditionRateAmount (r.109) | verificato |
+| KONV-KWERT | ConditionAmount (r.79) | verificato |
+| KONV-KINAK | ConditionInactiveReason (r.86; iniziale = attiva) | verificato |
+| UPDATE KONV SET KBETR (scrittura) | I_SalesOrderItemPrcgElmntTP.ConditionRateAmount / ConditionRateRatio (EML update, features: instance) | solo ordini di vendita; l'UPDATE originale è per KNUMV senza numero ordine: serve prima il documento (SalesDocument) da I_SalesDocumentPricingElement |
 
 ## Cosa dice SAP
 
@@ -61,6 +75,8 @@
 
 Fatti: (1) il commento dichiara «One-off» per la correzione dopo il caricamento prezzi errato di marzo 2014 (ticket 2014-0311): segnale di non uso dichiarato, non prova; (2) l'ATC dà D (prio 1) per UPDATE su KONV (r.16), la sintassi non ha errori; (3) nessun successore di scrittura per KONV-KBETR è stato letto; (4) nessun chiamante statico (normale nel perimetro, non è un segnale). Con un livello D senza strada di adeguamento verificata, e un correttivo dichiarato una tantum, la matrice dà il ritiro come strada primaria: ANY_TO_REMOVED, candidata alla verifica nel programma di decommissioning (decisioni D-OBSOLETE-DECOM e D-WRITE-API: la seconda raccomanda il ritiro per i correttivi una tantum). Il livello A con scrittura rilasciata resta un'alternativa solo se l'uso fosse confermato.
 - Stima (CR_ESTIMATE): nessuna stima di refactoring, candidato al decommissioning.
+
+**Giudizio di A-02 (12/12/2026): RITIRO, candidata al decommissioning, nessun punteggio.** Ritiro: candidato al decommissioning. Correttivo una tantum del 2014 (dichiarato dal sorgente). Se servisse: KBETR → ConditionRateAmount o ConditionRateRatio di I_SalesOrderItemPrcgElmntTP (update con features: instance) solo per ordini di vendita. Nessun piano di refactoring e nessun impegno di stima: ritirare costa meno che adeguare, e la verifica d'uso (SCMON e SUSG non attivi) spetta al programma di decommissioning.
 
 ## Opzioni
 

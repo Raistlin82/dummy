@@ -153,7 +153,7 @@
       "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto."
     }
   ],
-  "reasoning": "Fatti: (1) 2 finding Clean Core (VBAK e VBUK, entrambi C); (2) il segnale di non uso è debole: la data 2003, il nome e il package; il sorgente non dichiara dismissione; (3) la semantica potrebbe essere cambiata: VBUK in S/4HANA non è riempita alla creazione dell'ordine (fonte: SAP Learning e community, citate dal ricercatore), quindi il report potrebbe non misurare più ciò che dichiara — ipotesi, comportamento reale non letto. La sostituzione con I_SALESDOCUMENT è diretta (OverallSDProcessStatus verificato) ma serve solo se il report è usato. Strada ritiro, candidata alla verifica d'uso; senza ulteriori prove la scelta è debole.",
+  "reasoning": "Fatti: (1) 2 finding Clean Core (VBAK e VBUK, entrambi C); (2) il segnale di non uso è debole: la data 2003, il nome e il package; il sorgente non dichiara dismissione; (3) la semantica potrebbe essere cambiata: VBUK in S/4HANA non è riempita alla creazione dell'ordine (fonte: SAP Learning e community, citate dal ricercatore), quindi il report potrebbe non misurare più ciò che dichiara — ipotesi, comportamento reale non letto. La sostituzione con I_SALESDOCUMENT è diretta (OverallSDProcessStatus verificato) ma serve solo se il report è usato. Strada ritiro, candidata alla verifica d'uso; senza ulteriori prove la scelta è debole. Dopo la revisione dell'architetto: ritiro confermato, candidata al decommissioning, senza punteggio e senza impegno di refactoring.",
   "unverified": [
     "Uso reale: dati d'uso non letti.",
     "Se VBUK è ancora valorizzata per gli ordini creati."
@@ -455,7 +455,7 @@
       },
       {
         "title": "Ragionamento",
-        "text": "Fatti: (1) 2 finding Clean Core (VBAK e VBUK, entrambi C); (2) il segnale di non uso è debole: la data 2003, il nome e il package; il sorgente non dichiara dismissione; (3) la semantica potrebbe essere cambiata: VBUK in S/4HANA non è riempita alla creazione dell'ordine (fonte: SAP Learning e community, citate dal ricercatore), quindi il report potrebbe non misurare più ciò che dichiara — ipotesi, comportamento reale non letto. La sostituzione con I_SALESDOCUMENT è diretta (OverallSDProcessStatus verificato) ma serve solo se il report è usato. Strada ANY_TO_REMOVED, candidata alla verifica d'uso; senza ulteriori prove la scelta è debole."
+        "text": "Fatti: (1) 2 finding Clean Core (VBAK e VBUK, entrambi C); (2) il segnale di non uso è debole: la data 2003, il nome e il package; il sorgente non dichiara dismissione; (3) la semantica potrebbe essere cambiata: VBUK in S/4HANA non è riempita alla creazione dell'ordine (fonte: SAP Learning e community, citate dal ricercatore), quindi il report potrebbe non misurare più ciò che dichiara — ipotesi, comportamento reale non letto. La sostituzione con I_SALESDOCUMENT è diretta (OverallSDProcessStatus verificato) ma serve solo se il report è usato. Strada ANY_TO_REMOVED, candidata alla verifica d'uso; senza ulteriori prove la scelta è debole.\n\n**Giudizio di A-02 (12/12/2026): RITIRO, candidata al decommissioning, nessun punteggio.** Ritiro: candidato al decommissioning. Segnale debole (solo la data 2003); il decommissioning verifica l'uso. Nessun piano di refactoring e nessun impegno di stima: ritirare costa meno che adeguare, e la verifica d'uso (SCMON e SUSG non attivi) spetta al programma di decommissioning."
       },
       {
         "title": "Opzioni",
@@ -474,5 +474,14 @@
         "text": "- Dati d'uso reali: SCMON/SUSG non attivi (il rilievo d'uso del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.\n- Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede. — Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis.\n- Comportamento reale di VBUK su S4H (riempita o no per gli ordini creati): non letto dai dati. — Lettura dei dati di VBUK sul sistema di test o della nota 2267306.\n- Il sorgente non dichiara dismissione: il segnale di non uso è debole. — La verifica d'uso del decommissioning è condizione.\n- ID del Simplification Item 2025 «S4TWL - SD Simplified Data Models» e testo della nota 2267306: non verificati. — Lettura del PDF SIMPL_OP2025."
       }
     ]
+  },
+  "review": {
+    "answer": "RITIRO",
+    "levelAfter": null,
+    "route": "ritiro, candidata alla verifica nel programma di decommissioning (nessun punteggio, nessun livello obiettivo)",
+    "date": "12/12/2026",
+    "reason": "Ritiro: candidato al decommissioning. Segnale debole (solo la data 2003); il decommissioning verifica l'uso.",
+    "toVerify": "",
+    "planVerdict": "piano confermato"
   }
 }

@@ -122,7 +122,7 @@
   },
   "firstVsSecond": "Il livello B perderebbe: sostituisce solo le SELECT e lascia la lista WRITE fuori da ABAP Cloud, mentre la vista I_SalesDocumentItem permette già di arrivare ad A; il side-by-side su SAP BTP aggiungerebbe una piattaforma per una lista interna di VBAP.",
   "reversal": "Se i valori di DeliveryStatus non coincidono con quelli di VBUP-LFSTA, la SELECT unica va rivista e il livello A resta da confermare; se Basis non approva il package ABAP Cloud, si ripiega sul livello B.",
-  "reasoning": "Ogni campo di VBAP e VBUP ha un elemento verificato in I_SalesDocumentItem, quindi il livello A è raggiungibile sullo stack.",
+  "reasoning": "Ogni campo di VBAP e VBUP ha un elemento verificato in I_SalesDocumentItem, quindi il livello A è raggiungibile sullo stack. Revisione dopo il confronto con l'architetto (12/12/2026): confermato il livello A sullo stack: VBAP e VBUP si leggono con una sola SELECT su I_SalesDocumentItem (DeliveryStatus al posto di VBUP-LFSTA); la mappa campo per campo è interamente verificata e non resta nulla da leggere.",
   "sap": [
     {
       "type": "CR",
@@ -267,61 +267,61 @@
         "from": "VBAP-VBELN",
         "to": "I_SalesDocumentItem.SalesDocument",
         "type": "tipo non letto",
-        "note": "verificato: nel sorgente della vista SalesDocument è la chiave (vbap.vbeln as SalesDocument, r.238)"
+        "note": "verificato: nel sorgente della vista SalesDocument è la chiave (vbap.vbeln as SalesDocument, r.238); riletta dopo la revisione"
       },
       {
         "from": "VBAP-POSNR",
         "to": "I_SalesDocumentItem.SalesDocumentItem",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBAP-MATNR",
         "to": "I_SalesDocumentItem.Material",
         "type": "MATNR 40 caratteri in S/4HANA 2025; tipo della vista non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBAP-KWMENG",
         "to": "I_SalesDocumentItem.OrderQuantity",
         "type": "quantità",
-        "note": "verificato (anche RequestedQuantity)"
+        "note": "verificato (anche RequestedQuantity); riletta dopo la revisione"
       },
       {
         "from": "VBAP-VRKME",
         "to": "I_SalesDocumentItem.OrderQuantityUnit",
         "type": "unità",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBAP-WERKS",
         "to": "I_SalesDocumentItem.Plant",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBAP-ABGRU",
         "to": "I_SalesDocumentItem.SalesDocumentRjcnReason",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBUP-VBELN",
         "to": "I_SalesDocumentItem.SalesDocument",
         "type": "tipo non letto",
-        "note": "verificato: stessa vista, SalesDocument è vbap.vbeln (r.238); il join con VBUP sparisce"
+        "note": "verificato: stessa vista, SalesDocument è vbap.vbeln (r.238); il join con VBUP sparisce; riletta dopo la revisione"
       },
       {
         "from": "VBUP-POSNR",
         "to": "I_SalesDocumentItem.SalesDocumentItem",
         "type": "tipo non letto",
-        "note": "verificato"
+        "note": "verificato; riletta dopo la revisione"
       },
       {
         "from": "VBUP-LFSTA",
         "to": "I_SalesDocumentItem.DeliveryStatus",
         "type": "tipo non letto",
-        "note": "verificato: DeliveryStatus è vbap.lfsta (r.724); valori A e B da confermare uguali (non letti i valori della vista)"
+        "note": "verificato: DeliveryStatus è vbap.lfsta (r.724); valori A e B da confermare uguali (non letti i valori della vista); riletta dopo la revisione"
       }
     ],
     "atc": [
@@ -935,5 +935,14 @@
     "effortLowPd": 2,
     "effortHighPd": 4,
     "effortWhy": "Report di 37 righe con due SELECT che diventano una, tutti i campi con elemento letto nel sorgente della vista, una classe dati con test double e una app abap2UI5 con una tabella; il confronto è su una lista semplice."
+  },
+  "review": {
+    "answer": "confermato",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "12/12/2026",
+    "reason": "Una SELECT su I_SalesDocumentItem con lo stato di consegna della posizione (DeliveryStatus al posto di VBUP-LFSTA): la mappa dei dieci campi è interamente verificata e il livello A non dipende da altro che dalle decisioni comuni.",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
   }
 }

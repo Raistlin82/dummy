@@ -3,10 +3,10 @@
 - **Unità**: ZCL_NOVA_MM_PURCHASING
 - **Oggetti**: CLAS ZCL_NOVA_MM_PURCHASING (package ZNOVA_MM, livello di partenza C)
 - **Package**: ZNOVA_MM
-- **Livello oggi → raggiungibile**: C → A (da confermare)
-- **Strada**: adeguamento on-stack a livello A
+- **Livello oggi → raggiungibile dopo la revisione**: C → A (confermato)
+- **Strada dopo la revisione**: adeguamento on-stack a livello A (invariata)
 - **Impegno (ipotesi, qualitativo)**: basso · **Rischio**: basso
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermato, 12/12/2026, EKKO → I_PurchaseOrderAPI01 rilasciata con mappa verificata; il filtro per categoria è già nella vista
 
 _Fatti letti il 12/12/2026 sul sistema S4H (S/4HANA 2025 on-premise, SAP_BASIS 816, S4CORE 109) con Nova ARC-1 in sola lettura; fonti SAP dal ricercatore del passo. Ciò che non è nelle fonti è in «Dubbi»._
 
@@ -52,6 +52,22 @@ I fatti: un rilievo Clean Core (SELECT con FOR ALL ENTRIES su EKKO, livello C, s
 
 Stima: l'impegno del piano è 0,75-1,5 giorni persona con confidenza media; non cambia il livello obiettivo né la strada.
 
+**Revisione di A-02 (12/12/2026)**: confermato, livello A. La mappa è verificata e il filtro BSTYP = 'F' non serve: la vista di base (R_PurchaseOrder) ha già PurchasingDocumentCategory = 'F'.
+
+Rettifica dopo la revisione di A-02: il gap «filtro BSTYP nella vista» è chiuso: nessuna condizione sulla categoria nel codice nuovo; destinazione confermata.
+
+## Mappa campo per campo dopo la revisione
+
+Letta sul sistema S4H il 12/12/2026 (revisione di A-02):
+
+| Campo oggi | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| EKKO-EBELN | I_PURCHASEORDERAPI01.PurchaseOrder | verificato (scheda) | mappa precedente della scheda |
+| EKKO-LIFNR | I_PURCHASEORDERAPI01.Supplier | verificato (scheda) | mappa precedente della scheda |
+| EKKO-BEDAT | I_PURCHASEORDERAPI01.PurchaseOrderDate | verificato (scheda) | mappa precedente della scheda |
+| EKKO-LOEKZ | I_PURCHASEORDERAPI01.PurchasingDocumentDeletionCode (alias PurchaseOrderDeletionCode) | verificato (scheda) | mappa precedente della scheda |
+| EKKO-BSTYP = 'F' | nessuna condizione: la vista contiene già solo ordini d'acquisto (categoria F) | verificato | definizione di R_PURCHASEORDER r.207 |
+
 ## Opzioni
 
 Punteggi da 1 a 5 (5 il migliore: impegno, rischio e costo bassi valgono 5); nessun peso; «ipotesi» dove la fonte non è un fatto letto. Il totale lo calcola WOLF.
@@ -60,13 +76,13 @@ Punteggi da 1 a 5 (5 il migliore: impegno, rischio e costo bassi valgono 5); nes
 
 SELECT da I_PURCHASEORDERAPI01 in una classe del package ABAP Cloud di destinazione, con range sui fornitori al posto di FOR ALL ENTRIES.
 
-Pro: Successore rilasciato verificato sui campi usati; Elimina il rischio della lista fornitori vuota. Contro: Il filtro BSTYP e il significato di «aperto» vanno confermati. Impegno basso, rischio basso.
+Pro: Successore rilasciato verificato sui campi usati; Elimina il rischio della lista fornitori vuota. Contro: Il significato di «aperto» va confermato con gli acquisti. Impegno basso, rischio basso.
 
 | Criterio | Punteggio | Fonte o fatto |
 |---|---|---|
 | Livello Clean Core raggiunto | 5 | Cosa dice SAP: I_PURCHASEORDERAPI01 ha C1=RELEASED sul sistema S4H e i quattro campi usati sono verificati. |
 | Impegno | 4 | Stima dell'analisi: un solo metodo e una sola SELECT; impegno basso. |
-| Rischio | 4 | Stima dell'analisi: rischio basso; il filtro BSTYP senza elemento è ipotesi da confermare. |
+| Rischio | 4 | Stima dell'analisi: rischio basso; il filtro BSTYP non serve, la vista contiene già solo ordini d'acquisto. |
 | Impatto sul business | 4 | Nessun chiamante statico; interfaccia del metodo invariata (ipotesi). |
 | Dipendenze e prerequisiti | 4 | Dipendenza dal package ABAP Cloud di destinazione (decisione comune aperta). |
 | Sostenibilità negli upgrade | 5 | Cosa dice SAP: vista rilasciata, contratto stabile negli upgrade (C1=RELEASED). |
@@ -128,20 +144,18 @@ Non è un caso singolo: l'unità aspetta soltanto le decisioni comuni elencate e
 
 ## Dubbi
 
-- Filtro per categoria documento (BSTYP) nella vista: ipotesi; serve la lettura degli elementi in ADT.
-- Chiamanti dinamici e uso reale: non visibili, dati d'uso non attivi.
-- Definizione di «aperto»: da concordare con gli acquisti.
+- Definizione di «aperto» per gli acquisti: da confermare con gli acquisti.
+- Chiamanti e uso reale: dati d'uso assenti.
 
 Cosa servirebbe per verificare:
 
-- Filtro BSTYP nella vista: Elementi della vista in ADT e confronto sul numero di ordini
 - Chiamanti e uso reale: SCMON/SUSG con Basis
 
 ## Stima dell'impegno
 
 - **Intervallo**: 0,75-1,5 giorni persona (somma dei passi del piano).
 - **Confidenza**: media.
-- **Da cosa dipende**: una SELECT di sette righe con FOR ALL ENTRIES da riscrivere; l'incertezza è il filtro BSTYP e il significato di aperto.
+- **Da cosa dipende**: una SELECT di sette righe con FOR ALL ENTRIES da riscrivere; l'incertezza è il significato di aperto.
 - **Livello obiettivo**: A, scelta primaria (da confermare dove scritto nei punti aperti).
 
 **Sintesi del piano** (scheda .json, campo implementation): SELECT da I_PurchaseOrderAPI01 con IN al posto di FOR ALL ENTRIES e controllo esplicito della lista fornitori vuota.
@@ -150,7 +164,6 @@ Cosa servirebbe per verificare:
 2. Conferma con gli acquisti: definizione di ordine aperto e lista fornitori vuota: 0,25-0,5 giorni persona. un colloquio con gli acquisti e un confronto dei conteggi su un campione, senza codice
 
 **Punti aperti**:
-- Filtro per categoria documento BSTYP nella vista: ipotesi
 - Definizione di aperto per gli acquisti
 - Il tipo ty_vendor_range va dichiarato nella classe: non esiste oggi
 - I tipi EBELN, LIFNR, EBDAT sono usabili in ABAP for Cloud Development: da confermare

@@ -3,10 +3,12 @@
 - **Unità**: ZNOVA_USAGE_JOB
 - **Oggetti**: PROG ZNOVA_USAGE_JOB; PROG ZNOVA_USAGE_DRIVER; CLAS ZCL_NOVA_USAGE_DRIVER
 - **Package**: ZNOVA_TOOLS
-- **Livello oggi → raggiungibile**: Unknown (evidenza incompleta per il syntax error r.221 di ZCL_NOVA_USAGE_DRIVER; peggior livello noto B; non D) → B (to_confirm; conflitto ATC B / repository C su JOB_OPEN e JOB_CLOSE)
-- **Strada**: ricerca (decisione comune D-NOVA-TOOLS)
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Livello oggi → raggiungibile**: Unknown (classe del driver), B (misura) → B (da confermare)
+- **Strada**: correzione meccanica a livello B; dipende solo da D-NOVA-TOOLS (non più caso singolo)
+- **Revisione A-02**: DA CONFERMARE, 12/12/2026: Lo strumento esegue per scopo codice classico con SUBMIT dinamico (47 passi del driver): in ABAP Cloud non è ammesso, quindi il livello A richiederebbe di cambiare lo scopo dello strumento; B (API classiche JOB_OPEN e JOB_CLOSE, misura ATC B) è il livello più alto per questo scopo. CL_APJ_RT_API (rilasciata, C1) richiede un job template e una classe di job: non schedula un SUBMIT di report. La sintassi di ZNOVA_USAGE_JOB è pulita; PRDDAYS è NUMC 3.
 - **Letture**: 12/12/2026, sola lettura (Nova ARC-1), fonti in docs/program/research/ e docs/program/estimate/ZNOVA_TOOLS.md
+
+> Rettifica dopo la revisione di A-02: (1) il tipo di PRDDAYS è letto: TBTCO-PRDDAYS → BTCPDAY → NUMC 3, quindi il passo 2 non è più un'ipotesi (P_DAYS passa da TYPE i a TYPE btcpday); (2) la sintassi di ZNOVA_USAGE_JOB è letta: nessun errore, il rilievo SLIN di priorità 1 alla riga 65 non è bloccante; (3) l'unità non è più un caso singolo: dipende solo da D-NOVA-TOOLS e da una correzione meccanica; (4) impegno per passo: 0,25-0,75 + 0,25-0,5 + 0,5-1,25 (totale invariato 1-2,5); (5) la riscrittura come application job non elimina il SUBMIT dei report classici: alternativa A scartata per questa unità.
 
 ## Analisi funzionale
 
@@ -77,6 +79,8 @@ Totale 5 finding Clean Core (3 su ZNOVA_USAGE_JOB, 2 su ZCL_NOVA_USAGE_DRIVER), 
 
 Fatti: (1) la classe ha un syntax error (r.221) e l'ATC non può analizzarla: i due finding prio 1 sono dovuti all'errore, non a una prova di assenza di API, quindi evidenza incompleta e livello Unknown, non D (regola del programma e assumptions.json); (2) il peggior livello noto dell'unità è B (JOB_OPEN, JOB_CLOSE e SUBMIT statico: prio 3 = B); (3) JOB_OPEN/JOB_CLOSE hanno API_STATE C1 NOT_TO_BE_RELEASED con successore CL_APJ_RT_API e il dataset li dà C con successore A: conflitto con l'ATC (B), dichiarato e non risolto; (4) il driver esegue dinamicamente SUBMIT, CALL FUNCTION e CREATE OBJECT su 47 oggetti classici ZNOVA*: sono il suo scopo, e non sono ABAP Cloud (ipotesi, non letta alla fonte). Ne segue: la matrice non ha una riga con evidenze complete → ricerca; dopo la correzione della sintassi si rilegge con l'ATC. Il livello raggiungibile provvisorio è B (ripiego ammesso on-premise), da confermare; A non è escluso (CL_APJ_RT_API esiste) ma la riscrittura con passi statici non è stata esaminata ed è in contrasto con lo scopo dello strumento. Non è un candidato al ritiro dal codice letto: nessun segnale di non uso (l'assenza di chiamanti statici è normale per report lanciati a mano o da job, e il driver chiama 47 passi dinamicamente); se lo strumento si ritira a fine pilota è la decisione D-NOVA-TOOLS, non un'evidenza di questa analisi.
 - Stima (CR_ESTIMATE): il piano dà da 1,0 a 2,5 giorni persona con confidenza media; non cambia il livello né la strada.
+
+**Giudizio di A-02 (12/12/2026): DA CONFERMARE, livello B, correzione meccanica.** Lo strumento esegue per scopo codice classico con SUBMIT dinamico (47 passi): in ABAP Cloud non è ammesso, quindi A richiederebbe di cambiare lo scopo; B (misura ATC) è il massimo per questo scopo. CL_APJ_RT_API (C1 rilasciata) richiede un job template e una classe di job (review/CLAS-CL_APJ_RT_API-lines440-500.txt) e non schedula un SUBMIT. Letto: sintassi di ZNOVA_USAGE_JOB pulita (review/SYNTAX-ZNOVA_USAGE_JOB.txt), PRDDAYS = NUMC 3 (review/DTEL-BTCPDAY.txt). Punto da verificare: livello vero di ZCL_NOVA_USAGE_DRIVER dopo la riga 221 e conflitto ATC B / repository C su JOB_OPEN e JOB_CLOSE (rilettura ATC, 0,5-1,25). Non più caso singolo: dipende da D-NOVA-TOOLS e da una correzione meccanica.
 
 ## Opzioni
 
@@ -166,9 +170,13 @@ Contro:
 - **abap2UI5 per la schermata di selezione**: ZNOVA_USAGE_JOB è lanciato da una persona del team ma il lavoro vero è in background (job); una nuova UI non cambia il livello (lo misura l'ATC sul codice), e il framework è «installato, ramo e compatibilità con SAP_BASIS 816 non verificati».
 - **Ritiro**: ZNOVA_USAGE_JOB: Nessun segnale di non uso letto: l'assenza di chiamanti statici è normale per report lanciati a mano o da job; dati d'uso non disponibili. Non punteggiato.
 
+- **Riscrittura come application job (livello A)**: la riscrittura con CL_APJ_RT_API e IF_APJ_RT_RUN (SAP Help, BTP) non elimina il SUBMIT dei report classici richiamati dai passi, che è lo scopo dello strumento: il livello A cambierebbe lo scopo; resta il livello B.
+
 ## Decisione comune
 
 D-NOVA-TOOLS (strumenti del pilota Nova e controllo ATC): resta o si ritira? Raccomandazione della decisione: fuori dalle wave di refactoring finché dura il pilota; la correzione del syntax error r.221 è una modifica a parte. Caso singolo per motivo tecnico: il programma non sa portarla avanti finché la classe ha il syntax error (evidenza incompleta, nessuna riga della matrice con evidenze complete); la scelta se resti o si ritiri è separata e da sola darebbe «in wave dopo la decisione».
+
+Dopo la revisione di A-02: non più caso singolo. L'unità dipende solo da D-NOVA-TOOLS e da una correzione meccanica; la strada è la correzione a livello B, in wave dopo D-NOVA-TOOLS.
 
 ## Dubbi
 
@@ -181,22 +189,25 @@ D-NOVA-TOOLS (strumenti del pilota Nova e controllo ATC): resta o si ritira? Rac
 - Uso reale (SCMON/SUSG non attivi), owner, e se il package ZNOVA_TOOLS sia escluso dal potenziale (cleancore.excludedPackages): non letti. — Chiedere al Lead/architetto A-02.
 - Stato della nota 3627152 e testo delle note 3627152, 3578329, 3449860: non letti. — me.sap.com / SNOTE.
 
+- Punto da verificare dopo la revisione (conferma nel programma Clean Core, CRW_APPROVE): livello vero di ZCL_NOVA_USAGE_DRIVER dopo la correzione della riga 221 e conflitto ATC B / repository C su JOB_OPEN e JOB_CLOSE. — Rilettura ATC del passo 3 (0,5-1,25 giornate).
+- Chiusi dalla revisione: tipo di PRDDAYS (NUMC 3) e sintassi di ZNOVA_USAGE_JOB (nessun errore).
+
 ## Stima dell'impegno
 
 - Impegno: da 1,0 a 2,5 giorni persona; confidenza media.
-- Perché: tre passi: due correzioni di poche righe (r.221 della classe, r.14 del report) e la rilettura ATC di una classe di 285 righe mai analizzata; l'alto copre rilievi nuovi sui richiami dinamici.
+- Perché: tre passi: due correzioni di poche righe (r.221 della classe, r.14 del report) e la rilettura ATC di una classe di 285 righe mai analizzata; l'alto copre rilievi nuovi sui richiami dinamici
 - Livello obiettivo del piano: B.
 
 Sintesi del piano:
-Due correzioni piccole (r.221 della classe, P_DAYS del report) e la rilettura dell'ATC; JOB_OPEN, JOB_CLOSE e i richiami dinamici restano, al livello B.
+Due correzioni piccole (riga 221 della classe, tipo di P_DAYS del report) e la rilettura dell'ATC; JOB_OPEN, JOB_CLOSE e i richiami dinamici restano, al livello B.
 
-- Passo 1: Correggere l'errore di sintassi della SUBMIT dinamica nella classe del driver (0,25-0,5 giorni persona).
+- Passo 1: Correggere l'errore di sintassi della SUBMIT dinamica nella classe del driver (0,25-0,75 giorni persona).
 - Passo 2: Allineare il parametro dei giorni di ripetizione al tipo di JOB_CLOSE (0,25-0,5 giorni persona).
-- Passo 3 (organizzativo): Rilanciare l'ATC sui tre oggetti e misurare il vero livello della classe (0,5-1,5 giorni persona).
+- Passo 3 (organizzativo): Rilanciare l'ATC sui tre oggetti e misurare il vero livello della classe (0,5-1,25 giorni persona).
 
 Dipende da: D-NOVA-TOOLS.
 
 Punti aperti:
-- Tipo di PRDDAYS di JOB_CLOSE: non letto, ipotesi NUMC 3.
 - Tipo giusto per il nome del programma della SUBMIT (progname): da confermare con il controllo di sintassi.
-- Successore A di JOB_OPEN e JOB_CLOSE (CL_APJ_RT_API): metodi non letti; passaggio ad A non stimato.
+- Livello vero di ZCL_NOVA_USAGE_DRIVER dopo la correzione e conflitto B/C su JOB_OPEN e JOB_CLOSE: lo dice la rilettura ATC del passo 3.
+- Passaggio ad A: escluso per questa unità (CL_APJ_RT_API non schedula un SUBMIT).

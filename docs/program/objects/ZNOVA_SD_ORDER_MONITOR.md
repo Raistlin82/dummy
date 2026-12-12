@@ -3,10 +3,11 @@
 - **Unità**: ZNOVA_SD_ORDER_MONITOR
 - **Oggetti**: PROG ZNOVA_SD_ORDER_MONITOR
 - **Package**: ZNOVA_SD
-- **Livello oggi → raggiungibile**: C → A
-- **Strada**: adeguamento on-stack a livello A (stato nel registro: TO_ADAPT)
+- **Livello oggi → raggiungibile (dopo la revisione di A-02)**: C → A (confermato dalla revisione)
+- **Strada (dopo la revisione di A-02)**: adeguamento sullo stack a livello A (revisione A-02: confermata)
 - **Impegno / rischio** (ipotesi qualitative dell'estimate): medio / basso
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: confermato, 12/12/2026. KNA1 e VBAK si leggono con I_SalesDocument e un join a I_Customer; l'ALV classico diventa abap2UI5: la mappa degli otto campi è verificata.
+- **Rettifica dopo la revisione di A-02**: nessun fatto del sistema smentisce il dossier; si aggiunge l'impegno per passo e la mappa campo per campo riletta.
 - **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, stato di rilascio letto sul sistema, mappe campi verificate sui DDLS, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
 
 ## Analisi funzionale
@@ -83,6 +84,21 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output: docs/program/research/
 - prio 2 «Search problematic SELECT * statements» (r.26): Select-Statement can be transformed, 0.7% of fields used.
 - prio 3 SLIN «Strings without text elements are not translated: 'ALV error'» (r.57) e SLIN fusi orari (r.1, nota 481835).
 
+## Mappa campo per campo (letta sul sistema, revisione A-02)
+
+Mappa dalla tabella al successore, riletta dall'architetto A-02 sulla scheda e sul sorgente della vista.
+
+| Campo di origine | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| KNA1-KUNNR | I_Customer.Customer | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| KNA1-NAME1 | I_Customer.OrganizationBPName1 | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| KNA1-LOEVM | I_Customer.DeletionIndicator | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBAK-KUNNR | I_SalesDocument.SoldToParty | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBAK-NETWR | I_SalesDocument.TotalNetAmount | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBAK-WAERK | I_SalesDocument.TransactionCurrency | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBAK-ERDAT | I_SalesDocument.CreationDate | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+| VBAK-VKORG | I_SalesDocument.SalesOrganization | verificato | sorgente della vista (scheda), letta il 12/12/2026 |
+
 ## Ragionamento
 
 **Fatti.** Report ALV di sola lettura: quattro finding Clean Core — due letture C (VBAK, KNA1, con quick fix) e due usi di API classica B (CL_SALV_TABLE, CX_SALV_MSG): livello C (il peggiore). Nel sorgente la ricerca del nome cliente usa BINARY SEARCH su una tabella non ordinata (ATC prio 1 non Clean Core).
@@ -90,6 +106,8 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output: docs/program/research/
 **Fonti.** KNA1 → I_Customer e VBAK → I_SalesDocument, entrambe rilasciate (C0 e C1), campi verificati. CL_SALV_TABLE e CX_SALV_MSG sono API classiche livello B senza successore: l'ALV classico non è ABAP Cloud (DSAG).
 
 **Livello e strada.** Dati e ALV: A raggiungibile on-stack sostituendo le letture con viste rilasciate e l'ALV con una interfaccia nuova (D-CLASSIC-REPORT-UI): Fiori elements su vista analitica se è un'app di business, abap2UI5 se è un monitor interno piccolo (numero di utenti non verificato). Il livello B (tenere CL_SALV_TABLE con le letture nuove) è il ripiego naturale, ammesso on-premise.
+
+**Giudizio di A-02 (12/12/2026).** confermato il livello A sullo stack: i dati di KNA1 e VBAK passano a I_SalesDocument con join a I_Customer e l'ALV diventa abap2UI5; la mappa è verificata e non resta nulla da leggere. Il piano è corretto; impegno per passo 0,7-1,2 / 1,5-2,5 / 0,5-1 giorni persona (totale 2,7-4,7 invariato).
 
 ## Opzioni
 

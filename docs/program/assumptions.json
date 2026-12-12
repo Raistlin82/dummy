@@ -283,5 +283,95 @@
     "step": "CR_DISCOVER",
     "kind": "NOT_CHECKED",
     "text": "Il challenger explain-abap-code ha rivisto l'output (20 rilievi: 10 medi, 10 bassi, nessun bloccante): tutti applicati tranne R14 e R20 solo in parte (equivalenza Z_CLEAN_CORE/ABAP_CLEAN_CORE_DEVELOPMENT non verificata; raw API_STATE mancante per 8 viste, nessun accesso SAP per rileggerli)."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "ASSUMPTION",
+    "text": "Divisione del lavoro (fase 2 di 3): A-02 ha rivisto in sola lettura sui file già letti (review/summary.md e file grezzi, ricercatore, schede, registro, sorgenti locali), senza accesso a SAP. Le schede docs/program/objects/<UNITÀ>.json e i dossier .md NON sono stati scritti in questa fase: le correzioni di piano (planCorrections) e le mappe (fieldMap) sono in docs/program/potential-review.json, base dell'aggiornamento unico di fine passo."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "ASSUMPTION",
+    "text": "Criterio delle risposte: CONFIRMED quando tutti i campi usati hanno un elemento rilasciato letto e resta solo un test su dati (la semantica si prova nella wave); TO_CONFIRM solo con un campo/parametro mancante nominato o con un livello di oggi D/Unknown; nessuna unità LOWERED. Le unità passate da to_confirm a confirmed nel registro (CUSTOMER_ITEMS, OPEN_ITEMS, VENDOR_AGING, YEAR_END_CLOSE, MM_PURCHASING, MM_STOCK, MM_MASS_CHANGE, SD_PRICING, SD_PRICE_LIST) seguono questo criterio."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "ASSUMPTION",
+    "text": "ZNOVA_SD_OUTPUT_MONITOR è stata rialzata da B ad A: non esiste una risposta «RAISED», quindi è registrata TO_CONFIRM al livello A (vuoto: elenco per stato/data e NAST-ERDAT; modello di output V1/V3 non letto)."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "ASSUMPTION",
+    "text": "In S/4HANA la gestione del credito classica FI-AR-CR (KNKK) è sostituita da SAP Credit Management (UKM) e KNKK non è più la fonte del credito: deduzione dal fatto che I_CreditManagementAccount legge UKMBP_CMS_SGM sul sistema; Simplification Item e nota (2332030 secondo il ricercatore) non letti. Per questo il wrapper su KNKK del piano di ZNOVA_SD_CREDIT_CHECK è tolto."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "ASSUMPTION",
+    "text": "Valori di dominio: InventoryStockType '01' = libero utilizzo, '02' = controllo qualità; InventorySpecialStockType iniziale = stock proprio (contenuto di MARD). Dominio non letto: si provano con un test contro MARD nella wave."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "ASSUMPTION",
+    "text": "ZCL_NOVA_MM_VALUATION: area di valutazione = divisione (BWKEY = WERKS) e CurrencyRole '10' (valuta della società, come l'associazione di I_MaterialStock_2 r.83-84); valore calcolato = Σ quantità × InventoryPrice / MaterialPriceUnitQty, che può differire da SALK3 (arrotondamenti, prezzo medio variabile): riconciliazione con Finance nel piano."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "ASSUMPTION",
+    "text": "ClearingJournalEntry (augbl) è il successore non deprecato di ClearingAccountingDocument (DDLS di I_OperationalAcctgDocItem r.304-310); «aperta» = ClearingJournalEntry iniziale con il tipo conto (D, K, S) come BSID/BSIK/BSIS. I_JournalEntry legge P_BKPF_COM senza filtro (r.47), quindi include i documenti parcheggiati: P_BKPF_COM non è letta."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "ASSUMPTION",
+    "text": "ZNOVA_SD_EXIT è candidata al ritiro: il richiamo dinamico di Z_NOVA_SD_CHECK_ORDER dal driver di test del pilota (ZCL_NOVA_USAGE_DRIVER r.102) non è considerato uso di business; chiamate da enhancement implicite o RFC non sono escluse (le verifica il decommissioning)."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "ASSUMPTION",
+    "text": "ZNOVA_USAGE_JOB: livello B come massimo per lo scopo dello strumento (esegue SUBMIT di report classici, non ammesso in ABAP Cloud); strada MECHANICAL_REMEDIATION (correzione r.221 e P_DAYS), uno dei valori di strada previsti dal riepilogo della stima. Stato degli oggetti al livello B misurato: NO_CHANGE (ZNOVA_USAGE_JOB B, ZNOVA_USAGE_DRIVER A), TO_ADAPT la classe Unknown."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "ASSUMPTION",
+    "text": "Regola del ricalcolo degli stati del registro: NO_CHANGE = livello di partenza misurato dall'ATC già pari o migliore del livello dopo la revisione; TO_ADAPT altrimenti (il TTYP ZNOVA_TT_MATKEY resta TO_ADAPT perché derivato); nessuno stato per ANY_TO_RESEARCH e ANY_TO_REMOVED. Risultato: NO_CHANGE 20, TO_ADAPT 43, senza stato 17."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "ASSUMPTION",
+    "text": "Codice proposto nelle correzioni (EML: MODIFY ENTITIES … EXECUTE post/change per le azioni, READ ENTITIES … EXECUTE validate per la function Validate, READ ENTITIES BY \\_text, COMMIT ENTITIES con CONVERT KEY, join con I_InventoryPriceByKeyDate con parametro): pratica RAP e nomi presi dalle BDEF/DDLS lette; nomi delle entità di comportamento (alias), componenti %param e forma esatta dell'EML non verificati in ADT."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "ASSUMPTION",
+    "text": "Impegno per passo dove la scheda dava solo il totale (ZCL_NOVA_LOGGER, ZNOVA_PILOT_PREFLIGHT, ZNOVA_USAGE_JOB, report SD): ripartizione indicativa dell'architetto, con il totale della scheda invariato salvo dove la correzione cambia il piano."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "ASSUMPTION",
+    "text": "ZNOVA_MATNR18: impegno 0,5-3 pd: l'alto include l'allargamento raccomandato in D-MATNR-40 (tipi interni a 40 e conversione di ZNOVA_PRCACHE); il livello Clean Core (A) non dipende da questa scelta."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "NOT_CHECKED",
+    "text": "Comportamento a runtime delle scritture rilasciate: feature control di istanza (update features: instance di I_SalesOrderTP, I_MaterialDocumentTP Edit su documento registrato), simulazione con MODIFY senza COMMIT + ROLLBACK ENTITIES, restrizioni di Change su I_JournalEntryTP (regole OB32 per XBLNR, periodi chiusi, autorizzazioni), ETag di I_ProductTP_2 in EML locale: implementazioni non leggibili (README della cartella review)."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "NOT_CHECKED",
+    "text": "Configurazione dell'output per V1/V3 (Output Management APOC o NAST), customizing UKMCOMM_TYPES e mappature cliente → BP e KKBER → segmento, lunghezza del numero materiale in uso (OMSL/TMCNV), opzioni standard di assegnazione del tipo fattura e rilascio on-premise 2025 di un BAdI della fatturazione che imposti AssignmentReference: dati di customizing e documentazione non letti."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "NOT_CHECKED",
+    "text": "Esistenza di oggetti SAP non rilasciati con XCO_CP_ABAP_REPOSITORY in ABAP Cloud (ZNOVA_PILOT_PREFLIGHT), possibilità di una funzione remote-enabled in un package ABAP Cloud (ZNOVA_SD_RFC), remote enablement di ZNOVA_FI_POSTING e ZNOVA_MM_UTIL, API di stampa rilasciata per le etichette (ZNOVA_MM_MATERIAL_LABELS), elemento Language di I_ProductText, sostituto rilasciato di CONVERSION_EXIT_MATN1_INPUT."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "NOT_CHECKED",
+    "text": "Nessun advisor disponibile per A-02 in questa sessione: la revisione non è stata sottoposta a un secondo parere; il Lead la confronta con il controllo del passo."
+  },
+  {
+    "step": "CC_POTENTIAL_REVIEW",
+    "kind": "ASSUMPTION",
+    "text": "Correzioni finali dopo l'aggiornamento delle schede: confidenza per unità ripresa dal campo confidence delle schede (alta 10, media 30, bassa 14), non ricalcolata da A-02; impegni e totali riletti dalle 54 schede (96,65–196,55 pd); evidence del registro riscritta per tutti gli 80 oggetti in coerenza con route e targetStatus dopo la revisione (testo «to_confirm … ipotesi» rimosso dove l'unità è confermata)."
   }
 ]

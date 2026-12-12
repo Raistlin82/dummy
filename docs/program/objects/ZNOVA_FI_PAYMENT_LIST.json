@@ -596,7 +596,7 @@
       },
       {
         "title": "Ragionamento",
-        "text": "**Fatti**: l'unica lettura è su BKPF via Native SQL (Critical Statements, prio 2, C); BKPF ha il successore I_JOURNALENTRY (C1=RELEASED) con PostingDate, AccountingDocumentType e CompanyCode verificati. Il motivo storico (velocità sul vecchio DB) non regge su HANA (dedotta dai componenti).\n\n**Livello raggiungibile**: A, confermato (mappa campi interamente verificata). **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60): il conteggio passa a una SELECT con GROUP BY. L'UI classica richiede la scelta D-CLASSIC-REPORT-UI. Nessuna funzione standard verificata per questo conteggio.\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\n| Campo di oggi | Successore | Nota |\n|---|---|---|\n| BKPF-BUKRS | I_JOURNALENTRY.CompanyCode | verificato |\n| BKPF-BLART | I_JOURNALENTRY.AccountingDocumentType | verificato |\n| BKPF-BUDAT | I_JOURNALENTRY.PostingDate | verificato |\n| BKPF-MANDT (WHERE mandt = :sy-mandt) | — | implicito in ABAP SQL, non serve |\n\n**Tecnica**: On-stack livello A: ABAP SQL con GROUP BY su I_JOURNALENTRY al posto del Native SQL e del conteggio manuale · Interfaccia secondo D-CLASSIC-REPORT-UI · Il motivo storico (velocità sul vecchio DB) non regge su HANA (HANA dedotta dai componenti, verifica diretta non riuscita)"
+        "text": "**Fatti**: l'unica lettura è su BKPF via Native SQL (Critical Statements, prio 2, C); BKPF ha il successore I_JOURNALENTRY (C1=RELEASED) con PostingDate, AccountingDocumentType e CompanyCode verificati. Il motivo storico (velocità sul vecchio DB) non regge su HANA (dedotta dai componenti).\n\n**Livello raggiungibile**: A, confermato (mappa campi interamente verificata). **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60): il conteggio passa a una SELECT con GROUP BY. L'UI classica richiede la scelta D-CLASSIC-REPORT-UI. Nessuna funzione standard verificata per questo conteggio.\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\n| Campo di oggi | Successore | Nota |\n|---|---|---|\n| BKPF-BUKRS | I_JOURNALENTRY.CompanyCode | verificato |\n| BKPF-BLART | I_JOURNALENTRY.AccountingDocumentType | verificato |\n| BKPF-BUDAT | I_JOURNALENTRY.PostingDate | verificato |\n| BKPF-MANDT (WHERE mandt = :sy-mandt) | — | implicito in ABAP SQL, non serve |\n\n**Tecnica**: On-stack livello A: ABAP SQL con GROUP BY su I_JOURNALENTRY al posto del Native SQL e del conteggio manuale · Interfaccia secondo D-CLASSIC-REPORT-UI · Il motivo storico (velocità sul vecchio DB) non regge su HANA (HANA dedotta dai componenti, verifica diretta non riuscita)\n\n**Revisione di A-02** (12/12/2026): confermato; piano confermato. Native SQL su BKPF → ABAP SQL con GROUP BY su I_JournalEntry (C1 RELEASED); I_JournalEntry legge P_BKPF_COM senza filtro: stesso insieme di documenti di BKPF (P_BKPF_COM non letta).\n\nRettifica dopo la revisione di A-02: nessun cambio al codice; si aggiunge al test il confronto del conteggio per giorno con il report di oggi, includendo i documenti con categoria diversa da spazio, perché la vista legge P_BKPF_COM senza filtro (P_BKPF_COM non letta).\n"
       },
       {
         "title": "Opzioni",
@@ -726,6 +726,12 @@
             "input": "società senza documenti del tipo richiesto",
             "expected": "nessuna riga",
             "compare": "il report vecchio non stampa nulla"
+          },
+          {
+            "case": "conteggio per giorno con documenti di categoria diversa da spazio",
+            "input": "su S4Q società 1000 e tipo ZP, con almeno un documento di categoria diversa da spazio (per esempio parcheggiato)",
+            "expected": "conteggio per giorno uguale a quello del report di oggi",
+            "compare": "lista del report vecchio: stesso numero per ogni giorno"
           }
         ],
         "check": "Test con CL_CDS_TEST_ENVIRONMENT verdi e confronto con la lista del report vecchio su S4Q per la società 1000, riga per riga",
@@ -839,7 +845,8 @@
     ],
     "tests": [
       "Test unitari della SELECT con CL_CDS_TEST_ENVIRONMENT",
-      "Confronto su S4Q tra lista del report vecchio e tabella dell'app, giorno per giorno"
+      "Confronto su S4Q tra lista del report vecchio e tabella dell'app, giorno per giorno",
+      "Confronto del conteggio per giorno con il report di oggi, includendo i documenti con categoria documento diversa da spazio"
     ],
     "acceptance": [
       "ATC con la variante Clean Core a 0 rilievi: nessun Native SQL",
@@ -871,5 +878,14 @@
     ],
     "effortLowPd": 2,
     "effortHighPd": 4.1
+  },
+  "review": {
+    "answer": "CONFIRMED",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "2026-12-12",
+    "reason": "Native SQL su BKPF → ABAP SQL con GROUP BY su I_JournalEntry (C1 RELEASED); I_JournalEntry legge P_BKPF_COM senza filtro: stesso insieme di documenti di BKPF (P_BKPF_COM non letta).",
+    "toVerify": "",
+    "planVerdict": "piano confermato"
   }
 }

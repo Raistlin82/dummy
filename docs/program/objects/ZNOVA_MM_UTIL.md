@@ -3,10 +3,10 @@
 - **Unità**: ZNOVA_MM_UTIL
 - **Oggetti**: FUGR ZNOVA_MM_UTIL (package ZNOVA_MM, livello di partenza C)
 - **Package**: ZNOVA_MM
-- **Livello oggi → raggiungibile**: C → A (da confermare)
-- **Strada**: adeguamento on-stack a livello A
+- **Livello oggi → raggiungibile dopo la revisione**: C → A (da confermare: la conversione del numero materiale non ha un successore rilasciato letto)
+- **Strada dopo la revisione**: adeguamento on-stack a livello A (invariata)
 - **Impegno (ipotesi, qualitativo)**: medio · **Rischio**: medio
-- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Revisione A-02**: da confermare, 12/12/2026, le letture di MARA e MARD hanno successori rilasciati con mappa verificata; resta il vuoto della conversione MATN1
 
 _Fatti letti il 12/12/2026 sul sistema S4H (S/4HANA 2025 on-premise, SAP_BASIS 816, S4CORE 109) con Nova ARC-1 in sola lettura; fonti SAP dal ricercatore del passo. Ciò che non è nelle fonti è in «Dubbi»._
 
@@ -30,7 +30,7 @@ Oggetti SAP usati e stato di rilascio sul sistema (12/12/2026):
 |---|---|---|---|---|---|
 | FUNC CONVERSION_EXIT_MATN1_INPUT | Conversione del numero materiale dal formato esterno (r.15 di Z_NOVA_MM_MATNR_INPUT) | NOT_RELEASED (C0/C1); API classica (B) per l'ATC | nessuno letto | Stato di rilascio sul sistema S4H e ATC Z_CLEAN_CORE, 12/12/2026; Cloudification Repository: API classica B | Il sostituto rilasciato non è stato letto. |
 | TABL MARA | SELECT SINGLE matnr per verificare l'esistenza (r.27) | NOT_TO_BE_RELEASED (C1) | I_PRODUCT | Stato di rilascio sul sistema S4H, 12/12/2026 | Quick fix ATC disponibile. |
-| TABL MARD | SUM( labst ), SUM( insme ) per materiale e stabilimento (r.14) | NOT_TO_BE_RELEASED (C1) | I_MATERIALSTOCK (quantità); I_PRODUCTSTORAGELOCATIONBASIC (solo chiave) | Stato di rilascio sul sistema S4H, 12/12/2026; mappa dei campi sulle viste lette | Valore di InventoryStockType per LABST e INSME: ipotesi. |
+| TABL MARD | SUM( labst ), SUM( insme ) per materiale e stabilimento (r.14) | NOT_TO_BE_RELEASED (C1) | I_MaterialStock_2 (quantità); I_PRODUCTSTORAGELOCATIONBASIC (solo chiave) | Stato di rilascio sul sistema S4H, 12/12/2026; mappa dei campi sulle viste lette | Valore di InventoryStockType per LABST e INSME: ipotesi. |
 
 ## Cosa dice SAP
 
@@ -51,15 +51,35 @@ Variante Z_CLEAN_CORE, 12/12/2026 (output originale nel file dei rilievi del pac
 |---|---|---|---|---|---|---|---|
 | Usage of APIs | Usage of transactional-consistent classic API | 3 | B | no | 15 | `CALL FUNCTION 'CONVERSION_EXIT_MATN1_INPUT'` | Livello B (API classica ammessa on-premise). Per il livello A serve un sostituto rilasciato della conversione MATN1, non letto: verificarlo su api.sap.com o nel Cloudification Repository; in mancanza, isolare la chiamata in un wrapper di livello B o ricostruire la conversione (zeri a sinistra e lunghezza) dopo conferma funzionale con chi usa gli scanner (ipotesi). |
 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | C | sì (quick fix ATC, non applicato) | 27 | `SELECT SINGLE matnr FROM mara INTO lv_matnr` | SELECT SINGLE Product FROM I_PRODUCT WHERE Product = @lv_matnr INTO @lv_matnr; il quick fix ATC propone lo stesso successore. |
-| Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | C | no | 14 | `FROM mard` | SELECT con SUM( CASE WHEN InventoryStockType = '01' THEN MatlWrhsStkQtyInMatlBaseUnit ELSE 0 END ) e la stessa somma con '02' per INSME FROM I_MATERIALSTOCK WHERE Material = @iv_matnr AND Plant = @iv_werks; i valori '01' e '02' sono ipotesi da confermare sul sistema. |
+| Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | C | no | 14 | `FROM mard` | SELECT con SUM( CASE WHEN InventoryStockType = '01' THEN MatlWrhsStkQtyInMatlBaseUnit ELSE 0 END ) e la stessa somma con '02' per INSME FROM I_MaterialStock_2 WHERE Material = @iv_matnr AND Plant = @iv_werks; i valori '01' e '02' sono ipotesi da confermare sul sistema. |
 
 Warning SLIN (priorità 3) sulla tabella MARD («has a replacement object») e avviso sulla configurazione dei fusi orari del sistema S4H (cache SLIN): non Clean Core, non conteggiati.
 
 ## Ragionamento
 
-I fatti: tre rilievi Clean Core sulle due funzioni. Due sono letture di tabelle non rilasciate con successore CDS rilasciato (MARA → I_PRODUCT, MARD → I_MATERIALSTOCK) e valgono livello C; il terzo è la chiamata a CONVERSION_EXIT_MATN1_INPUT, API classica di livello B. Il livello di partenza è il peggiore dei tre: C. Le fonti: le due viste hanno C1 = RELEASED sul sistema e i campi usati (Product, Material, Plant, quantità) sono verificati nel sorgente delle viste; per la conversione MATN1 non c'è un sostituto letto. Il livello raggiungibile è A perché i due accessi in C hanno un successore rilasciato e, anche senza il sostituto della conversione, il codice si può riscrivere in una classe ABAP Cloud; la destinazione resta «da confermare» finché il sostituto della conversione non è letto (altrimenti il livello finale sarebbe B per quel punto). La strada è sullo stack perché i dati sono locali di S/4 e transazionali, senza requisito di utenti esterni o di ciclo di rilascio autonomo. Il passaggio da gruppo di funzioni a classe è necessario perché i moduli funzione non sono rilasciati per ABAP Cloud. Il rischio medio viene dal troncamento di 18 caratteri del numero materiale (MATNR è di 40 caratteri in S/4HANA 2025) e dai chiamanti non noti.
+I fatti: tre rilievi Clean Core sulle due funzioni. Due sono letture di tabelle non rilasciate con successore CDS rilasciato (MARA → I_PRODUCT, MARD → I_MaterialStock_2) e valgono livello C; il terzo è la chiamata a CONVERSION_EXIT_MATN1_INPUT, API classica di livello B. Il livello di partenza è il peggiore dei tre: C. Le fonti: le due viste hanno C1 = RELEASED sul sistema e i campi usati (Product, Material, Plant, quantità) sono verificati nel sorgente delle viste; per la conversione MATN1 non c'è un sostituto letto. Il livello raggiungibile è A perché i due accessi in C hanno un successore rilasciato e, anche senza il sostituto della conversione, il codice si può riscrivere in una classe ABAP Cloud; la destinazione resta «da confermare» finché il sostituto della conversione non è letto (altrimenti il livello finale sarebbe B per quel punto). La strada è sullo stack perché i dati sono locali di S/4 e transazionali, senza requisito di utenti esterni o di ciclo di rilascio autonomo. Il passaggio da gruppo di funzioni a classe è necessario perché i moduli funzione non sono rilasciati per ABAP Cloud. Il rischio medio viene dal troncamento di 18 caratteri del numero materiale (MATNR è di 40 caratteri in S/4HANA 2025) e dai chiamanti non noti.
 
 Stima: l'impegno del piano è 1,5-3 giorni persona con confidenza media; non cambia il livello obiettivo né la strada.
+
+**Revisione di A-02 (12/12/2026)**: da confermare, livello A raggiungibile. MARA → I_Product e MARD → I_MaterialStock_2 sono rilasciate e mappate campo per campo; il livello dipende da un solo punto, la conversione MATN1 senza successore rilasciato letto. Piano corretto, con le rettifiche sotto.
+
+Rettifica dopo la revisione di A-02: la vista I_MaterialStock citata nel piano è deprecata: il successore è I_MaterialStock_2 (rilasciato, C1), ora usato nel codice proposto e nella mappa; il filtro dello stock proprio richiede InventorySpecialStockType vuoto oltre a InventoryStockType (01 per LABST, 02 per INSME: valori ipotesi, da provare contro MARD); se OMSL è numerica con zeri iniziali, |{ iv_external ALPHA = IN }| sostituisce MATN1 al livello A, altrimenti resta un wrapper isolato; EV_MATNR assume il tipo di I_Product-Product (40 caratteri) se D-MATNR-40 sceglie l'allargamento.
+
+Punto da verificare e impegno: vuoto reale sulla conversione CONVERSION_EXIT_MATN1_INPUT (ALPHA = IN solo per formato numerico, OMSL non letta), valori di InventoryStockType per LABST (01) e INSME (02) non letti, uscita EV_MATNR di 18 caratteri (D-MATNR-40), remote enablement dei moduli. Impegno 0,25-0,5 pd, incluso nel passo 3.
+
+## Mappa campo per campo dopo la revisione
+
+Letta sul sistema S4H il 12/12/2026 (revisione di A-02):
+
+| Campo oggi | Campo del successore | Stato | Fonte |
+|---|---|---|---|
+| MARA-MATNR | I_Product.Product | verificato | sorgente della vista I_PRODUCT |
+| MARD-MATNR | I_MaterialStock_2.Material | verificato | definizione di I_MATERIALSTOCK_2 r.51 |
+| MARD-WERKS | I_MaterialStock_2.Plant | verificato | idem r.53 |
+| MARD-LGORT | I_MaterialStock_2.StorageLocation | verificato | idem r.55 |
+| MARD-LABST | SUM(MatlWrhsStkQtyInMatlBaseUnit) WHERE InventoryStockType = '01' AND InventorySpecialStockType = space | elementi verificati; valori ipotesi | idem r.67-69, r.88 |
+| MARD-INSME | idem con InventoryStockType = '02' | elementi verificati; valore ipotesi | idem |
+| CONVERSION_EXIT_MATN1_INPUT | — nessun successore rilasciato letto (ALPHA = IN solo per numerico) | GAP | — |
 
 ## Opzioni
 
@@ -67,13 +87,13 @@ Punteggi da 1 a 5 (5 il migliore: impegno, rischio e costo bassi valgono 5); nes
 
 ### Sullo stack, livello A
 
-Riscrivere le due funzioni come metodi di una classe nel package ABAP Cloud di destinazione, con ABAP SQL su I_PRODUCT e I_MATERIALSTOCK e il sostituto rilasciato della conversione MATN1 (da verificare).
+Riscrivere le due funzioni come metodi di una classe nel package ABAP Cloud di destinazione, con ABAP SQL su I_PRODUCT e I_MaterialStock_2 e il sostituto rilasciato della conversione MATN1 (da verificare).
 
 Pro: Livello A misurato dall'ATC sulle viste rilasciate; Nessuna dipendenza da MARA e MARD negli upgrade. Contro: Serve il sostituto della conversione MATN1, non ancora letto; I chiamanti dei moduli funzione, se esistono, vanno aggiornati. Impegno medio, rischio medio.
 
 | Criterio | Punteggio | Fonte o fatto |
 |---|---|---|
-| Livello Clean Core raggiunto | 5 | Cosa dice SAP: I_PRODUCT e I_MATERIALSTOCK hanno C1=RELEASED sul sistema S4H; livello A solo se la conversione MATN1 ha un sostituto (da confermare). |
+| Livello Clean Core raggiunto | 5 | Cosa dice SAP: I_PRODUCT e I_MaterialStock_2 hanno C1=RELEASED sul sistema S4H; livello A solo se la conversione MATN1 ha un sostituto (da confermare). |
 | Impegno | 3 | Stima dell'analisi: due funzioni e tre punti di accesso SAP; impegno medio (ipotesi qualitativa). |
 | Rischio | 3 | Il sostituto della conversione MATN1 non è letto e il numero materiale di 18 caratteri tronca i valori lunghi: rischio medio nella stima dell'analisi. |
 | Impatto sul business | 4 | Nessun chiamante statico: impatto limitato, ma chiamanti dinamici e RFC non visibili (ipotesi). |
@@ -125,7 +145,7 @@ Nessuna funzione standard identificata: non punteggiato. Per ZNOVA_MM_UTIL: ness
 - **Key User on-stack**: Per ZNOVA_MM_UTIL: z_NOVA_MM_MATNR_INPUT e Z_NOVA_MM_PLANT_STOCK sono logica dati richiamata da programmi, non un campo, una UI o un form di un'app standard: nessun punto di estensione Key User letto.
 - **Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma)**: Z_NOVA_MM_PLANT_STOCK legge MARD e Z_NOVA_MM_MATNR_INPUT legge MARA, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente letto.
 - **Ibrido**: Z_NOVA_MM_UTIL non ha una parte da tenere on-stack e una da portare su BTP: due funzioni sugli stessi dati locali MARA e MARD.
-- **Wrapper**: Il wrapper serve solo per CONVERSION_EXIT_MATN1_INPUT se il sostituto non esiste; per MARA e MARD i successori I_PRODUCT e I_MATERIALSTOCK sono rilasciati.
+- **Wrapper**: Il wrapper serve solo per CONVERSION_EXIT_MATN1_INPUT se il sostituto non esiste; per MARA e MARD i successori I_PRODUCT e I_MaterialStock_2 sono rilasciati.
 - **Livello B**: Livello B per Z_NOVA_MM_MATNR_INPUT: la conversione MATN1 è già API classica B; è il ripiego se il sostituto non esiste, ma non sistema le letture di MARA e MARD (livello C).
 - **Ritiro**: Nessun segnale di non uso per ZNOVA_MM_UTIL: l'assenza di chiamanti statici è normale per questo perimetro, i chiamanti dinamici e RFC non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi.
 
@@ -137,15 +157,14 @@ Non è un caso singolo: l'unità aspetta soltanto le decisioni comuni elencate e
 
 ## Dubbi
 
-- Sostituto rilasciato della conversione MATN1: non letto; serve per confermare il livello A.
-- Valori di InventoryStockType per LABST e INSME: ipotesi; serve la lettura del dominio in ADT.
-- Interfaccia (remote enabled?) e chiamanti esterni o dinamici dei moduli: non verificati; servono log RFC e dati d'uso.
-- Nota SAP 3627152 sul sistema e ID del Simplification Item MATNR 40 per la 2025: non letti.
-- Comportamento con numeri materiale oltre 18 caratteri: non verificato.
+- Sostituto rilasciato della conversione MATN1: vuoto reale, non letto (ALPHA = IN copre solo il formato numerico con zeri iniziali).
+- Valori di InventoryStockType per LABST e INSME: ipotesi 01 e 02, dominio non letto.
+- Uscita EV_MATNR di 18 caratteri con MATNR di 40 sul sistema: da decidere con D-MATNR-40.
+- Chiamanti dinamici e RFC dei moduli: non visibili.
 
 Cosa servirebbe per verificare:
 
-- Sostituto rilasciato della conversione MATN1: Cloudification Repository o api.sap.com per CONVERSION_EXIT_MATN1_INPUT
+- Sostituto rilasciato della conversione MATN1: Lettura di OMSL e prova di ALPHA = IN su un campione di codici
 - Valori di InventoryStockType per libero utilizzo e controllo qualità: Dominio dell'elemento in ADT e confronto con MARD
 - Chiamanti dinamici e RFC: Log RFC e SCMON/SUSG con Basis
 
@@ -156,10 +175,10 @@ Cosa servirebbe per verificare:
 - **Da cosa dipende**: due moduli di circa quaranta righe in tutto, tre punti di accesso SAP, una classe nuova e un wrapper; il sostituto della conversione MATN1 non è letto.
 - **Livello obiettivo**: A, scelta primaria (da confermare dove scritto nei punti aperti).
 
-**Sintesi del piano** (scheda .json, campo implementation): Le due funzioni diventano metodi di una classe nel package ABAP Cloud: lettura da I_Product e I_MaterialStock, conversione MATN1 isolata in un wrapper.
+**Sintesi del piano** (scheda .json, campo implementation): Le due funzioni diventano metodi di una classe nel package ABAP Cloud: lettura da I_Product e I_MaterialStock_2, conversione MATN1 isolata in un wrapper.
 
 1. Modulo Z_NOVA_MM_MATNR_INPUT: metodo MATNR_INPUT con lettura da I_PRODUCT e conversione isolata in un wrapper: 0,75-1,5 giorni persona. due istruzioni da riscrivere (CALL FUNCTION e SELECT SINGLE) in un modulo di venti righe, un wrapper nuovo per la conversione MATN1 e un test unitario con test double della vista
-2. Modulo Z_NOVA_MM_PLANT_STOCK: metodo PLANT_STOCK con somma da I_MaterialStock: 0,5-1 giorni persona. una sola SELECT con due somme e il filtro per tipo stock, mappa di cinque campi, un test con test double e un confronto su campione di materiali
+2. Modulo Z_NOVA_MM_PLANT_STOCK: metodo PLANT_STOCK con somma da I_MaterialStock_2: 0,5-1 giorni persona. una sola SELECT con due somme e il filtro per tipo stock, mappa di cinque campi, un test con test double e un confronto su campione di materiali
 3. Verifica dei chiamanti RFC e passaggio dei moduli alla classe: 0,25-0,5 giorni persona. una verifica con Basis dei consumer RFC e l'adattamento dei chiamanti eventuali, senza codice nuovo
 
 **Punti aperti**:
@@ -167,3 +186,5 @@ Cosa servirebbe per verificare:
 - Valori di InventoryStockType per LABST e INSME: ipotesi 01 e 02
 - Il ritorno EV_MATNR di 18 caratteri taglia i numeri di 40: da decidere con ZNOVA_MATNR18
 - Il nome della classe di eccezione ZCX_NOVA_MM_NOT_FOUND è proposto, non esiste
+- Se la conversione OMSL è numerica con zeri iniziali, ALPHA = IN sostituisce il wrapper: da provare su un campione di codici
+- EV_MATNR: tipo di I_Product-Product (40 caratteri) se la decisione sul numero materiale sceglie l'allargamento
