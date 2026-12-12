@@ -43,6 +43,24 @@ L'impegno è dato in due stime. Con l'approccio tradizionale (lavoro manuale) è
 Il programma non parte da solo. Servono {{decisions}} decisioni comuni, e la prima va presa per prima: dove si riscrive il codice che arriva al livello A. Finché non è presa, le wave non possono cominciare. Le altre riguardano le scritture dirette sui dati SAP, l'interfaccia dei report classici, la fonte del dato di credito, il ritiro del codice obsoleto, le interfacce usate da sistemi esterni, gli strumenti di misura di Nova e la lunghezza del numero materiale.
 
 Due unità vanno tenute d'occhio: ZNOVA_MM_MASS_CHANGE e ZNOVA_MM_PO_UPLOAD. Per entrambe il primo risultato sicuro è il livello B; il livello A è l'alternativa, da confermare con le prove durante la wave.
+
+**Perimetro e conti.** Gli oggetti analizzati sono {{objects}}, raggruppati in {{units}} unità funzionali. Nelle fasi di lavoro non compare tutto: le unità già conformi non hanno intervento in wave, e gli strumenti di Nova sul sistema non sono codice del cliente e restano fuori dalle wave. Il ritiro conta {{phase.RETIRE.units}} unità, che corrispondono a {{phase.RETIRE.objects}} oggetti: unità e oggetti sono grandezze diverse e nel rapporto vanno sempre lette con la parola che le accompagna. Ogni volta che il rapporto indica «da confermare nel programma» parla di unità, non degli oggetti in ritiro.
+
+**Costo.** In questo rapporto il costo non è calcolato, perché la tariffa giornaliera concordata non è arrivata dal configuratore. Il costo si ottiene moltiplicando l'impegno in giorni persona per la tariffa giornaliera concordata nell'offerta; come tariffa di riferimento del programma si usano 450 euro al giorno persona. È un riferimento, non un totale.
+
+**Ritiro.** Il ritiro non è stimato in giorni: passa dal programma di decommissioning, che è fuori da queste stime. Le due stime riguardano quindi le wave di riscrittura e i casi singoli.
+
+**Risparmio con WOLF.** Il risparmio di {{saving.range}} si basa su un valore prudente, non ancora misurato su wave chiuse: alle persone resta una quota del lavoro, pari a {{share.percent}} dell'impegno tradizionale, per revisione, test e approvazioni. Si precisa con le prime wave.
+
+**Le decisioni da prendere e chi le prende.**
+- Dove si riscrive il codice che arriva al livello A: Basis, architetto Clean Core e responsabile del programma. Sblocca quasi tutte le unità da riscrivere.
+- Come si sostituiscono le scritture dirette sui dati SAP: architetto Clean Core con i responsabili di Finanza, Vendite e Acquisti. Sblocca le unità che scrivono dati SAP.
+- Quale interfaccia per i report classici: architetto Clean Core, Basis e proprietari dei report. Sblocca i report con lista, ALV, schermate e caricamento file.
+- Da dove si legge il dato di credito: responsabile del credito e architetto Clean Core. Sblocca le due unità sul credito.
+- Ritiro del codice obsoleto e dei correttivi una tantum: Basis e proprietari funzionali. Sblocca l'avvio del decommissioning.
+- Interfacce usate da sistemi esterni: Basis, proprietario dell'e-shop e architetto Clean Core. Sblocca la sostituzione o il ritiro delle interfacce.
+- Strumenti di misura Nova e controllo di qualità: team Nova e Basis. Dice se questi strumenti entrano nelle wave.
+- Lunghezza del numero materiale e della chiave documento: proprietari dei dati di Acquisti e Magazzino, proprietario del vecchio magazzino, Basis e architetto Clean Core. Sblocca le unità che usano il numero materiale e la chiave.
 <!-- author:summary:end -->
 
 ![Figura 1 – Oggetti per livello Clean Core, oggi e obiettivo](charts/levels.png)
@@ -69,6 +87,8 @@ Che cosa non è stato possibile verificare, e va letto come limite dell'analisi:
 - le prove di esecuzione (simulazione, confronto dei risultati prima e dopo) si faranno durante le wave, non in questa analisi;
 - alcuni oggetti di configurazione (variante del controllo ATC, tabelle di formule e di workflow) non erano leggibili: sono indicati nelle ipotesi;
 - le cifre del rapporto sono quelle dei dati dell'analisi; non sono state confrontate con quelle registrate da WOLF nel configuratore.
+
+**Come tornano i conti.** Le fasi della roadmap sommano meno unità e meno oggetti del totale perché non includono le unità già conformi, che non richiedono interventi in wave, né gli strumenti di Nova esclusi dal potenziale (non sono codice del cliente). Le unità e gli oggetti in ritiro non hanno un livello obiettivo e non hanno impegno stimato: sono nella fase del ritiro, passano dal decommissioning. Dove il rapporto parla di unità o di oggetti lo dice ogni volta. Non è stato possibile ricomporre in questo rapporto, voce per voce, la differenza tra il totale degli oggetti e quello delle fasi: la tabella dei dati dell'analisi è la fonte.
 <!-- author:method:end -->
 
 Ogni scheda classifica le sue opzioni con gli stessi criteri e gli stessi pesi. Ogni criterio ha un punteggio da 1 a 5, dove 5 è il migliore (l'impegno, il rischio e il costo più bassi valgono 5); il totale è la somma dei punteggi per i pesi, su 100. Un punteggio senza una fonte dell'analisi è un'ipotesi da confermare.
@@ -22030,6 +22050,7 @@ Rischi:
 | Non verificato | Non controllato: le cifre registrate da WOLF (export del configuratore) non sono state confrontate con quelle del rapporto, perché l'export non era raggiungibile; le cifre sono quelle dei dati dell'analisi. |
 | Non verificato | Non controllato: i diagrammi AS-IS e TO-BE non sono stati generati, perché il generatore di diagrammi non era disponibile in questa esecuzione; il modello dell'architettura è pronto. |
 | Ipotesi da confermare | Per ZNOVA_MM_MASS_CHANGE e ZNOVA_MM_PO_UPLOAD il rapporto dice che il primo risultato sicuro è il livello B e che il livello A è l'alternativa da confermare, come nel potenziale; le schede delle due unità indicano invece il livello A con il B come ripiego. |
+| Non verificato | Non risolti nel testo scritto, perché sono parti generate: scala del grafico dei livelli (Fig. 1) non omogenea tra oggi e obiettivo e senza il segmento Ritiro; fase Ritiro e totale mancanti nel grafico dell'impegno; roadmap non in scala; denominatore dei livelli (62 su 76) e percentuali non indicati; tabella degli indicatori troppo lunga per la direzione; riconciliazione voce per voce tra oggetti totali e oggetti delle fasi; indice e liste lunghe di unità nel documento. Il costo in euro non è calcolato per mancanza della tariffa dal configuratore. |
 
 Dalle schede, quello che non è stato possibile verificare:
 
@@ -22259,6 +22280,8 @@ Dalle schede, quello che non è stato possibile verificare:
 **Che cosa serve da voi.** Prendere le decisioni comuni, cominciando dalla prima; indicare un responsabile per il credito, uno per il magazzino e uno per l'e-shop; far elencare al Basis i chiamanti delle interfacce e, se serve, installare il componente abap2UI5.
 
 **Il passo successivo.** Appena la prima decisione è presa, le unità che ne dipendono entrano in wave; il ritiro del codice obsoleto parte dal programma di decommissioning con la verifica dell'uso. Ogni scheda riporta il piano passo per passo, da cui il programma di refactoring parte direttamente.
+
+**Diagrammi.** I diagrammi AS-IS e TO-BE non sono stati generati in questa esecuzione, perché lo strumento di generazione non era disponibile. Il modello dell'architettura è pronto: vanno generati in una esecuzione successiva.
 <!-- author:closing:end -->
 
 ## 12. Glossario
