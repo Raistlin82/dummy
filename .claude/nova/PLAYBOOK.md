@@ -32,7 +32,7 @@ Existing development: ZNOVA*
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 4/13 steps closed. Next: CR_DISCOVER · Discover su tutto il perimetro (action, skill sap-erp-clean-core-refactor, challenge required, delegated to A-04). Run: node .claude/nova/install.mjs next
+Playbook: 9/13 steps closed. Next: CC_OBJECT_CARDS · Schede degli oggetti per il cliente (action, skill sap-erp-clean-core-refactor, delegated to A-07). Run: node .claude/nova/install.mjs next
 
 ## A · Fondamenta
 
@@ -42,11 +42,11 @@ Playbook: 4/13 steps closed. Next: CR_DISCOVER · Discover su tutto il perimetro
 
 - [x] **CC_PERIMETER** · Perimetro del programma · _action_ · `setup-abap-mirror` · delegated to A-04 — done 2026-12-12 in 17 min
 - [x] **CC_ATC_EXTRACT** · Finding ATC del perimetro estratti da WOLF · _action_ · NOVA toolkit · delegated to A-10 — done 2026-12-12 in 20 min: 0 of 80 objects checked with the variant Z_CLEAN_CORE: 0 findings, 22 objects without an outcome; 54 already checked by this analysis before a stop
-- [ ] **CR_DISCOVER** · Discover su tutto il perimetro · _action_ · `sap-erp-clean-core-refactor` · delegated to A-04 · challenge required
-- [ ] **CR_ESTIMATE** · Stima di tutto il perimetro · _action_ · `sap-erp-clean-core-refactor` · delegated to A-13
-- [ ] **CC_POTENTIAL_REVIEW** · Revisione dell'architetto del livello raggiungibile · _action_ · `sap-erp-clean-core-refactor` · delegated to A-02
-- [ ] **CC_POTENTIAL_REPORT** · Potenziale Clean Core registrato · _action_ · `sap-erp-clean-core-refactor` · delegated to A-07
-- [ ] **CC_SIMPLE_CARDS** · Schede delle unità semplici in un lotto di richieste · _action_ · NOVA toolkit
+- [x] **CR_DISCOVER** · Discover su tutto il perimetro · _action_ · `sap-erp-clean-core-refactor` · delegated to A-04 · challenge required — done 2026-12-12 in 104 min · reviewed by explain-abap-code
+- [x] **CR_ESTIMATE** · Stima di tutto il perimetro · _action_ · `sap-erp-clean-core-refactor` · delegated to A-13 — done 2026-12-12 in 24 min: 54 unità: 45 con piano e stima (schede docs/program/objects/*.json con implementation, effortLowPd/HighPd, confidence), 9 al ritiro senza stima; riepilogo docs/program/estimate/summary.md; 101,95-206,9 pd, 45.877,5-93.105 EUR a 450 EUR/pd; controllo forma schede 0 problemi
+- [x] **CC_POTENTIAL_REVIEW** · Revisione dell'architetto del livello raggiungibile · _action_ · `sap-erp-clean-core-refactor` · delegated to A-02 — done 2026-12-12 in 58 min, decided by A-02 SAP Technical Architect Agent (nova-wolf-step-a-02): confermate 27, abbassate 0, da confermare 17, al ritiro 10 (54 unità); 96,65-196,55 pd
+- [x] **CC_POTENTIAL_REPORT** · Potenziale Clean Core registrato · _action_ · `sap-erp-clean-core-refactor` · delegated to A-07 — done 2026-12-12 in 3 min
+- [x] **CC_SIMPLE_CARDS** · Schede delle unità semplici in un lotto di richieste · _action_ · NOVA toolkit — done 2026-12-12: an analysis not divided in lots: no batch, CC_OBJECT_CARDS writes every card.
 - [ ] **CC_OBJECT_CARDS** · Schede degli oggetti per il cliente · _action_ · `sap-erp-clean-core-refactor` · delegated to A-07
 - [ ] **CC_ASSESSMENT_DIAGRAMS** · Diagrammi AS-IS e TO-BE dell'analisi · _action_ · `drawio` · delegated to A-14
 - [ ] **CC_CLIENT_REPORT** · Rapporto dell'analisi per il cliente · _action_ · `doc-coauthoring` · delegated to A-14 · challenge required
@@ -148,6 +148,8 @@ Gli oggetti che l'adeguamento ha segnato «da rifattorizzare» (refactor in docs
 **With:** sap-clean-core-atc, together with the skill
 
 **Challengers:** explain-abap-code (challenge required)
+
+- Review of explain-abap-code: 20 accepted, 0 rejected (.nova-work/challenges/CR_DISCOVER-explain-abap-code.md)
 
 **Output:** docs/program/estimate/<package>.md
 
