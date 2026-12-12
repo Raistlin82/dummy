@@ -122,6 +122,8 @@ _Senza punteggio: candidata alla verifica nel programma di decommissioning (uso 
 
 Nessuna decisione comune: l'unità è già al livello A. Resta un caso fuori dalle wave; l'unico punto condiviso è la prova della language version, che dipende dal package ABAP Cloud (D-ABAP-CLOUD-TARGET) anche se questa unità non è nell'elenco di quella decisione.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Language version «ABAP for Cloud Development» dei membri non letta: il livello A deriva da «nessun finding ATC» con la variante Z_CLEAN_CORE (invariante 6). — Si prova al gate del piano leggendo la language version dell'oggetto o col package ABAP Cloud di destinazione.

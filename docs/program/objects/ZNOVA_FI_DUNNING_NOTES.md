@@ -139,6 +139,8 @@ Candidato alla verifica nel programma di decommissioning solo se l'uso risulta n
 
 Dopo la revisione di A-02 non è più un **caso singolo**: la scrittura rilasciata esiste (azione Change di I_JournalEntryTP, rilasciata e letta sul sistema); l'unità dipende dalle decisioni comuni **D-WRITE-API**, **D-CLASSIC-REPORT-UI** e **D-ABAP-CLOUD-TARGET** (tutte aperte). Restano da provare a runtime le restrizioni dinamiche di Change.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Successore di scrittura per BKPF-XBLNR: letto (azione Change di I_JournalEntryTP, DocumentReferenceID : xblnr1); restrizioni dinamiche non leggibili (implementazione CL_FINS_JE_BDEF_IMPL).

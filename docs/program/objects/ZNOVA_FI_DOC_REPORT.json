@@ -6,7 +6,7 @@
   "effortWhy": "report di 37 righe con tre blocchi di lavoro chiari e mappa campi verificata; la parte di interfaccia abap2UI5 non è stata provata su questo sistema",
   "title": "Visualizzazione di un documento contabile con le sue righe",
   "functional": "Mostra la testata e le righe di un documento contabile dati società, numero ed esercizio.",
-  "technical": "Un report con lista WRITE che legge BKPF e BSEG con SELECT *; successori rilasciati e quick fix ATC disponibili.",
+  "technical": "Un report con lista WRITE che legge BKPF e BSEG con SELECT *; successori rilasciati e quick fix ATC disponibili. Area funzionale: Finanza e contabilità.",
   "asIs": {
     "why": "Il report legge due tabelle standard con SELECT * che SAP non destina più al rilascio e indica come sostitute viste rilasciate: livello C, correggibile con il quick fix; la lista WRITE non è ABAP Cloud.",
     "findings": [
@@ -17,11 +17,11 @@
   "toBe": {
     "where": "Sullo stack, con le viste rilasciate I_JournalEntry e I_OperationalAcctgDocItem e una interfaccia nuova.",
     "how": "Le due letture su BKPF e BSEG passano alle due viste rilasciate con elenco campi esplicito; la schermata di selezione e la lista WRITE diventano un'app abap2UI5 e il report vecchio si ritira dopo il confronto.",
-    "when": "In wave dopo la chiusura delle decisioni comuni D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET, ancora aperte.",
+    "when": "In wave dopo la chiusura delle decisioni comuni «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e «Dove si riscrive il codice che arriva al livello A», ancora aperte.",
     "priority": "media",
     "prerequisites": [
       "abap2UI5 installato e funzionante su S4H da parte di Basis (attività una tantum per sistema)",
-      "Package cloud approvato (D-ABAP-CLOUD-TARGET)",
+      "Package cloud approvato («Dove si riscrive il codice che arriva al livello A»)",
       "Documento di prova su S4Q con almeno tre righe"
     ]
   },
@@ -60,7 +60,7 @@
         },
         "DEPENDENCIES": {
           "score": 3,
-          "source": "Fatto: richiede il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta) e il frontend Fiori; nessun framework community da installare."
+          "source": "Fatto: richiede il package ABAP Cloud («Dove si riscrive il codice che arriva al livello A», aperta) e il frontend Fiori; nessun framework community da installare."
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -120,7 +120,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Le letture hanno successori rilasciati con mappa dei campi verificata, quindi il livello A è raggiungibile sullo stack con una interfaccia nuova; la confidenza è media perché la parità con le app standard e la compatibilità di abap2UI5 non sono verificate."
+    "why": "Le letture hanno successori rilasciati con mappa dei campi verificata, quindi il livello A è raggiungibile sullo stack con una interfaccia nuova; la confidenza è media perché la parità con le app standard e la compatibilità di abap2UI5 non sono verificate. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
   },
   "firstVsSecond": "L'alternativa con RAP e app Fiori elements è la strada standard per le app di business, ma per un report piccolo e interno è sproporzionata; il side-by-side su SAP BTP richiederebbe servizi e destinazioni che non esistono e nessun requisito lo impone.",
   "reversal": "Se la decisione comune sui report classici scegliesse RAP con Fiori elements, o se una app standard coprisse il caso con parità verificata, la strada dell'interfaccia cambierebbe; se abap2UI5 non fosse compatibile con SAP_BASIS 816, serve un'altra interfaccia.",
@@ -224,7 +224,7 @@
     "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
     "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
     "Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.",
-    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).",
+    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione «Dove si riscrive il codice che arriva al livello A», aperta).",
     "Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.",
     "Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
   ],

@@ -6,7 +6,7 @@
   "unit": "ZNOVA_MM_MASS_CHANGE",
   "title": "Cambio del gruppo merce con batch input MM02",
   "functional": "Report del 2008 del team anagrafiche materiali: cambia il gruppo merce (MATKL) di un materiale eseguendo la transazione MM02 con batch input in background. È in modalità test per default (spunta p_test) e in test non cambia nulla. Chi lo usa è il team anagrafiche (dal commento del sorgente); frequenza, utenti e criticità non sono noti (nessun chiamante, dati d'uso assenti, proprietario di business non letto). Impatto: è una scrittura su dati anagrafici SAP: un errore si propaga ai documenti e alla reportistica per gruppo merce.",
-  "technical": "Oggetti: PROG ZNOVA_MM_MASS_CHANGE, PROG ZNOVA_MM_MASS_CHANGE_TOP. Dati e API SAP usati: MM02 (CALL TRANSACTION con batch input), BDCDATA, BDCMSGCOLL. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili.",
+  "technical": "Oggetti: PROG ZNOVA_MM_MASS_CHANGE, PROG ZNOVA_MM_MASS_CHANGE_TOP. Dati e API SAP usati: MM02 (CALL TRANSACTION con batch input), BDCDATA, BDCMSGCOLL. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili. Area funzionale: Acquisti e gestione materiali.",
   "asIs": {
     "why": "Oggi l'unità è al livello B: r.31 CALL TRANSACTION 'MM02' USING gt_bdcdata MODE 'N' UPDATE 'S' (Call Transaction 'MM02'). Il livello è quello del rilievo peggiore.",
     "findings": [
@@ -16,7 +16,7 @@
   "toBe": {
     "where": "Sullo stack, a livello A, con MODIFY ENTITIES OF I_PRODUCTTP_2 (campo ProductGroup) (destinazione confermata dalla revisione: ProductGroup è modificabile).",
     "how": "Sullo stack: la scrittura del gruppo merce diventa una MODIFY ENTITIES con EML sul business object rilasciato I_PRODUCTTP_2 (ProductGroup è modificabile nella definizione letta), con gestione di failed e reported e COMMIT ENTITIES, in una classe del package ABAP Cloud di destinazione. Interfaccia: PARAMETERS e WRITE non sono ABAP Cloud; l'obiettivo A richiede una nuova interfaccia (abap2UI5 per un report interno, RAP con Fiori elements per le app di business). Il ripiego è il livello B (il batch input resta come Critical Statement) solo se la prova in ADT dell'EML fallisce.",
-    "when": "Dopo le decisioni comuni da cui dipende (Strategia per le scritture dirette sui dati SAP; Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso.",
+    "when": "Dopo le decisioni comuni da cui dipende (Strategia per le scritture dirette sui dati SAP; Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
     "priority": "media",
     "prerequisites": [
       "Package ABAP Cloud di destinazione con language version «ABAP for Cloud Development»",
@@ -170,7 +170,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Livello A sullo stack: CALL TRANSACTION 'MM02' con batch input → MODIFY ENTITIES OF I_PRODUCTTP_2 (campo ProductGroup). Destinazione confermata: ProductGroup è modificabile (definizione R_ProductTP letta). Il livello B resta il ripiego ammesso on-premise."
+    "why": "Livello A sullo stack: CALL TRANSACTION 'MM02' con batch input → MODIFY ENTITIES OF I_PRODUCTTP_2 (campo ProductGroup). Destinazione confermata: ProductGroup è modificabile (definizione R_ProductTP letta). Il livello B resta il ripiego ammesso on-premise. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
   },
   "firstVsSecond": "Con i pesi del metodo il livello B, che è già quello di oggi, può avere un totale più alto del livello A perché non richiede lavoro; l'analisi propone A perché il livello raggiungibile è A anche con riscrittura (regola dell'analisi). La definizione è stata letta nella revisione: ProductGroup è modificabile, quindi la scelta di A è confermata.",
   "reversal": "La classifica cambierebbe se la verifica di «BDEF di I_PRODUCTTP_2 e modificabilità di ProductGroup» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",

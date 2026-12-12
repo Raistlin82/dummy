@@ -6,7 +6,7 @@
   "effortWhy": "sette passi su un report di 94 righe con quattro letture di tabelle di sistema; la vista successore di TADIR è letta, l'esistenza degli oggetti SAP ha API rilasciate da provare a runtime, restano TABCLASS e VIEWREF senza successore e la UI è nuova (abap2UI5, compatibilità non verificata)",
   "title": "Strumento della fase di prova: controllo dell'esistenza degli oggetti SAP referenziati",
   "functional": "Strumento della fase di prova: prima di caricare il codice Acme verifica che le tabelle, funzioni e viste SAP che il codice richiama esistano su questa release e mostra l'eventuale sostituto. È un controllo tecnico, non un processo di business.",
-  "technical": "Un report di 94 righe che legge tre tabelle di sistema (dizionario, funzioni, directory oggetti) e stampa una lista. Nessuna scrittura, nessuna chiamata a funzioni o classi.",
+  "technical": "Un report di 94 righe che legge tre tabelle di sistema (dizionario, funzioni, directory oggetti) e stampa una lista. Nessuna scrittura, nessuna chiamata a funzioni o classi. Area funzionale: Strumenti del pilota Nova.",
   "asIs": {
     "why": "Legge tabelle di sistema SAP non rilasciate; per una sola (la directory oggetti) esiste una vista successore indicata, per le altre due non si è trovato un successore.",
     "findings": [
@@ -18,11 +18,11 @@
   "toBe": {
     "where": "Sullo stack a livello A (provvisorio).",
     "how": "Sostituire la lettura di TADIR con la vista successore letta, controllare l'esistenza degli oggetti SAP con le API rilasciate di introspezione, sostituire la lista a video con un'interfaccia rilasciata.",
-    "when": "In wave dopo D-NOVA-TOOLS.",
+    "when": "In wave dopo «Strumenti di misura Nova e controllo di qualità». Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
     "priority": "bassa",
     "prerequisites": [
-      "Decisione D-NOVA-TOOLS sugli strumenti della fase di prova (anche su TABCLASS e VIEWREF)",
-      "Package cloud approvato (D-ABAP-CLOUD-TARGET) e scelta dell'interfaccia (D-CLASSIC-REPORT-UI)"
+      "Decisione «Strumenti di misura Nova e controllo di qualità» sugli strumenti della fase di prova (anche su TABCLASS e VIEWREF)",
+      "Package cloud approvato («Dove si riscrive il codice che arriva al livello A») e scelta dell'interfaccia («Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)»)"
     ]
   },
   "approaches": [
@@ -60,7 +60,7 @@
         },
         "DEPENDENCIES": {
           "score": 3,
-          "source": "Fatto: dipende da D-NOVA-TOOLS; ipotesi: un package ABAP Cloud (D-ABAP-CLOUD-TARGET non elenca questa unità) e abap2UI5 «installato, ramo e compatibilità non verificati»."
+          "source": "Fatto: dipende da «Strumenti di misura Nova e controllo di qualità»; ipotesi: un package ABAP Cloud («Dove si riscrive il codice che arriva al livello A» non elenca questa unità) e abap2UI5 «installato, ramo e compatibilità non verificati»."
         },
         "SUSTAINABILITY": {
           "score": 4,
@@ -105,7 +105,7 @@
         },
         "DEPENDENCIES": {
           "score": 4,
-          "source": "Fatto: dipende solo da D-NOVA-TOOLS."
+          "source": "Fatto: dipende solo da «Strumenti di misura Nova e controllo di qualità»."
         },
         "SUSTAINABILITY": {
           "score": 2,
@@ -160,8 +160,8 @@
     {
       "kind": "RETIRE",
       "applicable": true,
-      "summary": "Opzione RETIRE_AT_END di D-NOVA-TOOLS: non punteggiata; da verificare nel programma di decommissioning se lo strumento non serve più dopo il fase di prova.",
-      "why": "Opzione RETIRE_AT_END di D-NOVA-TOOLS: non punteggiata; da verificare nel programma di decommissioning se lo strumento non serve più dopo il fase di prova.",
+      "summary": "Opzione RETIRE_AT_END di «Strumenti di misura Nova e controllo di qualità»: non punteggiata; da verificare nel programma di decommissioning se lo strumento non serve più dopo il fase di prova.",
+      "why": "Opzione RETIRE_AT_END di «Strumenti di misura Nova e controllo di qualità»: non punteggiata; da verificare nel programma di decommissioning se lo strumento non serve più dopo il fase di prova.",
       "pros": [
         "nessun codice da adeguare",
         "riduce la superficie da mantenere"
@@ -176,7 +176,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Il livello A è raggiungibile: TADIR ha un successore letto e l'esistenza degli oggetti SAP ha API rilasciate; resta il vuoto su TABCLASS e VIEWREF, da decidere (da confermare)."
+    "why": "Il livello A è raggiungibile: TADIR ha un successore letto e l'esistenza degli oggetti SAP ha API rilasciate; resta il vuoto su TABCLASS e VIEWREF, da decidere (da confermare). Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse. Attende la decisione comune «Strumenti di misura Nova e controllo di qualità» e resta fuori dalle wave automatiche finché non è decisa."
   },
   "firstVsSecond": "Il livello A batte il B perché le letture dirette di DD02L e TFDIR restano di livello C anche mantenendo il codice così com'è, e lo strumento è piccolo (94 righe) quindi riscriverlo costa poco.",
   "reversal": "Cambierebbe se non si trovasse un'API rilasciata per dizionario e funzioni (allora resterebbe un caso con eccezione o il ritiro a fine fase di prova) o se la decisione sugli strumenti fosse di ritirarlo.",
@@ -224,7 +224,7 @@
       "why": "Alternativa per report piccoli, interni e con pochi utenti; stato: installato, ramo e compatibilità con SAP_BASIS 816 non verificati; il livello lo misura l'ATC sul codice, il framework non lo alza."
     }
   ],
-  "reasoning": "Fatti: (1) 4 finding Clean Core prio 2 (C) per tre tabelle di sistema (DD02L, TFDIR, TADIR), nessun altro touchpoint SAP; (2) TADIR ha il successore CDS I_CUSTABAPOBJDIRECTORYENTRY e un quick fix ATC (r.86); DD02L e TFDIR sono NOT_RELEASED senza successore e non sono nel dataset: nessun successore verificato; (3) il report è un'utility della fase di prova con output WRITE, piccola e interna. La matrice non ha una riga con evidenze complete (manca il successore per due delle tre tabelle) → caso da decidere con una persona. Livello raggiungibile provvisorio A (to_confirm): la parte TADIR ha un successore rilasciato indicato e l'esistenza di tabelle/classi potrebbe leggersi con RTTI rilasciato, ma questo non è stato verificato; se per DD02L/TFDIR non si trova un'API, il ripiego è la riscrittura limitando l'uso (per esempio togliendo i controlli) o B con una funzione di libreria classica non identificata. Il ritiro non ha segnali di non uso: lo strumento si lancia a mano e il where-used statico non ne mostra l'uso; dopo il fase di prova il team può decidere di ritirarlo (D-NOVA-TOOLS), ma non è un'evidenza di questa analisi. Dopo la revisione dell'architetto: livello A da confermare; la vista successore di TADIR è letta (solo package cliente), l'esistenza degli oggetti SAP ha API rilasciate (RTTI, XCO); resta un vuoto reale su TABCLASS e VIEWREF; non è più un caso singolo: dipende da D-NOVA-TOOLS, D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET.",
+  "reasoning": "Fatti: (1) 4 finding Clean Core prio 2 (C) per tre tabelle di sistema (DD02L, TFDIR, TADIR), nessun altro touchpoint SAP; (2) TADIR ha il successore CDS I_CUSTABAPOBJDIRECTORYENTRY e un quick fix ATC (r.86); DD02L e TFDIR sono NOT_RELEASED senza successore e non sono nel dataset: nessun successore verificato; (3) il report è un'utility della fase di prova con output WRITE, piccola e interna. La matrice non ha una riga con evidenze complete (manca il successore per due delle tre tabelle) → caso da decidere con una persona. Livello raggiungibile provvisorio A (to_confirm): la parte TADIR ha un successore rilasciato indicato e l'esistenza di tabelle/classi potrebbe leggersi con RTTI rilasciato, ma questo non è stato verificato; se per DD02L/TFDIR non si trova un'API, il ripiego è la riscrittura limitando l'uso (per esempio togliendo i controlli) o B con una funzione di libreria classica non identificata. Il ritiro non ha segnali di non uso: lo strumento si lancia a mano e il where-used statico non ne mostra l'uso; dopo il fase di prova il team può decidere di ritirarlo («Strumenti di misura Nova e controllo di qualità»), ma non è un'evidenza di questa analisi. Dopo la revisione dell'architetto: livello A da confermare; la vista successore di TADIR è letta (solo package cliente), l'esistenza degli oggetti SAP ha API rilasciate (RTTI, XCO); resta un vuoto reale su TABCLASS e VIEWREF; non è più un caso singolo: dipende da «Strumenti di misura Nova e controllo di qualità», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e «Dove si riscrive il codice che arriva al livello A».",
   "unverified": [
     "Successori rilasciati per DD02L e TFDIR: non verificati.",
     "Elementi della vista successore di TADIR: non letti.",

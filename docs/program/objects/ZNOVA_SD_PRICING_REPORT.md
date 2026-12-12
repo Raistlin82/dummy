@@ -179,6 +179,8 @@ Per ZNOVA_SD_PRICING_REPORT non è stata confermata alcuna app standard che most
 
 **D-CLASSIC-REPORT-UI** e **D-ABAP-CLOUD-TARGET**. L'unità aspetta solo queste scelte comuni: entra nelle wave dopo di esse, non è un caso singolo. Va coordinata con ZNOVA_OB_KONV_FIX_2014 (UPDATE KONV, unità di altri gruppi): quella scrive KONV e non ha un successore di scrittura; questa è di sola lettura.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Stato di rilascio delle viste PricingElement: «letto» ma output originale non archiviato (solo sorgenti DDLS): rileggere con API_STATE.

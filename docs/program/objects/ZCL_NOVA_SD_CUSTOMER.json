@@ -6,7 +6,7 @@
   "effortWhy": "Somma dei passi del piano: passo 1 0.5–0.75, passo 2 0.25–0.5, passo 3 0.25–0.5, passo 4 0.25–0.5. 3 passi di codice e 1 organizzativi; confidenza alta.",
   "title": "Anagrafica cliente e verifica dei blocchi",
   "functional": "Classe di servizio per i dati cliente: restituisce codice, nome, città e paese di un cliente (metodo get) e dice se il cliente ha un blocco ordini o un blocco di registrazione (is_blocked).\n\nChi la usa: nessun chiamante statico (where-used); i consumer non sono verificati. Quando: non letto (SCMON/SUSG non attivi). Impatti: è un servizio di lettura usato probabilmente da report e classi dello stesso package (ipotesi: nessun chiamante letto); i tipi pubblici ty_customer usano gli elementi di dati KUNNR, NAME1_GP, ORT01_GP, LAND1_GP, il cui stato di rilascio non è stato letto.",
-  "technical": "Oggetti: CLAS ZCL_NOVA_SD_CUSTOMER. Letta: KNA1 — get: kunnr, name1, ort01, land1; is_blocked: aufsd, sperr (vero se uno dei due è valorizzato). Nessuna scrittura. Nessuna dipendenza da altri oggetti Z. Nessun chiamante statico (where-used statico).",
+  "technical": "Oggetti: CLAS ZCL_NOVA_SD_CUSTOMER. Letta: KNA1 — get: kunnr, name1, ort01, land1; is_blocked: aufsd, sperr (vero se uno dei due è valorizzato). Nessuna scrittura. Nessuna dipendenza da altri oggetti Z. Nessun chiamante statico (where-used statico). Area funzionale: Vendite e distribuzione.",
   "asIs": {
     "why": "La classe legge la tabella clienti KNA1, non rilasciata; per l'ATC è livello C.",
     "findings": [
@@ -17,10 +17,10 @@
   "toBe": {
     "where": "Sullo stack",
     "how": "Le due SELECT su KNA1 diventano SELECT su I_Customer.",
-    "when": "In wave dopo D-ABAP-CLOUD-TARGET",
+    "when": "In wave dopo «Dove si riscrive il codice che arriva al livello A»",
     "priority": "bassa",
     "prerequisites": [
-      "Package ABAP Cloud di destinazione (D-ABAP-CLOUD-TARGET)"
+      "Package ABAP Cloud di destinazione («Dove si riscrive il codice che arriva al livello A»)"
     ]
   },
   "approaches": [
@@ -48,7 +48,7 @@
         },
         "DEPENDENCIES": {
           "score": 3,
-          "source": "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti"
+          "source": "«Dove si riscrive il codice che arriva al livello A» (decisione comune, aperta): package di destinazione e language version non ancora scelti"
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -64,7 +64,7 @@
         "Vista con contratto rilasciato; kna1 mappata nella vista (DDLS)"
       ],
       "cons": [
-        "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti",
+        "«Dove si riscrive il codice che arriva al livello A» (decisione comune, aperta): package di destinazione e language version non ancora scelti",
         "Estimate: rischio basso; modello Business Partner (nota 2265093, testo non letto) può cambiare il significato dei blocchi: ipotesi"
       ],
       "effort": "Due letture con quick fix ATC applicabile (hasQuickfix vero su entrambe)",
@@ -120,10 +120,10 @@
     }
   ],
   "firstVsSecond": "«Sullo stack, livello A: viste e API rilasciate» precede «Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)»: Due SELECT su I_Customer, interfaccia invariata. Ha punteggio migliore su livello clean core raggiunto, impegno, rischio, impatto sul business, dipendenze e prerequisiti, sostenibilità negli upgrade, costo; i punteggi senza fonte letta sono ipotesi da confermare.",
-  "reversal": "La classifica cambierebbe se la verifica di «Testo della nota 2265093 (modello Business Partner) e suo effetto sul significato dei blocchi AUFSD e SPERR» desse esito negativo, o se la decisione comune (D-ABAP-CLOUD-TARGET) fosse presa in modo diverso.",
+  "reversal": "La classifica cambierebbe se la verifica di «Testo della nota 2265093 (modello Business Partner) e suo effetto sul significato dei blocchi AUFSD e SPERR» desse esito negativo, o se la decisione comune («Dove si riscrive il codice che arriva al livello A») fosse presa in modo diverso.",
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Sullo stack, livello A: viste e API rilasciate: Due SELECT su I_Customer, interfaccia invariata."
+    "why": "Sullo stack, livello A: viste e API rilasciate: Due SELECT su I_Customer, interfaccia invariata. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
   },
   "sap": [
     {
@@ -151,7 +151,7 @@
       "why": "Giustifica la lettura da I_Customer invece che da KNA1."
     }
   ],
-  "reasoning": "Fatti: la classe legge solo KNA1, in due punti, con quick fix ATC su entrambi (priorità 2, C). Nessuna scrittura, nessuna chiamata SAP. Livello di partenza C.\n\nDalle fonti: I_Customer è RELEASED (API_STATE C1) e il suo DDLS letto contiene tutti i campi usati (Customer, OrganizationBPName1, CityName, Country, OrderIsBlockedForCustomer, PostingIsBlocked), mappati su kna1.* nel sorgente della vista.\n\nConclusione: A raggiungibile sullo stack con due SELECT; nessun dubbio sui campi; il resto (package di destinazione) è nella decisione comune D-ABAP-CLOUD-TARGET. Estimate: impegno e rischio bassi.",
+  "reasoning": "Fatti: la classe legge solo KNA1, in due punti, con quick fix ATC su entrambi (priorità 2, C). Nessuna scrittura, nessuna chiamata SAP. Livello di partenza C.\n\nDalle fonti: I_Customer è RELEASED (API_STATE C1) e il suo DDLS letto contiene tutti i campi usati (Customer, OrganizationBPName1, CityName, Country, OrderIsBlockedForCustomer, PostingIsBlocked), mappati su kna1.* nel sorgente della vista.\n\nConclusione: A raggiungibile sullo stack con due SELECT; nessun dubbio sui campi; il resto (package di destinazione) è nella decisione comune «Dove si riscrive il codice che arriva al livello A». Estimate: impegno e rischio bassi.",
   "unverified": [
     "Testo della nota 2265093 (modello Business Partner) e suo effetto sul significato dei blocchi AUFSD e SPERR",
     "Stato di rilascio degli elementi di dati KUNNR, NAME1_GP, ORT01_GP, LAND1_GP nei tipi pubblici",

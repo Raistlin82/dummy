@@ -6,7 +6,7 @@
   "effortWhy": "due SELECT di una classe di 33 righe con quick fix ATC disponibile e mappa dei campi verificata sulle DDLS lette",
   "title": "Anagrafica conti di mastro (partite aperte e testo)",
   "functional": "Dice se un conto di mastro è gestito a partite aperte in una società e ne restituisce il testo lungo.",
-  "technical": "Una classe con due metodi di lettura su SKB1 e SKAT, per i quali il sistema indica i successori rilasciati e l'ATC propone il quick fix.",
+  "technical": "Una classe con due metodi di lettura su SKB1 e SKAT, per i quali il sistema indica i successori rilasciati e l'ATC propone il quick fix. Area funzionale: Finanza e contabilità.",
   "asIs": {
     "why": "Le due letture usano tabelle di anagrafica che SAP non destina più al rilascio ma per le quali indica una vista rilasciata sostitutiva: livello C, correggibile quasi meccanicamente.",
     "findings": [
@@ -17,10 +17,10 @@
   "toBe": {
     "where": "Sullo stack, con le viste rilasciate I_GLAccountInCompanyCode e I_GLAccountText.",
     "how": "Le due SELECT su SKB1 e SKAT diventano SELECT sulle due viste rilasciate, con il testo lungo GLAccountLongName; poi package ABAP Cloud e controllo ATC.",
-    "when": "In wave dopo la chiusura delle decisioni comuni D-ABAP-CLOUD-TARGET, ancora aperte.",
+    "when": "In wave dopo la chiusura delle decisioni comuni «Dove si riscrive il codice che arriva al livello A», ancora aperte.",
     "priority": "media",
     "prerequisites": [
-      "Package cloud approvato (D-ABAP-CLOUD-TARGET)",
+      "Package cloud approvato («Dove si riscrive il codice che arriva al livello A»)",
       "Piano dei conti e conto di prova su S4Q, con e senza gestione a partite aperte"
     ]
   },
@@ -59,7 +59,7 @@
         },
         "DEPENDENCIES": {
           "score": 4,
-          "source": "Fatto: richiede il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta)."
+          "source": "Fatto: richiede il package ABAP Cloud («Dove si riscrive il codice che arriva al livello A», aperta)."
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -119,7 +119,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Le due tabelle hanno un successore rilasciato con mappa dei campi verificata e quick fix, quindi il livello A è raggiungibile con un intervento quasi meccanico."
+    "why": "Le due tabelle hanno un successore rilasciato con mappa dei campi verificata e quick fix, quindi il livello A è raggiungibile con un intervento quasi meccanico. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
   },
   "firstVsSecond": "Il side-by-side su SAP BTP sarebbe sproporzionato per due SELECT di anagrafica su dati locali di S/4; il livello B non è dimostrato per tabelle non rilasciate.",
   "reversal": "Se la lingua di accesso non è ammessa nel package ABAP Cloud e manca un'API rilasciata per leggerla, il metodo del testo va rivisto; se il package non fosse approvato, la modifica non può partire.",
@@ -149,7 +149,7 @@
     "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
     "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
     "Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.",
-    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).",
+    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione «Dove si riscrive il codice che arriva al livello A», aperta).",
     "Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.",
     "Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
   ],

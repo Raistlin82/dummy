@@ -131,6 +131,8 @@ Nessuna funzione standard identificata con parità verificata: «Display Custome
 
 Dipende solo da **D-ABAP-CLOUD-TARGET** (package ABAP Cloud e language version), aperta: entra in wave dopo di essa. Non è un caso singolo e non dipende dalla decisione sulle UI dei report (è una classe).
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Semantica aperta/compensata: letta nella vista (stesso campo di AUGBL), da provare su dati reali.

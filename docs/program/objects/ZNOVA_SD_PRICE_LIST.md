@@ -171,6 +171,8 @@ Per ZNOVA_SD_PRICE_LIST il ricercatore non ha confermato alcuna funzione standar
 
 **D-CLASSIC-REPORT-UI** (uscita di arrivo di WRITE e schermata di selezione) e **D-ABAP-CLOUD-TARGET**. L'unità (report più tabella ZNOVA_PRCACHE, del package ZNOVA) aspetta queste scelte comuni e l'accordo con i destinatari del file: entra nelle wave dopo di esse, non è un caso singolo.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Lunghezza del numero materiale e chiave a 30 caratteri»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Destinatari del file agenti e formato con codici materiale di quaranta caratteri: non verificati.

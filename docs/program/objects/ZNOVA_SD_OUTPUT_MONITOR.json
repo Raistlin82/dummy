@@ -6,7 +6,7 @@
   "effortWhy": "Report di 30 righe con una sola SELECT su NAST: la revisione ha letto CL_APOC_OUTPUT_REQUEST_API (C1 RELEASED), quindi il piano passa al livello A con una classe dati che enumera i documenti e chiama l'API per ognuno, e una interfaccia nuova al posto di WRITE; l'intervallo resta largo perché la configurazione dell'output (NAST o Output Management) non è letta e una chiamata per documento può pesare sulle prestazioni.",
   "title": "Documenti di output in errore (conferme d'ordine e fatture)",
   "functional": "Report dell'helpdesk: elenca le conferme d'ordine e le fatture il cui output è andato in errore negli ultimi giorni, per applicazione. Serve a ritrovare i documenti che non sono usciti.",
-  "technical": "Report ZNOVA_SD_OUTPUT_MONITOR di sola lettura. Legge NAST (record di output con stato in errore) e stampa con WRITE oggetto, tipo di output, modalità e data. Nessun chiamante statico; il driver di test lo richiama senza parametri.",
+  "technical": "Report ZNOVA_SD_OUTPUT_MONITOR di sola lettura. Legge NAST (record di output con stato in errore) e stampa con WRITE oggetto, tipo di output, modalità e data. Nessun chiamante statico; il driver di test lo richiama senza parametri. Area funzionale: Vendite e distribuzione.",
   "asIs": {
     "why": "Il livello è C perché legge direttamente NAST, tabella standard non rilasciata e senza successore rilasciato verificato.",
     "findings": [
@@ -16,7 +16,7 @@
   "toBe": {
     "where": "Sullo stack, al livello A con la classe rilasciata CL_APOC_OUTPUT_REQUEST_API e una interfaccia nuova; ripiego al livello B con un wrapper tempificato su NAST solo se V1 e V3 usano ancora l'output classico.",
     "how": "I documenti creati o modificati nei giorni indicati si enumerano da I_SalesDocument (V1) e I_BillingDocument (V3), per ognuno si chiama get_output_request_items e si tengono gli output in stato 5 (errore); la lista WRITE diventa una interfaccia nuova.",
-    "when": "Dopo la verifica del modello di output in uso e dopo le decisioni comuni sulla interfaccia dei report e sul package ABAP Cloud.",
+    "when": "Dopo la verifica del modello di output in uso e dopo le decisioni comuni sulla interfaccia dei report e sul package ABAP Cloud. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
     "priority": "bassa",
     "prerequisites": [
       "Verifica del modello di output in uso per V1 e V3 (output classico NAST o Output Management)",
@@ -119,7 +119,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "CL_APOC_OUTPUT_REQUEST_API (C1 RELEASED, letta sul sistema) dà lo stato dell'output per oggetto applicativo, quindi la lettura di NAST si sostituisce con la classe rilasciata e il report arriva al livello A; resta da verificare che V1 e V3 usino l'Output Management e non NAST."
+    "why": "CL_APOC_OUTPUT_REQUEST_API (C1 RELEASED, letta sul sistema) dà lo stato dell'output per oggetto applicativo, quindi la lettura di NAST si sostituisce con la classe rilasciata e il report arriva al livello A; resta da verificare che V1 e V3 usino l'Output Management e non NAST. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
   },
   "firstVsSecond": "Il side-by-side su SAP BTP perderebbe: lo stato degli output è un dato locale di S/4 e la classe rilasciata CL_APOC_OUTPUT_REQUEST_API è già utilizzabile sullo stack.",
   "reversal": "Se la verifica trova l'output classico NAST per V1 e V3, nessuna API rilasciata lo legge: la scelta torna al programma (eccezione al livello C con proprietario e scadenza, fuori da questa analisi) oppure al ritiro; se il cliente è già sul nuovo Output Management e NAST è vuota, la strada resta il livello A.",

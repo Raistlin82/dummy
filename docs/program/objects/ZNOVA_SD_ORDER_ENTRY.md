@@ -166,6 +166,8 @@ Per ZNOVA_SD_ORDER_ENTRY il ricercatore non ha trovato l'ID dell'app standard «
 
 **D-CLASSIC-REPORT-UI** (interfaccia di arrivo di dynpro, WRITE e ALV) e **D-ABAP-CLOUD-TARGET** (package e language version). L'unità aspetta solo queste scelte comuni: entra nelle wave dopo di esse, non è un caso singolo.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Il layout del dynpro 100 non è leggibile con gli strumenti: campi della schermata, eventuali validazioni e testi non sono noti.

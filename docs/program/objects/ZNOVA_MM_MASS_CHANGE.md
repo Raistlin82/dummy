@@ -147,6 +147,8 @@ Nessuna funzione standard identificata: non punteggiato. Nessuna funzione SAP st
 
 Non è un caso singolo: l'unità aspetta soltanto le decisioni comuni elencate e va in wave dopo di esse.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - ETag di modifica e validazioni al salvataggio dell'EML locale su I_ProductTP_2: da provare in ADT con un materiale di prova.

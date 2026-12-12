@@ -6,7 +6,7 @@
   "unit": "ZNOVA_MM_MVT_TEXT_FIX",
   "title": "Correzione una tantum del testo righe di un documento materiale",
   "functional": "Report del 09/02/2011, dichiarato nel commento «one-off correction after the inventory 2010»: per un documento materiale (numero e anno) conta le righe e, con il flag p_upd, scrive lo stesso testo (SGTXT) su tutte le righe con un UPDATE diretto su MSEG e COMMIT WORK. Chi l'ha usato è il team che ha corretto i testi dopo l'inventario 2010; se è ancora lanciato non è noto (nessun chiamante, dati d'uso assenti, proprietario di business non letto). Impatto: una scrittura diretta su una tabella dei documenti materiale contabilizzati salta i controlli di SAP; il rischio sta nell'eventuale uso ripetuto.",
-  "technical": "Oggetti: PROG ZNOVA_MM_MVT_TEXT_FIX. Dati e API SAP usati: MSEG. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili.",
+  "technical": "Oggetti: PROG ZNOVA_MM_MVT_TEXT_FIX. Dati e API SAP usati: MSEG. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili. Area funzionale: Acquisti e gestione materiali.",
   "asIs": {
     "why": "Oggi l'unità è al livello D: r.16 SELECT COUNT(*) FROM mseg (Reading from DDIC database tables or DDIC table views is not recommended (successor available)); r.22 UPDATE mseg SET sgtxt = @p_sgtxt (Updating DDIC database tables or DDIC table views is not allowed). Il livello è quello del rilievo peggiore.",
     "findings": [
@@ -17,7 +17,7 @@
   "toBe": {
     "where": "Ritiro: il report non entra nel refactoring on-stack; passa al programma di decommissioning, che verifica l'uso, mette in quarantena e sa ripristinare.",
     "how": "Nessuna modifica del codice prima della verifica d'uso; se l'uso fosse confermato, lettura da I_MATERIALDOCUMENTITEM_2 e scrittura con un'API rilasciata di modifica del testo, oggi non letta.",
-    "when": "Con il programma di decommissioning, dopo la decisione comune sul trattamento dei correttivi una tantum; non nelle wave automatiche.",
+    "when": "Con il programma di decommissioning, dopo la decisione comune sul trattamento dei correttivi una tantum; non nelle wave automatiche. Attende la decisione comune «Come si sostituiscono le scritture dirette sui dati SAP» e va in una wave dopo di essa. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche.",
     "priority": "bassa",
     "prerequisites": [
       "Dati d'uso (SCMON/SUSG) da Basis",
@@ -133,7 +133,7 @@
   ],
   "recommendation": {
     "kind": "RETIRE",
-    "why": "Il sorgente dichiara una correzione una tantum del 2011 e l'UPDATE diretto su MSEG è livello D; una scrittura rilasciata esiste solo staticamente (Edit su documento registrato non verificato): candidata alla verifica nel programma di decommissioning (segnale di non uso, non prova)."
+    "why": "Il sorgente dichiara una correzione una tantum del 2011 e l'UPDATE diretto su MSEG è livello D; una scrittura rilasciata esiste solo staticamente (Edit su documento registrato non verificato): candidata alla verifica nel programma di decommissioning (segnale di non uso, non prova). Attende la decisione comune «Come si sostituiscono le scritture dirette sui dati SAP» e va in una wave dopo di essa. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche."
   },
   "firstVsSecond": "Il ritiro non ha punteggio: è un candidato alla verifica nel programma di decommissioning, che decide con uso verificato, quarantena e ripristino. L'alternativa sullo stack a livello A è punteggiata solo come ipotesi, perché dipende da un'API di scrittura che non è stata letta e da un uso non confermato.",
   "reversal": "Se la verifica d'uso del decommissioning confermasse un uso ricorrente, la strada passerebbe al livello A sullo stack con un'API di scrittura da trovare; se l'uso risultasse nullo, il ritiro è confermato.",

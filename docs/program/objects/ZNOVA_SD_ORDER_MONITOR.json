@@ -6,7 +6,7 @@
   "effortWhy": "Report di 57 righe: due SELECT e un ciclo di aggregazione diventano una SELECT con join e GROUP BY, l'ALV diventa una app abap2UI5 con un intervallo di date; due classi nuove con test double e una differenza di risultato da accettare (raggruppamento per valuta).",
   "title": "Ordini acquisiti per cliente (lista ALV)",
   "functional": "Lista ALV delle vendite: per un periodo e un'organizzazione commerciale mostra, per ogni cliente, il numero di ordini e il valore netto, con il nome del cliente. Sostituisce una vecchia lista del 2014.",
-  "technical": "Report ZNOVA_SD_ORDER_MONITOR di sola lettura. Legge tutta l'anagrafica clienti da KNA1 e gli ordini da VBAK, somma per cliente in una tabella interna e la mostra con CL_SALV_TABLE. Il nome cliente si cerca con una ricerca binaria su una tabella non ordinata. Nessun chiamante statico; il driver di test lo richiama in modo dinamico.",
+  "technical": "Report ZNOVA_SD_ORDER_MONITOR di sola lettura. Legge tutta l'anagrafica clienti da KNA1 e gli ordini da VBAK, somma per cliente in una tabella interna e la mostra con CL_SALV_TABLE. Il nome cliente si cerca con una ricerca binaria su una tabella non ordinata. Nessun chiamante statico; il driver di test lo richiama in modo dinamico. Area funzionale: Vendite e distribuzione.",
   "asIs": {
     "why": "Il livello è C perché legge direttamente KNA1 e VBAK, tabelle standard non rilasciate con successore, e usa l'ALV classico, un'API classica di livello B.",
     "findings": [
@@ -17,7 +17,7 @@
   "toBe": {
     "where": "Sullo stack, con le viste rilasciate I_SalesDocument e I_Customer e una interfaccia nuova.",
     "how": "Una SELECT aggregata con join sostituisce le due SELECT e il ciclo; l'ALV diventa abap2UI5 o app RAP con Fiori elements.",
-    "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud.",
+    "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
     "priority": "media",
     "prerequisites": [
       "Decisione comune sull'interfaccia dei report classici",
@@ -118,7 +118,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Le due viste rilasciate coprono tutti i campi letti da ZNOVA_SD_ORDER_MONITOR e una interfaccia nuova toglie anche l'ALV classico: porta il report al livello A sullo stack."
+    "why": "Le due viste rilasciate coprono tutti i campi letti da ZNOVA_SD_ORDER_MONITOR e una interfaccia nuova toglie anche l'ALV classico: porta il report al livello A sullo stack. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
   },
   "firstVsSecond": "Il livello B perderebbe: sostituisce solo le SELECT e tiene CL_SALV_TABLE, API classica fuori da ABAP Cloud, mentre le viste rilasciate permettono già il livello A; il side-by-side su SAP BTP non ha una fonte SAP che lo raccomandi per un ALV interno.",
   "reversal": "Se il report ha pochi utenti e la nuova interfaccia non viene finanziata, il livello B (tenere CL_SALV_TABLE con le viste rilasciate) è il ripiego; se il package ABAP Cloud non viene approvato, la scelta cade su B.",

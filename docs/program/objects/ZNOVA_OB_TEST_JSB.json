@@ -6,7 +6,7 @@
   "effortWhy": "Nessuna stima di refactoring: candidato al decommissioning (programma di prova dichiarato da non trasportare). La verifica d'uso e il ritiro appartengono al programma di decommissioning e non sono stimati qui.",
   "title": "Programma di prova «Hello» (do not transport)",
   "functional": "Programma di prova che stampa un saluto con sistema, mandante e utente. Il commento dice che non doveva essere trasportato.",
-  "technical": "Un report di 11 righe che costruisce una stringa e la stampa. Non usa oggetti SAP né dati.",
+  "technical": "Un report di 11 righe che costruisce una stringa e la stampa. Non usa oggetti SAP né dati. Area funzionale: Codice obsoleto.",
   "asIs": {
     "why": "Il controllo di qualità non trova rilievi: non fa nulla che riguardi il Clean Core.",
     "findings": [
@@ -17,7 +17,7 @@
   "toBe": {
     "where": "Ritiro: nessun livello obiettivo.",
     "how": "Verifica d'uso, quarantena e ritiro.",
-    "when": "Con il programma di ritiro.",
+    "when": "Con il programma di ritiro. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche.",
     "priority": "bassa",
     "prerequisites": [
       "Decisione sul trattamento degli oggetti obsoleti",
@@ -128,7 +128,7 @@
   ],
   "recommendation": {
     "kind": "RETIRE",
-    "why": "È un programma di prova senza valore di business: tenerlo non serve a nulla."
+    "why": "È un programma di prova senza valore di business: tenerlo non serve a nulla. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche."
   },
   "firstVsSecond": "Il ritiro è raccomandato (senza punteggio) perché mantenere il programma, già a livello A, non dà alcun beneficio di business e lascia un oggetto di prova sul sistema.",
   "reversal": "Cambierebbe solo se i dati d'uso mostrassero che qualcuno lo usa ancora per un controllo tecnico.",

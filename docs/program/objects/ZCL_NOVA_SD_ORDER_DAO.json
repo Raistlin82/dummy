@@ -6,7 +6,7 @@
   "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 0.5–1, passo 3 0.25–0.5, passo 4 0.25–0.5, passo 5 0.25–0.5. 3 passi di codice e 2 organizzativi; confidenza media.",
   "title": "Accesso ai dati di testata e posizioni d'ordine",
   "functional": "Classe di accesso ai dati (DAO) dell'ordine di vendita: get_header restituisce la testata (tutta la riga VBAK) e get_items le posizioni (tutte le righe VBAP, ordinate per chiave).\n\nChi la usa: nessun chiamante statico (where-used); consumer non verificati. Quando: non letto (SCMON/SUSG non attivi). Impatti: l'interfaccia pubblica restituisce strutture VBAK e VBAP intere, cioè tipi di tabelle non rilasciate: un cambio di vista obbliga a ridefinire i tipi di ritorno e quindi ogni chiamante (non visibile).",
-  "technical": "Oggetti: CLAS ZCL_NOVA_SD_ORDER_DAO. Letta: VBAK (SELECT SINGLE *) e VBAP (SELECT *, ORDER BY PRIMARY KEY). Nessuna scrittura. Nessuna dipendenza da altri oggetti Z. Modello da seguire nello stesso package: ZCL_NOVA_SD_ORDER_READER (livello A). Nessun chiamante statico (where-used statico).",
+  "technical": "Oggetti: CLAS ZCL_NOVA_SD_ORDER_DAO. Letta: VBAK (SELECT SINGLE *) e VBAP (SELECT *, ORDER BY PRIMARY KEY). Nessuna scrittura. Nessuna dipendenza da altri oggetti Z. Modello da seguire nello stesso package: ZCL_NOVA_SD_ORDER_READER (livello A). Nessun chiamante statico (where-used statico). Area funzionale: Vendite e distribuzione.",
   "asIs": {
     "why": "La classe legge testata e posizioni d'ordine direttamente da VBAK e VBAP, non rilasciate, e le espone con i loro tipi.",
     "findings": [
@@ -17,10 +17,10 @@
   "toBe": {
     "where": "Sullo stack",
     "how": "Le SELECT passano alle viste rilasciate con campi espliciti; i tipi di ritorno diventano tipi propri.",
-    "when": "In wave dopo D-ABAP-CLOUD-TARGET",
+    "when": "In wave dopo «Dove si riscrive il codice che arriva al livello A»",
     "priority": "bassa",
     "prerequisites": [
-      "Package ABAP Cloud di destinazione (D-ABAP-CLOUD-TARGET)",
+      "Package ABAP Cloud di destinazione («Dove si riscrive il codice che arriva al livello A»)",
       "Elenco dei campi richiesti dai chiamanti"
     ]
   },
@@ -49,7 +49,7 @@
         },
         "DEPENDENCIES": {
           "score": 3,
-          "source": "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti"
+          "source": "«Dove si riscrive il codice che arriva al livello A» (decisione comune, aperta): package di destinazione e language version non ancora scelti"
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -65,7 +65,7 @@
         "Viste con contratto rilasciato"
       ],
       "cons": [
-        "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti",
+        "«Dove si riscrive il codice che arriva al livello A» (decisione comune, aperta): package di destinazione e language version non ancora scelti",
         "I chiamanti (non visibili) dipendono da VBAK/VBAP interi: chiamanti dinamici non verificati"
       ],
       "effort": "Due SELECT con quick fix ATC, più la ridefinizione dei tipi di ritorno (estimate: impegno basso)",
@@ -121,10 +121,10 @@
     }
   ],
   "firstVsSecond": "«Sullo stack, livello A: viste e API rilasciate» precede «Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)»: Viste rilasciate con campi espliciti e tipi propri, sul modello di ZCL_NOVA_SD_ORDER_READER. Ha punteggio migliore su livello clean core raggiunto, impegno, rischio, impatto sul business, dipendenze e prerequisiti, sostenibilità negli upgrade, costo; i punteggi senza fonte letta sono ipotesi da confermare.",
-  "reversal": "La classifica cambierebbe se la verifica di «Campi di VBAK e VBAP effettivamente usati dai chiamanti (la classe restituisce SELECT *)» desse esito negativo, o se la decisione comune (D-ABAP-CLOUD-TARGET) fosse presa in modo diverso.",
+  "reversal": "La classifica cambierebbe se la verifica di «Campi di VBAK e VBAP effettivamente usati dai chiamanti (la classe restituisce SELECT *)» desse esito negativo, o se la decisione comune («Dove si riscrive il codice che arriva al livello A») fosse presa in modo diverso.",
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Sullo stack, livello A: viste e API rilasciate: Viste rilasciate con campi espliciti e tipi propri, sul modello di ZCL_NOVA_SD_ORDER_READER."
+    "why": "Sullo stack, livello A: viste e API rilasciate: Viste rilasciate con campi espliciti e tipi propri, sul modello di ZCL_NOVA_SD_ORDER_READER. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
   },
   "sap": [
     {

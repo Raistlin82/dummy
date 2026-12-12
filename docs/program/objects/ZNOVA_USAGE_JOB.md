@@ -178,6 +178,8 @@ D-NOVA-TOOLS (strumenti del pilota Nova e controllo ATC): resta o si ritira? Rac
 
 Dopo la revisione di A-02: non più caso singolo. L'unità dipende solo da D-NOVA-TOOLS e da una correzione meccanica; la strada è la correzione a livello B, in wave dopo D-NOVA-TOOLS.
 
+Collegamento alle decisioni comuni: questa unità attende «Strumenti di misura Nova e controllo di qualità»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Syntax error r.221 di ZCL_NOVA_USAGE_DRIVER: l'ATC non è conclusivo sull'oggetto; la causa (IS_STEP-OBJECT TYPE string) è un'ipotesi. — Correggere e rilanciare l'ATC (modifica a parte).

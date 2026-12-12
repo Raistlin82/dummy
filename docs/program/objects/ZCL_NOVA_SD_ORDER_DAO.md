@@ -132,6 +132,8 @@ Nessuna funzione standard identificata (app, transazione o processo verificati n
 
 D-ABAP-CLOUD-TARGET: l'unità entra in wave dopo la scelta del package ABAP Cloud di destinazione e della language version.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Campi di VBAK e VBAP effettivamente usati dai chiamanti (la classe restituisce SELECT *) — per verificare: Censire i chiamanti dinamici (SCMON/SUSG, non attivi) e fissare con loro i campi dei nuovi tipi prima della riscrittura.

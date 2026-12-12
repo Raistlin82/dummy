@@ -123,6 +123,8 @@ Nessuna funzione standard identificata (app, transazione o processo verificati n
 
 D-ABAP-CLOUD-TARGET: l'unità entra in wave dopo la scelta del package ABAP Cloud di destinazione e della language version.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Piattaforma del database (HANA solo dedotta) e prestazioni della SELECT senza hint — per verificare: Confermare il database con una verifica diretta sul sistema e misurare la SELECT su I_SalesDocument sul volume reale.

@@ -6,7 +6,7 @@
   "effortWhy": "report di 31 righe con una SELECT da sostituire e una schermata da rifare; la prova su dati reali conferma che la vista espone i parcheggiati (la definizione della vista non li esclude)",
   "title": "Controllo dei documenti parcheggiati a fine anno",
   "functional": "A fine anno elenca i documenti contabili parcheggiati non ancora registrati di una società e di un esercizio, per decidere se si può chiudere.",
-  "technical": "Un report con lista WRITE che legge BKPF con BSTAT = V; successore rilasciato e quick fix ATC disponibili.",
+  "technical": "Un report con lista WRITE che legge BKPF con BSTAT = V; successore rilasciato e quick fix ATC disponibili. Area funzionale: Finanza e contabilità.",
   "asIs": {
     "why": "Il report legge BKPF, tabella standard non più destinata al rilascio con una vista rilasciata sostitutiva: livello C, con quick fix; la lista WRITE non è ABAP Cloud.",
     "findings": [
@@ -16,11 +16,11 @@
   "toBe": {
     "where": "Sullo stack, con la vista rilasciata I_JournalEntry e una interfaccia nuova.",
     "how": "La SELECT dei documenti parcheggiati su BKPF diventa una SELECT su I_JournalEntry con AccountingDocumentCategory, che include anche i parcheggiati (la vista non filtra per stato; la prova su dati reali resta come controllo); la lista WRITE diventa un'app abap2UI5.",
-    "when": "In wave dopo la chiusura delle decisioni comuni D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET, ancora aperte.",
+    "when": "In wave dopo la chiusura delle decisioni comuni «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e «Dove si riscrive il codice che arriva al livello A», ancora aperte.",
     "priority": "media",
     "prerequisites": [
       "abap2UI5 installato e funzionante su S4H da parte di Basis (attività una tantum per sistema)",
-      "Package cloud approvato (D-ABAP-CLOUD-TARGET)",
+      "Package cloud approvato («Dove si riscrive il codice che arriva al livello A»)",
       "Su S4Q almeno due documenti parcheggiati in una società e un esercizio"
     ]
   },
@@ -59,7 +59,7 @@
         },
         "DEPENDENCIES": {
           "score": 2,
-          "source": "Fatto: abap2UI5 installato, ramo e compatibilità con SAP_BASIS 816 non verificati; abapGit non disponibile su S4H e da SAP_BASIS 816 fallisce sui package (issue abapGit #7479); serve il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta)."
+          "source": "Fatto: abap2UI5 installato, ramo e compatibilità con SAP_BASIS 816 non verificati; abapGit non disponibile su S4H e da SAP_BASIS 816 fallisce sui package (issue abapGit #7479); serve il package ABAP Cloud («Dove si riscrive il codice che arriva al livello A», aperta)."
         },
         "SUSTAINABILITY": {
           "score": 3,
@@ -119,7 +119,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "BKPF ha un successore rilasciato e un quick fix, quindi il livello A è raggiungibile sullo stack con una interfaccia nuova; la confidenza è media: la vista non filtra per stato e include i parcheggiati, ma la prova su dati reali resta da fare."
+    "why": "BKPF ha un successore rilasciato e un quick fix, quindi il livello A è raggiungibile sullo stack con una interfaccia nuova; la confidenza è media: la vista non filtra per stato e include i parcheggiati, ma la prova su dati reali resta da fare. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
   },
   "firstVsSecond": "L'alternativa con RAP e app Fiori elements è sproporzionata per un report annuale piccolo; il side-by-side su SAP BTP non è giustificato da alcun requisito letto; il livello B non è dimostrato perché BKPF non è un'API classica documentata.",
   "reversal": "Se la prova su dati reali mostrasse che la vista non espone i parcheggiati (la sua definizione dice di sì), servirebbe un'altra vista e la strada resterebbe aperta; se una app standard risultasse equivalente, il report si ritirerebbe.",
@@ -196,7 +196,7 @@
     "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
     "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
     "Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.",
-    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).",
+    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione «Dove si riscrive il codice che arriva al livello A», aperta).",
     "Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.",
     "Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
   ],

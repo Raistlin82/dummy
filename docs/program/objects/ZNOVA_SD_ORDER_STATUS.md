@@ -180,6 +180,8 @@ Per ZNOVA_SD_ORDER_STATUS il ricercatore non ha trovato l'ID dell'app standard �
 
 **D-CLASSIC-REPORT-UI** e **D-ABAP-CLOUD-TARGET**. L'unità aspetta solo queste scelte comuni: entra nelle wave dopo di esse, non è un caso singolo.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Se VBUK e VBUP sono riempite sul sistema: se non lo sono, la lista di oggi è già incompleta (Learning SAP: non riempite alla creazione ordine). Non verificato.

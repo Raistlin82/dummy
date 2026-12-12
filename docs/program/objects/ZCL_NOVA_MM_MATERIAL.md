@@ -142,6 +142,8 @@ Nessuna funzione standard identificata: non punteggiato. Nessuna funzione SAP st
 
 Non è un caso singolo: l'unità aspetta soltanto le decisioni comuni elencate e va in wave dopo di esse.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Lunghezza del numero materiale e chiave a 30 caratteri»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Comportamento con material number oltre 18 caratteri: non verificato.

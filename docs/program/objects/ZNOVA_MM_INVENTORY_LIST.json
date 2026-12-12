@@ -6,7 +6,7 @@
   "unit": "ZNOVA_MM_INVENTORY_LIST",
   "title": "Elenco dei gruppi merce per tipo materiale",
   "functional": "Report del 2010 per l'inventario: per un tipo materiale (default HAWA) elenca i gruppi merce con un materiale per gruppo, escludendo i materiali con flag di cancellazione. L'intestazione parla di «gruppi merce con giacenza», ma il codice non legge alcuna giacenza: legge solo MARA. Chi lo usa non è noto (nessun chiamante, proprietario di business non letto, dati d'uso assenti). Impatto: lista di sola lettura; il materiale mostrato per ogni gruppo dipende dall'ordine di lettura, perché DELETE ADJACENT DUPLICATES lavora su una SELECT senza ORDER BY.",
-  "technical": "Oggetti: PROG ZNOVA_MM_INVENTORY_LIST. Dati e API SAP usati: MARA. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili.",
+  "technical": "Oggetti: PROG ZNOVA_MM_INVENTORY_LIST. Dati e API SAP usati: MARA. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili. Area funzionale: Acquisti e gestione materiali.",
   "asIs": {
     "why": "Oggi l'unità è al livello C: r.20 SELECT matkl matnr FROM mara (Reading from DDIC database tables or DDIC table views is not recommended (successor available)). Il livello è quello del rilievo peggiore.",
     "findings": [
@@ -16,7 +16,7 @@
   "toBe": {
     "where": "Sullo stack, a livello A, con I_PRODUCT.",
     "how": "Sullo stack: SELECT da I_PRODUCT con ORDER BY ProductGroup, Product, che rende deterministico anche il materiale mostrato per gruppo (risolve i rilievi non Clean Core su DELETE ADJACENT DUPLICATES e WRITE senza ORDER BY). Interfaccia: PARAMETERS e WRITE non sono ABAP Cloud; l'obiettivo A richiede una nuova interfaccia secondo la decisione comune sui report classici (abap2UI5 per un report piccolo e interno, RAP con Fiori elements per le app di business).",
-    "when": "Dopo le decisioni comuni da cui dipende (Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso.",
+    "when": "Dopo le decisioni comuni da cui dipende (Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
     "priority": "media",
     "prerequisites": [
       "Package ABAP Cloud di destinazione con language version «ABAP for Cloud Development»",
@@ -169,7 +169,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Livello A sullo stack: TABL MARA → I_PRODUCT. Il livello B resta il ripiego ammesso on-premise."
+    "why": "Livello A sullo stack: TABL MARA → I_PRODUCT. Il livello B resta il ripiego ammesso on-premise. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
   },
   "firstVsSecond": "Il livello A batte il livello B perché elimina la dipendenza da MARA con viste rilasciate (C1=RELEASED) e dà contratti stabili negli upgrade; il livello B lascia le letture non rilasciate o richiede un wrapper. Il totale e la posizione sono calcolati dai punteggi.",
   "reversal": "La classifica cambierebbe se la verifica di «Significato funzionale «gruppi merce con giacenza» contro il codice che non legge giacenza» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",

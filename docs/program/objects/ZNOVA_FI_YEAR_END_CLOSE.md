@@ -146,6 +146,8 @@ Candidato alla verifica nel programma di decommissioning solo se l'uso risulta n
 
 Dipende da **D-CLASSIC-REPORT-UI** (strada dei report classici: abap2UI5, RAP con Fiori elements, app standard dove verificata, B come ripiego) e da **D-ABAP-CLOUD-TARGET** (package ABAP Cloud di destinazione), entrambe aperte. L'unità entra in wave dopo di esse; non è un caso singolo.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - La definizione di I_JOURNALENTRY non filtra per stato e include i parcheggiati; resta la prova su dati reali (la vista di base P_BKPF_COM non è stata letta).

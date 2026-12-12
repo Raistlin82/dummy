@@ -6,7 +6,7 @@
   "effortWhy": "Report di 37 righe con due SELECT che diventano una, tutti i campi con elemento letto nel sorgente della vista, una classe dati con test double e una app abap2UI5 con una tabella; il confronto è su una lista semplice.",
   "title": "Posizioni d'ordine non ancora consegnate",
   "functional": "Report della pianificazione magazzino: elenca le posizioni d'ordine cliente di un plant che non sono ancora state consegnate o lo sono solo in parte, con materiale e quantità. Lo usa chi pianifica le consegne.",
-  "technical": "Report ZNOVA_SD_DELIVERY_DUE, un solo programma di sola lettura. Legge le posizioni da VBAP (al massimo mille) e lo stato di consegna da VBUP con FOR ALL ENTRIES, poi stampa la lista con WRITE. Nessun chiamante statico; il driver di test lo richiama in modo dinamico.",
+  "technical": "Report ZNOVA_SD_DELIVERY_DUE, un solo programma di sola lettura. Legge le posizioni da VBAP (al massimo mille) e lo stato di consegna da VBUP con FOR ALL ENTRIES, poi stampa la lista con WRITE. Nessun chiamante statico; il driver di test lo richiama in modo dinamico. Area funzionale: Vendite e distribuzione.",
   "asIs": {
     "why": "Il livello è C perché legge direttamente VBAP e VBUP, tabelle standard non rilasciate; VBUP non ha un successore diretto.",
     "findings": [
@@ -17,7 +17,7 @@
   "toBe": {
     "where": "Sullo stack, con la vista rilasciata I_SalesDocumentItem.",
     "how": "Le due SELECT diventano una sola su I_SalesDocumentItem con DeliveryStatus; la lista WRITE diventa una interfaccia nuova.",
-    "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud.",
+    "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
     "priority": "media",
     "prerequisites": [
       "Decisione comune sull'interfaccia dei report classici",
@@ -118,7 +118,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "I_SalesDocumentItem copre tutti i campi di VBAP e VBUP letti da ZNOVA_SD_DELIVERY_DUE e porta il report al livello A senza estensioni su SAP BTP."
+    "why": "I_SalesDocumentItem copre tutti i campi di VBAP e VBUP letti da ZNOVA_SD_DELIVERY_DUE e porta il report al livello A senza estensioni su SAP BTP. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
   },
   "firstVsSecond": "Il livello B perderebbe: sostituisce solo le SELECT e lascia la lista WRITE fuori da ABAP Cloud, mentre la vista I_SalesDocumentItem permette già di arrivare ad A; il side-by-side su SAP BTP aggiungerebbe una piattaforma per una lista interna di VBAP.",
   "reversal": "Se i valori di DeliveryStatus non coincidono con quelli di VBUP-LFSTA, la SELECT unica va rivista e il livello A resta da confermare; se Basis non approva il package ABAP Cloud, si ripiega sul livello B.",

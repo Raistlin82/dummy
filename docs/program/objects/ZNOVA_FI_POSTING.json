@@ -6,7 +6,7 @@
   "effortWhy": "tre oggetti, 77 righe di codice; la BDEF di I_JournalEntryTP è letta (azione Post e funzione Validate), restano da chiudere i campi senza parametro e i chiamanti sconosciuti, e le regole di controllo si provano solo a runtime: intervallo largo e confidenza bassa",
   "title": "Registrazione degli accantonamenti mensili (funzione di registrazione FI)",
   "functional": "Registra in contabilità gli accantonamenti mensili che arrivano dal foglio di budget, con una modalità di prova che controlla senza contabilizzare.",
-  "technical": "Un modulo funzione che chiama BAPI_ACC_DOCUMENT_CHECK / BAPI_ACC_DOCUMENT_POST / BAPI_TRANSACTION_COMMIT con strutture BAPI non rilasciate; due tipi tabella basati su tali strutture. Nessun chiamante statico.",
+  "technical": "Un modulo funzione che chiama BAPI_ACC_DOCUMENT_CHECK / BAPI_ACC_DOCUMENT_POST / BAPI_TRANSACTION_COMMIT con strutture BAPI non rilasciate; due tipi tabella basati su tali strutture. Nessun chiamante statico. Area funzionale: Finanza e contabilità.",
   "asIs": {
     "why": "Il codice usa API classiche che l'ATC misura come livello B, ma il sistema e il repository le classificano come non destinate al rilascio (C): le due fonti non concordano e non è stato scelto il peggiore in silenzio. I due tipi tabella poggiano su strutture non rilasciate.",
     "findings": [
@@ -17,10 +17,10 @@
   "toBe": {
     "where": "Sullo stack, con il business object rilasciato I_JournalEntryTP e la sua interfaccia di programmazione EML.",
     "how": "Una classe nel package ABAP Cloud registra il documento con l'azione Post (MODIFY ENTITIES e COMMIT ENTITIES) sul business object rilasciato; la modalità di prova diventa la funzione Validate al posto delle due BAPI; i chiamanti passano alla classe e si cancellano il gruppo di funzioni e i due tipi tabella.",
-    "when": "In wave dopo la chiusura delle decisioni comuni D-WRITE-API e D-ABAP-CLOUD-TARGET, ancora aperte.",
+    "when": "In wave dopo la chiusura delle decisioni comuni «Come si sostituiscono le scritture dirette sui dati SAP» e «Dove si riscrive il codice che arriva al livello A», ancora aperte.",
     "priority": "media",
     "prerequisites": [
-      "Package ZNOVA_FI_CLOUD (nome proposto) con ABAP for Cloud Development approvato in D-ABAP-CLOUD-TARGET",
+      "Package ZNOVA_FI_CLOUD (nome proposto) con ABAP for Cloud Development approvato in «Dove si riscrive il codice che arriva al livello A»",
       "Accesso ADT per confermare i nomi dei componenti dei parametri di Post e Validate (la BDEF è già letta)",
       "Elenco dei chiamanti esterni dal Basis (registro delle chiamate RFC e destinazioni SM59)",
       "Società di prova su S4Q con dati contabili per confrontare la BAPI e la EML"
@@ -121,7 +121,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Esiste un successore rilasciato per la registrazione contabile, quindi il livello A è raggiungibile sullo stack; la confidenza resta bassa perché i campi senza parametro, le regole di controllo (provabili solo a runtime) e il conflitto fra ATC e repository sono ancora aperti."
+    "why": "Esiste un successore rilasciato per la registrazione contabile, quindi il livello A è raggiungibile sullo stack; la confidenza resta bassa perché i campi senza parametro, le regole di controllo (provabili solo a runtime) e il conflitto fra ATC e repository sono ancora aperti. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP» e va in una wave dopo di esse."
   },
   "firstVsSecond": "Il livello B, cioè mantenere le due BAPI come API classiche, costerebbe molto meno oggi ma non è dimostrato: l'ATC le legge come API classica, mentre il sistema e il repository le indicano come non destinate al rilascio. Il side-by-side su SAP BTP lascerebbe comunque la registrazione sui dati locali di S/4 e aggiungerebbe una piattaforma.",
   "reversal": "Se il chiamante usa campi senza parametro in Post (OBJ_TYPE, OBJ_KEY, OBJ_SYS, ACC_PRINCIPLE), o se i chiamanti esterni impongono di mantenere l'interfaccia remota, la strada va rivista. Se il conflitto sullo stato delle BAPI si chiude a favore delle API classiche, il livello B diventa un ripiego dimostrato.",
@@ -172,7 +172,7 @@
     "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
     "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
     "Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.",
-    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).",
+    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione «Dove si riscrive il codice che arriva al livello A», aperta).",
     "Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.",
     "Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
   ],

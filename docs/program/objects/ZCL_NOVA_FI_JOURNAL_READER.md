@@ -93,6 +93,8 @@ Candidato alla verifica nel programma di decommissioning solo se l'uso risulta n
 
 Nessuna decisione comune: oggetto già al livello A, mantenimento a livello A. Il registro lo tiene NO_CHANGE.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Language version dell'oggetto non letta.

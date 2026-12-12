@@ -193,6 +193,8 @@ D-NOVA-TOOLS (strumenti del pilota Nova e controllo ATC): fuori dalle wave di re
 
 Dopo la revisione di A-02: non più caso singolo. L'unità dipende da D-NOVA-TOOLS, D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET; entra in wave dopo D-NOVA-TOOLS. TABCLASS e VIEWREF: ridurre il controllo all'esistenza o tenere un wrapper isolato, scelta del team Nova in D-NOVA-TOOLS.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Strumenti di misura Nova e controllo di qualità»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Successore rilasciato per DD02L e TFDIR (introspezione DDIC e funzioni): non verificato; RTTI come ipotesi. — Cercare nel Cloudification Repository della release esatta e in api.sap.com le API di introspezione; leggere CL_ABAP_TYPEDESCR e classi affini.

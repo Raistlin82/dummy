@@ -156,6 +156,8 @@ Nessuna funzione standard identificata: non punteggiato. Nessuna funzione SAP st
 
 Non è un caso singolo: l'unità aspetta soltanto le decisioni comuni elencate e va in wave dopo di esse.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Lunghezza del numero materiale e chiave a 30 caratteri»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Simulazione (TESTRUN) con MODIFY senza COMMIT e ROLLBACK ENTITIES: da provare a runtime.

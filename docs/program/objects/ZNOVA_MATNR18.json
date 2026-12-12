@@ -3,10 +3,10 @@
   "effortLowPd": 0.5,
   "effortHighPd": 3,
   "confidence": "media",
-  "effortWhy": "spostamento dei tipi e misura del tipo tabella (mezza giornata per passo); l'allargamento al tipo di 40 caratteri è un passo condizionato a D-MATNR-40 con conversione di ZNOVA_PRCACHE (campo chiave) e relativo passaggio al database; confidenza media perché la lunghezza in uso e l'accordo con il WMS non sono letti",
+  "effortWhy": "spostamento dei tipi e misura del tipo tabella (mezza giornata per passo); l'allargamento al tipo di 40 caratteri è un passo condizionato a «Lunghezza del numero materiale e chiave a 30 caratteri» con conversione di ZNOVA_PRCACHE (campo chiave) e relativo passaggio al database; confidenza media perché la lunghezza in uso e l'accordo con il WMS non sono letti",
   "title": "Tipi DDIC della chiave materiale del vecchio WMS (18 caratteri)",
   "functional": "Tipi di dato condivisi per la chiave materiale dell'interfaccia con il vecchio magazzino: numero materiale di 18 caratteri e chiave documento di 30 (plant più materiale). Servono alla cache prezzi degli agenti, alla conversione dei numeri materiale e alla costruzione delle chiavi per il vecchio WMS.",
-  "technical": "Due domini, due elementi dati, una struttura e un tipo tabella, senza logica. Usati da quattro altri oggetti dei reparti vendite e magazzino. Il numero materiale SAP oggi è di 40 caratteri, questi tipi sono di 18.",
+  "technical": "Due domini, due elementi dati, una struttura e un tipo tabella, senza logica. Usati da quattro altri oggetti dei reparti vendite e magazzino. Il numero materiale SAP oggi è di 40 caratteri, questi tipi sono di 18. Area funzionale: Strumenti comuni (registro delle esecuzioni e tipi condivisi).",
   "asIs": {
     "why": "Sono semplici definizioni di dato, non accedono a oggetti SAP: il controllo di qualità non trova rilievi. Il tipo tabella non è controllabile con lo strumento e il suo livello è dedotto dalla struttura che contiene.",
     "findings": [
@@ -17,12 +17,12 @@
   },
   "toBe": {
     "where": "Restano sullo stack a livello A.",
-    "how": "Spostamento nel package cloud e misura del tipo tabella; se D-MATNR-40 sceglie l'allargamento, ZNOVA_MATNR18 passa al tipo dell'elemento Product (40 caratteri) e ZNOVA_DOC_KEY e la chiave di ZNOVA_PRCACHE si allargano di conseguenza.",
-    "when": "Dopo D-ABAP-CLOUD-TARGET; l'allargamento solo dopo D-MATNR-40.",
+    "how": "Spostamento nel package cloud e misura del tipo tabella; se «Lunghezza del numero materiale e chiave a 30 caratteri» sceglie l'allargamento, ZNOVA_MATNR18 passa al tipo dell'elemento Product (40 caratteri) e ZNOVA_DOC_KEY e la chiave di ZNOVA_PRCACHE si allargano di conseguenza.",
+    "when": "Dopo «Dove si riscrive il codice che arriva al livello A»; l'allargamento solo dopo «Lunghezza del numero materiale e chiave a 30 caratteri».",
     "priority": "media",
     "prerequisites": [
       "Conferma del livello del tipo tabella",
-      "Decisione D-MATNR-40 sulla lunghezza dei numeri materiale e accordo con il proprietario dell'interfaccia del vecchio magazzino"
+      "Decisione «Lunghezza del numero materiale e chiave a 30 caratteri» sulla lunghezza dei numeri materiale e accordo con il proprietario dell'interfaccia del vecchio magazzino"
     ]
   },
   "approaches": [
@@ -177,7 +177,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Sono già al livello A; l'allargamento non alza il livello ma evita il troncamento dei numeri materiale oltre 18 caratteri, e la scelta spetta a D-MATNR-40."
+    "why": "Sono già al livello A; l'allargamento non alza il livello ma evita il troncamento dei numeri materiale oltre 18 caratteri, e la scelta spetta a «Lunghezza del numero materiale e chiave a 30 caratteri». Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
   },
   "firstVsSecond": "Mantenere batte l'allineamento di 40 caratteri perché costa quasi nulla e non rompe l'interfaccia con il vecchio magazzino, mentre l'allineamento tocca quattro unità senza alzare il livello Clean Core.",
   "reversal": "Cambierebbe se i numeri materiale reali superassero i 18 caratteri o se il vecchio magazzino fosse sostituito: allora l'allineamento diventerebbe necessario.",
@@ -201,7 +201,7 @@
       "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto."
     }
   ],
-  "reasoning": "Fatti: (1) i cinque oggetti su cui l'ATC è stato eseguito (due domini, due elementi dati, la struttura) hanno 0 finding Clean Core: sono tipi DDIC senza accesso a oggetti SAP, quindi A; (2) il TTYP non è accettato dall'ATC: nessuna misura, ma la sua definizione dipende solo dalla struttura ZNOVA_S_MATKEY (A) e da nessun altro oggetto, per cui l'unità resta A «da confermare» e l'oggetto ha stato TO_ADAPT (evidenza che manca, mai D); (3) nessuna chiamata, nessuna UI, nessuna tabella SAP letta o scritta. Ne segue mantenimento. Il rischio che le fonti segnalano (MATNR 40 caratteri, Simplification List 2025, Help 2025.002) non cambia il livello: è un rischio funzionale che si manifesta dove il dato lascia il sistema (chiave WMS di 30 caratteri, record della cache prezzi di 18 caratteri, parametro dell'RFC del vecchio WMS). Il ritiro non è possibile finché quattro unità usano i tipi; il back to standard non ha una funzione SAP verificata (il tipo SAP MATNR esiste ma la sostituzione cambia il contratto con il vecchio WMS, non letto). Dopo la revisione dell'architetto: livello A confermato come scelta primaria ma da confermare (tipo tabella non misurabile dall'ATC); fatto nuovo: sul sistema il dominio MATNR è di 40 caratteri attivo, quindi i campi di 18 caratteri troncano; l'allargamento non cambia il livello, cambia l'impegno (fino al triplo) ed è deciso in D-MATNR-40.",
+  "reasoning": "Fatti: (1) i cinque oggetti su cui l'ATC è stato eseguito (due domini, due elementi dati, la struttura) hanno 0 finding Clean Core: sono tipi DDIC senza accesso a oggetti SAP, quindi A; (2) il TTYP non è accettato dall'ATC: nessuna misura, ma la sua definizione dipende solo dalla struttura ZNOVA_S_MATKEY (A) e da nessun altro oggetto, per cui l'unità resta A «da confermare» e l'oggetto ha stato TO_ADAPT (evidenza che manca, mai D); (3) nessuna chiamata, nessuna UI, nessuna tabella SAP letta o scritta. Ne segue mantenimento. Il rischio che le fonti segnalano (MATNR 40 caratteri, Simplification List 2025, Help 2025.002) non cambia il livello: è un rischio funzionale che si manifesta dove il dato lascia il sistema (chiave WMS di 30 caratteri, record della cache prezzi di 18 caratteri, parametro dell'RFC del vecchio WMS). Il ritiro non è possibile finché quattro unità usano i tipi; il back to standard non ha una funzione SAP verificata (il tipo SAP MATNR esiste ma la sostituzione cambia il contratto con il vecchio WMS, non letto). Dopo la revisione dell'architetto: livello A confermato come scelta primaria ma da confermare (tipo tabella non misurabile dall'ATC); fatto nuovo: sul sistema il dominio MATNR è di 40 caratteri attivo, quindi i campi di 18 caratteri troncano; l'allargamento non cambia il livello, cambia l'impegno (fino al triplo) ed è deciso in «Lunghezza del numero materiale e chiave a 30 caratteri».",
   "unverified": [
     "Livello del tipo tabella ZNOVA_TT_MATKEY: l'ATC non lo controlla, il livello A è derivato.",
     "Effetto reale dei 18 caratteri con material number di 40: non letto.",

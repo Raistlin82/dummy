@@ -6,7 +6,7 @@
   "effortWhy": "Nessuna stima di refactoring: candidato al decommissioning, perché lo user exit che avrebbe chiamato Z_NOVA_SD_CHECK_ORDER è vuoto e la funzione non ha riferimenti statici. La verifica d'uso e il ritiro appartengono al programma di decommissioning e non sono stimati qui; il piano di adeguamento a livello A (stima precedente 3.25–6.5) resta nel dossier solo come opzione se l'uso fosse confermato.",
   "title": "Controllo del blocco ordini cliente al salvataggio dell'ordine",
   "functional": "Funzione Z_NOVA_SD_CHECK_ORDER: quando si salva un ordine per un cliente con blocco ordini (KNA1-AUFSD) scrive un avviso nel registro delle esecuzioni (ZCL_NOVA_LOGGER) e, in modalità strict, solleva l'eccezione CUSTOMER_BLOCKED che impedisce il salvataggio.\n\nChi la usa: nessun uso verificato. Rettifica dopo la revisione: l'include MV45AFZZ è stato letto e USEREXIT_SAVE_DOCUMENT_PREPARE è vuoto, senza alcun riferimento alla funzione; il commento «chiamata dallo user exit» non è confermato. L'unico richiamo è dinamico, dal driver di test ZCL_NOVA_USAGE_DRIVER, che non è uso di business. Impatti: se la funzione fosse davvero usata, in modalità strict bloccherebbe il salvataggio dell'ordine; oggi non risulta agganciata.",
-  "technical": "Oggetti: FUGR ZNOVA_SD_EXIT. Letta: KNA1 (SELECT SINGLE aufsd WHERE kunnr = is_vbak-kunnr). Nessuna scrittura su tabelle SAP; scrive il registro Nova tramite ZCL_NOVA_LOGGER (tabella ZNOVA_RUNLOG, package ZNOVA). ZCL_NOVA_LOGGER e ZIF_NOVA_LOGGER (package ZNOVA; la classe del registro è livello A nell'ATC). Nessun chiamante statico (where-used statico). Il commento dichiara come chiamante USEREXIT_SAVE_DOCUMENT_PREPARE in MV45AFZZ, ma l'include è stato letto sul sistema e quel form è vuoto: aggancio non confermato.",
+  "technical": "Oggetti: FUGR ZNOVA_SD_EXIT. Letta: KNA1 (SELECT SINGLE aufsd WHERE kunnr = is_vbak-kunnr). Nessuna scrittura su tabelle SAP; scrive il registro Nova tramite ZCL_NOVA_LOGGER (tabella ZNOVA_RUNLOG, package ZNOVA). ZCL_NOVA_LOGGER e ZIF_NOVA_LOGGER (package ZNOVA; la classe del registro è livello A nell'ATC). Nessun chiamante statico (where-used statico). Il commento dichiara come chiamante USEREXIT_SAVE_DOCUMENT_PREPARE in MV45AFZZ, ma l'include è stato letto sul sistema e quel form è vuoto: aggancio non confermato. Area funzionale: Vendite e distribuzione.",
   "asIs": {
     "why": "Il controllo legge una tabella standard non rilasciata (KNA1); l'aggancio dichiarato dal commento a uno user exit di un include SAP non è confermato (il form è vuoto), quindi la funzione risulta non agganciata.",
     "findings": [
@@ -16,10 +16,10 @@
   "toBe": {
     "where": "Ritiro: nessun livello obiettivo.",
     "how": "Il programma di decommissioning verifica l'uso di Z_NOVA_SD_CHECK_ORDER (uso dinamico da job, RFC o BAdI non letti), mette in quarantena e può ripristinare. Se l'uso fosse confermato: lettura da I_Customer e controllo al salvataggio su un punto di estensione rilasciato.",
-    "when": "Con il programma di decommissioning, non in wave automatica.",
+    "when": "Con il programma di decommissioning, non in wave automatica. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche.",
     "priority": "bassa",
     "prerequisites": [
-      "Decisione sul trattamento degli oggetti obsoleti (D-OBSOLETE-DECOM)",
+      "Decisione sul trattamento degli oggetti obsoleti («Ritiro del codice obsoleto e dei correttivi una tantum»)",
       "Dati d'uso (SCMON/SUSG) da Basis",
       "Conferma dei proprietari funzionali che nessun controllo del blocco ordini dipenda da questa funzione"
     ]
@@ -64,7 +64,7 @@
         },
         "DEPENDENCIES": {
           "score": 1,
-          "source": "dipende dalla ricerca del punto di estensione (non verificato) e da D-ABAP-CLOUD-TARGET"
+          "source": "dipende dalla ricerca del punto di estensione (non verificato) e da «Dove si riscrive il codice che arriva al livello A»"
         },
         "SUSTAINABILITY": {
           "score": 4,
@@ -80,7 +80,7 @@
         "Ipotesi: punto di estensione rilasciato stabile negli upgrade"
       ],
       "cons": [
-        "Dipende dalla ricerca del punto di estensione (non verificato) e da D-ABAP-CLOUD-TARGET",
+        "Dipende dalla ricerca del punto di estensione (non verificato) e da «Dove si riscrive il codice che arriva al livello A»",
         "Ipotesi: il controllo può bloccare il salvataggio (modalità strict); errore = ordini bloccati o non controllati"
       ],
       "effort": "Ipotesi: servono ricerca del punto di estensione, riscrittura del controllo e del log, test sul salvataggio d'ordine",
@@ -181,7 +181,7 @@
   "reversal": "Cambierebbe se la verifica d'uso mostrasse chiamate reali di Z_NOVA_SD_CHECK_ORDER (per esempio da una BAdI o da un job non letti): allora si adegua a livello A con lettura da I_Customer e controllo al salvataggio su un punto di estensione rilasciato.",
   "recommendation": {
     "kind": "RETIRE",
-    "why": "Lo user exit USEREXIT_SAVE_DOCUMENT_PREPARE di MV45AFZZ è vuoto e la funzione Z_NOVA_SD_CHECK_ORDER non ha riferimenti statici: il commento «chiamata dallo user exit» non è confermato. Candidata al ritiro con i dati d'uso, invece di costruire un controllo al salvataggio su un punto di estensione non verificato."
+    "why": "Lo user exit USEREXIT_SAVE_DOCUMENT_PREPARE di MV45AFZZ è vuoto e la funzione Z_NOVA_SD_CHECK_ORDER non ha riferimenti statici: il commento «chiamata dallo user exit» non è confermato. Candidata al ritiro con i dati d'uso, invece di costruire un controllo al salvataggio su un punto di estensione non verificato. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche."
   },
   "sap": [
     {

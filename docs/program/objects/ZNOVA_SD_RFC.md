@@ -143,6 +143,8 @@ Nessuna funzione standard identificata (app, transazione o processo verificati n
 
 D-RFC-INTERFACES (interfacce RFC verso terzi: elencare i consumer, poi accordo) e D-ABAP-CLOUD-TARGET: l'unità entra in wave dopo l'accordo con i consumer.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Interfacce RFC usate da sistemi esterni»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Chi chiama davvero Z_NOVA_SD_GET_ORDER_PRICE (middleware e-shop) e con che frequenza — per verificare: Basis: SM59, SMGW e log RFC (non letti); fino ad allora nessun cambio di firma.

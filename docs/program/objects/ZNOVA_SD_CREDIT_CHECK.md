@@ -166,6 +166,8 @@ Per ZNOVA_SD_CREDIT_CHECK le app standard «Display Credit Exposure», «Display
 
 **D-KNKK-CREDIT** (fonte del dato di credito: KNKK o SAP Credit Management), **D-CLASSIC-REPORT-UI** (qui applicata come application job: nessuna schermata) e **D-ABAP-CLOUD-TARGET**. L'unità entra nelle wave dopo queste decisioni (non è un caso singolo: aspetta scelte comuni).
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Da dove si legge il dato di credito dei clienti»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Quale credit management usa il cliente (KNKK classico o UKM): C1 RELEASED (letto sul sistema, 12/12/2026).

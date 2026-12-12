@@ -6,7 +6,7 @@
   "effortWhy": "tre blocchi di 48 righe; la scrittura di XBLNR ha l'azione Change rilasciata (BDEF letta), restano la prova su un documento di sviluppo e la destinazione del riferimento da decidere con l'ufficio incassi: intervallo largo e confidenza bassa",
   "title": "Riferimento del sollecito sul documento contabile",
   "functional": "Segna sul documento contabile il riferimento «DUN<data>» delle partite sollecitate in una data; senza la spunta mostra soltanto la lista.",
-  "technical": "Un report con un include di tipi: legge BSID (campo di sollecito MADAT) e aggiorna BKPF-XBLNR con UPDATE diretto, vietato a ogni livello Clean Core.",
+  "technical": "Un report con un include di tipi: legge BSID (campo di sollecito MADAT) e aggiorna BKPF-XBLNR con UPDATE diretto, vietato a ogni livello Clean Core. Area funzionale: Finanza e contabilità.",
   "asIs": {
     "why": "Il report modifica con un UPDATE diretto una tabella standard della contabilità: l'ATC lo segnala come non consentito (livello D). Per la lettura di BSID vale il livello C.",
     "findings": [
@@ -17,13 +17,13 @@
   "toBe": {
     "where": "Sullo stack, a livello A: scrittura con l'azione Change di I_JournalEntryTP, lettura da vista rilasciata e interfaccia nuova.",
     "how": "La lettura delle partite sollecitate passa a I_OperationalAcctgDocItem, che ha LastDunningDate; per la scrittura del riferimento sul documento si usa l'azione Change di I_JournalEntryTP (rilasciata, BDEF letta): prima si prova su un documento di sviluppo e si decide con l'ufficio incassi se il riferimento serve ancora; la lista WRITE diventa un'app abap2UI5.",
-    "when": "In wave dopo la chiusura delle decisioni comuni D-WRITE-API e D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET, ancora aperte.",
+    "when": "In wave dopo la chiusura delle decisioni comuni «Come si sostituiscono le scritture dirette sui dati SAP» e «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e «Dove si riscrive il codice che arriva al livello A», ancora aperte.",
     "priority": "alta",
     "prerequisites": [
       "Un documento di sviluppo su cui provare l'azione Change (la BDEF è già letta)",
       "Risposta dell'ufficio incassi sul perché il riferimento DUN si scrive in XBLNR e se serve ancora",
       "abap2UI5 installato e funzionante su S4H da parte di Basis (attività una tantum per sistema)",
-      "Package cloud approvato (D-ABAP-CLOUD-TARGET)"
+      "Package cloud approvato («Dove si riscrive il codice che arriva al livello A»)"
     ]
   },
   "approaches": [
@@ -61,7 +61,7 @@
         },
         "DEPENDENCIES": {
           "score": 1,
-          "source": "Fatto: dipende da D-WRITE-API, D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET (tutte aperte) e dalla lettura della BDEF."
+          "source": "Fatto: dipende da «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e «Dove si riscrive il codice che arriva al livello A» (tutte aperte) e dalla lettura della BDEF."
         },
         "SUSTAINABILITY": {
           "score": 4,
@@ -121,7 +121,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Lettura e scrittura hanno un successore rilasciato (vista di lettura e azione Change di I_JournalEntryTP): il livello A è raggiungibile; la confidenza è bassa perché le restrizioni dinamiche di Change (regole di modifica OB32, periodo chiuso, autorizzazioni) si provano solo a runtime e il livello di oggi è D."
+    "why": "Lettura e scrittura hanno un successore rilasciato (vista di lettura e azione Change di I_JournalEntryTP): il livello A è raggiungibile; la confidenza è bassa perché le restrizioni dinamiche di Change (regole di modifica OB32, periodo chiuso, autorizzazioni) si provano solo a runtime e il livello di oggi è D. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
   },
   "firstVsSecond": "Il side-by-side su SAP BTP non è mai stato letto come modo di scrivere un documento di S/4 da fuori e aggiungerebbe una piattaforma. Il livello B non è disponibile: l'UPDATE diretto non è ammesso e nessuna API classica di scrittura è stata letta.",
   "reversal": "Se la definizione di I_JournalEntryTP non permette di aggiornare il riferimento, o se l'ufficio incassi non ha più bisogno della scrittura, la strada cambia: senza scrittura il caso si riduce a una lettura, altrimenti resta una decisione da prendere.",
@@ -206,7 +206,7 @@
     "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
     "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
     "Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.",
-    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).",
+    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione «Dove si riscrive il codice che arriva al livello A», aperta).",
     "Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.",
     "Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
   ],

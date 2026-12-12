@@ -6,7 +6,7 @@
   "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 0.25–0.5, passo 3 0.25–0.5. 2 passi di codice e 1 organizzativi; confidenza media.",
   "title": "Primi clienti per valore degli ordini",
   "functional": "Restituisce i dieci clienti con il maggior valore d'ordini di un'organizzazione commerciale a partire da una data: somma NETWR per cliente, ordina in modo decrescente e tiene i primi dieci. Il commento dichiara una messa a punto del 2015 per l'ottimizzatore Oracle (hint sull'indice VBAK~VKO).\n\nChi la usa: nessun chiamante statico (where-used); consumer non verificati (probabilmente un report o una classe di analisi vendite: ipotesi). Quando: non letto. Impatti: il risultato somma importi in valuta di documento senza conversione (VBAK-NETWR); è un comportamento da conservare o da chiarire con il business, non un effetto del refactoring.",
-  "technical": "Oggetti: CLAS ZCL_NOVA_SD_TOP_CUSTOMERS. Letta: VBAK (kunnr, SUM(netwr) WHERE vkorg, erdat >= data GROUP BY kunnr, con %_HINTS ORACLE su VBAK~VKO). Nessuna scrittura. Nessuna dipendenza da altri oggetti Z. Nessun chiamante statico (where-used statico).",
+  "technical": "Oggetti: CLAS ZCL_NOVA_SD_TOP_CUSTOMERS. Letta: VBAK (kunnr, SUM(netwr) WHERE vkorg, erdat >= data GROUP BY kunnr, con %_HINTS ORACLE su VBAK~VKO). Nessuna scrittura. Nessuna dipendenza da altri oggetti Z. Nessun chiamante statico (where-used statico). Area funzionale: Vendite e distribuzione.",
   "asIs": {
     "why": "La classe legge VBAK con una SELECT aggregata e un hint Oracle: tabella non rilasciata e istruzione critica, livello C.",
     "findings": [
@@ -17,10 +17,10 @@
   "toBe": {
     "where": "Sullo stack",
     "how": "La SELECT passa a una vista rilasciata e l'hint Oracle viene tolto.",
-    "when": "In wave dopo D-ABAP-CLOUD-TARGET",
+    "when": "In wave dopo «Dove si riscrive il codice che arriva al livello A»",
     "priority": "bassa",
     "prerequisites": [
-      "Package ABAP Cloud di destinazione (D-ABAP-CLOUD-TARGET)"
+      "Package ABAP Cloud di destinazione («Dove si riscrive il codice che arriva al livello A»)"
     ]
   },
   "approaches": [
@@ -48,7 +48,7 @@
         },
         "DEPENDENCIES": {
           "score": 3,
-          "source": "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti"
+          "source": "«Dove si riscrive il codice che arriva al livello A» (decisione comune, aperta): package di destinazione e language version non ancora scelti"
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -64,7 +64,7 @@
         "Vista con contratto rilasciato"
       ],
       "cons": [
-        "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti",
+        "«Dove si riscrive il codice che arriva al livello A» (decisione comune, aperta): package di destinazione e language version non ancora scelti",
         "Estimate: rischio basso; differenza di insieme di righe fra I_SalesDocument e I_SalesOrder da provare; prestazioni senza hint non misurate (ipotesi)"
       ],
       "effort": "Una SELECT con quick fix ATC; l'hint si elimina (estimate: impegno basso)",
@@ -120,10 +120,10 @@
     }
   ],
   "firstVsSecond": "«Sullo stack, livello A: viste e API rilasciate» precede «Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)»: Aggregazione su vista rilasciata senza hint Oracle. Ha punteggio migliore su livello clean core raggiunto, impegno, rischio, impatto sul business, dipendenze e prerequisiti, sostenibilità negli upgrade, costo; i punteggi senza fonte letta sono ipotesi da confermare.",
-  "reversal": "La classifica cambierebbe se la verifica di «Piattaforma del database (HANA solo dedotta) e prestazioni della SELECT senza hint» desse esito negativo, o se la decisione comune (D-ABAP-CLOUD-TARGET) fosse presa in modo diverso.",
+  "reversal": "La classifica cambierebbe se la verifica di «Piattaforma del database (HANA solo dedotta) e prestazioni della SELECT senza hint» desse esito negativo, o se la decisione comune («Dove si riscrive il codice che arriva al livello A») fosse presa in modo diverso.",
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Sullo stack, livello A: viste e API rilasciate: Aggregazione su vista rilasciata senza hint Oracle."
+    "why": "Sullo stack, livello A: viste e API rilasciate: Aggregazione su vista rilasciata senza hint Oracle. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
   },
   "sap": [
     {

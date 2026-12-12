@@ -6,7 +6,7 @@
   "effortWhy": "report di 28 righe con una SELECT da riscrivere e una schermata da rifare in abap2UI5; l'equivalenza di BSIS con la vista va provata su dati reali",
   "title": "Partite aperte dei conti di transito (checklist di chiusura)",
   "functional": "Elenca le partite aperte di un conto di mastro di transito e ne calcola il saldo, a supporto della chiusura.",
-  "technical": "Un report con lista WRITE che legge BSIS, vista di compatibilità non rilasciata, e somma gli importi con REDUCE.",
+  "technical": "Un report con lista WRITE che legge BSIS, vista di compatibilità non rilasciata, e somma gli importi con REDUCE. Area funzionale: Finanza e contabilità.",
   "asIs": {
     "why": "Il report legge BSIS, vista di compatibilità che l'ATC segnala come API interna (C); la lista WRITE non è ABAP Cloud.",
     "findings": [
@@ -16,11 +16,11 @@
   "toBe": {
     "where": "Sullo stack, con la vista rilasciata I_OperationalAcctgDocItem e una interfaccia nuova.",
     "how": "La SELECT su BSIS diventa una SELECT su I_OperationalAcctgDocItem con tipo conto G/L e documento di compensazione iniziale; la lista WRITE diventa un'app abap2UI5 con il saldo.",
-    "when": "In wave dopo la chiusura delle decisioni comuni D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET, ancora aperte.",
+    "when": "In wave dopo la chiusura delle decisioni comuni «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e «Dove si riscrive il codice che arriva al livello A», ancora aperte.",
     "priority": "media",
     "prerequisites": [
       "abap2UI5 installato e funzionante su S4H da parte di Basis (attività una tantum per sistema)",
-      "Package cloud approvato (D-ABAP-CLOUD-TARGET)",
+      "Package cloud approvato («Dove si riscrive il codice che arriva al livello A»)",
       "Un conto di transito a partite aperte su S4Q con almeno cinque partite"
     ]
   },
@@ -59,7 +59,7 @@
         },
         "DEPENDENCIES": {
           "score": 3,
-          "source": "Fatto: richiede il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta) e il frontend Fiori; nessun framework community da installare."
+          "source": "Fatto: richiede il package ABAP Cloud («Dove si riscrive il codice che arriva al livello A», aperta) e il frontend Fiori; nessun framework community da installare."
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -119,7 +119,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "BSIS ha un successore rilasciato, quindi il livello A è raggiungibile sullo stack con una interfaccia nuova; la confidenza è media perché semantica e parità con l'app standard non sono verificate."
+    "why": "BSIS ha un successore rilasciato, quindi il livello A è raggiungibile sullo stack con una interfaccia nuova; la confidenza è media perché semantica e parità con l'app standard non sono verificate. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
   },
   "firstVsSecond": "L'alternativa con RAP e app Fiori elements è sproporzionata per un elenco piccolo; l'app standard candidata per le partite di un conto non ha parità verificata con l'elenco con saldo; il side-by-side su SAP BTP non è giustificato da alcun requisito letto.",
   "reversal": "Se la decisione comune sui report classici sceglie un'altra interfaccia, o se l'app standard candidata risulta equivalente, la strada cambia; se il confronto con i dati reali mostra differenze sulle partite aperte, la SELECT va rivista.",
@@ -213,7 +213,7 @@
     "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
     "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
     "Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.",
-    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).",
+    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione «Dove si riscrive il codice che arriva al livello A», aperta).",
     "Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.",
     "Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
   ],

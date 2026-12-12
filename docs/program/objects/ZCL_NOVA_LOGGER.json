@@ -6,7 +6,7 @@
   "effortWhy": "solo spostamento e controllo di una classe di 49 righe senza finding ATC; nessuna riscrittura; confidenza media perché la language version del package non è provata",
   "title": "Registro delle esecuzioni del codice custom",
   "functional": "Registro tecnico delle esecuzioni del codice Acme: ogni controllo ordini che lo usa lascia una riga con oggetto, esito (successo, avviso, errore), testo, utente e ora. Non è un processo di business; serve a ricostruire che cosa è successo.",
-  "technical": "Una classe, la sua interfaccia, la tabella ZNOVA_RUNLOG e tre tipi di dato. Scrive solo nella tabella del cliente e usa due oggetti SAP rilasciati (generatore di UUID e relativa eccezione). Lo usa il modulo di controllo ordini Z_NOVA_SD_CHECK_ORDER.",
+  "technical": "Una classe, la sua interfaccia, la tabella ZNOVA_RUNLOG e tre tipi di dato. Scrive solo nella tabella del cliente e usa due oggetti SAP rilasciati (generatore di UUID e relativa eccezione). Lo usa il modulo di controllo ordini Z_NOVA_SD_CHECK_ORDER. Area funzionale: Strumenti comuni (registro delle esecuzioni e tipi condivisi).",
   "asIs": {
     "why": "Il controllo di qualità non trova nessun rilievo: il codice usa solo oggetti SAP rilasciati e scrive in una tabella propria.",
     "findings": [
@@ -17,7 +17,7 @@
   "toBe": {
     "where": "Resta sullo stack così com'è, a livello A.",
     "how": "Nessuna modifica al codice.",
-    "when": "Nessuna wave di refactoring; la verifica della versione del linguaggio avviene al controllo finale di piano.",
+    "when": "Nessuna wave di refactoring; la verifica della versione del linguaggio avviene al controllo finale di piano. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa.",
     "priority": "bassa",
     "prerequisites": [
       "Package di destinazione con ABAP for Cloud Development, solo se si vuole la prova della versione del linguaggio"
@@ -117,7 +117,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Già al livello A senza rilievi: non c'è niente da migliorare e ogni altra strada aggiungerebbe costo e rischio senza alzare il livello."
+    "why": "Già al livello A senza rilievi: non c'è niente da migliorare e ogni altra strada aggiungerebbe costo e rischio senza alzare il livello. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
   },
   "firstVsSecond": "Mantenere batte ogni alternativa: le altre strade non alzano il livello (già A) e comportano lavoro, mentre il ritiro non è giustificato perché un modulo di controllo ordini lo chiama.",
   "reversal": "Cambierebbe se la verifica della versione del linguaggio mostrasse che il package non è ABAP for Cloud Development (allora il livello A andrebbe provato spostando gli oggetti) o se i dati d'uso mostrassero che nessuno lo usa più (ritiro).",

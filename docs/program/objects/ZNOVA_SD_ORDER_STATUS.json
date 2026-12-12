@@ -6,7 +6,7 @@
   "effortWhy": "Report di 51 righe con tre SELECT (due FOR ALL ENTRIES) e un ciclo che conta le posizioni aperte: diventano una SELECT con LEFT OUTER JOIN e COUNT; una classe dati e una app abap2UI5, test double con tre casi sugli stati.",
   "title": "Ordini aperti per stato complessivo",
   "functional": "Report del customer service: mostra gli ordini recenti di un'organizzazione commerciale che non sono ancora completati, con lo stato complessivo di elaborazione e di consegna e il numero di posizioni ancora aperte.",
-  "technical": "Report ZNOVA_SD_ORDER_STATUS di sola lettura. Legge VBAK per gli ordini degli ultimi giorni, poi VBUK (stati di testata) e VBUP (stati di posizione) con FOR ALL ENTRIES, conta le posizioni aperte e stampa con WRITE. Nessun chiamante statico; il driver di test lo richiama in modo dinamico.",
+  "technical": "Report ZNOVA_SD_ORDER_STATUS di sola lettura. Legge VBAK per gli ordini degli ultimi giorni, poi VBUK (stati di testata) e VBUP (stati di posizione) con FOR ALL ENTRIES, conta le posizioni aperte e stampa con WRITE. Nessun chiamante statico; il driver di test lo richiama in modo dinamico. Area funzionale: Vendite e distribuzione.",
   "asIs": {
     "why": "Il livello è C perché legge direttamente VBAK, VBUK e VBUP, tabelle standard non rilasciate; VBUK e VBUP non hanno un successore diretto perché gli stati sono ora in testata e posizione.",
     "findings": [
@@ -17,7 +17,7 @@
   "toBe": {
     "where": "Sullo stack, con le viste rilasciate I_SalesDocument e I_SalesDocumentItem.",
     "how": "Le tre SELECT diventano una lettura di I_SalesDocument con gli stati complessivi e un conteggio su I_SalesDocumentItem; la lista WRITE diventa una interfaccia nuova.",
-    "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud.",
+    "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
     "priority": "media",
     "prerequisites": [
       "Decisione comune sull'interfaccia dei report classici",
@@ -118,7 +118,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Le due viste rilasciate coprono tutti i campi di VBAK, VBUK e VBUP letti da ZNOVA_SD_ORDER_STATUS e portano il report al livello A sullo stack."
+    "why": "Le due viste rilasciate coprono tutti i campi di VBAK, VBUK e VBUP letti da ZNOVA_SD_ORDER_STATUS e portano il report al livello A sullo stack. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
   },
   "firstVsSecond": "Il livello B perderebbe: sostituisce solo le SELECT e lascia la lista WRITE fuori da ABAP Cloud, mentre le viste I_SalesDocument e I_SalesDocumentItem permettono già il livello A; il side-by-side su SAP BTP aggiungerebbe una piattaforma per una lista interna di ordini.",
   "reversal": "Se i valori di stato delle viste non coincidono con quelli di VBUK e VBUP, la query va rivista; se il package ABAP Cloud non viene approvato, si ripiega sul livello B.",

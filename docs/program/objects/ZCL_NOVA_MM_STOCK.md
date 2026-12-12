@@ -141,6 +141,8 @@ Nessuna funzione standard identificata: non punteggiato. Nessuna funzione SAP st
 
 Non è un caso singolo: l'unità aspetta soltanto le decisioni comuni elencate e va in wave dopo di esse.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Valore di InventoryStockType per il libero utilizzo: ipotesi.

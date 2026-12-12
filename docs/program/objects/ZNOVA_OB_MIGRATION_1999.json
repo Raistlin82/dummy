@@ -6,7 +6,7 @@
   "effortWhy": "Nessuna stima di refactoring: candidato al decommissioning (migrazione del 1999 dichiarata dal sorgente). La verifica d'uso e il ritiro appartengono al programma di decommissioning e non sono stimati qui.",
   "title": "Mappatura dei numeri cliente dall'AS/400 (migrazione 1999)",
   "functional": "Serviva a ritrovare un cliente partendo dal vecchio numero dell'AS/400, durante la migrazione del 1999. Il vecchio numero è conservato nel campo del termine di ricerca.",
-  "technical": "Un report di 32 righe con una lettura in SQL nativo e una lettura normale della tabella clienti KNA1.",
+  "technical": "Un report di 32 righe con una lettura in SQL nativo e una lettura normale della tabella clienti KNA1. Area funzionale: Codice obsoleto.",
   "asIs": {
     "why": "Usa SQL nativo e legge la tabella clienti non rilasciata; esiste una vista successore.",
     "findings": [
@@ -18,7 +18,7 @@
   "toBe": {
     "where": "Ritiro: nessun livello obiettivo.",
     "how": "Verifica d'uso; se non usato quarantena e ritiro; se usato, lettura dalla vista cliente rilasciata senza SQL nativo.",
-    "when": "Con il programma di ritiro.",
+    "when": "Con il programma di ritiro. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche.",
     "priority": "bassa",
     "prerequisites": [
       "Decisione sul trattamento degli oggetti obsoleti",
@@ -75,7 +75,7 @@
         },
         "DEPENDENCIES": {
           "score": 3,
-          "source": "Fatto: richiede D-OBSOLETE-DECOM e (ipotesi) un package ABAP Cloud e una UI."
+          "source": "Fatto: richiede «Ritiro del codice obsoleto e dei correttivi una tantum» e (ipotesi) un package ABAP Cloud e una UI."
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -130,7 +130,7 @@
   ],
   "recommendation": {
     "kind": "RETIRE",
-    "why": "È uno strumento di una migrazione del 1999: il ritiro costa meno che adeguarlo, dopo la verifica d'uso."
+    "why": "È uno strumento di una migrazione del 1999: il ritiro costa meno che adeguarlo, dopo la verifica d'uso. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche."
   },
   "firstVsSecond": "Il ritiro è raccomandato (senza punteggio) perché lo strumento serviva a una migrazione di venticinque anni fa; l'adeguamento sarebbe semplice ma tiene in vita codice probabilmente inutile.",
   "reversal": "Cambierebbe se i dati d'uso mostrassero ricerche per vecchio numero: allora si adegua con la vista cliente rilasciata.",

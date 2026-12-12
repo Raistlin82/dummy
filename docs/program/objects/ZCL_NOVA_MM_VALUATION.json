@@ -6,7 +6,7 @@
   "unit": "ZCL_NOVA_MM_VALUATION",
   "title": "Quantità e valore a magazzino per area di valutazione",
   "functional": "Servizio per il controllo di gestione e il magazzino: dato un'area di valutazione (BWKEY) restituisce per ogni materiale con quantità diversa da zero la quantità valorizzata (LBKUM) e il valore (SALK3) di MBEW. Chi la usa non è noto (nessun chiamante statico, proprietario di business non letto, dati d'uso assenti). Impatto: i valori di valutazione sono dati contabili; con la semplificazione della valutazione di S/4HANA il valore corrente proviene da ACDOCA e MATDOC, quindi un cambio di fonte può cambiare il numero restituito.",
-  "technical": "Oggetti: CLAS ZCL_NOVA_MM_VALUATION. Dati e API SAP usati: MBEW. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili.",
+  "technical": "Oggetti: CLAS ZCL_NOVA_MM_VALUATION. Dati e API SAP usati: MBEW. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili. Area funzionale: Acquisti e gestione materiali.",
   "asIs": {
     "why": "Oggi l'unità è al livello C: r.23 FROM mbew (Reading from DDIC database tables or DDIC table views is not recommended). Il livello è quello del rilievo peggiore.",
     "findings": [
@@ -16,7 +16,7 @@
   "toBe": {
     "where": "Sullo stack, a livello A, con I_MaterialStock_2 con I_InventoryPriceByKeyDate al posto di MBEW (destinazione da confermare: il valore calcolato come quantità per prezzo rispetto a SALK3).",
     "how": "Sullo stack: la quantità si legge da I_MaterialStock_2 e il prezzo da I_InventoryPriceByKeyDate (CurrencyRole 10, per CostEstimate) in una classe del package ABAP Cloud di destinazione; il valore è la somma di quantità per prezzo. La vista I_ProductValuation è deprecata e le sue righe LBKUM e SALK3 sono commentate: il successore I_ProductValuationBasic non le espone.",
-    "when": "Dopo le decisioni comuni da cui dipende (Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso.",
+    "when": "Dopo le decisioni comuni da cui dipende (Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa.",
     "priority": "media",
     "prerequisites": [
       "Package ABAP Cloud di destinazione con language version «ABAP for Cloud Development»",
@@ -169,7 +169,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Livello A sullo stack: TABL MBEW → I_MaterialStock_2 con I_InventoryPriceByKeyDate. Destinazione da confermare: il valore calcolato rispetto a SALK3. Il livello B resta il ripiego ammesso on-premise."
+    "why": "Livello A sullo stack: TABL MBEW → I_MaterialStock_2 con I_InventoryPriceByKeyDate. Destinazione da confermare: il valore calcolato rispetto a SALK3. Il livello B resta il ripiego ammesso on-premise. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
   },
   "firstVsSecond": "Il livello A batte il livello B perché elimina la dipendenza da MBEW con viste rilasciate (C1=RELEASED) e dà contratti stabili negli upgrade; il livello B lascia le letture non rilasciate o richiede un wrapper. Il totale e la posizione sono calcolati dai punteggi.",
   "reversal": "La classifica cambierebbe se il confronto del valore calcolato con SALK3 su un'area campione desse una differenza non accettabile a Finance: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",

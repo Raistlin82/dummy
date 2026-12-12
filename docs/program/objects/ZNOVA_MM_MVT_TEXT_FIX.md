@@ -130,6 +130,8 @@ Nessuna funzione standard identificata: non punteggiato. Nessuna funzione SAP st
 
 Non è un caso singolo né una wave automatica: va al programma di decommissioning dopo la decisione D-OBSOLETE-DECOM; D-WRITE-API serve solo se l'uso fosse confermato.
 
+Collegamento alle decisioni comuni: questa unità attende «Come si sostituiscono le scritture dirette sui dati SAP», «Ritiro del codice obsoleto e dei correttivi una tantum»; passa dal programma di decommissioning.
+
 ## Dubbi
 
 - Dati d'uso non disponibili: il ritiro è un segnale di non uso, non una prova.

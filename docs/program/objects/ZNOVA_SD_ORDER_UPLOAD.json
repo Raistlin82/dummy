@@ -6,7 +6,7 @@
   "effortWhy": "Report di 92 righe con BAPI_SALESORDER_CREATEFROMDAT2, caricamento del file con GUI_UPLOAD e lista WRITE: la creazione passa a EML su I_SalesOrderTP, la cui BDEF è letta e copre tutti i campi del file; restano la modalità di prova da rifare con ROLLBACK ENTITIES (la BAPI aveva TESTRUN, il business object no), la numerazione tardiva della posizione e il materiale di quaranta caratteri, il caricamento diventa una app; l'intervallo resta largo perché le restrizioni dinamiche si provano solo a runtime.",
   "title": "Creazione ordini cliente dal file CSV dell'e-shop",
   "functional": "Caricamento degli ordini dell'e-shop: legge un file CSV con cliente, materiale e quantità e crea un ordine cliente per riga. Parte in modalità test e crea ordini veri solo se l'utente disattiva il flag.",
-  "technical": "Report ZNOVA_SD_ORDER_UPLOAD. Carica il file dal PC con GUI_UPLOAD, divide le righe e per ognuna chiama la BAPI di creazione ordine con testata, posizione, partner e schedulazione, poi il commit se non è in test. Nessun accesso diretto alle tabelle; i messaggi di ritorno della BAPI non sono controllati. Nessun chiamante statico; il driver di test lo richiama senza parametri.",
+  "technical": "Report ZNOVA_SD_ORDER_UPLOAD. Carica il file dal PC con GUI_UPLOAD, divide le righe e per ognuna chiama la BAPI di creazione ordine con testata, posizione, partner e schedulazione, poi il commit se non è in test. Nessun accesso diretto alle tabelle; i messaggi di ritorno della BAPI non sono controllati. Nessun chiamante statico; il driver di test lo richiama senza parametri. Area funzionale: Vendite e distribuzione.",
   "asIs": {
     "why": "Il livello misurato dall'ATC è B perché usa due API classiche: GUI_UPLOAD e la BAPI di creazione ordine. Per la BAPI le fonti sono in conflitto: l'ATC dice B, il repository dice C.",
     "findings": [
@@ -17,7 +17,7 @@
   "toBe": {
     "where": "Sullo stack, con il business object rilasciato I_SalesOrderTP e una nuova schermata di upload.",
     "how": "La BAPI diventa MODIFY ENTITIES su I_SalesOrderTP con gestione di failed e reported; GUI_UPLOAD è sostituita dal caricamento della nuova interfaccia.",
-    "when": "Dopo la decisione sul canale del file e la prova della simulazione, e dopo le decisioni comuni sulle scritture, sulla interfaccia dei report e sul package ABAP Cloud.",
+    "when": "Dopo la decisione sul canale del file e la prova della simulazione, e dopo le decisioni comuni sulle scritture, sulla interfaccia dei report e sul package ABAP Cloud. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Lunghezza del numero materiale e chiave a 30 caratteri» e va in una wave dopo di esse.",
     "priority": "media",
     "prerequisites": [
       "Decisione sul canale del file e prova della simulazione con ROLLBACK ENTITIES",
@@ -120,7 +120,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Il business object rilasciato I_SalesOrderTP è il successore concordato da due fonti e la sua BDEF, letta nella revisione, copre tutti i campi del file: porta ZNOVA_SD_ORDER_UPLOAD al livello A; il livello B non è dimostrato per il conflitto sulla BAPI."
+    "why": "Il business object rilasciato I_SalesOrderTP è il successore concordato da due fonti e la sua BDEF, letta nella revisione, copre tutti i campi del file: porta ZNOVA_SD_ORDER_UPLOAD al livello A; il livello B non è dimostrato per il conflitto sulla BAPI. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Lunghezza del numero materiale e chiave a 30 caratteri» e va in una wave dopo di esse."
   },
   "firstVsSecond": "Il livello B con wrapper delle API classiche perderebbe: la BAPI di creazione ordine ha livelli in conflitto (ATC B, repository C), quindi il B non è dimostrato, mentre I_SalesOrderTP è indicato come successore da API_STATE e dataset; il side-by-side su SAP BTP perderebbe perché la creazione ordine deve restare nel commit locale di S/4.",
   "reversal": "Se un controllo dinamico del business object blocca un campo di testata, posizione, partner o schedulazione, o se il repository della release esatta conferma la BAPI a livello B senza conflitto, il livello B con wrapper diventa la strada più economica.",

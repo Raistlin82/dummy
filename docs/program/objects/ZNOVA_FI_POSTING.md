@@ -186,6 +186,8 @@ Nessuna funzione standard identificata: nessuna app SAP verificata che registri 
 
 La strada dipende da due decisioni comuni (docs/program/decisions.json), entrambe aperte: **D-WRITE-API** (strategia per le scritture sui dati SAP: EML sul BO rilasciato dopo la lettura delle BDEF, o API classica solo senza conflitto) e **D-ABAP-CLOUD-TARGET** (package ABAP Cloud di destinazione e language version). L'unità entra in wave dopo di esse; non è un caso singolo.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Campi senza parametro in Post (OBJ_TYPE, OBJ_KEY, OBJ_SYS, ACC_PRINCIPLE, FISC_YEAR, CLOSINGSTEP, FULFILLDATE): da verificare con il chiamante, fuori perimetro. Per i campi dei conti G/L e degli importi la copertura è letta nella BDEF.

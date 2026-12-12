@@ -183,6 +183,8 @@ Per ZNOVA_SD_ORDER_MONITOR il ricercatore non ha trovato l'ID dell'app standard 
 
 **D-CLASSIC-REPORT-UI** (qui decide fra abap2UI5 e RAP con Fiori elements per l'ALV) e **D-ABAP-CLOUD-TARGET**. L'unità aspetta solo queste scelte comuni: entra nelle wave dopo di esse, non è un caso singolo.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Numero di utenti e criticità non verificati: da questi dipende la scelta fra abap2UI5 (monitor interno piccolo) e RAP con Fiori elements (app di business).

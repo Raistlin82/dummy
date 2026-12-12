@@ -108,6 +108,8 @@ Nessuna funzione standard identificata (app, transazione o processo verificati n
 
 Nessuna decisione comune: unità già al livello A (NO_CHANGE).
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Prova dell'A in un package con language version ABAP for Cloud Development — per verificare: Dopo D-ABAP-CLOUD-TARGET, controllare l'ATC sul package di destinazione se la classe vi sarà trasferita.

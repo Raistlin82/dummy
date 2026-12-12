@@ -167,6 +167,8 @@ Nessuna funzione SAP standard verificata copre l'assegnazione di ZUONR sulle fat
 
 **D-WRITE-API** (strategia per le scritture dirette sui dati SAP: UPDATE su VBRK-ZUONR), **D-CLASSIC-REPORT-UI** (interfaccia di arrivo dei report classici), **D-ABAP-CLOUD-TARGET** (package e language version). **Caso singolo**: ZNOVA_SD_BILLING_RUN non aspetta soltanto una scelta comune: il programma non sa portarla avanti perché manca un'API di scrittura per ZUONR (la BDEF di I_BillingDocumentTP è letta: AssignmentReference è di sola lettura); serve la ricerca del punto di estensione alla creazione o una decisione sul processo con chi la usa. Dopo la risposta potrebbe entrare nelle wave dopo D-WRITE-API.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Copertura di ZUONR in I_BillingDocumentTP: BDEF di base letta nella revisione, campo di sola lettura (chiuso).

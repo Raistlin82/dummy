@@ -6,7 +6,7 @@
   "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 0.25–0.5, passo 3 0.25–0.5. 2 passi di codice e 1 organizzativi; confidenza media.",
   "title": "Condizioni di prezzo e valore netto di un ordine",
   "functional": "Calcola le condizioni di prezzo di un ordine di vendita (tipo di condizione e importo per posizione, solo condizioni attive) e il valore netto come somma degli importi. È la classe «viva» del pricing del package: secondo l'estimate sostituisce dal 2017 ZCL_NOVA_OB_OLD_PRICING (package ZNOVA_OBSOLETE, nessun chiamante statico); la dichiarazione è nel sorgente di quella classe, che questo dossier non ha riletto.\n\nChi la usa: nessun chiamante statico (where-used); chi la chiama dinamicamente non è verificato. Quando: non letto (nessun dato d'uso: SCMON/SUSG non attivi). Impatti: l'interfaccia ZIF_NOVA_SD_PRICING (get_conditions, get_net_value) è l'unico punto di contatto; i tipi ty_condition usano gli elementi di dati KPOSN, KSCHA, KWERT, VBELN_VA, il cui stato di rilascio non è stato letto.",
-  "technical": "Oggetti: CLAS ZCL_NOVA_SD_PRICING, INTF ZIF_NOVA_SD_PRICING. Letta: VBAK (testata) e KONV (condizioni) con JOIN su KNUMV, filtro KINAK = spazio, campi KPOSN, KSCHL, KWERT. Nessuna scrittura. ZIF_NOVA_SD_PRICING (stesso package). Nessuna dipendenza verso ZNOVA. Nessun chiamante statico (where-used statico). L'interfaccia è referenziata solo dalla classe.",
+  "technical": "Oggetti: CLAS ZCL_NOVA_SD_PRICING, INTF ZIF_NOVA_SD_PRICING. Letta: VBAK (testata) e KONV (condizioni) con JOIN su KNUMV, filtro KINAK = spazio, campi KPOSN, KSCHL, KWERT. Nessuna scrittura. ZIF_NOVA_SD_PRICING (stesso package). Nessuna dipendenza verso ZNOVA. Nessun chiamante statico (where-used statico). L'interfaccia è referenziata solo dalla classe. Area funzionale: Vendite e distribuzione.",
   "asIs": {
     "why": "La classe legge due tabelle standard non rilasciate (VBAK e KONV) con una JOIN; per l'ATC è livello C.",
     "findings": [
@@ -17,10 +17,10 @@
   "toBe": {
     "where": "Sullo stack",
     "how": "Le due letture diventano SELECT sulle viste rilasciate del pricing; l'interfaccia resta com'è.",
-    "when": "In wave dopo D-ABAP-CLOUD-TARGET",
+    "when": "In wave dopo «Dove si riscrive il codice che arriva al livello A»",
     "priority": "media",
     "prerequisites": [
-      "Package ABAP Cloud di destinazione (D-ABAP-CLOUD-TARGET)",
+      "Package ABAP Cloud di destinazione («Dove si riscrive il codice che arriva al livello A»)",
       "Lettura in ADT delle viste I_SalesDocItemPricingElement e I_SalesDocumentPricingElement per confermare ConditionInactiveReason"
     ]
   },
@@ -49,7 +49,7 @@
         },
         "DEPENDENCIES": {
           "score": 3,
-          "source": "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti"
+          "source": "«Dove si riscrive il codice che arriva al livello A» (decisione comune, aperta): package di destinazione e language version non ancora scelti"
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -65,7 +65,7 @@
         "Successori rilasciati con contratto pubblico (DDLS letti)"
       ],
       "cons": [
-        "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti",
+        "«Dove si riscrive il codice che arriva al livello A» (decisione comune, aperta): package di destinazione e language version non ancora scelti",
         "Estimate: rischio basso; semantica KINAK e condizioni di testata sono ipotesi da provare con un test"
       ],
       "effort": "Classe di 26 righe, due metodi, nessun quick fix ATC: sostituzione manuale (estimate: impegno basso)",
@@ -121,10 +121,10 @@
     }
   ],
   "firstVsSecond": "«Sullo stack, livello A: viste e API rilasciate» precede «Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)»: Viste rilasciate al posto di VBAK/KONV, interfaccia invariata. Ha punteggio migliore su livello clean core raggiunto, impegno, rischio, impatto sul business, dipendenze e prerequisiti, sostenibilità negli upgrade, costo; i punteggi senza fonte letta sono ipotesi da confermare.",
-  "reversal": "La classifica cambierebbe se la verifica di «Semantica di ConditionInactiveReason rispetto a KINAK e copertura delle condizioni di testata (KPOSN 000000) con la vista di testata» desse esito negativo, o se la decisione comune (D-ABAP-CLOUD-TARGET) fosse presa in modo diverso.",
+  "reversal": "La classifica cambierebbe se la verifica di «Semantica di ConditionInactiveReason rispetto a KINAK e copertura delle condizioni di testata (KPOSN 000000) con la vista di testata» desse esito negativo, o se la decisione comune («Dove si riscrive il codice che arriva al livello A») fosse presa in modo diverso.",
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Sullo stack, livello A: viste e API rilasciate: Viste rilasciate al posto di VBAK/KONV, interfaccia invariata."
+    "why": "Sullo stack, livello A: viste e API rilasciate: Viste rilasciate al posto di VBAK/KONV, interfaccia invariata. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
   },
   "sap": [
     {

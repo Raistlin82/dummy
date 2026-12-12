@@ -6,7 +6,7 @@
   "effortWhy": "Report di 26 righe con una sola SELECT su KNKK: la revisione ha letto le viste rilasciate che coprono limite (I_CreditManagementAccount) ed esposizione (I_CreditExposureItem), quindi il wrapper tempificato su KNKK cade; restano da leggere le categorie di esposizione che corrispondono a SKFOR, SSOBL e SAUFT e la mappatura cliente e area di controllo, e da scrivere l'application job con il suo log; l'intervallo resta largo perché i codici di categoria e la mappatura sono dati di configurazione non letti.",
   "title": "Clienti vicini al fido (job notturno)",
   "functional": "Job notturno dell'ufficio crediti: elenca i clienti che hanno usato almeno la percentuale scelta (default 90 per cento) del fido nell'area di controllo crediti, sommando fatture aperte, impegni speciali e ordini. Serve a intervenire prima che il cliente superi il limite.",
-  "technical": "Report ZNOVA_SD_CREDIT_CHECK, un solo programma senza include, solo lettura. Legge KNKK (limite, crediti, impegni, valore ordini), calcola la percentuale di utilizzo e stampa con WRITE i clienti sopra la soglia. Nessun chiamante statico; il driver di test lo richiama in modo dinamico.",
+  "technical": "Report ZNOVA_SD_CREDIT_CHECK, un solo programma senza include, solo lettura. Legge KNKK (limite, crediti, impegni, valore ordini), calcola la percentuale di utilizzo e stampa con WRITE i clienti sopra la soglia. Nessun chiamante statico; il driver di test lo richiama in modo dinamico. Area funzionale: Vendite e distribuzione.",
   "asIs": {
     "why": "Il livello è C perché legge direttamente la tabella KNKK del credit management classico, che non è rilasciata e non ha un successore diretto.",
     "findings": [
@@ -16,7 +16,7 @@
   "toBe": {
     "where": "Sullo stack, con le viste rilasciate I_CreditManagementAccount e I_CreditExposureItem e un application job con il log applicativo.",
     "how": "Il limite si legge da I_CreditManagementAccount; l'esposizione si somma da I_CreditExposureItem per categoria; il job sostituisce la lista WRITE con un log applicativo.",
-    "when": "Dopo la decisione comune sulla fonte del dato di credito e sul package ABAP Cloud.",
+    "when": "Dopo la decisione comune sulla fonte del dato di credito e sul package ABAP Cloud. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Da dove si legge il dato di credito dei clienti» e va in una wave dopo di esse.",
     "priority": "media",
     "prerequisites": [
       "Decisione sul credit management in uso (classico o SAP Credit Management)",
@@ -50,7 +50,7 @@
         },
         "RISK": {
           "score": 3,
-          "source": "Rischio medio (estimate): la mappatura delle categorie di esposizione (SKFOR, SSOBL, SAUFT) e del segmento non è letta e la somma sulle categorie sbagliate cambia i clienti elencati da ZNOVA_SD_CREDIT_CHECK; la fonte del credito (KNKK classico o UKM) resta da decidere con D-KNKK-CREDIT."
+          "source": "Rischio medio (estimate): la mappatura delle categorie di esposizione (SKFOR, SSOBL, SAUFT) e del segmento non è letta e la somma sulle categorie sbagliate cambia i clienti elencati da ZNOVA_SD_CREDIT_CHECK; la fonte del credito (KNKK classico o UKM) resta da decidere con «Da dove si legge il dato di credito dei clienti»."
         },
         "BUSINESS": {
           "score": 3,
@@ -118,7 +118,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Le viste rilasciate I_CreditManagementAccount (limite) e I_CreditExposureItem (esposizione) portano la lettura di KNKK fuori dalla tabella non rilasciata; restano da leggere le categorie di esposizione e la mappatura cliente e segmento, perciò il livello A è da confermare."
+    "why": "Le viste rilasciate I_CreditManagementAccount (limite) e I_CreditExposureItem (esposizione) portano la lettura di KNKK fuori dalla tabella non rilasciata; restano da leggere le categorie di esposizione e la mappatura cliente e segmento, perciò il livello A è da confermare. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Da dove si legge il dato di credito dei clienti» e va in una wave dopo di esse."
   },
   "firstVsSecond": "Il side-by-side su SAP BTP perderebbe: ZNOVA_SD_CREDIT_CHECK legge i dati di credito locali di S/4 e non ha utenti esterni; sullo stack la lettura del limite ha già la vista I_CreditManagementAccount.",
   "reversal": "Se il cliente resta sul credit management classico, la strada sullo stack a livello A cade e resta un'eccezione tempificata con wrapper su KNKK; se esiste una app standard di esposizione con parità verificata, si passa al ritorno allo standard.",
@@ -157,7 +157,7 @@
       "releaseState": "n/a",
       "successor": "SAP Credit Management (UKM, FIN-FSCM-CR)",
       "says": "Il credit management classico (KNKK) è sostituito da SAP Credit Management; nella terza tornata nessuna evidenza specifica è stata letta.",
-      "why": "Motivo per cui la fonte dati del credito è una decisione comune (D-KNKK-CREDIT).",
+      "why": "Motivo per cui la fonte dati del credito è una decisione comune («Da dove si legge il dato di credito dei clienti»).",
       "date": "2026-12-12"
     },
     {

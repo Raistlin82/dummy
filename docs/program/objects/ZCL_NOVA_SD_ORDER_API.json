@@ -6,7 +6,7 @@
   "effortWhy": "Somma dei passi del piano: passo 1 0.25–0.5, passo 2 2–4, passo 3 0.5–1, passo 4 0.25–0.5. 2 passi di codice e 2 organizzativi; confidenza bassa: restano da provare a runtime la simulazione e l'update a livello di istanza.",
   "title": "Numero ordine cliente e nota di testata di un ordine",
   "functional": "Classe con due servizi sugli ordini di vendita: set_customer_reference imposta il numero d'ordine del cliente (BSTKD) con BAPI_SALESORDER_CHANGE, in simulazione per impostazione predefinita (iv_test vero) e con commit solo se non è simulazione e non ci sono errori; get_header_note legge la nota di testata (ID testo 0001, oggetto VBBK) con READ_TEXT e la restituisce come una stringa.\n\nChi la usa: nessun chiamante statico (where-used); consumer non verificati. Quando: non letto (SCMON/SUSG non attivi). Impatti: scrive dati d'ordine (BSTKD) e fa commit: qualunque cambio di tecnologia tocca una scrittura transazionale, da qui rischio medio.",
-  "technical": "Oggetti: CLAS ZCL_NOVA_SD_ORDER_API. Nessuna SELECT diretta. Scrive l'ordine (campo PURCH_NO_C della testata) tramite la BAPI; legge i testi tramite READ_TEXT. Nessuna dipendenza da altri oggetti Z. Nessun chiamante statico (where-used statico).",
+  "technical": "Oggetti: CLAS ZCL_NOVA_SD_ORDER_API. Nessuna SELECT diretta. Scrive l'ordine (campo PURCH_NO_C della testata) tramite la BAPI; legge i testi tramite READ_TEXT. Nessuna dipendenza da altri oggetti Z. Nessun chiamante statico (where-used statico). Area funzionale: Vendite e distribuzione.",
   "asIs": {
     "why": "La classe usa due API classiche documentate (BAPI_SALESORDER_CHANGE, READ_TEXT): per l'ATC è livello B.",
     "findings": [
@@ -17,12 +17,12 @@
   "toBe": {
     "where": "Sullo stack",
     "how": "La scrittura passa all'EML sul business object rilasciato dell'ordine (campo PurchaseOrderByCustomer, non in sola lettura); i testi si leggono con READ ENTITIES sull'entità dei testi dell'ordine, senza wrapper.",
-    "when": "In wave dopo D-WRITE-API e D-ABAP-CLOUD-TARGET",
+    "when": "In wave dopo «Come si sostituiscono le scritture dirette sui dati SAP» e «Dove si riscrive il codice che arriva al livello A»",
     "priority": "media",
     "prerequisites": [
-      "Decisione D-WRITE-API sulle scritture",
+      "Decisione «Come si sostituiscono le scritture dirette sui dati SAP» sulle scritture",
       "Prova a runtime della simulazione (MODIFY senza COMMIT ENTITIES e con ROLLBACK ENTITIES) e dell'update a livello di istanza",
-      "Package ABAP Cloud di destinazione (D-ABAP-CLOUD-TARGET)"
+      "Package ABAP Cloud di destinazione («Dove si riscrive il codice che arriva al livello A»)"
     ]
   },
   "approaches": [
@@ -50,7 +50,7 @@
         },
         "DEPENDENCIES": {
           "score": 2,
-          "source": "dipende da D-WRITE-API e D-ABAP-CLOUD-TARGET (OPEN); la BDEF è già stata letta"
+          "source": "dipende da «Come si sostituiscono le scritture dirette sui dati SAP» e «Dove si riscrive il codice che arriva al livello A» (OPEN); la BDEF è già stata letta"
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -66,7 +66,7 @@
         "BO rilasciato con contratto (C1 rilasciata letta sul sistema): stabile negli upgrade"
       ],
       "cons": [
-        "dipende da D-WRITE-API e D-ABAP-CLOUD-TARGET (OPEN); la BDEF è già stata letta",
+        "dipende da «Come si sostituiscono le scritture dirette sui dati SAP» e «Dove si riscrive il codice che arriva al livello A» (OPEN); la BDEF è già stata letta",
         "scrittura d'ordine con commit: rischio sui dati; BDEF letta, ma simulazione (nessun parametro di test) e update a livello di istanza vanno provati a runtime (estimate: rischio medio)"
       ],
       "effort": "Ipotesi: riscrittura di una scrittura transazionale con gestione di failed e reported; la lettura dei testi senza wrapper",
@@ -97,7 +97,7 @@
         },
         "DEPENDENCIES": {
           "score": 2,
-          "source": "D-WRITE-API e D-ABAP-CLOUD-TARGET (OPEN); nuovo package per il wrapper"
+          "source": "«Come si sostituiscono le scritture dirette sui dati SAP» e «Dove si riscrive il codice che arriva al livello A» (OPEN); nuovo package per il wrapper"
         },
         "SUSTAINABILITY": {
           "score": 3,
@@ -113,7 +113,7 @@
         "READ_TEXT è API classica: stabilità non garantita come per un oggetto rilasciato"
       ],
       "cons": [
-        "D-WRITE-API e D-ABAP-CLOUD-TARGET (OPEN); nuovo package per il wrapper",
+        "«Come si sostituiscono le scritture dirette sui dati SAP» e «Dove si riscrive il codice che arriva al livello A» (OPEN); nuovo package per il wrapper",
         "Ipotesi: READ_TEXT resta API classica ma isolata"
       ],
       "effort": "Ipotesi: un wrapper in più da creare e rilasciare",
@@ -170,10 +170,10 @@
     }
   ],
   "firstVsSecond": "«Sullo stack, livello A: EML su I_SalesOrderTP e READ ENTITIES sui testi» è la prima strada, senza wrapper: I_SalesOrderTP (campo PurchaseOrderByCustomer) e I_SalesOrderTextTP sono rilasciate; il wrapper su READ_TEXT non serve più. Ha punteggio migliore su livello clean core raggiunto, sostenibilità negli upgrade; i punteggi senza fonte letta sono ipotesi da confermare.",
-  "reversal": "La classifica cambierebbe se la prova a runtime della simulazione (MODIFY senza COMMIT ENTITIES e con ROLLBACK ENTITIES) o dell'update a livello di istanza desse esito negativo, o se la decisione comune (D-WRITE-API, D-ABAP-CLOUD-TARGET) fosse presa in modo diverso. Il ripiego «la classe resta al livello B» è caduto: entrambe le API rilasciate esistono.",
+  "reversal": "La classifica cambierebbe se la prova a runtime della simulazione (MODIFY senza COMMIT ENTITIES e con ROLLBACK ENTITIES) o dell'update a livello di istanza desse esito negativo, o se la decisione comune («Come si sostituiscono le scritture dirette sui dati SAP», «Dove si riscrive il codice che arriva al livello A») fosse presa in modo diverso. Il ripiego «la classe resta al livello B» è caduto: entrambe le API rilasciate esistono.",
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Sullo stack, livello A: EML su I_SalesOrderTP e READ ENTITIES su I_SalesOrderTextTP: entrambe le API rilasciate esistono; resta da provare a runtime la simulazione e l'update a livello di istanza."
+    "why": "Sullo stack, livello A: EML su I_SalesOrderTP e READ ENTITIES su I_SalesOrderTextTP: entrambe le API rilasciate esistono; resta da provare a runtime la simulazione e l'update a livello di istanza. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP» e va in una wave dopo di esse."
   },
   "sap": [
     {
@@ -241,7 +241,7 @@
       "successor": "I_SalesOrderTextTP"
     }
   ],
-  "reasoning": "Fatti: la classe usa due API classiche (BAPI_SALESORDER_CHANGE e READ_TEXT, ATC priorità 3 = B) più BAPI_TRANSACTION_COMMIT rilasciata; nessuna lettura diretta di tabelle. Livello di partenza B; ATC e repository coincidono (nessun conflitto).\n\nDalle fonti (rilette nella revisione): la BAPI ha un successore rilasciato, il BO I_SalesOrderTP, e la BDEF di base è stata letta sul sistema: PurchaseOrderByCustomer non è in sola lettura e non è soggetto a features: instance (l'update resta a livello di istanza); il BO non ha un parametro di simulazione. I testi hanno un successore rilasciato: I_SalesOrderTextTP (LongTextID, LongText, Language) con READ ENTITIES sull'associazione dei testi.\n\nConclusione: il livello raggiungibile è A, «to_confirm» solo per due prove a runtime (simulazione con MODIFY senza COMMIT ENTITIES e ROLLBACK ENTITIES; update a livello di istanza su ordini bloccati o chiusi). Il ripiego «la classe resta B» e il wrapper su READ_TEXT cadono: entrambe le API rilasciate esistono. Dipende dalla decisione comune D-WRITE-API sulle scritture.",
+  "reasoning": "Fatti: la classe usa due API classiche (BAPI_SALESORDER_CHANGE e READ_TEXT, ATC priorità 3 = B) più BAPI_TRANSACTION_COMMIT rilasciata; nessuna lettura diretta di tabelle. Livello di partenza B; ATC e repository coincidono (nessun conflitto).\n\nDalle fonti (rilette nella revisione): la BAPI ha un successore rilasciato, il BO I_SalesOrderTP, e la BDEF di base è stata letta sul sistema: PurchaseOrderByCustomer non è in sola lettura e non è soggetto a features: instance (l'update resta a livello di istanza); il BO non ha un parametro di simulazione. I testi hanno un successore rilasciato: I_SalesOrderTextTP (LongTextID, LongText, Language) con READ ENTITIES sull'associazione dei testi.\n\nConclusione: il livello raggiungibile è A, «to_confirm» solo per due prove a runtime (simulazione con MODIFY senza COMMIT ENTITIES e ROLLBACK ENTITIES; update a livello di istanza su ordini bloccati o chiusi). Il ripiego «la classe resta B» e il wrapper su READ_TEXT cadono: entrambe le API rilasciate esistono. Dipende dalla decisione comune «Come si sostituiscono le scritture dirette sui dati SAP» sulle scritture.",
   "unverified": [
     "Simulazione (TESTRUN) senza parametro di test: MODIFY senza COMMIT ENTITIES e con ROLLBACK ENTITIES da provare a runtime",
     "Update a livello di istanza (features: instance, ordini bloccati o chiusi): da provare a runtime",

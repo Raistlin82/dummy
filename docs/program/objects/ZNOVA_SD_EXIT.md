@@ -142,6 +142,8 @@ Nessuna funzione standard identificata (app, transazione o processo verificati n
 
 D-OBSOLETE-DECOM — Trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum: la funzione passa al programma di decommissioning come candidata. Non c'è più un caso singolo di refactoring (il punto di aggancio non esiste: lo user exit è vuoto).
 
+Collegamento alle decisioni comuni: questa unità attende «Ritiro del codice obsoleto e dei correttivi una tantum»; passa dal programma di decommissioning.
+
 ## Dubbi
 
 - Uso reale di Z_NOVA_SD_CHECK_ORDER: dati d'uso non letti; chiamate dinamiche (job, RFC, BAdI) non visibili al where-used — per verificare: Snapshot SCMON/SUSG da Basis; il decommissioning verifica uso, quarantena e ripristino.

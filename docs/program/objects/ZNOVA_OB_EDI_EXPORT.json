@@ -6,7 +6,7 @@
   "effortWhy": "Nessuna stima di refactoring: candidato al decommissioning (portale spento dal 31/01/2019, dichiarato dal sorgente). La verifica d'uso e il ritiro appartengono al programma di decommissioning e non sono stimati qui.",
   "title": "Catalogo prezzi EDI per il portale del gruppo d'acquisto (spento dal 2019)",
   "functional": "Preparava il catalogo prezzi in formato EDI per il portale del gruppo d'acquisto (dal 2006) e ne registrava gli invii. Il commento nel codice dice che il portale è stato spento il 31 gennaio 2019 e che il report non va più schedulato.",
-  "technical": "Un report, un gruppo di funzioni con due moduli, una classe di conversione, un'interfaccia e una tabella di log. Legge condizioni prezzo (A004, KONP, KONV) e scrive il file sul PC con una funzione classica.",
+  "technical": "Un report, un gruppo di funzioni con due moduli, una classe di conversione, un'interfaccia e una tabella di log. Legge condizioni prezzo (A004, KONP, KONV) e scrive il file sul PC con una funzione classica. Area funzionale: Codice obsoleto.",
   "asIs": {
     "why": "Legge tabelle prezzi SAP non rilasciate e usa una funzione di download classica; ma il segnale più forte è che il portale a cui serviva non esiste più.",
     "findings": [
@@ -18,7 +18,7 @@
   "toBe": {
     "where": "Ritiro: nessun livello obiettivo.",
     "how": "Il programma di verifica dell'uso controlla l'utilizzo, conserva eventualmente il log, mette in quarantena e può ripristinare.",
-    "when": "Con il programma di ritiro, non in wave automatica.",
+    "when": "Con il programma di ritiro, non in wave automatica. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche.",
     "priority": "media",
     "prerequisites": [
       "Decisione sul trattamento degli oggetti obsoleti",
@@ -76,7 +76,7 @@
         },
         "DEPENDENCIES": {
           "score": 2,
-          "source": "Fatto: richiede la decisione D-OBSOLETE-DECOM e un package ABAP Cloud (D-ABAP-CLOUD-TARGET non elenca questa unità: ipotesi)."
+          "source": "Fatto: richiede la decisione «Ritiro del codice obsoleto e dei correttivi una tantum» e un package ABAP Cloud («Dove si riscrive il codice che arriva al livello A» non elenca questa unità: ipotesi)."
         },
         "SUSTAINABILITY": {
           "score": 4,
@@ -131,7 +131,7 @@
   ],
   "recommendation": {
     "kind": "RETIRE",
-    "why": "Il codice stesso dice che il portale è spento dal 2019: investire per portarlo a livello A non avrebbe senso; il ritiro va confermato con i dati d'uso."
+    "why": "Il codice stesso dice che il portale è spento dal 2019: investire per portarlo a livello A non avrebbe senso; il ritiro va confermato con i dati d'uso. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche."
   },
   "firstVsSecond": "Il ritiro è raccomandato (senza punteggio) perché il segnale di non uso è dichiarato dal sorgente; l'adeguamento a livello A costerebbe lavoro su cinque oggetti per un portale spento.",
   "reversal": "Cambierebbe se la verifica d'uso mostrasse esecuzioni recenti o se qualcuno confermasse che il portale è ancora attivo: allora si adegua a livello A con le viste prezzi rilasciate.",

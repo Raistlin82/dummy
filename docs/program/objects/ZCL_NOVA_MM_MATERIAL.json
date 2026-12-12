@@ -6,7 +6,7 @@
   "unit": "ZCL_NOVA_MM_MATERIAL",
   "title": "Chiave materiale del vecchio sistema WMS",
   "functional": "Supporto all'integrazione con il vecchio sistema di magazzino (WMS): costruisce e scompone la chiave documento di 22 posizioni (stabilimento di 4 caratteri più materiale di 18, tipo ZNOVA_DOC_KEY) e legge il tipo materiale (MARA-MTART). Chi la usa e quando non è noto (nessun chiamante statico, proprietario di business non letto, nessun dato d'uso). Impatto funzionale da notare, non misurato dall'ATC: la chiave tronca di 18 caratteri i numeri materiale di S/4HANA 2025, che sono di 40 caratteri.",
-  "technical": "Oggetti: CLAS ZCL_NOVA_MM_MATERIAL. Dati e API SAP usati: MARA. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili.",
+  "technical": "Oggetti: CLAS ZCL_NOVA_MM_MATERIAL. Dati e API SAP usati: MARA. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili. Area funzionale: Acquisti e gestione materiali.",
   "asIs": {
     "why": "Oggi l'unità è al livello C: r.36 SELECT SINGLE mtart FROM mara (Reading from DDIC database tables or DDIC table views is not recommended (successor available)). Il livello è quello del rilievo peggiore.",
     "findings": [
@@ -16,7 +16,7 @@
   "toBe": {
     "where": "Sullo stack, a livello A, con I_PRODUCT.",
     "how": "Sullo stack: SELECT SINGLE ProductType FROM I_PRODUCT al posto di MARA; i metodi di composizione e scomposizione della chiave non usano oggetti SAP e restano invariati nella logica. Il troncamento di 18 caratteri del materiale va rivisto con chi usa la chiave WMS: non è un rilievo ATC.",
-    "when": "Dopo le decisioni comuni da cui dipende (Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso.",
+    "when": "Dopo le decisioni comuni da cui dipende (Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Lunghezza del numero materiale e chiave a 30 caratteri» e va in una wave dopo di esse.",
     "priority": "media",
     "prerequisites": [
       "Package ABAP Cloud di destinazione con language version «ABAP for Cloud Development»",
@@ -167,11 +167,11 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Livello A sullo stack: TABL MARA → I_PRODUCT. Il livello B resta il ripiego ammesso on-premise."
+    "why": "Livello A sullo stack: TABL MARA → I_PRODUCT. Il livello B resta il ripiego ammesso on-premise. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Lunghezza del numero materiale e chiave a 30 caratteri» e va in una wave dopo di esse."
   },
   "firstVsSecond": "Il livello A batte il livello B perché elimina la dipendenza da MARA con viste rilasciate (C1=RELEASED) e dà contratti stabili negli upgrade; il livello B lascia le letture non rilasciate o richiede un wrapper. Il totale e la posizione sono calcolati dai punteggi.",
   "reversal": "La classifica cambierebbe se la verifica di «Comportamento della chiave WMS con numeri materiale oltre 18 caratteri» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",
-  "reasoning": "I fatti: un solo rilievo Clean Core, la SELECT SINGLE su MARA (livello C, successore disponibile, quick fix ATC). La classe non chiama altre API SAP e le altre due funzioni sono logica di stringhe. Le fonti: I_PRODUCT è rilasciata (C1) e ProductType è verificato nel sorgente della vista. Il livello raggiungibile è A senza condizioni aperte (destinazione confermata): basta un SELECT su vista rilasciata. La strada è sullo stack perché il dato è un'anagrafica locale di S/4. Il rischio medio non viene dal rilievo ATC ma dal troncamento di 18 caratteri del numero materiale (MATNR di 40 in S/4HANA 2025): la chiave WMS ZNOVA_DOC_KEY con materiale di 18 caratteri taglia i numeri lunghi, e il comportamento con numeri oltre 18 caratteri non è verificato. Revisione dell'architetto (12/12/2026): confermato, livello A. La mappa MARA → I_Product è verificata e il piano è corretto; la lunghezza della chiave WMS non cambia il livello, ma il formato va deciso. Rettifica dopo la revisione: MATNR è CHAR 40 sul sistema (dominio letto): la chiave WMS di 22 posizioni (4+18) tronca i numeri oltre 18 caratteri; il dominio ZNOVA_DOC_KEY di 30 caratteri non contiene 4+40; il formato si decide in D-MATNR-40.",
+  "reasoning": "I fatti: un solo rilievo Clean Core, la SELECT SINGLE su MARA (livello C, successore disponibile, quick fix ATC). La classe non chiama altre API SAP e le altre due funzioni sono logica di stringhe. Le fonti: I_PRODUCT è rilasciata (C1) e ProductType è verificato nel sorgente della vista. Il livello raggiungibile è A senza condizioni aperte (destinazione confermata): basta un SELECT su vista rilasciata. La strada è sullo stack perché il dato è un'anagrafica locale di S/4. Il rischio medio non viene dal rilievo ATC ma dal troncamento di 18 caratteri del numero materiale (MATNR di 40 in S/4HANA 2025): la chiave WMS ZNOVA_DOC_KEY con materiale di 18 caratteri taglia i numeri lunghi, e il comportamento con numeri oltre 18 caratteri non è verificato. Revisione dell'architetto (12/12/2026): confermato, livello A. La mappa MARA → I_Product è verificata e il piano è corretto; la lunghezza della chiave WMS non cambia il livello, ma il formato va deciso. Rettifica dopo la revisione: MATNR è CHAR 40 sul sistema (dominio letto): la chiave WMS di 22 posizioni (4+18) tronca i numeri oltre 18 caratteri; il dominio ZNOVA_DOC_KEY di 30 caratteri non contiene 4+40; il formato si decide in «Lunghezza del numero materiale e chiave a 30 caratteri».",
   "sap": [
     {
       "type": "NOTE",

@@ -6,7 +6,7 @@
   "effortWhy": "Report di 63 righe con una SELECT di testata e una SELECT su KONV dentro un ciclo; diventano due letture sulle viste di pricing e testata con la chiave SalesDocument al posto di KNUMV, una app abap2UI5 con due intervalli e un filtro; lo stato di rilascio delle viste di pricing è riletto (C1 RELEASED) e la scelta fra tasso di valore e tasso in importo si confronta con KONV.",
   "title": "Valori di condizione per ordine (KONV)",
   "functional": "Report del controllo di gestione vendite: per un insieme di ordini mostra i valori delle condizioni di prezzo di un tipo scelto (di default il prezzo di listino), con importo unitario e valore per posizione, nella valuta dell'ordine.",
-  "technical": "Report ZNOVA_SD_PRICING_REPORT di sola lettura. Legge gli ordini da VBAK e, per ogni ordine in un ciclo, le condizioni da KONV tramite il numero del documento condizioni, poi stampa con WRITE. Nessun chiamante statico; il driver di test lo richiama in modo dinamico.",
+  "technical": "Report ZNOVA_SD_PRICING_REPORT di sola lettura. Legge gli ordini da VBAK e, per ogni ordine in un ciclo, le condizioni da KONV tramite il numero del documento condizioni, poi stampa con WRITE. Nessun chiamante statico; il driver di test lo richiama in modo dinamico. Area funzionale: Vendite e distribuzione.",
   "asIs": {
     "why": "Il livello è C perché legge direttamente VBAK e KONV, tabelle standard non rilasciate; KONV è stata sostituita nel modello dati del pricing.",
     "findings": [
@@ -17,7 +17,7 @@
   "toBe": {
     "where": "Sullo stack, con le viste rilasciate PricingElement e I_SalesDocument.",
     "how": "Una SELECT con join sulle viste PricingElement e I_SalesDocument sostituisce la SELECT di testata e quella in un ciclo; la lista WRITE diventa una interfaccia nuova.",
-    "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud.",
+    "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
     "priority": "media",
     "prerequisites": [
       "Stato di rilascio delle viste PricingElement (riletto: C1 RELEASED)",
@@ -119,7 +119,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Le viste PricingElement e I_SalesDocument coprono tutti i campi letti da ZNOVA_SD_PRICING_REPORT e portano il report al livello A sullo stack."
+    "why": "Le viste PricingElement e I_SalesDocument coprono tutti i campi letti da ZNOVA_SD_PRICING_REPORT e portano il report al livello A sullo stack. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
   },
   "firstVsSecond": "Il livello B perderebbe: sostituisce solo le SELECT e lascia la lista WRITE fuori da ABAP Cloud, mentre le viste PricingElement permettono già il livello A; il side-by-side su SAP BTP perderebbe perché il pricing degli ordini vive in S/4 e andrebbe riletto da lì.",
   "reversal": "Se la semantica di KBETR non coincide con ConditionRateValue per i tassi in importo (dove esiste ConditionRateAmount), il livello A resta da confermare; se il package ABAP Cloud non viene approvato, si ripiega sul livello B.",

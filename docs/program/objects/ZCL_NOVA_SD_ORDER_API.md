@@ -139,6 +139,8 @@ Nessuna funzione standard identificata (app, transazione o processo verificati n
 
 D-WRITE-API (strategia per le scritture sui dati SAP) e D-ABAP-CLOUD-TARGET: l'unità entra in wave dopo queste decisioni.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Simulazione (TESTRUN): il business object non ha un parametro di test — per verificare: Provare a runtime MODIFY ENTITIES senza COMMIT ENTITIES e con ROLLBACK ENTITIES su un ordine di test.

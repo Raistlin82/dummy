@@ -6,7 +6,7 @@
   "unit": "ZNOVA_MM_GOODS_MVT_LIST",
   "title": "Lista movimenti merci di uno stabilimento",
   "functional": "Report del 2009 per l'audit di magazzino: elenca i movimenti merci di uno stabilimento (default 1000) per tipo movimento (default 101, entrata merci) negli ultimi N giorni (default 7), unendo testata (MKPF) e righe (MSEG) del documento materiale. Chi lo usa, quanto spesso e con quanti utenti non è noto (nessun chiamante, proprietario di business non letto, dati d'uso assenti). Impatto: è una lista di sola lettura; il cambio di tabelle non cambia il contenuto atteso, ma la lista WRITE non è un'interfaccia ABAP Cloud.",
-  "technical": "Oggetti: PROG ZNOVA_MM_GOODS_MVT_LIST. Dati e API SAP usati: MKPF, MSEG. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili.",
+  "technical": "Oggetti: PROG ZNOVA_MM_GOODS_MVT_LIST. Dati e API SAP usati: MKPF, MSEG. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili. Area funzionale: Acquisti e gestione materiali.",
   "asIs": {
     "why": "Oggi l'unità è al livello C: r.19 FROM mkpf AS h (Reading from DDIC database tables or DDIC table views is not recommended (successor available)); r.20 INNER JOIN mseg AS i ON i~mblnr = h~mblnr AND i~mjahr = h~mjahr (Reading from DDIC database tables or DDIC table views is not recommended (successor available)). Il livello è quello del rilievo peggiore.",
     "findings": [
@@ -17,7 +17,7 @@
   "toBe": {
     "where": "Sullo stack, a livello A, con I_MATERIALDOCUMENTHEADER_2 e I_MATERIALDOCUMENTITEM_2.",
     "how": "Sullo stack: JOIN fra I_MATERIALDOCUMENTHEADER_2 e I_MATERIALDOCUMENTITEM_2 su MaterialDocument e MaterialDocumentYear, con ORDER BY esplicito (risolve i rilievi non Clean Core sul WRITE nel LOOP). Interfaccia: PARAMETERS e WRITE non sono ABAP Cloud; l'obiettivo A richiede una nuova interfaccia secondo la decisione comune sui report classici (abap2UI5 per un report piccolo e interno, RAP con Fiori elements per le app di business); il livello lo misura l'ATC sul codice dell'app.",
-    "when": "Dopo le decisioni comuni da cui dipende (Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso.",
+    "when": "Dopo le decisioni comuni da cui dipende (Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
     "priority": "media",
     "prerequisites": [
       "Package ABAP Cloud di destinazione con language version «ABAP for Cloud Development»",
@@ -170,7 +170,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Livello A sullo stack: TABL MKPF → I_MATERIALDOCUMENTHEADER_2; TABL MSEG → I_MATERIALDOCUMENTITEM_2. Il livello B resta il ripiego ammesso on-premise."
+    "why": "Livello A sullo stack: TABL MKPF → I_MATERIALDOCUMENTHEADER_2; TABL MSEG → I_MATERIALDOCUMENTITEM_2. Il livello B resta il ripiego ammesso on-premise. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
   },
   "firstVsSecond": "Il livello A batte il livello B perché elimina la dipendenza da MKPF, MSEG con viste rilasciate (C1=RELEASED) e dà contratti stabili negli upgrade; il livello B lascia le letture non rilasciate o richiede un wrapper. Il totale e la posizione sono calcolati dai punteggi.",
   "reversal": "La classifica cambierebbe se la verifica di «Funzione SAP standard per la lista dei documenti materiale» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",

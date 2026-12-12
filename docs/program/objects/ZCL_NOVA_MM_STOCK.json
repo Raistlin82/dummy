@@ -6,7 +6,7 @@
   "unit": "ZCL_NOVA_MM_STOCK",
   "title": "Stock libero di uno stabilimento (Native SQL)",
   "functional": "Restituisce lo stock libero totale (somma LABST su MARD) di uno stabilimento. La classe implementa l'interfaccia ZIF_NOVA_MM_STOCK. Il commento del 2016 dice che la versione in ABAP SQL era «troppo lenta sul vecchio Oracle» e per questo c'è Native SQL: il sistema oggi è S/4HANA, con piattaforma database dedotta HANA (verifica diretta non riuscita). Chi la usa non è noto (nessun chiamante statico, proprietario di business non letto, dati d'uso assenti).",
-  "technical": "Oggetti: CLAS ZCL_NOVA_MM_STOCK, INTF ZIF_NOVA_MM_STOCK. Dati e API SAP usati: MARD. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili.",
+  "technical": "Oggetti: CLAS ZCL_NOVA_MM_STOCK, INTF ZIF_NOVA_MM_STOCK. Dati e API SAP usati: MARD. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili. Area funzionale: Acquisti e gestione materiali.",
   "asIs": {
     "why": "Oggi l'unità è al livello C: r.14 EXEC SQL. (Use of Native SQL). Il livello è quello del rilievo peggiore.",
     "findings": [
@@ -16,7 +16,7 @@
   "toBe": {
     "where": "Sullo stack, a livello A, con SELECT SUM( MatlWrhsStkQtyInMatlBaseUnit ) FROM I_MaterialStock_2 (destinazione confermata dalla revisione; resta da provare con un test il valore di InventoryStockType per il libero utilizzo).",
     "how": "Sullo stack: Native SQL sostituito da ABAP SQL su I_MaterialStock_2 con somma filtrata per stabilimento e tipo stock; il motivo storico (Oracle lento) non vale più sul sistema S/4HANA e va comunque verificato con una prova di tempi sul volume reale (ipotesi). L'interfaccia ZIF_NOVA_MM_STOCK non cambia e resta a livello A.",
-    "when": "Dopo le decisioni comuni da cui dipende (Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso.",
+    "when": "Dopo le decisioni comuni da cui dipende (Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa.",
     "priority": "media",
     "prerequisites": [
       "Package ABAP Cloud di destinazione con language version «ABAP for Cloud Development»",
@@ -169,7 +169,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Livello A sullo stack: EXEC SQL su TABL MARD → SELECT SUM( MatlWrhsStkQtyInMatlBaseUnit ) FROM I_MaterialStock_2. Destinazione confermata; da provare con un test: valore di InventoryStockType per il libero utilizzo. Il livello B resta il ripiego ammesso on-premise."
+    "why": "Livello A sullo stack: EXEC SQL su TABL MARD → SELECT SUM( MatlWrhsStkQtyInMatlBaseUnit ) FROM I_MaterialStock_2. Destinazione confermata; da provare con un test: valore di InventoryStockType per il libero utilizzo. Il livello B resta il ripiego ammesso on-premise. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
   },
   "firstVsSecond": "Il livello A batte il livello B perché elimina la dipendenza da MARD con viste rilasciate (C1=RELEASED) e dà contratti stabili negli upgrade; il livello B lascia le letture non rilasciate o richiede un wrapper. Il totale e la posizione sono calcolati dai punteggi.",
   "reversal": "La classifica cambierebbe se la verifica di «Valore di InventoryStockType per il libero utilizzo» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",

@@ -6,7 +6,7 @@
   "effortWhy": "Report di 38 righe con una SELECT SINGLE su tre campi, mappa interamente letta nel sorgente della vista; il layout del dynpro 100 non è leggibile con gli strumenti (lo strumento di lettura non legge i dynpro) e la schermata va rifatta come app: il margine alto copre il layout del dynpro e la verifica di una app standard.",
   "title": "Visualizzazione rapida di un ordine cliente (dynpro 100)",
   "functional": "Programma del call center per vedere in pochi secondi un ordine cliente: dato il numero mostra il cliente, il valore netto e la valuta. Non crea né modifica ordini, nonostante il nome.",
-  "technical": "Report ZNOVA_SD_ORDER_ENTRY con un dynpro (schermata 100: campi gv_vbeln, gv_kunnr, gv_netwr, gv_waerk letti nel report; layout non leggibile con gli strumenti). Un modulo di output legge VBAK con SELECT SINGLE (cliente, valore netto, valuta); un modulo di input gestisce i comandi di uscita. Solo lettura. Nessun chiamante statico e nessun richiamo dal driver di test.",
+  "technical": "Report ZNOVA_SD_ORDER_ENTRY con un dynpro (schermata 100: campi gv_vbeln, gv_kunnr, gv_netwr, gv_waerk letti nel report; layout non leggibile con gli strumenti). Un modulo di output legge VBAK con SELECT SINGLE (cliente, valore netto, valuta); un modulo di input gestisce i comandi di uscita. Solo lettura. Nessun chiamante statico e nessun richiamo dal driver di test. Area funzionale: Vendite e distribuzione.",
   "asIs": {
     "why": "Il livello è C perché legge direttamente VBAK, tabella standard non rilasciata, che ha il successore I_SALESDOCUMENT.",
     "findings": [
@@ -16,7 +16,7 @@
   "toBe": {
     "where": "Sullo stack, con la vista rilasciata I_SalesDocument.",
     "how": "La SELECT SINGLE passa a I_SalesDocument; il dynpro diventa una interfaccia nuova (abap2UI5 o app RAP).",
-    "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud.",
+    "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
     "priority": "bassa",
     "prerequisites": [
       "Lettura del layout del dynpro 100",
@@ -118,7 +118,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "I_SalesDocument copre i tre campi letti da ZNOVA_SD_ORDER_ENTRY e porta il report al livello A senza passare da SAP BTP."
+    "why": "I_SalesDocument copre i tre campi letti da ZNOVA_SD_ORDER_ENTRY e porta il report al livello A senza passare da SAP BTP. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
   },
   "firstVsSecond": "Il livello B perderebbe: cambia solo la SELECT e lascia il dynpro 100 fuori da ABAP Cloud, mentre I_SalesDocument già permette il livello A; il side-by-side su SAP BTP sposterebbe in un'altra piattaforma una schermata di sola lettura di VBAK.",
   "reversal": "Se un'app standard di visualizzazione ordine copre il bisogno del call center con parità verificata, si passa al ritorno allo standard e ZNOVA_SD_ORDER_ENTRY va al decommissioning; se il package ABAP Cloud non viene approvato, si ripiega sul livello B.",

@@ -6,7 +6,7 @@
   "effortWhy": "un solo controllo del Basis su un oggetto di configurazione non leggibile con gli strumenti dell'analisi; l'impegno è minimo ma il livello non è misurabile",
   "title": "Variante di controllo ATC Clean Core del programma",
   "functional": "Insieme di controlli di qualità (variante ATC) che il Basis ha preparato per misurare il livello Clean Core del codice Acme. Non è un'applicazione: è la regola con cui si misura tutto il resto.",
-  "technical": "Un oggetto di configurazione del sistema; non ha codice ABAP, non usa oggetti SAP. Il suo contenuto non si può leggere con gli strumenti dell'analisi, quindi è descritto solo dalla documentazione del Basis.",
+  "technical": "Un oggetto di configurazione del sistema; non ha codice ABAP, non usa oggetti SAP. Il suo contenuto non si può leggere con gli strumenti dell'analisi, quindi è descritto solo dalla documentazione del Basis. Area funzionale: Strumenti comuni (registro delle esecuzioni e tipi condivisi).",
   "asIs": {
     "why": "Non è stato possibile né leggerla né sottoporla al controllo di qualità, quindi per regola il suo livello è sconosciuto, non basso.",
     "findings": [
@@ -17,7 +17,7 @@
   "toBe": {
     "where": "Resta come configurazione del Basis, fuori dalle wave di refactoring.",
     "how": "Nessuna modifica di codice; il Basis conferma il contenuto e la tiene aggiornata con le note SAP.",
-    "when": "Dopo la decisione sugli strumenti della fase di prova.",
+    "when": "Dopo la decisione sugli strumenti della fase di prova. Attende la decisione comune «Strumenti di misura Nova e controllo di qualità» e resta fuori dalle wave automatiche finché non è decisa.",
     "priority": "bassa",
     "prerequisites": [
       "Conferma del contenuto della variante da parte del Basis",
@@ -112,8 +112,8 @@
     {
       "kind": "RETIRE",
       "applicable": true,
-      "summary": "Opzione RETIRE_AT_END di D-NOVA-TOOLS: non punteggiata; candidata alla verifica nel programma di decommissioning solo se il team Nova e il Basis la decidono.",
-      "why": "Opzione RETIRE_AT_END di D-NOVA-TOOLS: non punteggiata; candidata alla verifica nel programma di decommissioning solo se il team Nova e il Basis la decidono.",
+      "summary": "Opzione RETIRE_AT_END di «Strumenti di misura Nova e controllo di qualità»: non punteggiata; candidata alla verifica nel programma di decommissioning solo se il team Nova e il Basis la decidono.",
+      "why": "Opzione RETIRE_AT_END di «Strumenti di misura Nova e controllo di qualità»: non punteggiata; candidata alla verifica nel programma di decommissioning solo se il team Nova e il Basis la decidono.",
       "pros": [
         "nessun codice da adeguare",
         "riduce la superficie da mantenere"
@@ -128,7 +128,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "È configurazione senza codice: la scelta più semplice è tenerla così com'è, in attesa della decisione sugli strumenti della fase di prova (provvisoria, da confermare)."
+    "why": "È configurazione senza codice: la scelta più semplice è tenerla così com'è, in attesa della decisione sugli strumenti della fase di prova (provvisoria, da confermare). Attende la decisione comune «Strumenti di misura Nova e controllo di qualità» e resta fuori dalle wave automatiche finché non è decisa."
   },
   "firstVsSecond": "Tenerla batte le altre strade perché non c'è codice da migliorare e le altre non sono applicabili o non sono verificate; la scelta resta provvisoria perché il contenuto non è stato letto.",
   "reversal": "Cambierebbe se il Basis mostrasse che la variante differisce da quella documentata o se si decidesse di sostituirla con la variante standard SAP.",
@@ -152,9 +152,10 @@
       "why": "la descrizione del sistema indica ABAP_CLEAN_CORE_DEVELOPMENT per lo sviluppo: Z_CLEAN_CORE è la variante preparata dal Basis e la coincidenza dei finding non è verificata."
     }
   ],
-  "reasoning": "Fatti: (1) l'oggetto CHKV non è leggibile e non è eseguibile con l'ATC: nessuna misura del livello; (2) la sola descrizione è in la documentazione della variante (Basis) e nell'elenco varianti. La regola del programma è che Unknown sia un'evidenza mancante, mai un D, quindi il livello di partenza è Unknown. Il livello raggiungibile è A, ma da confermare: non usa API SAP in codice ABAP (nessun touchpoint) perché è configurazione, non un programma. Non c'è un refactoring da disegnare: la matrice non ha evidenze complete e dà caso da decidere con una persona, in attesa della decisione D-NOVA-TOOLS (resta come strumento del Basis, fuori dalle wave). Non è un caso singolo per un problema tecnico dell'oggetto, ma perché è configurazione del Basis e non c'è un'attività di sviluppo da portare avanti. Dopo la revisione dell'architetto: livello A da confermare (configurazione), piano confermato, caso singolo perché nessuno strumento del programma legge una variante ATC.",
+  "reasoning": "Fatti: (1) l'oggetto CHKV non è leggibile e non è eseguibile con l'ATC: nessuna misura del livello; (2) la sola descrizione è in la documentazione della variante (Basis) e nell'elenco varianti. La regola del programma è che Unknown sia un'evidenza mancante, mai un D, quindi il livello di partenza è Unknown. Il livello raggiungibile è A, ma da confermare: non usa API SAP in codice ABAP (nessun touchpoint) perché è configurazione, non un programma. Non c'è un refactoring da disegnare: la matrice non ha evidenze complete e dà caso da decidere con una persona, in attesa della decisione «Strumenti di misura Nova e controllo di qualità» (resta come strumento del Basis, fuori dalle wave). Non è un caso singolo per un problema tecnico dell'oggetto, ma perché è configurazione del Basis e non c'è un'attività di sviluppo da portare avanti. Dopo la revisione dell'architetto: livello A da confermare (configurazione), piano confermato, caso singolo perché nessuno strumento del programma legge una variante ATC.",
   "singleReason": "Resta un caso singolo: nessuno strumento del programma legge o misura una variante ATC, quindi neppure dopo la decisione sugli strumenti della fase di prova il programma la porta avanti da solo; la verifica è manuale del Basis.",
   "unverified": [
+    "Codice sorgente di questo oggetto: non letto, perché è configurazione senza codice leggibile; quanto scritto qui non si basa sul codice.",
     "Contenuto effettivo della variante: oggetto non leggibile.",
     "Stato delle note 3627152 e 3679781 sul sistema.",
     "Equivalenza con la variante SAP ABAP_CLEAN_CORE_DEVELOPMENT."

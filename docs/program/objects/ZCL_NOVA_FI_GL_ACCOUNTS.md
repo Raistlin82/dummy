@@ -129,6 +129,8 @@ Nessuna funzione standard identificata: nessuna app verificata che sostituisca u
 
 Dipende solo da **D-ABAP-CLOUD-TARGET** (aperta): entra in wave dopo di essa (primo passo meccanico: quick fix ATC). Non è un caso singolo.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - sy-langu nel package ABAP Cloud: se non ammesso, serve un'API rilasciata per la lingua (non letta: ipotesi); lo dirà l'ATC sul package di destinazione.

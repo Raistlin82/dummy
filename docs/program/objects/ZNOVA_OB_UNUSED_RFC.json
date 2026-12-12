@@ -6,7 +6,7 @@
   "effortWhy": "Nessuna stima di refactoring: candidato al decommissioning (nome e contesto indicano un'interfaccia superata; i chiamanti RFC esterni non sono visibili). La verifica d'uso e il ritiro appartengono al programma di decommissioning e non sono stimati qui.",
   "title": "Stock libero per l'interfaccia del vecchio WMS (destinazione RFC ACME_WMS_OLD)",
   "functional": "Restituiva lo stock libero di un materiale in un plant per l'interfaccia del vecchio sistema di magazzino. Il nome dell'oggetto suggerisce che non è più usato, ma il codice non lo dichiara.",
-  "technical": "Un gruppo di funzioni con un solo modulo di 50 righe che somma la quantità libera dalla tabella di magazzino MARD. Pensato per essere chiamato da fuori: i chiamanti esterni non si vedono.",
+  "technical": "Un gruppo di funzioni con un solo modulo di 50 righe che somma la quantità libera dalla tabella di magazzino MARD. Pensato per essere chiamato da fuori: i chiamanti esterni non si vedono. Area funzionale: Codice obsoleto.",
   "asIs": {
     "why": "Legge la tabella di magazzino SAP non rilasciata; il successore indicato non contiene le quantità, ma esiste una vista di stock rilasciata.",
     "findings": [
@@ -17,7 +17,7 @@
   "toBe": {
     "where": "Ritiro (da verificare): nessun livello obiettivo.",
     "how": "Elencare i chiamanti esterni, verificare l'uso, poi quarantena e ritiro; se usato, lettura dalla vista di stock rilasciata dietro un servizio concordato.",
-    "when": "Con il programma di ritiro.",
+    "when": "Con il programma di ritiro. Attende le decisioni comuni «Interfacce RFC usate da sistemi esterni», «Lunghezza del numero materiale e chiave a 30 caratteri» e va in una wave dopo di esse. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche.",
     "priority": "media",
     "prerequisites": [
       "Decisione sul trattamento degli oggetti obsoleti",
@@ -75,7 +75,7 @@
         },
         "DEPENDENCIES": {
           "score": 2,
-          "source": "Fatto: dipende da D-RFC-INTERFACES e D-OBSOLETE-DECOM e dall'unità ZNOVA_MATNR18 (tipo di 18 caratteri)."
+          "source": "Fatto: dipende da «Interfacce RFC usate da sistemi esterni» e «Ritiro del codice obsoleto e dei correttivi una tantum» e dall'unità ZNOVA_MATNR18 (tipo di 18 caratteri)."
         },
         "SUSTAINABILITY": {
           "score": 4,
@@ -130,7 +130,7 @@
   ],
   "recommendation": {
     "kind": "RETIRE",
-    "why": "Il nome e il contesto (vecchio WMS) indicano un'interfaccia superata, ma il ritiro va confermato con i dati d'uso e l'elenco dei chiamanti esterni."
+    "why": "Il nome e il contesto (vecchio WMS) indicano un'interfaccia superata, ma il ritiro va confermato con i dati d'uso e l'elenco dei chiamanti esterni. Attende le decisioni comuni «Interfacce RFC usate da sistemi esterni», «Lunghezza del numero materiale e chiave a 30 caratteri» e va in una wave dopo di esse. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche."
   },
   "firstVsSecond": "Il ritiro è raccomandato (senza punteggio) con prudenza: adeguare significherebbe progettare un servizio rilasciato con un consumer sconosciuto, con rischio alto.",
   "reversal": "Cambierebbe se si trovasse un chiamante esterno attivo: allora si concorda un servizio rilasciato basato sulla vista di stock.",
@@ -160,7 +160,7 @@
       "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto."
     }
   ],
-  "reasoning": "Fatti: (1) un solo finding Clean Core (lettura di MARD, C) con successore I_PRODUCTSTORAGELOCATIONBASIC che però non ha quantità: per la quantità serve I_MaterialStock_2 (letto); (2) il segnale di non uso è debole: il nome («unused») e il package; il sorgente dice «Stock for the old WMS interface (RFC destination ACME_WMS_OLD)», non che sia dismessa; (3) è un modulo pensato per l'RFC: i consumer esterni non compaiono nel where-used statico (D-RFC-INTERFACES). Strada ritiro, candidata alla verifica nel decommissioning, che deve controllare uso e consumer (SM59, SMGW, log RFC: non letti); senza ulteriori prove la scelta è debole. Un eventuale adeguamento sarebbe una lettura da I_MaterialStock_2 dietro un'interfaccia concordata con il consumer, con il materiale di 18 caratteri da riguardare. Dopo la revisione dell'architetto: ritiro confermato, candidata al decommissioning, senza punteggio e senza impegno di refactoring. Correzione della mappa dei campi letta sul sistema (vedi la rettifica nel dossier).",
+  "reasoning": "Fatti: (1) un solo finding Clean Core (lettura di MARD, C) con successore I_PRODUCTSTORAGELOCATIONBASIC che però non ha quantità: per la quantità serve I_MaterialStock_2 (letto); (2) il segnale di non uso è debole: il nome («unused») e il package; il sorgente dice «Stock for the old WMS interface (RFC destination ACME_WMS_OLD)», non che sia dismessa; (3) è un modulo pensato per l'RFC: i consumer esterni non compaiono nel where-used statico («Interfacce RFC usate da sistemi esterni»). Strada ritiro, candidata alla verifica nel decommissioning, che deve controllare uso e consumer (SM59, SMGW, log RFC: non letti); senza ulteriori prove la scelta è debole. Un eventuale adeguamento sarebbe una lettura da I_MaterialStock_2 dietro un'interfaccia concordata con il consumer, con il materiale di 18 caratteri da riguardare. Dopo la revisione dell'architetto: ritiro confermato, candidata al decommissioning, senza punteggio e senza impegno di refactoring. Correzione della mappa dei campi letta sul sistema (vedi la rettifica nel dossier).",
   "unverified": [
     "Uso reale: dati d'uso non letti.",
     "Chiamanti esterni dell'interfaccia RFC.",

@@ -6,7 +6,7 @@
   "effortWhy": "Nessuna stima di refactoring: candidato al decommissioning (segnale di non uso debole: solo la data del 2003). La verifica d'uso e il ritiro appartengono al programma di decommissioning e non sono stimati qui.",
   "title": "Elenco degli ordini con stato testata mancante (strumento di supporto 2003)",
   "functional": "Strumento di supporto del 2003: elenca gli ordini di una data il cui stato testata risulta vuoto, per far intervenire il supporto. Non modifica nulla.",
-  "technical": "Un report di 22 righe che unisce due tabelle SAP (documenti di vendita e stati) e stampa le righe trovate.",
+  "technical": "Un report di 22 righe che unisce due tabelle SAP (documenti di vendita e stati) e stampa le righe trovate. Area funzionale: Codice obsoleto.",
   "asIs": {
     "why": "Legge due tabelle SAP non rilasciate; per la prima esiste una vista successore, la seconda è sostituita dall'integrazione degli stati nel documento di vendita.",
     "findings": [
@@ -18,7 +18,7 @@
   "toBe": {
     "where": "Ritiro (da verificare): nessun livello obiettivo.",
     "how": "Verifica d'uso; se non usato quarantena e ritiro; se usato, lettura dello stato dalla vista documento di vendita rilasciata.",
-    "when": "Con il programma di ritiro.",
+    "when": "Con il programma di ritiro. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche.",
     "priority": "bassa",
     "prerequisites": [
       "Decisione sul trattamento degli oggetti obsoleti",
@@ -74,7 +74,7 @@
         },
         "DEPENDENCIES": {
           "score": 3,
-          "source": "Fatto: richiede D-OBSOLETE-DECOM e (ipotesi) un package ABAP Cloud e una UI."
+          "source": "Fatto: richiede «Ritiro del codice obsoleto e dei correttivi una tantum» e (ipotesi) un package ABAP Cloud e una UI."
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -129,7 +129,7 @@
   ],
   "recommendation": {
     "kind": "RETIRE",
-    "why": "Uno strumento del 2003 su una tabella di stato che in S/4HANA è cambiata difficilmente serve ancora; il ritiro va confermato con i dati d'uso perché il segnale è debole."
+    "why": "Uno strumento del 2003 su una tabella di stato che in S/4HANA è cambiata difficilmente serve ancora; il ritiro va confermato con i dati d'uso perché il segnale è debole. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche."
   },
   "firstVsSecond": "Il ritiro è raccomandato (senza punteggio) con prudenza: riscrivere la lettura è facile, ma la logica stessa va ripensata perché la tabella degli stati è cambiata.",
   "reversal": "Cambierebbe se i dati d'uso mostrassero esecuzioni recenti: allora si riscrive con la vista documento di vendita e si controlla la logica dello stato.",

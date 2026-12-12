@@ -6,7 +6,7 @@
   "effortWhy": "Nessuna stima di refactoring: candidato al decommissioning (segnale di non uso debole: solo la data del 2002). La verifica d'uso e il ritiro appartengono al programma di decommissioning e non sono stimati qui.",
   "title": "Controllo dei vecchi numeri materiale del catalogo 2002",
   "functional": "Controllava la corrispondenza dei vecchi numeri materiale (prefisso ACM più numero) con il campo del vecchio numero in anagrafica, per il catalogo del 2002. Un controllo di supporto, non un processo.",
-  "technical": "Un report di 27 righe che legge due campi di MARA, li confronta e stampa le differenze. Nessuna scrittura.",
+  "technical": "Un report di 27 righe che legge due campi di MARA, li confronta e stampa le differenze. Nessuna scrittura. Area funzionale: Codice obsoleto.",
   "asIs": {
     "why": "Legge la tabella dei materiali SAP non rilasciata; esiste una vista successore e una correzione automatica. Segnale di non uso debole: solo la data del 2002.",
     "findings": [
@@ -17,7 +17,7 @@
   "toBe": {
     "where": "Ritiro (da verificare): nessun livello obiettivo.",
     "how": "Verifica d'uso; se non usato quarantena e ritiro; se usato, lettura dalla vista prodotto rilasciata.",
-    "when": "Con il programma di ritiro.",
+    "when": "Con il programma di ritiro. Attende la decisione comune «Lunghezza del numero materiale e chiave a 30 caratteri» e va in una wave dopo di essa. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche.",
     "priority": "bassa",
     "prerequisites": [
       "Decisione sul trattamento degli oggetti obsoleti",
@@ -75,7 +75,7 @@
         },
         "DEPENDENCIES": {
           "score": 3,
-          "source": "Fatto: richiede la decisione D-OBSOLETE-DECOM e (ipotesi) un package ABAP Cloud e una UI."
+          "source": "Fatto: richiede la decisione «Ritiro del codice obsoleto e dei correttivi una tantum» e (ipotesi) un package ABAP Cloud e una UI."
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -130,7 +130,7 @@
   ],
   "recommendation": {
     "kind": "RETIRE",
-    "why": "Un controllo per un catalogo del 2002 difficilmente serve oggi; il ritiro va però confermato con i dati d'uso perché il segnale è debole."
+    "why": "Un controllo per un catalogo del 2002 difficilmente serve oggi; il ritiro va però confermato con i dati d'uso perché il segnale è debole. Attende la decisione comune «Lunghezza del numero materiale e chiave a 30 caratteri» e va in una wave dopo di essa. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche."
   },
   "firstVsSecond": "Il ritiro è raccomandato (senza punteggio) ma con prudenza: l'adeguamento sarebbe a basso costo (un quick fix) e diventa preferibile se l'uso fosse confermato.",
   "reversal": "Cambierebbe se i dati d'uso mostrassero esecuzioni recenti: allora basta il quick fix sulla vista prodotto e una nuova uscita al posto della lista.",
@@ -154,7 +154,7 @@
       "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto."
     }
   ],
-  "reasoning": "Fatti: (1) un solo finding Clean Core (lettura di MARA, C) con successore I_PRODUCT e quick fix; (2) il segnale di non uso è debole: solo l'intestazione del 2002, il nome e il package; il sorgente non dichiara dismissione; (3) il controllo (catalogo 2002 con prefisso ACM) ha senso solo per un catalogo che oggi non sembra esistere, ma non è letto; (4) usa numeri materiale di 18 caratteri. La sostituzione con I_PRODUCT è banale ma non ha senso se il report non serve. Strada ritiro, candidata alla verifica d'uso nel decommissioning; senza ulteriori prove la scelta è debole e la decisione D-OBSOLETE-DECOM ammette di trattarla come caso da decidere con una persona. Dopo la revisione dell'architetto: ritiro confermato, candidata al decommissioning, senza punteggio e senza impegno di refactoring. Correzione della mappa dei campi letta sul sistema (vedi la rettifica nel dossier).",
+  "reasoning": "Fatti: (1) un solo finding Clean Core (lettura di MARA, C) con successore I_PRODUCT e quick fix; (2) il segnale di non uso è debole: solo l'intestazione del 2002, il nome e il package; il sorgente non dichiara dismissione; (3) il controllo (catalogo 2002 con prefisso ACM) ha senso solo per un catalogo che oggi non sembra esistere, ma non è letto; (4) usa numeri materiale di 18 caratteri. La sostituzione con I_PRODUCT è banale ma non ha senso se il report non serve. Strada ritiro, candidata alla verifica d'uso nel decommissioning; senza ulteriori prove la scelta è debole e la decisione «Ritiro del codice obsoleto e dei correttivi una tantum» ammette di trattarla come caso da decidere con una persona. Dopo la revisione dell'architetto: ritiro confermato, candidata al decommissioning, senza punteggio e senza impegno di refactoring. Correzione della mappa dei campi letta sul sistema (vedi la rettifica nel dossier).",
   "unverified": [
     "Uso reale: dati d'uso non letti.",
     "Se il catalogo 2002 esiste ancora."

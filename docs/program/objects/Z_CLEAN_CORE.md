@@ -117,6 +117,8 @@ Contro:
 
 D-NOVA-TOOLS (strumenti del pilota Nova e controllo ATC): le unità Z_CLEAN_CORE, ZNOVA_USAGE_JOB, ZNOVA_PILOT_PREFLIGHT non entrano nelle wave automatiche; raccomandazione: fuori dalle wave finché dura il pilota, Z_CLEAN_CORE resta configurazione del Basis. Caso singolo per motivo tecnico: oggetto di configurazione non leggibile con gli strumenti del passo.
 
+Collegamento alle decisioni comuni: questa unità attende «Strumenti di misura Nova e controllo di qualità»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Oggetto CHKV non letto (tipo non supportato da SAPRead) e ATC non eseguibile: contenuto effettivo e elenco dei check non verificati rispetto a la descrizione della variante ATC. — Il Basis esporta o mostra la variante da SCI/ADT; oppure un secondo ricercatore la legge con uno strumento che supporti CHKV.

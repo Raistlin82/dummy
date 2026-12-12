@@ -6,7 +6,7 @@
   "effortWhy": "classe di 30 righe già sul modello rilasciato: nessuna riscrittura, solo un test unitario, la language version e il trasporto",
   "title": "Lettura delle registrazioni contabili da vista rilasciata",
   "functional": "Restituisce le prime 100 registrazioni (documento, tipo, data) di una società e di un esercizio da una vista rilasciata.",
-  "technical": "Una classe con una SELECT su I_JournalEntry, vista rilasciata (C1). Nessun rilievo ATC Clean Core.",
+  "technical": "Una classe con una SELECT su I_JournalEntry, vista rilasciata (C1). Nessun rilievo ATC Clean Core. Area funzionale: Finanza e contabilità.",
   "asIs": {
     "why": "Il codice legge solo una vista rilasciata: non c'è nulla da correggere.",
     "findings": []
@@ -14,10 +14,10 @@
   "toBe": {
     "where": "Già sullo stack, a livello A: la classe legge solo la vista rilasciata I_JournalEntry.",
     "how": "Nessun cambio al codice, che legge già I_JournalEntry: si aggiunge il test unitario mancante, si legge la language version e si porta la classe nel package ABAP Cloud.",
-    "when": "In wave dopo la chiusura delle decisioni comuni D-ABAP-CLOUD-TARGET, ancora aperte.",
+    "when": "In wave dopo la chiusura delle decisioni comuni «Dove si riscrive il codice che arriva al livello A», ancora aperte.",
     "priority": "bassa",
     "prerequisites": [
-      "Package cloud approvato (D-ABAP-CLOUD-TARGET)"
+      "Package cloud approvato («Dove si riscrive il codice che arriva al livello A»)"
     ]
   },
   "approaches": [
@@ -54,7 +54,7 @@
         },
         "DEPENDENCIES": {
           "score": 4,
-          "source": "Ipotesi: language version e package ABAP Cloud non letti (D-ABAP-CLOUD-TARGET aperta)."
+          "source": "Ipotesi: language version e package ABAP Cloud non letti («Dove si riscrive il codice che arriva al livello A» aperta)."
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -114,7 +114,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "La classe legge solo una vista rilasciata e non ha rilievi, quindi resta sullo stack con il solo lavoro di test e di spostamento nel package."
+    "why": "La classe legge solo una vista rilasciata e non ha rilievi, quindi resta sullo stack con il solo lavoro di test e di spostamento nel package. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
   },
   "firstVsSecond": "Non c'è nulla da correggere nel codice: ogni altra strada aggiungerebbe lavoro a una classe già al livello A.",
   "reversal": "Se la lettura della language version mostra che la classe non è compatibile con ABAP for Cloud Development, serve un intervento che oggi non è previsto.",
@@ -144,7 +144,7 @@
     "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
     "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
     "Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.",
-    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).",
+    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione «Dove si riscrive il codice che arriva al livello A», aperta).",
     "Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.",
     "Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
   ],

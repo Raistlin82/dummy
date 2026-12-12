@@ -6,7 +6,7 @@
   "effortWhy": "tre passi: due correzioni di poche righe (r.221 della classe, r.14 del report) e la rilettura ATC di una classe di 285 righe mai analizzata; l'alto copre rilievi nuovi sui richiami dinamici",
   "title": "Strumento della fase di prova: job periodici che generano uso per SCMON/SUSG",
   "functional": "Strumento tecnico della fase di prova: pianifica ogni giorno i job che eseguono 47 passi di prova sui programmi di vendite, magazzino e contabilità, per far comparire uso nel monitor di SAP. Non serve a un processo di business.",
-  "technical": "Due report e una classe. Il primo apre e pianifica i job con le funzioni classiche JOB_OPEN e JOB_CLOSE; il secondo chiama la classe, che esegue in modo dinamico report, funzioni e metodi con il nome in una variabile. La classe ha un errore di sintassi alla riga 221.",
+  "technical": "Due report e una classe. Il primo apre e pianifica i job con le funzioni classiche JOB_OPEN e JOB_CLOSE; il secondo chiama la classe, che esegue in modo dinamico report, funzioni e metodi con il nome in una variabile. La classe ha un errore di sintassi alla riga 221. Area funzionale: Strumenti del pilota Nova.",
   "asIs": {
     "why": "Il controllo di qualità non riesce ad analizzare la classe per l'errore di sintassi, quindi il suo livello non è noto; i report usano funzioni classiche con successore e chiamano un altro programma.",
     "findings": [
@@ -18,7 +18,7 @@
   "toBe": {
     "where": "Sullo stack a livello B (provvisorio), fuori dalle wave.",
     "how": "Correggere la riga 221 (campo di tipo carattere per il programma da lanciare) e il tipo di P_DAYS (BTCPDAY), poi rilanciare il controllo di qualità; il passaggio ad A è stato esaminato e scartato per questa unità.",
-    "when": "Dopo la decisione D-NOVA-TOOLS; correzione meccanica, non automatica.",
+    "when": "Dopo la decisione «Strumenti di misura Nova e controllo di qualità»; correzione meccanica, non automatica.",
     "priority": "bassa",
     "prerequisites": [
       "Decisione sugli strumenti della fase di prova",
@@ -60,7 +60,7 @@
         },
         "DEPENDENCIES": {
           "score": 3,
-          "source": "Fatto: dipende dalla decisione D-NOVA-TOOLS (resta o si ritira a fine fase di prova); lo scenario CLEAN richiede oggetti ZNOVA_CC_* che non esistono."
+          "source": "Fatto: dipende dalla decisione «Strumenti di misura Nova e controllo di qualità» (resta o si ritira a fine fase di prova); lo scenario CLEAN richiede oggetti ZNOVA_CC_* che non esistono."
         },
         "SUSTAINABILITY": {
           "score": 2,
@@ -105,7 +105,7 @@
         },
         "DEPENDENCIES": {
           "score": 2,
-          "source": "Fatto: richiede la decisione D-NOVA-TOOLS e (ipotesi) un package ABAP Cloud (D-ABAP-CLOUD-TARGET non elenca questa unità)."
+          "source": "Fatto: richiede la decisione «Strumenti di misura Nova e controllo di qualità» e (ipotesi) un package ABAP Cloud («Dove si riscrive il codice che arriva al livello A» non elenca questa unità)."
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -160,8 +160,8 @@
     {
       "kind": "RETIRE",
       "applicable": true,
-      "summary": "Opzione RETIRE_AT_END di D-NOVA-TOOLS: non punteggiata; da verificare nel programma di decommissioning se il team Nova decide così.",
-      "why": "Opzione RETIRE_AT_END di D-NOVA-TOOLS: non punteggiata; da verificare nel programma di decommissioning se il team Nova decide così.",
+      "summary": "Opzione RETIRE_AT_END di «Strumenti di misura Nova e controllo di qualità»: non punteggiata; da verificare nel programma di decommissioning se il team Nova decide così.",
+      "why": "Opzione RETIRE_AT_END di «Strumenti di misura Nova e controllo di qualità»: non punteggiata; da verificare nel programma di decommissioning se il team Nova decide così.",
       "pros": [
         "nessun codice da adeguare",
         "riduce la superficie da mantenere"
@@ -176,7 +176,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Il livello B è il livello più alto per lo scopo dello strumento e basta una correzione piccola; il livello A cambierebbe lo scopo (da confermare con la rilettura ATC)."
+    "why": "Il livello B è il livello più alto per lo scopo dello strumento e basta una correzione piccola; il livello A cambierebbe lo scopo (da confermare con la rilettura ATC). Attende la decisione comune «Strumenti di misura Nova e controllo di qualità» e resta fuori dalle wave automatiche finché non è decisa."
   },
   "firstVsSecond": "Il livello B batte il livello A perché richiede una correzione puntuale invece di riscrivere la classe e i report, per uno strumento temporaneo il cui scopo è eseguire oggetti classici.",
   "reversal": "Cambierebbe se la decisione sugli strumenti della fase di prova li ritirasse a fine fase di prova (ritiro), se si volesse un livello A uniforme (riscrittura con application job) o se la rilettura dopo la correzione mostrasse rilievi più gravi.",
@@ -218,7 +218,7 @@
       "why": "Sostiene il ripiego al livello B on-premise (A preferito, B ammesso)."
     }
   ],
-  "reasoning": "Fatti: (1) la classe ha un syntax error (r.221) e l'ATC non può analizzarla: i due finding prio 1 sono dovuti all'errore, non a una prova di assenza di API, quindi evidenza incompleta e livello Unknown, non D (regola del programma e le ipotesi del programma); (2) il peggior livello noto dell'unità è B (JOB_OPEN, JOB_CLOSE e SUBMIT statico: prio 3 = B); (3) JOB_OPEN/JOB_CLOSE hanno API_STATE C1 NOT_TO_BE_RELEASED con successore CL_APJ_RT_API e il dataset li dà C con successore A: conflitto con l'ATC (B), dichiarato e non risolto; (4) il driver esegue dinamicamente SUBMIT, CALL FUNCTION e CREATE OBJECT su quarantasette oggetti classici ZNOVA*: sono il suo scopo, e non sono ABAP Cloud (ipotesi, non letta alla fonte). Ne segue: la matrice non ha una riga con evidenze complete → caso da decidere con una persona; dopo la correzione della sintassi si rilegge con l'ATC. Il livello raggiungibile provvisorio è B (ripiego ammesso on-premise), da confermare; A non è escluso (CL_APJ_RT_API esiste) ma la riscrittura con passi statici non è stata esaminata ed è in contrasto con lo scopo dello strumento. Non è un candidato al ritiro dal codice letto: nessun segnale di non uso (l'assenza di chiamanti statici è normale per report lanciati a mano o da job, e il driver chiama 47 passi dinamicamente); se lo strumento si ritira a fine fase di prova è la decisione D-NOVA-TOOLS, non un'evidenza di questa analisi. Dopo la revisione dell'architetto: livello B da confermare; il tipo di PRDDAYS è letto (NUMC 3) e la sintassi del report è pulita; CL_APJ_RT_API richiede un job template e non schedula un SUBMIT, quindi A non è raggiungibile senza cambiare lo scopo; non è più un caso singolo: dipende solo da D-NOVA-TOOLS e da una correzione meccanica.",
+  "reasoning": "Fatti: (1) la classe ha un syntax error (r.221) e l'ATC non può analizzarla: i due finding prio 1 sono dovuti all'errore, non a una prova di assenza di API, quindi evidenza incompleta e livello Unknown, non D (regola del programma e le ipotesi del programma); (2) il peggior livello noto dell'unità è B (JOB_OPEN, JOB_CLOSE e SUBMIT statico: prio 3 = B); (3) JOB_OPEN/JOB_CLOSE hanno API_STATE C1 NOT_TO_BE_RELEASED con successore CL_APJ_RT_API e il dataset li dà C con successore A: conflitto con l'ATC (B), dichiarato e non risolto; (4) il driver esegue dinamicamente SUBMIT, CALL FUNCTION e CREATE OBJECT su quarantasette oggetti classici ZNOVA*: sono il suo scopo, e non sono ABAP Cloud (ipotesi, non letta alla fonte). Ne segue: la matrice non ha una riga con evidenze complete → caso da decidere con una persona; dopo la correzione della sintassi si rilegge con l'ATC. Il livello raggiungibile provvisorio è B (ripiego ammesso on-premise), da confermare; A non è escluso (CL_APJ_RT_API esiste) ma la riscrittura con passi statici non è stata esaminata ed è in contrasto con lo scopo dello strumento. Non è un candidato al ritiro dal codice letto: nessun segnale di non uso (l'assenza di chiamanti statici è normale per report lanciati a mano o da job, e il driver chiama 47 passi dinamicamente); se lo strumento si ritira a fine fase di prova è la decisione «Strumenti di misura Nova e controllo di qualità», non un'evidenza di questa analisi. Dopo la revisione dell'architetto: livello B da confermare; il tipo di PRDDAYS è letto (NUMC 3) e la sintassi del report è pulita; CL_APJ_RT_API richiede un job template e non schedula un SUBMIT, quindi A non è raggiungibile senza cambiare lo scopo; non è più un caso singolo: dipende solo da «Strumenti di misura Nova e controllo di qualità» e da una correzione meccanica.",
   "unverified": [
     "Livello vero della classe del driver: l'errore di sintassi impedisce il controllo.",
     "Conflitto fra il controllo di qualità (B) e il repository SAP (C) su JOB_OPEN e JOB_CLOSE.",

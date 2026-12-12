@@ -6,7 +6,7 @@
   "effortWhy": "due SELECT di una classe di 26 righe con mappa campi verificata sulla DDLS letta; resta da provare su dati reali la distinzione aperta o compensata",
   "title": "Partite aperte e compensate di un cliente",
   "functional": "Fornisce le partite aperte e le compensate (dall'anno precedente) di un cliente in una società.",
-  "technical": "Una classe che implementa ZIF_NOVA_FI_ITEMS con due SELECT su BSID e BSAD, che sono viste di compatibilità non rilasciate.",
+  "technical": "Una classe che implementa ZIF_NOVA_FI_ITEMS con due SELECT su BSID e BSAD, che sono viste di compatibilità non rilasciate. Area funzionale: Finanza e contabilità.",
   "asIs": {
     "why": "Le due letture usano BSID e BSAD, che l'ATC segnala come API interna (C); l'interfaccia, invece, non ha rilievi.",
     "findings": [
@@ -17,10 +17,10 @@
   "toBe": {
     "where": "Sullo stack, con la vista rilasciata I_OperationalAcctgDocItem.",
     "how": "Le due SELECT su BSID e BSAD diventano SELECT su I_OperationalAcctgDocItem, distinte dal documento di compensazione; l'interfaccia della classe non cambia e la classe passa nel package ABAP Cloud.",
-    "when": "In wave dopo la chiusura delle decisioni comuni D-ABAP-CLOUD-TARGET, ancora aperte.",
+    "when": "In wave dopo la chiusura delle decisioni comuni «Dove si riscrive il codice che arriva al livello A», ancora aperte.",
     "priority": "media",
     "prerequisites": [
-      "Package cloud approvato (D-ABAP-CLOUD-TARGET)",
+      "Package cloud approvato («Dove si riscrive il codice che arriva al livello A»)",
       "Un cliente di prova su S4Q con partite aperte e compensate nell'ultimo biennio"
     ]
   },
@@ -58,7 +58,7 @@
         },
         "DEPENDENCIES": {
           "score": 4,
-          "source": "Fatto: richiede il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta); nessun'altra dipendenza."
+          "source": "Fatto: richiede il package ABAP Cloud («Dove si riscrive il codice che arriva al livello A», aperta); nessun'altra dipendenza."
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -118,7 +118,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "La vista rilasciata copre le due letture e l'interfaccia non cambia, quindi il livello A è raggiungibile sullo stack; la confidenza è media per la semantica aperto/compensato da provare."
+    "why": "La vista rilasciata copre le due letture e l'interfaccia non cambia, quindi il livello A è raggiungibile sullo stack; la confidenza è media per la semantica aperto/compensato da provare. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
   },
   "firstVsSecond": "Il side-by-side su SAP BTP ricostruirebbe fuori da S/4 una lettura di dati locali per una classe di servizio; il livello B non è dimostrato perché BSID e BSAD non sono un'API classica documentata.",
   "reversal": "Se il confronto con i dati reali mostra che la vista non distingue come oggi le partite aperte da quelle compensate, la SELECT va rivista prima del passaggio; se il package ABAP Cloud non fosse approvato, resterebbe il livello attuale.",
@@ -176,7 +176,7 @@
     "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
     "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
     "Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.",
-    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).",
+    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione «Dove si riscrive il codice che arriva al livello A», aperta).",
     "Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.",
     "Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
   ],

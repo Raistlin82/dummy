@@ -6,7 +6,7 @@
   "effortWhy": "Nessuna stima di refactoring: candidato al decommissioning (correttivo una tantum del 2014 dichiarato dal sorgente). La verifica d'uso e il ritiro appartengono al programma di decommissioning e non sono stimati qui.",
   "title": "Correzione una tantum della condizione di trasporto (marzo 2014)",
   "functional": "Correggeva una volta sola, nel 2014, la condizione di trasporto di alcuni documenti dopo un caricamento prezzi errato (ticket 2014-0311). Il codice stesso dice che è un intervento una tantum.",
-  "technical": "Un report di 21 righe che aggiorna direttamente la tabella delle condizioni KONV con un UPDATE. Nessun chiamante noto.",
+  "technical": "Un report di 21 righe che aggiorna direttamente la tabella delle condizioni KONV con un UPDATE. Nessun chiamante noto. Area funzionale: Codice obsoleto.",
   "asIs": {
     "why": "Scrive direttamente in una tabella SAP, cosa non ammessa nel codice moderno: per questo il controllo di qualità lo classifica al livello più basso.",
     "findings": [
@@ -18,7 +18,7 @@
   "toBe": {
     "where": "Ritiro: nessun livello obiettivo.",
     "how": "Verifica d'uso, quarantena e ritiro del report; nessuna riscrittura.",
-    "when": "Con il programma di ritiro.",
+    "when": "Con il programma di ritiro. Attende la decisione comune «Come si sostituiscono le scritture dirette sui dati SAP» e va in una wave dopo di essa. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche.",
     "priority": "media",
     "prerequisites": [
       "Decisione sul trattamento degli oggetti obsoleti",
@@ -76,7 +76,7 @@
         },
         "DEPENDENCIES": {
           "score": 2,
-          "source": "Fatto: dipende dalla decisione D-WRITE-API (scritture dirette) e da D-OBSOLETE-DECOM."
+          "source": "Fatto: dipende dalla decisione «Come si sostituiscono le scritture dirette sui dati SAP» (scritture dirette) e da «Ritiro del codice obsoleto e dei correttivi una tantum»."
         },
         "SUSTAINABILITY": {
           "score": 3,
@@ -131,7 +131,7 @@
   ],
   "recommendation": {
     "kind": "RETIRE",
-    "why": "È un correttivo dichiarato una tantum e non esiste un modo rilasciato verificato per scrivere il dato: il ritiro è l'unica strada ragionevole."
+    "why": "È un correttivo dichiarato una tantum e non esiste un modo rilasciato verificato per scrivere il dato: il ritiro è l'unica strada ragionevole. Attende la decisione comune «Come si sostituiscono le scritture dirette sui dati SAP» e va in una wave dopo di essa. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche."
   },
   "firstVsSecond": "Il ritiro è raccomandato (senza punteggio): riscrivere con una scrittura rilasciata costerebbe moltissimo, con esito non verificato, per un intervento dichiarato una tantum.",
   "reversal": "Cambierebbe se i dati d'uso mostrassero esecuzioni ricorrenti e se la lettura della BDEF mostrasse un'azione rilasciata per modificare la condizione.",
@@ -161,7 +161,7 @@
       "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto."
     }
   ],
-  "reasoning": "Fatti: (1) il commento dichiara «One-off» per la correzione dopo il caricamento prezzi errato di marzo 2014 (ticket 2014-0311): segnale di non uso dichiarato, non prova; (2) l'ATC dà D (prio 1) per UPDATE su KONV (r.16), la sintassi non ha errori; (3) nessun successore di scrittura per KONV-KBETR è stato letto; (4) nessun chiamante statico (normale nel perimetro, non è un segnale). Con un livello D senza strada di adeguamento verificata, e un correttivo dichiarato una tantum, la matrice dà il ritiro come strada primaria: ritiro, candidata alla verifica nel programma di decommissioning (decisioni D-OBSOLETE-DECOM e D-WRITE-API: la seconda raccomanda il ritiro per i correttivi una tantum). Il livello A con scrittura rilasciata resta un'alternativa solo se l'uso fosse confermato. Dopo la revisione dell'architetto: ritiro confermato, candidata al decommissioning, senza punteggio e senza impegno di refactoring. Correzione della mappa dei campi letta sul sistema (vedi la rettifica nel dossier).",
+  "reasoning": "Fatti: (1) il commento dichiara «One-off» per la correzione dopo il caricamento prezzi errato di marzo 2014 (ticket 2014-0311): segnale di non uso dichiarato, non prova; (2) l'ATC dà D (prio 1) per UPDATE su KONV (r.16), la sintassi non ha errori; (3) nessun successore di scrittura per KONV-KBETR è stato letto; (4) nessun chiamante statico (normale nel perimetro, non è un segnale). Con un livello D senza strada di adeguamento verificata, e un correttivo dichiarato una tantum, la matrice dà il ritiro come strada primaria: ritiro, candidata alla verifica nel programma di decommissioning (decisioni «Ritiro del codice obsoleto e dei correttivi una tantum» e «Come si sostituiscono le scritture dirette sui dati SAP»: la seconda raccomanda il ritiro per i correttivi una tantum). Il livello A con scrittura rilasciata resta un'alternativa solo se l'uso fosse confermato. Dopo la revisione dell'architetto: ritiro confermato, candidata al decommissioning, senza punteggio e senza impegno di refactoring. Correzione della mappa dei campi letta sul sistema (vedi la rettifica nel dossier).",
   "unverified": [
     "Uso reale: dati d'uso non letti.",
     "Esistenza di un successore di scrittura per il valore della condizione.",

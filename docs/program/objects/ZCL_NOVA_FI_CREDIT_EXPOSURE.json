@@ -6,7 +6,7 @@
   "effortWhy": "metodo di circa 20 righe e una tabella; limite ed esposizione hanno viste rilasciate lette, restano la mappatura delle categorie di esposizione e del cliente e la scelta del credit management in uso: confidenza bassa",
   "title": "Credito libero di un cliente",
   "functional": "Calcola il credito ancora disponibile di un cliente in un'area di controllo crediti (limite meno esposizione).",
-  "technical": "Una classe con un metodo che legge KNKK (limite, crediti, impegni) e restituisce la differenza. Nessun chiamante statico.",
+  "technical": "Una classe con un metodo che legge KNKK (limite, crediti, impegni) e restituisce la differenza. Nessun chiamante statico. Area funzionale: Finanza e contabilità.",
   "asIs": {
     "why": "La classe legge una tabella del credit management classico che SAP non rilascia (C1 NOT_RELEASED): è livello C.",
     "findings": [
@@ -16,12 +16,12 @@
   "toBe": {
     "where": "Sullo stack, con le viste rilasciate di SAP Credit Management.",
     "how": "Il limite si legge da I_CreditManagementAccount e l'esposizione da I_CreditExposureItem (importo per categoria di esposizione); la classe passa nel package ABAP Cloud.",
-    "when": "In wave dopo la chiusura delle decisioni comuni D-KNKK-CREDIT e D-ABAP-CLOUD-TARGET, ancora aperte.",
+    "when": "In wave dopo la chiusura delle decisioni comuni «Da dove si legge il dato di credito dei clienti» e «Dove si riscrive il codice che arriva al livello A», ancora aperte.",
     "priority": "media",
     "prerequisites": [
       "Conferma del Finance su quale credit management è in uso (KNKK classico o SAP Credit Management)",
       "Tabella di conversione cliente → business partner e area di controllo crediti → credit segment (configurazione non letta)",
-      "Package cloud approvato (D-ABAP-CLOUD-TARGET)"
+      "Package cloud approvato («Dove si riscrive il codice che arriva al livello A»)"
     ]
   },
   "approaches": [
@@ -58,7 +58,7 @@
         },
         "DEPENDENCIES": {
           "score": 2,
-          "source": "Fatto: dipende da D-KNKK-CREDIT (aperta), da D-ABAP-CLOUD-TARGET e dalla configurazione UKM non letta."
+          "source": "Fatto: dipende da «Da dove si legge il dato di credito dei clienti» (aperta), da «Dove si riscrive il codice che arriva al livello A» e dalla configurazione UKM non letta."
         },
         "SUSTAINABILITY": {
           "score": 4,
@@ -118,7 +118,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Per il limite esiste un successore rilasciato, quindi il livello A è raggiungibile sullo stack; la confidenza è bassa: l'esposizione ha una vista rilasciata (I_CreditExposureItem), ma la mappatura delle categorie e del cliente e il credit management in uso non sono verificati."
+    "why": "Per il limite esiste un successore rilasciato, quindi il livello A è raggiungibile sullo stack; la confidenza è bassa: l'esposizione ha una vista rilasciata (I_CreditExposureItem), ma la mappatura delle categorie e del cliente e il credit management in uso non sono verificati. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Da dove si legge il dato di credito dei clienti» e va in una wave dopo di esse."
   },
   "firstVsSecond": "Il side-by-side su SAP BTP aggiungerebbe una piattaforma per un dato di credito che resta in S/4. Il livello B non è dimostrato: la tabella letta oggi non è un'API classica documentata.",
   "reversal": "Se la scelta comune sul credito fosse di tenere la tabella classica come eccezione a tempo, servirebbe un wrapper con scadenza invece del passaggio alle viste. Se le categorie di esposizione non corrispondono a SKFOR e SSOBL, la strada resta provvisoria.",
@@ -130,7 +130,7 @@
       "releaseState": "",
       "successor": "",
       "says": "Il ricercatore indica queste note per KNKK (successore SAP Credit Management, UKM). Nessun testo letto; nella terza tornata nessuna evidenza specifica su KNKK.",
-      "why": "Il credit management classico (KNKK) è sostituito da SAP Credit Management: la fonte del dato di credito è una scelta comune (D-KNKK-CREDIT).",
+      "why": "Il credit management classico (KNKK) è sostituito da SAP Credit Management: la fonte del dato di credito è una scelta comune («Da dove si legge il dato di credito dei clienti»).",
       "date": "2026-12-12"
     },
     {
@@ -168,7 +168,7 @@
     "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
     "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
     "Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.",
-    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).",
+    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione «Dove si riscrive il codice che arriva al livello A», aperta).",
     "Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.",
     "Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
   ],

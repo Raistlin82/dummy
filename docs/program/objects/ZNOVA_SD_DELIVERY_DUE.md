@@ -181,6 +181,8 @@ Per ZNOVA_SD_DELIVERY_DUE non è stata confermata alcuna app standard che dia la
 
 **D-CLASSIC-REPORT-UI** (interfaccia di arrivo di WRITE e schermata di selezione) e **D-ABAP-CLOUD-TARGET** (package e language version). Nessuna API di scrittura e nessun successore mancante: l'unità entra nelle wave dopo queste due decisioni, non è un caso singolo.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Il limite UP TO 1000 ROWS senza ORDER BY su VBAP (r.18) può escludere posizioni aperte: l'effetto reale dipende dai volumi del plant (non letti).

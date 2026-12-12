@@ -6,7 +6,7 @@
   "effortWhy": "Report di 21 righe più un include di 36: la lettura passa a I_BillingDocument con elementi verificati; la scrittura di ZUONR dopo la creazione non ha API rilasciata (il campo è di sola lettura nel business object), quindi si progetta la determinazione alla creazione della fattura con un punto di estensione rilasciato o con il customizing del tipo di fattura, entrambi da verificare; l'intervallo resta largo e la confidenza bassa per questo.",
   "title": "Assegnazione del numero sulle fatture del giorno",
   "functional": "Report di fatturazione che assegna alle fatture del giorno senza riferimento il numero di assegnazione (organizzazione commerciale più numero della fattura) e, a richiesta, lo scrive direttamente sulle fatture già contabilizzate. Lo usa chi gestisce la fatturazione clienti; lanciato a mano o da job dopo la fatturazione del giorno.",
-  "technical": "Report ZNOVA_SD_BILLING_RUN con include ZNOVA_SD_BILLING_RUN_F01. Legge VBRK con SELECT * e scrive VBRK-ZUONR con UPDATE diretto e COMMIT WORK. Nessun controllo di autorizzazione nel sorgente, interfaccia con schermata di selezione e WRITE. Nessun chiamante statico; il driver di test lo richiama in modo dinamico.",
+  "technical": "Report ZNOVA_SD_BILLING_RUN con include ZNOVA_SD_BILLING_RUN_F01. Legge VBRK con SELECT * e scrive VBRK-ZUONR con UPDATE diretto e COMMIT WORK. Nessun controllo di autorizzazione nel sorgente, interfaccia con schermata di selezione e WRITE. Nessun chiamante statico; il driver di test lo richiama in modo dinamico. Area funzionale: Vendite e distribuzione.",
   "asIs": {
     "why": "Il livello è D perché il report aggiorna con UPDATE diretto una tabella standard (VBRK): l'ATC lo vieta a ogni livello. La lettura con SELECT * è un livello C.",
     "findings": [
@@ -17,7 +17,7 @@
   "toBe": {
     "where": "Sullo stack, con API rilasciate: lettura da I_BillingDocument e assegnazione di ZUONR alla creazione della fattura con un punto di estensione rilasciato o con il customizing del tipo di fattura (da verificare).",
     "how": "La SELECT passa a I_BillingDocument; l'UPDATE su VBRK-ZUONR sparisce e il valore (organizzazione commerciale più numero fattura) si determina alla creazione della fattura; la lista WRITE diventa una interfaccia nuova di sola consultazione.",
-    "when": "Dopo la ricerca del punto di estensione o dell'opzione standard con SD, e dopo le decisioni comuni sulle scritture, sulla interfaccia dei report e sul package ABAP Cloud.",
+    "when": "Dopo la ricerca del punto di estensione o dell'opzione standard con SD, e dopo le decisioni comuni sulle scritture, sulla interfaccia dei report e sul package ABAP Cloud. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
     "priority": "media",
     "prerequisites": [
       "Verifica con SD e FI del punto di estensione rilasciato della fatturazione o dell'opzione standard del tipo di fattura per assegnare ZUONR alla creazione",
@@ -119,7 +119,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "È l'unica strada che porta ZNOVA_SD_BILLING_RUN al livello A con API rilasciate; resta da confermare perché la scrittura di ZUONR dopo la creazione non ha API rilasciata e la strada dipende da un punto di estensione alla creazione non ancora verificato."
+    "why": "È l'unica strada che porta ZNOVA_SD_BILLING_RUN al livello A con API rilasciate; resta da confermare perché la scrittura di ZUONR dopo la creazione non ha API rilasciata e la strada dipende da un punto di estensione alla creazione non ancora verificato. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
   },
   "firstVsSecond": "Il side-by-side su SAP BTP perderebbe: i dati di VBRK sono locali a S/4, e non esiste una API rilasciata di scrittura di ZUONR da esporre; sullo stack almeno la lettura ha già il successore I_BillingDocument.",
   "reversal": "Se non esiste un punto di estensione rilasciato alla creazione e l'opzione standard del tipo di fattura non basta, la strada sullo stack cade: resterebbero il formato di assegnazione dello standard accettato dal business, lo spostamento del riferimento sulla riga contabile con la modifica di I_JournalEntryTP (non equivalente: cambia BSEG e non VBRK) o il ritiro di ZNOVA_SD_BILLING_RUN verificato dal decommissioning.",

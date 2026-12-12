@@ -127,6 +127,8 @@ Nessuna funzione standard identificata (app, transazione o processo verificati n
 
 D-ABAP-CLOUD-TARGET: l'unità entra in wave dopo la scelta del package ABAP Cloud di destinazione e della language version; nessun'altra decisione comune.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Semantica di ConditionInactiveReason rispetto a KINAK e copertura delle condizioni di testata (KPOSN 000000) con la vista di testata — per verificare: Verificare in ADT sul sistema e coprire con un test unitario su un ordine reale prima di chiudere il livello A.

@@ -179,6 +179,8 @@ Per ZNOVA_SD_OUTPUT_MONITOR il ricercatore non ha trovato l'app standard «Manag
 
 **D-CLASSIC-REPORT-UI** (interfaccia di arrivo della lista WRITE). **D-ABAP-CLOUD-TARGET** (package e language version). Non è più un caso singolo: dopo la revisione l'unità aspetta soltanto le scelte comuni.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Successore di NAST: la classe CL_APOC_OUTPUT_REQUEST_API (C1 RELEASED) è letta nella revisione; I_OutputRequest e API_OUTPUT_REQUEST_SRV non sono rilasciati.

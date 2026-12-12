@@ -135,6 +135,8 @@ Nessuna funzione standard identificata: le app «Display Credit Exposure», «Di
 
 Dipende da **D-KNKK-CREDIT** (fonte del dato di credito: KNKK o SAP Credit Management; unità: questa e ZNOVA_SD_CREDIT_CHECK) e da **D-ABAP-CLOUD-TARGET**, entrambe aperte. Entra in wave dopo di esse; non è un caso singolo.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Da dove si legge il dato di credito dei clienti»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Categorie di esposizione per crediti (SKFOR) e impegni speciali (SSOBL): customizing non letto; mappatura cliente → business partner e area → segmento non letta.

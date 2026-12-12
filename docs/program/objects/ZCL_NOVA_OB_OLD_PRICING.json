@@ -6,7 +6,7 @@
   "effortWhy": "Nessuna stima di refactoring: candidato al decommissioning (sostituita nel 2017, dichiarato dal sorgente; la copertura della classe sostitutiva è da confermare). La verifica d'uso e il ritiro appartengono al programma di decommissioning e non sono stimati qui.",
   "title": "Vecchio calcolo del sovrapprezzo di trasporto (sostituito nel 2017)",
   "functional": "Calcolava il sovrapprezzo di trasporto di un ordine sommando le condizioni di tipo ZFRA e ZFRB. Il commento dice che dal 2017 è sostituita da un'altra classe.",
-  "technical": "Una classe di 19 righe con un solo metodo che legge la tabella delle condizioni (KONV). Nessun chiamante noto.",
+  "technical": "Una classe di 19 righe con un solo metodo che legge la tabella delle condizioni (KONV). Nessun chiamante noto. Area funzionale: Codice obsoleto.",
   "asIs": {
     "why": "Legge una tabella prezzi SAP non rilasciata, per cui il controllo di qualità la classifica a livello C; ma è dichiarata sostituita da anni.",
     "findings": [
@@ -17,7 +17,7 @@
   "toBe": {
     "where": "Ritiro: nessun livello obiettivo.",
     "how": "Verifica d'uso e di copertura della classe sostitutiva, poi quarantena e ritiro.",
-    "when": "Con il programma di ritiro.",
+    "when": "Con il programma di ritiro. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche.",
     "priority": "bassa",
     "prerequisites": [
       "Decisione sul trattamento degli oggetti obsoleti",
@@ -74,7 +74,7 @@
         },
         "DEPENDENCIES": {
           "score": 3,
-          "source": "Fatto: richiede decisione D-OBSOLETE-DECOM e un package ABAP Cloud (ipotesi)."
+          "source": "Fatto: richiede decisione «Ritiro del codice obsoleto e dei correttivi una tantum» e un package ABAP Cloud (ipotesi)."
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -129,7 +129,7 @@
   ],
   "recommendation": {
     "kind": "RETIRE",
-    "why": "Il codice dichiara di essere stato sostituito nel 2017: il ritiro costa meno di adeguarla."
+    "why": "Il codice dichiara di essere stato sostituito nel 2017: il ritiro costa meno di adeguarla. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche."
   },
   "firstVsSecond": "Il ritiro è raccomandato (senza punteggio) perché la classe è dichiarata sostituita; l'adeguamento è una sola lettura da cambiare ma manterrebbe in vita codice inutile.",
   "reversal": "Cambierebbe se i dati d'uso mostrassero chiamate recenti o se la classe sostitutiva non coprisse ZFRA e ZFRB: allora si adegua con la vista rilasciata.",

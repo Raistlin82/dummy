@@ -6,7 +6,7 @@
   "unit": "ZCL_NOVA_MM_PURCHASING",
   "title": "Ordini d'acquisto aperti per fornitore",
   "functional": "Servizio per gli acquisti: data una lista di fornitori restituisce numero, fornitore e data degli ordini d'acquisto (BSTYP = 'F') non cancellati (LOEKZ vuoto). Chi la usa e quando non è noto (nessun chiamante statico, proprietario di business non letto, dati d'uso assenti). Impatto: il filtro «aperto» è espresso solo come «non cancellato»; non verifica consegne residue o stato: se serve il significato di «aperto» va definito con gli acquisti.",
-  "technical": "Oggetti: CLAS ZCL_NOVA_MM_PURCHASING. Dati e API SAP usati: EKKO. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili.",
+  "technical": "Oggetti: CLAS ZCL_NOVA_MM_PURCHASING. Dati e API SAP usati: EKKO. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili. Area funzionale: Acquisti e gestione materiali.",
   "asIs": {
     "why": "Oggi l'unità è al livello C: r.23 FROM ekko (Reading from DDIC database tables or DDIC table views is not recommended (successor available)). Il livello è quello del rilievo peggiore.",
     "findings": [
@@ -16,7 +16,7 @@
   "toBe": {
     "where": "Sullo stack, a livello A, con I_PURCHASEORDERAPI01 (destinazione confermata dalla revisione: il filtro per categoria è già nella vista I_PURCHASEORDERAPI01).",
     "how": "Sullo stack: SELECT da I_PURCHASEORDERAPI01 con IN o JOIN al posto di FOR ALL ENTRIES, e controllo esplicito della lista fornitori vuota. Il significato di «aperto» e il filtro BSTYP vanno confermati con gli acquisti prima di eliminare la condizione.",
-    "when": "Dopo le decisioni comuni da cui dipende (Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso.",
+    "when": "Dopo le decisioni comuni da cui dipende (Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa.",
     "priority": "media",
     "prerequisites": [
       "Package ABAP Cloud di destinazione con language version «ABAP for Cloud Development»",
@@ -168,7 +168,7 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Livello A sullo stack: TABL EKKO → I_PURCHASEORDERAPI01. Destinazione confermata: il filtro per categoria documento è già nella vista. Il livello B resta il ripiego ammesso on-premise."
+    "why": "Livello A sullo stack: TABL EKKO → I_PURCHASEORDERAPI01. Destinazione confermata: il filtro per categoria documento è già nella vista. Il livello B resta il ripiego ammesso on-premise. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
   },
   "firstVsSecond": "Il livello A batte il livello B perché elimina la dipendenza da EKKO con viste rilasciate (C1=RELEASED) e dà contratti stabili negli upgrade; il livello B lascia le letture non rilasciate o richiede un wrapper. Il totale e la posizione sono calcolati dai punteggi.",
   "reversal": "La classifica cambierebbe se la verifica di «Filtro per categoria documento BSTYP nella vista I_PURCHASEORDERAPI01» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",

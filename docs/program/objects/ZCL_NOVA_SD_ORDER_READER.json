@@ -6,7 +6,7 @@
   "effortWhy": "Somma dei passi del piano: passo 1 0.25–0.5, passo 2 0.25–0.5. 1 passi di codice e 1 organizzativi; confidenza alta.",
   "title": "Posizioni d'ordine lette da vista rilasciata",
   "functional": "Restituisce le posizioni di un ordine di vendita (documento, posizione, materiale) leggendole dalla vista rilasciata I_SalesDocumentItem. Nel package è il modello di lettura corretto, a cui l'estimate rimanda per ZCL_NOVA_SD_ORDER_DAO.\n\nChi la usa: nessun chiamante statico (where-used); consumer non verificati. Quando: non letto. Impatti: nessun intervento previsto.",
-  "technical": "Oggetti: CLAS ZCL_NOVA_SD_ORDER_READER. Letta: I_SalesDocumentItem (salesdocument, salesdocumentitem, material ORDER BY salesdocumentitem). Nessuna scrittura. Nessuna dipendenza da altri oggetti Z. Nessun chiamante statico (where-used statico).",
+  "technical": "Oggetti: CLAS ZCL_NOVA_SD_ORDER_READER. Letta: I_SalesDocumentItem (salesdocument, salesdocumentitem, material ORDER BY salesdocumentitem). Nessuna scrittura. Nessuna dipendenza da altri oggetti Z. Nessun chiamante statico (where-used statico). Area funzionale: Vendite e distribuzione.",
   "asIs": {
     "why": "La classe legge solo da una vista rilasciata e l'ATC non ha finding: è già al livello A.",
     "findings": [
@@ -16,7 +16,7 @@
   "toBe": {
     "where": "Sullo stack",
     "how": "Nessun cambiamento.",
-    "when": "Wave automatica (nessuna decisione comune da attendere)",
+    "when": "Wave automatica (nessuna decisione comune da attendere) Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa.",
     "priority": "bassa",
     "prerequisites": []
   },
@@ -46,7 +46,7 @@
         },
         "DEPENDENCIES": {
           "score": 4,
-          "source": "nessun prerequisito; la prova dell'A in un package cloud dipende da D-ABAP-CLOUD-TARGET"
+          "source": "nessun prerequisito; la prova dell'A in un package cloud dipende da «Dove si riscrive il codice che arriva al livello A»"
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -62,7 +62,7 @@
         "Vista con contratto pubblico"
       ],
       "cons": [
-        "Nessun prerequisito; la prova dell'A in un package cloud dipende da D-ABAP-CLOUD-TARGET",
+        "Nessun prerequisito; la prova dell'A in un package cloud dipende da «Dove si riscrive il codice che arriva al livello A»",
         "Nessuna modifica = nessun rischio"
       ],
       "effort": "Nessun lavoro",
@@ -121,7 +121,7 @@
   "reversal": "La classifica cambierebbe se la verifica di «Prova dell'A in un package con language version ABAP for Cloud Development» desse esito negativo, o se la decisione comune (nessuna, caso singolo) fosse presa in modo diverso.",
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "Mantenere il livello A: Nessun intervento: classe già A."
+    "why": "Mantenere il livello A: Nessun intervento: classe già A. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
   },
   "sap": [
     {
@@ -149,7 +149,7 @@
       "why": "Motiva il livello A senza finding e l'uso della classe come modello per ZCL_NOVA_SD_ORDER_DAO."
     }
   ],
-  "reasoning": "Fatti: la classe legge solo I_SalesDocumentItem; l'ATC non dà nessun finding Clean Core.\n\nDalle fonti: I_SalesDocumentItem è RELEASED (C0 e C1). La regola del livello (nessun finding = A) vale perché la variante Z_CLEAN_CORE è una copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core (descrizione della variante ATC).\n\nConclusione: livello A già raggiunto, strada mantenimento a livello A, nessun intervento. Resta da dimostrare l'A in un package con language version ABAP for Cloud Development solo se la decisione D-ABAP-CLOUD-TARGET lo richiederà (invariante 6: l'ATC senza finding non basta come prova senza il package di destinazione).",
+  "reasoning": "Fatti: la classe legge solo I_SalesDocumentItem; l'ATC non dà nessun finding Clean Core.\n\nDalle fonti: I_SalesDocumentItem è RELEASED (C0 e C1). La regola del livello (nessun finding = A) vale perché la variante Z_CLEAN_CORE è una copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core (descrizione della variante ATC).\n\nConclusione: livello A già raggiunto, strada mantenimento a livello A, nessun intervento. Resta da dimostrare l'A in un package con language version ABAP for Cloud Development solo se la decisione «Dove si riscrive il codice che arriva al livello A» lo richiederà (invariante 6: l'ATC senza finding non basta come prova senza il package di destinazione).",
   "unverified": [
     "Prova dell'A in un package con language version ABAP for Cloud Development",
     "Chiamanti dinamici/esterni: non verificati.",

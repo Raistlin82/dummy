@@ -120,6 +120,8 @@ Nessuna funzione standard identificata (app, transazione o processo verificati n
 
 D-ABAP-CLOUD-TARGET: l'unità entra in wave dopo la scelta del package ABAP Cloud di destinazione e della language version.
 
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A»; va in una wave dopo di esse.
+
 ## Dubbi
 
 - Scelta fra I_SDDocumentProcessFlow (documenti diretti) e I_SDDocumentMultiLevelProcFlow (tutti i livelli) per ottenere lo stesso risultato della SELECT su VBFA con VBELV = ordine — per verificare: Confrontare il risultato delle due viste con la SELECT attuale su un ordine reale prima della riscrittura.
