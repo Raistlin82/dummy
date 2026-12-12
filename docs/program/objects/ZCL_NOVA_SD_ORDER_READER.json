@@ -1,0 +1,518 @@
+{
+  "unit": "ZCL_NOVA_SD_ORDER_READER",
+  "effortLowPd": 0.5,
+  "effortHighPd": 1,
+  "confidence": "alta",
+  "effortWhy": "Somma dei passi del piano: passo 1 0.25–0.5, passo 2 0.25–0.5. 1 passi di codice e 1 organizzativi; confidenza alta.",
+  "title": "Posizioni d'ordine lette da vista rilasciata",
+  "functional": "Restituisce le posizioni di un ordine di vendita (documento, posizione, materiale) leggendole dalla vista rilasciata I_SalesDocumentItem. Nel package è il modello di lettura corretto, a cui l'estimate rimanda per ZCL_NOVA_SD_ORDER_DAO.\n\nChi la usa: nessun chiamante statico (where-used); consumer non verificati. Quando: non letto. Impatti: nessun intervento previsto.",
+  "technical": "Oggetti: CLAS ZCL_NOVA_SD_ORDER_READER. Letta: I_SalesDocumentItem (salesdocument, salesdocumentitem, material ORDER BY salesdocumentitem). Nessuna scrittura. Nessuna dipendenza da altri oggetti Z. Nessun chiamante statico (where-used statico). Area funzionale: Vendite e distribuzione.",
+  "asIs": {
+    "why": "La classe legge solo da una vista rilasciata e l'ATC non ha finding: è già al livello A.",
+    "findings": [
+      "Nessun finding Clean Core."
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack",
+    "how": "Nessun cambiamento.",
+    "when": "Wave automatica (nessuna decisione comune da attendere) Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa.",
+    "priority": "bassa",
+    "prerequisites": []
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "name": "mantenimento a livello A",
+      "applicable": true,
+      "summary": "Nessun intervento: classe già A.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "ATC senza finding Clean Core; I_SalesDocumentItem RELEASED (API_STATE)"
+        },
+        "EFFORT": {
+          "score": 5,
+          "source": "nessun lavoro sul codice: ZCL_NOVA_SD_ORDER_READER legge già la vista rilasciata I_SalesDocumentItem"
+        },
+        "RISK": {
+          "score": 5,
+          "source": "nessuna modifica = nessun rischio"
+        },
+        "BUSINESS": {
+          "score": 5,
+          "source": "nessun impatto: il comportamento di ZCL_NOVA_SD_ORDER_READER non cambia"
+        },
+        "DEPENDENCIES": {
+          "score": 4,
+          "source": "nessun prerequisito; la prova dell'A in un package cloud dipende da «Dove si riscrive il codice che arriva al livello A»"
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "vista con contratto pubblico"
+        },
+        "COST": {
+          "score": 5,
+          "source": "costo minimo: nessuna modifica al codice di ZCL_NOVA_SD_ORDER_READER, solo passi di verifica"
+        }
+      },
+      "pros": [
+        "ATC senza finding Clean Core; I_SalesDocumentItem RELEASED (API_STATE)",
+        "Vista con contratto pubblico"
+      ],
+      "cons": [
+        "Nessun prerequisito; la prova dell'A in un package cloud dipende da «Dove si riscrive il codice che arriva al livello A»",
+        "Nessuna modifica = nessun rischio"
+      ],
+      "effort": "Nessun lavoro",
+      "risk": "Nessuna modifica = nessun rischio"
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "level": "A",
+      "name": "BTP",
+      "applicable": false,
+      "summary": "Non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack).",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "ipotesi: il codice nuovo nascerebbe su BTP con API rilasciate, ma la lettura delle posizioni di ZCL_NOVA_SD_ORDER_READER resterebbe appoggiato a dati locali S/4"
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "ipotesi: richiede un progetto BTP, una destinazione verso S4H e servizi rilasciati che in questa simulazione non esistono (estimate, riga side-by-side)"
+        },
+        "RISK": {
+          "score": 2,
+          "source": "ipotesi: latenza e consistenza fra due sistemi per un accesso che oggi è locale"
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "ipotesi: nessun requisito indipendente (utenti non SAP, ciclo di rilascio autonomo) letto per ZCL_NOVA_SD_ORDER_READER"
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "ipotesi: destinazione verso S4H, sottoscrizione BTP e API rilasciate da verificare (non lette)"
+        },
+        "SUSTAINABILITY": {
+          "score": 3,
+          "source": "ipotesi: dipende dal ciclo di rilascio delle API usate"
+        },
+        "COST": {
+          "score": 1,
+          "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
+        }
+      },
+      "why": "Per ZCL_NOVA_SD_ORDER_READER (legge I_SALESDOCUMENTITEM): non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack)."
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Nessuna funzione standard identificata per ZCL_NOVA_SD_ORDER_READER: il ricercatore non ha confermato nessuna app (ricerca fino alla settima tornata); senza funzione verificata la strada non si punteggia."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZCL_NOVA_SD_ORDER_READER (dati d'uso SCMON/SUSG non attivi; l'assenza di chiamanti statici non è un segnale); candidata alla verifica nel programma di decommissioning solo con prove d'uso nullo. Nessun punteggio."
+    }
+  ],
+  "firstVsSecond": "«Mantenere il livello A» precede «Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)»: Nessun intervento: classe già A. Ha punteggio migliore su livello clean core raggiunto, impegno, rischio, impatto sul business, dipendenze e prerequisiti, sostenibilità negli upgrade, costo; i punteggi senza fonte letta sono ipotesi da confermare.",
+  "reversal": "La classifica cambierebbe se la verifica di «Prova dell'A in un package con language version ABAP for Cloud Development» desse esito negativo, o se la decisione comune (nessuna, caso singolo) fosse presa in modo diverso.",
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Mantenere il livello A: Nessun intervento: classe già A. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
+  },
+  "sap": [
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
+      "says": "Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+      "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza."
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "says": "Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job.",
+      "why": "Dà la scala dei livelli usata per le opzioni A e B dell'unità."
+    },
+    {
+      "type": "CR",
+      "ref": "API Release State del sistema S4H, DDLS I_SALESDOCUMENTITEM",
+      "says": "API_STATE sistema S4H, 12/12/2026; DDLS letto (contratto PUBLIC_LOCAL_API). nessun finding ATC Clean Core",
+      "why": "Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_ORDER_READER: decide il livello di partenza e la sostituzione."
+    },
+    {
+      "type": "API_HUB",
+      "ref": "I_SalesDocumentItem (vista CDS rilasciata, SD-SLS), API Release State del sistema S4H",
+      "says": "La vista è rilasciata con contratto pubblico (DDLS letto: PUBLIC_LOCAL_API).",
+      "why": "Motiva il livello A senza finding e l'uso della classe come modello per ZCL_NOVA_SD_ORDER_DAO."
+    }
+  ],
+  "reasoning": "Fatti: la classe legge solo I_SalesDocumentItem; l'ATC non dà nessun finding Clean Core.\n\nDalle fonti: I_SalesDocumentItem è RELEASED (C0 e C1). La regola del livello (nessun finding = A) vale perché la variante Z_CLEAN_CORE è una copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core (descrizione della variante ATC).\n\nConclusione: livello A già raggiunto, strada mantenimento a livello A, nessun intervento. Resta da dimostrare l'A in un package con language version ABAP for Cloud Development solo se la decisione «Dove si riscrive il codice che arriva al livello A» lo richiederà (invariante 6: l'ATC senza finding non basta come prova senza il package di destinazione).",
+  "unverified": [
+    "Prova dell'A in un package con language version ABAP for Cloud Development",
+    "Chiamanti dinamici/esterni: non verificati.",
+    "Stato della nota 3627152 sul sistema e release esatta del dataset: non letti."
+  ],
+  "sources": [
+    "ATC",
+    "CR",
+    "SOURCE",
+    "RELATIONS",
+    "ESTIMATE",
+    "RESEARCH"
+  ],
+  "solution": {
+    "code": {
+      "text": "- CLAS ZCL_NOVA_SD_ORDER_READER (28 righe lette): tipo ty_item (salesdocument, salesdocumentitem, material) e il metodo get_items.\n- Tabelle SAP: Letta: I_SalesDocumentItem (salesdocument, salesdocumentitem, material ORDER BY salesdocumentitem). Nessuna scrittura.\n- Chiamate: Nessuna chiamata a funzioni o classi SAP.\n- Dipendenze: Nessuna dipendenza da altri oggetti Z.\n- Chiamanti: Nessun chiamante statico (where-used statico).",
+      "lines": 28,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "DDLS I_SALESDOCUMENTITEM",
+        "kind": "DDLS",
+        "how": "SELECT di tre campi per documento",
+        "releaseState": "RELEASED (C0=RELEASED; C1=RELEASED; C2=NOT_RELEASED)",
+        "successor": "—",
+        "source": "Stato di rilascio letto sul sistema S4H e Cloudification Repository, 12/12/2026",
+        "note": "nessun finding ATC Clean Core"
+      }
+    ],
+    "replacements": [],
+    "technique": [
+      "Nessuna modifica: la classe è già al livello A."
+    ],
+    "fieldMap": [],
+    "atc": [],
+    "objectFindings": [],
+    "sap": [
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
+        "releaseState": "",
+        "successor": "",
+        "says": "Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+        "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "releaseState": "",
+        "successor": "",
+        "says": "Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job.",
+        "why": "Dà la scala dei livelli usata per le opzioni A e B dell'unità.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "API Release State del sistema S4H, DDLS I_SALESDOCUMENTITEM",
+        "releaseState": "RELEASED (C0=RELEASED; C1=RELEASED; C2=NOT_RELEASED)",
+        "successor": "—",
+        "says": "API_STATE sistema S4H, 12/12/2026; DDLS letto (contratto PUBLIC_LOCAL_API). nessun finding ATC Clean Core",
+        "why": "Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_ORDER_READER: decide il livello di partenza e la sostituzione.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "I_SalesDocumentItem (vista CDS rilasciata, SD-SLS), API Release State del sistema S4H",
+        "releaseState": "RELEASED (C1)",
+        "successor": "—",
+        "says": "La vista è rilasciata con contratto pubblico (DDLS letto: PUBLIC_LOCAL_API).",
+        "why": "Motiva il livello A senza finding e l'uso della classe come modello per ZCL_NOVA_SD_ORDER_DAO.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Mantenere il livello A",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "ATC senza finding Clean Core; I_SalesDocumentItem RELEASED (API_STATE)"
+          },
+          "EFFORT": {
+            "score": 5,
+            "source": "nessun lavoro"
+          },
+          "RISK": {
+            "score": 5,
+            "source": "nessuna modifica = nessun rischio"
+          },
+          "BUSINESS": {
+            "score": 5,
+            "source": "nessun impatto"
+          },
+          "DEPENDENCIES": {
+            "score": 4,
+            "source": "nessun prerequisito; la prova dell'A in un package cloud dipende da D-ABAP-CLOUD-TARGET"
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "vista con contratto pubblico"
+          },
+          "COST": {
+            "score": 5,
+            "source": "costo nullo"
+          }
+        },
+        "why": "Nessun intervento: classe già A."
+      },
+      {
+        "option": "Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "ipotesi: il codice nuovo nascerebbe su BTP con API rilasciate, ma la lettura delle posizioni di ZCL_NOVA_SD_ORDER_READER resterebbe appoggiato a dati locali S/4"
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "ipotesi: richiede un progetto BTP, una destinazione verso S4H e servizi rilasciati che in questa simulazione non esistono (estimate, riga side-by-side)"
+          },
+          "RISK": {
+            "score": 2,
+            "source": "ipotesi: latenza e consistenza fra due sistemi per un accesso che oggi è locale"
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "ipotesi: nessun requisito indipendente (utenti non SAP, ciclo di rilascio autonomo) letto per ZCL_NOVA_SD_ORDER_READER"
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "ipotesi: destinazione verso S4H, sottoscrizione BTP e API rilasciate da verificare (non lette)"
+          },
+          "SUSTAINABILITY": {
+            "score": 3,
+            "source": "ipotesi: dipende dal ciclo di rilascio delle API usate"
+          },
+          "COST": {
+            "score": 1,
+            "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
+          }
+        },
+        "why": "Non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack)."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Nessuna funzione standard SAP verificata che copra la lettura delle posizioni d'ordine: il ricercatore non ha confermato nessuna app per ZCL_NOVA_SD_ORDER_READER (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZCL_NOVA_SD_ORDER_READER va al decommissioning."
+      },
+      {
+        "option": "Key User extensibility",
+        "why": "Non applicabile a ZCL_NOVA_SD_ORDER_READER: non è un'estensione di campo, UI o form di un'app standard ma logica dati; nessun punto di estensione Key User letto."
+      },
+      {
+        "option": "Ibrido (HYBRID)",
+        "why": "Nessuna divisione di responsabilità fra una parte transazionale sullo stack e una side-by-side: ZCL_NOVA_SD_ORDER_READER è una sola logica sui dati locali (I_SalesDocumentItem)."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Non serve: ZCL_NOVA_SD_ORDER_READER usa già una vista rilasciata (I_SalesDocumentItem)."
+      },
+      {
+        "option": "Livello B",
+        "why": "Non serve: ZCL_NOVA_SD_ORDER_READER è già al livello A."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZCL_NOVA_SD_ORDER_READER: l'assenza di chiamanti statici è normale per questo perimetro (il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (rilievo d'uso del 3/12/2026). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio."
+      }
+    ],
+    "decision": "Nessuna decisione comune: unità già al livello A (NO_CHANGE).",
+    "gaps": [
+      {
+        "what": "Prova dell'A in un package con language version ABAP for Cloud Development",
+        "handling": "Dopo D-ABAP-CLOUD-TARGET, controllare l'ATC sul package di destinazione se la classe vi sarà trasferita"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Stato di rilascio degli oggetti usati",
+        "ref": "API Release State del sistema S4H e Cloudification Repository (dataset SAP/abap-atc-cr-cv-s4hc)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3627152",
+        "ref": "Nota SAP 3627152 e blog SAP Community ba-p/14186130",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "DSAG ABAP Guide, Clean Core",
+        "ref": "marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/",
+        "date": "2026-12-12"
+      }
+    ],
+    "verified": [
+      "Sorgente letto dalla copia locale (28 righe)",
+      "ATC Z_CLEAN_CORE del 12/12/2026 sull'oggetto",
+      "Stato di rilascio degli oggetti usati (API Release State del sistema S4H)",
+      "Where-used statico: nessun chiamante",
+      "Campi delle viste candidate letti nei DDLS (dove indicato verificato)",
+      "Revisione: nessuna tabella SAP letta, quindi nessuna mappa campo per campo da fare"
+    ],
+    "notVerified": [
+      {
+        "what": "Prova dell'A in un package con language version ABAP for Cloud Development",
+        "how": "Dopo D-ABAP-CLOUD-TARGET, controllare l'ATC sul package di destinazione se la classe vi sarà trasferita"
+      },
+      {
+        "what": "Chiamanti dinamici/esterni: non verificati.",
+        "how": "SCMON/SUSG attivi per un periodo, oppure log di esecuzione dei job e delle chiamate"
+      },
+      {
+        "what": "Stato della nota 3627152 sul sistema e release esatta del dataset: non letti.",
+        "how": "Confronto con il Cloudification Repository della release S4CORE 109 / SAP_BASIS 816 e stato della nota 3627152 con SNOTE"
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "package": "da decidere in D-ABAP-CLOUD-TARGET (package nuovo con ABAP for Cloud Development)",
+    "ui": {
+      "today": "nessuna interfaccia utente (oggetto richiamato da codice)",
+      "technology": "NONE",
+      "why": "l'oggetto non ha ALV, dynpro né WRITE: nessuna interfaccia da sostituire",
+      "decision": "nessuna"
+    },
+    "order": "Nessun intervento sul codice. Solo se la classe sarà trasferita nel package cloud: dopo D-ABAP-CLOUD-TARGET, con ZCL_NOVA_SD_ORDER_DAO, di cui è il modello.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Package ABAP Cloud di destinazione (D-ABAP-CLOUD-TARGET)"
+    ],
+    "summary": "La classe legge già solo I_SalesDocumentItem e non ha rilievi: nessun cambio di codice. Resta la prova del livello A nel package cloud con l'ATC e un test unitario del metodo get_items, utile come modello per ZCL_NOVA_SD_ORDER_DAO.",
+    "steps": [
+      {
+        "n": 1,
+        "title": "Prova del livello A: test unitario di get_items con doppio di I_SalesDocumentItem",
+        "objects": [
+          "CLAS ZCL_NOVA_SD_ORDER_READER"
+        ],
+        "create": [
+          "classe di test locale ltcl_order_reader in CLAS ZCL_NOVA_SD_ORDER_READER"
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_SD_ORDER_READER",
+            "include": "zcl_nova_sd_order_reader.clas.abap",
+            "block": "GET_ITEMS",
+            "lines": "21-25"
+          }
+        ],
+        "technique": "nessuna modifica del codice di produzione; si aggiunge solo il test",
+        "change": "Il metodo get_items resta com'è; si aggiunge una classe di test locale con CL_CDS_TEST_ENVIRONMENT che prova selezione per documento e ordinamento per posizione.",
+        "before": {
+          "object": "CLAS ZCL_NOVA_SD_ORDER_READER",
+          "include": "zcl_nova_sd_order_reader.clas.abap",
+          "lines": "21-25",
+          "code": "    SELECT salesdocument, salesdocumentitem, material\r\n      FROM i_salesdocumentitem\r\n      WHERE salesdocument = @iv_salesdocument\r\n      ORDER BY salesdocumentitem\r\n      INTO TABLE @rt_items.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_ORDER_READER",
+          "code": "\" produzione: invariato\nSELECT salesdocument, salesdocumentitem, material\n  FROM i_salesdocumentitem\n  WHERE salesdocument = @iv_salesdocument\n  ORDER BY salesdocumentitem\n  INTO TABLE @rt_items.\n\n\" nuovo: classe di test locale\nCLASS ltcl_order_reader DEFINITION FINAL FOR TESTING RISK LEVEL HARMLESS DURATION SHORT.\n  PRIVATE SECTION.\n    CLASS-DATA go_env TYPE REF TO if_cds_test_environment.\n    CLASS-METHODS class_setup.\n    CLASS-METHODS class_teardown.\n    METHODS get_items_filters_and_sorts FOR TESTING.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "I_SALESDOCUMENTITEM-SALESDOCUMENT",
+            "to": "invariato",
+            "type": "CHAR 10, nessuna conversione"
+          },
+          {
+            "from": "I_SALESDOCUMENTITEM-SALESDOCUMENTITEM",
+            "to": "invariato",
+            "type": "NUMC 6, nessuna conversione"
+          },
+          {
+            "from": "I_SALESDOCUMENTITEM-MATERIAL",
+            "to": "invariato",
+            "type": "CHAR 40 (MATNR lungo), nessuna conversione"
+          }
+        ],
+        "authorization": "Il test non cambia i controlli: la vista ha authorizationCheck #CHECK come per ogni altra lettura della classe.",
+        "performance": "Nessun effetto: il codice di produzione non cambia.",
+        "ui": "nessuna",
+        "callers": [
+          {
+            "where": "nessun chiamante statico",
+            "change": "nessuna"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "due ordini nel doppio",
+            "input": "CL_CDS_TEST_ENVIRONMENT con tre posizioni dell'ordine A in ordine inverso e una dell'ordine B",
+            "expected": "get_items per l'ordine A restituisce le sue tre posizioni ordinate per SalesDocumentItem e non quella di B",
+            "compare": "Asserzioni cl_abap_unit_assert sulla tabella restituita"
+          }
+        ],
+        "check": "Test verde e ATC a 0 rilievi sulla classe nel package cloud",
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "nessuna riga di produzione cambia; una classe di test di una trentina di righe con un caso, scritta una sola volta e riusata come modello",
+        "risks": [
+          "Il doppio di I_SalesDocumentItem copia solo le colonne usate dal test: un campo non dichiarato nel doppio risulta vuoto e può nascondere un errore di selezione"
+        ]
+      },
+      {
+        "n": 2,
+        "kind": "ORGANISATIONAL",
+        "title": "Spostare CLAS ZCL_NOVA_SD_ORDER_READER nel package ABAP Cloud e provare il livello A con l'ATC",
+        "objects": [
+          "CLAS ZCL_NOVA_SD_ORDER_READER"
+        ],
+        "change": "Assegnare CLAS ZCL_NOVA_SD_ORDER_READER al package di destinazione scelto in D-ABAP-CLOUD-TARGET con language version «ABAP for Cloud Development», trasportarlo con CTS e lanciare l'ATC con la variante Z_CLEAN_CORE nel package nuovo. Il livello A si dimostra solo nel package con ABAP for Cloud Development (nessun trasferimento = nessuna prova).",
+        "check": "ATC Z_CLEAN_CORE a 0 rilievi sull'oggetto nel package di destinazione",
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "trasferimento e ATC di un solo oggetto, senza modifiche al codice; il tempo dipende dalla coda dei trasporti"
+      }
+    ],
+    "tests": [
+      "Test unitario di get_items con CL_CDS_TEST_ENVIRONMENT su I_SalesDocumentItem"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a 0 rilievi sull'oggetto nel package di destinazione",
+      "Sintassi corretta con ABAP language version «ABAP for Cloud Development»",
+      "Test unitari verdi",
+      "Confronto vecchio/nuovo identico sui casi di test del piano"
+    ],
+    "risks": [
+      {
+        "what": "La prova dell'A con l'ATC senza rilievi non basta senza il package cloud di destinazione",
+        "mitigation": "Passo 2 dopo D-ABAP-CLOUD-TARGET"
+      }
+    ],
+    "openPoints": [
+      "Se la classe non sarà trasferita nel package cloud, il piano si riduce a nessun intervento: l'impegno di questa unità è facoltativo"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "DDLS I_SalesDocumentItem released C0/C1 letto su S4H il 12/12/2026"
+      }
+    ],
+    "effortLowPd": 0.5,
+    "effortHighPd": 1,
+    "effortWhy": "Somma dei passi del piano: passo 1 0.25–0.5, passo 2 0.25–0.5. 1 passi di codice e 1 organizzativi; confidenza alta."
+  },
+  "review": {
+    "answer": "CONFIRMED",
+    "levelAfter": "A",
+    "route": "mantenimento a livello A",
+    "date": "12/12/2026",
+    "reason": "Legge solo I_SalesDocumentItem, 0 finding ATC.",
+    "toVerify": "",
+    "planVerdict": "piano confermato"
+  }
+}

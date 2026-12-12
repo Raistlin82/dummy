@@ -1,0 +1,852 @@
+{
+  "unit": "ZNOVA_SD_ORDER_ENTRY",
+  "effortLowPd": 1.9,
+  "effortHighPd": 3.5,
+  "confidence": "media",
+  "effortWhy": "Report di 38 righe con una SELECT SINGLE su tre campi, mappa interamente letta nel sorgente della vista; il layout del dynpro 100 non è leggibile con gli strumenti (lo strumento di lettura non legge i dynpro) e la schermata va rifatta come app: il margine alto copre il layout del dynpro e la verifica di una app standard.",
+  "title": "Visualizzazione rapida di un ordine cliente (dynpro 100)",
+  "functional": "Programma del call center per vedere in pochi secondi un ordine cliente: dato il numero mostra il cliente, il valore netto e la valuta. Non crea né modifica ordini, nonostante il nome.",
+  "technical": "Report ZNOVA_SD_ORDER_ENTRY con un dynpro (schermata 100: campi gv_vbeln, gv_kunnr, gv_netwr, gv_waerk letti nel report; layout non leggibile con gli strumenti). Un modulo di output legge VBAK con SELECT SINGLE (cliente, valore netto, valuta); un modulo di input gestisce i comandi di uscita. Solo lettura. Nessun chiamante statico e nessun richiamo dal driver di test. Area funzionale: Vendite e distribuzione.",
+  "asIs": {
+    "why": "Il livello è C perché legge direttamente VBAK, tabella standard non rilasciata, che ha il successore I_SALESDOCUMENT.",
+    "findings": [
+      "SELECT SINGLE da VBAK (riga 24): successore rilasciato I_SALESDOCUMENT, quick fix disponibile."
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, con la vista rilasciata I_SalesDocument.",
+    "how": "La SELECT SINGLE passa a I_SalesDocument; il dynpro diventa una interfaccia nuova (abap2UI5 o app RAP).",
+    "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
+    "priority": "bassa",
+    "prerequisites": [
+      "Lettura del layout del dynpro 100",
+      "Decisione comune sull'interfaccia dei report classici",
+      "Package ABAP Cloud di destinazione approvato"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "applicable": true,
+      "summary": "SELECT SINGLE su I_SalesDocument e interfaccia nuova al posto del dynpro 100.",
+      "pros": [
+        "Mappa dei tre campi interamente verificata",
+        "Sola lettura: rischio basso"
+      ],
+      "cons": [
+        "Il layout del dynpro 100 non è leggibile con gli strumenti: la schermata va ricostruita",
+        "Serve una interfaccia nuova per il livello A"
+      ],
+      "effort": "medio",
+      "risk": "basso",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "I_SalesDocument è rilasciata (C0 e C1) e contiene SoldToParty, TotalNetAmount e TransactionCurrency (verificati): ZNOVA_SD_ORDER_ENTRY non avrebbe finding Clean Core, da misurare con l'ATC sul codice nuovo."
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Impegno medio (estimate): una sola SELECT da cambiare ma la schermata va ricostruita (layout del dynpro 100 non leggibile con gli strumenti); poche righe di logica."
+        },
+        "RISK": {
+          "score": 4,
+          "source": "Rischio basso (estimate): sola lettura, tre campi con mappa verificata; il layout del dynpro da confrontare è non leggibile con gli strumenti."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Ipotesi: il call center vede gli stessi tre dati dell'ordine; cambia solo l'aspetto e il modo di lancio."
+        },
+        "DEPENDENCIES": {
+          "score": 2,
+          "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta)."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Le viste I_SALESDOCUMENT e I_SALESORDER sono rilasciate (stato C1 RELEASED letto sul sistema, 12/12/2026): contratto stabile negli upgrade, a differenza delle tabelle non rilasciate che il codice legge oggi."
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: il costo segue l'impegno medio stimato; nessun dato di costo è stato letto."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "ZNOVA_SD_ORDER_ENTRY: ZNOVA_SD_ORDER_ENTRY mostra un ordine locale di S/4 al call center interno: dati locali e nessun requisito di utenti esterni. Un'estensione su SAP BTP (ambiente ABAP o CAP su Cloud Foundry o Kyma) richiederebbe servizi rilasciati e una destinazione verso S/4 che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Ipotesi: un'app su BTP ABAP Environment sarebbe ABAP Cloud; non c'è un requisito che la imponga per ZNOVA_SD_ORDER_ENTRY."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: servono progetto su BTP, destinazione verso S/4 ed esposizione dei dati con servizi rilasciati; ZNOVA_SD_ORDER_ENTRY mostra un ordine locale di S/4 al call center interno: dati locali e nessun requisito di utenti esterni."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: un salto di piattaforma per ZNOVA_SD_ORDER_ENTRY aggiunge consistenza fra sistemi e autorizzazioni da replicare."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: ZNOVA_SD_ORDER_ENTRY oggi gira dentro S/4 e un'app esterna cambia accesso e utenza per chi la usa; nessun requisito di utenti non SAP letto."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Fatto: in questa simulazione non esistono sottoscrizione BTP, destinazione né servizi rilasciati di esposizione dei dati di ZNOVA_SD_ORDER_ENTRY."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: i servizi rilasciati sono stabili, ma l'integrazione aggiunge un punto da mantenere ad ogni upgrade."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: piattaforma, connettività e sviluppo separati; nessun dato di costo letto."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Per ZNOVA_SD_ORDER_ENTRY il ricercatore non ha trovato l'ID dell'app standard «Manage Sales Orders» né ha confermato un'altra app di visualizzazione ordine con parità verificata sui tre campi (cliente, valore netto, valuta): il ritorno allo standard non si scrive, «non verificato». Va confrontato con la Fiori Apps Reference Library con chi usa il programma al call center."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZNOVA_SD_ORDER_ENTRY: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026 non cita fonte né strumento), una sola versione di setup (KEY2_ADMIN, 2026-11-20), e l'assenza di chiamanti statici è normale per un report lanciato a mano o da job. Il driver di test ZCL_NOVA_USAGE_DRIVER non lo richiama (plan(), r.83-188): nessun uso dinamico letto. Candidato alla verifica del programma di decommissioning, senza punteggio."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "I_SalesDocument copre i tre campi letti da ZNOVA_SD_ORDER_ENTRY e porta il report al livello A senza passare da SAP BTP. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
+  },
+  "firstVsSecond": "Il livello B perderebbe: cambia solo la SELECT e lascia il dynpro 100 fuori da ABAP Cloud, mentre I_SalesDocument già permette il livello A; il side-by-side su SAP BTP sposterebbe in un'altra piattaforma una schermata di sola lettura di VBAK.",
+  "reversal": "Se un'app standard di visualizzazione ordine copre il bisogno del call center con parità verificata, si passa al ritorno allo standard e ZNOVA_SD_ORDER_ENTRY va al decommissioning; se il package ABAP Cloud non viene approvato, si ripiega sul livello B.",
+  "reasoning": "I tre campi letti da VBAK hanno un elemento verificato in I_SalesDocument, quindi il livello A è raggiungibile sullo stack. Revisione dopo il confronto con l'architetto (12/12/2026): confermato il livello A sullo stack. Il programma è ora letto con gli include (CALL SCREEN 100; il modulo di output legge kunnr, netwr, waerk da VBAK; campi gv_vbeln, gv_kunnr, gv_netwr, gv_waerk); resta non leggibile solo il layout del dynpro, perché lo strumento di lettura non legge i dynpro: il primo passo si riduce al layout e alla verifica di un'app standard.",
+  "sap": [
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API_STATE, TABL VBAK (S4H, 12/12/2026)",
+      "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+      "successor": "I_SALESDOCUMENT",
+      "says": "VBAK non è rilasciata; il successore indicato è la vista di testata del documento di vendita (dataset: livello C, notToBeReleased → I_SALESDOCUMENT).",
+      "why": "Il C di ZNOVA_SD_ORDER_ENTRY viene da qui; il quick fix ATC esiste.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "API_HUB",
+      "ref": "DDLS I_SALESDOCUMENT (sorgente letto sul sistema S4H, 12/12/2026)",
+      "releaseState": "C0 RELEASED; C1 RELEASED; C2 NOT_RELEASED",
+      "successor": "",
+      "says": "Elementi trovati nel sorgente: SalesDocument, CreationDate, SalesOrganization, SoldToParty, TotalNetAmount, TransactionCurrency, OverallSDProcessStatus, OverallDeliveryStatus.",
+      "why": "Copre tutti i campi di VBAK letti dal report (mappa verificata).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "HELP",
+      "ref": "App standard «Manage Sales Orders» (ID non trovato dal ricercatore, settima tornata, 12/12/2026)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Nessuna app di visualizzazione ordine è stata confermata nelle fonti lette.",
+      "why": "Il ritorno allo standard di ZNOVA_SD_ORDER_ENTRY non si può scrivere senza la funzione verificata nella Fiori Apps Reference Library.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "releaseState": "n/a",
+      "successor": "Fiori app (RAP), application job",
+      "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori su RAP e application job. Livello B = tecnologie classiche (IDoc, ALV Grid), nota 3578329.",
+      "why": "Dice quale interfaccia sostituisce un report classico con WRITE, ALV o dynpro per arrivare al livello A.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 (https://github.com/abap2UI5/abap2UI5)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Build UI5 Apps Purely in ABAP, senza JavaScript, OData o RAP; licenza MIT; CI su Standard ABAP e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP.",
+      "why": "Alternativa di interfaccia per un report interno piccolo; compatibilità con SAP_BASIS 816 e ramo del frontend Z2UI5 già presente sul sistema non verificati; il livello lo misura l'ATC sul codice dell'app, il framework non lo alza.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abapGit issue 7479 (https://github.com/abapGit/abapGit/issues/7479, 16/12/2025)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+      "why": "Vincolo sull'installazione di abap2UI5 (abapGit non è disponibile su S4H: servizio ICF non attivo).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Testo non letto (me.sap.com non accessibile); blog SAP del 26/08/2025: il check «Usage of APIs» usa la classificazione degli oggetti SAP; nessun finding = A, info = classic API B, warning = C, error = D.",
+      "why": "Regola con cui l'ATC misura il livello di partenza; stato della nota sul sistema non letto.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3578329 (classic API, livello B)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Testo non letto; la guida DSAG la cita per il livello B (tecnologie classiche).",
+      "why": "Giustifica il livello B come ripiego on-premise.",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Il layout del dynpro 100 non è leggibile con gli strumenti (lo strumento di lettura non legge i dynpro); il report è letto con gli include.",
+    "Una app standard equivalente non è stata verificata.",
+    "Utenti e uso reale non noti."
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "PROG ZNOVA_SD_ORDER_ENTRY con dynpro 100 (layout non leggibile con gli strumenti; campi gv_vbeln, gv_kunnr, gv_netwr, gv_waerk letti nel report). Un modulo di output legge VBAK (KUNNR, NETWR, WAERK con SELECT SINGLE per VBELN) e mostra i campi; il modulo di input gestisce BACK, EXIT, CANC. Solo lettura, nessuna scrittura né chiamata di funzione.",
+      "lines": 38,
+      "callers": [
+        "where-used statico (SAPNavigate references, 12/12/2026): nessun riferimento esterno, nessun chiamante fuori dai package ZNOVA*",
+        "nessun passo del driver ZCL_NOVA_USAGE_DRIVER lo richiama (letto plan(), r.83-188)"
+      ]
+    },
+    "uses": [
+      {
+        "object": "TABL VBAK",
+        "kind": "TABL",
+        "how": "SELECT SINGLE di KUNNR, NETWR, WAERK per numero ordine nel modulo di output del dynpro 100",
+        "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+        "successor": "I_SALESDOCUMENT (anche I_SALESORDER), rilasciate C0 e C1",
+        "source": "API_STATE sul sistema S4H, 12/12/2026",
+        "note": ""
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL VBAK (SELECT SINGLE)",
+        "to": "SELECT SINGLE su I_SALESDOCUMENT (o I_SALESORDER)",
+        "toKind": "Vista CDS rilasciata",
+        "releaseState": "C0 e C1 RELEASED",
+        "source": "API_STATE sul sistema S4H e sorgente della vista, 12/12/2026",
+        "note": "SoldToParty, TotalNetAmount, TransactionCurrency verificati nel sorgente della vista."
+      }
+    ],
+    "technique": [
+      "Sullo stack: SELECT SINGLE su I_SALESDOCUMENT con SoldToParty, TotalNetAmount, TransactionCurrency.",
+      "Interfaccia: il dynpro non è ABAP Cloud; per il livello A la schermata diventa una app abap2UI5 (visualizzazione di un ordine per pochi utenti) o un'app RAP; da verificare se un'app standard di visualizzazione ordine copre il bisogno del call center."
+    ],
+    "fieldMap": [
+      {
+        "from": "VBAK-VBELN",
+        "to": "I_SalesDocument.SalesDocument",
+        "type": "tipo non letto",
+        "note": "verificato (vbeln as SalesDocument); riletta dopo la revisione"
+      },
+      {
+        "from": "VBAK-KUNNR",
+        "to": "I_SalesDocument.SoldToParty",
+        "type": "tipo non letto",
+        "note": "verificato; riletta dopo la revisione"
+      },
+      {
+        "from": "VBAK-NETWR",
+        "to": "I_SalesDocument.TotalNetAmount",
+        "type": "importo; tipo non letto",
+        "note": "verificato; riletta dopo la revisione"
+      },
+      {
+        "from": "VBAK-WAERK",
+        "to": "I_SalesDocument.TransactionCurrency",
+        "type": "valuta; tipo non letto",
+        "note": "verificato; riletta dopo la revisione"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "Segnalato dall'ATC (non applicato: sola lettura)",
+        "solution": "SELECT SINGLE su I_SALESDOCUMENT."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_SD_ORDER_ENTRY",
+        "line": "24",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "quickFix": "sì, segnalato dall'ATC (non applicato)",
+        "solution": "Sostituire SELECT SINGLE kunnr netwr waerk FROM vbak con SELECT SINGLE SoldToParty, TotalNetAmount, TransactionCurrency FROM I_SalesDocument WHERE SalesDocument = gv_vbeln; i campi di uscita restano gli stessi tre."
+      }
+    ],
+    "sap": [
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API_STATE, TABL VBAK (S4H, 12/12/2026)",
+        "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+        "successor": "I_SALESDOCUMENT",
+        "says": "VBAK non è rilasciata; il successore indicato è la vista di testata del documento di vendita (dataset: livello C, notToBeReleased → I_SALESDOCUMENT).",
+        "why": "Il C di ZNOVA_SD_ORDER_ENTRY viene da qui; il quick fix ATC esiste.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "DDLS I_SALESDOCUMENT (sorgente letto sul sistema S4H, 12/12/2026)",
+        "releaseState": "C0 RELEASED; C1 RELEASED; C2 NOT_RELEASED",
+        "successor": "",
+        "says": "Elementi trovati nel sorgente: SalesDocument, CreationDate, SalesOrganization, SoldToParty, TotalNetAmount, TransactionCurrency, OverallSDProcessStatus, OverallDeliveryStatus.",
+        "why": "Copre tutti i campi di VBAK letti dal report (mappa verificata).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "HELP",
+        "ref": "App standard «Manage Sales Orders» (ID non trovato dal ricercatore, settima tornata, 12/12/2026)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Nessuna app di visualizzazione ordine è stata confermata nelle fonti lette.",
+        "why": "Il ritorno allo standard di ZNOVA_SD_ORDER_ENTRY non si può scrivere senza la funzione verificata nella Fiori Apps Reference Library.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "releaseState": "n/a",
+        "successor": "Fiori app (RAP), application job",
+        "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori su RAP e application job. Livello B = tecnologie classiche (IDoc, ALV Grid), nota 3578329.",
+        "why": "Dice quale interfaccia sostituisce un report classico con WRITE, ALV o dynpro per arrivare al livello A.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abap2UI5 (https://github.com/abap2UI5/abap2UI5)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Build UI5 Apps Purely in ABAP, senza JavaScript, OData o RAP; licenza MIT; CI su Standard ABAP e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP.",
+        "why": "Alternativa di interfaccia per un report interno piccolo; compatibilità con SAP_BASIS 816 e ramo del frontend Z2UI5 già presente sul sistema non verificati; il livello lo misura l'ATC sul codice dell'app, il framework non lo alza.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abapGit issue 7479 (https://github.com/abapGit/abapGit/issues/7479, 16/12/2025)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+        "why": "Vincolo sull'installazione di abap2UI5 (abapGit non è disponibile su S4H: servizio ICF non attivo).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Testo non letto (me.sap.com non accessibile); blog SAP del 26/08/2025: il check «Usage of APIs» usa la classificazione degli oggetti SAP; nessun finding = A, info = classic API B, warning = C, error = D.",
+        "why": "Regola con cui l'ATC misura il livello di partenza; stato della nota sul sistema non letto.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3578329 (classic API, livello B)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Testo non letto; la guida DSAG la cita per il livello B (tecnologie classiche).",
+        "why": "Giustifica il livello B come ripiego on-premise.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A: SELECT su I_SalesDocument e nuova interfaccia al posto del dynpro",
+        "kind": "ON_STACK",
+        "level": "A",
+        "total": 78,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "I_SalesDocument è rilasciata (C0 e C1) e contiene SoldToParty, TotalNetAmount e TransactionCurrency (verificati): ZNOVA_SD_ORDER_ENTRY non avrebbe finding Clean Core, da misurare con l'ATC sul codice nuovo."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Impegno medio (estimate): una sola SELECT da cambiare ma la schermata va ricostruita (layout del dynpro 100 non leggibile con gli strumenti); poche righe di logica."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Rischio basso (estimate): sola lettura, tre campi con mappa verificata; il layout del dynpro da confrontare è non leggibile con gli strumenti."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Ipotesi: il call center vede gli stessi tre dati dell'ordine; cambia solo l'aspetto e il modo di lancio."
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta)."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Le viste I_SALESDOCUMENT e I_SALESORDER sono rilasciate (stato C1 RELEASED letto sul sistema, 12/12/2026): contratto stabile negli upgrade, a differenza delle tabelle non rilasciate che il codice legge oggi."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: il costo segue l'impegno medio stimato; nessun dato di costo è stato letto."
+          }
+        },
+        "why": "La lettura di VBAK passa a I_SALESDOCUMENT; la schermata si ricostruisce con abap2UI5 (visualizzazione di un ordine per il call center) o con un'app RAP con Fiori elements."
+      },
+      {
+        "option": "Sullo stack, livello B: viste rilasciate e interfaccia classica",
+        "kind": "ON_STACK",
+        "level": "B",
+        "total": 76,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 3,
+            "source": "Livello B ammesso on-premise (guida DSAG, nota 3578329 con testo non letto); la UI classica non è ABAP Cloud (DSAG). Il livello va misurato con l'ATC sul codice nuovo: Z_CLEAN_CORE non ha segnalato WRITE/ALV/dynpro in ZNOVA_SD_ORDER_ENTRY (ipotesi che resti B)."
+          },
+          "EFFORT": {
+            "score": 4,
+            "source": "Ipotesi: cambiano solo le istruzioni SELECT di ZNOVA_SD_ORDER_ENTRY (quick fix ATC dove segnalato), la UI resta."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Ipotesi: il comportamento visibile di ZNOVA_SD_ORDER_ENTRY non cambia; il rischio è nei campi di stato e nella semantica dei valori letti dalle viste."
+          },
+          "BUSINESS": {
+            "score": 5,
+            "source": "Ipotesi: nessun cambio per chi usa ZNOVA_SD_ORDER_ENTRY."
+          },
+          "DEPENDENCIES": {
+            "score": 4,
+            "source": "Non richiede una nuova UI né una scelta sull'interfaccia; resta comunque il package di destinazione se si vuole misurare il livello con la language version cloud."
+          },
+          "SUSTAINABILITY": {
+            "score": 3,
+            "source": "La UI classica resta fuori da ABAP Cloud (DSAG): un passaggio futuro ad A richiede ancora il rifacimento della UI di ZNOVA_SD_ORDER_ENTRY."
+          },
+          "COST": {
+            "score": 4,
+            "source": "Ipotesi: segue l'impegno ridotto; nessun dato di costo letto."
+          }
+        },
+        "why": "Si sostituiscono solo le letture di VBAK con le viste rilasciate e si tiene la UI classica di ZNOVA_SD_ORDER_ENTRY (ripiego ammesso on-premise). Il livello B richiede solo di cambiare la SELECT e lasciare il dynpro 100."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "total": 52,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Ipotesi: un'app su BTP ABAP Environment sarebbe ABAP Cloud; non c'è un requisito che la imponga per ZNOVA_SD_ORDER_ENTRY."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: servono progetto su BTP, destinazione verso S/4 ed esposizione dei dati con servizi rilasciati; ZNOVA_SD_ORDER_ENTRY mostra un ordine locale di S/4 al call center interno: dati locali e nessun requisito di utenti esterni."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: un salto di piattaforma per ZNOVA_SD_ORDER_ENTRY aggiunge consistenza fra sistemi e autorizzazioni da replicare."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Ipotesi: ZNOVA_SD_ORDER_ENTRY oggi gira dentro S/4 e un'app esterna cambia accesso e utenza per chi la usa; nessun requisito di utenti non SAP letto."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Fatto: in questa simulazione non esistono sottoscrizione BTP, destinazione né servizi rilasciati di esposizione dei dati di ZNOVA_SD_ORDER_ENTRY."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: i servizi rilasciati sono stabili, ma l'integrazione aggiunge un punto da mantenere ad ogni upgrade."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: piattaforma, connettività e sviluppo separati; nessun dato di costo letto."
+          }
+        },
+        "why": "Estensione separata su SAP BTP (ambiente ABAP o CAP) che rilegge i dati di ZNOVA_SD_ORDER_ENTRY da S/4 tramite API rilasciate."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Per ZNOVA_SD_ORDER_ENTRY il ricercatore non ha trovato l'ID dell'app standard «Manage Sales Orders» né ha confermato un'altra app di visualizzazione ordine con parità verificata sui tre campi (cliente, valore netto, valuta): il ritorno allo standard non si scrive, «non verificato». Va confrontato con la Fiori Apps Reference Library con chi usa il programma al call center."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "Non applicabile a ZNOVA_SD_ORDER_ENTRY: non è un'estensione di campo, UI o form di un'app standard ma logica di lettura e report con dynpro; nessun punto di estensione Key User letto per VBAK."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "ZNOVA_SD_ORDER_ENTRY: ZNOVA_SD_ORDER_ENTRY mostra un ordine locale di S/4 al call center interno: dati locali e nessun requisito di utenti esterni. Un'estensione su SAP BTP (ambiente ABAP o CAP su Cloud Foundry o Kyma) richiederebbe servizi rilasciati e una destinazione verso S/4 che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      },
+      {
+        "option": "Ibrido",
+        "why": "Per ZNOVA_SD_ORDER_ENTRY non c'è una divisione di responsabilità fra una parte transazionale on-stack e una parte su SAP BTP: la visualizzazione di un singolo ordine da parte di ZNOVA_SD_ORDER_ENTRY non si divide in una parte on-stack e una su SAP BTP."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Non serve per ZNOVA_SD_ORDER_ENTRY: VBAK ha il successore rilasciato I_SALESDOCUMENT, quindi non c'è un'API classica da isolare in un wrapper."
+      },
+      {
+        "option": "Livello B come destinazione",
+        "why": "Ripiego ammesso on-premise (A preferito, B permesso: guida DSAG, nota 3578329 con testo non letto) per ZNOVA_SD_ORDER_ENTRY; non è la prima scelta perché i successori rilasciati I_SALESDOCUMENT e I_SALESORDER permettono il livello A."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZNOVA_SD_ORDER_ENTRY: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026 non cita fonte né strumento), una sola versione di setup (KEY2_ADMIN, 2026-11-20), e l'assenza di chiamanti statici è normale per un report lanciato a mano o da job. Il driver di test ZCL_NOVA_USAGE_DRIVER non lo richiama (plan(), r.83-188): nessun uso dinamico letto. Candidato alla verifica del programma di decommissioning, senza punteggio."
+      }
+    ],
+    "decision": "Interfaccia dei report classici e package ABAP Cloud di destinazione",
+    "gaps": [
+      {
+        "what": "Layout del dynpro 100 non leggibile con gli strumenti",
+        "handling": "Leggerlo in ADT prima di progettare l'interfaccia sostitutiva."
+      }
+    ],
+    "verified": [
+      "Sorgente di ZNOVA_SD_ORDER_ENTRY letto per intero dalla copia locale (PROG ZNOVA_SD_ORDER_ENTRY, 38 righe lette per intero dalla copia locale; layout del dynpro 100 non leggibile con gli strumenti; programma riletto con gli include).",
+      "ATC con la variante Z_CLEAN_CORE eseguita il 12/12/2026, variante richiesta, esecuzione completa e senza troncamenti: i rilievi riportati sono quelli letti.",
+      "Stato di rilascio delle tabelle e dei successori letto sul sistema S4H (contratti C0, C1, C3 dove presenti) il 12/12/2026.",
+      "Elementi di I_SalesDocument trovati nel sorgente della vista (SalesDocument, SoldToParty, TotalNetAmount, TransactionCurrency)."
+    ],
+    "notVerified": [
+      {
+        "what": "Dati d'uso reali di ZNOVA_SD_ORDER_ENTRY (utenti, frequenza)",
+        "how": "Leggere gli snapshot di SUSG o SCMON quando Basis li consegna; oggi non sono attivi."
+      },
+      {
+        "what": "Chiamanti esterni e dinamici oltre al driver di test",
+        "how": "Controllo dei job (SM37) e delle autorizzazioni di esecuzione presso il responsabile del processo."
+      },
+      {
+        "what": "Stato della nota SAP 3627152 sul sistema e corrispondenza della release del dataset con S4CORE 109",
+        "how": "Leggere la nota in SNOTE sul sistema e il Cloudification Repository della release esatta."
+      },
+      {
+        "what": "Layout e flow logic del dynpro 100 (non leggibili con gli strumenti)",
+        "how": "Leggere il dynpro in ADT (non è stato letto in questo passo) per confrontare i campi con la nuova interfaccia."
+      },
+      {
+        "what": "Parità di un'app standard di visualizzazione ordine con la schermata del call center",
+        "how": "Cercarla nella Fiori Apps Reference Library e provarla con gli operatori."
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Stato di rilascio VBAK e successori (API_STATE sul sistema S4H)",
+        "ref": "Cloudification Repository / API_STATE, VBAK",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "RESEARCH",
+        "title": "Ricerca su documentazione SAP",
+        "ref": "Simplification List, SAP Help, community, DSAG ABAP Guide (vedi riferimenti SAP della scheda)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "SOURCE",
+        "title": "Sorgente di ZNOVA_SD_ORDER_ENTRY",
+        "ref": "Copia locale del sorgente letto il 12/12/2026",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "ATC",
+        "title": "ATC Z_CLEAN_CORE su ZNOVA_SD_ORDER_ENTRY",
+        "ref": "Esecuzione ATC del 12/12/2026",
+        "date": "2026-12-12"
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Si legge il dynpro 100 e si decide fra app standard e abap2UI5; la SELECT SINGLE passa a I_SalesDocument in una classe dati ZCL_NOVA_SD_ORDHDR_DATA; la schermata diventa l'app ZCL_NOVA_SD_ORDENT_APP; parallelo e dismissione.",
+    "package": {
+      "name": "ZNOVA_SD_CLOUD (nome da decidere)",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "ui": {
+      "today": "Dynpro 100 con numero ordine, cliente, importo netto e valuta (CALL SCREEN 100)",
+      "technology": "ABAP2UI5",
+      "why": "Visualizzazione di un solo ordine per il call center: una schermata con quattro campi in sola lettura; il dynpro non è rilasciato per ABAP Cloud. Se la verifica del passo 1 trova un'app standard con la stessa parità, la nuova app non serve.",
+      "decision": "D-CLASSIC-REPORT-UI (aperta: abap2UI5 per i report piccoli e interni)"
+    },
+    "order": "Dopo D-ABAP-CLOUD-TARGET e D-CLASSIC-REPORT-UI; il passo 1 si fa per primo perché può cancellare i passi 3 e 4.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET",
+      "D-CLASSIC-REPORT-UI"
+    ],
+    "prerequisites": [
+      "Package ZNOVA_SD_CLOUD (nome da decidere) con language version ABAP for Cloud Development approvato",
+      "Framework abap2UI5 installato in produzione dal Basis, ramo compatibile con SAP_BASIS 816 (attività preliminare una tantum per sistema, fuori dalle unità)"
+    ],
+    "steps": [
+      {
+        "title": "Lettura del layout del dynpro 100 e verifica di una app standard di visualizzazione ordine",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_ENTRY"
+        ],
+        "change": "In ADT si legge layout e flow logic del dynpro 100 (campi, titoli, tasti) e si confronta con le app standard di visualizzazione ordine della Fiori Apps Reference Library con gli operatori del call center: se la parità c'è, il report va in ritiro e si salta il resto; altrimenti si disegna l'app del passo 3 sui campi del dynpro.",
+        "effortPd": [
+          0.4,
+          0.75
+        ],
+        "effortWhy": "Un solo dynpro di quattro campi da leggere e una prova con gli operatori.",
+        "n": 1
+      },
+      {
+        "title": "SELECT SINGLE su I_SalesDocument in una classe dati",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_ENTRY"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_ORDHDR_DATA",
+            "what": "Classe finale nel package cloud con il metodo get_header, che legge cliente, importo netto e valuta di un ordine, e la sua parte di test locale con CL_CDS_TEST_ENVIRONMENT."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_ORDER_ENTRY",
+            "block": "MODULE status_0100 OUTPUT",
+            "lines": "21-28"
+          }
+        ],
+        "technique": "SELECT SINGLE sulla vista rilasciata I_SalesDocument con i tre elementi SoldToParty, TotalNetAmount, TransactionCurrency, tutti letti nel sorgente della vista.",
+        "before": {
+          "object": "PROG ZNOVA_SD_ORDER_ENTRY",
+          "lines": "21-28",
+          "code": "MODULE status_0100 OUTPUT.\r\n  IF gv_vbeln IS NOT INITIAL.\r\n    SELECT SINGLE kunnr netwr waerk\r\n      FROM vbak\r\n      INTO (gv_kunnr, gv_netwr, gv_waerk)\r\n      WHERE vbeln = gv_vbeln.\r\n  ENDIF.\r\nENDMODULE.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_ORDHDR_DATA",
+          "code": "CLASS zcl_nova_sd_ordhdr_data DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES: BEGIN OF ty_header,\n             sold_to_party        TYPE i_salesdocument-soldtoparty,\n             total_net_amount     TYPE i_salesdocument-totalnetamount,\n             transaction_currency TYPE i_salesdocument-transactioncurrency,\n           END OF ty_header.\n    METHODS get_header\n      IMPORTING iv_sales_document TYPE i_salesdocument-salesdocument\n      EXPORTING es_header         TYPE ty_header\n                ev_found          TYPE abap_boolean.\nENDCLASS.\n\nCLASS zcl_nova_sd_ordhdr_data IMPLEMENTATION.\n  METHOD get_header.\n    DATA(lv_vbeln) = |{ iv_sales_document ALPHA = IN }|.\n    SELECT SINGLE FROM i_salesdocument\n      FIELDS soldtoparty, totalnetamount, transactioncurrency\n      WHERE salesdocument = @lv_vbeln\n      INTO @es_header.\n    ev_found = xsdbool( sy-subrc = 0 ).\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "GV_VBELN (VBELN_VA)",
+            "to": "I_SalesDocument.SalesDocument",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "chiave; il numero digitato va portato a 10 cifre con ALPHA = IN, perché la app riceve testo senza gli zeri iniziali che il dynpro aggiungeva"
+          },
+          {
+            "from": "VBAK-KUNNR",
+            "to": "I_SalesDocument.SoldToParty",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "verificato nel sorgente della vista"
+          },
+          {
+            "from": "VBAK-NETWR",
+            "to": "I_SalesDocument.TotalNetAmount",
+            "type": "CURR 15,2 → CURR 15,2",
+            "note": "verificato; l'importo va letto insieme alla valuta"
+          },
+          {
+            "from": "VBAK-WAERK",
+            "to": "I_SalesDocument.TransactionCurrency",
+            "type": "CUKY 5 → CUKY 5",
+            "note": "verificato"
+          }
+        ],
+        "authorization": "Il report di oggi non fa AUTHORITY-CHECK; la vista rilasciata ha il proprio controllo di accesso CDS (authorizationCheck #CHECK nel sorgente letto): chi non ha le autorizzazioni di vendita vedrà meno righe di oggi.",
+        "performance": "Una SELECT SINGLE sulla chiave, una per ogni numero ordine digitato.",
+        "callers": [
+          {
+            "caller": "PROG ZNOVA_SD_ORDER_ENTRY",
+            "where": "MODULE status_0100, r.21-28",
+            "change": "Il modulo del dynpro non chiama la classe: la sostituisce l'app del passo 3."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "ordine esistente",
+            "input": "numero ordine di un ordine di vendita del sistema di test, digitato senza zeri iniziali",
+            "expected": "cliente, importo netto e valuta uguali a quelli del dynpro per lo stesso ordine",
+            "compare": "aprire lo stesso ordine nel vecchio dynpro e nella classe e confrontare i tre valori"
+          },
+          {
+            "case": "ordine inesistente",
+            "input": "numero ordine che non esiste nel sistema di test",
+            "expected": "ev_found vuoto e struttura vuota, nessuna eccezione",
+            "compare": "il vecchio dynpro lasciava i campi vuoti: stesso risultato atteso"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe; test unitari verdi con test double di I_SalesDocument.",
+        "effortPd": [
+          0.25,
+          0.5
+        ],
+        "effortWhy": "Una SELECT SINGLE di 7 righe con tre campi, un test double con due casi.",
+        "risks": [
+          "L'ordine digitato senza zeri iniziali non trova nulla se la conversione ALPHA viene dimenticata."
+        ],
+        "n": 2
+      },
+      {
+        "title": "App abap2UI5 al posto del dynpro 100",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_ENTRY"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_ORDENT_APP",
+            "what": "App abap2UI5 con il campo del numero ordine, il pulsante di ricerca e i campi cliente, importo netto e valuta."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_ORDER_ENTRY",
+            "block": "MODULE user_command_0100 INPUT",
+            "lines": "33-39"
+          }
+        ],
+        "technique": "Classe che implementa z2ui5_if_app: il dynpro e il suo CALL SCREEN diventano una pagina con un campo di input e tre campi in sola lettura; il tasto BACK diventa l'uscita dalla app.",
+        "before": {
+          "object": "PROG ZNOVA_SD_ORDER_ENTRY",
+          "lines": "33-39",
+          "code": "MODULE user_command_0100 INPUT.\r\n  CASE gv_okcode.\r\n    WHEN 'BACK' OR 'EXIT' OR 'CANC'.\r\n      LEAVE TO SCREEN 0.\r\n  ENDCASE.\r\n  CLEAR gv_okcode.\r\nENDMODULE."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_ORDENT_APP",
+          "code": "CLASS zcl_nova_sd_ordent_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_vbeln  TYPE i_salesdocument-salesdocument.\n    DATA ms_header TYPE zcl_nova_sd_ordhdr_data=>ty_header.\n    DATA mv_msg    TYPE string.\n  PRIVATE SECTION.\n    METHODS build_view IMPORTING client TYPE REF TO z2ui5_if_client.\nENDCLASS.\n\nCLASS zcl_nova_sd_ordent_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      build_view( client ).\n      RETURN.\n    ENDIF.\n    CASE client->get( )-event.\n      WHEN 'SHOW'.\n        CLEAR: ms_header, mv_msg.\n        NEW zcl_nova_sd_ordhdr_data( )->get_header(\n          EXPORTING iv_sales_document = mv_vbeln\n          IMPORTING es_header         = ms_header\n                    ev_found          = DATA(lv_found) ).\n        IF lv_found = abap_false.\n          mv_msg = |Ordine { mv_vbeln } non trovato|.\n        ENDIF.\n        client->view_model_update( ).\n      WHEN 'BACK'.\n        client->nav_app_leave( ).\n    ENDCASE.\n  ENDMETHOD.\n\n  METHOD build_view.\n    DATA(lo_page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Visualizzazione ordine di vendita' ).\n    lo_page->input( value = client->_bind_edit( mv_vbeln ) ).\n    lo_page->button( text = 'Mostra' press = client->_event( 'SHOW' ) ).\n    lo_page->text( text = client->_bind( ms_header-sold_to_party ) ).\n    lo_page->text( text = client->_bind( ms_header-total_net_amount ) ).\n    lo_page->text( text = client->_bind( ms_header-transaction_currency ) ).\n    lo_page->text( text = client->_bind( mv_msg ) ).\n    client->view_display( lo_page->stringify( ) ).\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "GV_KUNNR",
+            "to": "ZCL_NOVA_SD_ORDHDR_DATA=>ty_header-sold_to_party",
+            "type": "KUNNR CHAR 10 → CHAR 10",
+            "note": "campo del dynpro, ora campo della struttura legata alla pagina"
+          },
+          {
+            "from": "GV_NETWR",
+            "to": "ty_header-total_net_amount",
+            "type": "NETWR_AK CURR 15,2 → CURR 15,2",
+            "note": "campo del dynpro"
+          },
+          {
+            "from": "GV_WAERK",
+            "to": "ty_header-transaction_currency",
+            "type": "WAERK CUKY 5 → CUKY 5",
+            "note": "campo del dynpro"
+          }
+        ],
+        "authorization": "Nessun controllo aggiuntivo oltre a quello CDS della vista; l'accesso alla app abap2UI5 si regola con il ruolo del Basis (non letto).",
+        "performance": "Una chiamata alla classe dati per ogni ordine cercato.",
+        "ui": "Pagina con un campo di input e tre campi di sola lettura al posto del dynpro 100; layout definitivo dal passo 1 (layout del dynpro non leggibile con gli strumenti).",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.83, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "ricerca di un ordine e uscita",
+            "input": "apertura della app, numero di un ordine di prova, pressione di Mostra e poi di BACK",
+            "expected": "i tre campi mostrano i valori dell'ordine e BACK chiude la app come BACK, EXIT e CANC chiudevano il dynpro",
+            "compare": "confronto con il dynpro 100 per lo stesso ordine, sullo stesso sistema di test"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe app; prova manuale della app con un ordine esistente e uno inesistente.",
+        "effortPd": [
+          1,
+          1.75
+        ],
+        "effortWhy": "Una classe app di circa 40 righe con quattro campi e due eventi; il margine alto copre il layout del dynpro non leggibile con gli strumenti e le differenze di firma della libreria.",
+        "risks": [
+          "Il dynpro 100 può avere campi o tasti non visti dal sorgente del report.",
+          "La firma della libreria abap2UI5 del ramo installato può differire da quella scritta qui."
+        ],
+        "n": 3
+      },
+      {
+        "title": "Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_ORDER_ENTRY",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_ENTRY",
+          "CLAS ZCL_NOVA_SD_ORDENT_APP"
+        ],
+        "change": "Sul sistema di test si lanciano insieme il vecchio report ZNOVA_SD_ORDER_ENTRY e la nuova app ZCL_NOVA_SD_ORDENT_APP con gli stessi parametri, si confrontano i risultati riga per riga, il responsabile di processo firma l'accettazione, poi il vecchio report esce dal trasporto e si segnala al programma di decommissioning.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.83, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "effortPd": [
+          0.25,
+          0.5
+        ],
+        "effortWhy": "Un solo confronto su un ordine di prova e la firma del call center; nessun codice da cambiare.",
+        "n": 4
+      }
+    ],
+    "tests": [
+      "Test unitari della classe dati con CL_CDS_TEST_ENVIRONMENT su I_SalesDocument (ordine esistente e inesistente).",
+      "Confronto dei tre valori con il dynpro 100 su un ordine del sistema di test."
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a zero rilievi sulle classi nuove",
+      "Sintassi in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "I tre valori della app coincidono con quelli del dynpro 100 sullo stesso ordine"
+    ],
+    "risks": [
+      {
+        "what": "Un'app standard copre già il bisogno: la nuova app sarebbe duplicata",
+        "mitigation": "Il passo 1 si fa per primo e, se la parità c'è, il report va in ritiro senza passi 2-4."
+      },
+      {
+        "what": "Il call center usa il dynpro con tasti o campi non visibili nel sorgente",
+        "mitigation": "Lettura del dynpro in ADT nel passo 1 prima di disegnare la app."
+      }
+    ],
+    "openPoints": [
+      "Layout e flow logic del dynpro 100 (non leggibili con gli strumenti) non leggibili con gli strumenti (lo strumento di lettura non legge i dynpro): da leggere in ADT.",
+      "Parità di un'app standard di visualizzazione ordine con la schermata del call center non verificata.",
+      "I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.",
+      "La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare.",
+      "Utenti e frequenza d'uso non noti."
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Cloudification Repository / API_STATE, I_SALESDOCUMENT, sistema S4H 12/12/2026"
+      },
+      {
+        "kind": "API_HUB",
+        "ref": "Sorgente DDLS I_SALESDOCUMENT letto sul sistema S4H 12/12/2026"
+      }
+    ],
+    "effortLowPd": 1.9,
+    "effortHighPd": 3.5,
+    "effortWhy": "Report di 38 righe con una SELECT SINGLE su tre campi, mappa interamente letta nel sorgente della vista; il layout del dynpro 100 non è leggibile con gli strumenti (lo strumento di lettura non legge i dynpro) e la schermata va rifatta come app: il margine alto copre il layout del dynpro e la verifica di una app standard."
+  },
+  "review": {
+    "answer": "confermato",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "12/12/2026",
+    "reason": "VBAK si legge con I_SalesDocument per i tre campi usati (cliente, valore netto, valuta); il dynpro 100 diventa abap2UI5. Il programma è stato riletto con gli include: CALL SCREEN 100, STATUS_0100 con SELECT SINGLE kunnr netwr waerk FROM vbak, campi della schermata gv_vbeln, gv_kunnr, gv_netwr, gv_waerk.",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
+  }
+}

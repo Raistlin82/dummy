@@ -1,0 +1,45 @@
+@AbapCatalog.sqlViewName: 'IOUTREQILOG'
+@AbapCatalog.compiler.compareFilter: true
+@VDM.viewType: #BASIC
+@ClientHandling.type: #INHERITED
+@ClientHandling.algorithm: #SESSION_VARIABLE
+@AccessControl.authorizationCheck: #MANDATORY
+
+@ObjectModel: {
+   usageType.serviceQuality: #A,
+   usageType.sizeCategory: #XXL,
+   usageType.dataClass: #TRANSACTIONAL
+}
+@EndUserText.label: 'Log Event of Output Request Item'
+
+define view I_OutputRequestItemLog
+  as select from P_OUTPUTREQUESTITEMLOG
+  association [1..1] to I_OutputRequestItem as _Item          on $projection.OutputRequestItemUUID = _Item.OutputRequestItemUUID
+  association [1..1] to I_OutputRequest     as _OutputRequest on $projection.OutputRequestUUID = _OutputRequest.OutputRequestUUID
+{
+      //P_OutputRequestitemlog
+  key OutputRequestItemLogUUID,
+      OutputRequestUUID,
+      OutputRequestItemUUID,
+      OutputRequestNodeNameUUID,
+      OutputRequestNodeAttribute,
+      OutputRequestLogLevel,
+      OutputRequestMessageSeverity,
+      OutputRequestMessageClass,
+      OutputRequestMessageNumber,
+      SystemMessageVariable1,  
+      SystemMessageVariable2,  
+      SystemMessageVariable3,  
+      SystemMessageVariable4,  
+      CreationDateTime,  
+      CreatedByUser,  
+      @ObjectModel: { readOnly: true, virtualElement : true, virtualElementCalculatedBy: 'ABAP:CL_APOC_LOG_TEXT_EXIT' }
+      cast( ' ' as abap.sstring(220))  as OutputRequestMessageText,
+      @ObjectModel: { readOnly: true, virtualElement : true, virtualElementCalculatedBy: 'ABAP:CL_APOC_LOG_TEXT_EXIT' }
+      cast( ' ' as abap.sstring(1333)) as OutputRequestMessageLongText,
+      /* Associations */
+      @ObjectModel.association.type: [#TO_COMPOSITION_PARENT ]
+      _Item,
+      @ObjectModel.association.type: [#TO_COMPOSITION_ROOT]
+      _OutputRequest
+}

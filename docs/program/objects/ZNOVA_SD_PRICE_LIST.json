@@ -1,0 +1,916 @@
+{
+  "unit": "ZNOVA_SD_PRICE_LIST",
+  "effortLowPd": 3,
+  "effortHighPd": 6.5,
+  "confidence": "media",
+  "effortWhy": "Report di 48 righe con una lettura della cache ZNOVA_PRCACHE e una di MARA, record a formato fisso di 37 caratteri e uscita WRITE; la logica è piccola ma il formato del file con materiale di 40 caratteri va concordato con i destinatari e la consegna del file senza WRITE è da progettare.",
+  "title": "Listino prezzi per gli agenti (file a formato fisso)",
+  "functional": "Listino prezzi per gli agenti di vendita: produce un file a record fissi con materiale, organizzazione commerciale e prezzo, partendo da una tabella di cache dei prezzi e aggiungendo in coda i materiali creati oggi con prezzo zero.",
+  "technical": "Report ZNOVA_SD_PRICE_LIST e tabella ZNOVA_PRCACHE (del package ZNOVA, già a livello A). Legge la cache e MARA, costruisce record di 37 caratteri con offset fissi e li stampa con WRITE. Solo lettura. Nessun chiamante statico; il driver di test lo richiama in modo dinamico; nessun codice trovato che popoli la cache. Area funzionale: Vendite e distribuzione.",
+  "asIs": {
+    "why": "Il livello è C perché legge direttamente MARA, tabella standard non rilasciata con successore I_PRODUCT; la tabella ZNOVA_PRCACHE del cliente è già a livello A.",
+    "findings": [
+      "SELECT da MARA (riga 37): successore rilasciato I_PRODUCT, quick fix disponibile."
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, con la vista rilasciata I_Product e una nuova uscita del file.",
+    "how": "La SELECT passa a I_Product; la lista WRITE diventa una uscita nuova; il formato a record fissi si rivede per il materiale di quaranta caratteri.",
+    "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud e dopo l'accordo con i destinatari del file. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Lunghezza del numero materiale e della chiave documento» e va in una wave dopo di esse.",
+    "priority": "media",
+    "prerequisites": [
+      "Accordo con i destinatari del file sul formato",
+      "Decisione comune sull'interfaccia dei report classici",
+      "Package ABAP Cloud di destinazione approvato"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "applicable": true,
+      "summary": "SELECT su I_Product al posto di MARA, cache invariata e nuova uscita del listino con formato rivisto.",
+      "pros": [
+        "MATNR ed ERSDA hanno un elemento verificato in I_Product",
+        "La tabella ZNOVA_PRCACHE è già al livello A"
+      ],
+      "cons": [
+        "Il formato a record fissi non regge il materiale a quaranta caratteri senza un accordo con chi lo importa",
+        "Serve una uscita nuova per il livello A"
+      ],
+      "effort": "medio",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "I_Product è rilasciata (C0 e C1) e contiene Product e CreationDate (verificati); ZNOVA_PRCACHE è già al livello A: ZNOVA_SD_PRICE_LIST non avrebbe finding Clean Core, da misurare con l'ATC sul codice nuovo."
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Impegno medio (estimate): una SELECT da cambiare, uscita nuova al posto di WRITE e revisione del formato a record fissi con il materiale di quaranta caratteri, da concordare con chi importa il file."
+        },
+        "RISK": {
+          "score": 3,
+          "source": "Rischio medio (estimate): il formato del file degli agenti e la lunghezza del materiale non sono verificati con chi lo importa; il file sbagliato non si nota finché l'agente non lo carica."
+        },
+        "BUSINESS": {
+          "score": 3,
+          "source": "Ipotesi: gli agenti continuano a ricevere il listino, ma un cambio di formato o di consegna richiede un accordo con loro; i destinatari non sono noti."
+        },
+        "DEPENDENCIES": {
+          "score": 2,
+          "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta); in più dipende dall'accordo con i destinatari del file sul formato con il materiale di quaranta caratteri e dalla scelta del canale di consegna."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Le viste I_PRODUCT sono rilasciate (stato C1 RELEASED letto sul sistema, 12/12/2026): contratto stabile negli upgrade, a differenza delle tabelle non rilasciate che il codice legge oggi."
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: il costo segue l'impegno medio stimato; nessun dato di costo è stato letto."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "ZNOVA_SD_PRICE_LIST: ZNOVA_SD_PRICE_LIST legge la cache Z e MARA locali di S/4 per produrre un file per gli agenti; un'estensione su BTP dovrebbe comunque rileggere i prezzi da S/4. Un'estensione su SAP BTP (ambiente ABAP o CAP su Cloud Foundry o Kyma) richiederebbe servizi rilasciati e una destinazione verso S/4 che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Ipotesi: un'app su BTP ABAP Environment sarebbe ABAP Cloud; non c'è un requisito che la imponga per ZNOVA_SD_PRICE_LIST."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: servono progetto su BTP, destinazione verso S/4 ed esposizione dei dati con servizi rilasciati; ZNOVA_SD_PRICE_LIST legge la cache Z e MARA locali di S/4 per produrre un file per gli agenti; un'estensione su BTP dovrebbe comunque rileggere i prezzi da S/4."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: un salto di piattaforma per ZNOVA_SD_PRICE_LIST aggiunge consistenza fra sistemi e autorizzazioni da replicare."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: ZNOVA_SD_PRICE_LIST oggi gira dentro S/4 e un'app esterna cambia accesso e utenza per chi la usa; nessun requisito di utenti non SAP letto."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Fatto: in questa simulazione non esistono sottoscrizione BTP, destinazione né servizi rilasciati di esposizione dei dati di ZNOVA_SD_PRICE_LIST."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: i servizi rilasciati sono stabili, ma l'integrazione aggiunge un punto da mantenere ad ogni upgrade."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: piattaforma, connettività e sviluppo separati; nessun dato di costo letto."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Per ZNOVA_SD_PRICE_LIST il ricercatore non ha confermato alcuna funzione standard che produca un listino agenti a record fissi con parità verificata: il ritorno allo standard non si scrive, «non verificato». I destinatari del file non sono noti."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZNOVA_SD_PRICE_LIST: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026 non cita fonte né strumento), una sola versione di setup (KEY2_ADMIN, 2026-11-20), e l'assenza di chiamanti statici è normale per un report lanciato a mano o da job. Il driver di test ZCL_NOVA_USAGE_DRIVER lo richiama dinamicamente (plan(), r.97): il where-used statico non vede quel richiamo. Candidato alla verifica del programma di decommissioning, senza punteggio."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "I_Product copre i campi letti da MARA e la cache è già a livello A: ZNOVA_SD_PRICE_LIST arriva al livello A sullo stack una volta rivista l'uscita e concordato il formato. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Lunghezza del numero materiale e della chiave documento» e va in una wave dopo di esse."
+  },
+  "firstVsSecond": "Il livello B perderebbe: sostituisce solo la SELECT e lascia la lista WRITE fuori da ABAP Cloud, mentre I_Product permette già il livello A; il side-by-side su SAP BTP aggiungerebbe una piattaforma per un file prodotto da una cache locale.",
+  "reversal": "Se chi importa il file non può accettare un formato diverso o se non è chiaro chi lo usa, il livello B è il ripiego; se risulta che nessuno importa più il file (verificato dal decommissioning), il report e la tabella vanno ritirati.",
+  "reasoning": "MARA ha una vista rilasciata con campi verificati e la cache è già a livello A, quindi il livello A è raggiungibile sullo stack; restano da concordare formato e destinatari. Revisione dopo il confronto con l'architetto (12/12/2026): confermato il livello A sullo stack: la mappa di MARA su I_Product è verificata e ZNOVA_PRCACHE è già a livello A. Fatto letto sul sistema: il dominio MATNR è CHAR 40 con exit MATN1; il campo MATNR18 della cache tronca i numeri più lunghi e il record a formato fisso va concordato con i destinatari («Lunghezza del numero materiale e della chiave documento»); allargare la chiave della cache converte la tabella sul database.",
+  "sap": [
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API_STATE, TABL MARA (S4H, 12/12/2026)",
+      "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+      "successor": "I_PRODUCT (e I_PRODUCTPROCUREMENT, I_PRODUCTQM, I_PRODUCTSALES, I_PRODUCTSTORAGE_2)",
+      "says": "MARA non è rilasciata; il successore indicato è I_PRODUCT (dataset: livello C, notToBeReleased).",
+      "why": "Il C della lettura di MARA in ZNOVA_SD_PRICE_LIST viene da qui; quick fix ATC segnalato.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "API_HUB",
+      "ref": "DDLS I_PRODUCT (sorgente letto sul sistema S4H, 12/12/2026)",
+      "releaseState": "C0 RELEASED; C1 RELEASED; C2 NOT_RELEASED",
+      "successor": "",
+      "says": "Elementi trovati nel sorgente: Product (MATNR), ProductType, ProductGroup, ProductOldID, CreationDate (ERSDA), IsMarkedForDeletion.",
+      "why": "Copre MATNR ed ERSDA letti dal report (mappa verificata).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Field length extension MATNR (SAP Help 2025.002 https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html; Simplification List 2025, snippet)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "The field length of the MATNR field on the database has been extended from 18 to 40 characters (snippet della Simplification List 2025).",
+      "why": "Il record a formato fisso e la cache ZNOVA_PRCACHE usano un materiale di 18 caratteri: rischio funzionale con chi legge il file (non verificato). ID del Simplification Item non verificato: PDF SIMPL_OP2025 non leggibile.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "releaseState": "n/a",
+      "successor": "Fiori app (RAP), application job",
+      "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori su RAP e application job. Livello B = tecnologie classiche (IDoc, ALV Grid), nota 3578329.",
+      "why": "Dice quale interfaccia sostituisce un report classico con WRITE, ALV o dynpro per arrivare al livello A.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 (https://github.com/abap2UI5/abap2UI5)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Build UI5 Apps Purely in ABAP, senza JavaScript, OData o RAP; licenza MIT; CI su Standard ABAP e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP.",
+      "why": "Alternativa di interfaccia per un report interno piccolo; compatibilità con SAP_BASIS 816 e ramo del frontend Z2UI5 già presente sul sistema non verificati; il livello lo misura l'ATC sul codice dell'app, il framework non lo alza.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abapGit issue 7479 (https://github.com/abapGit/abapGit/issues/7479, 16/12/2025)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+      "why": "Vincolo sull'installazione di abap2UI5 (abapGit non è disponibile su S4H: servizio ICF non attivo).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Testo non letto (me.sap.com non accessibile); blog SAP del 26/08/2025: il check «Usage of APIs» usa la classificazione degli oggetti SAP; nessun finding = A, info = classic API B, warning = C, error = D.",
+      "why": "Regola con cui l'ATC misura il livello di partenza; stato della nota sul sistema non letto.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3578329 (classic API, livello B)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Testo non letto; la guida DSAG la cita per il livello B (tecnologie classiche).",
+      "why": "Giustifica il livello B come ripiego on-premise.",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Destinatari del file e formato con materiale lungo non verificati.",
+    "Chi popola la cache non è noto.",
+    "Uso reale non noto."
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "PROG ZNOVA_SD_PRICE_LIST e TABL ZNOVA_PRCACHE (package ZNOVA, membro dell'unità). Legge la cache ZNOVA_PRCACHE (MATNR18, VKORG, KBETR, al massimo p_max righe) e MARA (MATNR dei materiali creati oggi, filtro ERSDA), costruisce record a formato fisso di 37 caratteri (materiale 18, organizzazione commerciale 4, prezzo 15) e li stampa con WRITE. Solo lettura.",
+      "lines": 48,
+      "callers": [
+        "where-used statico (SAPNavigate references, 12/12/2026): nessun riferimento esterno, nessun chiamante fuori dai package ZNOVA* (ZNOVA_PRCACHE è usata solo da questo report)",
+        "ZCL_NOVA_USAGE_DRIVER (package ZNOVA_TOOLS, metodo plan(), r.97, passo SD di tipo PROG, parametri P_VKORG: chiamata dinamica, generatore di uso di test, non un segnale d'uso di business)"
+      ]
+    },
+    "uses": [
+      {
+        "object": "TABL MARA",
+        "kind": "TABL",
+        "how": "SELECT di MATNR dei materiali creati oggi (ERSDA = data odierna)",
+        "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+        "successor": "I_PRODUCT (rilasciata C0 e C1), anche altre viste di prodotto",
+        "source": "API_STATE sul sistema S4H, 12/12/2026",
+        "note": "MATNR è esteso da 18 di quaranta caratteri in S/4HANA 2025 (Simplification List 2025, snippet)."
+      },
+      {
+        "object": "TABL ZNOVA_PRCACHE",
+        "kind": "TABL",
+        "how": "SELECT di MATNR18, VKORG, KBETR per organizzazione commerciale, al massimo p_max righe",
+        "releaseState": "tabella del cliente, nessun finding ATC (livello A)",
+        "successor": "nessuna sostituzione necessaria; MATNR18 resta C(18)",
+        "source": "ATC del 12/12/2026 e sorgente della tabella",
+        "note": "Chiave a 18 caratteri: non regge codici materiale più lunghi."
+      },
+      {
+        "object": "DTEL ZNOVA_MATNR18",
+        "kind": "DTEL",
+        "how": "Elemento dati CHAR 18 del campo MATNR18 della chiave della cache",
+        "releaseState": "oggetto del cliente (livello A)",
+        "successor": "nessuno",
+        "source": "sorgente letto, where-used 12/12/2026",
+        "note": "Condiviso con altre unità (ZNOVA_MM, ZNOVA_OBSOLETE): una modifica della lunghezza ha effetti oltre questa unità."
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL MARA (SELECT MATNR WHERE ERSDA)",
+        "to": "SELECT Product FROM I_PRODUCT WHERE CreationDate = sy-datum",
+        "toKind": "Vista CDS rilasciata",
+        "releaseState": "C0 e C1 RELEASED",
+        "source": "API_STATE sul sistema S4H e sorgente della vista, 12/12/2026",
+        "note": "Product e CreationDate verificati nel sorgente della vista."
+      },
+      {
+        "from": "WRITE e record a formato fisso",
+        "to": "produzione del file in una interfaccia nuova (abap2UI5: download) o job con output in una cartella applicativa",
+        "toKind": "UI/uscita nuova",
+        "releaseState": "successore non rilasciato letto",
+        "source": "DSAG ABAP Guide, 12/12/2026",
+        "note": "Come il listino arriva agli agenti senza WRITE è da progettare; destinatari non noti."
+      }
+    ],
+    "technique": [
+      "Sullo stack: la lettura dei materiali nuovi passa a I_PRODUCT; la cache ZNOVA_PRCACHE resta una tabella del cliente (già A).",
+      "Formato: il record a offset fissi usa il materiale a 18 caratteri; con MATNR di quaranta caratteri il formato va rivisto con chi importa il file degli agenti (non è un tema di vista).",
+      "Uscita: la lista WRITE e la schermata di selezione non sono ABAP Cloud; per il livello A serve una uscita nuova (abap2UI5 per un report interno, oppure job con file in cartella applicativa)."
+    ],
+    "fieldMap": [
+      {
+        "from": "MARA-MATNR",
+        "to": "I_Product.Product",
+        "type": "MATNR 40 caratteri in S/4HANA 2025; il record del file ha 18 caratteri",
+        "note": "verificato; il troncamento a 18 caratteri nel file è un rischio funzionale; riletta dopo la revisione"
+      },
+      {
+        "from": "MARA-ERSDA",
+        "to": "I_Product.CreationDate",
+        "type": "data",
+        "note": "verificato; riletta dopo la revisione"
+      },
+      {
+        "from": "ZNOVA_PRCACHE-MATNR18",
+        "to": "ZNOVA_PRCACHE-MATNR18 (nessuna sostituzione)",
+        "type": "CHAR 18 (ZNOVA_MATNR18)",
+        "note": "tabella del cliente già al livello A; la lunghezza va rivista rispetto a MATNR di quaranta caratteri; riletta dopo la revisione"
+      },
+      {
+        "from": "ZNOVA_PRCACHE-VKORG",
+        "to": "ZNOVA_PRCACHE-VKORG (nessuna sostituzione)",
+        "type": "VKORG",
+        "note": "tabella del cliente già al livello A; riletta dopo la revisione"
+      },
+      {
+        "from": "ZNOVA_PRCACHE-KBETR",
+        "to": "ZNOVA_PRCACHE-KBETR (nessuna sostituzione)",
+        "type": "DEC 11,2",
+        "note": "tabella del cliente già al livello A; il file lo formatta in 15 caratteri con WRITE TO; riletta dopo la revisione"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "Segnalato dall'ATC (non applicato: sola lettura)",
+        "solution": "SELECT su I_PRODUCT al posto di MARA."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_SD_PRICE_LIST",
+        "line": "37",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "quickFix": "sì, segnalato dall'ATC (non applicato)",
+        "solution": "Sostituire SELECT matnr FROM mara WHERE ersda = sy-datum con SELECT Product FROM I_Product WHERE CreationDate = sy-datum; il record del file va adattato alla lunghezza del materiale (MATNR di quaranta caratteri) d'accordo con chi importa il file."
+      }
+    ],
+    "sap": [
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API_STATE, TABL MARA (S4H, 12/12/2026)",
+        "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+        "successor": "I_PRODUCT (e I_PRODUCTPROCUREMENT, I_PRODUCTQM, I_PRODUCTSALES, I_PRODUCTSTORAGE_2)",
+        "says": "MARA non è rilasciata; il successore indicato è I_PRODUCT (dataset: livello C, notToBeReleased).",
+        "why": "Il C della lettura di MARA in ZNOVA_SD_PRICE_LIST viene da qui; quick fix ATC segnalato.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "DDLS I_PRODUCT (sorgente letto sul sistema S4H, 12/12/2026)",
+        "releaseState": "C0 RELEASED; C1 RELEASED; C2 NOT_RELEASED",
+        "successor": "",
+        "says": "Elementi trovati nel sorgente: Product (MATNR), ProductType, ProductGroup, ProductOldID, CreationDate (ERSDA), IsMarkedForDeletion.",
+        "why": "Copre MATNR ed ERSDA letti dal report (mappa verificata).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "Field length extension MATNR (SAP Help 2025.002 https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html; Simplification List 2025, snippet)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "The field length of the MATNR field on the database has been extended from 18 to 40 characters (snippet della Simplification List 2025).",
+        "why": "Il record a formato fisso e la cache ZNOVA_PRCACHE usano un materiale di 18 caratteri: rischio funzionale con chi legge il file (non verificato). ID del Simplification Item non verificato: PDF SIMPL_OP2025 non leggibile.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "releaseState": "n/a",
+        "successor": "Fiori app (RAP), application job",
+        "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori su RAP e application job. Livello B = tecnologie classiche (IDoc, ALV Grid), nota 3578329.",
+        "why": "Dice quale interfaccia sostituisce un report classico con WRITE, ALV o dynpro per arrivare al livello A.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abap2UI5 (https://github.com/abap2UI5/abap2UI5)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Build UI5 Apps Purely in ABAP, senza JavaScript, OData o RAP; licenza MIT; CI su Standard ABAP e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP.",
+        "why": "Alternativa di interfaccia per un report interno piccolo; compatibilità con SAP_BASIS 816 e ramo del frontend Z2UI5 già presente sul sistema non verificati; il livello lo misura l'ATC sul codice dell'app, il framework non lo alza.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abapGit issue 7479 (https://github.com/abapGit/abapGit/issues/7479, 16/12/2025)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+        "why": "Vincolo sull'installazione di abap2UI5 (abapGit non è disponibile su S4H: servizio ICF non attivo).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Testo non letto (me.sap.com non accessibile); blog SAP del 26/08/2025: il check «Usage of APIs» usa la classificazione degli oggetti SAP; nessun finding = A, info = classic API B, warning = C, error = D.",
+        "why": "Regola con cui l'ATC misura il livello di partenza; stato della nota sul sistema non letto.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3578329 (classic API, livello B)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Testo non letto; la guida DSAG la cita per il livello B (tecnologie classiche).",
+        "why": "Giustifica il livello B come ripiego on-premise.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A: lettura da I_Product e nuova uscita del listino",
+        "kind": "ON_STACK",
+        "level": "A",
+        "total": 72,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "I_Product è rilasciata (C0 e C1) e contiene Product e CreationDate (verificati); ZNOVA_PRCACHE è già al livello A: ZNOVA_SD_PRICE_LIST non avrebbe finding Clean Core, da misurare con l'ATC sul codice nuovo."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Impegno medio (estimate): una SELECT da cambiare, uscita nuova al posto di WRITE e revisione del formato a record fissi con il materiale di quaranta caratteri, da concordare con chi importa il file."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Rischio medio (estimate): il formato del file degli agenti e la lunghezza del materiale non sono verificati con chi lo importa; il file sbagliato non si nota finché l'agente non lo carica."
+          },
+          "BUSINESS": {
+            "score": 3,
+            "source": "Ipotesi: gli agenti continuano a ricevere il listino, ma un cambio di formato o di consegna richiede un accordo con loro; i destinatari non sono noti."
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta); in più dipende dall'accordo con i destinatari del file sul formato con il materiale di quaranta caratteri e dalla scelta del canale di consegna."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Le viste I_PRODUCT sono rilasciate (stato C1 RELEASED letto sul sistema, 12/12/2026): contratto stabile negli upgrade, a differenza delle tabelle non rilasciate che il codice legge oggi."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: il costo segue l'impegno medio stimato; nessun dato di costo è stato letto."
+          }
+        },
+        "why": "La lettura dei materiali nuovi passa a I_PRODUCT; la cache resta com'è; la lista WRITE si sostituisce con una uscita nuova (abap2UI5 o job con file in cartella applicativa) con un formato rivisto per il materiale di quaranta caratteri."
+      },
+      {
+        "option": "Sullo stack, livello B: viste rilasciate e interfaccia classica",
+        "kind": "ON_STACK",
+        "level": "B",
+        "total": 70,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 3,
+            "source": "Livello B ammesso on-premise (guida DSAG, nota 3578329 con testo non letto); la UI classica non è ABAP Cloud (DSAG). Il livello va misurato con l'ATC sul codice nuovo: Z_CLEAN_CORE non ha segnalato WRITE/ALV/dynpro in ZNOVA_SD_PRICE_LIST (ipotesi che resti B)."
+          },
+          "EFFORT": {
+            "score": 4,
+            "source": "Ipotesi: cambiano solo le istruzioni SELECT di ZNOVA_SD_PRICE_LIST (quick fix ATC dove segnalato), la UI resta."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Ipotesi: il rischio sul formato del file degli agenti resta anche al livello B, perché dipende dalla lunghezza del materiale (MARA e cache) e non dall'interfaccia."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Ipotesi: nessun cambio di interfaccia per chi lancia il report, ma il formato del file con il materiale lungo va comunque concordato con i destinatari."
+          },
+          "DEPENDENCIES": {
+            "score": 4,
+            "source": "Non richiede una nuova UI né una scelta sull'interfaccia; resta comunque il package di destinazione se si vuole misurare il livello con la language version cloud."
+          },
+          "SUSTAINABILITY": {
+            "score": 3,
+            "source": "La UI classica resta fuori da ABAP Cloud (DSAG): un passaggio futuro ad A richiede ancora il rifacimento della UI di ZNOVA_SD_PRICE_LIST."
+          },
+          "COST": {
+            "score": 4,
+            "source": "Ipotesi: segue l'impegno ridotto; nessun dato di costo letto."
+          }
+        },
+        "why": "Si sostituiscono solo le letture di MARA con le viste rilasciate e si tiene la UI classica di ZNOVA_SD_PRICE_LIST (ripiego ammesso on-premise). Il livello B richiede solo di sostituire la SELECT su MARA con I_PRODUCT."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "total": 52,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Ipotesi: un'app su BTP ABAP Environment sarebbe ABAP Cloud; non c'è un requisito che la imponga per ZNOVA_SD_PRICE_LIST."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: servono progetto su BTP, destinazione verso S/4 ed esposizione dei dati con servizi rilasciati; ZNOVA_SD_PRICE_LIST legge la cache Z e MARA locali di S/4 per produrre un file per gli agenti; un'estensione su BTP dovrebbe comunque rileggere i prezzi da S/4."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: un salto di piattaforma per ZNOVA_SD_PRICE_LIST aggiunge consistenza fra sistemi e autorizzazioni da replicare."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Ipotesi: ZNOVA_SD_PRICE_LIST oggi gira dentro S/4 e un'app esterna cambia accesso e utenza per chi la usa; nessun requisito di utenti non SAP letto."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Fatto: in questa simulazione non esistono sottoscrizione BTP, destinazione né servizi rilasciati di esposizione dei dati di ZNOVA_SD_PRICE_LIST."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: i servizi rilasciati sono stabili, ma l'integrazione aggiunge un punto da mantenere ad ogni upgrade."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: piattaforma, connettività e sviluppo separati; nessun dato di costo letto."
+          }
+        },
+        "why": "Estensione separata su SAP BTP (ambiente ABAP o CAP) che rilegge i dati di ZNOVA_SD_PRICE_LIST da S/4 tramite API rilasciate."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Per ZNOVA_SD_PRICE_LIST il ricercatore non ha confermato alcuna funzione standard che produca un listino agenti a record fissi con parità verificata: il ritorno allo standard non si scrive, «non verificato». I destinatari del file non sono noti."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "Non applicabile a ZNOVA_SD_PRICE_LIST: non è un'estensione di campo, UI o form di un'app standard ma logica di lettura e produzione di un file; nessun punto di estensione Key User letto per MARA."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "ZNOVA_SD_PRICE_LIST: ZNOVA_SD_PRICE_LIST legge la cache Z e MARA locali di S/4 per produrre un file per gli agenti; un'estensione su BTP dovrebbe comunque rileggere i prezzi da S/4. Un'estensione su SAP BTP (ambiente ABAP o CAP su Cloud Foundry o Kyma) richiederebbe servizi rilasciati e una destinazione verso S/4 che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      },
+      {
+        "option": "Ibrido",
+        "why": "Per ZNOVA_SD_PRICE_LIST non c'è una divisione di responsabilità fra una parte transazionale on-stack e una parte su SAP BTP: la lettura di ZNOVA_PRCACHE e dei materiali nuovi e la produzione del file per gli agenti non si dividono in una parte on-stack e una su SAP BTP."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Non serve per ZNOVA_SD_PRICE_LIST: MARA ha il successore rilasciato I_PRODUCT e ZNOVA_PRCACHE è una tabella del cliente già al livello A, quindi non c'è API classica da isolare."
+      },
+      {
+        "option": "Livello B come destinazione",
+        "why": "Ripiego ammesso on-premise (A preferito, B permesso: guida DSAG, nota 3578329 con testo non letto) per ZNOVA_SD_PRICE_LIST; non è la prima scelta perché i successori rilasciati I_PRODUCT permettono il livello A."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZNOVA_SD_PRICE_LIST: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026 non cita fonte né strumento), una sola versione di setup (KEY2_ADMIN, 2026-11-20), e l'assenza di chiamanti statici è normale per un report lanciato a mano o da job. Il driver di test ZCL_NOVA_USAGE_DRIVER lo richiama dinamicamente (plan(), r.97): il where-used statico non vede quel richiamo. Candidato alla verifica del programma di decommissioning, senza punteggio."
+      }
+    ],
+    "decision": "Interfaccia dei report classici e package ABAP Cloud di destinazione",
+    "gaps": [
+      {
+        "what": "Chi popola la cache ZNOVA_PRCACHE",
+        "handling": "Nessun chiamante statico trovato: cercarlo nei job e nei processi di caricamento prima di decidere sulla tabella."
+      },
+      {
+        "what": "Canale di consegna del file senza WRITE",
+        "handling": "Da progettare con i destinatari: download dalla nuova interfaccia o file in cartella applicativa."
+      },
+      {
+        "what": "Materiale a quaranta caratteri contro MATNR18 a 18 caratteri nella cache ZNOVA_PRCACHE",
+        "handling": "Il dominio MATNR del sistema è CHAR 40: i numeri oltre 18 caratteri sono troncati dal campo della cache; concordare il record a formato fisso con i destinatari (D-MATNR-40); allargare la chiave della cache converte la tabella (impatto sul database)."
+      }
+    ],
+    "verified": [
+      "Sorgente di ZNOVA_SD_PRICE_LIST letto per intero dalla copia locale (PROG ZNOVA_SD_PRICE_LIST 48 righe e TABL ZNOVA_PRCACHE (definizione), letti per intero dalla copia locale).",
+      "ATC con la variante Z_CLEAN_CORE eseguita il 12/12/2026, variante richiesta, esecuzione completa e senza troncamenti: i rilievi riportati sono quelli letti.",
+      "Stato di rilascio delle tabelle e dei successori letto sul sistema S4H (contratti C0, C1, C3 dove presenti) il 12/12/2026.",
+      "Elementi Product e CreationDate di I_Product trovati nel sorgente della vista.",
+      "Definizione di ZNOVA_PRCACHE letta (chiave a 18 caratteri) e ATC senza finding sulla tabella."
+    ],
+    "notVerified": [
+      {
+        "what": "Dati d'uso reali di ZNOVA_SD_PRICE_LIST (utenti, frequenza)",
+        "how": "Leggere gli snapshot di SUSG o SCMON quando Basis li consegna; oggi non sono attivi."
+      },
+      {
+        "what": "Chiamanti esterni e dinamici oltre al driver di test",
+        "how": "Controllo dei job (SM37) e delle autorizzazioni di esecuzione presso il responsabile del processo."
+      },
+      {
+        "what": "Stato della nota SAP 3627152 sul sistema e corrispondenza della release del dataset con S4CORE 109",
+        "how": "Leggere la nota in SNOTE sul sistema e il Cloudification Repository della release esatta."
+      },
+      {
+        "what": "Destinatari del file degli agenti e formato accettato con codici materiale di quaranta caratteri",
+        "how": "Chiedere a chi importa il file e leggere la specifica del formato."
+      },
+      {
+        "what": "Chi popola ZNOVA_PRCACHE",
+        "how": "Cercare i chiamanti dinamici e i job che scrivono la tabella (where-used statico senza risultati)."
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Stato di rilascio MARA e successori (API_STATE sul sistema S4H)",
+        "ref": "Cloudification Repository / API_STATE, MARA",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "RESEARCH",
+        "title": "Ricerca su documentazione SAP",
+        "ref": "Simplification List, SAP Help, community, DSAG ABAP Guide (vedi riferimenti SAP della scheda)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "SOURCE",
+        "title": "Sorgente di ZNOVA_SD_PRICE_LIST",
+        "ref": "Copia locale del sorgente letto il 12/12/2026",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "ATC",
+        "title": "ATC Z_CLEAN_CORE su ZNOVA_SD_PRICE_LIST",
+        "ref": "Esecuzione ATC del 12/12/2026",
+        "date": "2026-12-12"
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Si concorda con i destinatari formato e canale del file; una classe ZCL_NOVA_SD_PRCLST_FILE costruisce i record leggendo ZNOVA_PRCACHE e I_Product; una app abap2UI5 ZCL_NOVA_SD_PRCLST_APP mostra e scarica il listino; parallelo con confronto del file e dismissione.",
+    "package": {
+      "name": "ZNOVA_SD_CLOUD (nome da decidere)",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "ui": {
+      "today": "Schermata di selezione (organizzazione commerciale, massimo righe) e lista WRITE che è il file degli agenti",
+      "technology": "ABAP2UI5",
+      "why": "La lista WRITE è l'uscita che gli agenti importano: WRITE e schermata di selezione non sono rilasciati per ABAP Cloud e il file va consegnato da una interfaccia nuova; abap2UI5 con un download per un report interno di sola lettura.",
+      "decision": "D-CLASSIC-REPORT-UI (aperta: abap2UI5 per i report piccoli e interni)"
+    },
+    "order": "Dopo l'accordo con i destinatari (passo 1), D-ABAP-CLOUD-TARGET e D-CLASSIC-REPORT-UI. La tabella ZNOVA_PRCACHE non cambia.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET",
+      "D-CLASSIC-REPORT-UI",
+      "ZNOVA_PRCACHE (tabella cliente già al livello A, stessa unità)"
+    ],
+    "prerequisites": [
+      "Package ZNOVA_SD_CLOUD (nome da decidere) con language version ABAP for Cloud Development approvato",
+      "Framework abap2UI5 installato in produzione dal Basis, ramo compatibile con SAP_BASIS 816 (attività preliminare una tantum per sistema, fuori dalle unità)",
+      "Elenco dei destinatari del file degli agenti e del loro formato di importazione"
+    ],
+    "steps": [
+      {
+        "title": "Accordo con i destinatari su formato del record, materiale a quaranta caratteri e canale di consegna",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_PRICE_LIST",
+          "TABL ZNOVA_PRCACHE"
+        ],
+        "change": "Si individuano chi importa il file degli agenti e chi popola ZNOVA_PRCACHE (nessun chiamante statico trovato), si decide se il record a 37 caratteri resta e come si trattano i materiali con più di 18 caratteri (esclusione con segnalazione, formato allungato) e come il file arriva agli agenti senza WRITE (download dalla app o file in una cartella letta da un job).",
+        "effortPd": [
+          0.5,
+          1
+        ],
+        "effortWhy": "Una riunione con i destinatari e la ricerca di chi popola la cache nei job; nessun codice.",
+        "n": 1
+      },
+      {
+        "title": "Classe che costruisce i record da ZNOVA_PRCACHE e I_Product al posto di MARA e dei WRITE TO",
+        "objects": [
+          "PROG ZNOVA_SD_PRICE_LIST"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_PRCLST_FILE",
+            "what": "Classe finale nel package cloud con il metodo build_records, che legge la cache e i materiali creati oggi da I_Product e restituisce i record, e la sua parte di test locale con CL_CDS_TEST_ENVIRONMENT su I_Product e un test double della cache."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_PRICE_LIST",
+            "block": "START-OF-SELECTION",
+            "lines": "21-45"
+          }
+        ],
+        "technique": "SELECT sulla tabella cliente ZNOVA_PRCACHE e sulla vista rilasciata I_Product; WRITE TO e CONCATENATE con RESPECTING BLANKS diventano string template con WIDTH e ALIGN; l'uscita dei materiali lunghi più di 18 caratteri è segnalata, non troncata in silenzio.",
+        "before": {
+          "object": "PROG ZNOVA_SD_PRICE_LIST",
+          "lines": "21-45",
+          "code": "  SELECT matnr18, vkorg, kbetr\r\n    FROM znova_prcache\r\n    WHERE vkorg = @p_vkorg\r\n    INTO TABLE @DATA(lt_cache)\r\n    UP TO @p_max ROWS.\r\n\r\n  LOOP AT lt_cache INTO DATA(ls_cache).\r\n    CLEAR gv_record.\r\n    gv_record+0(18)  = ls_cache-matnr18.\r\n    gv_record+18(4)  = ls_cache-vkorg.\r\n    WRITE ls_cache-kbetr TO gv_price.\r\n    gv_record+22(15) = gv_price.\r\n    APPEND gv_record TO gt_file.\r\n  ENDLOOP.\r\n\r\n* materials created today, added at the end of the file\r\n  SELECT matnr FROM mara\r\n    WHERE ersda = @sy-datum\r\n    INTO TABLE @DATA(lt_new).\r\n\r\n  LOOP AT lt_new INTO DATA(ls_new).\r\n    WRITE ls_new-matnr TO gv_matnr.\r\n    CONCATENATE gv_matnr p_vkorg '0' INTO gv_record RESPECTING BLANKS.\r\n    APPEND gv_record TO gt_file.\r\n  ENDLOOP.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_PRCLST_FILE",
+          "code": "CLASS zcl_nova_sd_prclst_file DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES tt_record TYPE STANDARD TABLE OF string WITH EMPTY KEY.\n    METHODS build_records\n      IMPORTING iv_sales_org      TYPE znova_prcache-vkorg\n                iv_max            TYPE i DEFAULT 500\n      EXPORTING et_records        TYPE tt_record\n                et_skipped        TYPE tt_record.\nENDCLASS.\n\nCLASS zcl_nova_sd_prclst_file IMPLEMENTATION.\n  METHOD build_records.\n    CLEAR: et_records, et_skipped.\n    SELECT FROM znova_prcache\n      FIELDS matnr18, vkorg, kbetr\n      WHERE vkorg = @iv_sales_org\n      ORDER BY matnr18\n      INTO TABLE @DATA(lt_cache)\n      UP TO @iv_max ROWS.\n    LOOP AT lt_cache INTO DATA(ls_cache).\n      \" materiale(18) + organizzazione(4) + prezzo(15), come il record di oggi\n      APPEND |{ ls_cache-matnr18 WIDTH = 18 }{ ls_cache-vkorg WIDTH = 4 }{ ls_cache-kbetr NUMBER = USER WIDTH = 15 ALIGN = RIGHT }| TO et_records.\n    ENDLOOP.\n\n    \" materiali creati oggi, in coda al file\n    DATA(lv_today) = cl_abap_context_info=>get_system_date( ).\n    SELECT FROM i_product\n      FIELDS product\n      WHERE creationdate = @lv_today\n      ORDER BY product\n      INTO TABLE @DATA(lt_new).\n    LOOP AT lt_new INTO DATA(ls_new).\n      DATA(lv_matnr) = |{ ls_new-product ALPHA = OUT }|.\n      IF strlen( lv_matnr ) > 18.\n        APPEND lv_matnr TO et_skipped.\n        CONTINUE.\n      ENDIF.\n      APPEND |{ lv_matnr WIDTH = 18 }{ iv_sales_org }0| TO et_records.\n    ENDLOOP.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "ZNOVA_PRCACHE-MATNR18",
+            "to": "ZNOVA_PRCACHE-MATNR18 (nessuna sostituzione)",
+            "type": "CHAR 18 (ZNOVA_MATNR18) → record 18",
+            "note": "tabella cliente già al livello A; la lunghezza va rivista rispetto al materiale di quaranta caratteri"
+          },
+          {
+            "from": "ZNOVA_PRCACHE-VKORG",
+            "to": "ZNOVA_PRCACHE-VKORG (nessuna sostituzione)",
+            "type": "CHAR 4 → record 4",
+            "note": "tabella cliente già al livello A"
+          },
+          {
+            "from": "ZNOVA_PRCACHE-KBETR",
+            "to": "ZNOVA_PRCACHE-KBETR (nessuna sostituzione)",
+            "type": "DEC 11,2 → record 15 con NUMBER = USER",
+            "note": "WRITE TO usava il formato dell'utente; il template con NUMBER = USER lo ripete e va confrontato"
+          },
+          {
+            "from": "MARA-MATNR",
+            "to": "I_Product.Product",
+            "type": "CHAR 18 → CHAR 40",
+            "note": "verificato (cast mara.matnr as Product); WRITE TO applicava l'uscita di conversione del materiale, qui ALPHA = OUT; sopra 18 caratteri il materiale è segnalato e non scritto"
+          },
+          {
+            "from": "MARA-ERSDA",
+            "to": "I_Product.CreationDate",
+            "type": "DATS 8 → DATS 8",
+            "note": "filtro, verificato; sy-datum diventa cl_abap_context_info=>get_system_date"
+          }
+        ],
+        "authorization": "La lettura della cache non ha controlli oggi e non ne ha dopo; I_Product ha il proprio controllo CDS (non letto in dettaglio): chi esegue la classe vede i materiali che il suo ruolo ammette.",
+        "performance": "Due SELECT con ORDER BY al posto di due SELECT senza ordinamento; il limite p_max resta sulla sola cache.",
+        "callers": [
+          {
+            "caller": "PROG ZNOVA_SD_PRICE_LIST",
+            "where": "START-OF-SELECTION, r.21-45",
+            "change": "Il report non chiama la classe: viene sostituito dall'app del passo 3 e poi dismesso."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "cache con tre righe e un materiale nuovo corto",
+            "input": "tre righe di ZNOVA_PRCACHE per organizzazione 1000 e un materiale creato oggi di dieci caratteri",
+            "expected": "quattro record: tre da 37 caratteri e uno con materiale, organizzazione e zero",
+            "compare": "lo stesso insieme nel vecchio report: confrontare il file riga per riga, byte per byte"
+          },
+          {
+            "case": "materiale nuovo con più di 18 caratteri",
+            "input": "materiale creato oggi con venticinque caratteri",
+            "expected": "nessun record per quel materiale e una voce in et_skipped",
+            "compare": "il vecchio report troncava il materiale a 18 caratteri: la differenza è voluta e va firmata dai destinatari"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe; test unitari verdi; file confrontato byte per byte con quello del vecchio report su un'organizzazione di prova.",
+        "effortPd": [
+          1,
+          2
+        ],
+        "effortWhy": "Due SELECT e due cicli su 25 righe, record a formato fisso da riprodurre in string template, mappa di 5 campi, un test double con due casi e il confronto byte per byte del file.",
+        "risks": [
+          "Il formato numerico del prezzo (separatori, spazi) può differire da WRITE TO e rompere l'importazione degli agenti.",
+          "I materiali oltre 18 caratteri sono esclusi dal file: i destinatari devono accettare l'esclusione o un formato più lungo.",
+          "La tabella ZNOVA_PRCACHE e l'elemento dati ZNOVA_MATNR18 devono essere utilizzabili dal package ABAP Cloud (contratto di rilascio non letto)."
+        ],
+        "n": 2
+      },
+      {
+        "title": "App abap2UI5 che mostra il listino e lo consegna agli agenti al posto della lista WRITE",
+        "objects": [
+          "PROG ZNOVA_SD_PRICE_LIST"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_PRCLST_APP",
+            "what": "App abap2UI5 con organizzazione commerciale e massimo righe, un testo multilinea con i record e l'elenco dei materiali esclusi."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_PRICE_LIST",
+            "block": "LOOP con WRITE",
+            "lines": "47-49"
+          }
+        ],
+        "technique": "Classe che implementa z2ui5_if_app: PARAMETERS p_vkorg e p_max diventano due campi, i record una area di testo e il pulsante di esecuzione chiama la classe del passo 2; il download o il file in cartella applicativa seguono l'accordo del passo 1.",
+        "before": {
+          "object": "PROG ZNOVA_SD_PRICE_LIST",
+          "lines": "47-49",
+          "code": "  LOOP AT gt_file INTO DATA(lv_line).\r\n    WRITE / lv_line.\r\n  ENDLOOP."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_PRCLST_APP",
+          "code": "CLASS zcl_nova_sd_prclst_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_sales_org TYPE znova_prcache-vkorg VALUE '1000'.\n    DATA mv_max       TYPE i VALUE 500.\n    DATA mv_text      TYPE string.\n    DATA mv_skipped   TYPE string.\n  PRIVATE SECTION.\n    METHODS build_view IMPORTING client TYPE REF TO z2ui5_if_client.\nENDCLASS.\n\nCLASS zcl_nova_sd_prclst_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      build_view( client ).\n      RETURN.\n    ENDIF.\n    CASE client->get( )-event.\n      WHEN 'GO'.\n        NEW zcl_nova_sd_prclst_file( )->build_records(\n          EXPORTING iv_sales_org = mv_sales_org\n                    iv_max       = mv_max\n          IMPORTING et_records   = DATA(lt_records)\n                    et_skipped   = DATA(lt_skipped) ).\n        mv_text    = concat_lines_of( table = lt_records sep = cl_abap_char_utilities=>newline ).\n        mv_skipped = concat_lines_of( table = lt_skipped sep = ', ' ).\n        client->view_model_update( ).\n      WHEN 'BACK'.\n        client->nav_app_leave( ).\n    ENDCASE.\n  ENDMETHOD.\n\n  METHOD build_view.\n    DATA(lo_page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Listino per gli agenti' ).\n    lo_page->input( value = client->_bind_edit( mv_sales_org ) ).\n    lo_page->input( value = client->_bind_edit( mv_max ) ).\n    lo_page->button( text = 'Genera' press = client->_event( 'GO' ) ).\n    lo_page->text_area( value = client->_bind( mv_text ) rows = 25 width = '100%' ).\n    lo_page->text( text = client->_bind( mv_skipped ) ).\n    client->view_display( lo_page->stringify( ) ).\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "P_VKORG",
+            "to": "ZCL_NOVA_SD_PRCLST_APP.mv_sales_org",
+            "type": "VKORG CHAR 4 → ZNOVA_PRCACHE-VKORG CHAR 4",
+            "note": "valore iniziale 1000 come oggi"
+          },
+          {
+            "from": "P_MAX",
+            "to": "ZCL_NOVA_SD_PRCLST_APP.mv_max",
+            "type": "INT4 → INT4",
+            "note": "default 500 come oggi"
+          },
+          {
+            "from": "GT_FILE (STRING)",
+            "to": "ZCL_NOVA_SD_PRCLST_APP.mv_text",
+            "type": "tabella di STRING → STRING con righe separate da newline",
+            "note": "la lista WRITE era una riga per record; il file scaricato dalla app deve avere la stessa sequenza di record"
+          }
+        ],
+        "authorization": "Nessun controllo aggiuntivo; accesso alla app regolato dal Basis (non letto). Il file contiene prezzi: l'elenco degli utenti ammessi va deciso con il responsabile vendite.",
+        "performance": "Una chiamata alla classe per ogni generazione; fino a qualche migliaio di record in una area di testo.",
+        "ui": "Area di testo con i record e l'elenco dei materiali esclusi al posto della lista WRITE; il download del file è un punto aperto dell'accordo del passo 1.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.97, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "generazione del listino 1000",
+            "input": "organizzazione 1000 e massimo 500 su dati di prova",
+            "expected": "la stessa sequenza di record della lista WRITE del vecchio report",
+            "compare": "salvare il testo della app e la lista del vecchio report in due file e confrontarli byte per byte"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe app; il file prodotto dalla app è identico a quello del vecchio report salvo i materiali esclusi.",
+        "effortPd": [
+          1,
+          2.5
+        ],
+        "effortWhy": "Una classe app di circa 40 righe con due campi, un evento e un'area di testo; il margine alto copre il meccanismo di download, non letto.",
+        "risks": [
+          "Il download di un file dalla app abap2UI5 non è verificato per il ramo installato: potrebbe servire un job che scrive in una cartella.",
+          "Il numero di utenti e i destinatari del file non sono noti."
+        ],
+        "n": 3
+      },
+      {
+        "title": "Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_PRICE_LIST",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_PRICE_LIST",
+          "CLAS ZCL_NOVA_SD_PRCLST_APP"
+        ],
+        "change": "Sul sistema di test si lanciano insieme il vecchio report ZNOVA_SD_PRICE_LIST e la nuova app ZCL_NOVA_SD_PRCLST_APP con gli stessi parametri, si confrontano i risultati riga per riga, il responsabile di processo firma l'accettazione, poi il vecchio report esce dal trasporto e si segnala al programma di decommissioning.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.97, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "effortPd": [
+          0.5,
+          1
+        ],
+        "effortWhy": "Un confronto byte per byte del file su un'organizzazione di prova e la firma dei destinatari; il margine alto copre una prova di importazione presso gli agenti.",
+        "n": 4
+      }
+    ],
+    "tests": [
+      "Test unitari della classe con CL_CDS_TEST_ENVIRONMENT su I_Product e un test double di ZNOVA_PRCACHE (i due casi del passo 2).",
+      "Confronto byte per byte del file del vecchio report con quello della app su un'organizzazione del sistema di test."
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a zero rilievi sulle classi nuove",
+      "Sintassi in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "Il file della app è identico a quello del vecchio report, salvi i materiali esclusi concordati con i destinatari"
+    ],
+    "risks": [
+      {
+        "what": "Gli agenti non riescono a importare il nuovo file",
+        "mitigation": "Prova di importazione con un agente nel passo di parallelo e accordo sul formato nel passo 1."
+      },
+      {
+        "what": "Materiali con più di 18 caratteri esclusi dal listino",
+        "mitigation": "La classe li segnala; il passo 1 decide se allungare il record."
+      },
+      {
+        "what": "L'allargamento della chiave di ZNOVA_PRCACHE da 18 a 40 caratteri converte la tabella sul database",
+        "mitigation": "Deciderlo con D-MATNR-40 e con i destinatari del file nel passo 1, prima di toccare la tabella; finché non è deciso la classe segnala i materiali oltre 18 caratteri."
+      }
+    ],
+    "openPoints": [
+      "Destinatari del file degli agenti e formato di importazione non noti.",
+      "Chi popola la cache ZNOVA_PRCACHE non è noto (nessun chiamante statico).",
+      "Meccanismo di download o di consegna del file senza WRITE da progettare.",
+      "Utilizzabilità di ZNOVA_PRCACHE e di ZNOVA_MATNR18 da un package ABAP Cloud (contratto di rilascio dei due oggetti non letto).",
+      "Uscita di conversione del materiale che WRITE TO applicava: ALPHA = OUT è un'ipotesi, da confrontare con il file.",
+      "I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.",
+      "La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare.",
+      "Allargamento della chiave di ZNOVA_PRCACHE da 18 a 40 caratteri: impatto sul database (conversione della tabella), da decidere con D-MATNR-40."
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Cloudification Repository / API_STATE, MARA e I_PRODUCT, sistema S4H 12/12/2026"
+      },
+      {
+        "kind": "API_HUB",
+        "ref": "Sorgente DDLS I_PRODUCT letto sul sistema S4H 12/12/2026"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "DSAG ABAP Guide, successori di WRITE e liste classiche"
+      }
+    ],
+    "effortLowPd": 3,
+    "effortHighPd": 6.5,
+    "effortWhy": "Report di 48 righe con una lettura della cache ZNOVA_PRCACHE e una di MARA, record a formato fisso di 37 caratteri e uscita WRITE; la logica è piccola ma il formato del file con materiale di 40 caratteri va concordato con i destinatari e la consegna del file senza WRITE è da progettare."
+  },
+  "review": {
+    "answer": "confermato",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "12/12/2026",
+    "reason": "MARA si legge con I_Product (Product, CreationDate, mappa verificata); ZNOVA_PRCACHE è una tabella cliente già a livello A, quindi il livello A non dipende dalla lunghezza del materiale. Il dominio MATNR sul sistema è CHAR 40: il campo MATNR18 della cache tronca i numeri oltre 18 caratteri.",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
+  }
+}

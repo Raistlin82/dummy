@@ -1,0 +1,137 @@
+*"* components of interface IF_EX_BADI_SD_SALES
+interface IF_EX_BADI_SD_SALES
+  public .
+
+
+  interfaces IF_BADI_INTERFACE .
+
+  methods DELETE_DOCUMENT
+    importing
+      !FT180 type T180
+    changing
+      !FVBAK type VBAK
+      !FXVBAP type VA_VBAPVB_T
+      !FXVBKD type VA_VBKDVB_T
+      !FXVBPA type VA_VBPAVB_T
+      !FXVBEP type VA_VBEPVB_T
+      !FXVBUK type VA_VBUKVB_T .
+  methods DOCUMENT_INIT
+    importing
+      !FT180 type T180
+    changing
+      !FVBAK type VBAK .
+  methods READ_DOCUMENT
+    importing
+      !FT180 type T180
+    changing
+      !FVBAK type VBAK
+      !FXVBAP type VA_VBAPVB_T
+      !FXVBKD type VA_VBKDVB_T
+      !FXVBPA type VA_VBPAVB_T
+      !FXVBEP type VA_VBEPVB_T
+      !FXVBUK type VA_VBUKVB_T
+      !FXVBUV type VA_VBUVVB_T optional .
+  methods SAVE_DOCUMENT_PREPARE_PART2
+    importing
+      !FT180 type T180
+    changing
+      !FXVBLB type VA_VBLBVB_T
+      !FYVBLB type VA_VBLBVB_T
+      !FYVBADR type SHP_SADRVB_T
+      !FXVBADR type SHP_SADRVB_T
+      !FYVBAP type VA_VBAPVB_T
+      !FYVBFA type VA_VBFAVB_T
+      !FYVBEP type VA_VBEPVB_T
+      !FYVBKD type VA_VBKDVB_T
+      !FYVBPA type VA_VBPAVB_T
+      !FYVBUK type VA_VBUKVB_T
+      !FYVBUP type VA_VBUPVB_T
+      !FYFPLA type VA_FPLAVB_T
+      !FYFPLT type VA_FPLTVB_T
+      !FVBAK type VBAK
+      !FXVBAP type VA_VBAPVB_T
+      !FXKOMV type VA_KOMV_T
+      !FXVBAPF type VA_VBAPF_T
+      !FXVBFA type VA_VBFAVB_T
+      !FXVBEP type VA_VBEPVB_T
+      !FXVBKD type VA_VBKDVB_T
+      !FXVBPA type VA_VBPAVB_T
+      !FXVBUK type VA_VBUKVB_T
+      !FXVBUP type VA_VBUPVB_T
+      !FXFPLA type VA_FPLAVB_T
+      !FXFPLT type VA_FPLTVB_T
+      !FYVBAK type VBAK
+      !FYVBAPF type VA_VBAPF_T .
+  methods TRANSACTION_INIT
+    importing
+      !FT180 type T180
+      value(FACTIVITY) type C
+    changing
+      !FVBAK type VBAK .
+  methods SAVE_DOCUMENT_PREPARE
+    importing
+      !FT180 type T180
+    changing
+      !F_SUBRC type SY-SUBRC optional
+      !FYVBLB type VA_VBLBVB_T
+      !FXVBLB type VA_VBLBVB_T
+      !FYVBADR type SHP_SADRVB_T
+      !FXVBADR type SHP_SADRVB_T
+      !FYVBFA type VA_VBFAVB_T
+      !FYVBEP type VA_VBEPVB_T
+      !FYVBKD type VA_VBKDVB_T
+      !FYVBPA type VA_VBPAVB_T
+      !FYVBUK type VA_VBUKVB_T
+      !FYVBUP type VA_VBUPVB_T
+      !FYFPLA type VA_FPLAVB_T
+      !FYFPLT type VA_FPLTVB_T
+      !FVBAK type VBAK
+      !FXVBAP type VA_VBAPVB_T
+      !FXKOMV type VA_KOMV_T
+      !FXVBAPF type VA_VBAPF_T
+      !FXVBFA type VA_VBFAVB_T
+      !FXVBEP type VA_VBEPVB_T
+      !FXVBKD type VA_VBKDVB_T
+      !FXVBPA type VA_VBPAVB_T
+      !FXVBUK type VA_VBUKVB_T
+      !FXVBUP type VA_VBUPVB_T
+      !FXFPLA type VA_FPLAVB_T
+      !FXFPLT type VA_FPLTVB_T
+      !FYVBAK type VBAK
+      !FYVBAPF type VA_VBAPF_T
+      !FYVBAP type VA_VBAPVB_T
+      !FXVBUV type VA_VBUVVB_T optional
+      !FYVBUV type VA_VBUVVB_T optional .
+  methods SAVE_DOCUMENT
+    importing
+      !F_UPDKZ type UPDKZ_D optional
+      !FT180 type T180
+    changing
+      !FYVBLB type VA_VBLBVB_T
+      !FXVBLB type VA_VBLBVB_T
+      !FYVBADR type SHP_SADRVB_T
+      !FXVBADR type SHP_SADRVB_T
+      !FYVBFA type VA_VBFAVB_T
+      !FYVBEP type VA_VBEPVB_T
+      !FYVBKD type VA_VBKDVB_T
+      !FYVBPA type VA_VBPAVB_T
+      !FYVBUK type VA_VBUKVB_T
+      !FYVBUP type VA_VBUPVB_T
+      !FYFPLA type VA_FPLAVB_T
+      !FYFPLT type VA_FPLTVB_T
+      !FVBAK type VBAK
+      !FXVBAP type VA_VBAPVB_T
+      !FXKOMV type VA_KOMV_T
+      !FXVBAPF type VA_VBAPF_T
+      !FXVBFA type VA_VBFAVB_T
+      !FXVBEP type VA_VBEPVB_T
+      !FXVBKD type VA_VBKDVB_T
+      !FXVBPA type VA_VBPAVB_T
+      !FXVBUK type VA_VBUKVB_T
+      !FXVBUP type VA_VBUPVB_T
+      !FXFPLA type VA_FPLAVB_T
+      !FXFPLT type VA_FPLTVB_T
+      !FYVBAK type VBAK
+      !FYVBAPF type VA_VBAPF_T
+      !FYVBAP type VA_VBAPVB_T .
+endinterface.

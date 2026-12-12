@@ -1,0 +1,31 @@
+@EndUserText.label: 'Credit Exposure Category - Text'
+@Analytics: { dataExtraction.enabled: true }
+@AbapCatalog.sqlViewName: 'ICRDEXPCATEGTXT'
+@AbapCatalog.preserveKey:true
+@AbapCatalog.compiler.compareFilter:true
+@VDM.viewType: #BASIC
+//@VDM.private: false
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@ClientHandling.algorithm: #SESSION_VARIABLE
+@Metadata.ignorePropagatedAnnotations:true
+@ObjectModel.dataCategory: #TEXT
+@ObjectModel.representativeKey: 'CreditExposureCategory'
+@ObjectModel.usageType.serviceQuality: #D
+@ObjectModel.usageType.sizeCategory: #M
+@ObjectModel.usageType.dataClass: #CUSTOMIZING
+@ObjectModel.supportedCapabilities: [#LANGUAGE_DEPENDENT_TEXT,
+                                     #SQL_DATA_SOURCE,
+                                     #CDS_MODELING_DATA_SOURCE,
+                                     #CDS_MODELING_ASSOCIATION_TARGET ]
+define view I_CreditExposureCategoryText
+  as select from ukmcomm_typest
+  association [0..1] to I_Language as _Language on $projection.Language = _Language.Language
+{
+      @Semantics.language: true
+      @ObjectModel.foreignKey.association: '_Language'
+  key langu          as Language,
+  key comm_typ       as CreditExposureCategory,
+      @Semantics.text: true
+      comm_typ_txt   as CreditExposureCategoryName,
+      _Language
+};

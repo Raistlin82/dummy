@@ -1,0 +1,34 @@
+@EndUserText.label: 'Credit Management Segment'
+@Analytics: { dataCategory: #DIMENSION, dataExtraction.enabled: true }
+@AbapCatalog.sqlViewName: 'ICREDMGMNTSEGM'
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@VDM.viewType: #BASIC
+@ClientHandling.algorithm: #SESSION_VARIABLE
+@Metadata.ignorePropagatedAnnotations:true
+@ObjectModel.representativeKey: 'CreditSegment'
+@ObjectModel.usageType.serviceQuality: #A
+@ObjectModel.usageType.sizeCategory: #S
+@ObjectModel.usageType.dataClass: #CUSTOMIZING
+@ObjectModel.sapObjectNodeType.name: 'CreditSegment'
+@ObjectModel.supportedCapabilities: [#SQL_DATA_SOURCE,
+                                     #CDS_MODELING_DATA_SOURCE,
+                                     #CDS_MODELING_ASSOCIATION_TARGET,
+                                     #ANALYTICAL_DIMENSION,
+                                     #EXTRACTION_DATA_SOURCE ]
+/*+[hideWarning] { "IDS" : [ "CALCULATED_FIELD_CHECK" ]  } */
+define view I_CreditManagementSegment
+  as select from ukmcred_sgm0c
+  association [0..*] to I_CreditManagementSegmentTxt as _Text     on $projection.CreditSegment = _Text.CreditSegment
+  association [1..1] to I_Currency                   as _Currency on $projection.CreditSegmentCurrency = _Currency.Currency
+
+{
+      @ObjectModel.text.association: '_Text'
+  key cast( credit_sgmnt as farp_credit_segment preserving type ) as CreditSegment,
+      cast( currency as farp_sgm_currency preserving type )       as CreditSegmentCurrency,
+      //  limit_valid_chck,
+      kurst                                                       as ExchangeRateType,
+      main_cred_sgmnt                                             as CrdtSgmtIsMainCreditSegment,
+      main_credsgm_add                                            as CrdtSgmtIsAddedToMainSgmt,
+      _Text,
+      _Currency
+}

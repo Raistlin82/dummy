@@ -14,12 +14,12 @@ target architecture.
 
 ```text
 <package-or-object> [--landscape=auto|s4-public-cloud|s4-private-cloud|s4-on-premise|btp-abap-environment]
+                    [--assessment-variant=<name>] [--gate-variant=<name>]
+```
 
 CLI flags stay kebab-case; every EMITTED landscape value uses the machine contract's snake_case
 identifiers (`s4_public_cloud`, `s4_private_cloud`, `s4_on_premise`, `btp_abap_environment`) so the
 classification JSON feeds `chain.json`/`aem-model.json` and the runtime resolver without mapping.
-                    [--assessment-variant=<name>] [--gate-variant=<name>]
-```
 
 Do not silently default to Public Cloud. Probe the landscape or ask once. Landscape constrains the
 acceptable target; it does not change the factual current classification.
@@ -78,11 +78,20 @@ it. Same letters, different axis: never merge the two into one score. Emit the l
 Use `ABAP_CLOUD_READINESS` once step 1 confirmed it exists on this system:
 
 ```text
-SAPDiagnose(action="atc", type="CLAS", name="ZCL_EXAMPLE", variant="ABAP_CLOUD_READINESS")
+SAPDiagnose(action="atc", type="CLAS", name="ZCL_EXAMPLE", variant="ABAP_CLOUD_READINESS", resultFormat="structured")
 ```
 
-If unavailable, run the system's configured assessment/default variant, record its exact name and
-mark Level A evidence degraded. Do not claim equivalent coverage without comparing the checks.
+If unavailable, use the Clean Core variant registered for the program or system, else the SAP standard
+`ABAP_CLEAN_CORE_DEVELOPMENT` after checking with `SAPDiagnose(action="atc_variants")` that the system has it. A
+customer variant (Z, Y or a namespace) only when its check list is documented beside the analysis; never the system
+default variant silently. Record the exact name and mark Level A evidence degraded when the variant is not the
+readiness one. Do not claim equivalent coverage without comparing the checks. In the volumes and in the levels count
+only the Clean Core findings (Usage of APIs, API release, Critical Statements, Allowed SAP Enhancement Technologies,
+modifications, deprecated objects), not the extended program check, performance or system-configuration messages.
+
+If `SAP_DENY_ACTIONS` blocks `SAPDiagnose.atc` (the shipped single-basic BTP profile denies it), the
+ATC gate is blocked, not passed: set `atc.degraded=true` and `classificationStatus=incomplete`, and use
+`atc_results` (a scheduled/central run) or `atc_remote` when the admin has not denied those actions.
 
 When the assessment already ran centrally (a run series scheduled in transaction ATC, for example
 `S4HANA_READINESS_<release>` on a central check system for an SAP ERP conversion), read that result
@@ -129,6 +138,16 @@ Record:
 - successor and source URL/date;
 - conflicting live versus external evidence.
 
+**ATC and dataset disagree.** The live ATC (for example «Usage of classic API», B) and the release dataset (read for
+another edition, C) can disagree. Read the dataset for the edition and release of the system (`on_premise` or
+`private_cloud`) and the state on the system of SAP Note 3627152 (the classification of classic APIs). If they still
+disagree, record `conflict` with both sources and both levels; never take the worse level in silence.
+
+**Simplification Items and D.** Check the Simplification Items of the SAP tables used (for example KONV, VBUK and VBUP,
+MSEG and MKPF, KNKK, NAST, BSID and BSAK) and run the syntax check of every D object (the syntax
+diagnosis of ARC-1). Each piece of evidence has its link, SAP Note, version and date; keep the original
+output of the research beside the analysis, not only its summary.
+
 Do not classify from object-name familiarity. User/customer exits may have SAP Note-specific
 exceptions; unresolved exceptions are Unknown.
 
@@ -137,7 +156,7 @@ exceptions; unresolved exceptions are Unknown.
 Known severity order is A < B < C < D. Aggregate as follows:
 
 1. If every relevant touchpoint is known, the unit level is the worst known level.
-2. If any material touchpoint is Unknown, set `classificationStatus=incomplete`, `level=Unknown`
+2. If any material touchpoint is Unknown, set `classificationStatus=incomplete`, `extensibilityLevel=Unknown`
    and retain `provisionalWorstKnownLevel` for prioritization only.
 3. Report wrapper structures as separate components: consumer A and wrapper B/C. Do not flatten the
    program to A.
@@ -178,7 +197,7 @@ Write a package/object report containing:
   "logicalUnit": "ZCL_EXAMPLE",
   "members": ["ZCL_EXAMPLE"],
   "classificationStatus": "complete",
-  "level": "B",
+  "extensibilityLevel": "B",
   "provisionalWorstKnownLevel": "B",
   "targetCompliance": {
     "landscape": "s4_private_cloud",

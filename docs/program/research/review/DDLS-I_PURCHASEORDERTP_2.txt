@@ -1,0 +1,131 @@
+@EndUserText.label: 'Purchase Order Projection'
+@AccessControl: { authorizationCheck: #CHECK,
+                  personalData.blocking: #BLOCKED_DATA_EXCLUDED,
+                  privilegedAssociations: ['_SupplierAddress','_PurchaseOrderPartner'] }
+@ObjectModel.supportedCapabilities: [#TRANSACTIONAL_PROVIDER]
+@ObjectModel.modelingPattern: #TRANSACTIONAL_INTERFACE
+@ObjectModel.usageType: {serviceQuality: #C, sizeCategory: #L, dataClass: #MASTER}
+@ObjectModel.sapObjectNodeType.name: 'PurchaseOrder'
+@Metadata.ignorePropagatedAnnotations: true
+@VDM.lifecycle.contract.type: #PUBLIC_LOCAL_API
+@VDM.viewType: #TRANSACTIONAL
+define root view entity I_PurchaseOrderTP_2
+provider contract transactional_interface
+  as projection on R_PurchaseOrderTP as _PurchaseOrderTP
+{
+
+  key PurchaseOrder,
+
+      PurchaseOrderType,
+      PurchaseOrderSubtype,
+      PurchasingDocumentOrigin,
+     // PurchasingDocumentIsAged,
+      PurchasingDocumentProcessCode,
+
+      CreatedByUser,
+      CreationDate,
+      PurchaseOrderDate,
+      LastChangeDateTime,
+      ValidityStartDate,
+      ValidityEndDate,
+
+      Language,
+      PurchaseOrderDeletionCode,
+      ReleaseIsNotCompleted,
+      PurchasingCompletenessStatus,
+      PurchasingProcessingStatus,
+      PurgReleaseSequenceStatus,
+      ReleaseCode,
+
+      PurchasingReleaseStrategy,
+      PurgReasonForDocCancellation,
+      CompanyCode,
+      PurchasingOrganization,
+      PurchasingGroup,
+
+      Supplier,
+      ManualSupplierAddressID,
+      SupplierAddressID,
+      SupplierRespSalesPersonName,
+      SupplierPhoneNumber,
+      SupplyingSupplier,
+      SupplyingPlant,
+
+      InvoicingParty,
+      Customer,
+      PurchaseContract,
+     // RequestForQuotation,
+      SupplierQuotationExternalID,
+      QuotationSubmissionDate,
+      ItemNumberIntervalForSubItems,
+      PaymentTerms,
+
+      CashDiscount1Days,
+      CashDiscount2Days,
+      NetPaymentDays,
+      CashDiscount1Percent,
+      CashDiscount2Percent,
+
+      DownPaymentType,
+      DownPaymentPercentageOfTotAmt,
+
+      @Semantics.amount.currencyCode: 'DocumentCurrency'
+      DownPaymentAmount,
+      DownPaymentDueDate,
+
+      IncotermsClassification,
+      IncotermsTransferLocation,
+      IncotermsVersion,
+      IncotermsLocation1,
+      IncotermsLocation2,
+
+      IsIntrastatReportingRelevant,
+      IsIntrastatReportingExcluded,
+
+      CorrespncExternalReference,
+      CorrespncInternalReference,
+
+      PricingDocument,
+      PricingProcedure,
+      DocumentCurrency,
+      ExchangeRate,
+      ExchangeRateIsFixed,
+
+     //  @Semantics.amount.currencyCode: 'DocumentCurrency'
+     // PurgReleaseTimeTotalAmount,
+     // IsEndOfPurposeBlocked,
+      TaxReturnCountry,
+      VATRegistrationCountry,
+
+      // fields from product compliance
+      PurgAggrgdProdCmplncSuplrSts,
+      PurgAggrgdProdMarketabilitySts,
+      PurgAggrgdSftyDataSheetStatus,
+      PurgProdCmplncTotDngrsGoodsSts,
+
+      PurchasingCollectiveNumber,
+
+      /* Compositions */
+      _SupplierAddress   : redirected to composition child I_PurchaseOrdSupplierAddrTP_2,
+      _PurchaseOrderItem : redirected to composition child I_PurchaseOrderItemTP_2,
+      _PurchaseOrderNote : redirected to composition child I_PurchaseOrderNoteTP_2,
+      _PurchaseOrderPartner : redirected to composition child I_PurchaseOrderPartnerTP_2,
+
+      /* Associations */
+      _CompanyCode,
+      _CreatedByUser,
+      _DocumentCurrency,
+      _IncotermsClassification,
+      _IncotermsVersion,
+      _InvoicingParty,
+      _Language,
+      _PaymentTerms,
+      _PurchaseOrderCalcFields,
+      _PurchaseOrderDeletionCode,
+      _PurchaseOrderType,
+      _PurchasingGroup,
+      _PurchasingOrganization,
+      _Supplier,
+      _SupplyingPlant,
+      _SupplyingSupplier
+}

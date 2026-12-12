@@ -1,0 +1,251 @@
+unmanaged implementation in class CL_MATDOC_BIL_HEADER_2 unique;
+strict ( 2 );
+with draft;
+auxiliary class matdoc_rap_behavior_aux;
+with privileged mode disabling NoCheckWhenPrivileged;
+define behavior for R_MaterialDocumentTP alias MaterialDocumentHeader
+draft table dmatdocdraft
+late numbering
+lock master
+total etag CreationDate
+etag master CreationDate
+authorization master ( global )
+//etag master <field_name>
+{
+  event Created deep parameter D_MaterialDocumentCreated;
+  event Canceled deep parameter D_MaterialDocumentCanceled;
+
+  field ( readonly )
+  MaterialDocumentYear, MaterialDocument, //Keys
+  AccountingDocumentType,
+  CreatedByUser,
+  CreationDate,
+  CreationTime;
+
+  create ( authorization : none );
+  update ( features : instance, precheck );
+  delete ( features : instance, precheck );
+
+  action ( authorization : none ) Cancel deep parameter D_MaterialDocumentCancelP  result [0..1] $self;
+
+
+
+  draft action ( features : instance ) Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Resume;
+
+  draft determine action Prepare
+  {
+    validation MaterialDocumentItem~validate_storagelocation;
+    validation MaterialDocumentItem~validate_reasonformovement;
+    validation MaterialDocumentItem~validate_valuationtype;
+  }
+
+  association _MaterialDocumentItem { with draft; create ( precheck, authorization : none ); }
+
+  mapping for mkpf corresponding
+    {
+      MaterialDocumentYear        = mjahr;
+      MaterialDocument            = mblnr;
+      InventoryTransactionType    = vgart;
+      DocumentDate                = bldat;
+      PostingDate                 = budat;
+      CreationDate                = cpudt;
+      CreationTime                = cputm;
+      CreatedByUser               = usnam;
+      MaterialDocumentHeaderText  = bktxt;
+      VersionForPrintingSlip      = wever;
+      CtrlPostgForExtWhseMgmtSyst = bfwms;
+      ReferenceDocument           = xblnr;
+    }
+
+  mapping for matdoc corresponding
+    {
+      MaterialDocumentYear     = mjahr;
+      MaterialDocument         = mblnr;
+      AccountingDocumentType   = blart;
+      InventoryTransactionType = vgart;
+    }
+
+}
+
+define behavior for R_MaterialDocumentItemTP alias MaterialDocumentItem
+draft table dmatdocitemdraft query R_MaterialDocumentItemDraft
+late numbering
+lock dependent by _MaterialDocumentHeader
+etag dependent by _MaterialDocumentHeader
+authorization dependent by _MaterialDocumentHeader
+//etag master <field_name>
+{
+
+  determination fill_input_dependent_values on modify { field Plant, Material, QuantityInEntryUnit, EntryUnit; }
+  determination fill_valuationtype on modify { field batch; }
+  side effects { field Batch affects field InventoryValuationType; }
+
+  validation validate_storagelocation on save { create; update; }
+  validation validate_reasonformovement on save { create; update; }
+  validation validate_valuationtype on save { create; update; }
+
+  field ( readonly )
+  MaterialDocument, MaterialDocumentYear, MaterialDocumentItem, //keys
+  InventoryStockType,
+  AccountAssignmentCategory,
+  FiscalYearPeriod,
+  FiscalYearVariant,
+  IssgOrRcvgSpclStockInd,
+  IsAutomaticallyCreated,
+  GoodsMovementIsCancelled,
+  ReversedMaterialDocument,
+  ReversedMaterialDocumentItem,
+  ReversedMaterialDocumentYear,
+  OriginalMaterialDocumentItem;
+
+  field ( features : instance )
+  StorageLocation,
+  Batch,
+  GoodsMovementReasonCode,
+  InventoryValuationType,
+  CompanyCodeCurrency;
+
+  association _MaterialDocumentHeader { with draft; }
+
+  action ( authorization : none ) Cancel deep parameter D_MaterialDocumentCancelP  result [0..1] $self;
+
+  update ( features : instance, precheck );
+  delete ( features : instance, precheck );
+
+  association _SerialNumber { with draft; create ( precheck ); }
+
+  mapping for mseg corresponding
+    {
+      MaterialDocumentYear           = mjahr;
+      MaterialDocument               = mblnr;
+      MaterialDocumentItem           = zeile;
+      Material                       = matnr;
+      Plant                          = werks;
+      StorageLocation                = lgort;
+      Batch                          = charg;
+      GoodsMovementType              = bwart;
+      InventoryValuationType         = bwtar;
+      InventorySpecialStockType      = sobkz;
+      Supplier                       = lifnr;
+      Customer                       = kunnr;
+      SalesOrder                     = kdauf;
+      SalesOrderItem                 = KDPOS;
+      SalesOrderScheduleLine         = kdein;
+      PurchaseOrder                  = ebeln;
+      PurchaseOrderItem              = ebelp;
+      WBSElementInternalID           = ps_psp_pnr;
+      ManufacturingOrder             = aufnr;
+      ManufacturingOrderItem         = aufps;
+      GoodsMovementRefDocType        = kzbew;
+      GoodsMovementReasonCode        = grund;
+      DeliveryDocument               = vbeln_im;
+      DeliveryDocumentItem           = vbelp_im;
+      AccountAssignmentCategory      = knttp_gr;
+      CostCenter                     = kostl;
+      ControllingArea                = kokrs;
+      GLAccount                      = sakto;
+      ProfitCenter                   = prctr;
+      MaterialBaseUnit               = meins;
+      QuantityInBaseUnit             = menge;
+      EntryUnit                      = erfme;
+      QuantityInEntryUnit            = erfmg;
+      CompanyCodeCurrency            = waers;
+      GdsMvtExtAmtInCoCodeCrcy       = exbwr;
+      IssuingOrReceivingPlant        = umwrk;
+      IssuingOrReceivingStorageLoc   = umlgo;
+      IssgOrRcvgMaterial             = ummat;
+      IssgOrRcvgBatch                = umcha;
+      IsCompletelyDelivered          = elikz;
+      MaterialDocumentItemText       = sgtxt;
+      UnloadingPointName             = ablad;
+      ShelfLifeExpirationDate        = vfdat;
+      IssgOrRcvgSpclStockInd         = umsok;
+      ManufactureDate                = hsdat;
+      Reservation                    = rsnum;
+      ReservationItem                = rspos;
+      IsAutomaticallyCreated         = xauto;
+      MaterialDocumentLine           = line_id;
+      MaterialDocumentParentLine     = parent_id;
+      ReservationIsFinallyIssued     = kzear;
+      IssuingOrReceivingValType      = umbar;
+      SpecialStockIdfgSalesOrder     = mat_kdauf;
+      ReversedMaterialDocumentItem   = smblp;
+      ReversedMaterialDocument       = smbln;
+      ReferenceDocumentFiscalYear    = lfbja;
+      ReversedMaterialDocumentYear   = sjahr;
+      InvtryMgmtRefDocumentItem      = lfpos;
+      InvtryMgmtReferenceDocument    = lfbnr;
+      InventoryUsabilityCode         = insmk;
+      EWMWarehouse                   = ewm_lgnum;
+      EWMStorageBin                  = lgpla;
+      SpecialStockIdfgSalesOrderItem = mat_kdpos;
+      SpecialStockIdfgWBSElement     = mat_pspnr;
+      DebitCreditCode                = shkzg;
+      ReservationItemRecordType      = rsart;
+      GoodsRecipientName             = wempf; //adding as Feature Toggle ADD_FIELDS_RAP_MATDOC in CE2402.1
+    }
+
+  mapping for matdoc corresponding
+    {
+      MaterialDocumentYear     = mjahr;
+      MaterialDocument         = mblnr;
+      MaterialDocumentItem     = zeile;
+      Material                 = matnr;
+      Plant                    = werks;
+      StorageLocation          = lgort;
+      GoodsMovementType        = bwart;
+      Customer                 = kunnr;
+      GoodsMovementIsCancelled = cancelled;
+    }
+}
+define behavior for R_MaterialDocItemSerialNoTP alias SerialNumber
+draft table dmtdcitmsnrdraft query R_MatlDocItmSerialNumberDraft
+late numbering
+lock dependent by _MaterialDocumentHeader
+etag dependent by _MaterialDocumentHeader
+authorization dependent by _MaterialDocumentHeader
+{
+
+
+  field ( readonly ) MaterialDocument, MaterialDocumentYear, MaterialDocumentItem;
+  field ( readonly : update ) SerialNumber;
+
+  association _MaterialDocumentItem abbreviation Item { with draft; }
+  association _MaterialDocumentHeader abbreviation MaterialDocument { with draft; }
+
+  update ( features : instance, precheck );
+  delete ( features : instance, precheck );
+
+}
+
+define authorization context NoCheckWhenModifying for disable ( modify )
+{
+  '/SCMB/LOCB'; '/SCWM/CHG'; '/SCWM/OC'; '/SCWM/TOCR'; '/SCWM/TOHA'; 'B_BUPA_RLT'; 'C_KLAH_BKL';
+  'C_KLAH_BKP'; 'C_LIME_DOC'; 'C_LIME_HU'; 'C_LIME_LOC'; 'C_LIME_SI'; 'C_PROJ_KOK'; 'C_PROJ_PRC';
+  'C_PRPS_ART'; 'C_PRPS_KOK'; 'C_PRPS_KST'; 'C_PRPS_PRC'; 'C_TCLA_BKA'; 'C_TCLS_BER'; 'C_TCLS_MNT';
+  'E_CS_BUNIT'; 'E_CS_ITCLG'; 'F_BKPF_BED'; 'F_BKPF_BUK'; 'F_BKPF_GSB'; 'F_BKPF_FKB'; 'F_BKPF_KOA'; 'F_FAGL_LDR';
+  'F_FAGL_SEG'; 'F_FUND_PST'; 'F_KNA1_GEN'; 'F_KNA1_GRP'; 'F_RE_SC_RU'; 'F_SKA1_KTP'; 'FLOG_SPITM';
+  'L_TCODE'; 'M_BANF_BSA'; 'M_BANF_EKG'; 'M_BEST_BSA'; 'M_BEST_EKG'; 'M_BEST_EKO'; 'M_MATE_CHG';
+  'M_MATE_MAN'; 'M_MATE_MAR'; 'M_MATE_MAT'; 'M_MATE_WGR'; 'V_LIKP_VST'; 'V_VBAK_AAT'; 'V_VBAK_CCD';
+  'V_VBAK_VKO'; 'A_B_ANLKL'; 'A_B_BWART'; 'M_ANFR_BSA'; 'M_ANFR_EKG';
+  'M_ANFR_EKO'; 'M_ANFR_WRK'; 'M_ANGB_BSA'; 'M_ANGB_EKG'; 'M_ANGB_EKO'; 'M_ANGB_WRK'; 'M_BEST_WRK';
+  'M_QTN_BSA'; 'M_QTN_EKG'; 'M_QTN_EKO'; 'M_QTN_WRK'; 'M_RAHM_BSA'; 'M_RAHM_EKG'; 'M_RAHM_WRK';
+  'M_RFQ_EKO'; 'M_RFQ_BSA'; 'M_RFQ_EKG'; 'M_RFQ_WRK'; 'M_RAHM_EKO';'B_BUP_PCPT';  'F_BKPF_BUP';  'CPE_SETTIN';
+  'B_BUP_DCPD'; 'C_AFKO_ACT'; 'C_AFKO_AWK'; 'C_AFKO_DIS'; 'F_LFA1_BEK'; 'F_LFA1_GEN'; 'F_LFA1_GRP';
+  'I_AUART'; 'I_IWERK'; 'I_TCODE'; 'M_BANF_EKO'; 'M_BANF_WRK'; 'T_ADMIN'; 'M_MATE_STA'; 'C_AFVG_APL';
+  'C_AFVG_TYP'; 'I_BEGRP'; 'I_INGRP'; 'I_KOSTL'; 'I_SWERK';
+}
+define authorization context NoCheckWhenPrivileged
+{
+  'M_MSEG_BMB'; 'M_MSEG_BWA'; 'M_MSEG_BWE'; 'M_MSEG_BWF'; 'M_MSEG_WMB'; 'M_MSEG_WWA';
+  'M_MSEG_WWE'; 'M_MSEG_WWF'; 'M_MATE_WRK';
+}
+
+define own authorization context
+{
+  'M_MSEG_BMB'; 'M_MSEG_BWA'; 'M_MSEG_BWE'; 'M_MSEG_BWF'; 'M_MSEG_WMB'; 'M_MSEG_WWA';
+  'M_MSEG_WWE'; 'M_MSEG_WWF'; 'M_MATE_WRK';
+}

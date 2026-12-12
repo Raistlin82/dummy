@@ -1,0 +1,714 @@
+{
+  "effortLowPd": 1.25,
+  "effortHighPd": 3,
+  "confidence": "media",
+  "effortWhy": "una SELECT con JOIN fra quantità e prezzo da riscrivere con raggruppamento, sei campi in mappa, un test con test double e il confronto del valore calcolato con MBEW su un'area campione insieme a Finance",
+  "unit": "ZCL_NOVA_MM_VALUATION",
+  "title": "Quantità e valore a magazzino per area di valutazione",
+  "functional": "Servizio per il controllo di gestione e il magazzino: dato un'area di valutazione (BWKEY) restituisce per ogni materiale con quantità diversa da zero la quantità valorizzata (LBKUM) e il valore (SALK3) di MBEW. Chi la usa non è noto (nessun chiamante statico, proprietario di business non letto, dati d'uso assenti). Impatto: i valori di valutazione sono dati contabili; con la semplificazione della valutazione di S/4HANA il valore corrente proviene da ACDOCA e MATDOC, quindi un cambio di fonte può cambiare il numero restituito.",
+  "technical": "Oggetti: CLAS ZCL_NOVA_MM_VALUATION. Dati e API SAP usati: MBEW. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili. Area funzionale: Acquisti e gestione materiali.",
+  "asIs": {
+    "why": "Oggi l'unità è al livello C: r.23 FROM mbew (Reading from DDIC database tables or DDIC table views is not recommended). Il livello è quello del rilievo peggiore.",
+    "findings": [
+      "r.23: FROM mbew — Reading from DDIC database tables or DDIC table views is not recommended (livello C)"
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, a livello A, con I_MaterialStock_2 con I_InventoryPriceByKeyDate al posto di MBEW (destinazione da confermare: il valore calcolato come quantità per prezzo rispetto a SALK3).",
+    "how": "Sullo stack: la quantità si legge da I_MaterialStock_2 e il prezzo da I_InventoryPriceByKeyDate (CurrencyRole 10, per CostEstimate) in una classe del package ABAP Cloud di destinazione; il valore è la somma di quantità per prezzo. La vista I_ProductValuation è deprecata e le sue righe LBKUM e SALK3 sono commentate: il successore I_ProductValuationBasic non le espone.",
+    "when": "Dopo le decisioni comuni da cui dipende (Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa.",
+    "priority": "media",
+    "prerequisites": [
+      "Package ABAP Cloud di destinazione con language version «ABAP for Cloud Development»",
+      "ID del Simplification Item della valutazione per la release 2025: Lettura della Simplification List 2025 (SIMPL_OP2025), non leggibile dal ricercatore.",
+      "Valore di stock calcolato rispetto a SALK3: Confronto su un'area di valutazione campione con Finance; la combinazione di viste rilasciate non coincide necessariamente con MBEW."
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "name": "Sullo stack, livello A",
+      "applicable": true,
+      "summary": "Leggere la quantità da I_MaterialStock_2 e il prezzo da I_InventoryPriceByKeyDate in una classe del package ABAP Cloud di destinazione, dopo il confronto del valore calcolato con SALK3 sul sistema.",
+      "pros": [
+        "Vista rilasciata con i campi corrispondenti",
+        "Elimina la dipendenza da MBEW non rilasciata"
+      ],
+      "cons": [
+        "Il valore calcolato (quantità per prezzo) può differire da SALK3 e non è letto da una vista rilasciata",
+        "Può servire una seconda vista su ACDOCA o MATDOC"
+      ],
+      "effort": "medio",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Cosa dice SAP: I_MaterialStock_2 e I_InventoryPriceByKeyDate sono rilasciate (C1); I_ProductValuation è deprecata e senza quantità né valore, quindi il valore di stock è calcolato e da confermare."
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Stima dell'analisi: una sola SELECT ma con confronto dei valori per area di valutazione; impegno medio."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Il Simplification Item della valutazione cambia la fonte del valore: rischio di valori diversi, medio nella stima dell'analisi."
+        },
+        "BUSINESS": {
+          "score": 3,
+          "source": "Valori di valutazione sono dati contabili: un errore ha impatto sul controllo di gestione (ipotesi)."
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "Dipendenze: package ABAP Cloud di destinazione e confronto del valore calcolato con Finance."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Cosa dice SAP: vista rilasciata stabile; la dipendenza dal modello MATDOC/ACDOCA resta da verificare."
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: costo medio, proporzionale all'impegno."
+        }
+      }
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "B",
+      "name": "Sullo stack, livello B",
+      "applicable": true,
+      "summary": "Livello B: nessuna API classica letta per i valori di valutazione; resterebbe la lettura di MBEW (livello C) o un wrapper classico.",
+      "pros": [
+        "Nessun cambio di fonte del dato"
+      ],
+      "cons": [
+        "MBEW non ha successore dichiarato e resta livello C senza wrapper",
+        "Il valore può divergere da ACDOCA nei prossimi upgrade"
+      ],
+      "effort": "basso",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 2,
+          "source": "Cosa dice SAP: il livello B è ammesso on-premise per le API classiche (guida DSAG, nota 3578329 citata, testo non letto), ma nessuna API classica che sostituisca la lettura è stata letta: senza un wrapper la lettura resta livello C."
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Ipotesi: serve costruire un wrapper di API classica, meno lavoro della riscrittura completa."
+        },
+        "RISK": {
+          "score": 3,
+          "source": "Ipotesi: il wrapper dipende da un API classica non letta."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Ipotesi: nessun cambio per chi usa il programma."
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "Ipotesi: il wrapper è un oggetto in più da mantenere."
+        },
+        "SUSTAINABILITY": {
+          "score": 2,
+          "source": "Ipotesi: le API classiche non hanno la stabilità dei contratti rilasciati (la guida DSAG indica A come preferito)."
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: costo del wrapper e della sua manutenzione."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "name": "Side-by-side su SAP BTP",
+      "applicable": false,
+      "why": "ZCL_NOVA_MM_VALUATION legge MBEW-LBKUM e MBEW-SALK3, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Ipotesi: il livello A sarebbe misurato su BTP, ma nessun servizio rilasciato né destinazione è stato letto."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: nuovo progetto su SAP BTP con replica o API dei dati locali."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: consistenza e latenza dei dati locali S/4."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: cambia il canale di accesso per gli utenti."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Ipotesi: richiede subaccount BTP, destinazione e servizi rilasciati inesistenti in questa simulazione."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: disaccoppiato dagli upgrade S/4 se usa API rilasciate."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: licenze e operatività BTP in più."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "name": "Ritorno allo standard",
+      "applicable": false,
+      "why": "Nessuna funzione SAP standard verificata che copra il bisogno di ZCL_NOVA_MM_VALUATION con parità approvata; l'app «Material Valuation» non è stata trovata dal ricercatore e nessuna funzione standard è confermata; il ritorno allo standard non è punteggiato senza una funzione verificata. Nessuna funzione standard identificata."
+    },
+    {
+      "kind": "RETIRE",
+      "name": "Ritiro",
+      "applicable": false,
+      "why": "Nessun segnale di non uso per ZCL_NOVA_MM_VALUATION: l'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job), i chiamanti dinamici non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Livello A sullo stack: TABL MBEW → I_MaterialStock_2 con I_InventoryPriceByKeyDate. Destinazione da confermare: il valore calcolato rispetto a SALK3. Il livello B resta il ripiego ammesso on-premise. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
+  },
+  "firstVsSecond": "Il livello A batte il livello B perché elimina la dipendenza da MBEW con viste rilasciate (C1=RELEASED) e dà contratti stabili negli upgrade; il livello B lascia le letture non rilasciate o richiede un wrapper. Il totale e la posizione sono calcolati dai punteggi.",
+  "reversal": "La classifica cambierebbe se il confronto del valore calcolato con SALK3 su un'area campione desse una differenza non accettabile a Finance: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",
+  "reasoning": "I fatti: un rilievo Clean Core, la SELECT su MBEW (livello C; il messaggio non dice «successor available» e API_STATE non dà un successore). Le fonti: I_PRODUCTVALUATION è rilasciata (C1) e i campi TotalValStockQuantity e TotalValStockValue esistono nel sorgente della vista, ma con la semplificazione del modello dati della valutazione (Simplification Item «Material Valuation Data Model», lista 2022 voce 25.10; ID 2025 non verificato) il valore corrente deriva da ACDOCA e MATDOC, e la vista è dato anagrafico. Quindi il livello A è raggiungibile solo se la semantica dei due campi è confermata: la destinazione resta «da confermare» e il rischio è medio. La strada è sullo stack perché il dato è locale di S/4. Il ritorno allo standard non è punteggiato: l'app «Material Valuation» non è stata trovata dal ricercatore. Revisione dell'architetto (12/12/2026): da confermare, livello A raggiungibile con una strada diversa dal piano. In I_ProductValuation LBKUM e SALK3 sono righe commentate (non elementi) e la vista è deprecata; il successore I_ProductValuationBasic non le espone. La quantità si legge da I_MaterialStock_2 e il prezzo da I_InventoryPriceByKeyDate (rilasciata, C1). Rettifica dopo la revisione: la SELECT su I_ProductValuation del piano non compila (TotalValStockQuantity e TotalValStockValue non esistono) ed è su una vista deprecata: sostituita con I_MaterialStock_2 più I_InventoryPriceByKeyDate (parametro P_CalendarDate, CurrencyRole 10 come l'associazione della vista); la mappa passa dalla corrispondenza diretta al valore calcolato e serve un test di riconciliazione con MBEW su un'area campione.",
+  "sap": [
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+      "says": "Il controllo «Usage of APIs» usa la classificazione degli oggetti SAP: nessun finding = livello A, info = API classica (B), warning = C, error = D. Fonte: blog SAP del 26/08/2025 sulla governance Clean Core con ATC; il testo della nota non è stato letto (me.sap.com non accessibile).",
+      "why": "È la regola con cui i rilievi ATC di questa unità sono stati tradotti in livello di partenza; lo stato della nota sul sistema non è stato letto.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Stato di rilascio sul sistema S4H, TABL MBEW",
+      "says": "MBEW: C0, C1 e C3 NOT_RELEASED, nessun successore indicato; nel dataset del ricercatore MBEW non è presente. I_PRODUCTVALUATION: C1=RELEASED con TotalValStockQuantity e TotalValStockValue.",
+      "why": "MBEW non ha un successore dichiarato: I_PRODUCTVALUATION è un candidato per analogia di campi, non un successore confermato.",
+      "releaseState": "NOT_RELEASED",
+      "successor": "nessuno dichiarato; candidato I_PRODUCTVALUATION",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "S4TWL - Material Valuation Data Model Simplification (Simplification List 2022, voce 25.10)",
+      "says": "Modello dati della valutazione semplificato in S/4HANA: il valore attuale proviene da ACDOCA/MATDOC. L'ID per la release 2025 non è verificato.",
+      "why": "Cambia il significato di LBKUM e SALK3: la vista I_PRODUCTVALUATION è dato anagrafico, il valore corrente va confermato.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Valore calcolato rispetto a SALK3 (Confronto su un'area di valutazione campione con Finance)"
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "Classe ZCL_NOVA_MM_VALUATION (29 righe lette), un metodo pubblico:\n- **GET_VALUES** (IV_BWKEY → RT_VALUES TY_VALUES): `SELECT matnr, bwkey, lbkum, salk3 FROM mbew WHERE bwkey = @iv_bwkey AND lbkum <> 0 INTO TABLE @rt_values` (r.22-26; rilievo ATC a r.23).\n\nTabelle lette: MBEW (MATNR, BWKEY, LBKUM, SALK3); nessuna scritta. Chiamate SAP: nessuna. Dipendenze interne: nessuna. Chiamanti: nessun chiamante statico (where-used 12/12/2026).",
+      "lines": 29,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL MBEW",
+        "kind": "TABL",
+        "how": "SELECT di MATNR, BWKEY, LBKUM, SALK3 con filtro per area di valutazione (r.22-26)",
+        "releaseState": "NOT_RELEASED (C0, C1, C3), nessun successore dichiarato",
+        "successor": "nessuno dichiarato; I_ProductValuation è deprecata e non espone quantità né valore: strada con I_MaterialStock_2 con I_InventoryPriceByKeyDate",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026; nel dataset del ricercatore MBEW non è presente",
+        "note": "Il valore di stock non è un elemento rilasciato: va calcolato da quantità e prezzo."
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL MBEW",
+        "to": "I_MaterialStock_2 con I_InventoryPriceByKeyDate",
+        "toKind": "viste CDS rilasciate",
+        "releaseState": "C1 RELEASED (letto il 12/12/2026)",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026",
+        "note": "I_ProductValuation è deprecata (successore I_ProductValuationBasic, senza quantità né valore) e le sue righe LBKUM e SALK3 sono commentate; la quantità è la somma di MatlWrhsStkQtyInMatlBaseUnit, il prezzo InventoryPrice per CostEstimate."
+      }
+    ],
+    "technique": [
+      "Sullo stack: SELECT con JOIN fra I_MaterialStock_2 e I_InventoryPriceByKeyDate (P_CalendarDate, CurrencyRole 10) per CostEstimate, raggruppata per materiale e area di valutazione, al posto di MBEW.",
+      "Il valore di stock è calcolato (quantità per prezzo diviso la quantità di prezzo) e va riconciliato con MBEW su un'area campione prima del rilascio; se la differenza non è accettabile il ripiego è il livello B."
+    ],
+    "fieldMap": [
+      {
+        "from": "MBEW-MATNR",
+        "to": "I_InventoryPriceByKeyDate.Material / I_MaterialStock_2.Material",
+        "type": "DDIC oggi: MATNR",
+        "note": "verificato; definizione di I_INVENTORYPRICEBYKEYDATE, DDLS-I_MATERIALSTOCK_2.txt"
+      },
+      {
+        "from": "MBEW-BWKEY",
+        "to": "I_InventoryPriceByKeyDate.ValuationArea",
+        "type": "DDIC oggi: BWKEY (CHAR 4)",
+        "note": "verificato; definizione di I_INVENTORYPRICEBYKEYDATE"
+      },
+      {
+        "from": "MBEW (segmento di valutazione)",
+        "to": "CostEstimate (join I_MaterialStock_2 ↔ I_InventoryPriceByKeyDate, CurrencyRole '10')",
+        "note": "verificato; definizione di I_MATERIALSTOCK_2 r.78-84"
+      },
+      {
+        "from": "MBEW-LBKUM",
+        "to": "SUM(I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit) per CostEstimate",
+        "type": "DDIC oggi: LBKUM (QUAN 13,3)",
+        "note": "elemento verificato; equivalenza da provare; definizione di I_MATERIALSTOCK_2 r.88"
+      },
+      {
+        "from": "MBEW-SALK3",
+        "to": "Σ quantità × InventoryPrice / MaterialPriceUnitQty",
+        "type": "DDIC oggi: SALK3 (CURR 13,2)",
+        "note": "GAP (nessun elemento SALK3; valore calcolato); letture sul sistema, punto B13"
+      },
+      {
+        "from": "I_ProductValuation.TotalValStockQuantity/Value",
+        "to": "— non esistono (righe commentate), vista deprecata",
+        "note": "correzione; definizione di I_PRODUCTVALUATION r.84, r.92"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "SELECT con JOIN fra I_MaterialStock_2 e I_InventoryPriceByKeyDate( P_CalendarDate = @sy-datum ) su CostEstimate con CurrencyRole 10, somme per materiale e area di valutazione, dopo la riconciliazione con MBEW su un'area di valutazione campione."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "CLAS ZCL_NOVA_MM_VALUATION (GET_VALUES)",
+        "line": "23",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "level": "C",
+        "quickFix": "no",
+        "code": "FROM mbew",
+        "solution": "SELECT con JOIN fra I_MaterialStock_2 e I_InventoryPriceByKeyDate( P_CalendarDate = @sy-datum ) su CostEstimate con CurrencyRole 10, somme per materiale e area di valutazione, dopo la riconciliazione con MBEW su un'area di valutazione campione."
+      }
+    ],
+    "sap": [
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "says": "Il controllo «Usage of APIs» usa la classificazione degli oggetti SAP: nessun finding = livello A, info = API classica (B), warning = C, error = D. Fonte: blog SAP del 26/08/2025 sulla governance Clean Core con ATC; il testo della nota non è stato letto (me.sap.com non accessibile).",
+        "why": "È la regola con cui i rilievi ATC di questa unità sono stati tradotti in livello di partenza; lo stato della nota sul sistema non è stato letto.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Stato di rilascio sul sistema S4H, TABL MBEW",
+        "says": "MBEW: C0, C1 e C3 NOT_RELEASED, nessun successore indicato; nel dataset del ricercatore MBEW non è presente. I_PRODUCTVALUATION: C1=RELEASED con TotalValStockQuantity e TotalValStockValue.",
+        "why": "MBEW non ha un successore dichiarato: I_PRODUCTVALUATION è un candidato per analogia di campi, non un successore confermato.",
+        "releaseState": "NOT_RELEASED",
+        "successor": "nessuno dichiarato; candidato I_PRODUCTVALUATION",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "S4TWL - Material Valuation Data Model Simplification (Simplification List 2022, voce 25.10)",
+        "says": "Modello dati della valutazione semplificato in S/4HANA: il valore attuale proviene da ACDOCA/MATDOC. L'ID per la release 2025 non è verificato.",
+        "why": "Cambia il significato di LBKUM e SALK3: la vista I_PRODUCTVALUATION è dato anagrafico, il valore corrente va confermato.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Cosa dice SAP: I_MaterialStock_2 e I_InventoryPriceByKeyDate sono rilasciate (C1); I_ProductValuation è deprecata e senza quantità né valore, quindi il valore di stock è calcolato e da confermare."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Stima dell'analisi: una sola SELECT ma con confronto dei valori per area di valutazione; impegno medio."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Il Simplification Item della valutazione cambia la fonte del valore: rischio di valori diversi, medio nella stima dell'analisi."
+          },
+          "BUSINESS": {
+            "score": 3,
+            "source": "Valori di valutazione sono dati contabili: un errore ha impatto sul controllo di gestione (ipotesi)."
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "Dipendenze: package ABAP Cloud di destinazione e confronto del valore calcolato con Finance."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Cosa dice SAP: vista rilasciata stabile; la dipendenza dal modello MATDOC/ACDOCA resta da verificare."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: costo medio, proporzionale all'impegno."
+          }
+        },
+        "why": "Leggere la quantità da I_MaterialStock_2 e il prezzo da I_InventoryPriceByKeyDate in una classe del package ABAP Cloud di destinazione, dopo il confronto del valore calcolato con SALK3 sul sistema."
+      },
+      {
+        "option": "Sullo stack, livello B",
+        "kind": "ON_STACK",
+        "level": "B",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 2,
+            "source": "Cosa dice SAP: il livello B è ammesso on-premise per le API classiche (guida DSAG, nota 3578329 citata, testo non letto), ma nessuna API classica che sostituisca la lettura è stata letta: senza un wrapper la lettura resta livello C."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Ipotesi: serve costruire un wrapper di API classica, meno lavoro della riscrittura completa."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Ipotesi: il wrapper dipende da un API classica non letta."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Ipotesi: nessun cambio per chi usa il programma."
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "Ipotesi: il wrapper è un oggetto in più da mantenere."
+          },
+          "SUSTAINABILITY": {
+            "score": 2,
+            "source": "Ipotesi: le API classiche non hanno la stabilità dei contratti rilasciati (la guida DSAG indica A come preferito)."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: costo del wrapper e della sua manutenzione."
+          }
+        },
+        "why": "Livello B: nessuna API classica letta per i valori di valutazione; resterebbe la lettura di MBEW (livello C) o un wrapper classico."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Ipotesi: il livello A sarebbe misurato su BTP, ma nessun servizio rilasciato né destinazione è stato letto."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: nuovo progetto su SAP BTP con replica o API dei dati locali."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: consistenza e latenza dei dati locali S/4."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Ipotesi: cambia il canale di accesso per gli utenti."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Ipotesi: richiede subaccount BTP, destinazione e servizi rilasciati inesistenti in questa simulazione."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: disaccoppiato dagli upgrade S/4 se usa API rilasciate."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: licenze e operatività BTP in più."
+          }
+        },
+        "why": "ZCL_NOVA_MM_VALUATION legge MBEW-LBKUM e MBEW-SALK3, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Nessuna funzione SAP standard verificata che copra il bisogno di ZCL_NOVA_MM_VALUATION con parità approvata; l'app «Material Valuation» non è stata trovata dal ricercatore e nessuna funzione standard è confermata; il ritorno allo standard non è punteggiato senza una funzione verificata."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "ZCL_NOVA_MM_VALUATION è logica di lettura di MBEW, non un campo, una UI o un form di un'app standard: nessun punto di estensione Key User letto."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "ZCL_NOVA_MM_VALUATION legge MBEW-LBKUM e MBEW-SALK3, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      },
+      {
+        "option": "Soluzione ibrida",
+        "why": "ZCL_NOVA_MM_VALUATION non ha una parte da tenere on-stack e una da portare su BTP: un solo metodo di lettura sulla valutazione locale."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Un wrapper su MBEW non è la prima scelta per ZCL_NOVA_MM_VALUATION: la strada con I_MaterialStock_2 e I_InventoryPriceByKeyDate è rilasciata; il wrapper diventa l'alternativa se il valore calcolato non è accettabile per Finance."
+      },
+      {
+        "option": "Livello B",
+        "why": "Livello B per ZCL_NOVA_MM_VALUATION: ripiego ammesso on-premise, non primario perché A è raggiungibile con I_MaterialStock_2 e I_InventoryPriceByKeyDate se il valore calcolato è accettabile."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso per ZCL_NOVA_MM_VALUATION: l'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job), i chiamanti dinamici non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro."
+      }
+    ],
+    "decision": "Package ABAP Cloud di destinazione e language version (le unità che aspettano solo queste decisioni vanno in wave dopo di esse)",
+    "gaps": [
+      {
+        "what": "Valore di stock calcolato rispetto a SALK3",
+        "handling": "Confronto su un'area di valutazione campione con Finance; in caso di differenza non accettabile, livello B dichiarato."
+      },
+      {
+        "what": "ID del Simplification Item della valutazione per la release 2025",
+        "handling": "Lettura nella lista dei Simplification Item della release 2025."
+      }
+    ],
+    "verified": [
+      "Sorgente della classe letto per intero",
+      "Stato di rilascio di MBEW, I_ProductValuation, I_MaterialStock_2 e I_InventoryPriceByKeyDate sul sistema S4H",
+      "Quattro campi nel sorgente della vista",
+      "Rilievo ATC Clean Core con riga",
+      "Righe LBKUM e SALK3 commentate in I_ProductValuation, vista deprecata con successore I_ProductValuationBasic senza quantità né valore"
+    ],
+    "notVerified": [
+      {
+        "what": "Valore calcolato rispetto a SALK3",
+        "how": "Confronto su un'area di valutazione campione con Finance"
+      },
+      {
+        "what": "ID 2025 del Simplification Item della valutazione",
+        "how": "Lettura della lista dei Simplification Item della release 2025"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "CR",
+        "title": "Stato di rilascio sul sistema S4H, TABL MBEW",
+        "ref": "Stato di rilascio sul sistema S4H, TABL MBEW",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "SIMPLIFICATION_ITEM",
+        "title": "S4TWL - Material Valuation Data Model Simplification (Simplification List 2022, voce 25.10)",
+        "ref": "S4TWL - Material Valuation Data Model Simplification (Simplification List 2022, voce 25.10)",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Codice e where-used",
+        "text": "Classe ZCL_NOVA_MM_VALUATION (29 righe lette), un metodo pubblico:\n- **GET_VALUES** (IV_BWKEY → RT_VALUES TY_VALUES): `SELECT matnr, bwkey, lbkum, salk3 FROM mbew WHERE bwkey = @iv_bwkey AND lbkum <> 0 INTO TABLE @rt_values` (r.22-26; rilievo ATC a r.23).\n\nTabelle lette: MBEW (MATNR, BWKEY, LBKUM, SALK3); nessuna scritta. Chiamate SAP: nessuna. Dipendenze interne: nessuna. Chiamanti: nessun chiamante statico (where-used 12/12/2026)."
+      },
+      {
+        "title": "Ragionamento",
+        "text": "I fatti: un rilievo Clean Core, la SELECT su MBEW (livello C; il messaggio non dice «successor available» e API_STATE non dà un successore). Le fonti: I_PRODUCTVALUATION è rilasciata (C1) e i campi TotalValStockQuantity e TotalValStockValue esistono nel sorgente della vista, ma con la semplificazione del modello dati della valutazione (Simplification Item «Material Valuation Data Model», lista 2022 voce 25.10; ID 2025 non verificato) il valore corrente deriva da ACDOCA e MATDOC, e la vista è dato anagrafico. Quindi il livello A è raggiungibile solo se la semantica dei due campi è confermata: la destinazione resta «da confermare» e il rischio è medio. La strada è sullo stack perché il dato è locale di S/4. Il ritorno allo standard non è punteggiato: l'app «Material Valuation» non è stata trovata dal ricercatore."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- Valore di stock calcolato rispetto a SALK3: non letto da una vista rilasciata.\n- ID del Simplification Item della valutazione per la release 2025: non verificato.\n- Chiamanti e uso reale: non visibili, dati d'uso non attivi."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "SELECT con JOIN fra I_MaterialStock_2 e I_InventoryPriceByKeyDate per area di valutazione, dopo il confronto del valore calcolato con Finance.",
+    "package": {
+      "name": "ZNOVA_MM_CLD",
+      "languageVersion": "ABAP for Cloud Development",
+      "note": "Nome proposto; il package vero lo fissa la decisione D-ABAP-CLOUD-TARGET."
+    },
+    "ui": {
+      "today": "Nessuna interfaccia",
+      "technology": "NONE",
+      "why": "Logica dati.",
+      "decision": "D-ABAP-CLOUD-TARGET"
+    },
+    "order": "1) SELECT e test; 2) confronto con Finance e, se serve, nuova vista; 3) trasporto.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Package ABAP Cloud ZNOVA_MM_CLD (nome da decidere)",
+      "Un'area di valutazione campione e un referente Finance"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "title": "Metodo GET_VALUES: SELECT con JOIN fra I_MaterialStock_2 e I_InventoryPriceByKeyDate al posto di MBEW",
+        "create": [],
+        "objects": [
+          "CLAS ZCL_NOVA_MM_VALUATION"
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_MM_VALUATION",
+            "block": "ZCL_NOVA_MM_VALUATION->GET_VALUES",
+            "lines": "21-27"
+          }
+        ],
+        "before": {
+          "object": "CLAS ZCL_NOVA_MM_VALUATION",
+          "lines": "22-26",
+          "code": "    SELECT matnr, bwkey, lbkum, salk3\n      FROM mbew\n      WHERE bwkey = @iv_bwkey\n        AND lbkum <> 0\n      INTO TABLE @rt_values."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_VALUATION",
+          "code": "METHOD get_values.\n  \" quantità da I_MaterialStock_2, prezzo da I_InventoryPriceByKeyDate (CurrencyRole 10 come l'associazione della vista); nomi degli elementi di prezzo da confermare in ADT\n  SELECT s~Material AS matnr, p~ValuationArea AS bwkey,\n         SUM( s~MatlWrhsStkQtyInMatlBaseUnit ) AS lbkum,\n         SUM( s~MatlWrhsStkQtyInMatlBaseUnit * p~InventoryPrice / p~MaterialPriceUnitQty ) AS salk3\n    FROM I_MaterialStock_2 AS s\n    INNER JOIN I_InventoryPriceByKeyDate( P_CalendarDate = @sy-datum ) AS p\n      ON p~CostEstimate = s~CostEstimate\n     AND p~CurrencyRole = '10'\n    WHERE p~ValuationArea = @iv_bwkey\n    GROUP BY s~Material, p~ValuationArea\n    HAVING SUM( s~MatlWrhsStkQtyInMatlBaseUnit ) <> 0\n    ORDER BY s~Material\n    INTO TABLE @rt_values.\nENDMETHOD."
+        },
+        "fieldMap": [
+          {
+            "from": "MBEW-MATNR",
+            "to": "I_MaterialStock_2.Material",
+            "type": "MATNR CHAR 40 = CHAR 40",
+            "note": "verificato"
+          },
+          {
+            "from": "MBEW-BWKEY",
+            "to": "I_InventoryPriceByKeyDate.ValuationArea",
+            "type": "CHAR 4 = CHAR 4",
+            "note": "verificato"
+          },
+          {
+            "from": "MBEW-LBKUM",
+            "to": "SUM(I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit) per CostEstimate",
+            "type": "QUAN 13,3",
+            "note": "elemento verificato; equivalenza da provare"
+          },
+          {
+            "from": "MBEW-SALK3",
+            "to": "somma di quantità per InventoryPrice diviso MaterialPriceUnitQty",
+            "type": "CURR 13,2",
+            "note": "nessun elemento SALK3: valore calcolato"
+          }
+        ],
+        "authorization": "Nessun controllo oggi; i valori di magazzino sono dati sensibili per Finance: confermare se la vista ha un controllo di accesso e mantenere quello del chiamante.",
+        "performance": "Lettura per area di valutazione con filtro sulla quantità; ORDER BY aggiunto per risultati deterministici.",
+        "ui": {
+          "today": "Nessuna interfaccia: classe di servizio",
+          "technology": "NONE",
+          "why": "Solo logica dati.",
+          "decision": "D-ABAP-CLOUD-TARGET"
+        },
+        "callers": [
+          {
+            "caller": "Chiamanti di ZCL_NOVA_MM_VALUATION",
+            "where": "nessun chiamante statico",
+            "change": "nessuna modifica: firma e tipo TY_VALUE invariati"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "area di valutazione con materiali a stock",
+            "input": "test double di I_MaterialStock_2 e I_InventoryPriceByKeyDate con tre materiali, uno con quantità 0, area 1000",
+            "expected": "due righe, il prodotto con quantità 0 escluso",
+            "compare": "confronto dei valori LBKUM e SALK3 di MBEW con quantità e valore calcolati sulla stessa area reale"
+          },
+          {
+            "case": "area senza materiali",
+            "input": "area di valutazione non presente",
+            "expected": "tabella vuota",
+            "compare": "stessa area sul vecchio e sul nuovo metodo"
+          },
+          {
+            "case": "riconciliazione con MBEW",
+            "input": "area di valutazione campione con split valuation e prezzo medio",
+            "expected": "valore calcolato entro la tolleranza concordata con Finance rispetto a SALK3",
+            "compare": "riconciliazione riga per riga con MBEW su una area reale, differenze elencate a Finance"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi e valori uguali a MBEW sull'area campione, confermati da Finance",
+        "risks": [
+          "il valore calcolato può non coincidere con SALK3 se la valutazione è su ACDOCA e MATDOC o con prezzo medio",
+          "gli elementi di prezzo della vista vanno confermati in ADT"
+        ],
+        "effortLowPd": 0.75,
+        "effortHighPd": 1.5,
+        "effortWhy": "una SELECT con JOIN, raggruppamento e somme da riscrivere al posto di cinque righe su MBEW, sei campi in mappa e un test con test double delle due viste"
+      },
+      {
+        "n": 2,
+        "kind": "ORGANISATIONAL",
+        "title": "Confronto del valore calcolato con SALK3 insieme a Finance su un'area campione prima del rilascio",
+        "change": "Confrontare per un'area di valutazione campione LBKUM e SALK3 di MBEW con quantità e valore calcolati dal metodo nuovo insieme a Finance; leggere in ADT i nomi degli elementi di prezzo e l'ID del Simplification Item della valutazione per la 2025; se la differenza non è accettabile, dichiarare il livello B.",
+        "check": "Valori uguali confermati da Finance, oppure nuova vista scelta e test aggiornato",
+        "risks": [
+          "se la differenza con SALK3 non è accettabile non esiste una vista rilasciata alternativa letta: l'unità resta a livello B"
+        ],
+        "effortLowPd": 0.55,
+        "effortHighPd": 1.5,
+        "effortWhy": "un confronto riga per riga su un'area campione con Finance e la lettura in ADT dei nomi degli elementi di prezzo, senza codice nuovo",
+        "objects": []
+      }
+    ],
+    "tests": [
+      "Test unitari con CL_CDS_TEST_ENVIRONMENT per I_MaterialStock_2 e I_InventoryPriceByKeyDate",
+      "Riconciliazione con MBEW su un'area di valutazione campione"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a zero rilievi",
+      "Sintassi corretta in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "Valori confermati da Finance"
+    ],
+    "effortLowPd": 1.3,
+    "effortHighPd": 3,
+    "effortWhy": "una SELECT con JOIN fra quantità e prezzo da riscrivere con raggruppamento, sei campi in mappa, un test con test double e il confronto del valore calcolato con MBEW su un'area campione insieme a Finance",
+    "risks": [
+      {
+        "what": "il valore calcolato come quantità per prezzo non coincide con SALK3 (arrotondamenti, prezzo medio, split valuation)",
+        "mitigation": "passo 2: riconciliazione con Finance su un'area campione; altrimenti livello B dichiarato"
+      }
+    ],
+    "openPoints": [
+      "Valore di stock calcolato rispetto a SALK3: nessuna vista rilasciata letta che lo dia direttamente, differenze possibili con split valuation e prezzo medio",
+      "Nomi degli elementi di prezzo di I_InventoryPriceByKeyDate: da confermare in ADT",
+      "ID del Simplification Item per la 2025: non verificato"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Stato di rilascio delle viste CDS citate, letto sul sistema il 12/12/2026"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
+      }
+    ]
+  },
+  "review": {
+    "answer": "da confermare",
+    "levelAfter": "A",
+    "route": "adeguamento on-stack a livello A (invariata, con quantità da I_MaterialStock_2 e prezzo da I_InventoryPriceByKeyDate)",
+    "date": "12/12/2026",
+    "reason": "la vista I_ProductValuation è deprecata e non espone quantità né valore di stock (righe commentate): la strada è I_MaterialStock_2 più I_InventoryPriceByKeyDate",
+    "toVerify": "Vuoto reale: nessun elemento rilasciato per il valore di stock (SALK3) e per la quantità valutata (LBKUM) come dato memorizzato; il valore calcolato come quantità per prezzo può differire da SALK3 per arrotondamenti e prezzo medio. Confronto con Finance su un'area campione: da mezza giornata a un giorno e mezzo persona.",
+    "planVerdict": "piano corretto"
+  }
+}

@@ -1,0 +1,250 @@
+[CL_ABAP_CONTEXT_INFO section=main]
+32 match(es) for /get_system|get_user|METHODS|get_/i:
+    15:       ty_user_alias        TYPE usalias,
+    16:       ty_user_name         TYPE xubname.
+    17: 
+>   18:     CLASS-METHODS:
+    19:       "! Gets the language of the given user in ABAP format.
+    20:       "!
+    21:       "! <p>
+--
+    26:       "! @parameter rv_language | The language in ABAP format
+    27:       "! @raising   cx_abap_context_info_error | If there is an error
+    28:       "!  retrieving the language for the specified user
+>   29:       get_user_language_abap_format
+    30:         IMPORTING
+    31:           iv_buser           TYPE ty_user_name OPTIONAL
+    32:         RETURNING
+--
+    44:       "! @parameter rv_language | The language in ISO format
+    45:       "! @raising   cx_abap_context_info_error | If there is an error
+    46:       "!  retrieving the language for the specified user
+>   47:       get_user_language_iso_format
+    48:         IMPORTING
+    49:           iv_buser           TYPE ty_user_name OPTIONAL
+    50:         RETURNING
+--
+    62:       "! @parameter rv_timezone | The time zone
+    63:       "! @raising   cx_abap_context_info_error | If there is an error
+    64:       "!  retrieving the time zone for the specified user
+>   65:       get_user_time_zone
+    66:         IMPORTING
+    67:           iv_buser           TYPE ty_user_name OPTIONAL
+    68:         RETURNING
+--
+    74:       "!
+    75:       "! @parameter rv_technical_name | The technical name of the current
+    76:       "!  suer
+>   77:       get_user_technical_name
+    78:         RETURNING
+    79:           VALUE(rv_technical_name) TYPE string,
+    80: 
+--
+    88:       "! @parameter rv_business_partner_id | The business partner ID
+    89:       "! @raising   cx_abap_context_info_error | If there is an error
+    90:       "!  retrieving the business partner ID for the specified user
+>   91:       get_user_business_partner_id
+    92:         IMPORTING
+    93:           iv_buser                      TYPE ty_user_name OPTIONAL
+    94:         RETURNING
+--
+   106:       "! @parameter rv_formatted_name | The formatted name
+   107:       "! @raising   cx_abap_context_info_error | If there is an error
+   108:       "!  retrieving the formatted name for the specified user
+>  109:       get_user_formatted_name
+   110:         IMPORTING
+   111:           iv_buser                 TYPE ty_user_name OPTIONAL
+   112:         RETURNING
+--
+   124:       "! @parameter rv_user_description | The user description
+   125:       "! @raising   cx_abap_context_info_error | If there is an error
+   126:       "!  retrieving the formatted name for the specified user
+>  127:       get_user_description
+   128:         IMPORTING
+   129:           iv_buser                   TYPE ty_user_name OPTIONAL
+   130:         RETURNING
+--
+   135:       "! Gets the alias of the current given user.
+   136:       "!
+   137:       "! @parameter rv_alias | The alias
+>  138:       get_user_alias
+   139:         RETURNING
+   140:           VALUE(rv_alias) TYPE ty_user_alias,
+   141: 
+--
+   147:       "! </p>
+   148:       "!
+   149:       "! @parameter rv_date | The current date in UTC
+>  150:       get_system_date
+   151:         RETURNING
+   152:           VALUE(rv_date) TYPE ty_system_date,
+   153: 
+--
+   159:       "! </p>
+   160:       "!
+   161:       "! @parameter rv_time | The current time in UTC
+>  162:       get_system_time
+   163:         RETURNING
+   164:           VALUE(rv_time) TYPE ty_system_time,
+   165: 
+--
+   183:       "!    about URLs) pertaining to the current tenant
+   184:       "!  </li>
+   185:       "! </ul>
+>  186:       get_system_url
+   187:         RETURNING
+   188:           VALUE(rv_system_url) TYPE string
+   189:         RAISING
+   190:           cx_abap_context_info_error.
+   191: 
+   192:   PRIVATE SECTION.
+>  193:     CLASS-METHODS:
+   194:       susr_user_defaults_read
+   195:         IMPORTING
+   196:           !iv_user     TYPE xubname
+--
+   206: CLASS CL_ABAP_CONTEXT_INFO IMPLEMENTATION.
+   207: 
+   208: 
+--
+[CL_ABAP_CONTEXT_INFO=>get_system_date]
+>  209:   METHOD get_system_date.
+   210:     GET TIME STAMP FIELD DATA(lv_timestamp).
+   211:     CONVERT TIME STAMP lv_timestamp TIME ZONE space INTO DATE rv_date.
+   212:   ENDMETHOD.
+--
+   213: 
+   214: 
+--
+[CL_ABAP_CONTEXT_INFO=>get_system_time]
+>  215:   METHOD get_system_time.
+   216:     GET TIME STAMP FIELD DATA(lv_timestamp).
+   217:     CONVERT TIME STAMP lv_timestamp TIME ZONE space INTO TIME rv_time.
+   218:   ENDMETHOD.
+--
+   219: 
+   220: 
+--
+[CL_ABAP_CONTEXT_INFO=>get_system_url]
+>  221:   METHOD get_system_url.
+   222:     SELECT SINGLE FROM clms_tenant FIELDS tenant_url INTO @DATA(lv_tenant_url).
+   223: 
+   224:     IF sy-subrc <> 0.
+--
+   229:   ENDMETHOD.
+--
+   230: 
+   231: 
+--
+[CL_ABAP_CONTEXT_INFO=>get_user_alias]
+>  232:   METHOD get_user_alias.
+>  233:     rv_alias = cl_abap_syst=>get_alias_user( ).
+   234:   ENDMETHOD.
+--
+   235: 
+   236: 
+--
+[CL_ABAP_CONTEXT_INFO=>get_user_business_partner_id]
+>  237:   METHOD get_user_business_partner_id.
+   238:     DATA lv_user TYPE xubname.
+   239: 
+   240:     IF iv_buser IS SUPPLIED.
+   241:       lv_user = iv_buser.
+   242:     ELSE.
+>  243:       lv_user = get_user_technical_name( ).
+   244:     ENDIF.
+   245: 
+   246:     DATA lv_timestamp TYPE timestamp.
+--
+   264:   ENDMETHOD.
+--
+   265: 
+   266: 
+--
+[CL_ABAP_CONTEXT_INFO=>get_user_description]
+>  267:   METHOD get_user_description.
+   268:     DATA lv_user TYPE xubname.
+   269: 
+   270:     IF iv_buser IS SUPPLIED.
+   271:       lv_user = iv_buser.
+   272:     ELSE.
+>  273:       lv_user = get_user_technical_name( ).
+   274:     ENDIF.
+   275: 
+   276:     SELECT SINGLE FROM usr21
+--
+   289:   ENDMETHOD.
+--
+   290: 
+   291: 
+--
+[CL_ABAP_CONTEXT_INFO=>get_user_formatted_name]
+>  292:   METHOD get_user_formatted_name.
+   293:     DATA lv_user TYPE xubname.
+   294: 
+   295:     IF iv_buser IS SUPPLIED.
+   296:       lv_user = iv_buser.
+   297:     ELSE.
+>  298:       lv_user = get_user_technical_name( ).
+   299:     ENDIF.
+   300: 
+   301:     SELECT SINGLE FROM usr21
+--
+   314:   ENDMETHOD.
+--
+   315: 
+   316: 
+--
+[CL_ABAP_CONTEXT_INFO=>get_user_language_abap_format]
+>  317:   METHOD get_user_language_abap_format.
+   318:     DATA lv_user TYPE xubname.
+   319: 
+   320:     IF iv_buser IS SUPPLIED.
+   321:       lv_user = iv_buser.
+   322:     ELSE.
+>  323:       lv_user = get_user_technical_name( ).
+   324:     ENDIF.
+   325: 
+   326:     susr_user_defaults_read(
+--
+   332:   ENDMETHOD.
+--
+   333: 
+   334: 
+--
+[CL_ABAP_CONTEXT_INFO=>get_user_language_iso_format]
+>  335:   METHOD get_user_language_iso_format.
+   336:     DATA lv_user TYPE xubname.
+   337: 
+   338:     IF iv_buser IS SUPPLIED.
+   339:       lv_user = iv_buser.
+   340:     ELSE.
+>  341:       lv_user = get_user_technical_name( ).
+   342:     ENDIF.
+   343: 
+   344:     DATA lv_langu TYPE xulangu.
+--
+   358:   ENDMETHOD.
+--
+   359: 
+   360: 
+--
+[CL_ABAP_CONTEXT_INFO=>get_user_technical_name]
+>  361:   METHOD get_user_technical_name.
+>  362:     rv_technical_name = cl_abap_syst=>get_user_name( ).
+   363:   ENDMETHOD.
+--
+   364: 
+   365: 
+--
+[CL_ABAP_CONTEXT_INFO=>get_user_time_zone]
+>  366:   METHOD get_user_time_zone.
+   367:     DATA lv_user TYPE xubname.
+   368: 
+   369:     IF iv_buser IS SUPPLIED.
+   370:       lv_user = iv_buser.
+   371:     ELSE.
+>  372:       lv_user = get_user_technical_name( ).
+   373:     ENDIF.
+   374: 
+   375:     susr_user_defaults_read(

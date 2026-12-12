@@ -1,0 +1,1199 @@
+{
+  "unit": "ZNOVA_PILOT_PREFLIGHT",
+  "effortLowPd": 2.75,
+  "effortHighPd": 6,
+  "confidence": "bassa",
+  "effortWhy": "sette passi su un report di 94 righe con quattro letture di tabelle di sistema; la vista successore di TADIR è letta, l'esistenza degli oggetti SAP ha API rilasciate da provare a runtime, restano TABCLASS e VIEWREF senza successore e la UI è nuova (abap2UI5, compatibilità non verificata)",
+  "title": "Strumento della fase di prova: controllo dell'esistenza degli oggetti SAP referenziati",
+  "functional": "Strumento della fase di prova: prima di caricare il codice Acme verifica che le tabelle, funzioni e viste SAP che il codice richiama esistano su questa release e mostra l'eventuale sostituto. È un controllo tecnico, non un processo di business.",
+  "technical": "Un report di 94 righe che legge tre tabelle di sistema (dizionario, funzioni, directory oggetti) e stampa una lista. Nessuna scrittura, nessuna chiamata a funzioni o classi. Area funzionale: Strumenti del pilota Nova.",
+  "asIs": {
+    "why": "Legge tabelle di sistema SAP non rilasciate; per una sola (la directory oggetti) esiste una vista successore indicata, per le altre due non si è trovato un successore.",
+    "findings": [
+      "Quattro letture di tabelle di sistema non raccomandate (livello C).",
+      "Per la directory oggetti c'è un successore indicato e una correzione automatica proposta dal controllo di qualità.",
+      "Per il dizionario delle tabelle e per l'elenco delle funzioni non c'è un successore verificato."
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack a livello A (provvisorio).",
+    "how": "Sostituire la lettura di TADIR con la vista successore letta, controllare l'esistenza degli oggetti SAP con le API rilasciate di introspezione, sostituire la lista a video con un'interfaccia rilasciata.",
+    "when": "In wave dopo «Strumenti di misura Nova e controllo di qualità». Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
+    "priority": "bassa",
+    "prerequisites": [
+      "Decisione «Strumenti di misura Nova e controllo di qualità» sugli strumenti della fase di prova (anche su TABCLASS e VIEWREF)",
+      "Package cloud approvato («Dove si riscrive il codice che arriva al livello A») e scelta dell'interfaccia («Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)»)"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "applicable": true,
+      "summary": "Sostituire TADIR con I_CUSTABAPOBJDIRECTORYENTRY (quick fix) e cercare un'API rilasciata per DD02L/TFDIR (RTTI per le tabelle: ipotesi); la lista WRITE si sostituisce o si elimina.",
+      "pros": [
+        "livello A se le API per DD02L/TFDIR esistono",
+        "strumento piccolo (94 righe)"
+      ],
+      "cons": [
+        "successori di DD02L e TFDIR non verificati",
+        "UI da rifare"
+      ],
+      "effort": "medio",
+      "risk": "basso",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Cosa dice SAP: TADIR → I_CUSTABAPOBJDIRECTORYENTRY (successore indicato); DD02L/TFDIR senza successore verificato: ipotesi che A sia raggiungibile."
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Fatto: 4 SELECT da riscrivere (r.48, 59, 68, 86) in 94 righe; ipotesi: serve ricerca per DD02L/TFDIR."
+        },
+        "RISK": {
+          "score": 4,
+          "source": "Ipotesi: strumento temporaneo senza dati di business; rischio di perdere il controllo VIEWREF."
+        },
+        "BUSINESS": {
+          "score": 5,
+          "source": "Fatto: nessun processo di business dipende dallo strumento."
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "Fatto: dipende da «Strumenti di misura Nova e controllo di qualità»; ipotesi: un package ABAP Cloud («Dove si riscrive il codice che arriva al livello A» non elenca questa unità) e abap2UI5 «installato, ramo e compatibilità non verificati»."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Cosa dice SAP: il successore CDS è rilasciato; ipotesi per RTTI."
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: costo medio-basso."
+        }
+      }
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "B",
+      "applicable": true,
+      "summary": "Tenere così com'è o con le sole sostituzioni possibili (TADIR). Le letture DDIC di DD02L e TFDIR restano C per l'ATC: il B richiederebbe un'API classica documentata, non identificata.",
+      "pros": [
+        "nessuna riscrittura"
+      ],
+      "cons": [
+        "le letture dirette di DD02L/TFDIR restano C per l'ATC",
+        "non c'è un'API classica verificata"
+      ],
+      "effort": "basso",
+      "risk": "basso",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 2,
+          "source": "Cosa dice SAP/ATC: «Reading from DDIC database tables … not recommended» = C (prio 2) su DD02L e TFDIR; nessuna API classica verificata che porti a B."
+        },
+        "EFFORT": {
+          "score": 4,
+          "source": "Ipotesi: poche modifiche (solo TADIR)."
+        },
+        "RISK": {
+          "score": 4,
+          "source": "Ipotesi: nessun impatto su dati di business."
+        },
+        "BUSINESS": {
+          "score": 5,
+          "source": "Fatto: nessun processo di business dipende dallo strumento."
+        },
+        "DEPENDENCIES": {
+          "score": 4,
+          "source": "Fatto: dipende solo da «Strumenti di misura Nova e controllo di qualità»."
+        },
+        "SUSTAINABILITY": {
+          "score": 2,
+          "source": "Cosa dice SAP: DD02L e TFDIR sono NOT_RELEASED (API_STATE); rischio negli upgrade (ipotesi)."
+        },
+        "COST": {
+          "score": 4,
+          "source": "Ipotesi: costo basso."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "ZNOVA_PILOT_PREFLIGHT: Non applicabile: il report legge DD02L, TFDIR e TADIR del sistema S4H per sapere cosa esiste su questa release; un'app su SAP BTP non vede il dizionario del sistema.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 1,
+          "source": "Non applicabile: spostare ZNOVA_PILOT_PREFLIGHT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_PILOT_PREFLIGHT senza requisito di business che lo giustifichi."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_PILOT_PREFLIGHT."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_PILOT_PREFLIGHT."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_PILOT_PREFLIGHT."
+        },
+        "SUSTAINABILITY": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_PILOT_PREFLIGHT."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_PILOT_PREFLIGHT."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "ZNOVA_PILOT_PREFLIGHT: Nessuna funzione standard identificata (nessuna app o transazione SAP letta che confronti gli oggetti referenziati dal codice Acme con la release)."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": true,
+      "summary": "Opzione RETIRE_AT_END di «Strumenti di misura Nova e controllo di qualità»: non punteggiata; da verificare nel programma di decommissioning se lo strumento non serve più dopo il fase di prova.",
+      "why": "Opzione RETIRE_AT_END di «Strumenti di misura Nova e controllo di qualità»: non punteggiata; da verificare nel programma di decommissioning se lo strumento non serve più dopo il fase di prova.",
+      "pros": [
+        "nessun codice da adeguare",
+        "riduce la superficie da mantenere"
+      ],
+      "cons": [
+        "richiede la verifica d'uso prima di togliere",
+        "il ripristino va previsto"
+      ],
+      "effort": "basso",
+      "risk": "basso"
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Il livello A è raggiungibile: TADIR ha un successore letto e l'esistenza degli oggetti SAP ha API rilasciate; resta il vuoto su TABCLASS e VIEWREF, da decidere (da confermare). Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse. Attende la decisione comune «Strumenti di misura Nova e controllo di qualità» e resta fuori dalle wave automatiche finché non è decisa."
+  },
+  "firstVsSecond": "Il livello A batte il B perché le letture dirette di DD02L e TFDIR restano di livello C anche mantenendo il codice così com'è, e lo strumento è piccolo (94 righe) quindi riscriverlo costa poco.",
+  "reversal": "Cambierebbe se non si trovasse un'API rilasciata per dizionario e funzioni (allora resterebbe un caso con eccezione o il ritiro a fine fase di prova) o se la decisione sugli strumenti fosse di ritirarlo.",
+  "sap": [
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API Release State, TADIR",
+      "says": "API_STATE sul sistema S4H e dataset (quinta tornata): TADIR è notToBeReleased livello C con successore CDS I_CUSTABAPOBJDIRECTORYENTRY. Stato di rilascio ed elementi del CDS non letti.",
+      "why": "Spiega i 2 finding con successore e la strada di correzione per la parte TADIR."
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API Release State, DD02L e TFDIR",
+      "says": "API_STATE sul sistema: non rilasciate e senza successore; non presenti nel dataset del ricercatore (non è prova di assenza).",
+      "why": "Senza un successore verificato per DD02L e TFDIR la matrice dà caso da decidere con una persona."
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository, CL_ABAP_TYPEDESCR",
+      "says": "Classe RTTI rilasciata (dataset on_premise, sesta tornata).",
+      "why": "Candidata (ipotesi) per il solo controllo di esistenza di una tabella o di un tipo; non copre VIEWREF né le funzioni."
+    },
+    {
+      "type": "NOTE",
+      "ref": "SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+      "says": "Il check «Usage of APIs» classifica con la classificazione degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile).",
+      "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto."
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach: marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/ (nota 3578329 citata, testo non letto)",
+      "says": "Livello A = rilasciato / ABAP Cloud; livello B = API classiche (per esempio IDoc o ALV Grid); livello C = oggetti interni SAP; livello D = nessuna API.",
+      "why": "Definisce i quattro livelli e dice che il livello B è ammesso on-premise come ripiego."
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (stessa pagina)",
+      "says": "«reports are no longer part of ABAP Cloud»; successori: app Fiori (RAP) e application job.",
+      "why": "Un report con WRITE o dynpro non è ABAP Cloud: il livello A chiede un'interfaccia nuova."
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5: github.com/abap2UI5/abap2UI5",
+      "says": "«Build UI5 Apps Purely in ABAP - no JavaScript, OData, or RAP needed»; licenza MIT; CI su ABAP standard e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP; compatibilità esplicita con SAP_BASIS 816 non trovata. Sul sistema S4H è stato trovato il frontend (applicazione WAPA Z2UI5, package $ABAP2UI5_03_02), ramo non determinato (la descrizione del sistema).",
+      "why": "Alternativa per report piccoli, interni e con pochi utenti; stato: installato, ramo e compatibilità con SAP_BASIS 816 non verificati; il livello lo misura l'ATC sul codice, il framework non lo alza."
+    }
+  ],
+  "reasoning": "Fatti: (1) 4 finding Clean Core prio 2 (C) per tre tabelle di sistema (DD02L, TFDIR, TADIR), nessun altro touchpoint SAP; (2) TADIR ha il successore CDS I_CUSTABAPOBJDIRECTORYENTRY e un quick fix ATC (r.86); DD02L e TFDIR sono NOT_RELEASED senza successore e non sono nel dataset: nessun successore verificato; (3) il report è un'utility della fase di prova con output WRITE, piccola e interna. La matrice non ha una riga con evidenze complete (manca il successore per due delle tre tabelle) → caso da decidere con una persona. Livello raggiungibile provvisorio A (to_confirm): la parte TADIR ha un successore rilasciato indicato e l'esistenza di tabelle/classi potrebbe leggersi con RTTI rilasciato, ma questo non è stato verificato; se per DD02L/TFDIR non si trova un'API, il ripiego è la riscrittura limitando l'uso (per esempio togliendo i controlli) o B con una funzione di libreria classica non identificata. Il ritiro non ha segnali di non uso: lo strumento si lancia a mano e il where-used statico non ne mostra l'uso; dopo il fase di prova il team può decidere di ritirarlo («Strumenti di misura Nova e controllo di qualità»), ma non è un'evidenza di questa analisi. Dopo la revisione dell'architetto: livello A da confermare; la vista successore di TADIR è letta (solo package cliente), l'esistenza degli oggetti SAP ha API rilasciate (RTTI, XCO); resta un vuoto reale su TABCLASS e VIEWREF; non è più un caso singolo: dipende da «Strumenti di misura Nova e controllo di qualità», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e «Dove si riscrive il codice che arriva al livello A».",
+  "unverified": [
+    "Successori rilasciati per DD02L e TFDIR: non verificati.",
+    "Elementi della vista successore di TADIR: non letti.",
+    "Se lo strumento serve dopo il fase di prova: non letto."
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS"
+  ],
+  "solution": {
+    "code": {
+      "text": "**Struttura** (PROG ZNOVA_PILOT_PREFLIGHT, 94 righe): tabella GT_CHECKS di 30 voci (VALUE #, r.22-42); LOOP con CASE per tipo (r.44-79): TABL → SELECT SINGLE tabname, tabclass, viewref FROM dd02l WHERE tabname e as4local = 'A' (r.47-51); FUNC → SELECT COUNT(*) FROM tfdir WHERE funcname (r.59-60); DDLS → SELECT COUNT(*) FROM tadir WHERE pgmid = 'R3TR' AND object = 'DDLS' AND obj_name (r.68-71); poi riepilogo dei mancanti (r.81-82) e SELECT devclass, COUNT(*) FROM tadir WHERE pgmid = 'R3TR' AND devclass LIKE 'ZNOVA%' GROUP BY devclass (r.85-91) con WRITE per package.\n\n**Tabelle lette**: DD02L (campi TABNAME, TABCLASS, VIEWREF, AS4LOCAL), TFDIR (FUNCNAME), TADIR (PGMID, OBJECT, OBJ_NAME, DEVCLASS). **Scritte**: nessuna. **Chiamate**: nessuna funzione o classe; nessun Native SQL, nessuna chiamata dinamica; interfaccia: liste WRITE, nessuna schermata di selezione.\n\n**Where-used**: nessun chiamante statico (si lancia a mano). **Cloni**: nessun indizio di copia da un oggetto SAP (l'analisi delle copie).",
+      "lines": 94,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL DD02L",
+        "kind": "TABL",
+        "how": "SELECT SINGLE tabname, tabclass, viewref (r.47-51)",
+        "releaseState": "C0, C1, C3 = NOT_RELEASED",
+        "successor": "",
+        "source": "Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: non trovata",
+        "note": "nessun conflitto; nessun successore letto"
+      },
+      {
+        "object": "TABL TFDIR",
+        "kind": "TABL",
+        "how": "SELECT COUNT(*) per nome funzione (r.59)",
+        "releaseState": "C0, C1, C3 = NOT_RELEASED",
+        "successor": "",
+        "source": "Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: non trovata",
+        "note": "nessun conflitto; nessun successore letto"
+      },
+      {
+        "object": "TABL TADIR",
+        "kind": "TABL",
+        "how": "SELECT COUNT(*) per DDLS (r.68) e SELECT … GROUP BY devclass (r.86)",
+        "releaseState": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED",
+        "successor": "I_CUSTABAPOBJDIRECTORYENTRY",
+        "source": "Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: TADIR C notToBeReleased → I_CUSTABAPOBJDIRECTORYENTRY",
+        "note": "nessun conflitto; stato del CDS e campi non letti"
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL TADIR",
+        "to": "CDS I_CUSTABAPOBJDIRECTORYENTRY",
+        "toKind": "Vista CDS rilasciata (successore indicato)",
+        "releaseState": "C1 RELEASED; elementi letti sul sistema nella revisione",
+        "source": "Stato di rilascio letto sul sistema S4H e dataset SAP/abap-atc-cr-cv-s4hc, 12/12/2026",
+        "note": "solo package cliente; quick fix ATC alla r.86 (non applicato: sola lettura); I_ABAPObjectDirectoryEntry (tutti gli oggetti) non è rilasciata"
+      },
+      {
+        "from": "TABL DD02L (esistenza) e TABL TFDIR (esistenza del modulo) e TADIR per i DDLS SAP",
+        "to": "CLAS CL_ABAP_TYPEDESCR e XCO_CP_ABAP_REPOSITORY",
+        "toKind": "API rilasciata",
+        "releaseState": "C1 RELEASED (CL_ABAP_TYPEDESCR letta); XCO released A secondo il ricercatore",
+        "source": "Stato di rilascio letto sul sistema e SAP Help «SAP Object Types», 12/12/2026",
+        "note": "comportamento su oggetti SAP non rilasciati e sulle entità CDS da provare a runtime"
+      }
+    ],
+    "technique": [
+      "TADIR → I_CUSTABAPOBJDIRECTORYENTRY (successore indicato; applicare il quick fix ATC alla r.86 e replicarlo alla r.68; elementi PGMID/OBJECT/OBJ_NAME/DEVCLASS da leggere nella vista).",
+      "DD02L e TFDIR: nessun successore rilasciato verificato. Ipotesi dell'analista, da verificare: l'esistenza di tabelle e classi si può leggere con le classi RTTI rilasciate (CL_ABAP_TYPEDESCR è A released nel dataset); per le funzioni e per il campo VIEWREF non si è trovata un'API rilasciata. Senza un'API verificata la matrice dà caso da decidere con una persona.",
+      "Interfaccia: lista WRITE su un report piccolo e interno; con il livello A diventa abap2UI5 (installato, ramo e compatibilità con SAP_BASIS 816 non verificati) o si elimina l'output."
+    ],
+    "fieldMap": [
+      {
+        "from": "TADIR-PGMID",
+        "to": "I_CUSTABAPOBJDIRECTORYENTRY.ABAPObjectCategory",
+        "note": "verificato sulla vista letta"
+      },
+      {
+        "from": "TADIR-OBJECT",
+        "to": "I_CUSTABAPOBJDIRECTORYENTRY.ABAPObjectType",
+        "note": "verificato sulla vista letta"
+      },
+      {
+        "from": "TADIR-OBJ_NAME",
+        "to": "I_CUSTABAPOBJDIRECTORYENTRY.ABAPObject",
+        "note": "verificato sulla vista letta"
+      },
+      {
+        "from": "TADIR-DEVCLASS",
+        "to": "I_CUSTABAPOBJDIRECTORYENTRY.ABAPPackage",
+        "note": "verificato; solo package cliente (componente software di tipo cliente)"
+      },
+      {
+        "from": "TADIR (oggetti SAP, R3TR DDLS)",
+        "to": "XCO_CP_ABAP_REPOSITORY (esistenza)",
+        "note": "API rilasciata secondo il ricercatore; comportamento non provato"
+      },
+      {
+        "from": "DD02L-TABNAME",
+        "to": "CL_ABAP_TYPEDESCR=>DESCRIBE_BY_NAME o XCO_CP_ABAP_REPOSITORY (esistenza)",
+        "note": "API rilasciata, prova a runtime"
+      },
+      {
+        "from": "DD02L-TABCLASS",
+        "to": "nessun elemento rilasciato",
+        "note": "vuoto reale letto sul sistema"
+      },
+      {
+        "from": "DD02L-VIEWREF",
+        "to": "nessun elemento rilasciato",
+        "note": "vuoto reale letto sul sistema"
+      },
+      {
+        "from": "DD02L-AS4LOCAL",
+        "to": "nessun equivalente",
+        "note": "filtro sulla versione attiva, implicito nella RTTI (ipotesi)"
+      },
+      {
+        "from": "TFDIR-FUNCNAME",
+        "to": "XCO_CP_ABAP_REPOSITORY (esistenza del modulo)",
+        "note": "API rilasciata secondo il ricercatore, non provata"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "count": 2,
+        "quickFix": "no",
+        "solution": "DD02L (r.48) e TFDIR (r.59): nessun successore verificato; strada di ricerca (caso da decidere con una persona)."
+      },
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 2,
+        "quickFix": "sì su r.86, no su r.68",
+        "solution": "TADIR (r.68 e r.86) → I_CUSTABAPOBJDIRECTORYENTRY; quick fix ATC alla r.86."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "line": "48",
+        "quickFix": "no",
+        "solution": "FROM dd02l: successore non verificato (RTTI per l'esistenza: ipotesi)."
+      },
+      {
+        "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "line": "59",
+        "quickFix": "no",
+        "solution": "SELECT COUNT(*) FROM tfdir: successore non verificato."
+      },
+      {
+        "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "68",
+        "quickFix": "no",
+        "solution": "SELECT COUNT(*) FROM tadir → I_CUSTABAPOBJDIRECTORYENTRY."
+      },
+      {
+        "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "86",
+        "quickFix": "sì",
+        "solution": "FROM tadir (GROUP BY devclass) → I_CUSTABAPOBJDIRECTORYENTRY con il quick fix; verificare che la vista esponga DEVCLASS."
+      }
+    ],
+    "sap": [
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API Release State, TADIR",
+        "releaseState": "C1 NOT_TO_BE_RELEASED -> I_CUSTABAPOBJDIRECTORYENTRY",
+        "successor": "I_CUSTABAPOBJDIRECTORYENTRY",
+        "says": "API_STATE sul sistema S4H e dataset (quinta tornata): TADIR è notToBeReleased livello C con successore CDS I_CUSTABAPOBJDIRECTORYENTRY. Stato di rilascio ed elementi del CDS non letti.",
+        "why": "Spiega i 2 finding con successore e la strada di correzione per la parte TADIR.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API Release State, DD02L e TFDIR",
+        "releaseState": "C0/C1/C3 NOT_RELEASED, nessun successore",
+        "successor": "",
+        "says": "API_STATE sul sistema: non rilasciate e senza successore; non presenti nel dataset del ricercatore (non è prova di assenza).",
+        "why": "Senza un successore verificato per DD02L e TFDIR la matrice dà caso da decidere con una persona.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository, CL_ABAP_TYPEDESCR",
+        "releaseState": "A released (dataset)",
+        "successor": "",
+        "says": "Classe RTTI rilasciata (dataset on_premise, sesta tornata).",
+        "why": "Candidata (ipotesi) per il solo controllo di esistenza di una tabella o di un tipo; non copre VIEWREF né le funzioni.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+        "says": "Il check «Usage of APIs» classifica con la classificazione degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile).",
+        "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach: marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/ (nota 3578329 citata, testo non letto)",
+        "says": "Livello A = rilasciato / ABAP Cloud; livello B = API classiche (per esempio IDoc o ALV Grid); livello C = oggetti interni SAP; livello D = nessuna API.",
+        "why": "Definisce i quattro livelli e dice che il livello B è ammesso on-premise come ripiego.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (stessa pagina)",
+        "says": "«reports are no longer part of ABAP Cloud»; successori: app Fiori (RAP) e application job.",
+        "why": "Un report con WRITE o dynpro non è ABAP Cloud: il livello A chiede un'interfaccia nuova.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abap2UI5: github.com/abap2UI5/abap2UI5",
+        "says": "«Build UI5 Apps Purely in ABAP - no JavaScript, OData, or RAP needed»; licenza MIT; CI su ABAP standard e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP; compatibilità esplicita con SAP_BASIS 816 non trovata. Sul sistema S4H è stato trovato il frontend (applicazione WAPA Z2UI5, package $ABAP2UI5_03_02), ramo non determinato (la descrizione del sistema).",
+        "why": "Alternativa per report piccoli, interni e con pochi utenti; stato: installato, ramo e compatibilità con SAP_BASIS 816 non verificati; il livello lo misura l'ATC sul codice, il framework non lo alza.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "I_CustABAPObjDirectoryEntry (vista CDS), stato di rilascio e elementi letti sul sistema",
+        "releaseState": "C1 RELEASED",
+        "successor": "",
+        "says": "Elementi ABAPObjectCategory, ABAPObjectType, ABAPObject, ABAPObjectResponsibleUser, ABAPObjectIsDeleted, ABAPPackage, ABAPSoftwareComponent; solo oggetti di package cliente.",
+        "why": "Sostituisce l'ultima SELECT su TADIR del preflight; I_ABAPObjectDirectoryEntry (tutti gli oggetti) non è rilasciata.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "HELP",
+        "ref": "SAP Help «SAP Object Types», XCO_CP_ABAP_REPOSITORY e IF_XCO_AR_OBJECT~EXISTS",
+        "releaseState": "released A (secondo il ricercatore)",
+        "successor": "",
+        "says": "Esistenza di un oggetto del repository senza leggere le tabelle di sistema; CL_ABAP_TYPEDESCR è C1 rilasciata.",
+        "why": "Sostituisce i controlli di esistenza su DD02L, TFDIR e TADIR per gli oggetti SAP; il comportamento sugli oggetti non rilasciati si prova in ADT.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Livello A: successore CDS per TADIR e API rilasciate per l'esistenza (ipotesi), interfaccia abap2UI5 o senza output",
+        "kind": "ON_STACK",
+        "level": "A",
+        "applicable": true,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Cosa dice SAP: TADIR → I_CUSTABAPOBJDIRECTORYENTRY (successore indicato); DD02L/TFDIR senza successore verificato: ipotesi che A sia raggiungibile."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Fatto: 4 SELECT da riscrivere (r.48, 59, 68, 86) in 94 righe; ipotesi: serve ricerca per DD02L/TFDIR."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Ipotesi: strumento temporaneo senza dati di business; rischio di perdere il controllo VIEWREF."
+          },
+          "BUSINESS": {
+            "score": 5,
+            "source": "Fatto: nessun processo di business dipende dallo strumento."
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "Fatto: dipende da D-NOVA-TOOLS; ipotesi: un package ABAP Cloud (D-ABAP-CLOUD-TARGET non elenca questa unità) e abap2UI5 «installato, ramo e compatibilità non verificati»."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Cosa dice SAP: il successore CDS è rilasciato; ipotesi per RTTI."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: costo medio-basso."
+          }
+        },
+        "why": "Sostituire TADIR con I_CUSTABAPOBJDIRECTORYENTRY (quick fix) e cercare un'API rilasciata per DD02L/TFDIR (RTTI per le tabelle: ipotesi); la lista WRITE si sostituisce o si elimina."
+      },
+      {
+        "option": "Livello B: tenere come utility con letture non raccomandate (livello B)",
+        "kind": "ON_STACK",
+        "level": "B",
+        "applicable": true,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 2,
+            "source": "Cosa dice SAP/ATC: «Reading from DDIC database tables … not recommended» = C (prio 2) su DD02L e TFDIR; nessuna API classica verificata che porti a B."
+          },
+          "EFFORT": {
+            "score": 4,
+            "source": "Ipotesi: poche modifiche (solo TADIR)."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Ipotesi: nessun impatto su dati di business."
+          },
+          "BUSINESS": {
+            "score": 5,
+            "source": "Fatto: nessun processo di business dipende dallo strumento."
+          },
+          "DEPENDENCIES": {
+            "score": 4,
+            "source": "Fatto: dipende solo da D-NOVA-TOOLS."
+          },
+          "SUSTAINABILITY": {
+            "score": 2,
+            "source": "Cosa dice SAP: DD02L e TFDIR sono NOT_RELEASED (API_STATE); rischio negli upgrade (ipotesi)."
+          },
+          "COST": {
+            "score": 4,
+            "source": "Ipotesi: costo basso."
+          }
+        },
+        "why": "Tenere così com'è o con le sole sostituzioni possibili (TADIR). Le letture DDIC di DD02L e TFDIR restano C per l'ATC: il B richiederebbe un'API classica documentata, non identificata."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "applicable": false,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 1,
+            "source": "Non applicabile: spostare ZNOVA_PILOT_PREFLIGHT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_PILOT_PREFLIGHT senza requisito di business che lo giustifichi."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_PILOT_PREFLIGHT."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_PILOT_PREFLIGHT."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_PILOT_PREFLIGHT."
+          },
+          "SUSTAINABILITY": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_PILOT_PREFLIGHT."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_PILOT_PREFLIGHT."
+          }
+        },
+        "why": "ZNOVA_PILOT_PREFLIGHT: Non applicabile: il report legge DD02L, TFDIR e TADIR del sistema S4H per sapere cosa esiste su questa release; un'app su SAP BTP non vede il dizionario del sistema."
+      },
+      {
+        "option": "Ritorno allo standard",
+        "kind": "STANDARD",
+        "applicable": false,
+        "why": "ZNOVA_PILOT_PREFLIGHT: Nessuna funzione standard identificata (nessuna app o transazione SAP letta che confronti gli oggetti referenziati dal codice Acme con la release)."
+      },
+      {
+        "option": "Ritiro a fine fase di prova",
+        "kind": "RETIRE",
+        "applicable": true,
+        "why": "Opzione RETIRE_AT_END di D-NOVA-TOOLS: non punteggiata; da verificare nel programma di decommissioning se lo strumento non serve più dopo il fase di prova."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Back to standard (ritorno allo standard)",
+        "why": "ZNOVA_PILOT_PREFLIGHT: Nessuna funzione SAP verificata fa il controllo di esistenza degli oggetti referenziati dal codice Acme su una release: «non verificato»."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "ZNOVA_PILOT_PREFLIGHT: Non è un'estensione di campo, UI o form di un'app standard."
+      },
+      {
+        "option": "Side-by-side BTP / ibrido",
+        "why": "ZNOVA_PILOT_PREFLIGHT: Lo strumento legge il dizionario locale del sistema; nessuna divisione di responsabilità."
+      },
+      {
+        "option": "Wrapper (wrapper)",
+        "why": "ZNOVA_PILOT_PREFLIGHT: Servirebbe un'API classica documentata per DD02L/TFDIR, non identificata; un wrapper C (eccezione tempificata) per due SELECT di un'utility non è giustificato."
+      },
+      {
+        "option": "Ritiro (ritiro)",
+        "why": "ZNOVA_PILOT_PREFLIGHT: Nessun segnale di non uso letto; dati d'uso non disponibili. Non punteggiato."
+      }
+    ],
+    "decision": "D-NOVA-TOOLS — Strumenti della fase di prova Nova e controllo ATC (insieme a D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET): non più caso singolo",
+    "gaps": [
+      {
+        "what": "TABCLASS e VIEWREF di DD02L senza successore rilasciato (vuoto reale letto); comportamento di XCO e RTTI sugli oggetti SAP non rilasciati in ABAP Cloud: non provato.",
+        "handling": "Decisione del team Nova in D-NOVA-TOOLS (solo esistenza o wrapper isolato); prova in ADT per XCO e RTTI."
+      },
+      {
+        "what": "Se il preflight serve ancora dopo il fase di prova; numero di utenti: non letti.",
+        "handling": "Decisione del team Nova (D-NOVA-TOOLS)."
+      },
+      {
+        "what": "Incoerenza nelle fonti: nel documento di stima del package ZNOVA_TOOLS la sezione «Mappa campo per campo» dice «nessuna vista candidata», mentre la scheda dell'unità rimanda alla mappa per DD02L e TADIR.",
+        "handling": "Segnalata al responsabile del programma; il documento di stima non è stato modificato."
+      },
+      {
+        "what": "Language version del report non letta; ATC A/C solo come misura.",
+        "handling": "Lettura in ADT."
+      },
+      {
+        "what": "Se ZNOVA_TOOLS sia escluso dal potenziale (cleancore.excludedPackages): non letto.",
+        "handling": "Chiedere il responsabile del programma o l'architetto."
+      }
+    ],
+    "verified": [
+      "Sorgente letto per intero.",
+      "ATC Z_CLEAN_CORE: 4 finding Clean Core.",
+      "API_STATE di DD02L, TFDIR, TADIR letto sul sistema.",
+      "Where-used statico: nessun chiamante.",
+      "Vista successore di TADIR letta sul sistema: I_CustABAPObjDirectoryEntry, C1 rilasciata, con i quattro elementi della mappa.",
+      "Stato di rilascio di CL_ABAP_TYPEDESCR letto: C1 rilasciata; I_ABAPObjectDirectoryEntry non rilasciata."
+    ],
+    "notVerified": [
+      {
+        "what": "TABCLASS e VIEWREF di DD02L: successore rilasciato",
+        "how": "Cercare nel Cloudification Repository della release esatta e in api.sap.com; se manca, decisione del team Nova in D-NOVA-TOOLS."
+      },
+      {
+        "what": "Comportamento di XCO e RTTI su oggetti SAP non rilasciati e su entità CDS",
+        "how": "Prova in ADT nel package cloud."
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "TADIR → I_CUSTABAPOBJDIRECTORYENTRY",
+        "ref": "Cloudification Repository, stato di rilascio sul sistema S4H",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "abap2UI5",
+        "ref": "github.com/abap2UI5/abap2UI5",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Analisi funzionale",
+        "text": "- **Processo di business**: Strumento del pilota Nova WOLF (preflight): prima di caricare gli oggetti Acme, controlla che gli oggetti SAP referenziati dal loro codice esistano sulla release S/4HANA e mostra l'oggetto sostitutivo (DD02L-VIEWREF) delle tabelle che lo hanno. Controlla 30 voci: 20 tabelle (TABL), 6 funzioni (FUNC) e 4 viste CDS (DDLS); alla fine elenca gli oggetti già presenti per package ZNOVA*. Non è un'applicazione di business.\n- **Chi la usa**: Il team Nova, lanciandolo a mano. Utenti: non letti (ipotesi: pochi, interni).\n- **Quando**: Una volta, prima del caricamento degli oggetti del pilota («load this report first», dal commento del sorgente).\n- **Impatti**: Se non gira non c'è nessun impatto su dati o processi di business. PRCD_ELEMENTS, MATDOC e ACDOCA compaiono solo come stringhe, mai in SQL."
+      },
+      {
+        "title": "Codice e where-used",
+        "text": "**Struttura** (PROG ZNOVA_PILOT_PREFLIGHT, 94 righe): tabella GT_CHECKS di 30 voci (VALUE #, r.22-42); LOOP con CASE per tipo (r.44-79): TABL → SELECT SINGLE tabname, tabclass, viewref FROM dd02l WHERE tabname e as4local = 'A' (r.47-51); FUNC → SELECT COUNT(*) FROM tfdir WHERE funcname (r.59-60); DDLS → SELECT COUNT(*) FROM tadir WHERE pgmid = 'R3TR' AND object = 'DDLS' AND obj_name (r.68-71); poi riepilogo dei mancanti (r.81-82) e SELECT devclass, COUNT(*) FROM tadir WHERE pgmid = 'R3TR' AND devclass LIKE 'ZNOVA%' GROUP BY devclass (r.85-91) con WRITE per package.\n\n**Tabelle lette**: DD02L (campi TABNAME, TABCLASS, VIEWREF, AS4LOCAL), TFDIR (FUNCNAME), TADIR (PGMID, OBJECT, OBJ_NAME, DEVCLASS). **Scritte**: nessuna. **Chiamate**: nessuna funzione o classe; nessun Native SQL, nessuna chiamata dinamica; interfaccia: liste WRITE, nessuna schermata di selezione.\n\n**Where-used**: nessun chiamante statico (si lancia a mano). **Cloni**: nessun indizio di copia da un oggetto SAP (clones.md).\n\n- **Righe lette**: 94\n- **Chiamanti**: nessuno statico\n\n**Oggetti SAP usati** (stato di rilascio letto sul sistema S4H):\n\n| Oggetto | Uso | Stato | Successore | Fonte |\n|---|---|---|---|---|\n| TABL DD02L | SELECT SINGLE tabname, tabclass, viewref (r.47-51) | C0, C1, C3 = NOT_RELEASED | — | Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: non trovata — nessun conflitto; nessun successore letto |\n| TABL TFDIR | SELECT COUNT(*) per nome funzione (r.59) | C0, C1, C3 = NOT_RELEASED | — | Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: non trovata — nessun conflitto; nessun successore letto |\n| TABL TADIR | SELECT COUNT(*) per DDLS (r.68) e SELECT … GROUP BY devclass (r.86) | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED | I_CUSTABAPOBJDIRECTORYENTRY | Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: TADIR C notToBeReleased → I_CUSTABAPOBJDIRECTORYENTRY — nessun conflitto; stato del CDS e campi non letti |\n\n**Mappa campo per campo**:\n\n| Da | A | Nota |\n|---|---|---|\n| DD02L-TABNAME | nessun successore letto (gap) | RTTI CL_ABAP_TYPEDESCR per l'esistenza: ipotesi |\n| DD02L-TABCLASS | nessun successore letto (gap) |  |\n| DD02L-VIEWREF | nessun successore letto (gap) | oggetto sostitutivo della tabella: nessuna API rilasciata trovata |\n| DD02L-AS4LOCAL | nessun successore letto (gap) | filtro sulla versione attiva |\n| TFDIR-FUNCNAME | nessun successore letto (gap) | DD02L e TFDIR non sono nel dataset; non è prova di assenza |\n| TADIR-PGMID | I_CUSTABAPOBJDIRECTORYENTRY (elemento non letto) | successore da API_STATE; elementi della vista non letti |\n| TADIR-OBJECT | I_CUSTABAPOBJDIRECTORYENTRY (elemento non letto) |  |\n| TADIR-OBJ_NAME | I_CUSTABAPOBJDIRECTORYENTRY (elemento non letto) |  |\n| TADIR-DEVCLASS | I_CUSTABAPOBJDIRECTORYENTRY (elemento non letto) |  |\n\n**Mappa campo per campo dopo la revisione (letta sul sistema, 12/12/2026)**:\n\n| Da | A | Stato |\n|---|---|---|\n| TADIR-PGMID | I_CustABAPObjDirectoryEntry.ABAPObjectCategory | verificato (review/DDLS-I_CUSTABAPOBJDIRECTORYENTRY.txt) |\n| TADIR-OBJECT | I_CustABAPObjDirectoryEntry.ABAPObjectType | verificato |\n| TADIR-OBJ_NAME | I_CustABAPObjDirectoryEntry.ABAPObject | verificato |\n| TADIR-DEVCLASS | I_CustABAPObjDirectoryEntry.ABAPPackage | verificato, solo package cliente |\n| TADIR (oggetti SAP, R3TR DDLS) | XCO_CP_ABAP_REPOSITORY (esistenza) | API rilasciata, comportamento non provato |\n| DD02L-TABNAME / AS4LOCAL | XCO_CP_ABAP_REPOSITORY o CL_ABAP_TYPEDESCR=>DESCRIBE_BY_NAME | API rilasciata, prova a runtime (review/API_STATE-CLAS-CL_ABAP_TYPEDESCR.json) |\n| DD02L-TABCLASS | nessun elemento rilasciato | VUOTO REALE (review/summary.md, punto 15) |\n| DD02L-VIEWREF | nessun elemento rilasciato | VUOTO REALE |\n| TFDIR-FUNCNAME | XCO_CP_ABAP_REPOSITORY (esistenza del modulo) | API rilasciata, non provata |"
+      },
+      {
+        "title": "Cosa dice SAP",
+        "text": "- **CR** — Cloudification Repository / API Release State, TADIR · stato: C1 NOT_TO_BE_RELEASED -> I_CUSTABAPOBJDIRECTORYENTRY · successore: I_CUSTABAPOBJDIRECTORYENTRY · letto il 2026-12-12. Dice: API_STATE sul sistema S4H e dataset (quinta tornata): TADIR è notToBeReleased livello C con successore CDS I_CUSTABAPOBJDIRECTORYENTRY. Stato di rilascio ed elementi del CDS non letti. Perché conta: Spiega i 2 finding con successore e la strada di correzione per la parte TADIR.\n- **CR** — Cloudification Repository / API Release State, DD02L e TFDIR · stato: C0/C1/C3 NOT_RELEASED, nessun successore · letto il 2026-12-12. Dice: API_STATE sul sistema: non rilasciate e senza successore; non presenti nel dataset del ricercatore (non è prova di assenza). Perché conta: Senza un successore verificato per DD02L e TFDIR la matrice dà ricerca.\n- **CR** — Cloudification Repository, CL_ABAP_TYPEDESCR · stato: A released (dataset) · letto il 2026-12-12. Dice: Classe RTTI rilasciata (dataset on_premise, sesta tornata). Perché conta: Candidata (ipotesi) per il solo controllo di esistenza di una tabella o di un tipo; non copre VIEWREF né le funzioni.\n- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.\n- **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach: marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/ (nota 3578329 citata, testo non letto) · letto il 2026-12-12. Dice: Livello A = rilasciato / ABAP Cloud; livello B = API classiche (per esempio IDoc o ALV Grid); livello C = oggetti interni SAP; livello D = nessuna API. Perché conta: Definisce i quattro livelli e dice che il livello B è ammesso on-premise come ripiego.\n- **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach (stessa pagina) · letto il 2026-12-12. Dice: «reports are no longer part of ABAP Cloud»; successori: app Fiori (RAP) e application job. Perché conta: Un report con WRITE o dynpro non è ABAP Cloud: il livello A chiede un'interfaccia nuova.\n- **GUIDE** — abap2UI5: github.com/abap2UI5/abap2UI5 · letto il 2026-12-12. Dice: «Build UI5 Apps Purely in ABAP - no JavaScript, OData, or RAP needed»; licenza MIT; CI su ABAP standard e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP; compatibilità esplicita con SAP_BASIS 816 non trovata. Sul sistema S4H è stato trovato il frontend (applicazione WAPA Z2UI5, package $ABAP2UI5_03_02), ramo non determinato (le informazioni di sistema). Perché conta: Alternativa per report piccoli, interni e con pochi utenti; stato: installato, ramo e compatibilità con SAP_BASIS 816 non verificati; il livello lo misura l'ATC sul codice, il framework non lo alza.\n\n- **API_HUB** — I_CustABAPObjDirectoryEntry (vista CDS), stato di rilascio e elementi letti sul sistema · stato: C1 RELEASED · letto il 2026-12-12. Dice: Elementi ABAPObjectCategory, ABAPObjectType, ABAPObject, ABAPObjectResponsibleUser, ABAPObjectIsDeleted, ABAPPackage, ABAPSoftwareComponent; solo oggetti di package cliente (review/DDLS-I_CUSTABAPOBJDIRECTORYENTRY.txt). Perché conta: Sostituisce l'ultima SELECT su TADIR del preflight; I_ABAPObjectDirectoryEntry (tutti gli oggetti) non è rilasciata.\n- **HELP** — SAP Help «SAP Object Types», XCO_CP_ABAP_REPOSITORY e IF_XCO_AR_OBJECT~EXISTS · stato: released A (secondo il ricercatore) · letto il 2026-12-12. Dice: Esistenza di un oggetto del repository senza leggere le tabelle di sistema; CL_ABAP_TYPEDESCR è C1 rilasciata (review/API_STATE-CLAS-CL_ABAP_TYPEDESCR.json). Perché conta: Sostituisce i controlli di esistenza su DD02L, TFDIR e TADIR per gli oggetti SAP; il comportamento sugli oggetti non rilasciati si prova in ADT."
+      },
+      {
+        "title": "Rilievi ATC",
+        "text": "| Check | Messaggio | Prio | N. | Quick fix | Soluzione progettata |\n|---|---|---|---|---|---|\n| Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended | 2 | 2 | no | DD02L (r.48) e TFDIR (r.59): nessun successore verificato; strada di ricerca (ricerca). |\n| Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | 2 | sì su r.86, no su r.68 | TADIR (r.68 e r.86) → I_CUSTABAPOBJDIRECTORYENTRY; quick fix ATC alla r.86. |\n\n| Oggetto | Riga | Check | Messaggio | Prio | Quick fix | Soluzione |\n|---|---|---|---|---|---|---|\n| PROG ZNOVA_PILOT_PREFLIGHT | 48 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended | 2 | no | FROM dd02l: successore non verificato (RTTI per l'esistenza: ipotesi). |\n| PROG ZNOVA_PILOT_PREFLIGHT | 59 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended | 2 | no | SELECT COUNT(*) FROM tfdir: successore non verificato. |\n| PROG ZNOVA_PILOT_PREFLIGHT | 68 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | no | SELECT COUNT(*) FROM tadir → I_CUSTABAPOBJDIRECTORYENTRY. |\n| PROG ZNOVA_PILOT_PREFLIGHT | 86 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | sì | FROM tadir (GROUP BY devclass) → I_CUSTABAPOBJDIRECTORYENTRY con il quick fix; verificare che la vista esponga DEVCLASS. |\n\n4 finding Clean Core (tutti prio 2 = C), 5 di altri check non conteggiati (SLIN fusi orari, SELECT SINGLE non univoco r.47 con quick fix, testi non traducibili, 2 buffer su TADIR). Output originale: docs/program/research/atc-<package>.json. Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core); la coincidenza dei finding con ABAP_CLEAN_CORE_DEVELOPMENT non è verificata. I finding non Clean Core (SLIN, ordinamento, buffer) non contano nel livello."
+      },
+      {
+        "title": "Ragionamento",
+        "text": "Fatti: (1) 4 finding Clean Core prio 2 (C) per tre tabelle di sistema (DD02L, TFDIR, TADIR), nessun altro touchpoint SAP; (2) TADIR ha il successore CDS I_CUSTABAPOBJDIRECTORYENTRY e un quick fix ATC (r.86); DD02L e TFDIR sono NOT_RELEASED senza successore e non sono nel dataset: nessun successore verificato; (3) il report è un'utility del pilota con output WRITE, piccola e interna. La matrice non ha una riga con evidenze complete (manca il successore per due delle tre tabelle) → ricerca. Livello raggiungibile provvisorio A (to_confirm): la parte TADIR ha un successore rilasciato indicato e l'esistenza di tabelle/classi potrebbe leggersi con RTTI rilasciato, ma questo non è stato verificato; se per DD02L/TFDIR non si trova un'API, il ripiego è la riscrittura limitando l'uso (per esempio togliendo i controlli) o B con una funzione di libreria classica non identificata. Il ritiro non ha segnali di non uso: lo strumento si lancia a mano e il where-used statico non ne mostra l'uso; dopo il pilota il team può decidere di ritirarlo (D-NOVA-TOOLS), ma non è un'evidenza di questa analisi.\n\n**Giudizio di A-02 (12/12/2026): DA CONFERMARE, livello A, piano corretto.** TADIR ha un successore rilasciato letto (I_CustABAPObjDirectoryEntry, C1) per i package cliente; per l'esistenza di oggetti SAP ci sono XCO_CP_ABAP_REPOSITORY e CL_ABAP_TYPEDESCR (rilasciate). Vuoto reale: DD02L-TABCLASS e DD02L-VIEWREF senza elemento rilasciato; se XCO vede gli oggetti SAP non rilasciati in ABAP Cloud: prova in ADT (impegno incluso nel passo 2). Non più caso singolo: dipende da D-NOVA-TOOLS, D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET; in wave dopo D-NOVA-TOOLS."
+      },
+      {
+        "title": "Opzioni",
+        "text": "### Livello A: successore CDS per TADIR e API rilasciate per l'esistenza (ipotesi), interfaccia abap2UI5 o senza output  (ON_STACK, livello A)\n\nSostituire TADIR con I_CUSTABAPOBJDIRECTORYENTRY (quick fix) e cercare un'API rilasciata per DD02L/TFDIR (RTTI per le tabelle: ipotesi); la lista WRITE si sostituisce o si elimina.\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 4 | Cosa dice SAP: TADIR → I_CUSTABAPOBJDIRECTORYENTRY (successore indicato); DD02L/TFDIR senza successore verificato: ipotesi che A sia raggiungibile. |\n| Impegno | 3 | Fatto: 4 SELECT da riscrivere (r.48, 59, 68, 86) in 94 righe; ipotesi: serve ricerca per DD02L/TFDIR. |\n| Rischio | 4 | Ipotesi: strumento temporaneo senza dati di business; rischio di perdere il controllo VIEWREF. |\n| Impatto sul business | 5 | Fatto: nessun processo di business dipende dallo strumento. |\n| Dipendenze e prerequisiti | 3 | Fatto: dipende da D-NOVA-TOOLS; ipotesi: un package ABAP Cloud (D-ABAP-CLOUD-TARGET non elenca questa unità) e abap2UI5 «installato, ramo e compatibilità non verificati». |\n| Sostenibilità negli upgrade | 4 | Cosa dice SAP: il successore CDS è rilasciato; ipotesi per RTTI. |\n| Costo | 3 | Ipotesi: costo medio-basso. |\n\nPro:\n- livello A se le API per DD02L/TFDIR esistono\n- strumento piccolo (94 righe)\n\nContro:\n- successori di DD02L e TFDIR non verificati\n- UI da rifare\n\n### Livello B: tenere come utility con letture non raccomandate  (ON_STACK, livello B)\n\nTenere così com'è o con le sole sostituzioni possibili (TADIR). Le letture DDIC di DD02L e TFDIR restano C per l'ATC: il B richiederebbe un'API classica documentata, non identificata.\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 2 | Cosa dice SAP/ATC: «Reading from DDIC database tables … not recommended» = C (prio 2) su DD02L e TFDIR; nessuna API classica verificata che porti a B. |\n| Impegno | 4 | Ipotesi: poche modifiche (solo TADIR). |\n| Rischio | 4 | Ipotesi: nessun impatto su dati di business. |\n| Impatto sul business | 5 | Fatto: nessun processo di business dipende dallo strumento. |\n| Dipendenze e prerequisiti | 4 | Fatto: dipende solo da D-NOVA-TOOLS. |\n| Sostenibilità negli upgrade | 2 | Cosa dice SAP: DD02L e TFDIR sono NOT_RELEASED (API_STATE); rischio negli upgrade (ipotesi). |\n| Costo | 4 | Ipotesi: costo basso. |\n\nPro:\n- nessuna riscrittura\n\nContro:\n- le letture dirette di DD02L/TFDIR restano C per l'ATC\n- non c'è un'API classica verificata\n\n### Side-by-side su SAP BTP  (SIDE_BY_SIDE)\n\n_Non applicabile._ ZNOVA_PILOT_PREFLIGHT: Non applicabile: il report legge DD02L, TFDIR e TADIR del sistema S4H per sapere cosa esiste su questa release; un'app su SAP BTP non vede il dizionario del sistema.\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 1 | Non applicabile: spostare ZNOVA_PILOT_PREFLIGHT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H. |\n| Impegno | 1 | Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_PILOT_PREFLIGHT senza requisito di business che lo giustifichi. |\n| Rischio | 2 | Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_PILOT_PREFLIGHT. |\n| Impatto sul business | 2 | Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_PILOT_PREFLIGHT. |\n| Dipendenze e prerequisiti | 1 | Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_PILOT_PREFLIGHT. |\n| Sostenibilità negli upgrade | 2 | Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_PILOT_PREFLIGHT. |\n| Costo | 1 | Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_PILOT_PREFLIGHT. |\n\n### Ritorno allo standard  (STANDARD)\n\n_Non applicabile._ ZNOVA_PILOT_PREFLIGHT: Nessuna funzione standard identificata (nessuna app o transazione SAP letta che confronti gli oggetti referenziati dal codice Acme con la release).\n\n_Nessuna funzione standard identificata: non punteggiata._\n\n### Ritiro a fine pilota  (RETIRE)\n\nOpzione RETIRE_AT_END di D-NOVA-TOOLS: non punteggiata; da verificare nel programma di decommissioning se lo strumento non serve più dopo il pilota.\n\n_Senza punteggio: candidata alla verifica nel programma di decommissioning (uso verificato, quarantena, ripristino)._\n\nPro:\n- nessun codice da adeguare\n- riduce la superficie da mantenere\n\nContro:\n- richiede la verifica d'uso prima di togliere\n- il ripristino va previsto"
+      },
+      {
+        "title": "Alternative scartate",
+        "text": "- **Back to standard**: ZNOVA_PILOT_PREFLIGHT: Nessuna funzione SAP verificata fa il controllo di esistenza degli oggetti referenziati dal codice Acme su una release: «non verificato».\n- **Key User on-stack**: ZNOVA_PILOT_PREFLIGHT: Non è un'estensione di campo, UI o form di un'app standard.\n- **Side-by-side BTP / ibrido**: ZNOVA_PILOT_PREFLIGHT: Lo strumento legge il dizionario locale del sistema; nessuna divisione di responsabilità.\n- **Wrapper**: ZNOVA_PILOT_PREFLIGHT: Servirebbe un'API classica documentata per DD02L/TFDIR, non identificata; un wrapper C (eccezione tempificata) per due SELECT di un'utility non è giustificato.\n- **Ritiro**: ZNOVA_PILOT_PREFLIGHT: Nessun segnale di non uso letto; dati d'uso non disponibili. Non punteggiato."
+      },
+      {
+        "title": "Decisione comune",
+        "text": "D-NOVA-TOOLS (strumenti del pilota Nova e controllo ATC): fuori dalle wave di refactoring finché dura il pilota. Caso singolo per motivo tecnico: mancano successori rilasciati verificati per DD02L e TFDIR (non nel dataset: non è prova di assenza); l'attesa di D-NOVA-TOOLS è separata e da sola darebbe «in wave dopo la decisione».\n\nDopo la revisione di A-02: non più caso singolo. L'unità dipende da D-NOVA-TOOLS, D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET; entra in wave dopo D-NOVA-TOOLS. TABCLASS e VIEWREF: ridurre il controllo all'esistenza o tenere un wrapper isolato, scelta del team Nova in D-NOVA-TOOLS."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- Successore rilasciato per DD02L e TFDIR (introspezione DDIC e funzioni): non verificato; RTTI come ipotesi. — Cercare nel Cloudification Repository della release esatta e in api.sap.com le API di introspezione; leggere CL_ABAP_TYPEDESCR e classi affini.\n- Stato di rilascio ed elementi del CDS I_CUSTABAPOBJDIRECTORYENTRY: non letti; mappa campo per campo di TADIR non completata. — lettura del sorgente DDLS sul sistema.\n- Se il preflight serve ancora dopo il pilota; numero di utenti: non letti. — Decisione del team Nova (D-NOVA-TOOLS).\n- Incoerenza nelle fonti: nel documento di stima del package ZNOVA_TOOLS la sezione «Mappa campo per campo» dice «nessuna vista candidata», mentre la scheda dell'unità rimanda alla mappa per DD02L e TADIR. — Segnalata al responsabile del programma; il documento di stima non è stato modificato.\n- Language version del report non letta; ATC A/C solo come misura. — Lettura in ADT.\n- Se ZNOVA_TOOLS sia escluso dal potenziale (cleancore.excludedPackages): non letto. — Chiedere al Lead/architetto A-02.\n\n- Punto da verificare dopo la revisione (conferma nel programma Clean Core, CRW_APPROVE): TABCLASS e VIEWREF senza elemento rilasciato; comportamento di XCO e RTTI sugli oggetti SAP non rilasciati in ABAP Cloud. — Prova in ADT (impegno incluso nel passo 2).\n- Chiusi dalla revisione: stato di rilascio ed elementi di I_CustABAPObjDirectoryEntry; la mappa di TADIR è completa."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Quattro sostituzioni di letture di tabelle di sistema (esistenza con RTTI o XCO, successore di TADIR letto), poi interfaccia abap2UI5 e controllo finale. Il livello A regge se TABCLASS e VIEWREF si riducono all'esistenza o si isolano.",
+    "package": {
+      "name": "Package ABAP Cloud di destinazione (nome da decidere in D-ABAP-CLOUD-TARGET)",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "ui": {
+      "today": "Lista WRITE senza schermata di selezione.",
+      "technology": "ABAP2UI5",
+      "why": "Report piccolo e interno: abap2UI5 secondo D-CLASSIC-REPORT-UI (framework presente, ramo e compatibilità con SAP_BASIS 816 non verificati); in alternativa si elimina l'output.",
+      "decision": "D-CLASSIC-REPORT-UI"
+    },
+    "order": "Dopo D-NOVA-TOOLS (wave dopo la decisione) e D-ABAP-CLOUD-TARGET: prima le sostituzioni delle letture (passi 1-5), poi la UI (6), poi il trasporto nel package cloud (7).",
+    "dependsOn": [
+      "D-NOVA-TOOLS",
+      "D-ABAP-CLOUD-TARGET",
+      "D-CLASSIC-REPORT-UI"
+    ],
+    "prerequisites": [
+      "Decisione sugli strumenti della fase di prova",
+      "Package cloud approvato",
+      "Prova di CL_ABAP_TYPEDESCR=>DESCRIBE_BY_NAME su tabelle e viste CDS"
+    ],
+    "steps": [
+      {
+        "title": "Aggiungere la tabella dei risultati al posto dell'output diretto",
+        "objects": [
+          "PROG ZNOVA_PILOT_PREFLIGHT"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+            "block": "dichiarazioni",
+            "lines": "12-18"
+          }
+        ],
+        "technique": "Tabella interna dei risultati che la nuova interfaccia mostra",
+        "change": "Le WRITE dei controlli diventano righe di una tabella GT_RESULT (tipo, nome, esito, informazione); il report resta logica senza output.",
+        "before": {
+          "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+          "include": "principale",
+          "lines": "12-18",
+          "code": "TYPES: BEGIN OF ty_check,\n         kind TYPE c LENGTH 4,\n         name TYPE c LENGTH 40,\n       END OF ty_check.\n\nDATA: gt_checks TYPE STANDARD TABLE OF ty_check WITH EMPTY KEY,\n      gv_missing TYPE i."
+        },
+        "after": {
+          "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+          "code": "TYPES: BEGIN OF ty_check,\n         kind TYPE c LENGTH 4,\n         name TYPE c LENGTH 40,\n       END OF ty_check,\n       BEGIN OF ty_result,\n         kind  TYPE c LENGTH 4,\n         name  TYPE c LENGTH 40,\n         state TYPE c LENGTH 7,\n         info  TYPE string,\n       END OF ty_result.\n\nDATA: gt_checks  TYPE STANDARD TABLE OF ty_check  WITH EMPTY KEY,\n      gt_result  TYPE STANDARD TABLE OF ty_result WITH EMPTY KEY,\n      gv_missing TYPE i."
+        },
+        "fieldMap": [
+          {
+            "from": "GT_RESULT-STATE",
+            "to": "GT_RESULT-STATE",
+            "type": "CHAR 7 = CHAR 7",
+            "note": "OK, MISSING o SKIPPED"
+          }
+        ],
+        "authorization": "Nessuno: il report non ha AUTHORITY-CHECK e non scrive.",
+        "performance": "Invariata.",
+        "ui": "Vedi il passo sull'interfaccia.",
+        "callers": [],
+        "testCases": [
+          {
+            "case": "struttura dei risultati",
+            "input": "esecuzione con la lista di 30 controlli di GT_CHECKS su S4H",
+            "expected": "una riga di GT_RESULT per ogni controllo, con gli stessi tipi e nomi della lista di oggi",
+            "compare": "confronto delle righe di GT_RESULT con l'output WRITE del vecchio report, controllo per controllo"
+          }
+        ],
+        "check": "Sintassi del report senza errori; nessuna WRITE rimasta nel blocco dei controlli.",
+        "effortPd": [
+          0.25,
+          0.5
+        ],
+        "effortWhy": "sette righe di dichiarazioni e un tipo nuovo; nessuna logica",
+        "risks": [
+          "il vecchio output è usato a mano come lista di controllo: il formato cambia"
+        ],
+        "n": 1
+      },
+      {
+        "title": "Sostituire la lettura di DD02L con la RTTI rilasciata",
+        "objects": [
+          "PROG ZNOVA_PILOT_PREFLIGHT"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+            "block": "LOOP, ramo WHEN 'TABL'",
+            "lines": "46-57"
+          }
+        ],
+        "technique": "CL_ABAP_TYPEDESCR=>DESCRIBE_BY_NAME (C1 rilasciata, letta) o XCO_CP_ABAP_REPOSITORY per l'esistenza di tabelle e viste; per TABCLASS e VIEWREF nessun elemento rilasciato (vuoto letto)",
+        "change": "L'esistenza della tabella si legge con la RTTI rilasciata (comportamento da provare a runtime). TABCLASS e VIEWREF (oggetto sostitutivo) non hanno un elemento rilasciato: vuoto reale letto sul sistema. Due strade: ridurre il controllo all'esistenza e perdere la colonna del sostituto (decisione del team Nova in D-NOVA-TOOLS), oppure tenere un wrapper isolato.",
+        "before": {
+          "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+          "include": "principale",
+          "lines": "46-57",
+          "code": "      WHEN 'TABL'.\n        SELECT SINGLE tabname, tabclass, viewref\n          FROM dd02l\n          WHERE tabname = @gs_check-name\n            AND as4local = 'A'\n          INTO @DATA(gs_table).\n        IF sy-subrc = 0.\n          WRITE: / gs_check-kind, gs_check-name, 'OK', gs_table-tabclass, gs_table-viewref.\n        ELSE.\n          WRITE: / gs_check-kind, gs_check-name, 'MISSING' COLOR COL_NEGATIVE.\n          gv_missing = gv_missing + 1.\n        ENDIF."
+        },
+        "after": {
+          "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+          "code": "      WHEN 'TABL'.\n        cl_abap_typedescr=>describe_by_name(\n          EXPORTING p_name          = gs_check-name\n          RECEIVING p_descr_ref     = DATA(go_type)\n          EXCEPTIONS type_not_found = 1\n                     OTHERS         = 2 ).\n        IF sy-subrc = 0.\n          APPEND VALUE #( kind = gs_check-kind name = gs_check-name state = 'OK'\n                          info = go_type->kind ) TO gt_result.\n        ELSE.\n          APPEND VALUE #( kind = gs_check-kind name = gs_check-name state = 'MISSING' ) TO gt_result.\n          gv_missing = gv_missing + 1.\n        ENDIF."
+        },
+        "fieldMap": [
+          {
+            "from": "DD02L-TABNAME",
+            "to": "nome passato a CL_ABAP_TYPEDESCR=>DESCRIBE_BY_NAME",
+            "type": "CHAR 30 → CSEQUENCE",
+            "note": "API rilasciata (C1 letta); prova a runtime per i nomi di tabella"
+          },
+          {
+            "from": "DD02L-TABCLASS",
+            "to": "nessun elemento rilasciato",
+            "type": "—",
+            "note": "vuoto reale: la RTTI dà il genere del tipo, non la classe di tabella"
+          },
+          {
+            "from": "DD02L-VIEWREF",
+            "to": "nessun elemento rilasciato",
+            "type": "—",
+            "note": "vuoto reale: nessuna API rilasciata per l'oggetto sostitutivo"
+          },
+          {
+            "from": "DD02L-AS4LOCAL",
+            "to": "nessun equivalente",
+            "type": "—",
+            "note": "il filtro sulla versione attiva è implicito nella RTTI (ipotesi)"
+          }
+        ],
+        "authorization": "Nessuno.",
+        "performance": "30 controlli in sequenza: nessun problema atteso.",
+        "ui": "Vedi il passo sull'interfaccia.",
+        "callers": [],
+        "testCases": [
+          {
+            "case": "tabella esistente e tabella inesistente",
+            "input": "KONV e una tabella ZZ_NON_ESISTE_TEST su S4H",
+            "expected": "KONV con esito OK; la tabella inesistente con MISSING e il contatore dei mancanti aumentato di uno",
+            "compare": "confronto con l'esito del vecchio report sulle stesse due voci"
+          },
+          {
+            "case": "tabelle rimosse in S/4HANA",
+            "input": "VBUK, KNKK, BSID, BSAD, BSIK, BSAK come nella lista di GT_CHECKS",
+            "expected": "lo stesso esito di prima per ogni voce (le tabelle che DD02L oggi trova ancora devono dare OK)",
+            "compare": "risultato del vecchio report su S4H confrontato voce per voce con quello nuovo"
+          }
+        ],
+        "check": "ATC senza il rilievo su DD02L; nessuna SELECT su DD02L nel report.",
+        "effortPd": [
+          0.5,
+          1
+        ],
+        "effortWhy": "una SELECT SINGLE di tre campi da sostituire con la RTTI rilasciata, due ipotesi da provare a runtime (esistenza e genere del tipo) e la scelta su TABCLASS e VIEWREF",
+        "risks": [
+          "la RTTI non distingue tabella, vista e struttura come DD02L: l'esito OK resta ma il dettaglio si perde",
+          "TABCLASS e VIEWREF senza successore: la colonna del sostituto sparisce o serve un wrapper isolato"
+        ],
+        "n": 2
+      },
+      {
+        "title": "Sostituire il controllo delle funzioni (TFDIR) con l'esistenza del modulo tramite XCO_CP_ABAP_REPOSITORY",
+        "objects": [
+          "PROG ZNOVA_PILOT_PREFLIGHT"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+            "block": "LOOP, ramo WHEN 'FUNC'",
+            "lines": "58-66"
+          }
+        ],
+        "technique": "XCO_CP_ABAP_REPOSITORY (rilasciata, letta nella ricerca di SAP Help «SAP Object Types»): esistenza del modulo funzione senza chiamarlo",
+        "change": "Il controllo delle funzioni non si toglie, perché cambierebbe il comportamento del preflight: l'esistenza di BAPI_SALESORDER_CREATEFROMDAT2 e dei moduli simili si controlla con XCO_CP_ABAP_REPOSITORY (IF_XCO_AR_OBJECT, metodo EXISTS) al posto di SELECT su TFDIR. La firma esatta di XCO si conferma in ADT; se XCO non vede i moduli SAP non rilasciati in ABAP Cloud, il ramo resta il solo punto da decidere in D-NOVA-TOOLS.",
+        "before": {
+          "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+          "include": "principale",
+          "lines": "58-66",
+          "code": "      WHEN 'FUNC'.\n        SELECT COUNT(*) FROM tfdir\n          WHERE funcname = @gs_check-name.\n        IF sy-subrc = 0.\n          WRITE: / gs_check-kind, gs_check-name, 'OK'.\n        ELSE.\n          WRITE: / gs_check-kind, gs_check-name, 'MISSING' COLOR COL_NEGATIVE.\n          gv_missing = gv_missing + 1.\n        ENDIF."
+        },
+        "after": {
+          "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+          "code": "      WHEN 'FUNC'.\n*       esistenza del modulo funzione con XCO_CP_ABAP_REPOSITORY (rilasciata); la firma esatta è da confermare in ADT\n        DATA(lo_func) = xco_cp_abap_repository=>object->for( iv_type = 'FUNC' iv_name = CONV #( gs_check-name ) ).\n        IF lo_func->exists( ) = abap_true.\n          APPEND VALUE #( kind = gs_check-kind name = gs_check-name state = 'OK' ) TO gt_result.\n        ELSE.\n          APPEND VALUE #( kind = gs_check-kind name = gs_check-name state = 'MISSING' ) TO gt_result.\n          gv_missing = gv_missing + 1.\n        ENDIF."
+        },
+        "fieldMap": [
+          {
+            "from": "TFDIR-FUNCNAME",
+            "to": "nome del modulo passato a XCO_CP_ABAP_REPOSITORY (esistenza)",
+            "type": "CHAR 30",
+            "note": "API rilasciata (A) secondo il ricercatore, non provata: la firma e il comportamento sui moduli SAP non rilasciati si provano in ADT"
+          }
+        ],
+        "authorization": "Nessuno.",
+        "performance": "Invariata.",
+        "ui": "Vedi il passo sull'interfaccia.",
+        "callers": [],
+        "testCases": [
+          {
+            "case": "moduli funzione nella lista",
+            "input": "le sei voci FUNC di GT_CHECKS su S4H, più un nome inesistente di prova",
+            "expected": "OK per i sei moduli che oggi TFDIR trova e MISSING per il nome inesistente, con il contatore dei mancanti aumentato di uno",
+            "compare": "il vecchio report dava OK per i sei nomi; il nuovo report si confronta voce per voce con il vecchio sulle stesse sette voci"
+          }
+        ],
+        "check": "ATC senza il rilievo su TFDIR; esito del ramo FUNC uguale a quello del vecchio report.",
+        "effortPd": [
+          0.25,
+          0.5
+        ],
+        "effortWhy": "un ramo di 9 righe da togliere e una verifica manuale in SE37 delegata al Basis",
+        "risks": [
+          "XCO non vede i moduli SAP non rilasciati in ABAP Cloud: il ramo darebbe MISSING per moduli che esistono; si prova in ADT prima di scrivere il resto del passo"
+        ],
+        "n": 3
+      },
+      {
+        "title": "Sostituire la lettura di TADIR per i DDLS con la RTTI rilasciata o con XCO",
+        "objects": [
+          "PROG ZNOVA_PILOT_PREFLIGHT"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+            "block": "LOOP, ramo WHEN 'DDLS'",
+            "lines": "67-77"
+          }
+        ],
+        "technique": "CL_ABAP_TYPEDESCR=>DESCRIBE_BY_NAME (C1 rilasciata, letta) o XCO_CP_ABAP_REPOSITORY sul nome della vista CDS SAP; I_ABAPObjectDirectoryEntry non si usa perché non è rilasciata",
+        "change": "Si controlla l'esistenza di I_PRODUCT, I_SALESDOCUMENT, I_SALESDOCUMENTITEM e I_JOURNALENTRY come tipo CDS con DESCRIBE_BY_NAME (API rilasciata; il comportamento sui nomi di entità CDS si prova a runtime) oppure con XCO. Il quick fix ATC su questa riga non esiste.",
+        "before": {
+          "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+          "include": "principale",
+          "lines": "67-77",
+          "code": "      WHEN 'DDLS'.\n        SELECT COUNT(*) FROM tadir\n          WHERE pgmid = 'R3TR'\n            AND object = 'DDLS'\n            AND obj_name = @gs_check-name.\n        IF sy-subrc = 0.\n          WRITE: / gs_check-kind, gs_check-name, 'OK'.\n        ELSE.\n          WRITE: / gs_check-kind, gs_check-name, 'MISSING' COLOR COL_NEGATIVE.\n          gv_missing = gv_missing + 1.\n        ENDIF."
+        },
+        "after": {
+          "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+          "code": "      WHEN 'DDLS'.\n        cl_abap_typedescr=>describe_by_name(\n          EXPORTING p_name          = gs_check-name\n          RECEIVING p_descr_ref     = DATA(go_cds)\n          EXCEPTIONS type_not_found = 1\n                     OTHERS         = 2 ).\n        IF sy-subrc = 0.\n          APPEND VALUE #( kind = gs_check-kind name = gs_check-name state = 'OK' ) TO gt_result.\n        ELSE.\n          APPEND VALUE #( kind = gs_check-kind name = gs_check-name state = 'MISSING' ) TO gt_result.\n          gv_missing = gv_missing + 1.\n        ENDIF."
+        },
+        "fieldMap": [
+          {
+            "from": "TADIR-PGMID",
+            "to": "nessuno (non serve alla RTTI)",
+            "type": "CHAR 4",
+            "note": "il filtro R3TR sparisce"
+          },
+          {
+            "from": "TADIR-OBJECT",
+            "to": "nessuno",
+            "type": "CHAR 4",
+            "note": "il filtro DDLS sparisce: l'oggetto è il nome della vista"
+          },
+          {
+            "from": "TADIR-OBJ_NAME",
+            "to": "nome passato a DESCRIBE_BY_NAME",
+            "type": "CHAR 40 → CSEQUENCE",
+            "note": "invariato"
+          }
+        ],
+        "authorization": "Nessuno.",
+        "performance": "Quattro controlli: nessun problema.",
+        "ui": "Vedi il passo sull'interfaccia.",
+        "callers": [],
+        "testCases": [
+          {
+            "case": "vista CDS esistente e inesistente",
+            "input": "I_PRODUCT e I_ZZ_NON_ESISTE_TEST su S4H",
+            "expected": "I_PRODUCT OK e la seconda MISSING",
+            "compare": "confronto con l'esito del vecchio report sulle stesse due voci"
+          }
+        ],
+        "check": "ATC senza il rilievo su TADIR alla riga 68.",
+        "effortPd": [
+          0.25,
+          0.5
+        ],
+        "effortWhy": "un ramo di 11 righe e una prova con una vista esistente e una no; l'ipotesi sulla RTTI per le viste CDS è da provare",
+        "risks": [
+          "DESCRIBE_BY_NAME non riconosce le entità CDS: si prova prima di scrivere il resto del passo"
+        ],
+        "n": 4
+      },
+      {
+        "title": "Sostituire l'elenco dei package con I_CUSTABAPOBJDIRECTORYENTRY",
+        "objects": [
+          "PROG ZNOVA_PILOT_PREFLIGHT"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+            "block": "riepilogo finale",
+            "lines": "81-94"
+          }
+        ],
+        "technique": "Quick fix ATC su TADIR (successore I_CustABAPObjDirectoryEntry, C1 rilasciata, elementi letti sul sistema)",
+        "change": "La SELECT con GROUP BY devclass passa alla vista successore (ABAPPackage, ABAPObjectCategory) e la WRITE per package diventa righe di GT_RESULT. La vista contiene solo gli oggetti dei package cliente (componente software di tipo cliente): per i package ZNOVA va bene, i conteggi si confrontano con la vecchia SELECT su TADIR.",
+        "before": {
+          "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+          "include": "principale",
+          "lines": "81-94",
+          "code": "  ULINE.\n  WRITE: / 'Missing SAP objects:', gv_missing.\n\n* the pilot objects already on the system, per package\n  SELECT devclass, COUNT( * ) AS objects\n    FROM tadir\n    WHERE pgmid = 'R3TR'\n      AND devclass LIKE 'ZNOVA%'\n    GROUP BY devclass\n    ORDER BY devclass\n    INTO TABLE @DATA(gt_packages).\n  LOOP AT gt_packages INTO DATA(gs_package).\n    WRITE: / gs_package-devclass, gs_package-objects.\n  ENDLOOP."
+        },
+        "after": {
+          "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+          "code": "  APPEND VALUE #( kind = 'SUM' name = 'Missing SAP objects' state = 'INFO'\n                  info = |{ gv_missing }| ) TO gt_result.\n\n* i package ZNOVA già sul sistema, con il numero di oggetti (elementi letti nella vista successore)\n  SELECT FROM i_custabapobjdirectoryentry\n    FIELDS abappackage AS devclass, COUNT( * ) AS objects\n    WHERE abapobjectcategory = 'R3TR'\n      AND abappackage LIKE 'ZNOVA%'\n    GROUP BY abappackage\n    ORDER BY abappackage\n    INTO TABLE @DATA(gt_packages).\n  LOOP AT gt_packages INTO DATA(gs_package).\n    APPEND VALUE #( kind = 'PKG' name = gs_package-devclass state = 'INFO'\n                    info = |{ gs_package-objects }| ) TO gt_result.\n  ENDLOOP."
+        },
+        "fieldMap": [
+          {
+            "from": "TADIR-PGMID",
+            "to": "I_CUSTABAPOBJDIRECTORYENTRY.ABAPObjectCategory",
+            "type": "CHAR 4 = CHAR 4",
+            "note": "elemento letto sul sistema"
+          },
+          {
+            "from": "TADIR-DEVCLASS",
+            "to": "I_CUSTABAPOBJDIRECTORYENTRY.ABAPPackage",
+            "type": "CHAR 30 = CHAR 30",
+            "note": "elemento letto sul sistema; solo package cliente"
+          },
+          {
+            "from": "TADIR-AS",
+            "to": "non è un campo: parola chiave AS dell'alias",
+            "type": "—",
+            "note": "compare nell'estratto per l'alias objects"
+          },
+          {
+            "from": "TADIR-OBJECTS",
+            "to": "alias del conteggio COUNT( * )",
+            "type": "INT4 = INT4",
+            "note": "alias, non un campo di TADIR"
+          }
+        ],
+        "authorization": "Nessun AUTHORITY-CHECK nel report; il controllo di accesso della vista successore non è letto.",
+        "performance": "Una SELECT con GROUP BY su una vista di directory: nessun problema atteso su un solo mandante.",
+        "ui": "Vedi il passo sull'interfaccia.",
+        "callers": [],
+        "testCases": [
+          {
+            "case": "elenco dei package ZNOVA",
+            "input": "esecuzione su S4H dove esistono i package ZNOVA, ZNOVA_FI, ZNOVA_MM, ZNOVA_SD, ZNOVA_TOOLS e ZNOVA_OBSOLETE",
+            "expected": "una riga PKG per package con il conteggio degli oggetti",
+            "compare": "conteggi del vecchio report (SELECT su TADIR) confrontati con quelli della nuova vista, package per package"
+          }
+        ],
+        "check": "ATC senza i rilievi su TADIR alle righe 68 e 86.",
+        "effortPd": [
+          0.25,
+          0.5
+        ],
+        "effortWhy": "una SELECT con GROUP BY e un ciclo di 3 righe; il quick fix ATC esiste sulla riga 86; gli elementi della vista sono letti, resta da confrontare i conteggi",
+        "risks": [
+          "la vista successore non contiene tutti i package o filtra per sistema di sviluppo: i conteggi differiscono da TADIR"
+        ],
+        "n": 5
+      },
+      {
+        "title": "Sostituire la lista WRITE con un'applicazione abap2UI5",
+        "objects": [
+          "PROG ZNOVA_PILOT_PREFLIGHT"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_PILOT_PREFLIGHT_APP",
+            "what": "applicazione abap2UI5 che esegue i controlli di GT_CHECKS e mostra GT_RESULT in una tabella"
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+            "block": "START-OF-SELECTION",
+            "lines": "20-94"
+          }
+        ],
+        "technique": "Interfaccia abap2UI5 al posto di WRITE, secondo D-CLASSIC-REPORT-UI: report piccolo e interno",
+        "change": "La logica dei passi precedenti passa in un metodo CHECK della nuova classe che implementa Z2UI5_IF_APP; il report ZNOVA_PILOT_PREFLIGHT si elimina o resta come avviatore. Le firme di abap2UI5 sono un'ipotesi: la versione installata e la compatibilità con SAP_BASIS 816 non sono verificate.",
+        "before": {
+          "object": "PROG ZNOVA_PILOT_PREFLIGHT",
+          "include": "principale",
+          "lines": "81-83",
+          "code": "  ULINE.\n  WRITE: / 'Missing SAP objects:', gv_missing.\n"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_PILOT_PREFLIGHT_APP",
+          "code": "CLASS zcl_nova_pilot_preflight_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    TYPES: BEGIN OF ty_result,\n             kind  TYPE c LENGTH 4,\n             name  TYPE c LENGTH 40,\n             state TYPE c LENGTH 7,\n             info  TYPE string,\n           END OF ty_result.\n    DATA mt_result TYPE STANDARD TABLE OF ty_result WITH EMPTY KEY.\n    DATA mv_missing TYPE i.\n  PRIVATE SECTION.\n    METHODS check.\nENDCLASS.\n\nCLASS zcl_nova_pilot_preflight_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ) = abap_true.\n      check( ).\n      DATA(lo_view) = z2ui5_cl_xml_view=>factory( ).\n      lo_view->shell( )->page( title = 'Nova preflight'\n        )->table( items = client->_bind( mt_result )\n          )->columns(\n            )->column( )->text( 'Tipo' )->get_parent(\n            )->column( )->text( 'Nome' )->get_parent(\n            )->column( )->text( 'Esito' )->get_parent(\n            )->column( )->text( 'Informazione' )->get_parent( )->get_parent(\n          )->items( )->column_list_item( )->cells(\n            )->text( '{KIND}' )->text( '{NAME}' )->text( '{STATE}' )->text( '{INFO}' ).\n      client->view_display( lo_view->stringify( ) ).\n    ENDIF.\n  ENDMETHOD.\n\n  METHOD check.\n*   qui il ciclo sui controlli dei passi precedenti: RTTI per TABL e DDLS, ramo FUNC saltato,\n*   riepilogo dei package da I_CUSTABAPOBJDIRECTORYENTRY; ogni esito è una riga di MT_RESULT\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "WRITE gs_check-kind / name / OK|MISSING",
+            "to": "MT_RESULT-KIND / NAME / STATE",
+            "type": "CHAR 4 / CHAR 40 / CHAR 7",
+            "note": "una riga di tabella al posto di una riga di lista"
+          }
+        ],
+        "authorization": "Nessun AUTHORITY-CHECK oggi; l'applicazione si avvia da un URL abap2UI5: l'accesso lo limita il Basis sul servizio (non letto).",
+        "performance": "30 controlli all'avvio: invariata.",
+        "ui": "Tabella abap2UI5 con tipo, nome, esito e informazione; nessun filtro.",
+        "callers": [],
+        "testCases": [
+          {
+            "case": "avvio dell'applicazione",
+            "input": "apertura di ZCL_NOVA_PILOT_PREFLIGHT_APP dal browser su S4H",
+            "expected": "tabella con una riga per ognuno dei 30 controlli e il riepilogo dei package",
+            "compare": "righe della tabella confrontate con l'output WRITE del vecchio report"
+          }
+        ],
+        "check": "La classe compila nel package cloud; l'ATC non trova WRITE né SELECT su tabelle di sistema.",
+        "effortPd": [
+          1,
+          2.5
+        ],
+        "effortWhy": "una classe nuova di circa 50 righe con la vista e la logica dei passi precedenti, un test di avvio e l'eventuale avviatore; la parte alta copre le firme di abap2UI5 da adattare alla versione installata",
+        "risks": [
+          "abap2UI5 non è compatibile con SAP_BASIS 816 o non è installato nel ramo giusto"
+        ],
+        "n": 6
+      },
+      {
+        "title": "Controllo finale nel package cloud",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_PILOT_PREFLIGHT",
+          "CLAS ZCL_NOVA_PILOT_PREFLIGHT_APP"
+        ],
+        "change": "Assegnare il report e la nuova classe al package con ABAP for Cloud Development (D-ABAP-CLOUD-TARGET), attivare e rilanciare l'ATC con Z_CLEAN_CORE: il livello A si dichiara solo con zero rilievi e la language version del package.",
+        "effortPd": [
+          0.25,
+          0.5
+        ],
+        "effortWhy": "un trasporto e una rilettura ATC di un report di 94 righe e di una classe nuova",
+        "risks": [
+          "i rilievi su DD02L e TFDIR restano se la ricerca di un'API rilasciata non ha esito"
+        ],
+        "n": 7
+      }
+    ],
+    "tests": [
+      "Confronto degli esiti dei controlli del vecchio e del nuovo report su S4H",
+      "Confronto dei conteggi dei package con la vecchia SELECT su TADIR"
+    ],
+    "acceptance": [
+      "ATC con Z_CLEAN_CORE a 0 rilievi",
+      "Sintassi in ABAP for Cloud Development",
+      "Esiti dei controlli identici a quelli del vecchio report, salvo i controlli FUNC spostati al Basis"
+    ],
+    "effortLowPd": 2.75,
+    "effortHighPd": 6,
+    "risks": [
+      {
+        "what": "Le API per DD02L e TFDIR non esistono o non coprono il bisogno",
+        "mitigation": "Se la RTTI non basta il report resta al livello C e si decide se ritirarlo o tenerlo come strumento del Basis fuori dal programma"
+      },
+      {
+        "what": "abap2UI5 non è utilizzabile su SAP_BASIS 816",
+        "mitigation": "Si elimina la lista e si scrive l'esito nel log di applicazione o si lascia lo strumento fuori dal package cloud"
+      }
+    ],
+    "openPoints": [
+      "TABCLASS e VIEWREF di DD02L: nessun elemento rilasciato; si decide in D-NOVA-TOOLS se ridurre il controllo all'esistenza o tenere un wrapper isolato.",
+      "Se XCO e la RTTI vedono gli oggetti SAP non rilasciati in ABAP Cloud (tabelle, viste CDS, moduli funzione): prova in ADT.",
+      "Firme di abap2UI5 e versione installata: non verificate."
+    ],
+    "sources": [
+      {
+        "kind": "GUIDE",
+        "ref": "Cloudification Repository e stati di rilascio letti sul sistema S4H, 12/12/2026"
+      }
+    ]
+  },
+  "review": {
+    "answer": "DA CONFERMARE",
+    "levelAfter": "A",
+    "route": "adeguamento on-stack a livello A con API rilasciate, in wave dopo D-NOVA-TOOLS",
+    "date": "12/12/2026",
+    "reason": "TADIR per i package cliente ha un successore rilasciato letto (I_CustABAPObjDirectoryEntry, C1 rilasciata, elementi letti); per l'esistenza di oggetti SAP (tabelle, viste CDS, funzioni) ci sono API rilasciate (XCO_CP_ABAP_REPOSITORY e CL_ABAP_TYPEDESCR, rilasciate); I_ABAPObjectDirectoryEntry non è rilasciata.",
+    "toVerify": "Vuoto reale: DD02L-TABCLASS e DD02L-VIEWREF (oggetto sostitutivo di una tabella) senza elemento rilasciato; se XCO vede gli oggetti SAP non rilasciati in ABAP Cloud: prova in ADT. Impegno della verifica incluso nel passo 2.",
+    "planVerdict": "piano corretto"
+  }
+}

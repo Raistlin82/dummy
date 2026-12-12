@@ -1,0 +1,977 @@
+{
+  "effortLowPd": 3.75,
+  "effortHighPd": 7.5,
+  "confidence": "bassa",
+  "effortWhy": "scrittura con EML al posto di BAPI_PO_CHANGE, parsing e conversione del file e un'app con caricamento file; la definizione del business object è letta e resta la prova a runtime della simulazione",
+  "unit": "ZNOVA_MM_PO_UPLOAD",
+  "title": "Caricamento da file delle nuove date di consegna degli ordini d'acquisto",
+  "functional": "Report del 2015 degli acquisti: legge da un file CSV del portale fornitori (ordine;posizione;materiale;nuova data AAAAMMGG) le nuove date di consegna e le applica agli ordini d'acquisto con BAPI_PO_CHANGE. È in modalità test per default; fuori dal test fa BAPI_TRANSACTION_COMMIT. Chi lo usa sono gli acquisti (dal commento); frequenza, utenti e criticità non sono noti (dati d'uso assenti, proprietario di business non letto). Impatto: scrive le date di consegna degli ordini, quindi influenza pianificazione e solleciti; il report non legge l'esito della BAPI (la tabella RETURN non è valutata), quindi un rifiuto di SAP resta invisibile.",
+  "technical": "Oggetti: PROG ZNOVA_MM_PO_UPLOAD. Dati e API SAP usati: GUI_UPLOAD, BAPI_PO_CHANGE, BAPI_TRANSACTION_COMMIT, BAPIMEPOSCHEDULE, BAPIMEPOSCHEDULX, BAPIRET2. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili. Area funzionale: Acquisti e gestione materiali.",
+  "asIs": {
+    "why": "Oggi l'unità è al livello B: r.30 CALL FUNCTION 'GUI_UPLOAD' (Usage of classic API); r.58 CALL FUNCTION 'BAPI_PO_CHANGE' (Usage of transactional-consistent classic API). Il livello è quello del rilievo peggiore.",
+    "findings": [
+      "r.30: CALL FUNCTION 'GUI_UPLOAD' — Usage of classic API (livello B)",
+      "r.58: CALL FUNCTION 'BAPI_PO_CHANGE' — Usage of transactional-consistent classic API (livello B)"
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, a livello A, con MODIFY ENTITIES OF I_PURCHASEORDERTP_2 e altra gestione del file (caricamento da interfaccia abap2UI5 o file su server applicativo) (destinazione confermata dalla revisione: la data di consegna della schedulazione è modificabile; resta da provare a runtime la simulazione).",
+    "how": "Sullo stack: la modifica della data di consegna diventa una MODIFY ENTITIES con EML sul business object rilasciato I_PURCHASEORDERTP_2, con gestione di failed e reported al posto di BAPIRET2, e COMMIT ENTITIES al posto di BAPI_TRANSACTION_COMMIT; il test (P_TEST) non ha un parametro nel business object: si riproduce con MODIFY senza COMMIT e ROLLBACK ENTITIES, da provare a runtime. Il file: GUI_UPLOAD è una API classica B e non è disponibile in ABAP Cloud; serve un'altra gestione del file (abap2UI5 solo per la schermata di upload, stato «dopo l'installazione da parte di Basis», oppure file su server applicativo): non verificato. Il ripiego è il livello B (BAPI_PO_CHANGE e GUI_UPLOAD, API classiche ammesse on-premise) solo se la prova a runtime della simulazione fallisce.",
+    "when": "Dopo le decisioni comuni da cui dipende (Strategia per le scritture dirette sui dati SAP; Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Lunghezza del numero materiale e della chiave documento» e va in una wave dopo di esse.",
+    "priority": "media",
+    "prerequisites": [
+      "Package ABAP Cloud di destinazione con language version «ABAP for Cloud Development»",
+      "Sostituto rilasciato di GUI_UPLOAD (lettura del file da PC locale): Nessuna API rilasciata letta: scegliere con gli acquisti tra schermata di upload abap2UI5 (dopo l'installazione da parte di Basis) e file su server applicativo.",
+      "API_STATE di I_PURCHASEORDERTP_2 sul sistema: Lettura del contratto C1 in ADT.",
+      "Prova a runtime della simulazione (MODIFY senza COMMIT e ROLLBACK ENTITIES) su un ordine di prova; se fallisce l'unità resta a livello B con BAPI_PO_CHANGE."
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "name": "Sullo stack, livello A",
+      "applicable": true,
+      "summary": "Riscrivere la modifica delle date di consegna con EML su I_PURCHASEORDERTP_2 in una classe del package ABAP Cloud di destinazione e sostituire GUI_UPLOAD e la schermata di selezione con una nuova gestione del file e dell'interfaccia.",
+      "pros": [
+        "Elimina BAPI_PO_CHANGE, GUI_UPLOAD e il commit esplicito",
+        "L'esito della modifica diventa leggibile (failed e reported)"
+      ],
+      "cons": [
+        "Simulazione (TESTRUN) da provare a runtime: il business object non ha un parametro di test",
+        "Il caricamento da PC locale va riprogettato; impegno alto"
+      ],
+      "effort": "alto",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Cosa dice SAP: I_PURCHASEORDERTP_2 è rilasciato (C1) sul sistema; ScheduleLineDeliveryDate è modificabile e il mapping usa le stesse strutture della BAPI: livello A raggiungibile."
+        },
+        "EFFORT": {
+          "score": 2,
+          "source": "Stima dell'analisi: riscrittura della scrittura più gestione del file e nuova interfaccia; impegno alto."
+        },
+        "RISK": {
+          "score": 3,
+          "source": "Stima dell'analisi: copertura dei campi non verificata e file da riprogettare; rischio medio."
+        },
+        "BUSINESS": {
+          "score": 3,
+          "source": "Scrive le date di consegna degli ordini: impatto su pianificazione e solleciti (ipotesi sull'uso)."
+        },
+        "DEPENDENCIES": {
+          "score": 2,
+          "source": "Dipendenze: decisioni comuni sulle scritture, sui report classici e sul package ABAP Cloud, tutte aperte."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Cosa dice SAP: business object rilasciato, contratto stabile negli upgrade."
+        },
+        "COST": {
+          "score": 2,
+          "source": "Ipotesi: costo alto, proporzionale all'impegno."
+        }
+      }
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "B",
+      "name": "Sullo stack, livello B",
+      "applicable": true,
+      "summary": "Restare a livello B: tenere GUI_UPLOAD e BAPI_PO_CHANGE (API classiche) con la UI invariata.",
+      "pros": [
+        "Nessuna modifica: il codice è già a livello B",
+        "Nessuna dipendenza dalla BDEF"
+      ],
+      "cons": [
+        "Livello finale B",
+        "Le API classiche non hanno la stabilità dei contratti rilasciati (ipotesi)"
+      ],
+      "effort": "basso",
+      "risk": "basso",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 3,
+          "source": "Cosa dice SAP: il livello B è ammesso on-premise per le API classiche (guida DSAG, nota 3578329 citata, testo non letto)."
+        },
+        "EFFORT": {
+          "score": 5,
+          "source": "Nessuna modifica del codice, già a livello B secondo l'ATC."
+        },
+        "RISK": {
+          "score": 4,
+          "source": "Ipotesi: comportamento invariato e già in uso."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Ipotesi: nessuna differenza per gli acquisti."
+        },
+        "DEPENDENCIES": {
+          "score": 4,
+          "source": "Ipotesi: nessun prerequisito nuovo."
+        },
+        "SUSTAINABILITY": {
+          "score": 2,
+          "source": "Ipotesi: le API classiche non hanno garanzie di contratto negli upgrade (la guida DSAG indica A come preferito)."
+        },
+        "COST": {
+          "score": 5,
+          "source": "Ipotesi: nessun costo di sviluppo."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "name": "Side-by-side su SAP BTP",
+      "applicable": false,
+      "why": "ZNOVA_MM_PO_UPLOAD scrive le schedulazioni degli ordini d'acquisto con BAPI_PO_CHANGE, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Ipotesi: il livello A sarebbe misurato su BTP, ma nessun servizio rilasciato né destinazione è stato letto."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: nuovo progetto su SAP BTP con replica o API dei dati locali."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: consistenza e latenza dei dati locali S/4."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: cambia il canale di accesso per gli utenti."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Ipotesi: richiede subaccount BTP, destinazione e servizi rilasciati inesistenti in questa simulazione."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: disaccoppiato dagli upgrade S/4 se usa API rilasciate."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: licenze e operatività BTP in più."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "name": "Ritorno allo standard",
+      "applicable": false,
+      "why": "Nessuna funzione SAP standard verificata che copra il bisogno di ZNOVA_MM_PO_UPLOAD con parità approvata; nessuna app per il caricamento di date di consegna da file del portale fornitori è stata trovata o confermata; il ritorno allo standard non è punteggiato senza una funzione verificata. Nessuna funzione standard identificata."
+    },
+    {
+      "kind": "RETIRE",
+      "name": "Ritiro",
+      "applicable": false,
+      "why": "Nessun segnale di non uso per ZNOVA_MM_PO_UPLOAD: l'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job), il file arriva dal portale fornitori (uso ricorrente plausibile), i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Livello A sullo stack: FUNC BAPI_PO_CHANGE → MODIFY ENTITIES OF I_PURCHASEORDERTP_2; FUNC GUI_UPLOAD → altra gestione del file (caricamento da interfaccia abap2UI5 o file su server applicativo). Destinazione confermata: la data di consegna della schedulazione è modificabile e il mapping usa le stesse strutture della BAPI; resta da provare a runtime la simulazione. Il livello B resta il ripiego ammesso on-premise. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Lunghezza del numero materiale e della chiave documento» e va in una wave dopo di esse."
+  },
+  "firstVsSecond": "Con i pesi del metodo il livello B, che è già quello di oggi, può avere un totale più alto del livello A perché non richiede lavoro; l'analisi propone A perché il livello raggiungibile è A anche con riscrittura (regola dell'analisi). La definizione è stata letta nella revisione: la data di consegna è modificabile, quindi la scelta di A è confermata.",
+  "reversal": "La classifica cambierebbe se la prova a runtime della simulazione (MODIFY senza COMMIT e ROLLBACK ENTITIES) desse esito negativo e non si potesse riprodurre il test di oggi: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",
+  "reasoning": "I fatti: due rilievi Clean Core di priorità 3, le API classiche GUI_UPLOAD e BAPI_PO_CHANGE: livello B di partenza; l'ATC e API_STATE concordano (NOT_RELEASED senza successore dichiarato). Le fonti: il business object I_PURCHASEORDERTP_2 è rilasciato A nel dato del ricercatore e può sostituire BAPI_PO_CHANGE con EML, ma la BDEF non è stata letta: copertura delle schedulazioni (BAPIMEPOSCHEDULE e BAPIMEPOSCHEDULX) e modificabilità delle date di consegna sono ipotesi, quindi la destinazione A è «da confermare». GUI_UPLOAD non ha un'API rilasciata di sostituzione: la lettura del file dal PC locale va riprogettata, con abap2UI5 solo per la schermata (stato «dopo l'installazione da parte di Basis») o con un file su server: non verificato. Il livello raggiungibile è A con riscrittura (EML più gestione del file), impegno alto e rischio medio; il livello B, già quello di oggi, resta il ripiego ammesso on-premise. La strada è sullo stack: l'ordine d'acquisto è un dato transazionale locale. L'unità dipende dalle decisioni comuni sulle scritture, sui report classici e sul package ABAP Cloud. Revisione dell'architetto (12/12/2026): da confermare, livello A. BAPI_PO_CHANGE → I_PurchaseOrderTP_2 (rilasciata, C1): ScheduleLineDeliveryDate (mapping eindt) è modificabile, le chiavi sono PurchaseOrder, PurchaseOrderItem e ScheduleLine e il mapping usa le stesse strutture BAPIMEPOSCHEDULE e BAPIMEPOSCHEDULX. Restano due vuoti reali: la simulazione (nessun TESTRUN nel business object) e GUI_UPLOAD. Rettifica dopo la revisione: il passo «leggere la definizione» è fatto e diventa la prova a runtime della simulazione; il codice proposto usa l'entità di schedulazione (nome da confermare in ADT) con UPDATE FIELDS ( ScheduleLineDeliveryDate ); con P_TEST attivo si fa ROLLBACK ENTITIES, altrimenti COMMIT ENTITIES; il campo MATNR del file (CHAR 18) è solo stampato e con MATNR di 40 caratteri va allargato o tolto («Lunghezza del numero materiale e della chiave documento»).",
+  "sap": [
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+      "says": "Il controllo «Usage of APIs» usa la classificazione degli oggetti SAP: nessun finding = livello A, info = API classica (B), warning = C, error = D. Fonte: blog SAP del 26/08/2025 sulla governance Clean Core con ATC; il testo della nota non è stato letto (me.sap.com non accessibile).",
+      "why": "È la regola con cui i rilievi ATC di questa unità sono stati tradotti in livello di partenza; lo stato della nota sul sistema non è stato letto.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3578329 (API classiche, livello B)",
+      "says": "La guida DSAG indica il livello B per le tecnologie classiche (IDoc, ALV Grid, API classiche) con rimando alla nota 3578329; il testo della nota non è stato letto.",
+      "why": "Sostiene il livello B come ripiego ammesso on-premise per le API classiche usate o candidate in questa unità.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori (RAP) e application job. Il livello B comprende tecnologie classiche come IDoc o ALV Grid.",
+      "why": "La lista WRITE o la schermata di selezione dell'unità non sono rilasciate per ABAP Cloud: l'obiettivo A richiede una nuova interfaccia o un job.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+      "says": "Interfacce UI5 scritte solo in ABAP, senza OData né RAP; licenza MIT; progetto community senza supporto SAP; installazione con abapGit; il ramo per S/4HANA 2025 candidato è main; compatibilità esplicita con SAP_BASIS 816 non trovata.",
+      "why": "Alternativa per la nuova interfaccia di un report piccolo e interno. Sul sistema S4H il frontend Z2UI5 risulta presente ma il ramo non è determinato e abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 abapGit fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis».",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository (dataset on_premise), FUNC BAPI_PO_CHANGE, FUNC GUI_UPLOAD, BAPI_TRANSACTION_COMMIT e business object I_PURCHASEORDERTP_2",
+      "says": "BAPI_PO_CHANGE e GUI_UPLOAD: livello B, API classiche; BAPI_TRANSACTION_COMMIT: released A; I_PURCHASEORDERTP_2: released A (MM-PUR-PO). Campi e azioni modificabili della BDEF non letti: il tool non espone le BDEF.",
+      "why": "Dà il livello B di partenza e il candidato di scrittura rilasciata per il livello A; la copertura delle schedulazioni resta ipotesi.",
+      "releaseState": "BAPI_PO_CHANGE e GUI_UPLOAD: API classica (B); I_PURCHASEORDERTP_2: released A",
+      "successor": "I_PURCHASEORDERTP_2 (per analogia)",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Copertura delle schedulazioni nella BDEF di I_PURCHASEORDERTP_2 (Lettura della BDEF in ADT)",
+    "Gestione del file in ABAP Cloud (Decisione con gli acquisti e Basis (abap2UI5 o server applicativo))",
+    "Utenti, frequenza e criticità (SCMON/SUSG con Basis e intervista agli acquisti)"
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "Report ZNOVA_MM_PO_UPLOAD (73 righe lette). PARAMETERS P_FILE (RLGRAP-FILENAME) e P_TEST (default 'X'). START-OF-SELECTION: `CALL FUNCTION 'GUI_UPLOAD'` (r.30, filetype ASC, file locale sul PC) in una tabella di stringhe; SPLIT di ogni riga su ';' in TY_LINE (EBELN, EBELP, MATNR a 18, EINDT di 8 caratteri); per ogni riga riempie BAPIMEPOSCHEDULE (po_item, sched_line '0001', delivery_date) e BAPIMEPOSCHEDULX e chiama `CALL FUNCTION 'BAPI_PO_CHANGE'` (r.58) con TESTRUN = P_TEST; se non è test, `BAPI_TRANSACTION_COMMIT` con WAIT; scrive ordine, posizione, materiale e data.\n\nTabelle SAP lette o scritte direttamente: nessuna (la scrittura passa dalla BAPI). Chiamate: GUI_UPLOAD, BAPI_PO_CHANGE, BAPI_TRANSACTION_COMMIT. Strutture: BAPIMEPOSCHEDULE, BAPIMEPOSCHEDULX, BAPIRET2. Interfaccia: PARAMETERS, WRITE e lettura di un file dal PC locale. Chiamanti: nessun chiamante statico (where-used 12/12/2026). Osservazioni: la riga di schedulazione è fissa '0001', il materiale letto dal file non è usato dalla BAPI e il campo è di 18 caratteri, l'esito RETURN non è valutato.",
+      "lines": 73,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "FUNC GUI_UPLOAD",
+        "kind": "FUNC",
+        "how": "Lettura del file CSV dal PC locale (r.30)",
+        "releaseState": "NOT_RELEASED (C0, C1); API classica (B)",
+        "successor": "nessuno letto",
+        "source": "Stato di rilascio sul sistema S4H e Cloudification Repository (classicAPI B), 12/12/2026",
+        "note": "In ABAP Cloud non esiste l'accesso al PC locale: serve un'altra gestione del file."
+      },
+      {
+        "object": "FUNC BAPI_PO_CHANGE",
+        "kind": "FUNC",
+        "how": "Modifica della data di consegna della schedulazione (r.58)",
+        "releaseState": "NOT_RELEASED (C0, C1); API classica transazionale (B)",
+        "successor": "business object I_PURCHASEORDERTP_2 (released A, MM-PUR-PO, dato del ricercatore) per analogia; successore non dichiarato da API_STATE",
+        "source": "Stato di rilascio sul sistema S4H, ATC Z_CLEAN_CORE e Cloudification Repository, 12/12/2026",
+        "note": "Definizione letta: copertura delle schedulazioni confermata dal mapping."
+      },
+      {
+        "object": "FUNC BAPI_TRANSACTION_COMMIT",
+        "kind": "FUNC",
+        "how": "Commit dopo la BAPI fuori dal test",
+        "releaseState": "C1 RELEASED",
+        "successor": "non necessario con EML (COMMIT ENTITIES)",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026",
+        "note": ""
+      },
+      {
+        "object": "TABL BAPIMEPOSCHEDULE",
+        "kind": "TABL",
+        "how": "Struttura della schedulazione per BAPI_PO_CHANGE",
+        "releaseState": "NOT_RELEASED (C0, C1)",
+        "successor": "nessuno",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026",
+        "note": "Nessun finding ATC; non nel dataset del ricercatore."
+      },
+      {
+        "object": "TABL BAPIMEPOSCHEDULX",
+        "kind": "TABL",
+        "how": "Struttura dei flag della schedulazione",
+        "releaseState": "NOT_RELEASED (C0, C1)",
+        "successor": "nessuno",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026",
+        "note": "Nessun finding ATC; non nel dataset del ricercatore."
+      },
+      {
+        "object": "TABL BAPIRET2",
+        "kind": "TABL",
+        "how": "Tabella dei messaggi della BAPI",
+        "releaseState": "C1 RELEASED",
+        "successor": "non necessario con EML (failed e reported)",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026",
+        "note": ""
+      }
+    ],
+    "replacements": [
+      {
+        "from": "FUNC BAPI_PO_CHANGE",
+        "to": "MODIFY ENTITIES OF I_PURCHASEORDERTP_2",
+        "toKind": "RAP business object rilasciato + EML",
+        "releaseState": "rilasciato (C1) sul sistema, letto il 12/12/2026",
+        "source": "Cloudification Repository (dataset on_premise), I_PURCHASEORDERTP_2, componente MM-PUR-PO, 12/12/2026",
+        "note": "Definizione letta: ScheduleLineDeliveryDate (mapping eindt) è modificabile; il mapping usa le stesse strutture BAPIMEPOSCHEDULE e BAPIMEPOSCHEDULX."
+      },
+      {
+        "from": "FUNC GUI_UPLOAD",
+        "to": "altra gestione del file (caricamento da interfaccia abap2UI5 o file su server applicativo)",
+        "toKind": "gap: nessuna API rilasciata letta",
+        "releaseState": "API classica (B)",
+        "source": "Cloudification Repository (dataset on_premise), GUI_UPLOAD, 12/12/2026",
+        "note": "Non verificato: la lettura del file da PC locale va riprogettata."
+      }
+    ],
+    "technique": [
+      "Sullo stack: la modifica della data di consegna diventa una MODIFY ENTITIES con EML sul business object rilasciato I_PURCHASEORDERTP_2, con gestione di failed e reported al posto di BAPIRET2, e COMMIT ENTITIES al posto di BAPI_TRANSACTION_COMMIT; il test (P_TEST) non ha un parametro nel business object: si riproduce con MODIFY senza COMMIT e ROLLBACK ENTITIES, da provare a runtime.",
+      "Il file: GUI_UPLOAD è una API classica B e non è disponibile in ABAP Cloud; serve un'altra gestione del file (abap2UI5 solo per la schermata di upload, stato «dopo l'installazione da parte di Basis», oppure file su server applicativo): non verificato.",
+      "Il ripiego è il livello B (BAPI_PO_CHANGE e GUI_UPLOAD, API classiche ammesse on-premise) solo se la prova a runtime della simulazione fallisce."
+    ],
+    "fieldMap": [
+      {
+        "from": "BAPI_PO_CHANGE-PURCHASEORDER",
+        "to": "I_PurchaseOrderTP_2.PurchaseOrder (chiave)",
+        "note": "verificato; definizione di R_PURCHASEORDERTP"
+      },
+      {
+        "from": "BAPIMEPOSCHEDULE-PO_ITEM",
+        "to": "PurchaseOrderItem (chiave, readonly:update)",
+        "type": "DDIC oggi: EBELP (NUMC 5)",
+        "note": "verificato; idem"
+      },
+      {
+        "from": "BAPIMEPOSCHEDULE-SCHED_LINE",
+        "to": "ScheduleLine (chiave, mapping etenr)",
+        "type": "DDIC oggi: ETENR (NUMC 4)",
+        "note": "verificato; idem"
+      },
+      {
+        "from": "BAPIMEPOSCHEDULE-DELIVERY_DATE",
+        "to": "ScheduleLineDeliveryDate (mapping eindt, modificabile)",
+        "type": "DDIC oggi: DATS; il file la porta come CHAR 8",
+        "note": "verificato; idem r.633-640"
+      },
+      {
+        "from": "BAPIMEPOSCHEDULX",
+        "to": "%control dell'EML",
+        "note": "verificato (mapping for meposchedule control meposchedulex); idem"
+      },
+      {
+        "from": "TESTRUN",
+        "to": "— nessun parametro",
+        "note": "GAP; letture sul sistema, punto A5"
+      },
+      {
+        "from": "TY_LINE-MATNR (CHAR 18, dal file, non usato dalla BAPI)",
+        "to": "nessuna scrittura: solo valore stampato; con MATNR di 40 caratteri il campo del file va allargato o tolto (D-MATNR-40)",
+        "note": "ipotesi di formato del file"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Usage of classic API",
+        "priority": 3,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "Livello B (API classica). Per il livello A: sostituire la lettura del file da PC con un'altra gestione del file (schermata di upload abap2UI5 o file su server applicativo), da verificare; nessuna API rilasciata di sostituzione letta."
+      },
+      {
+        "check": "Usage of APIs",
+        "message": "Usage of transactional-consistent classic API",
+        "priority": 3,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "Livello B (API classica). Per il livello A: MODIFY ENTITIES OF I_PURCHASEORDERTP_2 con le date di consegna delle schedulazioni, leggendo failed e reported, e COMMIT ENTITIES; la copertura di BAPIMEPOSCHEDULE e BAPIMEPOSCHEDULX è confermata dal mapping della definizione letta."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_MM_PO_UPLOAD",
+        "line": "30",
+        "check": "Usage of APIs",
+        "message": "Usage of classic API",
+        "priority": 3,
+        "level": "B",
+        "quickFix": "no",
+        "code": "CALL FUNCTION 'GUI_UPLOAD'",
+        "solution": "Livello B (API classica). Per il livello A: sostituire la lettura del file da PC con un'altra gestione del file (schermata di upload abap2UI5 o file su server applicativo), da verificare; nessuna API rilasciata di sostituzione letta."
+      },
+      {
+        "object": "PROG ZNOVA_MM_PO_UPLOAD",
+        "line": "58",
+        "check": "Usage of APIs",
+        "message": "Usage of transactional-consistent classic API",
+        "priority": 3,
+        "level": "B",
+        "quickFix": "no",
+        "code": "CALL FUNCTION 'BAPI_PO_CHANGE'",
+        "solution": "Livello B (API classica). Per il livello A: MODIFY ENTITIES OF I_PURCHASEORDERTP_2 con le date di consegna delle schedulazioni, leggendo failed e reported, e COMMIT ENTITIES; la copertura di BAPIMEPOSCHEDULE e BAPIMEPOSCHEDULX è confermata dal mapping della definizione letta."
+      }
+    ],
+    "sap": [
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "says": "Il controllo «Usage of APIs» usa la classificazione degli oggetti SAP: nessun finding = livello A, info = API classica (B), warning = C, error = D. Fonte: blog SAP del 26/08/2025 sulla governance Clean Core con ATC; il testo della nota non è stato letto (me.sap.com non accessibile).",
+        "why": "È la regola con cui i rilievi ATC di questa unità sono stati tradotti in livello di partenza; lo stato della nota sul sistema non è stato letto.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3578329 (API classiche, livello B)",
+        "says": "La guida DSAG indica il livello B per le tecnologie classiche (IDoc, ALV Grid, API classiche) con rimando alla nota 3578329; il testo della nota non è stato letto.",
+        "why": "Sostiene il livello B come ripiego ammesso on-premise per le API classiche usate o candidate in questa unità.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori (RAP) e application job. Il livello B comprende tecnologie classiche come IDoc o ALV Grid.",
+        "why": "La lista WRITE o la schermata di selezione dell'unità non sono rilasciate per ABAP Cloud: l'obiettivo A richiede una nuova interfaccia o un job.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+        "says": "Interfacce UI5 scritte solo in ABAP, senza OData né RAP; licenza MIT; progetto community senza supporto SAP; installazione con abapGit; il ramo per S/4HANA 2025 candidato è main; compatibilità esplicita con SAP_BASIS 816 non trovata.",
+        "why": "Alternativa per la nuova interfaccia di un report piccolo e interno. Sul sistema S4H il frontend Z2UI5 risulta presente ma il ramo non è determinato e abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 abapGit fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis».",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository (dataset on_premise), FUNC BAPI_PO_CHANGE, FUNC GUI_UPLOAD, BAPI_TRANSACTION_COMMIT e business object I_PURCHASEORDERTP_2",
+        "says": "BAPI_PO_CHANGE e GUI_UPLOAD: livello B, API classiche; BAPI_TRANSACTION_COMMIT: released A; I_PURCHASEORDERTP_2: released A (MM-PUR-PO). Campi e azioni modificabili della BDEF non letti: il tool non espone le BDEF.",
+        "why": "Dà il livello B di partenza e il candidato di scrittura rilasciata per il livello A; la copertura delle schedulazioni resta ipotesi.",
+        "releaseState": "BAPI_PO_CHANGE e GUI_UPLOAD: API classica (B); I_PURCHASEORDERTP_2: released A",
+        "successor": "I_PURCHASEORDERTP_2 (per analogia)",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Cosa dice SAP: I_PURCHASEORDERTP_2 è rilasciato (C1) sul sistema; ScheduleLineDeliveryDate è modificabile e il mapping usa le stesse strutture della BAPI: livello A raggiungibile."
+          },
+          "EFFORT": {
+            "score": 2,
+            "source": "Stima dell'analisi: riscrittura della scrittura più gestione del file e nuova interfaccia; impegno alto."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Stima dell'analisi: copertura dei campi non verificata e file da riprogettare; rischio medio."
+          },
+          "BUSINESS": {
+            "score": 3,
+            "source": "Scrive le date di consegna degli ordini: impatto su pianificazione e solleciti (ipotesi sull'uso)."
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "Dipendenze: decisioni comuni sulle scritture, sui report classici e sul package ABAP Cloud, tutte aperte."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Cosa dice SAP: business object rilasciato, contratto stabile negli upgrade."
+          },
+          "COST": {
+            "score": 2,
+            "source": "Ipotesi: costo alto, proporzionale all'impegno."
+          }
+        },
+        "why": "Riscrivere la modifica delle date di consegna con EML su I_PURCHASEORDERTP_2 in una classe del package ABAP Cloud di destinazione e sostituire GUI_UPLOAD e la schermata di selezione con una nuova gestione del file e dell'interfaccia."
+      },
+      {
+        "option": "Sullo stack, livello B",
+        "kind": "ON_STACK",
+        "level": "B",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 3,
+            "source": "Cosa dice SAP: il livello B è ammesso on-premise per le API classiche (guida DSAG, nota 3578329 citata, testo non letto)."
+          },
+          "EFFORT": {
+            "score": 5,
+            "source": "Nessuna modifica del codice, già a livello B secondo l'ATC."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Ipotesi: comportamento invariato e già in uso."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Ipotesi: nessuna differenza per gli acquisti."
+          },
+          "DEPENDENCIES": {
+            "score": 4,
+            "source": "Ipotesi: nessun prerequisito nuovo."
+          },
+          "SUSTAINABILITY": {
+            "score": 2,
+            "source": "Ipotesi: le API classiche non hanno garanzie di contratto negli upgrade (la guida DSAG indica A come preferito)."
+          },
+          "COST": {
+            "score": 5,
+            "source": "Ipotesi: nessun costo di sviluppo."
+          }
+        },
+        "why": "Restare a livello B: tenere GUI_UPLOAD e BAPI_PO_CHANGE (API classiche) con la UI invariata."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Ipotesi: il livello A sarebbe misurato su BTP, ma nessun servizio rilasciato né destinazione è stato letto."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: nuovo progetto su SAP BTP con replica o API dei dati locali."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: consistenza e latenza dei dati locali S/4."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Ipotesi: cambia il canale di accesso per gli utenti."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Ipotesi: richiede subaccount BTP, destinazione e servizi rilasciati inesistenti in questa simulazione."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: disaccoppiato dagli upgrade S/4 se usa API rilasciate."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: licenze e operatività BTP in più."
+          }
+        },
+        "why": "ZNOVA_MM_PO_UPLOAD scrive le schedulazioni degli ordini d'acquisto con BAPI_PO_CHANGE, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Nessuna funzione SAP standard verificata che copra il bisogno di ZNOVA_MM_PO_UPLOAD con parità approvata; nessuna app per il caricamento di date di consegna da file del portale fornitori è stata trovata o confermata; il ritorno allo standard non è punteggiato senza una funzione verificata."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "ZNOVA_MM_PO_UPLOAD è logica di caricamento file e scrittura con BAPI_PO_CHANGE, non un campo, una UI o un form di un'app standard: nessun punto di estensione Key User letto."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "ZNOVA_MM_PO_UPLOAD scrive le schedulazioni degli ordini d'acquisto con BAPI_PO_CHANGE, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      },
+      {
+        "option": "Soluzione ibrida",
+        "why": "ZNOVA_MM_PO_UPLOAD non ha una parte da tenere on-stack e una da portare su BTP: il caricamento del file e la scrittura delle schedulazioni vanno insieme sullo stesso ordine locale."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Un wrapper non è la prima scelta per ZNOVA_MM_PO_UPLOAD: BAPI_PO_CHANGE e GUI_UPLOAD sono già classic API B e il candidato I_PURCHASEORDERTP_2 porta al livello A; il wrapper di livello B è il ripiego."
+      },
+      {
+        "option": "Livello B",
+        "why": "Livello B per ZNOVA_MM_PO_UPLOAD: è il livello di oggi (GUI_UPLOAD e BAPI_PO_CHANGE, API classiche) e il ripiego ammesso on-premise; non primario perché A è raggiungibile con riscrittura (la data di consegna è modificabile, letto nella revisione)."
+      },
+      {
+        "option": "Interfaccia per il livello A",
+        "why": "abap2UI5: il frontend Z2UI5 è presente sul sistema S4H ma il ramo (main o cloud) e la compatibilità con SAP_BASIS 816 non sono verificati; abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis»; progetto community MIT senza supporto SAP. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per questo report abap2UI5 vale solo per la schermata di selezione e di upload: la lettura del file da PC locale (GUI_UPLOAD) va riprogettata, non verificato."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso per ZNOVA_MM_PO_UPLOAD: l'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job), il file arriva dal portale fornitori (uso ricorrente plausibile), i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro."
+      }
+    ],
+    "decision": "Strategia per le scritture dirette sui dati SAP; Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version (le unità che aspettano solo queste decisioni vanno in wave dopo di esse)",
+    "gaps": [
+      {
+        "what": "Simulazione (TESTRUN) senza parametro nel business object",
+        "handling": "Prova a runtime di MODIFY ENTITIES senza COMMIT seguita da ROLLBACK ENTITIES su un ordine di prova."
+      },
+      {
+        "what": "Sostituto rilasciato di GUI_UPLOAD (lettura del file da PC locale)",
+        "handling": "Caricamento del file da interfaccia abap2UI5 o file su server applicativo, da decidere con gli acquisti e Basis."
+      }
+    ],
+    "verified": [
+      "Sorgente del report letto per intero",
+      "Due rilievi ATC Clean Core con riga",
+      "Stato di rilascio delle funzioni e delle strutture usate sul sistema S4H",
+      "I_PURCHASEORDERTP_2 rilasciato (C1) sul sistema e definizione di base R_PurchaseOrderTP letta (12/12/2026)",
+      "Definizione R_PurchaseOrderTP letta: ScheduleLineDeliveryDate (eindt) con update, chiavi PurchaseOrder, PurchaseOrderItem, ScheduleLine, mapping sulle strutture BAPIMEPOSCHEDULE e BAPIMEPOSCHEDULX"
+    ],
+    "notVerified": [
+      {
+        "what": "Simulazione con ROLLBACK ENTITIES",
+        "how": "Prova a runtime su un ordine di prova"
+      },
+      {
+        "what": "Gestione del file in ABAP Cloud",
+        "how": "Decisione con gli acquisti e Basis"
+      },
+      {
+        "what": "Utenti, frequenza e criticità",
+        "how": "SCMON/SUSG con Basis e intervista agli acquisti"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3578329 (API classiche, livello B)",
+        "ref": "Nota SAP 3578329 (API classiche, livello B)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+        "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "CR",
+        "title": "Cloudification Repository (dataset on_premise), FUNC BAPI_PO_CHANGE, FUNC GUI_UPLOAD, BAPI_TRANSACTION_COMMIT e business object I_PURCHASEORDERTP_2",
+        "ref": "Cloudification Repository (dataset on_premise), FUNC BAPI_PO_CHANGE, FUNC GUI_UPLOAD, BAPI_TRANSACTION_COMMIT e business object I_PURCHASEORDERTP_2",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Codice e where-used",
+        "text": "Report ZNOVA_MM_PO_UPLOAD (73 righe lette). PARAMETERS P_FILE (RLGRAP-FILENAME) e P_TEST (default 'X'). START-OF-SELECTION: `CALL FUNCTION 'GUI_UPLOAD'` (r.30, filetype ASC, file locale sul PC) in una tabella di stringhe; SPLIT di ogni riga su ';' in TY_LINE (EBELN, EBELP, MATNR a 18, EINDT di 8 caratteri); per ogni riga riempie BAPIMEPOSCHEDULE (po_item, sched_line '0001', delivery_date) e BAPIMEPOSCHEDULX e chiama `CALL FUNCTION 'BAPI_PO_CHANGE'` (r.58) con TESTRUN = P_TEST; se non è test, `BAPI_TRANSACTION_COMMIT` con WAIT; scrive ordine, posizione, materiale e data.\n\nTabelle SAP lette o scritte direttamente: nessuna (la scrittura passa dalla BAPI). Chiamate: GUI_UPLOAD, BAPI_PO_CHANGE, BAPI_TRANSACTION_COMMIT. Strutture: BAPIMEPOSCHEDULE, BAPIMEPOSCHEDULX, BAPIRET2. Interfaccia: PARAMETERS, WRITE e lettura di un file dal PC locale. Chiamanti: nessun chiamante statico (where-used 12/12/2026). Osservazioni: la riga di schedulazione è fissa '0001', il materiale letto dal file non è usato dalla BAPI e il campo è di 18 caratteri, l'esito RETURN non è valutato."
+      },
+      {
+        "title": "Ragionamento",
+        "text": "I fatti: due rilievi Clean Core di priorità 3, le API classiche GUI_UPLOAD e BAPI_PO_CHANGE: livello B di partenza; l'ATC e API_STATE concordano (NOT_RELEASED senza successore dichiarato). Le fonti: il business object I_PURCHASEORDERTP_2 è rilasciato A nel dato del ricercatore e può sostituire BAPI_PO_CHANGE con EML, ma la BDEF non è stata letta: copertura delle schedulazioni (BAPIMEPOSCHEDULE e BAPIMEPOSCHEDULX) e modificabilità delle date di consegna sono ipotesi, quindi la destinazione A è «da confermare». GUI_UPLOAD non ha un'API rilasciata di sostituzione: la lettura del file dal PC locale va riprogettata, con abap2UI5 solo per la schermata (stato «dopo l'installazione da parte di Basis») o con un file su server: non verificato. Il livello raggiungibile è A con riscrittura (EML più gestione del file), impegno alto e rischio medio; il livello B, già quello di oggi, resta il ripiego ammesso on-premise. La strada è sullo stack: l'ordine d'acquisto è un dato transazionale locale. L'unità dipende dalle decisioni comuni sulle scritture, sui report classici e sul package ABAP Cloud."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- BDEF di I_PURCHASEORDERTP_2 non letta: copertura delle schedulazioni e modificabilità delle date di consegna sono ipotesi.\n- Upload da PC locale (GUI_UPLOAD) in A richiede un'altra gestione del file: non verificato.\n- API_STATE di I_PURCHASEORDERTP_2 non letto sul sistema.\n- Uso reale e utenti: dati d'uso assenti.\n- Ramo e compatibilità di abap2UI5 con SAP_BASIS 816: non verificati."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Modifica delle date di consegna con EML su I_PurchaseOrderTP_2 in una classe e app abap2UI5 con caricamento del file al posto di GUI_UPLOAD.",
+    "package": {
+      "name": "ZNOVA_MM_CLD",
+      "languageVersion": "ABAP for Cloud Development",
+      "note": "Nome proposto; il package vero lo fissa la decisione D-ABAP-CLOUD-TARGET."
+    },
+    "ui": {
+      "today": "PARAMETERS con file da PC, GUI_UPLOAD e lista WRITE",
+      "technology": "ABAP2UI5",
+      "why": "abap2UI5 solo per la schermata di upload; decisione sui report classici aperta.",
+      "decision": "D-CLASSIC-REPORT-UI"
+    },
+    "order": "1) classe di servizio con EML; 2) app con selezione del file; 3) prova a runtime della simulazione; 4) parallelo e ritiro del vecchio report.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET",
+      "D-WRITE-API",
+      "D-CLASSIC-REPORT-UI"
+    ],
+    "prerequisites": [
+      "Package ABAP Cloud ZNOVA_MM_CLD (nome da decidere)",
+      "abap2UI5 installato e configurato per la produzione da Basis (attività preliminare una volta per sistema, fuori dall'unità)",
+      "Mandante di prova con ordini modificabili",
+      "Nome dell'entità di schedulazione di I_PurchaseOrderTP_2 confermato in ADT"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "title": "Classe di servizio: lettura delle righe del file e modifica della data di consegna con EML su I_PurchaseOrderTP_2",
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_MM_PO_DATES",
+            "what": "classe nel package ABAP Cloud con PARSE_FILE(it_raw) e CHANGE_DELIVERY_DATES(it_lines, iv_test) che modificano le date di consegna con EML"
+          }
+        ],
+        "objects": [
+          "PROG ZNOVA_MM_PO_UPLOAD"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_MM_PO_UPLOAD",
+            "block": "START-OF-SELECTION, parsing del file",
+            "lines": "42-46"
+          },
+          {
+            "object": "PROG ZNOVA_MM_PO_UPLOAD",
+            "block": "START-OF-SELECTION, ciclo di modifica con BAPI_PO_CHANGE",
+            "lines": "48-73"
+          }
+        ],
+        "before": {
+          "object": "PROG ZNOVA_MM_PO_UPLOAD",
+          "lines": "48-71",
+          "code": "  LOOP AT gt_lines INTO gs_line.\n    DATA: lt_sched  TYPE STANDARD TABLE OF bapimeposchedule,\n          lt_schedx TYPE STANDARD TABLE OF bapimeposchedulx,\n          lt_return TYPE STANDARD TABLE OF bapiret2.\n\n    CLEAR: lt_sched, lt_schedx, lt_return.\n    APPEND VALUE #( po_item = gs_line-ebelp sched_line = '0001' delivery_date = gs_line-eindt ) TO lt_sched.\n    APPEND VALUE #( po_item = gs_line-ebelp sched_line = '0001'\n                    po_itemx = 'X' sched_linex = 'X' delivery_date = 'X' ) TO lt_schedx.\n\n    CALL FUNCTION 'BAPI_PO_CHANGE'\n      EXPORTING\n        purchaseorder = gs_line-ebeln\n        testrun       = p_test\n      TABLES\n        return        = lt_return\n        poschedule    = lt_sched\n        poschedulex   = lt_schedx.\n\n    IF p_test IS INITIAL.\n      CALL FUNCTION 'BAPI_TRANSACTION_COMMIT'\n        EXPORTING\n          wait = abap_true.\n    ENDIF."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_PO_DATES",
+          "code": "CLASS zcl_nova_mm_po_dates DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES: BEGIN OF ty_line,\n             ebeln TYPE ebeln,\n             ebelp TYPE ebelp,\n             matnr TYPE c LENGTH 18,\n             eindt TYPE c LENGTH 8,\n           END OF ty_line,\n           ty_lines    TYPE STANDARD TABLE OF ty_line WITH EMPTY KEY,\n           ty_messages TYPE STANDARD TABLE OF string WITH EMPTY KEY.\n    METHODS parse_file\n      IMPORTING it_raw TYPE string_table\n      RETURNING VALUE(rt_lines) TYPE ty_lines.\n    METHODS change_delivery_dates\n      IMPORTING it_lines TYPE ty_lines iv_test TYPE abap_bool\n      RETURNING VALUE(rt_messages) TYPE ty_messages.\nENDCLASS.\n\nCLASS zcl_nova_mm_po_dates IMPLEMENTATION.\n  METHOD parse_file.\n    LOOP AT it_raw INTO DATA(lv_raw).\n      SPLIT lv_raw AT ';' INTO DATA(lv_ebeln) DATA(lv_ebelp) DATA(lv_matnr) DATA(lv_eindt).\n      APPEND VALUE #( ebeln = lv_ebeln ebelp = lv_ebelp matnr = lv_matnr eindt = lv_eindt ) TO rt_lines.\n    ENDLOOP.\n  ENDMETHOD.\n\n  METHOD change_delivery_dates.\n    LOOP AT it_lines INTO DATA(ls_line).\n      \" nome dell'entità di schedulazione da confermare in ADT; campi e mapping letti nella definizione R_PurchaseOrderTP\n      MODIFY ENTITIES OF I_PurchaseOrderTP_2\n        ENTITY PurchaseOrderScheduleLine\n          UPDATE FIELDS ( ScheduleLineDeliveryDate )\n          WITH VALUE #( ( PurchaseOrder = ls_line-ebeln PurchaseOrderItem = ls_line-ebelp\n                          ScheduleLine = '0001'\n                          ScheduleLineDeliveryDate = CONV d( ls_line-eindt ) ) )\n        FAILED   DATA(ls_failed)\n        REPORTED DATA(ls_reported).\n      IF ls_failed IS NOT INITIAL OR iv_test = abap_true.\n        ROLLBACK ENTITIES.\n      ELSE.\n        COMMIT ENTITIES RESPONSE OF I_PurchaseOrderTP_2\n          FAILED DATA(ls_commit_failed) REPORTED DATA(ls_commit_reported).\n      ENDIF.\n      APPEND |{ ls_line-ebeln } { ls_line-ebelp } { ls_line-matnr } { ls_line-eindt }| TO rt_messages.\n    ENDLOOP.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "EBELN del file (TY_LINE-EBELN)",
+            "to": "I_PurchaseOrderTP_2.PurchaseOrder",
+            "type": "CHAR 10 = CHAR 10",
+            "note": "PurchaseOrder verificato in I_PurchaseOrderAPI01; per la vista TP ipotesi"
+          },
+          {
+            "from": "EBELP del file (TY_LINE-EBELP)",
+            "to": "posizione dell'ordine in I_PurchaseOrderTP_2 (PurchaseOrderItem)",
+            "type": "NUMC 5 = NUMC 5",
+            "note": "ipotesi: definizione del business object non letta"
+          },
+          {
+            "from": "BAPIMEPOSCHEDULE-SCHED_LINE (0001 fisso)",
+            "to": "riga di schedulazione (ScheduleLine)",
+            "type": "NUMC 4 = NUMC 4",
+            "note": "ipotesi: elemento non letto"
+          },
+          {
+            "from": "EINDT del file (TY_LINE-EINDT, CHAR 8 AAAAMMGG)",
+            "to": "ScheduleLineDeliveryDate",
+            "type": "CHAR 8 -> DATS",
+            "note": "ipotesi: modificabilità non verificata; la conversione da CHAR 8 a data è esplicita"
+          },
+          {
+            "from": "BAPIMEPOSCHEDULX-* (flag X sui campi modificati)",
+            "to": "UPDATE FIELDS della MODIFY ENTITIES",
+            "type": "CHAR 1 X -> elenco di campi",
+            "note": "l'elenco dei campi sostituisce i flag X"
+          },
+          {
+            "from": "BAPI_PO_CHANGE-TESTRUN (P_TEST)",
+            "to": "ROLLBACK ENTITIES al posto del COMMIT ENTITIES",
+            "type": "CHAR 1 -> ABAP_BOOL",
+            "note": "la prova senza commit riproduce il test; non riproduce tutte le verifiche della BAPI"
+          },
+          {
+            "from": "BAPIRET2 (LT_RETURN)",
+            "to": "REPORTED e FAILED con %msg",
+            "type": "struttura BAPIRET2 -> messaggi",
+            "note": "oggi LT_RETURN non viene nemmeno stampata: il nuovo codice dovrebbe mostrarla"
+          },
+          {
+            "from": "TY_LINE-MATNR (CHAR 18, non usato dalla BAPI)",
+            "to": "solo valore stampato",
+            "type": "CHAR 18; MATNR è CHAR 40 in S/4HANA 2025",
+            "note": "il materiale del file non serve alla modifica; da decidere se resta come controllo"
+          }
+        ],
+        "authorization": "Le autorizzazioni dell'ordine le applica il business object; oggi le applica BAPI_PO_CHANGE all'utente del programma.",
+        "performance": "Una MODIFY ENTITIES e un COMMIT per riga: come oggi con la BAPI; per file grandi raggruppare più righe nello stesso ordine in una sola chiamata.",
+        "ui": {
+          "today": "Schermata di selezione con PARAMETERS per il file (rlgrap-filename) e casella di prova, lista WRITE",
+          "technology": "ABAP2UI5",
+          "why": "Upload da PC: abap2UI5 con selezione del file nella schermata; GUI_UPLOAD non è rilasciata per ABAP Cloud.",
+          "decision": "D-CLASSIC-REPORT-UI"
+        },
+        "callers": [],
+        "testCases": [
+          {
+            "case": "file con due righe di due ordini diversi in prova",
+            "input": "righe 4500000001;00010;MAT1;20261224 e 4500000002;00010;MAT2;20261230, IV_TEST = X",
+            "expected": "nessuna modifica e due messaggi, uno per riga",
+            "compare": "vecchio report con P_TEST attivo e nuova classe sullo stesso file: stesso elenco di righe stampate e nessuna modifica"
+          },
+          {
+            "case": "modifica reale su un ordine di prova",
+            "input": "ordine di test nel mandante di prova, nuova data di consegna 20261224",
+            "expected": "data di consegna aggiornata sulla schedulazione 0001",
+            "compare": "lettura di EKET-EINDT prima e dopo e confronto con la stessa modifica fatta con ME22N"
+          },
+          {
+            "case": "riga con ordine inesistente",
+            "input": "ordine non presente",
+            "expected": "failed valorizzato e messaggio di errore mostrato",
+            "compare": "confronto con il RETURN di BAPI_PO_CHANGE sullo stesso ordine"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi sulla classe e modifica reale della data su un ordine di prova del mandante di test",
+        "risks": [
+          "il nome dell'entità di schedulazione nel codice proposto è da confermare in ADT",
+          "l'effetto di una prova (rollback) può differire dal TESTRUN della BAPI"
+        ],
+        "effortLowPd": 2,
+        "effortHighPd": 4,
+        "effortWhy": "il blocco BAPI_PO_CHANGE di sedici righe diventa una MODIFY ENTITIES con failed e reported, più il parsing del file e la conversione CHAR 8 in data; la definizione del business object è letta"
+      },
+      {
+        "n": 2,
+        "title": "App abap2UI5 ZCL_NOVA_MM_PO_UPLOAD_APP con selezione del file al posto di GUI_UPLOAD e PARAMETERS",
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_MM_PO_UPLOAD_APP",
+            "what": "app abap2UI5 con selezione del file CSV, casella di prova e lista dei risultati"
+          }
+        ],
+        "objects": [
+          "PROG ZNOVA_MM_PO_UPLOAD"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_MM_PO_UPLOAD",
+            "block": "PARAMETERS, controllo del file e CALL FUNCTION GUI_UPLOAD",
+            "lines": "9-10, 24-40"
+          }
+        ],
+        "before": {
+          "object": "PROG ZNOVA_MM_PO_UPLOAD",
+          "lines": "24-40",
+          "code": "  IF p_file IS INITIAL.\n    WRITE / 'No file given'.\n    RETURN.\n  ENDIF.\n\n  DATA(gv_file) = CONV string( p_file ).\n  CALL FUNCTION 'GUI_UPLOAD'\n    EXPORTING\n      filename = gv_file\n      filetype = 'ASC'\n    TABLES\n      data_tab = gt_raw\n    EXCEPTIONS\n      OTHERS   = 1.\n  IF sy-subrc <> 0.\n    RETURN.\n  ENDIF."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_PO_UPLOAD_APP",
+          "code": "CLASS zcl_nova_mm_po_upload_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_file_content TYPE string.\n    DATA mv_test TYPE abap_bool VALUE abap_true.\n    TYPES: BEGIN OF ty_msg, text TYPE string, END OF ty_msg.\n    DATA mt_msg TYPE STANDARD TABLE OF ty_msg WITH EMPTY KEY.\nENDCLASS.\n\nCLASS zcl_nova_mm_po_upload_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      DATA(page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Nuove date di consegna sugli ordini' ).\n      page->simple_form( title = 'File CSV ordine;posizione;materiale;data AAAAMMGG' editable = abap_true )->content( 'form'\n        )->file_uploader( value = client->_bind_edit( mv_file_content ) upload = client->_event( 'UPLOAD' )\n        )->label( 'Solo prova' )->checkbox( selected = client->_bind_edit( mv_test )\n        )->button( text = 'Esegui' press = client->_event( 'GO' ) ).\n      page->list( items = client->_bind( mt_msg ) )->items( )->standard_list_item( title = '{TEXT}' ).\n      client->view_display( page->stringify( ) ).\n    ENDIF.\n    IF client->get( )-event = 'GO'.\n      IF mv_file_content IS INITIAL.\n        mt_msg = VALUE #( ( text = 'Nessun file indicato' ) ).\n      ELSE.\n        DATA(lo_dates) = NEW zcl_nova_mm_po_dates( ).\n        SPLIT mv_file_content AT cl_abap_char_utilities=>newline INTO TABLE DATA(lt_raw).\n        mt_msg = VALUE #( FOR m IN lo_dates->change_delivery_dates(\n                   it_lines = lo_dates->parse_file( lt_raw ) iv_test = mv_test ) ( text = m ) ).\n      ENDIF.\n      client->view_model_update( ).\n    ENDIF.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "P_FILE (RLGRAP-FILENAME)",
+            "to": "MV_FILE_CONTENT (contenuto del file come testo)",
+            "type": "CHAR 128 -> STRING",
+            "note": "il file lo legge il browser, non un percorso sul PC"
+          },
+          {
+            "from": "P_TEST",
+            "to": "MV_TEST",
+            "type": "CHAR 1 -> ABAP_BOOL",
+            "note": "casella dell'app"
+          },
+          {
+            "from": "GT_RAW (GUI_UPLOAD data_tab)",
+            "to": "LT_RAW ottenuto dal testo del file",
+            "type": "STRING = STRING",
+            "note": "una riga per voce dopo lo split su newline"
+          }
+        ],
+        "authorization": "L'app gira con l'utente che la chiama: le autorizzazioni di modifica sono quelle del business object; autorizzazione di avvio da fissare con Basis.",
+        "performance": "Un file di pochi centinaia di righe; la dimensione massima del file nel browser è un limite nuovo da misurare.",
+        "ui": {
+          "today": "PARAMETERS con nome file da PC e GUI_UPLOAD",
+          "technology": "ABAP2UI5",
+          "why": "abap2UI5 solo per la schermata di upload (decisione sui report classici); l'alternativa è un file su server applicativo.",
+          "decision": "D-CLASSIC-REPORT-UI"
+        },
+        "callers": [],
+        "testCases": [
+          {
+            "case": "file valido in prova",
+            "input": "file CSV di tre righe e casella Solo prova selezionata",
+            "expected": "tre messaggi e nessuna modifica",
+            "compare": "confronto con il vecchio report con lo stesso file e P_TEST attivo"
+          },
+          {
+            "case": "nessun file",
+            "input": "campo file vuoto",
+            "expected": "messaggio Nessun file indicato",
+            "compare": "il vecchio report scriveva No file given e usciva"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi sulla classe dell'app e prova del caricamento del file dal browser",
+        "risks": [
+          "il componente di caricamento file di abap2UI5 non esiste nella versione installata",
+          "le codifiche del file cambiano rispetto a GUI_UPLOAD in modo ASC"
+        ],
+        "effortLowPd": 1.5,
+        "effortHighPd": 3,
+        "effortWhy": "una classe applicativa di circa cinquanta righe con caricamento del file nel browser e una lista di risultati; il componente di upload del framework va controllato sulla versione installata"
+      },
+      {
+        "n": 3,
+        "kind": "ORGANISATIONAL",
+        "title": "Prova a runtime della simulazione: MODIFY senza COMMIT e ROLLBACK ENTITIES su un ordine di prova",
+        "change": "Provare su un ordine di prova che MODIFY ENTITIES senza COMMIT seguita da ROLLBACK ENTITIES riporta gli stessi errori del TESTRUN di BAPI_PO_CHANGE e non cambia l'ordine; confermare in ADT il nome dell'entità di schedulazione; se la prova fallisce, dichiarare il livello B.",
+        "check": "la modalità di prova del report nuovo non modifica l'ordine e segnala gli stessi errori del vecchio TESTRUN su tre ordini di prova",
+        "risks": [
+          "se la simulazione non riproduce il TESTRUN la modalità di prova va ridisegnata o l'unità resta a livello B"
+        ],
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "una prova a runtime su un ordine di prova e il confronto con il TESTRUN della BAPI, senza codice nuovo",
+        "objects": []
+      }
+    ],
+    "tests": [
+      "Test della classe di servizio su un mandante di prova",
+      "Prova manuale dell'app con un file di esempio"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a zero rilievi",
+      "Sintassi corretta in ABAP for Cloud Development",
+      "Data di consegna modificata su un ordine di prova",
+      "Modo di prova senza modifiche"
+    ],
+    "effortLowPd": 3.75,
+    "effortHighPd": 7.5,
+    "effortWhy": "scrittura con EML al posto di BAPI_PO_CHANGE, parsing e conversione del file e un'app con caricamento file; la definizione del business object è letta e resta la prova a runtime della simulazione",
+    "risks": [
+      {
+        "what": "la simulazione con ROLLBACK ENTITIES non si comporta come il TESTRUN della BAPI",
+        "mitigation": "passo 3: prova a runtime su un ordine di prova; altrimenti livello B con BAPI_PO_CHANGE e GUI_UPLOAD"
+      },
+      {
+        "what": "il componente di upload del framework non è nella versione installata",
+        "mitigation": "alternativa con file su server applicativo, da decidere con gli acquisti e Basis"
+      }
+    ],
+    "openPoints": [
+      "Nome dell'entità di schedulazione nel codice proposto: da confermare in ADT",
+      "Simulazione (TESTRUN) con MODIFY senza COMMIT e ROLLBACK ENTITIES: da provare a runtime",
+      "Gestione del file in ABAP Cloud: abap2UI5 o server applicativo, da decidere con gli acquisti e Basis",
+      "Compatibilità di abap2UI5 con SAP_BASIS 816: non verificata; Metodi e nomi del framework come nel ramo main di abap2UI5: da confrontare con la versione installata sul sistema (ramo non determinato).",
+      "Campo MATNR del file (CHAR 18) con MATNR di 40 caratteri: decisione D-MATNR-40"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Stato di rilascio delle viste CDS citate, letto sul sistema il 12/12/2026"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
+      }
+    ]
+  },
+  "verified": [
+    "Simulazione con ROLLBACK ENTITIES (Prova a runtime)",
+    "Gestione del file in ABAP Cloud (Decisione con gli acquisti e Basis)",
+    "Utenti, frequenza e criticità (SCMON/SUSG con Basis)"
+  ],
+  "review": {
+    "answer": "da confermare",
+    "levelAfter": "A",
+    "route": "adeguamento on-stack a livello A (invariata); il livello B resta il ripiego solo se la prova a runtime fallisce",
+    "date": "12/12/2026",
+    "reason": "ScheduleLineDeliveryDate di I_PurchaseOrderTP_2 è modificabile e il mapping usa le stesse strutture della BAPI; restano la simulazione e il file",
+    "toVerify": "Vuoto reale: TESTRUN senza parametro nel business object (simulazione con MODIFY senza COMMIT e ROLLBACK ENTITIES, da provare a runtime); GUI_UPLOAD senza successore (file da interfaccia abap2UI5). Impegno da un quarto a mezza giornata persona.",
+    "planVerdict": "piano corretto"
+  }
+}

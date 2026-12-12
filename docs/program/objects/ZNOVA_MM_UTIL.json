@@ -1,0 +1,965 @@
+{
+  "effortLowPd": 1.5,
+  "effortHighPd": 3,
+  "confidence": "media",
+  "effortWhy": "due moduli di circa quaranta righe in tutto, tre punti di accesso SAP, una classe nuova e un wrapper; il sostituto della conversione MATN1 non è letto",
+  "unit": "ZNOVA_MM_UTIL",
+  "title": "Funzioni di utilità materiale e giacenza di stabilimento",
+  "functional": "Due funzioni di servizio per il magazzino: la prima trasforma il numero materiale letto dai lettori scanner (formato esterno di 18 cifre) nel numero interno e verifica che il materiale esista in anagrafica; la seconda restituisce la giacenza libera (LABST) e in controllo qualità (INSME) di un materiale in uno stabilimento. Chi le chiama e con che frequenza non è noto: nessun chiamante statico, nessun dato d'uso (SCMON/SUSG non attivi), proprietario di business non letto. Impatto: un errore di conversione o di giacenza si vedrebbe subito dove le funzioni sono usate (scanner di magazzino, controlli di disponibilità); l'entità non è quantificabile senza i chiamanti.",
+  "technical": "Oggetti: FUGR ZNOVA_MM_UTIL. Dati e API SAP usati: CONVERSION_EXIT_MATN1_INPUT, MARA, MARD. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili. Area funzionale: Acquisti e gestione materiali.",
+  "asIs": {
+    "why": "Oggi l'unità è al livello C: r.15 CALL FUNCTION 'CONVERSION_EXIT_MATN1_INPUT' (Usage of transactional-consistent classic API); r.27 SELECT SINGLE matnr FROM mara INTO lv_matnr (Reading from DDIC database tables or DDIC table views is not recommended (successor available)); r.14 FROM mard (Reading from DDIC database tables or DDIC table views is not recommended (successor available)). Il livello è quello del rilievo peggiore.",
+    "findings": [
+      "r.15: CALL FUNCTION 'CONVERSION_EXIT_MATN1_INPUT' — Usage of transactional-consistent classic API (livello B)",
+      "r.27: SELECT SINGLE matnr FROM mara INTO lv_matnr — Reading from DDIC database tables or DDIC table views is not recommended (successor available) (livello C)",
+      "r.14: FROM mard — Reading from DDIC database tables or DDIC table views is not recommended (successor available) (livello C)"
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, a livello A, con I_PRODUCT e I_MaterialStock_2 (destinazione da confermare: sostituto rilasciato di CONVERSION_EXIT_MATN1_INPUT).",
+    "how": "Sullo stack: le due funzioni diventano metodi di una classe nel package ABAP Cloud di destinazione (i moduli funzione non sono ABAP Cloud), con ABAP SQL sulle viste rilasciate I_PRODUCT e I_MaterialStock_2 al posto di MARA e MARD. La conversione del numero materiale ha come unico oggetto SAP una API classica B senza sostituto letto: per il livello A il sostituto va verificato; fino ad allora resta B, isolata in un wrapper.",
+    "when": "Dopo le decisioni comuni da cui dipende (Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Lunghezza del numero materiale e della chiave documento» e va in una wave dopo di esse.",
+    "priority": "media",
+    "prerequisites": [
+      "Package ABAP Cloud di destinazione con language version «ABAP for Cloud Development»",
+      "Sostituto rilasciato di CONVERSION_EXIT_MATN1_INPUT: Verificare in ADT o su api.sap.com una classe o un metodo rilasciato per la conversione del numero materiale; altrimenti wrapper di livello B per questa sola chiamata.",
+      "Valori di InventoryStockType per LABST e INSME: Leggere i valori ammessi dall'elemento in I_MaterialStock_2 in ADT e confrontare il risultato con MARD su un campione di materiali.",
+      "Interfaccia remote enabled e chiamanti esterni dei moduli: Controllare l'attributo remote enabled in ADT e i consumer RFC con Basis (SM59, log RFC)."
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "name": "Sullo stack, livello A",
+      "applicable": true,
+      "summary": "Riscrivere le due funzioni come metodi di una classe nel package ABAP Cloud di destinazione, con ABAP SQL su I_PRODUCT e I_MaterialStock_2 e il sostituto rilasciato della conversione MATN1 (da verificare).",
+      "pros": [
+        "Livello A misurato dall'ATC sulle viste rilasciate",
+        "Nessuna dipendenza da MARA e MARD negli upgrade"
+      ],
+      "cons": [
+        "Serve il sostituto della conversione MATN1, non ancora letto",
+        "I chiamanti dei moduli funzione, se esistono, vanno aggiornati"
+      ],
+      "effort": "medio",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Cosa dice SAP: I_PRODUCT e I_MaterialStock_2 hanno C1=RELEASED sul sistema S4H; livello A solo se la conversione MATN1 ha un sostituto (da confermare)."
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Stima dell'analisi: due funzioni e tre punti di accesso SAP; impegno medio (ipotesi qualitativa)."
+        },
+        "RISK": {
+          "score": 3,
+          "source": "Il sostituto della conversione MATN1 non è letto e il numero materiale di 18 caratteri tronca i valori lunghi: rischio medio nella stima dell'analisi."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Nessun chiamante statico: impatto limitato, ma chiamanti dinamici e RFC non visibili (ipotesi)."
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "Dipendenze: package ABAP Cloud di destinazione (decisione comune aperta) e sostituto MATN1 da verificare."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Cosa dice SAP: le viste rilasciate sono contratti stabili negli upgrade (C1=RELEASED)."
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: costo medio, proporzionale all'impegno."
+        }
+      }
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "B",
+      "name": "Sullo stack, livello B",
+      "applicable": true,
+      "summary": "Restare a livello B: isolare CONVERSION_EXIT_MATN1_INPUT (API classica B) in un wrapper e portare comunque MARA e MARD alle viste rilasciate.",
+      "pros": [
+        "Nessun bisogno del sostituto della conversione"
+      ],
+      "cons": [
+        "Il livello finale dell'unità resta B",
+        "Wrapper da mantenere"
+      ],
+      "effort": "basso",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 3,
+          "source": "Cosa dice SAP: CONVERSION_EXIT_MATN1_INPUT è API classica B e MARA e MARD passano a viste rilasciate (C1): l'unità arriva a B."
+        },
+        "EFFORT": {
+          "score": 4,
+          "source": "Stima dell'analisi: cambiano solo le due letture; la conversione resta com'è."
+        },
+        "RISK": {
+          "score": 3,
+          "source": "Il numero materiale di 18 caratteri resta da trattare e i chiamanti non sono noti: rischio medio nella stima dell'analisi."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Nessun chiamante statico; interfaccia dei moduli invariata (ipotesi)."
+        },
+        "DEPENDENCIES": {
+          "score": 4,
+          "source": "Ipotesi: nessun sostituto della conversione da attendere."
+        },
+        "SUSTAINABILITY": {
+          "score": 3,
+          "source": "Ipotesi: l'API classica non ha garanzie di contratto negli upgrade (la guida DSAG indica A come preferito)."
+        },
+        "COST": {
+          "score": 4,
+          "source": "Ipotesi: costo inferiore al livello A."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "name": "Side-by-side su SAP BTP",
+      "applicable": false,
+      "why": "Z_NOVA_MM_PLANT_STOCK legge MARD e Z_NOVA_MM_MATNR_INPUT legge MARA, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente letto.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Ipotesi: il livello A sarebbe misurato su BTP, ma nessun servizio rilasciato né destinazione è stato letto."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: nuovo progetto su SAP BTP con replica o API dei dati locali."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: consistenza e latenza dei dati locali S/4."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: cambia il canale di accesso per gli utenti."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Ipotesi: richiede subaccount BTP, destinazione e servizi rilasciati inesistenti in questa simulazione."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: disaccoppiato dagli upgrade S/4 se usa API rilasciate."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: licenze e operatività BTP in più."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "name": "Ritorno allo standard",
+      "applicable": false,
+      "why": "Per ZNOVA_MM_UTIL: nessuna funzione SAP standard verificata che sostituisca Z_NOVA_MM_MATNR_INPUT (conversione dello scanner) e Z_NOVA_MM_PLANT_STOCK; «Stock - Multiple Materials» è documentata solo per la 2021 e la parità con la giacenza di stabilimento non è verificata. Nessuna funzione standard identificata."
+    },
+    {
+      "kind": "RETIRE",
+      "name": "Ritiro",
+      "applicable": false,
+      "why": "Nessun segnale di non uso per ZNOVA_MM_UTIL: l'assenza di chiamanti statici è normale per questo perimetro, i chiamanti dinamici e RFC non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Livello A sullo stack: TABL MARA → I_PRODUCT; TABL MARD → I_MaterialStock_2. Destinazione da confermare: Sostituto rilasciato di CONVERSION_EXIT_MATN1_INPUT. Il livello B resta il ripiego ammesso on-premise. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Lunghezza del numero materiale e della chiave documento» e va in una wave dopo di esse."
+  },
+  "firstVsSecond": "Il livello A batte il livello B perché elimina la dipendenza da CONVERSION_EXIT_MATN1_INPUT, MARA, MARD con viste rilasciate (C1=RELEASED) e dà contratti stabili negli upgrade; il livello B lascia le letture non rilasciate o richiede un wrapper. Il totale e la posizione sono calcolati dai punteggi.",
+  "reversal": "La classifica cambierebbe se la verifica di «Sostituto rilasciato di CONVERSION_EXIT_MATN1_INPUT» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",
+  "reasoning": "I fatti: tre rilievi Clean Core sulle due funzioni. Due sono letture di tabelle non rilasciate con successore CDS rilasciato (MARA → I_PRODUCT, MARD → I_MaterialStock_2) e valgono livello C; il terzo è la chiamata a CONVERSION_EXIT_MATN1_INPUT, API classica di livello B. Il livello di partenza è il peggiore dei tre: C. Le fonti: le due viste hanno C1 = RELEASED sul sistema e i campi usati (Product, Material, Plant, quantità) sono verificati nel sorgente delle viste; per la conversione MATN1 non c'è un sostituto letto. Il livello raggiungibile è A perché i due accessi in C hanno un successore rilasciato e, anche senza il sostituto della conversione, il codice si può riscrivere in una classe ABAP Cloud; la destinazione resta «da confermare» finché il sostituto della conversione non è letto (altrimenti il livello finale sarebbe B per quel punto). La strada è sullo stack perché i dati sono locali di S/4 e transazionali, senza requisito di utenti esterni o di ciclo di rilascio autonomo. Il passaggio da gruppo di funzioni a classe è necessario perché i moduli funzione non sono rilasciati per ABAP Cloud. Il rischio medio viene dal troncamento di 18 caratteri del numero materiale (MATNR è di 40 caratteri in S/4HANA 2025) e dai chiamanti non noti. Revisione dell'architetto (12/12/2026): da confermare, livello A raggiungibile. MARA → I_Product e MARD → I_MaterialStock_2 sono rilasciate e mappate campo per campo; il livello dipende da un solo punto, la conversione MATN1 senza successore rilasciato letto. Piano corretto, con le rettifiche sotto. Rettifica dopo la revisione: la vista I_MaterialStock citata nel piano è deprecata: il successore è I_MaterialStock_2 (rilasciato, C1), ora usato nel codice proposto e nella mappa; il filtro dello stock proprio richiede InventorySpecialStockType vuoto oltre a InventoryStockType (01 per LABST, 02 per INSME: valori ipotesi, da provare contro MARD); se OMSL è numerica con zeri iniziali, |{ iv_external ALPHA = IN }| sostituisce MATN1 al livello A, altrimenti resta un wrapper isolato; EV_MATNR assume il tipo di I_Product-Product (40 caratteri) se «Lunghezza del numero materiale e della chiave documento» sceglie l'allargamento.",
+  "sap": [
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+      "says": "Il controllo «Usage of APIs» usa la classificazione degli oggetti SAP: nessun finding = livello A, info = API classica (B), warning = C, error = D. Fonte: blog SAP del 26/08/2025 sulla governance Clean Core con ATC; il testo della nota non è stato letto (me.sap.com non accessibile).",
+      "why": "È la regola con cui i rilievi ATC di questa unità sono stati tradotti in livello di partenza; lo stato della nota sul sistema non è stato letto.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3578329 (API classiche, livello B)",
+      "says": "La guida DSAG indica il livello B per le tecnologie classiche (IDoc, ALV Grid, API classiche) con rimando alla nota 3578329; il testo della nota non è stato letto.",
+      "why": "Sostiene il livello B come ripiego ammesso on-premise per le API classiche usate o candidate in questa unità.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MARA",
+      "says": "MARA: C0=NOT_RELEASED, C1=NOT_TO_BE_RELEASED con successori I_PRODUCT, I_PRODUCTPROCUREMENT, I_PRODUCTQM, I_PRODUCTSALES, I_PRODUCTSTORAGE_2; C3=NOT_RELEASED. I_PRODUCT: C1=RELEASED.",
+      "why": "La lettura diretta di MARA è il rilievo ATC di livello C; la vista I_PRODUCT rilasciata la sostituisce (campi verificati nel sorgente della vista).",
+      "releaseState": "NOT_TO_BE_RELEASED",
+      "successor": "I_PRODUCT",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MARD",
+      "says": "MARD: C1=NOT_TO_BE_RELEASED con successore I_PRODUCTSTORAGELOCATIONBASIC (solo chiave, nessuna quantità). I_MATERIALSTOCK: C1=RELEASED (released A nel dato del ricercatore).",
+      "why": "Le quantità LABST e INSME non stanno in I_PRODUCTSTORAGELOCATIONBASIC: il successore per le quantità è I_MATERIALSTOCK.",
+      "releaseState": "NOT_TO_BE_RELEASED",
+      "successor": "I_MATERIALSTOCK (quantità); I_PRODUCTSTORAGELOCATIONBASIC (solo chiave)",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Field Length Extension MATNR 18 → 40 caratteri (SAP Help 2025.002, help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html)",
+      "says": "«the field length of the MATNR field on the database has been extended from 18 to 40 characters» (Simplification List 2025, snippet). ID e nota del Simplification Item 2025 non verificati (PDF SIMPL_OP2025 non leggibile).",
+      "why": "I campi di 18 caratteri dell'unità troncano i numeri materiale lunghi: non è un rilievo ATC ma un rischio funzionale da trattare nello stesso intervento.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository, FUNC CONVERSION_EXIT_MATN1_INPUT (dataset on_premise)",
+      "says": "CONVERSION_EXIT_MATN1_INPUT: livello B, API classica, nessun successore indicato.",
+      "why": "È l'unico tocco SAP dell'unità senza sostituto: decide se l'unità arriva ad A o resta B.",
+      "releaseState": "API classica (B)",
+      "successor": "nessuno",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Sostituto rilasciato della conversione MATN1 (Cloudification Repository o api.sap.com per CONVERSION_EXIT_MATN1_INPUT)",
+    "Valori di InventoryStockType per libero utilizzo e controllo qualità (Dominio dell'elemento in ADT e confronto con MARD)",
+    "Chiamanti dinamici e RFC (Log RFC e SCMON/SUSG con Basis)"
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "Gruppo di funzioni ZNOVA_MM_UTIL, copia locale di 87 righe lette (include U01 e U02 compresi), due moduli funzione:\n- **Z_NOVA_MM_MATNR_INPUT** (IV_EXTERNAL CLIKE → EV_MATNR di tipo ZNOVA_MATNR18, eccezione NOT_FOUND): chiama CONVERSION_EXIT_MATN1_INPUT (r.15 del modulo), poi `SELECT SINGLE matnr FROM mara INTO lv_matnr WHERE matnr = lv_matnr` (r.27); NOT_FOUND se la conversione fallisce o il materiale non esiste. La variabile locale è di tipo MATNR (40 caratteri in S/4HANA 2025), l'uscita è di 18 caratteri.\n- **Z_NOVA_MM_PLANT_STOCK** (IV_MATNR, IV_WERKS → EV_LABST, EV_INSME): `SELECT SUM( labst ), SUM( insme ) FROM mard WHERE matnr = @iv_matnr AND werks = @iv_werks` (r.14 del modulo).\n\nTabelle lette: MARA, MARD; nessuna scritta. Chiamate: CONVERSION_EXIT_MATN1_INPUT. Dipendenze interne: DTEL ZNOVA_MATNR18 (unità ZNOVA_MATNR18, livello A, destinazione da confermare per il troncamento di 18 caratteri). Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici o RFC non sono visibili (il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi con nomi variabili: se includano questi moduli non è verificato) e se i moduli siano remote enabled non è dichiarato dal sorgente.",
+      "lines": 87,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "FUNC CONVERSION_EXIT_MATN1_INPUT",
+        "kind": "FUNC",
+        "how": "Conversione del numero materiale dal formato esterno (r.15 di Z_NOVA_MM_MATNR_INPUT)",
+        "releaseState": "NOT_RELEASED (C0/C1); API classica (B) per l'ATC",
+        "successor": "nessuno letto",
+        "source": "Stato di rilascio sul sistema S4H e ATC Z_CLEAN_CORE, 12/12/2026; Cloudification Repository: API classica B",
+        "note": "Il sostituto rilasciato non è stato letto."
+      },
+      {
+        "object": "TABL MARA",
+        "kind": "TABL",
+        "how": "SELECT SINGLE matnr per verificare l'esistenza (r.27)",
+        "releaseState": "NOT_TO_BE_RELEASED (C1)",
+        "successor": "I_PRODUCT",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026",
+        "note": "Quick fix ATC disponibile."
+      },
+      {
+        "object": "TABL MARD",
+        "kind": "TABL",
+        "how": "SUM( labst ), SUM( insme ) per materiale e stabilimento (r.14)",
+        "releaseState": "NOT_TO_BE_RELEASED (C1)",
+        "successor": "I_MaterialStock_2 (quantità); I_PRODUCTSTORAGELOCATIONBASIC (solo chiave)",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026; mappa dei campi sulle viste lette",
+        "note": "Valore di InventoryStockType per LABST e INSME: ipotesi."
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL MARA",
+        "to": "I_PRODUCT",
+        "toKind": "vista CDS rilasciata",
+        "releaseState": "C1 RELEASED",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026",
+        "note": "Product verificato nel sorgente della vista."
+      },
+      {
+        "from": "TABL MARD",
+        "to": "I_MaterialStock_2",
+        "toKind": "vista CDS rilasciata",
+        "releaseState": "C1 RELEASED",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026",
+        "note": "MatlWrhsStkQtyInMatlBaseUnit con InventoryStockType; I_PRODUCTSTORAGELOCATIONBASIC non ha quantità."
+      }
+    ],
+    "technique": [
+      "Sullo stack: le due funzioni diventano metodi di una classe nel package ABAP Cloud di destinazione (i moduli funzione non sono ABAP Cloud), con ABAP SQL sulle viste rilasciate I_PRODUCT e I_MaterialStock_2 (la vista I_MaterialStock è deprecata) al posto di MARA e MARD.",
+      "La conversione del numero materiale non ha un sostituto rilasciato letto: se la conversione OMSL è numerica con zeri iniziali, ALPHA = IN dei template di stringa la sostituisce al livello A; altrimenti resta un wrapper isolato di livello B per questa sola chiamata."
+    ],
+    "fieldMap": [
+      {
+        "from": "MARA-MATNR",
+        "to": "I_Product.Product",
+        "type": "DDIC oggi: MATNR (CHAR 40 in S/4HANA 2025)",
+        "note": "verificato; sorgente della vista I_PRODUCT"
+      },
+      {
+        "from": "MARD-MATNR",
+        "to": "I_MaterialStock_2.Material",
+        "type": "DDIC oggi: MATNR",
+        "note": "verificato; definizione di I_MATERIALSTOCK_2 r.51"
+      },
+      {
+        "from": "MARD-WERKS",
+        "to": "I_MaterialStock_2.Plant",
+        "type": "DDIC oggi: WERKS_D (CHAR 4)",
+        "note": "verificato; idem r.53"
+      },
+      {
+        "from": "MARD-LGORT",
+        "to": "I_MaterialStock_2.StorageLocation",
+        "note": "verificato; idem r.55"
+      },
+      {
+        "from": "MARD-LABST",
+        "to": "SUM(MatlWrhsStkQtyInMatlBaseUnit) WHERE InventoryStockType = '01' AND InventorySpecialStockType = space",
+        "type": "DDIC oggi: LABST (QUAN 13,3)",
+        "note": "elementi verificati; valori ipotesi; idem r.67-69, r.88"
+      },
+      {
+        "from": "MARD-INSME",
+        "to": "idem con InventoryStockType = '02'",
+        "type": "DDIC oggi: INSME (QUAN 13,3)",
+        "note": "elementi verificati; valore ipotesi; idem"
+      },
+      {
+        "from": "CONVERSION_EXIT_MATN1_INPUT",
+        "to": "— nessun successore rilasciato letto (ALPHA = IN solo per numerico)",
+        "note": "GAP"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Usage of transactional-consistent classic API",
+        "priority": 3,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "Livello B (API classica ammessa on-premise). Per il livello A serve un sostituto rilasciato della conversione MATN1, non letto: verificarlo su api.sap.com o nel Cloudification Repository; in mancanza, isolare la chiamata in un wrapper di livello B o ricostruire la conversione (zeri a sinistra e lunghezza) dopo conferma funzionale con chi usa gli scanner (ipotesi)."
+      },
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 2,
+        "quickFix": "sì (quick fix ATC, non applicato) / no",
+        "solution": "SELECT SINGLE Product FROM I_PRODUCT WHERE Product = @lv_matnr INTO @lv_matnr; il quick fix ATC propone lo stesso successore. · SELECT con SUM( CASE WHEN InventoryStockType = '01' THEN MatlWrhsStkQtyInMatlBaseUnit ELSE 0 END ) e la stessa somma con '02' per INSME FROM I_MaterialStock_2 WHERE Material = @iv_matnr AND Plant = @iv_werks; i valori '01' e '02' sono ipotesi da confermare sul sistema."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "FUGR ZNOVA_MM_UTIL (Z_NOVA_MM_MATNR_INPUT)",
+        "line": "15",
+        "check": "Usage of APIs",
+        "message": "Usage of transactional-consistent classic API",
+        "priority": 3,
+        "level": "B",
+        "quickFix": "no",
+        "code": "CALL FUNCTION 'CONVERSION_EXIT_MATN1_INPUT'",
+        "solution": "Livello B (API classica ammessa on-premise). Per il livello A serve un sostituto rilasciato della conversione MATN1, non letto: verificarlo su api.sap.com o nel Cloudification Repository; in mancanza, isolare la chiamata in un wrapper di livello B o ricostruire la conversione (zeri a sinistra e lunghezza) dopo conferma funzionale con chi usa gli scanner (ipotesi)."
+      },
+      {
+        "object": "FUGR ZNOVA_MM_UTIL (Z_NOVA_MM_MATNR_INPUT)",
+        "line": "27",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "level": "C",
+        "quickFix": "sì (quick fix ATC, non applicato)",
+        "code": "SELECT SINGLE matnr FROM mara INTO lv_matnr",
+        "solution": "SELECT SINGLE Product FROM I_PRODUCT WHERE Product = @lv_matnr INTO @lv_matnr; il quick fix ATC propone lo stesso successore."
+      },
+      {
+        "object": "FUGR ZNOVA_MM_UTIL (Z_NOVA_MM_PLANT_STOCK)",
+        "line": "14",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "level": "C",
+        "quickFix": "no",
+        "code": "FROM mard",
+        "solution": "SELECT con SUM( CASE WHEN InventoryStockType = '01' THEN MatlWrhsStkQtyInMatlBaseUnit ELSE 0 END ) e la stessa somma con '02' per INSME FROM I_MaterialStock_2 WHERE Material = @iv_matnr AND Plant = @iv_werks; i valori '01' e '02' sono ipotesi da confermare sul sistema."
+      }
+    ],
+    "sap": [
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "says": "Il controllo «Usage of APIs» usa la classificazione degli oggetti SAP: nessun finding = livello A, info = API classica (B), warning = C, error = D. Fonte: blog SAP del 26/08/2025 sulla governance Clean Core con ATC; il testo della nota non è stato letto (me.sap.com non accessibile).",
+        "why": "È la regola con cui i rilievi ATC di questa unità sono stati tradotti in livello di partenza; lo stato della nota sul sistema non è stato letto.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3578329 (API classiche, livello B)",
+        "says": "La guida DSAG indica il livello B per le tecnologie classiche (IDoc, ALV Grid, API classiche) con rimando alla nota 3578329; il testo della nota non è stato letto.",
+        "why": "Sostiene il livello B come ripiego ammesso on-premise per le API classiche usate o candidate in questa unità.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MARA",
+        "says": "MARA: C0=NOT_RELEASED, C1=NOT_TO_BE_RELEASED con successori I_PRODUCT, I_PRODUCTPROCUREMENT, I_PRODUCTQM, I_PRODUCTSALES, I_PRODUCTSTORAGE_2; C3=NOT_RELEASED. I_PRODUCT: C1=RELEASED.",
+        "why": "La lettura diretta di MARA è il rilievo ATC di livello C; la vista I_PRODUCT rilasciata la sostituisce (campi verificati nel sorgente della vista).",
+        "releaseState": "NOT_TO_BE_RELEASED",
+        "successor": "I_PRODUCT",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MARD",
+        "says": "MARD: C1=NOT_TO_BE_RELEASED con successore I_PRODUCTSTORAGELOCATIONBASIC (solo chiave, nessuna quantità). I_MATERIALSTOCK: C1=RELEASED (released A nel dato del ricercatore).",
+        "why": "Le quantità LABST e INSME non stanno in I_PRODUCTSTORAGELOCATIONBASIC: il successore per le quantità è I_MATERIALSTOCK.",
+        "releaseState": "NOT_TO_BE_RELEASED",
+        "successor": "I_MATERIALSTOCK (quantità); I_PRODUCTSTORAGELOCATIONBASIC (solo chiave)",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "Field Length Extension MATNR 18 → 40 caratteri (SAP Help 2025.002, help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html)",
+        "says": "«the field length of the MATNR field on the database has been extended from 18 to 40 characters» (Simplification List 2025, snippet). ID e nota del Simplification Item 2025 non verificati (PDF SIMPL_OP2025 non leggibile).",
+        "why": "I campi di 18 caratteri dell'unità troncano i numeri materiale lunghi: non è un rilievo ATC ma un rischio funzionale da trattare nello stesso intervento.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository, FUNC CONVERSION_EXIT_MATN1_INPUT (dataset on_premise)",
+        "says": "CONVERSION_EXIT_MATN1_INPUT: livello B, API classica, nessun successore indicato.",
+        "why": "È l'unico tocco SAP dell'unità senza sostituto: decide se l'unità arriva ad A o resta B.",
+        "releaseState": "API classica (B)",
+        "successor": "nessuno",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Cosa dice SAP: I_PRODUCT e I_MaterialStock_2 hanno C1=RELEASED sul sistema S4H; livello A solo se la conversione MATN1 ha un sostituto (da confermare)."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Stima dell'analisi: due funzioni e tre punti di accesso SAP; impegno medio (ipotesi qualitativa)."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Il sostituto della conversione MATN1 non è letto e il numero materiale di 18 caratteri tronca i valori lunghi: rischio medio nella stima dell'analisi."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Nessun chiamante statico: impatto limitato, ma chiamanti dinamici e RFC non visibili (ipotesi)."
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "Dipendenze: package ABAP Cloud di destinazione (decisione comune aperta) e sostituto MATN1 da verificare."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Cosa dice SAP: le viste rilasciate sono contratti stabili negli upgrade (C1=RELEASED)."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: costo medio, proporzionale all'impegno."
+          }
+        },
+        "why": "Riscrivere le due funzioni come metodi di una classe nel package ABAP Cloud di destinazione, con ABAP SQL su I_PRODUCT e I_MaterialStock_2 e il sostituto rilasciato della conversione MATN1 (da verificare)."
+      },
+      {
+        "option": "Sullo stack, livello B",
+        "kind": "ON_STACK",
+        "level": "B",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 3,
+            "source": "Cosa dice SAP: CONVERSION_EXIT_MATN1_INPUT è API classica B e MARA e MARD passano a viste rilasciate (C1): l'unità arriva a B."
+          },
+          "EFFORT": {
+            "score": 4,
+            "source": "Stima dell'analisi: cambiano solo le due letture; la conversione resta com'è."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Il numero materiale di 18 caratteri resta da trattare e i chiamanti non sono noti: rischio medio nella stima dell'analisi."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Nessun chiamante statico; interfaccia dei moduli invariata (ipotesi)."
+          },
+          "DEPENDENCIES": {
+            "score": 4,
+            "source": "Ipotesi: nessun sostituto della conversione da attendere."
+          },
+          "SUSTAINABILITY": {
+            "score": 3,
+            "source": "Ipotesi: l'API classica non ha garanzie di contratto negli upgrade (la guida DSAG indica A come preferito)."
+          },
+          "COST": {
+            "score": 4,
+            "source": "Ipotesi: costo inferiore al livello A."
+          }
+        },
+        "why": "Restare a livello B: isolare CONVERSION_EXIT_MATN1_INPUT (API classica B) in un wrapper e portare comunque MARA e MARD alle viste rilasciate."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Ipotesi: il livello A sarebbe misurato su BTP, ma nessun servizio rilasciato né destinazione è stato letto."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: nuovo progetto su SAP BTP con replica o API dei dati locali."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: consistenza e latenza dei dati locali S/4."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Ipotesi: cambia il canale di accesso per gli utenti."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Ipotesi: richiede subaccount BTP, destinazione e servizi rilasciati inesistenti in questa simulazione."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: disaccoppiato dagli upgrade S/4 se usa API rilasciate."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: licenze e operatività BTP in più."
+          }
+        },
+        "why": "Z_NOVA_MM_PLANT_STOCK legge MARD e Z_NOVA_MM_MATNR_INPUT legge MARA, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente letto."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Per ZNOVA_MM_UTIL: nessuna funzione SAP standard verificata che sostituisca Z_NOVA_MM_MATNR_INPUT (conversione dello scanner) e Z_NOVA_MM_PLANT_STOCK; «Stock - Multiple Materials» è documentata solo per la 2021 e la parità con la giacenza di stabilimento non è verificata."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "Per ZNOVA_MM_UTIL: z_NOVA_MM_MATNR_INPUT e Z_NOVA_MM_PLANT_STOCK sono logica dati richiamata da programmi, non un campo, una UI o un form di un'app standard: nessun punto di estensione Key User letto."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "Z_NOVA_MM_PLANT_STOCK legge MARD e Z_NOVA_MM_MATNR_INPUT legge MARA, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente letto."
+      },
+      {
+        "option": "Soluzione ibrida",
+        "why": "Z_NOVA_MM_UTIL non ha una parte da tenere on-stack e una da portare su BTP: due funzioni sugli stessi dati locali MARA e MARD."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Il wrapper serve solo per CONVERSION_EXIT_MATN1_INPUT se il sostituto non esiste; per MARA e MARD i successori I_PRODUCT e I_MaterialStock_2 sono rilasciati."
+      },
+      {
+        "option": "Livello B",
+        "why": "Livello B per Z_NOVA_MM_MATNR_INPUT: la conversione MATN1 è già API classica B; è il ripiego se il sostituto non esiste, ma non sistema le letture di MARA e MARD (livello C)."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso per ZNOVA_MM_UTIL: l'assenza di chiamanti statici è normale per questo perimetro, i chiamanti dinamici e RFC non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi."
+      }
+    ],
+    "decision": "Package ABAP Cloud di destinazione e language version (le unità che aspettano solo queste decisioni vanno in wave dopo di esse)",
+    "gaps": [
+      {
+        "what": "Sostituto rilasciato di CONVERSION_EXIT_MATN1_INPUT",
+        "handling": "Verificare in ADT o su api.sap.com una classe o un metodo rilasciato per la conversione del numero materiale; altrimenti wrapper di livello B per questa sola chiamata."
+      },
+      {
+        "what": "Valori di InventoryStockType per LABST e INSME",
+        "handling": "Leggere i valori ammessi dall'elemento in I_MaterialStock_2 in ADT e confrontare il risultato con MARD su un campione di materiali."
+      },
+      {
+        "what": "Interfaccia remote enabled e chiamanti esterni dei moduli",
+        "handling": "Controllare l'attributo remote enabled in ADT e i consumer RFC con Basis (SM59, log RFC)."
+      }
+    ],
+    "verified": [
+      "Sorgente dei due moduli letto per intero",
+      "Stato di rilascio di MARA, MARD e della funzione sul sistema S4H",
+      "Campi Product, Material, Plant e quantità nel sorgente delle viste I_PRODUCT e I_MaterialStock_2",
+      "Tre rilievi ATC Clean Core con riga e messaggio"
+    ],
+    "notVerified": [
+      {
+        "what": "Sostituto rilasciato della conversione MATN1",
+        "how": "Lettura di OMSL e prova di ALPHA = IN su un campione di codici"
+      },
+      {
+        "what": "Valori di InventoryStockType per libero utilizzo e controllo qualità",
+        "how": "Dominio dell'elemento in ADT e confronto con MARD"
+      },
+      {
+        "what": "Chiamanti dinamici e RFC",
+        "how": "Log RFC e SCMON/SUSG con Basis"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3578329 (API classiche, livello B)",
+        "ref": "Nota SAP 3578329 (API classiche, livello B)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "CR",
+        "title": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MARA",
+        "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MARA",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "CR",
+        "title": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MARD",
+        "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MARD",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "SIMPLIFICATION_ITEM",
+        "title": "Field Length Extension MATNR 18 → 40 caratteri (SAP Help 2025.002, help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html)",
+        "ref": "Field Length Extension MATNR 18 → 40 caratteri (SAP Help 2025.002, help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "CR",
+        "title": "Cloudification Repository, FUNC CONVERSION_EXIT_MATN1_INPUT (dataset on_premise)",
+        "ref": "Cloudification Repository, FUNC CONVERSION_EXIT_MATN1_INPUT (dataset on_premise)",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Codice e where-used",
+        "text": "Gruppo di funzioni ZNOVA_MM_UTIL, copia locale di 87 righe lette (include U01 e U02 compresi), due moduli funzione:\n- **Z_NOVA_MM_MATNR_INPUT** (IV_EXTERNAL CLIKE → EV_MATNR di tipo ZNOVA_MATNR18, eccezione NOT_FOUND): chiama CONVERSION_EXIT_MATN1_INPUT (r.15 del modulo), poi `SELECT SINGLE matnr FROM mara INTO lv_matnr WHERE matnr = lv_matnr` (r.27); NOT_FOUND se la conversione fallisce o il materiale non esiste. La variabile locale è di tipo MATNR (40 caratteri in S/4HANA 2025), l'uscita è di 18 caratteri.\n- **Z_NOVA_MM_PLANT_STOCK** (IV_MATNR, IV_WERKS → EV_LABST, EV_INSME): `SELECT SUM( labst ), SUM( insme ) FROM mard WHERE matnr = @iv_matnr AND werks = @iv_werks` (r.14 del modulo).\n\nTabelle lette: MARA, MARD; nessuna scritta. Chiamate: CONVERSION_EXIT_MATN1_INPUT. Dipendenze interne: DTEL ZNOVA_MATNR18 (unità ZNOVA_MATNR18, livello A, destinazione da confermare per il troncamento di 18 caratteri). Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici o RFC non sono visibili (il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi con nomi variabili: se includano questi moduli non è verificato) e se i moduli siano remote enabled non è dichiarato dal sorgente."
+      },
+      {
+        "title": "Ragionamento",
+        "text": "I fatti: tre rilievi Clean Core sulle due funzioni. Due sono letture di tabelle non rilasciate con successore CDS rilasciato (MARA → I_PRODUCT, MARD → I_MaterialStock_2) e valgono livello C; il terzo è la chiamata a CONVERSION_EXIT_MATN1_INPUT, API classica di livello B. Il livello di partenza è il peggiore dei tre: C. Le fonti: le due viste hanno C1 = RELEASED sul sistema e i campi usati (Product, Material, Plant, quantità) sono verificati nel sorgente delle viste; per la conversione MATN1 non c'è un sostituto letto. Il livello raggiungibile è A perché i due accessi in C hanno un successore rilasciato e, anche senza il sostituto della conversione, il codice si può riscrivere in una classe ABAP Cloud; la destinazione resta «da confermare» finché il sostituto della conversione non è letto (altrimenti il livello finale sarebbe B per quel punto). La strada è sullo stack perché i dati sono locali di S/4 e transazionali, senza requisito di utenti esterni o di ciclo di rilascio autonomo. Il passaggio da gruppo di funzioni a classe è necessario perché i moduli funzione non sono rilasciati per ABAP Cloud. Il rischio medio viene dal troncamento di 18 caratteri del numero materiale (MATNR è di 40 caratteri in S/4HANA 2025) e dai chiamanti non noti."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- Sostituto rilasciato della conversione MATN1: non letto; serve per confermare il livello A.\n- Valori di InventoryStockType per LABST e INSME: ipotesi; serve la lettura del dominio in ADT.\n- Interfaccia (remote enabled?) e chiamanti esterni o dinamici dei moduli: non verificati; servono log RFC e dati d'uso.\n- Nota SAP 3627152 sul sistema e ID del Simplification Item MATNR 40 per la 2025: non letti.\n- Comportamento con numeri materiale oltre 18 caratteri: non verificato."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Le due funzioni diventano metodi di una classe nel package ABAP Cloud: lettura da I_Product e I_MaterialStock_2, conversione MATN1 isolata in un wrapper.",
+    "package": {
+      "name": "ZNOVA_MM_CLD",
+      "languageVersion": "ABAP for Cloud Development",
+      "note": "Nome proposto; il package vero lo fissa la decisione D-ABAP-CLOUD-TARGET."
+    },
+    "ui": {
+      "today": "Nessuna interfaccia: gruppo di funzioni",
+      "technology": "NONE",
+      "why": "Logica dati senza schermata.",
+      "decision": "D-ABAP-CLOUD-TARGET"
+    },
+    "order": "1) wrapper MATN1 in package Standard ABAP; 2) classe ZCL_NOVA_MM_UTIL e test; 3) un trasporto con la classe; 4) chiamanti e ritiro dei moduli.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET",
+      "ZNOVA_MATNR18 (tipo ZNOVA_MATNR18 usato dal ritorno)"
+    ],
+    "prerequisites": [
+      "Package ABAP Cloud ZNOVA_MM_CLD (nome da decidere) con language version ABAP for Cloud Development",
+      "Sostituto rilasciato di CONVERSION_EXIT_MATN1_INPUT, oppure wrapper in un package Standard ABAP con contratto C1",
+      "Valori di InventoryStockType letti in ADT"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "title": "Modulo Z_NOVA_MM_MATNR_INPUT: metodo MATNR_INPUT con lettura da I_PRODUCT e conversione isolata in un wrapper",
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_MM_UTIL",
+            "what": "classe nel package ABAP Cloud con i metodi MATNR_INPUT e PLANT_STOCK al posto dei due moduli funzione"
+          },
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_MM_MATN1_WRAPPER",
+            "what": "wrapper in un package Standard ABAP che chiama CONVERSION_EXIT_MATN1_INPUT e lo espone come interfaccia rilasciata (contratto C1 per ABAP Cloud); si scarta se si trova un sostituto rilasciato"
+          }
+        ],
+        "objects": [
+          "FUGR ZNOVA_MM_UTIL"
+        ],
+        "places": [
+          {
+            "object": "FUGR ZNOVA_MM_UTIL",
+            "include": "LZNOVA_MM_UTILU01",
+            "block": "FUNCTION Z_NOVA_MM_MATNR_INPUT",
+            "lines": "48-67"
+          }
+        ],
+        "before": {
+          "object": "FUGR ZNOVA_MM_UTIL",
+          "lines": "48-64",
+          "code": "  CALL FUNCTION 'CONVERSION_EXIT_MATN1_INPUT'\n    EXPORTING\n      input        = iv_external\n    IMPORTING\n      output       = lv_matnr\n    EXCEPTIONS\n      length_error = 1\n      OTHERS       = 2.\n  IF sy-subrc <> 0.\n    RAISE not_found.\n  ENDIF.\n\n  SELECT SINGLE matnr FROM mara INTO lv_matnr\n    WHERE matnr = lv_matnr.\n  IF sy-subrc <> 0.\n    RAISE not_found.\n  ENDIF.",
+          "include": "LZNOVA_MM_UTILU01"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_UTIL",
+          "code": "CLASS zcl_nova_mm_util DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES ty_matnr TYPE c LENGTH 18.\n    CLASS-METHODS matnr_input\n      IMPORTING iv_external      TYPE clike\n      RETURNING VALUE(rv_matnr)  TYPE ty_matnr\n      RAISING   zcx_nova_mm_not_found.\nENDCLASS.\n\nCLASS zcl_nova_mm_util IMPLEMENTATION.\n  METHOD matnr_input.\n    \" conversione MATN1 isolata nel wrapper (successore rilasciato non letto)\n    DATA(lv_matnr) = zcl_nova_mm_matn1_wrapper=>to_internal( CONV #( iv_external ) ).\n    SELECT SINGLE Product FROM I_Product\n      WHERE Product = @lv_matnr\n      INTO @lv_matnr.\n    IF sy-subrc <> 0.\n      RAISE EXCEPTION NEW zcx_nova_mm_not_found( ).\n    ENDIF.\n    rv_matnr = lv_matnr.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "MARA-MATNR",
+            "to": "I_Product.Product",
+            "type": "MATNR CHAR 40 in S/4HANA 2025 -> CHAR 40; il parametro di uscita resta CHAR 18",
+            "note": "verificato; un numero lungo oltre 18 caratteri non entra nel ritorno: decidere se il ritorno passa a 40"
+          }
+        ],
+        "authorization": "Nessun AUTHORITY-CHECK nel modulo di oggi; la vista I_Product è letta senza controllo di accesso aggiuntivo: i chiamanti mantengono i loro controlli.",
+        "performance": "SELECT SINGLE sulla chiave Product: una lettura per chiamata, come oggi su MARA.",
+        "ui": {
+          "today": "Nessuna interfaccia: modulo funzione richiamato da altri programmi",
+          "technology": "NONE",
+          "why": "Il codice è logica dati senza schermata: non servono abap2UI5 né RAP.",
+          "decision": "D-ABAP-CLOUD-TARGET"
+        },
+        "callers": [
+          {
+            "caller": "Chiamanti dinamici o RFC dei moduli Z_NOVA_MM_MATNR_INPUT e Z_NOVA_MM_PLANT_STOCK",
+            "where": "nessun chiamante statico trovato dal where-used; consumer RFC non verificati",
+            "change": "se esistono, passano ai metodi della classe; altrimenti il modulo resta come involucro sottile che chiama la classe fino al ritiro"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "numero materiale esistente nel formato dello scanner",
+            "input": "IV_EXTERNAL = codice di 18 cifre di un materiale presente in MARA, test double di I_Product con quel codice",
+            "expected": "RV_MATNR uguale al numero interno convertito",
+            "compare": "esecuzione del modulo vecchio e del metodo nuovo sullo stesso elenco di 50 codici reali e confronto riga per riga"
+          },
+          {
+            "case": "numero materiale inesistente",
+            "input": "IV_EXTERNAL = codice non presente nella vista",
+            "expected": "eccezione ZCX_NOVA_MM_NOT_FOUND, come l'eccezione NOT_FOUND di oggi",
+            "compare": "stesso elenco di codici sbagliati sul vecchio e sul nuovo: stesso esito"
+          },
+          {
+            "case": "conversione non riuscita",
+            "input": "IV_EXTERNAL = valore con caratteri non ammessi dalla conversione",
+            "expected": "eccezione ZCX_NOVA_MM_NOT_FOUND",
+            "compare": "confronto con il ramo length_error/OTHERS del vecchio modulo"
+          },
+          {
+            "case": "conversione con ALPHA = IN",
+            "input": "IV_EXTERNAL = codice numerico con zeri iniziali di un materiale presente in MARA, test double di I_Product",
+            "expected": "RV_MATNR uguale a quello della conversione di oggi (formato con zeri iniziali)",
+            "compare": "confronto fra ALPHA = IN e CONVERSION_EXIT_MATN1_INPUT sullo stesso elenco di codici numerici"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE senza rilievi sul metodo MATNR_INPUT e test unitari verdi",
+        "risks": [
+          "il sostituto rilasciato della conversione MATN1 non è letto: finché non c'è il wrapper resta una API classica (livello B)",
+          "il ritorno di 18 caratteri taglia i numeri materiale lunghi di S/4HANA 2025"
+        ],
+        "effortLowPd": 0.75,
+        "effortHighPd": 1.5,
+        "effortWhy": "due istruzioni da riscrivere (CALL FUNCTION e SELECT SINGLE) in un modulo di venti righe, un wrapper nuovo per la conversione MATN1 e un test unitario con test double della vista"
+      },
+      {
+        "n": 2,
+        "title": "Modulo Z_NOVA_MM_PLANT_STOCK: metodo PLANT_STOCK con somma da I_MaterialStock_2",
+        "create": [],
+        "objects": [
+          "CLAS ZCL_NOVA_MM_UTIL"
+        ],
+        "places": [
+          {
+            "object": "FUGR ZNOVA_MM_UTIL",
+            "include": "LZNOVA_MM_UTILU02",
+            "block": "FUNCTION Z_NOVA_MM_PLANT_STOCK",
+            "lines": "82-86"
+          }
+        ],
+        "before": {
+          "object": "FUGR ZNOVA_MM_UTIL",
+          "lines": "82-86",
+          "code": "  SELECT SUM( labst ), SUM( insme )\n    FROM mard\n    WHERE matnr = @iv_matnr\n      AND werks = @iv_werks\n    INTO (@ev_labst, @ev_insme).",
+          "include": "LZNOVA_MM_UTILU02"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_UTIL",
+          "code": "CLASS-METHODS plant_stock\n  IMPORTING iv_matnr TYPE matnr\n            iv_werks TYPE werks_d\n  EXPORTING ev_labst TYPE labst\n            ev_insme TYPE insme.\n\nMETHOD plant_stock.\n  \" InventoryStockType: libero utilizzo / controllo qualità; valori da confermare (ipotesi: 01 e 02)\n  SELECT SUM( CASE WHEN InventoryStockType = '01' THEN MatlWrhsStkQtyInMatlBaseUnit ELSE 0 END ),\n         SUM( CASE WHEN InventoryStockType = '02' THEN MatlWrhsStkQtyInMatlBaseUnit ELSE 0 END )\n    FROM I_MaterialStock_2\n    WHERE Material = @iv_matnr\n      AND Plant = @iv_werks\n      AND InventorySpecialStockType = @space\n    INTO (@ev_labst, @ev_insme).\nENDMETHOD."
+        },
+        "fieldMap": [
+          {
+            "from": "MARD-MATNR",
+            "to": "I_MaterialStock_2.Material",
+            "type": "MATNR CHAR 40 = CHAR 40",
+            "note": "verificato"
+          },
+          {
+            "from": "MARD-WERKS",
+            "to": "I_MaterialStock_2.Plant",
+            "type": "CHAR 4 = CHAR 4",
+            "note": "verificato"
+          },
+          {
+            "from": "MARD-LABST",
+            "to": "I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit con InventoryStockType libero utilizzo",
+            "type": "QUAN 13,3 = QUAN 13,3",
+            "note": "elemento verificato; il valore del tipo stock è un'ipotesi"
+          },
+          {
+            "from": "MARD-INSME",
+            "to": "I_MaterialStock_2.MatlWrhsStkQtyInMatlBaseUnit con InventoryStockType controllo qualità",
+            "type": "QUAN 13,3 = QUAN 13,3",
+            "note": "elemento verificato; il valore del tipo stock è un'ipotesi"
+          }
+        ],
+        "authorization": "Nessun controllo oggi; la lettura di giacenze resta libera come nella SELECT su MARD, da confermare con chi usa il modulo.",
+        "performance": "Somma su un materiale e uno stabilimento: poche righe per chiave; la vista aggrega anche lotti e stock speciali, per questo il filtro sullo stock speciale vuoto.",
+        "ui": {
+          "today": "Nessuna interfaccia",
+          "technology": "NONE",
+          "why": "Il codice è logica dati richiamata da programmi.",
+          "decision": "D-ABAP-CLOUD-TARGET"
+        },
+        "callers": [
+          {
+            "caller": "Chiamanti non noti di Z_NOVA_MM_PLANT_STOCK",
+            "where": "nessun chiamante statico; RFC non verificato",
+            "change": "passare al metodo PLANT_STOCK o lasciare un involucro sottile sul modulo"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "materiale con stock libero e in controllo qualità",
+            "input": "test double di I_MaterialStock_2 con due righe dello stesso materiale e stabilimento 1000",
+            "expected": "EV_LABST e EV_INSME uguali alle somme dei due tipi stock",
+            "compare": "stessi materiali letti con il modulo vecchio su MARD e con il metodo nuovo: differenza zero"
+          },
+          {
+            "case": "materiale senza stock nello stabilimento",
+            "input": "test double senza righe per il materiale",
+            "expected": "EV_LABST e EV_INSME a 0",
+            "compare": "confronto con il vecchio modulo su un materiale senza giacenza"
+          },
+          {
+            "case": "materiale con stock speciale da fornitore",
+            "input": "riga con InventorySpecialStockType valorizzato",
+            "expected": "la quantità speciale non entra nelle somme",
+            "compare": "confronto con MARD, che non contiene stock speciali"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE senza rilievi, test unitari verdi e differenza zero su un campione di materiali reali",
+        "risks": [
+          "i valori di InventoryStockType non sono letti",
+          "la vista include stock speciali che MARD non ha: la somma può differire"
+        ],
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "una sola SELECT con due somme e il filtro per tipo stock, mappa di cinque campi, un test con test double e un confronto su campione di materiali"
+      },
+      {
+        "n": 3,
+        "kind": "ORGANISATIONAL",
+        "title": "Verifica dei chiamanti RFC e passaggio dei moduli alla classe",
+        "change": "Controllare con Basis il flag remote enabled dei due moduli e i consumer RFC; se ce ne sono, lasciare i moduli come involucri che chiamano ZCL_NOVA_MM_UTIL e ritirarli in un secondo momento; altrimenti cancellare i moduli dopo il trasporto della classe.",
+        "check": "Nessun consumer residuo del gruppo di funzioni ZNOVA_MM_UTIL nel log RFC e nel where-used",
+        "risks": [
+          "un chiamante RFC non visibile al where-used smette di funzionare"
+        ],
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "una verifica con Basis dei consumer RFC e l'adattamento dei chiamanti eventuali, senza codice nuovo",
+        "objects": []
+      }
+    ],
+    "tests": [
+      "Test unitari ABAP Unit della classe con CL_CDS_TEST_ENVIRONMENT per I_Product e I_MaterialStock_2",
+      "Confronto vecchio e nuovo su un campione di materiali di uno stabilimento reale"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a zero rilievi sul package ABAP Cloud",
+      "Sintassi corretta in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "Somme di LABST e INSME uguali a quelle di MARD sul campione"
+    ],
+    "effortLowPd": 1.5,
+    "effortHighPd": 3,
+    "effortWhy": "due moduli di circa quaranta righe in tutto, tre punti di accesso SAP, una classe nuova e un wrapper; il sostituto della conversione MATN1 non è letto",
+    "risks": [
+      {
+        "what": "il wrapper della conversione MATN1 tiene l'unità a livello B se non si trova un sostituto rilasciato",
+        "mitigation": "cercare il sostituto in ADT e su api.sap.com prima del passo 1; altrimenti dichiarare B come livello finale"
+      },
+      {
+        "what": "i chiamanti RFC non sono visibili al where-used",
+        "mitigation": "passo 3 con Basis sul log RFC"
+      }
+    ],
+    "openPoints": [
+      "Sostituto rilasciato di CONVERSION_EXIT_MATN1_INPUT: non letto",
+      "Valori di InventoryStockType per LABST e INSME: ipotesi 01 e 02",
+      "Il ritorno EV_MATNR di 18 caratteri taglia i numeri di 40: da decidere con ZNOVA_MATNR18",
+      "Il nome della classe di eccezione ZCX_NOVA_MM_NOT_FOUND è proposto, non esiste",
+      "Se la conversione OMSL è numerica con zeri iniziali, ALPHA = IN sostituisce il wrapper: da provare su un campione di codici",
+      "EV_MATNR: tipo di I_Product-Product (40 caratteri) se la decisione sul numero materiale sceglie l'allargamento"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Stato di rilascio delle viste CDS citate, letto sul sistema il 12/12/2026"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
+      }
+    ]
+  },
+  "review": {
+    "answer": "da confermare",
+    "levelAfter": "A",
+    "route": "adeguamento on-stack a livello A (invariata)",
+    "date": "12/12/2026",
+    "reason": "le letture di MARA e MARD hanno successori rilasciati con mappa verificata; resta il vuoto della conversione MATN1",
+    "toVerify": "Conversione del numero materiale senza successore rilasciato letto (nel codice ABAP Cloud ALPHA = IN copre solo il formato numerico con zeri iniziali, la conversione OMSL non è stata letta); valori di InventoryStockType per libero utilizzo e controllo qualità non letti; uscita di 18 caratteri da decidere con D-MATNR-40; accesso remoto ai moduli. Impegno da un quarto a mezza giornata persona, compreso nel passo 3.",
+    "planVerdict": "piano corretto"
+  }
+}

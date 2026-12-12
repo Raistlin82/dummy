@@ -1,0 +1,1053 @@
+{
+  "unit": "ZNOVA_SD_ORDER_UPLOAD",
+  "effortLowPd": 5,
+  "effortHighPd": 10,
+  "confidence": "bassa",
+  "effortWhy": "Report di 92 righe con BAPI_SALESORDER_CREATEFROMDAT2, caricamento del file con GUI_UPLOAD e lista WRITE: la creazione passa a EML su I_SalesOrderTP, la cui BDEF è letta e copre tutti i campi del file; restano la modalità di prova da rifare con ROLLBACK ENTITIES (la BAPI aveva TESTRUN, il business object no), la numerazione tardiva della posizione e il materiale di quaranta caratteri, il caricamento diventa una app; l'intervallo resta largo perché le restrizioni dinamiche si provano solo a runtime.",
+  "title": "Creazione ordini cliente dal file CSV dell'e-shop",
+  "functional": "Caricamento degli ordini dell'e-shop: legge un file CSV con cliente, materiale e quantità e crea un ordine cliente per riga. Parte in modalità test e crea ordini veri solo se l'utente disattiva il flag.",
+  "technical": "Report ZNOVA_SD_ORDER_UPLOAD. Carica il file dal PC con GUI_UPLOAD, divide le righe e per ognuna chiama la BAPI di creazione ordine con testata, posizione, partner e schedulazione, poi il commit se non è in test. Nessun accesso diretto alle tabelle; i messaggi di ritorno della BAPI non sono controllati. Nessun chiamante statico; il driver di test lo richiama senza parametri. Area funzionale: Vendite e distribuzione.",
+  "asIs": {
+    "why": "Il livello misurato dall'ATC è B perché usa due API classiche: GUI_UPLOAD e la BAPI di creazione ordine. Per la BAPI le fonti sono in conflitto: l'ATC dice B, il repository dice C.",
+    "findings": [
+      "GUI_UPLOAD (riga 35): API classica senza successore, livello B.",
+      "BAPI_SALESORDER_CREATEFROMDAT2 (riga 75): API classica con successore I_SalesOrderTP; conflitto fra ATC (B) e repository (C)."
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, con il business object rilasciato I_SalesOrderTP e una nuova schermata di upload.",
+    "how": "La BAPI diventa MODIFY ENTITIES su I_SalesOrderTP con gestione di failed e reported; GUI_UPLOAD è sostituita dal caricamento della nuova interfaccia.",
+    "when": "Dopo la decisione sul canale del file e la prova della simulazione, e dopo le decisioni comuni sulle scritture, sulla interfaccia dei report e sul package ABAP Cloud. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Lunghezza del numero materiale e della chiave documento» e va in una wave dopo di esse.",
+    "priority": "media",
+    "prerequisites": [
+      "Decisione sul canale del file e prova della simulazione con ROLLBACK ENTITIES",
+      "Decisione comune sulle scritture dirette sui dati SAP",
+      "Decisione sul modo in cui l'e-shop consegna il file",
+      "Package ABAP Cloud di destinazione approvato"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "applicable": true,
+      "summary": "Creazione ordini con EML su I_SalesOrderTP e nuova schermata di upload al posto di GUI_UPLOAD.",
+      "pros": [
+        "Il business object I_SalesOrderTP è il successore indicato da API_STATE e dal dataset",
+        "Si può controllare finalmente l'esito di ogni ordine con failed e reported"
+      ],
+      "cons": [
+        "La BDEF è letta ma le restrizioni dinamiche (features: instance) e la simulazione si provano solo a runtime",
+        "Il caricamento del file dal PC va riprogettato"
+      ],
+      "effort": "alto",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "I_SalesOrderTP è un business object rilasciato (BDEF C0 e C1 RELEASED, area SD-SLS-API) e successore indicato da API_STATE e dataset: la BDEF di base letta nella revisione copre tutti i campi del file, quindi ZNOVA_SD_ORDER_UPLOAD non userebbe più API classiche."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Impegno alto (estimate): riscrittura della creazione ordine con EML e gestione di failed e reported, simulazione con ROLLBACK ENTITIES al posto di TESTRUN, nuovo modo di caricare il file, test di creazione ordini e conversione del materiale di quaranta caratteri."
+        },
+        "RISK": {
+          "score": 3,
+          "source": "Rischio medio (estimate): campi coperti e verificati nella BDEF, ma la simulazione non ha un parametro di test e le restrizioni dinamiche si provano a runtime; ZNOVA_SD_ORDER_UPLOAD scrive ordini veri, ma ha già la modalità test di default e la nuova versione può ripeterla."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Ipotesi: gli ordini dell'e-shop si creano come oggi; cambia solo il caricamento del file, da concordare con chi lo prepara."
+        },
+        "DEPENDENCIES": {
+          "score": 2,
+          "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta); in più dipende dalla decisione comune sulle scritture dirette sui dati SAP (aperta), dalla lettura della BDEF e dal modo in cui l'e-shop consegna il file."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Le viste I_SALESORDERTP sono rilasciate (stato C1 RELEASED letto sul sistema, 12/12/2026): contratto stabile negli upgrade, a differenza delle tabelle non rilasciate che il codice legge oggi."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: il costo segue l'impegno alto stimato; nessun dato di costo è stato letto."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "ZNOVA_SD_ORDER_UPLOAD: ZNOVA_SD_ORDER_UPLOAD crea ordini cliente nei dati locali di S/4 con consistenza locale (stesso commit dell'ordine); l'unica ragione esterna è l'e-shop, che oggi consegna un file e non un servizio. Un'estensione su SAP BTP (ambiente ABAP o CAP su Cloud Foundry o Kyma) richiederebbe servizi rilasciati e una destinazione verso S/4 che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Ipotesi: un'app su BTP ABAP Environment sarebbe ABAP Cloud; non c'è un requisito che la imponga per ZNOVA_SD_ORDER_UPLOAD."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: servono progetto su BTP, destinazione verso S/4 ed esposizione dei dati con servizi rilasciati; ZNOVA_SD_ORDER_UPLOAD crea ordini cliente nei dati locali di S/4 con consistenza locale (stesso commit dell'ordine); l'unica ragione esterna è l'e-shop, che oggi consegna un file e non un servizio."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: un salto di piattaforma per ZNOVA_SD_ORDER_UPLOAD aggiunge consistenza fra sistemi e autorizzazioni da replicare."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: ZNOVA_SD_ORDER_UPLOAD oggi gira dentro S/4 e un'app esterna cambia accesso e utenza per chi la usa; nessun requisito di utenti non SAP letto."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Fatto: in questa simulazione non esistono sottoscrizione BTP, destinazione né servizi rilasciati di esposizione dei dati di ZNOVA_SD_ORDER_UPLOAD."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: i servizi rilasciati sono stabili, ma l'integrazione aggiunge un punto da mantenere ad ogni upgrade."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: piattaforma, connettività e sviluppo separati; nessun dato di costo letto."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Per ZNOVA_SD_ORDER_UPLOAD il ricercatore non ha confermato alcuna app o funzione standard che crei ordini da un file CSV dell'e-shop con parità verificata (il ritorno allo standard non si scrive: «non verificato»); la creazione ordini resta una funzione dell'e-shop e del business object I_SalesOrderTP."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZNOVA_SD_ORDER_UPLOAD: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026 non cita fonte né strumento), una sola versione di setup (KEY2_ADMIN, 2026-11-20), e l'assenza di chiamanti statici è normale per un report lanciato a mano o da job. Il driver di test ZCL_NOVA_USAGE_DRIVER lo richiama dinamicamente (plan(), r.92): il where-used statico non vede quel richiamo. Candidato alla verifica del programma di decommissioning, senza punteggio."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Il business object rilasciato I_SalesOrderTP è il successore concordato da due fonti e la sua BDEF, letta nella revisione, copre tutti i campi del file: porta ZNOVA_SD_ORDER_UPLOAD al livello A; il livello B non è dimostrato per il conflitto sulla BAPI. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Lunghezza del numero materiale e della chiave documento» e va in una wave dopo di esse."
+  },
+  "firstVsSecond": "Il livello B con wrapper delle API classiche perderebbe: la BAPI di creazione ordine ha livelli in conflitto (ATC B, repository C), quindi il B non è dimostrato, mentre I_SalesOrderTP è indicato come successore da API_STATE e dataset; il side-by-side su SAP BTP perderebbe perché la creazione ordine deve restare nel commit locale di S/4.",
+  "reversal": "Se un controllo dinamico del business object blocca un campo di testata, posizione, partner o schedulazione, o se il repository della release esatta conferma la BAPI a livello B senza conflitto, il livello B con wrapper diventa la strada più economica.",
+  "reasoning": "Il successore rilasciato esiste e le fonti concordano su di esso; la revisione ha letto la BDEF di I_SalesOrderTP: tutti i campi del file sono creabili, SalesOrderItem è di sola lettura (numerazione tardiva) e non esiste un parametro di prova. Restano da decidere il canale del file e da provare a runtime la simulazione, quindi il livello A è da confermare.",
+  "sap": [
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API_STATE, FUNC BAPI_SALESORDER_CREATEFROMDAT2 (S4H e dataset, 12/12/2026)",
+      "releaseState": "API_STATE: C0 RELEASED, C1 NOT_TO_BE_RELEASED; dataset: C notToBeReleased; ATC: B (conflitto)",
+      "successor": "I_SALESORDERTP (BDEF, A)",
+      "says": "Il successore indicato dalle due fonti è il business object I_SALESORDERTP; i livelli della BAPI divergono (B per l'ATC, C per il dataset, C0 rilasciata per API_STATE).",
+      "why": "Conflitto non risolto senza il repository della release esatta: nessun livello scelto in silenzio; sul successore le fonti concordano.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "API_HUB",
+      "ref": "BDEF I_SALESORDERTP (Cloudification Repository, area SD-SLS-API, sesta tornata, 12/12/2026)",
+      "releaseState": "released A",
+      "successor": "",
+      "says": "Business object ordine cliente rilasciato; il tool non espone le BDEF: campi e azioni NON letti.",
+      "why": "È il bersaglio della scrittura rilasciata; la copertura di BAPISDHD1, BAPISDITM, BAPIPARNR, BAPISCHDL è verificata nella BDEF di base letta nella revisione.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API_STATE, FUNC GUI_UPLOAD (S4H e dataset, 12/12/2026)",
+      "releaseState": "C0 e C1 NOT_RELEASED; dataset: B classicAPI",
+      "successor": "",
+      "says": "GUI_UPLOAD è una API classica di livello B, senza successore rilasciato.",
+      "why": "Il caricamento del file dal PC non è disponibile in ABAP Cloud: la schermata di upload va riprogettata.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API_STATE, FUNC BAPI_TRANSACTION_COMMIT (12/12/2026)",
+      "releaseState": "C0 NOT_RELEASED; C1 RELEASED; dataset: A released",
+      "successor": "",
+      "says": "La BAPI di commit è released A; BAPIRET2 è C1 RELEASED.",
+      "why": "Mostra che il commit della BAPI non è di per sé un ostacolo; il problema resta la BAPI di creazione.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Field length extension MATNR 18 → 40 caratteri (Simplification List 2025, snippet; SAP Help 2025.002 https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Il campo MATNR sul database è esteso dai diciotto caratteri originari fino a quaranta.",
+      "why": "Il file dell'e-shop e il tipo ty_line usano un materiale di 18 caratteri: va verificato che l'e-shop non usi codici più lunghi.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "releaseState": "n/a",
+      "successor": "Fiori app (RAP), application job",
+      "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori su RAP e application job. Livello B = tecnologie classiche (IDoc, ALV Grid), nota 3578329.",
+      "why": "Dice quale interfaccia sostituisce un report classico con WRITE, ALV o dynpro per arrivare al livello A.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 (https://github.com/abap2UI5/abap2UI5)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Build UI5 Apps Purely in ABAP, senza JavaScript, OData o RAP; licenza MIT; CI su Standard ABAP e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP.",
+      "why": "Alternativa di interfaccia per un report interno piccolo; compatibilità con SAP_BASIS 816 e ramo del frontend Z2UI5 già presente sul sistema non verificati; il livello lo misura l'ATC sul codice dell'app, il framework non lo alza.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abapGit issue 7479 (https://github.com/abapGit/abapGit/issues/7479, 16/12/2025)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+      "why": "Vincolo sull'installazione di abap2UI5 (abapGit non è disponibile su S4H: servizio ICF non attivo).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Testo non letto (me.sap.com non accessibile); blog SAP del 26/08/2025: il check «Usage of APIs» usa la classificazione degli oggetti SAP; nessun finding = A, info = classic API B, warning = C, error = D.",
+      "why": "Regola con cui l'ATC misura il livello di partenza; stato della nota sul sistema non letto.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3578329 (classic API, livello B)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Testo non letto; la guida DSAG la cita per il livello B (tecnologie classiche).",
+      "why": "Giustifica il livello B come ripiego on-premise.",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Restrizioni dinamiche (features: instance) e simulazione con ROLLBACK ENTITIES di I_SalesOrderTP da provare a runtime.",
+    "Conflitto sul livello della BAPI non risolto.",
+    "Modo in cui l'e-shop consegna il file non verificato."
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "PROG ZNOVA_SD_ORDER_UPLOAD. Carica un file CSV con GUI_UPLOAD (cliente;materiale;quantità), divide le righe e per ognuna chiama BAPI_SALESORDER_CREATEFROMDAT2 (strutture BAPISDHD1, BAPISDITM, BAPIPARNR, BAPISCHDL e tabella BAPIRET2 non controllata), con BAPI_TRANSACTION_COMMIT quando non è in modalità test. Nessuna lettura o scrittura diretta di tabelle; interfaccia con schermata di selezione e WRITE.",
+      "lines": 92,
+      "callers": [
+        "where-used statico (SAPNavigate references, 12/12/2026): nessun riferimento esterno, nessun chiamante fuori dai package ZNOVA*",
+        "ZCL_NOVA_USAGE_DRIVER (package ZNOVA_TOOLS, metodo plan(), r.92, passo SD di tipo PROG, senza parametri: chiamata dinamica, generatore di uso di test, non un segnale d'uso di business)"
+      ]
+    },
+    "uses": [
+      {
+        "object": "FUNC BAPI_SALESORDER_CREATEFROMDAT2",
+        "kind": "FUNC",
+        "how": "Creazione di un ordine cliente per riga del file, con testrun e COMMIT esplicito",
+        "releaseState": "CONFLITTO: ATC = livello B («Usage of classic API (successor available)», prio 3); API_STATE sistema C0 RELEASED e C1 NOT_TO_BE_RELEASED con successore I_SALESORDERTP; dataset (proxy) livello C notToBeReleased con successore I_SALESORDERTP (A)",
+        "successor": "BDEF I_SALESORDERTP (released A) con MODIFY ENTITIES CREATE",
+        "source": "ATC del 12/12/2026, API_STATE sul sistema S4H e Cloudification Repository (proxy), 12/12/2026",
+        "note": "Due fonti, due livelli: nessun livello scelto in silenzio; il registro riporta B perché è la misura ATC sul sistema."
+      },
+      {
+        "object": "FUNC GUI_UPLOAD",
+        "kind": "FUNC",
+        "how": "Caricamento del file CSV dal PC dell'utente (filetype ASC)",
+        "releaseState": "API classica (C0 e C1 NOT_RELEASED sul sistema; dataset: livello B classicAPI)",
+        "successor": "nessun successore rilasciato letto: caricamento da una interfaccia nuova",
+        "source": "API_STATE sul sistema S4H e Cloudification Repository, 12/12/2026",
+        "note": "Accesso al file system del frontend non disponibile in ABAP Cloud (DSAG: il report non fa parte di ABAP Cloud)."
+      },
+      {
+        "object": "FUNC BAPI_TRANSACTION_COMMIT",
+        "kind": "FUNC",
+        "how": "COMMIT dopo la creazione dell'ordine quando non è in test",
+        "releaseState": "C0 NOT_RELEASED; C1 RELEASED (sistema); dataset: A released",
+        "successor": "con EML il commit è gestito dal framework RAP (COMMIT ENTITIES)",
+        "source": "API_STATE sul sistema S4H e Cloudification Repository, 12/12/2026",
+        "note": ""
+      },
+      {
+        "object": "TABL BAPISDHD1, BAPISDITM, BAPIPARNR, BAPISCHDL",
+        "kind": "TABL",
+        "how": "Strutture dei parametri della BAPI (testata, posizioni, partner, schedulazioni)",
+        "releaseState": "NOT_RELEASED (C0, C1); non presenti nel dataset",
+        "successor": "strutture della BDEF I_SALESORDERTP (campi letti nella revisione)",
+        "source": "API_STATE sul sistema S4H, 12/12/2026",
+        "note": ""
+      },
+      {
+        "object": "TABL BAPIRET2",
+        "kind": "TABL",
+        "how": "Tabella dei messaggi di ritorno della BAPI (non controllata nel codice)",
+        "releaseState": "C0 NOT_RELEASED; C1 RELEASED (sistema); dataset: A released",
+        "successor": "failed e reported dell'EML",
+        "source": "API_STATE sul sistema S4H e Cloudification Repository, 12/12/2026",
+        "note": ""
+      }
+    ],
+    "replacements": [
+      {
+        "from": "FUNC BAPI_SALESORDER_CREATEFROMDAT2",
+        "to": "MODIFY ENTITIES OF I_SALESORDERTP CREATE (con COMMIT ENTITIES)",
+        "toKind": "RAP business object + EML",
+        "releaseState": "released A (dataset, area SD-SLS-API)",
+        "source": "API_STATE sul sistema S4H e Cloudification Repository, 12/12/2026",
+        "note": "Campi della BDEF di base letti nella revisione: testata, posizioni, partner e schedulazioni sono creabili (SalesOrderType obbligatorio in creazione, SalesOrderItem di sola lettura con numerazione tardiva); nessun parametro di prova."
+      },
+      {
+        "from": "FUNC GUI_UPLOAD",
+        "to": "caricamento dalla nuova interfaccia (abap2UI5: schermata di upload) o file consegnato in una cartella applicativa",
+        "toKind": "UI nuova",
+        "releaseState": "successore non rilasciato letto",
+        "source": "DSAG ABAP Guide, 12/12/2026",
+        "note": "Come si porta il file senza GUI_UPLOAD è da progettare; abap2UI5 solo per la schermata di upload (decisione comune sui report)."
+      },
+      {
+        "from": "FUNC BAPI_TRANSACTION_COMMIT",
+        "to": "COMMIT ENTITIES (EML)",
+        "toKind": "istruzione EML",
+        "releaseState": "pratica RAP (COMMIT ENTITIES), non letta come oggetto",
+        "source": "conoscenza del modello RAP; letta la BDEF di I_SalesOrderTP nella revisione",
+        "note": "Va confermato nella documentazione ABAP al momento dell'implementazione."
+      }
+    ],
+    "technique": [
+      "Sullo stack al livello A: scrittura con EML sul business object rilasciato I_SALESORDERTP al posto di BAPI_SALESORDER_CREATEFROMDAT2; gestione di failed e reported al posto del controllo di RETURN (oggi assente).",
+      "Il file: GUI_UPLOAD non è rilasciata; la schermata di upload passa a una interfaccia nuova (abap2UI5 per la sola schermata) oppure il file arriva dall'e-shop in una cartella applicativa letta da un job (da progettare).",
+      "Ripiego: livello B con le API classiche BAPI e GUI_UPLOAD (ammesse on-premise) in un wrapper isolato, solo se la BAPI è B senza conflitto (oggi in conflitto)."
+    ],
+    "fieldMap": [
+      {
+        "from": "BAPISDHD1-DOC_TYPE",
+        "to": "I_SalesOrderTP.SalesOrderType (obbligatorio in creazione, di sola lettura in modifica)",
+        "type": "tipo non letto",
+        "note": "verificato nella BDEF di base letta nella revisione"
+      },
+      {
+        "from": "BAPISDHD1-SALES_ORG",
+        "to": "I_SalesOrderTP.SalesOrganization (features: instance)",
+        "type": "tipo non letto",
+        "note": "verificato nella BDEF di base letta nella revisione"
+      },
+      {
+        "from": "BAPISDHD1-DISTR_CHAN",
+        "to": "I_SalesOrderTP.DistributionChannel (features: instance)",
+        "type": "tipo non letto",
+        "note": "verificato nella BDEF di base letta nella revisione"
+      },
+      {
+        "from": "BAPISDHD1-DIVISION",
+        "to": "I_SalesOrderTP.OrganizationDivision (features: instance)",
+        "type": "tipo non letto",
+        "note": "verificato nella BDEF di base letta nella revisione"
+      },
+      {
+        "from": "BAPISDITM-ITM_NUMBER",
+        "to": "I_SalesOrderItemTP.SalesOrderItem (di sola lettura: numerazione tardiva, la posizione si identifica con %cid)",
+        "type": "tipo non letto",
+        "note": "verificato: oggi la posizione è fissa 000010, con il business object il numero lo assegna il framework"
+      },
+      {
+        "from": "BAPISDITM-MATERIAL",
+        "to": "I_SalesOrderItemTP.Product (MATNR di quaranta caratteri)",
+        "type": "MATNR 40 caratteri in S/4HANA 2025; il campo del file è C(18)",
+        "note": "verificato; il file ha materiale a 18 caratteri contro Product di quaranta caratteri: D-MATNR-40"
+      },
+      {
+        "from": "BAPISCHDL-REQ_QTY",
+        "to": "I_SalesOrderItemTP.RequestedQuantity con RequestedQuantityUnit, oppure ScheduleLineOrderQuantity nella schedulazione",
+        "type": "quantità; il file ha C(13)",
+        "note": "verificato; la conversione da testo va provata con quantità decimali"
+      },
+      {
+        "from": "BAPIPARNR-PARTN_ROLE",
+        "to": "ruolo AG (cliente) implicito in SoldToParty, oppure _Partner con PartnerFunction",
+        "type": "tipo non letto",
+        "note": "verificato: il committente è un campo di testata"
+      },
+      {
+        "from": "BAPIPARNR-PARTN_NUMB",
+        "to": "I_SalesOrderTP.SoldToParty, oppure _Partner con Customer",
+        "type": "KUNNR 10 caratteri; il file ha C(10)",
+        "note": "verificato; ALPHA = IN sul numero cliente del file"
+      },
+      {
+        "from": "TESTRUN",
+        "to": "nessun parametro: simulazione con MODIFY senza COMMIT e ROLLBACK ENTITIES",
+        "type": "CHAR 1 → —",
+        "note": "vuoto reale: nessun test run nel business object; da provare a runtime"
+      },
+      {
+        "from": "BAPI_TRANSACTION_COMMIT",
+        "to": "COMMIT ENTITIES",
+        "type": "istruzione",
+        "note": "pratica RAP: il commit lo gestisce il framework"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Usage of classic API",
+        "priority": 3,
+        "count": 1,
+        "quickFix": "Nessun quick fix",
+        "solution": "GUI_UPLOAD sostituita dal caricamento dalla nuova interfaccia."
+      },
+      {
+        "check": "Usage of APIs",
+        "message": "Usage of classic API (successor available)",
+        "priority": 3,
+        "count": 1,
+        "quickFix": "Nessun quick fix",
+        "solution": "BAPI_SALESORDER_CREATEFROMDAT2 sostituita da MODIFY ENTITIES OF I_SALESORDERTP."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_SD_ORDER_UPLOAD",
+        "line": "35",
+        "check": "Usage of APIs",
+        "message": "Usage of classic API",
+        "priority": 3,
+        "quickFix": "no",
+        "solution": "CALL FUNCTION GUI_UPLOAD sostituita dalla schermata di upload della nuova interfaccia (abap2UI5), che consegna il contenuto del file come testo al codice; per il livello B resta ammessa."
+      },
+      {
+        "object": "PROG ZNOVA_SD_ORDER_UPLOAD",
+        "line": "75",
+        "check": "Usage of APIs",
+        "message": "Usage of classic API (successor available)",
+        "priority": 3,
+        "quickFix": "no",
+        "solution": "Sostituire CALL FUNCTION BAPI_SALESORDER_CREATEFROMDAT2 con MODIFY ENTITIES OF I_SalesOrderTP ENTITY SalesOrder CREATE FIELDS (SalesOrderType, SalesOrganization, DistributionChannel, OrganizationDivision, SoldToParty) WITH ... CREATE BY _Item FIELDS (Product, RequestedQuantity) WITH ..., con %cid per testata e posizione, FAILED e REPORTED controllati, poi COMMIT ENTITIES solo fuori dalla simulazione; la modalità test diventa una esecuzione senza COMMIT con ROLLBACK ENTITIES."
+      }
+    ],
+    "sap": [
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API_STATE, FUNC BAPI_SALESORDER_CREATEFROMDAT2 (S4H e dataset, 12/12/2026)",
+        "releaseState": "API_STATE: C0 RELEASED, C1 NOT_TO_BE_RELEASED; dataset: C notToBeReleased; ATC: B (conflitto)",
+        "successor": "I_SALESORDERTP (BDEF, A)",
+        "says": "Il successore indicato dalle due fonti è il business object I_SALESORDERTP; i livelli della BAPI divergono (B per l'ATC, C per il dataset, C0 rilasciata per API_STATE).",
+        "why": "Conflitto non risolto senza il repository della release esatta: nessun livello scelto in silenzio; sul successore le fonti concordano.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "BDEF I_SALESORDERTP (Cloudification Repository, area SD-SLS-API, sesta tornata, 12/12/2026)",
+        "releaseState": "released A",
+        "successor": "",
+        "says": "Business object ordine cliente rilasciato; il tool non espone le BDEF: campi e azioni NON letti.",
+        "why": "È il bersaglio della scrittura rilasciata; la copertura di BAPISDHD1, BAPISDITM, BAPIPARNR, BAPISCHDL è verificata nella BDEF di base letta nella revisione.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API_STATE, FUNC GUI_UPLOAD (S4H e dataset, 12/12/2026)",
+        "releaseState": "C0 e C1 NOT_RELEASED; dataset: B classicAPI",
+        "successor": "",
+        "says": "GUI_UPLOAD è una API classica di livello B, senza successore rilasciato.",
+        "why": "Il caricamento del file dal PC non è disponibile in ABAP Cloud: la schermata di upload va riprogettata.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API_STATE, FUNC BAPI_TRANSACTION_COMMIT (12/12/2026)",
+        "releaseState": "C0 NOT_RELEASED; C1 RELEASED; dataset: A released",
+        "successor": "",
+        "says": "La BAPI di commit è released A; BAPIRET2 è C1 RELEASED.",
+        "why": "Mostra che il commit della BAPI non è di per sé un ostacolo; il problema resta la BAPI di creazione.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "Field length extension MATNR 18 → 40 caratteri (Simplification List 2025, snippet; SAP Help 2025.002 https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Il campo MATNR sul database è esteso dai diciotto caratteri originari fino a quaranta.",
+        "why": "Il file dell'e-shop e il tipo ty_line usano un materiale di 18 caratteri: va verificato che l'e-shop non usi codici più lunghi.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "releaseState": "n/a",
+        "successor": "Fiori app (RAP), application job",
+        "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori su RAP e application job. Livello B = tecnologie classiche (IDoc, ALV Grid), nota 3578329.",
+        "why": "Dice quale interfaccia sostituisce un report classico con WRITE, ALV o dynpro per arrivare al livello A.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abap2UI5 (https://github.com/abap2UI5/abap2UI5)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Build UI5 Apps Purely in ABAP, senza JavaScript, OData o RAP; licenza MIT; CI su Standard ABAP e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP.",
+        "why": "Alternativa di interfaccia per un report interno piccolo; compatibilità con SAP_BASIS 816 e ramo del frontend Z2UI5 già presente sul sistema non verificati; il livello lo misura l'ATC sul codice dell'app, il framework non lo alza.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abapGit issue 7479 (https://github.com/abapGit/abapGit/issues/7479, 16/12/2025)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+        "why": "Vincolo sull'installazione di abap2UI5 (abapGit non è disponibile su S4H: servizio ICF non attivo).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Testo non letto (me.sap.com non accessibile); blog SAP del 26/08/2025: il check «Usage of APIs» usa la classificazione degli oggetti SAP; nessun finding = A, info = classic API B, warning = C, error = D.",
+        "why": "Regola con cui l'ATC misura il livello di partenza; stato della nota sul sistema non letto.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3578329 (classic API, livello B)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Testo non letto; la guida DSAG la cita per il livello B (tecnologie classiche).",
+        "why": "Giustifica il livello B come ripiego on-premise.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A: EML su I_SalesOrderTP e nuovo caricamento del file",
+        "kind": "ON_STACK",
+        "level": "A",
+        "total": 65,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "I_SalesOrderTP è un business object rilasciato (BDEF C0 e C1 RELEASED, area SD-SLS-API) e successore indicato da API_STATE e dataset: la BDEF di base letta nella revisione copre tutti i campi del file, quindi ZNOVA_SD_ORDER_UPLOAD non userebbe più API classiche."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Impegno alto (estimate): riscrittura della creazione ordine con EML e gestione di failed e reported, simulazione con ROLLBACK ENTITIES al posto di TESTRUN, nuovo modo di caricare il file, test di creazione ordini e conversione del materiale di quaranta caratteri."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Rischio medio (estimate): campi coperti e verificati nella BDEF, ma la simulazione non ha un parametro di test e le restrizioni dinamiche si provano a runtime; ZNOVA_SD_ORDER_UPLOAD scrive ordini veri, ma ha già la modalità test di default e la nuova versione può ripeterla."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Ipotesi: gli ordini dell'e-shop si creano come oggi; cambia solo il caricamento del file, da concordare con chi lo prepara."
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta); in più dipende dalla decisione comune sulle scritture dirette sui dati SAP (aperta), dalla lettura della BDEF e dal modo in cui l'e-shop consegna il file."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Le viste I_SALESORDERTP sono rilasciate (stato C1 RELEASED letto sul sistema, 12/12/2026): contratto stabile negli upgrade, a differenza delle tabelle non rilasciate che il codice legge oggi."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: il costo segue l'impegno alto stimato; nessun dato di costo è stato letto."
+          }
+        },
+        "why": "La BAPI di creazione ordine diventa MODIFY ENTITIES su I_SALESORDERTP con COMMIT ENTITIES; la schermata di upload e GUI_UPLOAD si sostituiscono con una interfaccia nuova (abap2UI5) per il caricamento del file."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "total": 52,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Ipotesi: un'app su BTP ABAP Environment sarebbe ABAP Cloud; non c'è un requisito che la imponga per ZNOVA_SD_ORDER_UPLOAD."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: servono progetto su BTP, destinazione verso S/4 ed esposizione dei dati con servizi rilasciati; ZNOVA_SD_ORDER_UPLOAD crea ordini cliente nei dati locali di S/4 con consistenza locale (stesso commit dell'ordine); l'unica ragione esterna è l'e-shop, che oggi consegna un file e non un servizio."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: un salto di piattaforma per ZNOVA_SD_ORDER_UPLOAD aggiunge consistenza fra sistemi e autorizzazioni da replicare."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Ipotesi: ZNOVA_SD_ORDER_UPLOAD oggi gira dentro S/4 e un'app esterna cambia accesso e utenza per chi la usa; nessun requisito di utenti non SAP letto."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Fatto: in questa simulazione non esistono sottoscrizione BTP, destinazione né servizi rilasciati di esposizione dei dati di ZNOVA_SD_ORDER_UPLOAD."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: i servizi rilasciati sono stabili, ma l'integrazione aggiunge un punto da mantenere ad ogni upgrade."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: piattaforma, connettività e sviluppo separati; nessun dato di costo letto."
+          }
+        },
+        "why": "Estensione separata su SAP BTP (ambiente ABAP o CAP) che rilegge i dati di ZNOVA_SD_ORDER_UPLOAD da S/4 tramite API rilasciate."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Per ZNOVA_SD_ORDER_UPLOAD il ricercatore non ha confermato alcuna app o funzione standard che crei ordini da un file CSV dell'e-shop con parità verificata (il ritorno allo standard non si scrive: «non verificato»); la creazione ordini resta una funzione dell'e-shop e del business object I_SalesOrderTP."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "Non applicabile a ZNOVA_SD_ORDER_UPLOAD: non è un'estensione di campo, UI o form di un'app standard ma logica di scrittura di ordini e caricamento file; nessun punto di estensione Key User letto per BAPI_SALESORDER_CREATEFROMDAT2."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "ZNOVA_SD_ORDER_UPLOAD: ZNOVA_SD_ORDER_UPLOAD crea ordini cliente nei dati locali di S/4 con consistenza locale (stesso commit dell'ordine); l'unica ragione esterna è l'e-shop, che oggi consegna un file e non un servizio. Un'estensione su SAP BTP (ambiente ABAP o CAP su Cloud Foundry o Kyma) richiederebbe servizi rilasciati e una destinazione verso S/4 che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      },
+      {
+        "option": "Ibrido",
+        "why": "Per ZNOVA_SD_ORDER_UPLOAD non c'è una divisione di responsabilità fra una parte transazionale on-stack e una parte su SAP BTP: la creazione ordine di ZNOVA_SD_ORDER_UPLOAD deve restare in S/4; solo l'acquisizione del file dell'e-shop potrebbe uscire, ma non è stata letta una API di ricezione."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Wrapper della BAPI classica: per ZNOVA_SD_ORDER_UPLOAD sarebbe un livello B solo se la BAPI è B senza conflitto; oggi ATC dice B, API_STATE e dataset dicono C: B non dimostrato, quindi il wrapper resta un ripiego da riconfermare."
+      },
+      {
+        "option": "Livello B come destinazione",
+        "why": "Livello B come destinazione non dimostrato per ZNOVA_SD_ORDER_UPLOAD: richiederebbe di tenere BAPI_SALESORDER_CREATEFROMDAT2 e GUI_UPLOAD in un wrapper isolato, ma la BAPI ha livelli in conflitto (ATC B, API_STATE e dataset C); il ripiego va riconfermato con il repository della release esatta."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZNOVA_SD_ORDER_UPLOAD: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026 non cita fonte né strumento), una sola versione di setup (KEY2_ADMIN, 2026-11-20), e l'assenza di chiamanti statici è normale per un report lanciato a mano o da job. Il driver di test ZCL_NOVA_USAGE_DRIVER lo richiama dinamicamente (plan(), r.92): il where-used statico non vede quel richiamo. Candidato alla verifica del programma di decommissioning, senza punteggio."
+      },
+      {
+        "option": "Interfaccia RAP con Fiori elements per l'upload",
+        "why": "Per ZNOVA_SD_ORDER_UPLOAD solo la schermata di upload è da riprogettare: per una schermata interna piccola abap2UI5 (stato «installato, ramo e compatibilità con SAP_BASIS 816 non verificati»); RAP con Fiori elements è la strada per un'app di business a uso diffuso, non verificato qui."
+      }
+    ],
+    "decision": "Scritture sui dati SAP, interfaccia dei report classici e package ABAP Cloud di destinazione",
+    "gaps": [
+      {
+        "what": "Simulazione senza parametro di test e posizione senza numero assegnabile",
+        "handling": "Vuoto reale letto nella BDEF: nessun TESTRUN (serve MODIFY senza COMMIT più ROLLBACK ENTITIES, da provare a runtime) e SalesOrderItem di sola lettura (numerazione tardiva: si usa %cid)."
+      },
+      {
+        "what": "Sostituto di GUI_UPLOAD in ABAP Cloud",
+        "handling": "Schermata di upload della nuova interfaccia (abap2UI5) o consegna del file in una cartella applicativa letta da un job."
+      },
+      {
+        "what": "Materiale del file a 18 caratteri contro Product di quaranta caratteri",
+        "handling": "Il dominio MATNR è CHAR 40 sul sistema: il file esistente deve essere accettato come oggi (D-MATNR-40); ALPHA = IN sul materiale da provare."
+      }
+    ],
+    "verified": [
+      "Sorgente di ZNOVA_SD_ORDER_UPLOAD letto per intero dalla copia locale (PROG ZNOVA_SD_ORDER_UPLOAD, 92 righe lette per intero dalla copia locale).",
+      "ATC con la variante Z_CLEAN_CORE eseguita il 12/12/2026, variante richiesta, esecuzione completa e senza troncamenti: i rilievi riportati sono quelli letti.",
+      "Stato di rilascio delle tabelle e dei successori letto sul sistema S4H (contratti C0, C1, C3 dove presenti) il 12/12/2026.",
+      "Chiamate a BAPI_SALESORDER_CREATEFROMDAT2, GUI_UPLOAD e BAPI_TRANSACTION_COMMIT lette nel sorgente (r.35, r.75, r.88).",
+      "Stato di rilascio della BAPI letto sul sistema e confrontato con l'ATC e con il dataset: conflitto documentato, non risolto.",
+      "Letta nella revisione la BDEF di base di I_SalesOrderTP: SalesOrderType è obbligatorio in creazione e di sola lettura in modifica; SalesOrganization, DistributionChannel, OrganizationDivision, SoldToParty e Product sono creabili; SalesOrderItem è di sola lettura (numerazione tardiva); nessun parametro di prova.",
+      "Letto sul sistema che il dominio MATNR è CHAR 40 (exit di conversione MATN1)."
+    ],
+    "notVerified": [
+      {
+        "what": "Dati d'uso reali di ZNOVA_SD_ORDER_UPLOAD (utenti, frequenza)",
+        "how": "Leggere gli snapshot di SUSG o SCMON quando Basis li consegna; oggi non sono attivi."
+      },
+      {
+        "what": "Chiamanti esterni e dinamici oltre al driver di test",
+        "how": "Controllo dei job (SM37) e delle autorizzazioni di esecuzione presso il responsabile del processo."
+      },
+      {
+        "what": "Stato della nota SAP 3627152 sul sistema e corrispondenza della release del dataset con S4CORE 109",
+        "how": "Leggere la nota in SNOTE sul sistema e il Cloudification Repository della release esatta."
+      },
+      {
+        "what": "Restrizioni dinamiche di I_SalesOrderTP (features: instance) e simulazione con ROLLBACK ENTITIES",
+        "how": "Provare una MODIFY ENTITIES con ROLLBACK ENTITIES in un sistema di sviluppo e confrontare i controlli con il testrun della BAPI; la BDEF statica è già letta."
+      },
+      {
+        "what": "Livello della BAPI nella release esatta (conflitto ATC B contro repository C)",
+        "how": "Leggere il Cloudification Repository della release esatta di S4CORE 109 e lo stato della nota 3627152 sul sistema."
+      },
+      {
+        "what": "Come l'e-shop consegna il file oggi (PC locale) e se usa codici materiale oltre 18 caratteri",
+        "how": "Chiedere al responsabile dell'e-shop e verificare il formato del file."
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Stato di rilascio BAPI_SALESORDER_CREATEFROMDAT2 e successori (API_STATE sul sistema S4H)",
+        "ref": "Cloudification Repository / API_STATE, BAPI_SALESORDER_CREATEFROMDAT2",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "RESEARCH",
+        "title": "Ricerca su documentazione SAP",
+        "ref": "Simplification List, SAP Help, community, DSAG ABAP Guide (vedi riferimenti SAP della scheda)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "SOURCE",
+        "title": "Sorgente di ZNOVA_SD_ORDER_UPLOAD",
+        "ref": "Copia locale del sorgente letto il 12/12/2026",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "ATC",
+        "title": "ATC Z_CLEAN_CORE su ZNOVA_SD_ORDER_UPLOAD",
+        "ref": "Esecuzione ATC del 12/12/2026",
+        "date": "2026-12-12"
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Si decide il canale del file dell'e-shop e si prova la simulazione (la BDEF di I_SalesOrderTP è letta); una classe ZCL_NOVA_SD_ORDUPL_PROC legge le righe e crea gli ordini con EML; una app abap2UI5 ZCL_NOVA_SD_ORDUPL_APP carica il file; parallelo in modalità di prova e dismissione.",
+    "package": {
+      "name": "ZNOVA_SD_CLOUD (nome da decidere)",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "ui": {
+      "today": "Schermata di selezione con p_file, tipo ordine, organizzazione, canale, settore e modalità di prova, caricamento con GUI_UPLOAD e lista WRITE",
+      "technology": "ABAP2UI5",
+      "why": "La schermata serve a scegliere un file da caricare e a vedere gli ordini creati: GUI_UPLOAD, WRITE e schermata di selezione non sono rilasciati per ABAP Cloud; abap2UI5 per la sola schermata di upload (D-CLASSIC-REPORT-UI), mentre la creazione ordini passa da EML.",
+      "decision": "D-CLASSIC-REPORT-UI (aperta: abap2UI5 per i report piccoli e interni) e D-WRITE-API (aperta)"
+    },
+    "order": "Dopo D-WRITE-API, D-ABAP-CLOUD-TARGET e D-CLASSIC-REPORT-UI e dopo la decisione sul canale del file (passo 1); i passi 2 e 3 nello stesso trasporto, parallelo solo su sistema di test.",
+    "dependsOn": [
+      "D-WRITE-API",
+      "D-CLASSIC-REPORT-UI",
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Package ZNOVA_SD_CLOUD (nome da decidere) con language version ABAP for Cloud Development approvato",
+      "Framework abap2UI5 installato in produzione dal Basis, ramo compatibile con SAP_BASIS 816 (attività preliminare una tantum per sistema, fuori dalle unità)",
+      "Prova della simulazione con ROLLBACK ENTITIES in sviluppo (la BDEF è già letta)",
+      "Decisione sul modo in cui l'e-shop consegna il file"
+    ],
+    "steps": [
+      {
+        "title": "Decisione sul canale del file dell'e-shop e prova della simulazione con ROLLBACK ENTITIES",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_UPLOAD"
+        ],
+        "change": "La BDEF di I_SalesOrderTP è già letta (campi creabili verificati); con l'e-shop e il Basis si decide se il file arriva da un caricamento dalla app abap2UI5 o in una cartella letta da un job; in sviluppo si prova una MODIFY ENTITIES con ROLLBACK ENTITIES per verificare che la simulazione sostituisca TESTRUN, e si conferma il comportamento della posizione senza numero assegnabile (%cid).",
+        "effortPd": [
+          0.5,
+          1
+        ],
+        "effortWhy": "Una riunione con l'e-shop e una prova di simulazione in sviluppo; la lettura della BDEF è già fatta e il margine alto copre un controllo dinamico che blocca un campo.",
+        "n": 1
+      },
+      {
+        "title": "Creazione ordini con EML su I_SalesOrderTP al posto di BAPI_SALESORDER_CREATEFROMDAT2",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_UPLOAD"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_ORDUPL_PROC",
+            "what": "Classe finale nel package cloud che interpreta le righe del file (cliente;materiale;quantità) e crea un ordine per riga con MODIFY ENTITIES, gestisce failed e reported, simula con ROLLBACK ENTITIES e conferma con COMMIT ENTITIES, con la sua parte di test locale."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_ORDER_UPLOAD",
+            "block": "FORM create_order",
+            "lines": "58-93"
+          }
+        ],
+        "technique": "MODIFY ENTITIES OF I_SalesOrderTP con CREATE FIELDS di testata e CREATE BY _Item FIELDS di posizione, con %cid per testata e posizione (SalesOrderItem è di sola lettura: numerazione tardiva), gestione di failed e reported, ROLLBACK ENTITIES in modalità di prova (la BAPI aveva TESTRUN, il business object no) e COMMIT ENTITIES altrimenti; BAPI_TRANSACTION_COMMIT sparisce. Nomi di entità e campi letti nella BDEF di base.",
+        "before": {
+          "object": "PROG ZNOVA_SD_ORDER_UPLOAD",
+          "lines": "58-93",
+          "code": "FORM create_order USING is_line TYPE ty_line.\r\n  DATA: ls_header  TYPE bapisdhd1,\r\n        lt_items   TYPE STANDARD TABLE OF bapisditm,\r\n        lt_partner TYPE STANDARD TABLE OF bapiparnr,\r\n        lt_sched   TYPE STANDARD TABLE OF bapischdl,\r\n        lt_return  TYPE STANDARD TABLE OF bapiret2,\r\n        lv_vbeln   TYPE vbeln_va.\r\n\r\n  ls_header-doc_type   = p_auart.\r\n  ls_header-sales_org  = p_vkorg.\r\n  ls_header-distr_chan = p_vtweg.\r\n  ls_header-division   = p_spart.\r\n\r\n  APPEND VALUE #( itm_number = '000010' material = is_line-matnr ) TO lt_items.\r\n  APPEND VALUE #( itm_number = '000010' req_qty = is_line-menge ) TO lt_sched.\r\n  APPEND VALUE #( partn_role = 'AG' partn_numb = is_line-kunnr ) TO lt_partner.\r\n\r\n  CALL FUNCTION 'BAPI_SALESORDER_CREATEFROMDAT2'\r\n    EXPORTING\r\n      order_header_in    = ls_header\r\n      testrun            = p_test\r\n    IMPORTING\r\n      salesdocument      = lv_vbeln\r\n    TABLES\r\n      return             = lt_return\r\n      order_items_in     = lt_items\r\n      order_partners     = lt_partner\r\n      order_schedules_in = lt_sched.\r\n\r\n  IF p_test IS INITIAL AND lv_vbeln IS NOT INITIAL.\r\n    CALL FUNCTION 'BAPI_TRANSACTION_COMMIT'\r\n      EXPORTING\r\n        wait = abap_true.\r\n  ENDIF.\r\n  WRITE: / is_line-kunnr, is_line-matnr, lv_vbeln.\r\nENDFORM."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_ORDUPL_PROC",
+          "code": "CLASS zcl_nova_sd_ordupl_proc DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES: BEGIN OF ty_line,\n             kunnr TYPE c LENGTH 10,\n             matnr TYPE c LENGTH 40,\n             menge TYPE c LENGTH 13,\n           END OF ty_line,\n           tt_line TYPE STANDARD TABLE OF ty_line WITH EMPTY KEY,\n           BEGIN OF ty_result,\n             kunnr       TYPE c LENGTH 10,\n             matnr       TYPE c LENGTH 40,\n             sales_order TYPE i_salesordertp-salesorder,\n             message     TYPE string,\n           END OF ty_result,\n           tt_result TYPE STANDARD TABLE OF ty_result WITH EMPTY KEY.\n    METHODS parse_file IMPORTING iv_content      TYPE string\n                       RETURNING VALUE(rt_lines) TYPE tt_line.\n    METHODS create_orders\n      IMPORTING it_lines         TYPE tt_line\n                iv_order_type    TYPE i_salesordertp-salesordertype DEFAULT 'TA'\n                iv_sales_org     TYPE i_salesordertp-salesorganization DEFAULT '1000'\n                iv_dist_channel  TYPE i_salesordertp-distributionchannel DEFAULT '10'\n                iv_division      TYPE i_salesordertp-organizationdivision DEFAULT '00'\n                iv_test          TYPE abap_boolean DEFAULT abap_true\n      RETURNING VALUE(rt_result) TYPE tt_result.\nENDCLASS.\n\nCLASS zcl_nova_sd_ordupl_proc IMPLEMENTATION.\n  METHOD parse_file.\n    SPLIT iv_content AT cl_abap_char_utilities=>newline INTO TABLE DATA(lt_raw).\n    LOOP AT lt_raw INTO DATA(lv_raw).\n      CHECK lv_raw IS NOT INITIAL.\n      DATA(ls_line) = VALUE ty_line( ).\n      SPLIT lv_raw AT ';' INTO ls_line-kunnr ls_line-matnr ls_line-menge.\n      APPEND ls_line TO rt_lines.\n    ENDLOOP.\n  ENDMETHOD.\n\n  METHOD create_orders.\n    LOOP AT it_lines INTO DATA(ls_line).\n      DATA(ls_res) = VALUE ty_result( kunnr = ls_line-kunnr matnr = ls_line-matnr ).\n      MODIFY ENTITIES OF i_salesordertp\n        ENTITY salesorder\n          CREATE FIELDS ( salesordertype salesorganization distributionchannel\n                          organizationdivision soldtoparty )\n          WITH VALUE #( ( %cid                 = 'ORD'\n                          salesordertype       = iv_order_type\n                          salesorganization    = iv_sales_org\n                          distributionchannel  = iv_dist_channel\n                          organizationdivision = iv_division\n                          soldtoparty          = |{ ls_line-kunnr ALPHA = IN }| ) )\n          CREATE BY \\_item FIELDS ( product requestedquantity )\n          WITH VALUE #( ( %cid_ref = 'ORD'\n                          %target  = VALUE #( ( %cid              = 'ITM'\n                                                product           = |{ ls_line-matnr ALPHA = IN }|\n                                                requestedquantity = CONV #( ls_line-menge ) ) ) ) )\n        MAPPED   DATA(ls_mapped)\n        FAILED   DATA(ls_failed)\n        REPORTED DATA(ls_reported).\n\n      IF ls_failed IS NOT INITIAL.\n        LOOP AT ls_reported-salesorder INTO DATA(ls_rep).\n          ls_res-message = ls_rep-%msg->if_message~get_text( ).\n        ENDLOOP.\n        ROLLBACK ENTITIES.\n      ELSEIF iv_test = abap_true.\n        ls_res-message = 'Simulazione riuscita, nessun ordine creato'.\n        ROLLBACK ENTITIES.\n      ELSE.\n        COMMIT ENTITIES BEGIN\n          RESPONSE OF i_salesordertp\n          FAILED   DATA(ls_commit_failed)\n          REPORTED DATA(ls_commit_reported).\n          CONVERT KEY OF i_salesordertp\n            FROM ls_mapped-salesorder[ 1 ]-%pid\n            TO DATA(ls_key).\n        COMMIT ENTITIES END.\n        IF ls_commit_failed IS INITIAL.\n          ls_res-sales_order = ls_key-salesorder.\n        ELSE.\n          ls_res-message = 'Creazione non confermata'.\n        ENDIF.\n      ENDIF.\n      APPEND ls_res TO rt_result.\n    ENDLOOP.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "BAPISDHD1-DOC_TYPE",
+            "to": "I_SalesOrderTP.SalesOrderType (obbligatorio in creazione, di sola lettura in modifica)",
+            "type": "CHAR 4 → CHAR 4",
+            "note": "verificato nella BDEF di base letta nella revisione"
+          },
+          {
+            "from": "BAPISDHD1-SALES_ORG",
+            "to": "I_SalesOrderTP.SalesOrganization (features: instance)",
+            "type": "CHAR 4 → CHAR 4",
+            "note": "verificato nella BDEF di base letta nella revisione"
+          },
+          {
+            "from": "BAPISDHD1-DISTR_CHAN",
+            "to": "I_SalesOrderTP.DistributionChannel (features: instance)",
+            "type": "CHAR 2 → CHAR 2",
+            "note": "verificato nella BDEF di base letta nella revisione"
+          },
+          {
+            "from": "BAPISDHD1-DIVISION",
+            "to": "I_SalesOrderTP.OrganizationDivision (features: instance)",
+            "type": "CHAR 2 → CHAR 2",
+            "note": "verificato nella BDEF di base letta nella revisione"
+          },
+          {
+            "from": "BAPISDITM-ITM_NUMBER",
+            "to": "SalesOrderItem assegnato dal business object (era fisso 000010)",
+            "type": "NUMC 6 → NUMC 6",
+            "note": "verificato: oggi la posizione è fissa 000010, con il business object il numero lo assegna il framework"
+          },
+          {
+            "from": "BAPISDITM-MATERIAL",
+            "to": "I_SalesOrderItemTP.Product (MATNR di quaranta caratteri)",
+            "type": "CHAR 18 → CHAR 40",
+            "note": "verificato; il file ha materiale a 18 caratteri contro Product di quaranta caratteri: D-MATNR-40"
+          },
+          {
+            "from": "BAPISCHDL-REQ_QTY",
+            "to": "I_SalesOrderItemTP.RequestedQuantity con RequestedQuantityUnit, oppure ScheduleLineOrderQuantity nella schedulazione",
+            "type": "QUAN 13,3 → QUAN 15,3 da testo C 13",
+            "note": "verificato; la conversione da testo va provata con quantità decimali"
+          },
+          {
+            "from": "BAPIPARNR-PARTN_ROLE",
+            "to": "ruolo AG (cliente) implicito in SoldToParty",
+            "type": "CHAR 2 → implicito",
+            "note": "verificato: il committente è un campo di testata"
+          },
+          {
+            "from": "BAPIPARNR-PARTN_NUMB",
+            "to": "I_SalesOrderTP.SoldToParty, oppure _Partner con Customer",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "verificato; ALPHA = IN sul numero cliente del file"
+          }
+        ],
+        "authorization": "La BAPI controlla le autorizzazioni dell'utente che lancia il report; il business object RAP applica i propri controlli di autorizzazione (non letti) con l'utente che esegue la classe: va deciso con il Basis quale utente crea gli ordini.",
+        "performance": "Un MODIFY e un COMMIT per ogni riga del file, come oggi una chiamata BAPI per riga; per file grandi si può raggruppare, ma cambia la gestione degli errori per riga.",
+        "callers": [
+          {
+            "caller": "PROG ZNOVA_SD_ORDER_UPLOAD",
+            "where": "LOOP con PERFORM create_order, r.54-56",
+            "change": "Il report non chiama la classe: lo sostituisce l'app del passo 3."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "file con ordini validi in modalità di prova",
+            "input": "file di tre righe cliente;materiale;quantità con dati esistenti sul sistema di test, test attivo",
+            "expected": "tre messaggi di simulazione riuscita e nessun ordine creato",
+            "compare": "lanciare il vecchio report con p_test attivo sullo stesso file e confrontare l'esito per riga"
+          },
+          {
+            "case": "creazione reale di un ordine",
+            "input": "file di una riga con cliente e materiale esistenti, test disattivo",
+            "expected": "numero d'ordine valorizzato; l'ordine ha tipo TA, organizzazione 1000, canale 10, settore 00, una posizione con la quantità del file",
+            "compare": "creare lo stesso ordine con il vecchio report su un secondo cliente di prova e confrontare testata, posizione e schedulazione"
+          },
+          {
+            "case": "riga con materiale inesistente",
+            "input": "riga con un materiale che non esiste sul sistema di test",
+            "expected": "messaggio di errore nel risultato, nessun ordine, la riga seguente viene comunque elaborata",
+            "compare": "il vecchio report stampa il numero ordine vuoto: confrontare riga per riga i messaggi di errore"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe; test unitari con test double EML (CL_BOTD_MOCKEMLAPI_BO_STUB) per la gestione di failed; confronto con il vecchio report sul sistema di test.",
+        "effortPd": [
+          2.5,
+          5
+        ],
+        "effortWhy": "Una creazione di 36 righe con BAPI e 9 campi mappati e verificati diventa una MODIFY ENTITIES profonda con failed, reported, rollback e commit; tre test con test double e prova su ordini veri; il margine alto copre la simulazione e le restrizioni dinamiche a runtime.",
+        "risks": [
+          "Il business object può richiedere campi aggiuntivi o controlli dinamici (features: instance) non visibili nella BDEF statica: la classe va provata sul sistema di test.",
+          "La BAPI creava anche schedulazione e partner con regole proprie: il business object può richiedere campi aggiuntivi obbligatori (ad esempio organizzazione o condizioni di pagamento).",
+          "La modalità di prova con ROLLBACK ENTITIES non esegue gli stessi controlli di BAPI testrun."
+        ],
+        "n": 2
+      },
+      {
+        "title": "App abap2UI5 di caricamento file al posto di GUI_UPLOAD, schermata di selezione e lista WRITE",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_UPLOAD"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_ORDUPL_APP",
+            "what": "App abap2UI5 con selezione del file CSV, tipo ordine, organizzazione, canale, settore, casella di prova e una tabella con l'esito per riga."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_ORDER_UPLOAD",
+            "block": "PARAMETERS, GUI_UPLOAD e prima parte di START-OF-SELECTION",
+            "lines": "10-56"
+          }
+        ],
+        "technique": "Classe che implementa z2ui5_if_app: il file scelto arriva come contenuto della pagina, si decodifica e si passa a parse_file, poi a create_orders; l'esito è una tabella al posto dei WRITE.",
+        "before": {
+          "object": "PROG ZNOVA_SD_ORDER_UPLOAD",
+          "lines": "10-56",
+          "code": "PARAMETERS: p_file TYPE rlgrap-filename LOWER CASE,\r\n            p_auart TYPE auart DEFAULT 'TA',\r\n            p_vkorg TYPE vkorg DEFAULT '1000',\r\n            p_vtweg TYPE vtweg DEFAULT '10',\r\n            p_spart TYPE spart DEFAULT '00',\r\n            p_test  AS CHECKBOX DEFAULT 'X'.\r\n\r\n* one line of the e-shop file: customer;material;quantity\r\nTYPES: BEGIN OF ty_line,\r\n         kunnr TYPE c LENGTH 10,\r\n         matnr TYPE c LENGTH 18,\r\n         menge TYPE c LENGTH 13,\r\n       END OF ty_line.\r\n\r\nDATA: gt_raw   TYPE STANDARD TABLE OF string,\r\n      gt_lines TYPE STANDARD TABLE OF ty_line.\r\n\r\nSTART-OF-SELECTION.\r\n\r\n  IF p_file IS INITIAL.\r\n    WRITE / 'No file given'.\r\n    RETURN.\r\n  ENDIF.\r\n\r\n  DATA(lv_file) = CONV string( p_file ).\r\n  CALL FUNCTION 'GUI_UPLOAD'\r\n    EXPORTING\r\n      filename = lv_file\r\n      filetype = 'ASC'\r\n    TABLES\r\n      data_tab = gt_raw\r\n    EXCEPTIONS\r\n      OTHERS   = 1.\r\n  IF sy-subrc <> 0.\r\n    WRITE / 'Upload failed'.\r\n    RETURN.\r\n  ENDIF.\r\n\r\n  LOOP AT gt_raw INTO DATA(lv_raw).\r\n    DATA(ls_line) = VALUE ty_line( ).\r\n    SPLIT lv_raw AT ';' INTO ls_line-kunnr ls_line-matnr ls_line-menge.\r\n    APPEND ls_line TO gt_lines.\r\n  ENDLOOP.\r\n\r\n  LOOP AT gt_lines INTO ls_line.\r\n    PERFORM create_order USING ls_line.\r\n  ENDLOOP.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_ORDUPL_APP",
+          "code": "CLASS zcl_nova_sd_ordupl_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_file      TYPE string.\n    DATA mv_order_type TYPE i_salesordertp-salesordertype VALUE 'TA'.\n    DATA mv_sales_org TYPE i_salesordertp-salesorganization VALUE '1000'.\n    DATA mv_dist_chan TYPE i_salesordertp-distributionchannel VALUE '10'.\n    DATA mv_division  TYPE i_salesordertp-organizationdivision VALUE '00'.\n    DATA mv_test      TYPE abap_boolean VALUE abap_true.\n    DATA mt_result    TYPE zcl_nova_sd_ordupl_proc=>tt_result.\n    DATA mv_msg       TYPE string.\n  PRIVATE SECTION.\n    METHODS build_view IMPORTING client TYPE REF TO z2ui5_if_client.\nENDCLASS.\n\nCLASS zcl_nova_sd_ordupl_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      build_view( client ).\n      RETURN.\n    ENDIF.\n    CASE client->get( )-event.\n      WHEN 'UPLOAD'.\n        IF mv_file IS INITIAL.\n          mv_msg = 'Nessun file indicato'.\n          client->view_model_update( ).\n          RETURN.\n        ENDIF.\n        \" contenuto del file in base64 dalla pagina: decodifica e lettura come testo\n        TRY.\n            DATA(lv_xml) = cl_web_http_utility=>decode_x_base64( CONV string( mv_file ) ).\n            DATA(lv_text) = cl_abap_conv_codepage=>create_in( )->convert( lv_xml ).\n          CATCH cx_root.\n            mv_msg = 'Caricamento non riuscito'.\n            client->view_model_update( ).\n            RETURN.\n        ENDTRY.\n        DATA(lo_proc) = NEW zcl_nova_sd_ordupl_proc( ).\n        mt_result = lo_proc->create_orders(\n          it_lines        = lo_proc->parse_file( lv_text )\n          iv_order_type   = mv_order_type\n          iv_sales_org    = mv_sales_org\n          iv_dist_channel = mv_dist_chan\n          iv_division     = mv_division\n          iv_test         = mv_test ).\n        client->view_model_update( ).\n      WHEN 'BACK'.\n        client->nav_app_leave( ).\n    ENDCASE.\n  ENDMETHOD.\n\n  METHOD build_view.\n    DATA(lo_page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Caricamento ordini dal file e-shop' ).\n    lo_page->_z2ui5( )->file_uploader( value = client->_bind_edit( mv_file ) upload = client->_event( 'UPLOAD' ) ).\n    lo_page->input( value = client->_bind_edit( mv_order_type ) ).\n    lo_page->input( value = client->_bind_edit( mv_sales_org ) ).\n    lo_page->input( value = client->_bind_edit( mv_dist_chan ) ).\n    lo_page->input( value = client->_bind_edit( mv_division ) ).\n    lo_page->checkbox( selected = client->_bind_edit( mv_test ) text = 'Solo prova' ).\n    lo_page->text( text = client->_bind( mv_msg ) ).\n    DATA(lo_table) = lo_page->table( items = client->_bind( mt_result ) ).\n    lo_table->columns( )->column( )->text( 'Cliente' )->get_parent( )->column( )->text( 'Materiale' )->get_parent( )->column( )->text( 'Ordine' )->get_parent( )->column( )->text( 'Messaggio' ).\n    lo_table->items( )->column_list_item( )->cells(\n      )->text( '{KUNNR}' )->text( '{MATNR}' )->text( '{SALES_ORDER}' )->text( '{MESSAGE}' ).\n    client->view_display( lo_page->stringify( ) ).\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "P_FILE (RLGRAP-FILENAME)",
+            "to": "ZCL_NOVA_SD_ORDUPL_APP.mv_file (contenuto del file caricato)",
+            "type": "CHAR 128 percorso locale → STRING contenuto",
+            "note": "il percorso sul PC non esiste più: la app riceve il contenuto del file"
+          },
+          {
+            "from": "P_AUART",
+            "to": "ZCL_NOVA_SD_ORDUPL_APP.mv_order_type",
+            "type": "AUART CHAR 4 → CHAR 4",
+            "note": "default TA come oggi"
+          },
+          {
+            "from": "P_VKORG",
+            "to": "ZCL_NOVA_SD_ORDUPL_APP.mv_sales_org",
+            "type": "VKORG CHAR 4 → CHAR 4",
+            "note": "default 1000 come oggi"
+          },
+          {
+            "from": "P_VTWEG",
+            "to": "ZCL_NOVA_SD_ORDUPL_APP.mv_dist_chan",
+            "type": "VTWEG CHAR 2 → CHAR 2",
+            "note": "default 10 come oggi"
+          },
+          {
+            "from": "P_SPART",
+            "to": "ZCL_NOVA_SD_ORDUPL_APP.mv_division",
+            "type": "SPART CHAR 2 → CHAR 2",
+            "note": "default 00 come oggi"
+          },
+          {
+            "from": "P_TEST",
+            "to": "ZCL_NOVA_SD_ORDUPL_APP.mv_test",
+            "type": "CHAR 1 → ABAP_BOOLEAN",
+            "note": "default attivo come oggi"
+          },
+          {
+            "from": "TY_LINE-KUNNR, MATNR, MENGE",
+            "to": "ZCL_NOVA_SD_ORDUPL_PROC=>ty_line",
+            "type": "C 10, C 18, C 13 → C 10, C 40, C 13",
+            "note": "il materiale del file resta di 18 caratteri nei file esistenti; la struttura accetta 40"
+          }
+        ],
+        "authorization": "Caricare un file e creare ordini sono operazioni sensibili: accesso alla app limitato con ruolo dedicato deciso con il Basis e il responsabile vendite (non letto).",
+        "performance": "Il contenuto del file passa dal browser alla pagina: file molto grandi vanno limitati; la creazione resta una riga alla volta.",
+        "ui": "Selezione file, quattro campi organizzativi e una casella di prova, con una tabella dell'esito per riga al posto di WRITE.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.92, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "caricamento di un file in prova e poi reale",
+            "input": "file CSV di tre righe caricato con la casella di prova attiva e poi disattiva su dati di prova",
+            "expected": "prima tre messaggi di simulazione, poi tre numeri d'ordine",
+            "compare": "stesso file con il vecchio report in modalità di prova e reale su un altro cliente: confrontare esiti e ordini creati"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe app; prova manuale con un file valido, uno vuoto e uno con righe errate.",
+        "effortPd": [
+          1.5,
+          3
+        ],
+        "effortWhy": "Una classe app di circa 80 righe con caricamento e decodifica del file, sei campi e una tabella; il margine alto copre il controllo di caricamento della libreria e la decodifica, non letti.",
+        "risks": [
+          "Il controllo di caricamento file della libreria abap2UI5 e la decodifica del contenuto non sono verificati per il ramo installato.",
+          "L'e-shop potrebbe consegnare il file in un altro modo (cartella o servizio): il passo 1 lo decide."
+        ],
+        "n": 3
+      },
+      {
+        "title": "Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_ORDER_UPLOAD",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_UPLOAD",
+          "CLAS ZCL_NOVA_SD_ORDUPL_APP"
+        ],
+        "change": "Sul sistema di test si caricano gli stessi file con il vecchio report ZNOVA_SD_ORDER_UPLOAD e con la nuova app ZCL_NOVA_SD_ORDUPL_APP, in prova e in modalità reale su clienti diversi, si confrontano gli ordini creati campo per campo, il responsabile vendite firma, poi il vecchio report esce dal trasporto e si segnala al programma di decommissioning.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.92, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "effortPd": [
+          0.5,
+          1
+        ],
+        "effortWhy": "Confronto di ordini veri creati dai due strumenti su clienti di prova, con testata, posizione e schedulazione, e la firma del responsabile vendite.",
+        "n": 4
+      }
+    ],
+    "tests": [
+      "Test unitari della classe di elaborazione con test double EML (CL_BOTD_MOCKEMLAPI_BO_STUB) per failed e per esito positivo.",
+      "Confronto degli ordini creati dal vecchio report e dalla nuova classe sul sistema di test, in prova e in modalità reale."
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a zero rilievi sulle classi nuove",
+      "Sintassi in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "Gli ordini creati dalla nuova app coincidono per testata, posizione e quantità con quelli del vecchio report",
+      "La modalità di prova non crea ordini"
+    ],
+    "risks": [
+      {
+        "what": "Un controllo dinamico del business object (features: instance) blocca un campo usato dal report",
+        "mitigation": "La BDEF è letta e i campi del file sono creabili; il passo 1 decide il canale del file e prova la simulazione; se un controllo dinamico blocca un campo, il livello B con la BAPI resta il ripiego e il caso torna singolo."
+      },
+      {
+        "what": "Conflitto non risolto fra le fonti sul livello della BAPI (classica con successore, non da rilasciare, rilasciata C0)",
+        "mitigation": "La scelta primaria è l'EML; se la BDEF non basta, si misura la BAPI con la variante Clean Core prima di decidere."
+      }
+    ],
+    "openPoints": [
+      "BDEF di I_SalesOrderTP letta nella revisione (campi creabili verificati); restano le restrizioni dinamiche (features: instance) da provare a runtime.",
+      "Conflitto sul livello di BAPI_SALESORDER_CREATEFROMDAT2 non risolto: il livello B non è dimostrato.",
+      "Come l'e-shop consegna il file non verificato.",
+      "Simulazione con ROLLBACK ENTITIES non confrontata con il testrun della BAPI.",
+      "Firme di cl_web_http_utility, cl_abap_conv_codepage e del caricamento di file in abap2UI5 da verificare sul sistema.",
+      "Un file con materiali di 18 caratteri deve essere accettato come oggi: il dominio MATNR è CHAR 40 sul sistema e Product è di quaranta caratteri (D-MATNR-40); ALPHA = IN sul materiale è un'ipotesi da provare.",
+      "I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.",
+      "La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare."
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Cloudification Repository / API_STATE, BAPI_SALESORDER_CREATEFROMDAT2 e I_SALESORDERTP, sistema S4H 12/12/2026"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "DSAG ABAP Guide, successori di GUI_UPLOAD e liste classiche"
+      }
+    ],
+    "effortLowPd": 5,
+    "effortHighPd": 10,
+    "effortWhy": "Report di 92 righe con BAPI_SALESORDER_CREATEFROMDAT2, caricamento del file con GUI_UPLOAD e lista WRITE: la creazione passa a EML su I_SalesOrderTP, la cui BDEF è letta e copre tutti i campi del file; restano la modalità di prova da rifare con ROLLBACK ENTITIES (la BAPI aveva TESTRUN, il business object no), la numerazione tardiva della posizione e il materiale di quaranta caratteri, il caricamento diventa una app; l'intervallo resta largo perché le restrizioni dinamiche si provano solo a runtime."
+  },
+  "review": {
+    "answer": "da confermare",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "12/12/2026",
+    "reason": "BAPI_SALESORDER_CREATEFROMDAT2 si sostituisce con I_SalesOrderTP (BDEF rilasciata, C0 e C1 RELEASED): tutti i campi del file sono creabili (tipo ordine obbligatorio in creazione, organizzazione commerciale, canale, settore, committente, prodotto, quantità richiesta o quantità di schedulazione).",
+    "toVerify": "Vuoto reale: la BAPI ha TESTRUN e il business object no (la simulazione diventa MODIFY senza COMMIT più ROLLBACK ENTITIES, da provare a runtime); SalesOrderItem è di sola lettura (numerazione tardiva: la posizione 000010 fissa di oggi diventa un identificativo %cid); canale del file (GUI_UPLOAD non esiste in ABAP Cloud). La verifica è il primo passo del piano.",
+    "planVerdict": "piano corretto"
+  }
+}

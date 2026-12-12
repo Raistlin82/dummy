@@ -1,0 +1,1157 @@
+{
+  "unit": "ZNOVA_FI_DOC_REPORT",
+  "effortLowPd": 2.6,
+  "effortHighPd": 5.2,
+  "confidence": "media",
+  "effortWhy": "report di 37 righe con tre blocchi di lavoro chiari e mappa campi verificata; la parte di interfaccia abap2UI5 non è stata provata su questo sistema",
+  "title": "Visualizzazione di un documento contabile con le sue righe",
+  "functional": "Mostra la testata e le righe di un documento contabile dati società, numero ed esercizio.",
+  "technical": "Un report con lista WRITE che legge BKPF e BSEG con SELECT *; successori rilasciati e quick fix ATC disponibili. Area funzionale: Finanza e contabilità.",
+  "asIs": {
+    "why": "Il report legge due tabelle standard con SELECT * che SAP non destina più al rilascio e indica come sostitute viste rilasciate: livello C, correggibile con il quick fix; la lista WRITE non è ABAP Cloud.",
+    "findings": [
+      "Usage of APIs — Reading from DDIC database tables or DDIC table views is not recommended (successor available) (riga 19, PROG ZNOVA_FI_DOC_REPORT)",
+      "Usage of APIs — Reading from DDIC database tables or DDIC table views is not recommended (successor available) (riga 28, PROG ZNOVA_FI_DOC_REPORT)"
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, con le viste rilasciate I_JournalEntry e I_OperationalAcctgDocItem e una interfaccia nuova.",
+    "how": "Le due letture su BKPF e BSEG passano alle due viste rilasciate con elenco campi esplicito; la schermata di selezione e la lista WRITE diventano un'app abap2UI5 e il report vecchio si ritira dopo il confronto.",
+    "when": "In wave dopo la chiusura delle decisioni comuni «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e «Dove si riscrive il codice che arriva al livello A», ancora aperte.",
+    "priority": "media",
+    "prerequisites": [
+      "abap2UI5 installato e funzionante su S4H da parte di Basis (attività una tantum per sistema)",
+      "Package cloud approvato («Dove si riscrive il codice che arriva al livello A»)",
+      "Documento di prova su S4Q con almeno tre righe"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "applicable": true,
+      "summary": "Le due letture su BKPF e BSEG passano alle due viste rilasciate con elenco campi esplicito; la schermata di selezione e la lista WRITE diventano un'app abap2UI5 e il report vecchio si ritira dopo il confronto.",
+      "pros": [
+        "Le due viste sono rilasciate e la mappa dei campi è verificata",
+        "L'interfaccia nuova è scritta in ABAP, senza OData né progetto frontend"
+      ],
+      "cons": [
+        "Serve una interfaccia nuova: la lista WRITE e la schermata di selezione non sono ABAP Cloud",
+        "abap2UI5 è un progetto della community senza supporto SAP: ramo e compatibilità con SAP_BASIS 816 non verificati",
+        "Dipende dalla decisione comune sui report classici e dal package ABAP Cloud"
+      ],
+      "effort": "alto",
+      "risk": "basso",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Cosa dice SAP: I_JOURNALENTRY e I_OPERATIONALACCTGDOCITEM C1=RELEASED letti sul sistema; ATC con quick fix. Il livello lo misura l'ATC sul codice dell'app."
+        },
+        "EFFORT": {
+          "score": 2,
+          "source": "Ipotesi: modello CDS, BDEF/servizio e app Fiori elements in più rispetto a abap2UI5; impegno medio → più alto."
+        },
+        "RISK": {
+          "score": 4,
+          "source": "Stima qualitativa dell'analisi (ipotesi): rischio basso. Sola lettura di un documento; la mappa campi è tutta verificata."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Fatto: stessa funzione (visualizzare testata e righe di un documento); la forma della lista cambia con la nuova UI; utenti non noti."
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "Fatto: richiede il package ABAP Cloud («Dove si riscrive il codice che arriva al livello A», aperta) e il frontend Fiori; nessun framework community da installare."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Fonte DSAG: successore Fiori app (RAP) dei report classici; modello supportato da SAP."
+        },
+        "COST": {
+          "score": 2,
+          "source": "Ipotesi: più oggetti da sviluppare e da trasportare (CDS, servizio, app)."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "Seconda scelta in classifica (punteggi bassi, quasi tutti ipotesi): Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Per ZNOVA_FI_DOC_REPORT richiederebbe servizi rilasciati e una destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo autonomo) letto. Ricostruire la visualizzazione del documento fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti).",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack)."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Per ZNOVA_FI_DOC_REPORT (lettura di BKPF e BSEG): f2217 e F0717A (SAP Help 2025.002) sono candidate ma la parità con il report di un singolo documento non è verificata: non è la prima scelta senza conferma nella Fiori Apps Reference Library."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZNOVA_FI_DOC_REPORT (una sola revisione per oggetto, SCMON/SUSG non letti, l'assenza di chiamanti statici è normale per report lanciati a mano o da job); candidato alla verifica nel decommissioning solo con uso nullo provato. Nessun punteggio. Candidato alla verifica del programma di decommissioning, senza punteggio."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Le letture hanno successori rilasciati con mappa dei campi verificata, quindi il livello A è raggiungibile sullo stack con una interfaccia nuova; la confidenza è media perché la parità con le app standard e la compatibilità di abap2UI5 non sono verificate. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
+  },
+  "firstVsSecond": "L'alternativa con RAP e app Fiori elements è la strada standard per le app di business, ma per un report piccolo e interno è sproporzionata; il side-by-side su SAP BTP richiederebbe servizi e destinazioni che non esistono e nessun requisito lo impone.",
+  "reversal": "Se la decisione comune sui report classici scegliesse RAP con Fiori elements, o se una app standard coprisse il caso con parità verificata, la strada dell'interfaccia cambierebbe; se abap2UI5 non fosse compatibile con SAP_BASIS 816, serve un'altra interfaccia.",
+  "reasoning": "Le letture hanno successori rilasciati con mappa dei campi verificata, quindi il livello A è raggiungibile sullo stack con una interfaccia nuova; la confidenza è media perché la parità con le app standard e la compatibilità di abap2UI5 non sono verificate.",
+  "sap": [
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H",
+      "releaseState": "NOT_TO_BE_RELEASED",
+      "successor": "I_JOURNALENTRY",
+      "says": "BKPF: notToBeReleased, livello C, successore I_JOURNALENTRY. API_STATE: C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_JOURNALENTRY; C3=NOT_RELEASED.",
+      "why": "Dà il successore rilasciato per ogni accesso a BKPF dell'unità; la corrispondenza fra release del dataset e S4CORE 109 non è verificata.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository, TABL BSEG; stato di rilascio sul sistema S4H",
+      "releaseState": "NOT_TO_BE_RELEASED",
+      "successor": "I_OPERATIONALACCTGDOCITEM",
+      "says": "BSEG: notToBeReleased, livello C, successore I_OPERATIONALACCTGDOCITEM. API_STATE: C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_OPERATIONALACCTGDOCITEM; C3=NOT_RELEASED.",
+      "why": "Successore rilasciato per le righe documento.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "API_HUB",
+      "ref": "I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto",
+      "releaseState": "RELEASED",
+      "successor": "",
+      "says": "API_STATE: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. Il sorgente DDLS espone CompanyCode, AccountingDocument, FiscalYear, AccountingDocumentType, PostingDate, DocumentDate, TransactionCurrency, AccountingDocumentCategory, AccountingDocCreatedByUser, DocumentReferenceID.",
+      "why": "Vista rilasciata (C1) su cui si rifanno le letture di BKPF; la mappa campi è verificata sul sorgente.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "API_HUB",
+      "ref": "I_OPERATIONALACCTGDOCITEM e I_JOURNALENTRYITEM (DDLS), stato di rilascio sul sistema S4H",
+      "releaseState": "RELEASED",
+      "successor": "",
+      "says": "I_OPERATIONALACCTGDOCITEM: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. I_JOURNALENTRYITEM: C0=RELEASED; C1=RELEASED; C2=NOT_RELEASED. La prima ha DueCalculationBaseDate, CashDiscount1Days, ClearingDate, ClearingAccountingDocument; la seconda non ha DueCalculationBaseDate e CashDiscount1Days (NetDueDate presente).",
+      "why": "Successore rilasciato per BSEG e per le viste logiche BSID, BSAD, BSIK, BSAK, BSIS. La semantica aperta/compensata su ClearingAccountingDocument è un'ipotesi (campo presente, semantica da confermare).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Universal Journal: BKPF/BSEG con ACDOCA (Simplification Item non letto)",
+      "releaseState": "",
+      "successor": "",
+      "says": "Nessun testo letto; i successori I_JOURNALENTRY e I_OPERATIONALACCTGDOCITEM vengono da API_STATE sul sistema.",
+      "why": "Contesto del modello dati FI su S/4HANA; da leggere nel PDF SIMPL_OP2025 (non accessibile al ricercatore).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "HELP",
+      "ref": "SAP Help 2025.002: «Display Line Items in General Ledger» (F2217) e «Manage Journal Entries - New Version» (F0717A)",
+      "releaseState": "",
+      "successor": "",
+      "says": "Le due app standard visualizzano e gestiscono partite e registrazioni del libro mastro. L'app standalone «Display Journal Entry»/FB03 non è stata trovata.",
+      "why": "Candidate per un back to standard di DOC_REPORT e OPEN_ITEMS; la parità con i report custom non è verificata, quindi niente punteggio.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core solution approach",
+      "releaseState": "",
+      "successor": "",
+      "says": "«Level B ... classic technologies such as IDOC or the ALV Grid ... note 3578329»; «reports are no longer part of ABAP Cloud ... successors: Fiori App (RAP), Application Job».",
+      "why": "Per un report classico il livello A richiede un'interfaccia nuova (Fiori app con RAP, o abap2UI5); la stessa guida fonda il livello B ammesso on-premise per le API classiche.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5) e stato sul sistema S4H",
+      "releaseState": "",
+      "successor": "",
+      "says": "«Build UI5 Apps Purely in ABAP - no JavaScript, OData, or RAP needed». Sul sistema S4H il frontend Z2UI5 è presente (WAPA Z2UI5, package $ABAP2UI5_03_02); il ramo (main/cloud) non è determinato.",
+      "why": "Alternativa per un report classico piccolo e interno; stato: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. Nessun supporto SAP. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abapGit issue #7479 (16/12/2025)",
+      "releaseState": "",
+      "successor": "",
+      "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+      "why": "abapGit non è disponibile su S4H (servizio ICF non attivo): installare o aggiornare abap2UI5 e portare il codice in un package nuovo passa da CTS e dal Basis.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152",
+      "releaseState": "",
+      "successor": "",
+      "says": "Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D.",
+      "why": "È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto.",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Parità con le app standard F2217/F0717A non verificata.",
+    "abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati.",
+    "sy-datum, sy-langu e simili nel package ABAP Cloud: ipotesi, lo dirà l'ATC sul package di destinazione.",
+    "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
+    "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
+    "Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.",
+    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione «Dove si riscrive il codice che arriva al livello A», aperta).",
+    "Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.",
+    "Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
+  ],
+  "sources": [
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "**Struttura**: report con tre parametri (p_bukrs default 1000, p_belnr, p_gjahr, tutti obbligatori), strutture globali gs_bkpf (BKPF), gt_bseg/gs_bseg (BSEG).\n\n**Logica** (r.17-38): SELECT SINGLE * FROM bkpf (r.19-22); se non trovato WRITE «Document not found» e RETURN; SELECT * FROM bseg INTO TABLE (r.28-31); WRITE testata (belnr, blart, budat, waers, r.33), ULINE, LOOP con WRITE di buzei, koart, hkont, shkzg, dmbtr (r.35-38).\n\n**Tabelle**: legge BKPF e BSEG; nessuna scrittura. Interfaccia classica: schermata di selezione + lista WRITE.",
+      "lines": 37,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL BKPF",
+        "kind": "TABL",
+        "how": "SELECT SINGLE * (r.19-22); usati belnr, blart, budat, waers",
+        "releaseState": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED",
+        "successor": "I_JOURNALENTRY",
+        "source": "API_STATE sul sistema e dataset, 12/12/2026",
+        "note": ""
+      },
+      {
+        "object": "TABL BSEG",
+        "kind": "TABL",
+        "how": "SELECT * INTO TABLE (r.28-31); usati buzei, koart, hkont, shkzg, dmbtr",
+        "releaseState": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED",
+        "successor": "I_OPERATIONALACCTGDOCITEM",
+        "source": "API_STATE sul sistema e dataset, 12/12/2026",
+        "note": ""
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL BKPF (SELECT SINGLE *)",
+        "to": "SELECT SINGLE AccountingDocument, AccountingDocumentType, PostingDate, TransactionCurrency FROM I_JOURNALENTRY WHERE CompanyCode, AccountingDocument, FiscalYear",
+        "toKind": "vista CDS rilasciata",
+        "releaseState": "C1 RELEASED",
+        "source": "API_STATE sul sistema, 12/12/2026",
+        "note": "quick fix ATC disponibile; elenco campi esplicito al posto di *"
+      },
+      {
+        "from": "TABL BSEG (SELECT *)",
+        "to": "SELECT AccountingDocumentItem, FinancialAccountType, GLAccount, DebitCreditCode, AbsoluteAmountInCoCodeCrcy FROM I_OPERATIONALACCTGDOCITEM WHERE CompanyCode, AccountingDocument, FiscalYear",
+        "toKind": "vista CDS rilasciata",
+        "releaseState": "C1 RELEASED",
+        "source": "API_STATE sul sistema, 12/12/2026",
+        "note": "quick fix ATC disponibile"
+      },
+      {
+        "from": "WRITE / schermata di selezione",
+        "to": "interfaccia abap2UI5 oppure servizio RAP con Fiori elements",
+        "toKind": "UI (D-CLASSIC-REPORT-UI)",
+        "releaseState": "—",
+        "source": "DSAG ABAP Guide; abap2UI5",
+        "note": "decisione comune aperta"
+      }
+    ],
+    "technique": [
+      "On-stack livello A: letture da I_JOURNALENTRY e I_OPERATIONALACCTGDOCITEM (quick fix ATC), con elenco campi esplicito",
+      "Interfaccia: abap2UI5 (report piccolo e interno, ipotesi) o RAP con Fiori elements, secondo D-CLASSIC-REPORT-UI",
+      "Alternativa: app standard F2217 / F0717A al posto di ZNOVA_FI_DOC_REPORT (parità con il report di un singolo documento non verificata)"
+    ],
+    "fieldMap": [
+      {
+        "from": "BKPF-BUKRS",
+        "to": "I_JOURNALENTRY.CompanyCode",
+        "note": "verificato"
+      },
+      {
+        "from": "BKPF-BELNR",
+        "to": "I_JOURNALENTRY.AccountingDocument",
+        "note": "verificato"
+      },
+      {
+        "from": "BKPF-GJAHR",
+        "to": "I_JOURNALENTRY.FiscalYear",
+        "note": "verificato"
+      },
+      {
+        "from": "BKPF-BLART",
+        "to": "I_JOURNALENTRY.AccountingDocumentType",
+        "note": "verificato"
+      },
+      {
+        "from": "BKPF-BUDAT",
+        "to": "I_JOURNALENTRY.PostingDate",
+        "note": "verificato"
+      },
+      {
+        "from": "BKPF-WAERS",
+        "to": "I_JOURNALENTRY.TransactionCurrency",
+        "note": "verificato"
+      },
+      {
+        "from": "BSEG-BUKRS, BELNR, GJAHR",
+        "to": "I_OPERATIONALACCTGDOCITEM.CompanyCode, AccountingDocument, FiscalYear",
+        "note": "verificato"
+      },
+      {
+        "from": "BSEG-BUZEI",
+        "to": "I_OPERATIONALACCTGDOCITEM.AccountingDocumentItem",
+        "note": "verificato"
+      },
+      {
+        "from": "BSEG-KOART",
+        "to": "I_OPERATIONALACCTGDOCITEM.FinancialAccountType",
+        "note": "verificato"
+      },
+      {
+        "from": "BSEG-HKONT",
+        "to": "I_OPERATIONALACCTGDOCITEM.GLAccount",
+        "note": "verificato"
+      },
+      {
+        "from": "BSEG-SHKZG",
+        "to": "I_OPERATIONALACCTGDOCITEM.DebitCreditCode",
+        "note": "verificato"
+      },
+      {
+        "from": "BSEG-DMBTR",
+        "to": "I_OPERATIONALACCTGDOCITEM.AbsoluteAmountInCoCodeCrcy",
+        "note": "verificato: importo assoluto, come DMBTR; con segno esiste AmountInCompanyCodeCurrency"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 2,
+        "quickFix": "sì",
+        "solution": "Applicare il quick fix ATC: BKPF → I_JOURNALENTRY, BSEG → I_OPERATIONALACCTGDOCITEM, con elenco campi."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_FI_DOC_REPORT",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "19",
+        "quickFix": "sì",
+        "solution": "SELECT SINGLE * FROM bkpf → SELECT SINGLE (campi) FROM I_JOURNALENTRY."
+      },
+      {
+        "object": "PROG ZNOVA_FI_DOC_REPORT",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "28",
+        "quickFix": "sì",
+        "solution": "SELECT * FROM bseg → SELECT (campi) FROM I_OPERATIONALACCTGDOCITEM."
+      }
+    ],
+    "sap": [
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H",
+        "releaseState": "NOT_TO_BE_RELEASED",
+        "successor": "I_JOURNALENTRY",
+        "says": "BKPF: notToBeReleased, livello C, successore I_JOURNALENTRY. API_STATE: C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_JOURNALENTRY; C3=NOT_RELEASED.",
+        "why": "Dà il successore rilasciato per ogni accesso a BKPF dell'unità; la corrispondenza fra release del dataset e S4CORE 109 non è verificata.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository, TABL BSEG; stato di rilascio sul sistema S4H",
+        "releaseState": "NOT_TO_BE_RELEASED",
+        "successor": "I_OPERATIONALACCTGDOCITEM",
+        "says": "BSEG: notToBeReleased, livello C, successore I_OPERATIONALACCTGDOCITEM. API_STATE: C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_OPERATIONALACCTGDOCITEM; C3=NOT_RELEASED.",
+        "why": "Successore rilasciato per le righe documento.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto",
+        "releaseState": "RELEASED",
+        "successor": "",
+        "says": "API_STATE: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. Il sorgente DDLS espone CompanyCode, AccountingDocument, FiscalYear, AccountingDocumentType, PostingDate, DocumentDate, TransactionCurrency, AccountingDocumentCategory, AccountingDocCreatedByUser, DocumentReferenceID.",
+        "why": "Vista rilasciata (C1) su cui si rifanno le letture di BKPF; la mappa campi è verificata sul sorgente.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "I_OPERATIONALACCTGDOCITEM e I_JOURNALENTRYITEM (DDLS), stato di rilascio sul sistema S4H",
+        "releaseState": "RELEASED",
+        "successor": "",
+        "says": "I_OPERATIONALACCTGDOCITEM: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. I_JOURNALENTRYITEM: C0=RELEASED; C1=RELEASED; C2=NOT_RELEASED. La prima ha DueCalculationBaseDate, CashDiscount1Days, ClearingDate, ClearingAccountingDocument; la seconda non ha DueCalculationBaseDate e CashDiscount1Days (NetDueDate presente).",
+        "why": "Successore rilasciato per BSEG e per le viste logiche BSID, BSAD, BSIK, BSAK, BSIS. La semantica aperta/compensata su ClearingAccountingDocument è un'ipotesi (campo presente, semantica da confermare).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "Universal Journal: BKPF/BSEG con ACDOCA (Simplification Item non letto)",
+        "releaseState": "",
+        "successor": "",
+        "says": "Nessun testo letto; i successori I_JOURNALENTRY e I_OPERATIONALACCTGDOCITEM vengono da API_STATE sul sistema.",
+        "why": "Contesto del modello dati FI su S/4HANA; da leggere nel PDF SIMPL_OP2025 (non accessibile al ricercatore).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "HELP",
+        "ref": "SAP Help 2025.002: «Display Line Items in General Ledger» (F2217) e «Manage Journal Entries - New Version» (F0717A)",
+        "releaseState": "",
+        "successor": "",
+        "says": "Le due app standard visualizzano e gestiscono partite e registrazioni del libro mastro. L'app standalone «Display Journal Entry»/FB03 non è stata trovata.",
+        "why": "Candidate per un back to standard di DOC_REPORT e OPEN_ITEMS; la parità con i report custom non è verificata, quindi niente punteggio.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core solution approach",
+        "releaseState": "",
+        "successor": "",
+        "says": "«Level B ... classic technologies such as IDOC or the ALV Grid ... note 3578329»; «reports are no longer part of ABAP Cloud ... successors: Fiori App (RAP), Application Job».",
+        "why": "Per un report classico il livello A richiede un'interfaccia nuova (Fiori app con RAP, o abap2UI5); la stessa guida fonda il livello B ammesso on-premise per le API classiche.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5) e stato sul sistema S4H",
+        "releaseState": "",
+        "successor": "",
+        "says": "«Build UI5 Apps Purely in ABAP - no JavaScript, OData, or RAP needed». Sul sistema S4H il frontend Z2UI5 è presente (WAPA Z2UI5, package $ABAP2UI5_03_02); il ramo (main/cloud) non è determinato.",
+        "why": "Alternativa per un report classico piccolo e interno; stato: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. Nessun supporto SAP. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abapGit issue #7479 (16/12/2025)",
+        "releaseState": "",
+        "successor": "",
+        "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+        "why": "abapGit non è disponibile su S4H (servizio ICF non attivo): installare o aggiornare abap2UI5 e portare il codice in un package nuovo passa da CTS e dal Basis.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152",
+        "releaseState": "",
+        "successor": "",
+        "says": "Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D.",
+        "why": "È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "On-stack livello A: letture da viste rilasciate + interfaccia abap2UI5",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Cosa dice SAP: I_JOURNALENTRY e I_OPERATIONALACCTGDOCITEM C1=RELEASED letti sul sistema; ATC con quick fix. Il livello lo misura l'ATC sul codice dell'app: abap2UI5 non lo alza da solo."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Stima qualitativa dell'analisi (ipotesi): impegno medio. Due SELECT con quick fix ATC, ma lista WRITE e schermata da rifare."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Stima qualitativa dell'analisi (ipotesi): rischio basso. Sola lettura di un documento; la mappa campi è tutta verificata."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Fatto: stessa funzione (visualizzare testata e righe di un documento); la forma della lista cambia con la nuova UI; utenti non noti."
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "Fatto: abap2UI5 installato, ramo e compatibilità con SAP_BASIS 816 non verificati; abapGit non disponibile su S4H e da SAP_BASIS 816 fallisce sui package (issue abapGit #7479); serve il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta)."
+          },
+          "SUSTAINABILITY": {
+            "score": 3,
+            "source": "Ipotesi: progetto community senza supporto SAP (MIT), compatibilità con SAP_BASIS 816 non verificata; le viste rilasciate sono stabili (C1 RELEASED)."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: segue l'impegno medio più l'installazione/aggiornamento del framework da parte del Basis."
+          }
+        },
+        "why": "Sostituire le letture con le viste rilasciate (quick fix ATC dove c'è) e rifare la schermata di selezione e la lista in abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend). La lista WRITE e la schermata di selezione non sono ABAP Cloud (DSAG: «reports are no longer part of ABAP Cloud»): il livello A richiede anche un'interfaccia nuova. Stato di abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. "
+      },
+      {
+        "option": "On-stack livello A: letture da viste rilasciate + RAP con Fiori elements",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Cosa dice SAP: I_JOURNALENTRY e I_OPERATIONALACCTGDOCITEM C1=RELEASED letti sul sistema; ATC con quick fix. Il livello lo misura l'ATC sul codice dell'app."
+          },
+          "EFFORT": {
+            "score": 2,
+            "source": "Ipotesi: modello CDS, BDEF/servizio e app Fiori elements in più rispetto a abap2UI5; impegno medio → più alto."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Stima qualitativa dell'analisi (ipotesi): rischio basso. Sola lettura di un documento; la mappa campi è tutta verificata."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Fatto: stessa funzione (visualizzare testata e righe di un documento); la forma della lista cambia con la nuova UI; utenti non noti."
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "Fatto: richiede il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta) e il frontend Fiori; nessun framework community da installare."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Fonte DSAG: successore Fiori app (RAP) dei report classici; modello supportato da SAP."
+          },
+          "COST": {
+            "score": 2,
+            "source": "Ipotesi: più oggetti da sviluppare e da trasportare (CDS, servizio, app)."
+          }
+        },
+        "why": "Stesse letture rilasciate, ma l'interfaccia diventa un servizio RAP con app Fiori elements: strada standard per le app di business; per un report piccolo e interno con pochi utenti (ipotesi: il numero di utenti non è noto) è sproporzionata. "
+      },
+      {
+        "option": "Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma)",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack)."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura."
+          }
+        },
+        "why": "Ricostruire la visualizzazione del documento fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti). "
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Per ZNOVA_FI_DOC_REPORT (lettura di BKPF e BSEG): f2217 e F0717A (SAP Help 2025.002) sono candidate ma la parità con il report di un singolo documento non è verificata: non è la prima scelta senza conferma nella Fiori Apps Reference Library."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "Non applicabile a ZNOVA_FI_DOC_REPORT: è un report/logica dati, non un'estensione di campo, UI o form di un'app standard; nessun punto di estensione Key User letto."
+      },
+      {
+        "option": "Ibrido",
+        "why": "Nessuna divisione fra parte transazionale on-stack e parte side-by-side in ZNOVA_FI_DOC_REPORT."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "Seconda scelta in classifica (punteggi bassi, quasi tutti ipotesi): Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Per ZNOVA_FI_DOC_REPORT richiederebbe servizi rilasciati e una destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo autonomo) letto."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Non serve: esistono successori rilasciati per BKPF e BSEG con mappa campi verificata."
+      },
+      {
+        "option": "Livello B",
+        "why": "Ripiego ammesso on-premise (A preferito, B permesso; DSAG: classic API = B, nota 3578329 non letta), non primario perché A è raggiungibile. Per ZNOVA_FI_DOC_REPORT il B non è dimostrato: la lista WRITE resta non ABAP Cloud e BKPF/BSEG non sono un'API classica documentata."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZNOVA_FI_DOC_REPORT (una sola revisione per oggetto, SCMON/SUSG non letti, l'assenza di chiamanti statici è normale per report lanciati a mano o da job); candidato alla verifica nel decommissioning solo con uso nullo provato. Nessun punteggio."
+      }
+    ],
+    "decision": "D-CLASSIC-REPORT-UI (strada dei report classici) e D-ABAP-CLOUD-TARGET (package ABAP Cloud di destinazione): l'unità entra in wave dopo di esse.",
+    "gaps": [
+      {
+        "what": "Funzione SAP standard che copra la visualizzazione di un documento contabile",
+        "handling": "F2217/F0717A candidate (2025.002): verificare la parità nella Fiori Apps Reference Library."
+      },
+      {
+        "what": "Numero di utenti",
+        "handling": "Non verificato (nessun dato d'uso): leggere SUSG/SCMON dopo gli snapshot del Basis."
+      }
+    ],
+    "verified": [
+      "Sorgente letto per intero (37 righe)",
+      "ATC: 2 finding Clean Core con quick fix",
+      "Mappa campi BKPF→I_JOURNALENTRY e BSEG→I_OPERATIONALACCTGDOCITEM verificata nei DDLS"
+    ],
+    "notVerified": [
+      {
+        "what": "Parità con F2217/F0717A",
+        "how": "Fiori Apps Reference Library e prova funzionale"
+      },
+      {
+        "what": "Compatibilità abap2UI5 con SAP_BASIS 816 e ramo",
+        "how": "Verifica del Basis sul frontend Z2UI5 installato"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H",
+        "ref": "Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "CR",
+        "title": "Cloudification Repository, TABL BSEG; stato di rilascio sul sistema S4H",
+        "ref": "Cloudification Repository, TABL BSEG; stato di rilascio sul sistema S4H",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "API_HUB",
+        "title": "I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto",
+        "ref": "I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "API_HUB",
+        "title": "I_OPERATIONALACCTGDOCITEM e I_JOURNALENTRYITEM (DDLS), stato di rilascio sul sistema S4H",
+        "ref": "I_OPERATIONALACCTGDOCITEM e I_JOURNALENTRYITEM (DDLS), stato di rilascio sul sistema S4H",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "SIMPLIFICATION_ITEM",
+        "title": "Universal Journal: BKPF/BSEG con ACDOCA (Simplification Item non letto)",
+        "ref": "Universal Journal: BKPF/BSEG con ACDOCA (Simplification Item non letto)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "HELP",
+        "title": "SAP Help 2025.002: «Display Line Items in General Ledger» (F2217) e «Manage Journal Entries - New Version» (F0717A)",
+        "ref": "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/5866bce8a9694933b4ef1f50f7acd83f/484056a8a72343f69e31c61a3164b275.html?version=2025.002",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "DSAG ABAP Guide, Clean Core solution approach",
+        "ref": "https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "abap2UI5 (github.com/abap2UI5/abap2UI5) e stato sul sistema S4H",
+        "ref": "https://github.com/abap2UI5/abap2UI5",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "abapGit issue #7479 (16/12/2025)",
+        "ref": "https://github.com/abapGit/abapGit/issues/7479",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3",
+        "ref": "https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Analisi funzionale",
+        "text": "Report del 2007 (prima versione 19/03/2007): dati società, numero documento ed esercizio (obbligatori) mostra la testata (documento, tipo, data di registrazione, valuta) e le righe (riga, tipo di conto, conto, segno dare/avere, importo) di un documento contabile, con una lista WRITE. Se il documento non esiste scrive «Document not found».\n\n**Chi la usa e quando**: Un report di consultazione lanciato a mano (nessun chiamante statico); chi lo usa e quanto non è noto. Utenti, frequenza e owner di business non letti (nessun dato d'uso).\n\n**Impatti**: Basso: sola lettura. Cambia l'aspetto (da lista WRITE a nuova interfaccia) per chi lo lancia a mano; il numero di utenti non è noto."
+      },
+      {
+        "title": "Codice e where-used",
+        "text": "**Struttura**: report con tre parametri (p_bukrs default 1000, p_belnr, p_gjahr, tutti obbligatori), strutture globali gs_bkpf (BKPF), gt_bseg/gs_bseg (BSEG).\n\n**Logica** (r.17-38): SELECT SINGLE * FROM bkpf (r.19-22); se non trovato WRITE «Document not found» e RETURN; SELECT * FROM bseg INTO TABLE (r.28-31); WRITE testata (belnr, blart, budat, waers, r.33), ULINE, LOOP con WRITE di buzei, koart, hkont, shkzg, dmbtr (r.35-38).\n\n**Tabelle**: legge BKPF e BSEG; nessuna scrittura. Interfaccia classica: schermata di selezione + lista WRITE.\n\n**Oggetti SAP usati**:\n\n| Oggetto | Uso | Stato di rilascio letto | Successore | Fonte |\n|---|---|---|---|---|\n| TABL BKPF | SELECT SINGLE * (r.19-22); usati belnr, blart, budat, waers | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED | I_JOURNALENTRY | API_STATE sul sistema e dataset, 12/12/2026 |\n| TABL BSEG | SELECT * INTO TABLE (r.28-31); usati buzei, koart, hkont, shkzg, dmbtr | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED | I_OPERATIONALACCTGDOCITEM | API_STATE sul sistema e dataset, 12/12/2026 |\n\n**Chiamanti (where-used statico, SAPNavigate, 12/12/2026)**: nessun chiamante statico; lanciato a mano o da job (non visibile).\n\n**Righe lette**: znova_fi_doc_report.prog.abap: 37 righe, per intero."
+      },
+      {
+        "title": "Cosa dice SAP",
+        "text": "- **CR** — Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H. Release: dataset SAP/abap-atc-cr-cv-s4hc (on_premise, release non dichiarata); API_STATE sul sistema (SAP_BASIS 816). Dice: BKPF: notToBeReleased, livello C, successore I_JOURNALENTRY. API_STATE: C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_JOURNALENTRY; C3=NOT_RELEASED. Perché conta: Dà il successore rilasciato per ogni accesso a BKPF dell'unità; la corrispondenza fra release del dataset e S4CORE 109 non è verificata. (letto il 12/12/2026)\n- **CR** — Cloudification Repository, TABL BSEG; stato di rilascio sul sistema S4H. Release: dataset SAP/abap-atc-cr-cv-s4hc (on_premise, release non dichiarata); API_STATE sul sistema. Dice: BSEG: notToBeReleased, livello C, successore I_OPERATIONALACCTGDOCITEM. API_STATE: C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_OPERATIONALACCTGDOCITEM; C3=NOT_RELEASED. Perché conta: Successore rilasciato per le righe documento. (letto il 12/12/2026)\n- **API_HUB** — I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto. Release: S4CORE 109 (sistema S4H). Dice: API_STATE: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. Il sorgente DDLS espone CompanyCode, AccountingDocument, FiscalYear, AccountingDocumentType, PostingDate, DocumentDate, TransactionCurrency, AccountingDocumentCategory, AccountingDocCreatedByUser, DocumentReferenceID. Perché conta: Vista rilasciata (C1) su cui si rifanno le letture di BKPF; la mappa campi è verificata sul sorgente. (letto il 12/12/2026)\n- **API_HUB** — I_OPERATIONALACCTGDOCITEM e I_JOURNALENTRYITEM (DDLS), stato di rilascio sul sistema S4H. Release: S4CORE 109 (sistema S4H). Dice: I_OPERATIONALACCTGDOCITEM: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. I_JOURNALENTRYITEM: C0=RELEASED; C1=RELEASED; C2=NOT_RELEASED. La prima ha DueCalculationBaseDate, CashDiscount1Days, ClearingDate, ClearingAccountingDocument; la seconda non ha DueCalculationBaseDate e CashDiscount1Days (NetDueDate presente). Perché conta: Successore rilasciato per BSEG e per le viste logiche BSID, BSAD, BSIK, BSAK, BSIS. La semantica aperta/compensata su ClearingAccountingDocument è un'ipotesi (campo presente, semantica da confermare). (letto il 12/12/2026)\n- **SIMPLIFICATION_ITEM** — Universal Journal: BKPF/BSEG con ACDOCA (Simplification Item non letto). Release: non verificato. Dice: Nessun testo letto; i successori I_JOURNALENTRY e I_OPERATIONALACCTGDOCITEM vengono da API_STATE sul sistema. Perché conta: Contesto del modello dati FI su S/4HANA; da leggere nel PDF SIMPL_OP2025 (non accessibile al ricercatore). (letto il 12/12/2026)\n- **HELP** — SAP Help 2025.002: «Display Line Items in General Ledger» (F2217) e «Manage Journal Entries - New Version» (F0717A) (https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/5866bce8a9694933b4ef1f50f7acd83f/484056a8a72343f69e31c61a3164b275.html?version=2025.002). Release: S/4HANA 2025.002 (pagina letta intera). Dice: Le due app standard visualizzano e gestiscono partite e registrazioni del libro mastro. L'app standalone «Display Journal Entry»/FB03 non è stata trovata. Perché conta: Candidate per un back to standard di DOC_REPORT e OPEN_ITEMS; la parità con i report custom non è verificata, quindi niente punteggio. (letto il 12/12/2026)\n- **GUIDE** — DSAG ABAP Guide, Clean Core solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/). Release: guida (nessuna release); nota 3578329 citata dalla guida, testo non letto. Dice: «Level B ... classic technologies such as IDOC or the ALV Grid ... note 3578329»; «reports are no longer part of ABAP Cloud ... successors: Fiori App (RAP), Application Job». Perché conta: Per un report classico il livello A richiede un'interfaccia nuova (Fiori app con RAP, o abap2UI5); la stessa guida fonda il livello B ammesso on-premise per le API classiche. (letto il 12/12/2026)\n- **GUIDE** — abap2UI5 (github.com/abap2UI5/abap2UI5) e stato sul sistema S4H (https://github.com/abap2UI5/abap2UI5). Release: progetto community (MIT), CI su Standard ABAP e ABAP Cloud; ramo main candidato per S/4HANA 2025. Dice: «Build UI5 Apps Purely in ABAP - no JavaScript, OData, or RAP needed». Sul sistema S4H il frontend Z2UI5 è presente (WAPA Z2UI5, package $ABAP2UI5_03_02); il ramo (main/cloud) non è determinato. Perché conta: Alternativa per un report classico piccolo e interno; stato: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. Nessun supporto SAP. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. (letto il 12/12/2026)\n- **GUIDE** — abapGit issue #7479 (16/12/2025) (https://github.com/abapGit/abapGit/issues/7479). Release: da SAP_BASIS 816. Dice: Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit. Perché conta: abapGit non è disponibile su S4H (servizio ICF non attivo): installare o aggiornare abap2UI5 e portare il codice in un package nuovo passa da CTS e dal Basis. (letto il 12/12/2026)\n- **GUIDE** — Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152 (https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130). Release: S/4HANA 2023+ on-premise (release esatta del sistema non mappata). Dice: Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D. Perché conta: È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto. (letto il 12/12/2026)"
+      },
+      {
+        "title": "Rilievi ATC",
+        "text": "Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core), esecuzione del 12/12/2026 con variantSource=requested, complete=true, nessun troncamento. Output originale: docs/program/research/atc-ZNOVA_FI.json. 10 finding di altri check non Clean Core non conteggiati (SELECT *, SLIN, ORDER BY).\n\n| Oggetto | Check | Messaggio | Prio | Riga | Quick fix | Soluzione progettata |\n|---|---|---|---|---|---|---|\n| PROG ZNOVA_FI_DOC_REPORT | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | 19 | sì | SELECT SINGLE * FROM bkpf → SELECT SINGLE (campi) FROM I_JOURNALENTRY. |\n| PROG ZNOVA_FI_DOC_REPORT | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | 28 | sì | SELECT * FROM bseg → SELECT (campi) FROM I_OPERATIONALACCTGDOCITEM. |"
+      },
+      {
+        "title": "Ragionamento",
+        "text": "**Fatti**: BKPF e BSEG hanno C1=NOT_TO_BE_RELEASED con successori I_JOURNALENTRY e I_OPERATIONALACCTGDOCITEM (C1=RELEASED, campi verificati nei DDLS letti); l'ATC dà C con quick fix sui due SELECT *. Il report usa una lista WRITE e una schermata di selezione.\n\n**Livello raggiungibile**: A (confermato per i dati: mappa campi interamente verificata). Il livello A richiede anche la UI: la lista WRITE non è ABAP Cloud (DSAG), quindi serve una scelta comune per l'interfaccia (D-CLASSIC-REPORT-UI). **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60). Back to standard: F2217 e F0717A (SAP Help 2025.002) sono candidate ma la parità con il report non è verificata: nessun punteggio, nessuna scelta.\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\n| Campo di oggi | Successore | Nota |\n|---|---|---|\n| BKPF-BUKRS | I_JOURNALENTRY.CompanyCode | verificato |\n| BKPF-BELNR | I_JOURNALENTRY.AccountingDocument | verificato |\n| BKPF-GJAHR | I_JOURNALENTRY.FiscalYear | verificato |\n| BKPF-BLART | I_JOURNALENTRY.AccountingDocumentType | verificato |\n| BKPF-BUDAT | I_JOURNALENTRY.PostingDate | verificato |\n| BKPF-WAERS | I_JOURNALENTRY.TransactionCurrency | verificato |\n| BSEG-BUKRS, BELNR, GJAHR | I_OPERATIONALACCTGDOCITEM.CompanyCode, AccountingDocument, FiscalYear | verificato |\n| BSEG-BUZEI | I_OPERATIONALACCTGDOCITEM.AccountingDocumentItem | verificato |\n| BSEG-KOART | I_OPERATIONALACCTGDOCITEM.FinancialAccountType | verificato |\n| BSEG-HKONT | I_OPERATIONALACCTGDOCITEM.GLAccount | verificato |\n| BSEG-SHKZG | I_OPERATIONALACCTGDOCITEM.DebitCreditCode | verificato |\n| BSEG-DMBTR | I_OPERATIONALACCTGDOCITEM.AbsoluteAmountInCoCodeCrcy | verificato: importo assoluto, come DMBTR; con segno esiste AmountInCompanyCodeCurrency |\n\n**Tecnica**: On-stack livello A: letture da I_JOURNALENTRY e I_OPERATIONALACCTGDOCITEM (quick fix ATC), con elenco campi esplicito · Interfaccia: abap2UI5 (report piccolo e interno, ipotesi) o RAP con Fiori elements, secondo D-CLASSIC-REPORT-UI · Alternativa: app standard F2217 / F0717A al posto di ZNOVA_FI_DOC_REPORT (parità con il report di un singolo documento non verificata)\n\n**Revisione di A-02** (12/12/2026): confermato; piano confermato. BKPF e BSEG hanno successori rilasciati con mappa verificata (I_JournalEntry, I_OperationalAcctgDocItem); la UI WRITE diventa abap2UI5 (D-CLASSIC-REPORT-UI); F2217/F0717A restano l'alternativa standard da provare con l'utente.\n\nRettifica dopo la revisione di A-02: nessuna, il piano è confermato.\n"
+      },
+      {
+        "title": "Opzioni",
+        "text": "Punteggi da 1 a 5 (5 = il migliore) sui sette criteri del metodo, senza pesi; ogni punteggio ha la fonte o il fatto, altrimenti «ipotesi». Il totale lo calcola WOLF.\n\n### On-stack livello A: letture da viste rilasciate + interfaccia abap2UI5 (livello A)\n\nSostituire le letture con le viste rilasciate (quick fix ATC dove c'è) e rifare la schermata di selezione e la lista in abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend). La lista WRITE e la schermata di selezione non sono ABAP Cloud (DSAG: «reports are no longer part of ABAP Cloud»): il livello A richiede anche un'interfaccia nuova. Stato di abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. \n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 5 | Cosa dice SAP: I_JOURNALENTRY e I_OPERATIONALACCTGDOCITEM C1=RELEASED letti sul sistema; ATC con quick fix. Il livello lo misura l'ATC sul codice dell'app: abap2UI5 non lo alza da solo. |\n| impegno | 3 | Stima qualitativa dell'analisi (ipotesi): impegno medio. Due SELECT con quick fix ATC, ma lista WRITE e schermata da rifare. |\n| rischio | 4 | Stima qualitativa dell'analisi (ipotesi): rischio basso. Sola lettura di un documento; la mappa campi è tutta verificata. |\n| impatto sul business | 4 | Fatto: stessa funzione (visualizzare testata e righe di un documento); la forma della lista cambia con la nuova UI; utenti non noti. |\n| dipendenze e prerequisiti | 2 | Fatto: abap2UI5 installato, ramo e compatibilità con SAP_BASIS 816 non verificati; abapGit non disponibile su S4H e da SAP_BASIS 816 fallisce sui package (issue abapGit #7479); serve il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta). |\n| sostenibilità negli upgrade | 3 | Ipotesi: progetto community senza supporto SAP (MIT), compatibilità con SAP_BASIS 816 non verificata; le viste rilasciate sono stabili (C1 RELEASED). |\n| costo | 3 | Ipotesi: segue l'impegno medio più l'installazione/aggiornamento del framework da parte del Basis. |\n\n### On-stack livello A: letture da viste rilasciate + RAP con Fiori elements (livello A)\n\nStesse letture rilasciate, ma l'interfaccia diventa un servizio RAP con app Fiori elements: strada standard per le app di business; per un report piccolo e interno con pochi utenti (ipotesi: il numero di utenti non è noto) è sproporzionata. \n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 5 | Cosa dice SAP: I_JOURNALENTRY e I_OPERATIONALACCTGDOCITEM C1=RELEASED letti sul sistema; ATC con quick fix. Il livello lo misura l'ATC sul codice dell'app. |\n| impegno | 2 | Ipotesi: modello CDS, BDEF/servizio e app Fiori elements in più rispetto a abap2UI5; impegno medio → più alto. |\n| rischio | 4 | Stima qualitativa dell'analisi (ipotesi): rischio basso. Sola lettura di un documento; la mappa campi è tutta verificata. |\n| impatto sul business | 4 | Fatto: stessa funzione (visualizzare testata e righe di un documento); la forma della lista cambia con la nuova UI; utenti non noti. |\n| dipendenze e prerequisiti | 3 | Fatto: richiede il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta) e il frontend Fiori; nessun framework community da installare. |\n| sostenibilità negli upgrade | 5 | Fonte DSAG: successore Fiori app (RAP) dei report classici; modello supportato da SAP. |\n| costo | 2 | Ipotesi: più oggetti da sviluppare e da trasportare (CDS, servizio, app). |\n\n### Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma) (livello A)\n\nRicostruire la visualizzazione del documento fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti). \n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 4 | Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi. |\n| impegno | 1 | Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire. |\n| rischio | 2 | Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire. |\n| impatto sul business | 2 | Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). |\n| dipendenze e prerequisiti | 1 | Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto. |\n| sostenibilità negli upgrade | 4 | Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP. |\n| costo | 1 | Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura. |\n\n### Ritorno allo standard\n\nNessuna funzione standard identificata con parità verificata. Candidate: F2217 «Display Line Items in General Ledger» e F0717A «Manage Journal Entries - New Version» (SAP Help 2025.002); parità con il report non verificata; FB03 non trovata. Nessun punteggio; se si adotta, in due tempi: prima lo standard, poi il codice custom va al decommissioning.\n\n### Ritiro\n\nCandidato alla verifica nel programma di decommissioning solo se l'uso risulta nullo; oggi nessun segnale di non uso letto (una sola revisione per oggetto non è un segnale; SCMON/SUSG non letti; l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico). Nessun punteggio."
+      },
+      {
+        "title": "Alternative scartate",
+        "text": "- **Ritorno allo standard**: Per ZNOVA_FI_DOC_REPORT (lettura di BKPF e BSEG): f2217 e F0717A (SAP Help 2025.002) sono candidate ma la parità con il report di un singolo documento non è verificata: non è la prima scelta senza conferma nella Fiori Apps Reference Library.\n- **Key User on-stack**: Non applicabile a ZNOVA_FI_DOC_REPORT: è un report/logica dati, non un'estensione di campo, UI o form di un'app standard; nessun punto di estensione Key User letto.\n- **Ibrido**: Nessuna divisione fra parte transazionale on-stack e parte side-by-side in ZNOVA_FI_DOC_REPORT.\n- **Side-by-side su SAP BTP**: Seconda scelta in classifica (punteggi bassi, quasi tutti ipotesi): Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Per ZNOVA_FI_DOC_REPORT richiederebbe servizi rilasciati e una destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo autonomo) letto.\n- **Wrapper**: Non serve: esistono successori rilasciati per BKPF e BSEG con mappa campi verificata.\n- **Livello B**: Ripiego ammesso on-premise (A preferito, B permesso; DSAG: classic API = B, nota 3578329 non letta), non primario perché A è raggiungibile. Per ZNOVA_FI_DOC_REPORT il B non è dimostrato: la lista WRITE resta non ABAP Cloud e BKPF/BSEG non sono un'API classica documentata.\n- **Ritiro**: Nessun segnale di non uso letto per ZNOVA_FI_DOC_REPORT (una sola revisione per oggetto, SCMON/SUSG non letti, l'assenza di chiamanti statici è normale per report lanciati a mano o da job); candidato alla verifica nel decommissioning solo con uso nullo provato. Nessun punteggio."
+      },
+      {
+        "title": "Decisione comune",
+        "text": "Dipende da **D-CLASSIC-REPORT-UI** (strada dei report classici: abap2UI5, RAP con Fiori elements, app standard dove verificata, B come ripiego) e da **D-ABAP-CLOUD-TARGET** (package ABAP Cloud di destinazione), entrambe aperte. Per un report piccolo e interno la scelta probabile è abap2UI5; per app di business RAP con Fiori elements. L'unità entra in wave dopo di esse; non è un caso singolo."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- Parità con le app standard F2217/F0717A non verificata.\n- abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati.\n- sy-datum, sy-langu e simili nel package ABAP Cloud: ipotesi, lo dirà l'ATC sul package di destinazione.\n- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.\n- Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).\n- Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.\n- Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).\n- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.\n- Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "package": {
+      "name": "ZNOVA_FI_CLOUD",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "summary": "Le due letture su BKPF e BSEG passano a I_JournalEntry e I_OperationalAcctgDocItem con elenco campi esplicito; la schermata di selezione e la lista WRITE diventano un'app abap2UI5; il report vecchio si ritira dopo il confronto.",
+    "ui": {
+      "today": "schermata di selezione con PARAMETERS (società, documento, esercizio) e lista WRITE con ULINE",
+      "technology": "ABAP2UI5",
+      "why": "ALV, dynpro, WRITE e schermate di selezione non sono rilasciati per ABAP Cloud; il report è piccolo e interno (nessun dato d'uso letto), quindi abap2UI5. In alternativa le app standard Display Line Items in General Ledger (F2217) o Manage Journal Entries (F0717A), con parità non verificata",
+      "decision": "D-CLASSIC-REPORT-UI (raccomandazione: abap2UI5 per i report piccoli e interni) e D-ABAP-CLOUD-TARGET; l'installazione di abap2UI5 da parte di Basis è un'attività preliminare per sistema, fuori dall'unità"
+    },
+    "order": "1) lettura della testata; 2) lettura delle righe; 3) app abap2UI5; 4) package cloud, confronto e ritiro del report vecchio",
+    "dependsOn": [
+      "D-CLASSIC-REPORT-UI",
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "abap2UI5 installato e funzionante su S4H da parte di Basis (attività una tantum per sistema)",
+      "Package cloud approvato (D-ABAP-CLOUD-TARGET)",
+      "Documento di prova su S4Q con almeno tre righe"
+    ],
+    "steps": [
+      {
+        "title": "Testata del documento: SELECT SINGLE su I_JournalEntry al posto di SELECT SINGLE * FROM BKPF",
+        "objects": [
+          "PROG ZNOVA_FI_DOC_REPORT"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_FI_DOC_APP",
+            "what": "app abap2UI5: contiene le due letture nel metodo load_data"
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_FI_DOC_REPORT",
+            "include": "main",
+            "block": "START-OF-SELECTION",
+            "lines": "19-26"
+          }
+        ],
+        "technique": "quick fix ATC BKPF → I_JournalEntry con elenco dei quattro campi realmente stampati al posto di SELECT SINGLE *",
+        "change": "SELECT SINGLE * FROM bkpf diventa SELECT SINGLE su i_journalentry con quattro campi; il messaggio «Document not found» passa a un messaggio dell'app.",
+        "before": {
+          "object": "PROG ZNOVA_FI_DOC_REPORT",
+          "include": "main",
+          "lines": "19-26",
+          "code": "  SELECT SINGLE * FROM bkpf INTO gs_bkpf\n    WHERE bukrs = p_bukrs\n      AND belnr = p_belnr\n      AND gjahr = p_gjahr.\n  IF sy-subrc <> 0.\n    WRITE / 'Document not found'.\n    RETURN.\n  ENDIF."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_FI_DOC_APP",
+          "code": "    SELECT SINGLE FROM i_journalentry\n      FIELDS accountingdocument, accountingdocumenttype, postingdate, transactioncurrency\n      WHERE companycode        = @mv_bukrs\n        AND accountingdocument = @mv_belnr\n        AND fiscalyear         = @mv_gjahr\n      INTO @DATA(ls_head).\n    IF sy-subrc <> 0.\n      client->message_box_display( 'Document not found' ).\n      RETURN.\n    ENDIF."
+        },
+        "fieldMap": [
+          {
+            "from": "BKPF-BELNR",
+            "to": "I_JournalEntry.AccountingDocument",
+            "type": "CHAR 10 = CHAR 10",
+            "note": "verificato"
+          },
+          {
+            "from": "BKPF-BLART",
+            "to": "I_JournalEntry.AccountingDocumentType",
+            "type": "CHAR 2 = CHAR 2",
+            "note": "verificato"
+          },
+          {
+            "from": "BKPF-BUDAT",
+            "to": "I_JournalEntry.PostingDate",
+            "type": "DATS 8 = DATS 8",
+            "note": "verificato"
+          },
+          {
+            "from": "BKPF-WAERS",
+            "to": "I_JournalEntry.TransactionCurrency",
+            "type": "CUKY 5 = CUKY 5",
+            "note": "verificato"
+          },
+          {
+            "from": "BKPF-BUKRS (filtro)",
+            "to": "I_JournalEntry.CompanyCode",
+            "type": "CHAR 4 = CHAR 4",
+            "note": "verificato"
+          },
+          {
+            "from": "BKPF-GJAHR (filtro)",
+            "to": "I_JournalEntry.FiscalYear",
+            "type": "NUMC 4 = NUMC 4",
+            "note": "verificato"
+          }
+        ],
+        "authorization": "La vista ha authorizationCheck #CHECK (DDLS letta): oggi il report legge BKPF senza controllo di autorizzazione, con la vista si applicano i diritti sulla società dove la DCL li prevede. DCL non letta.",
+        "performance": "Lettura per chiave completa: nessuna differenza.",
+        "ui": "I tre parametri diventano campi di input dell'app; il messaggio d'errore diventa una finestra di messaggio.",
+        "callers": [
+          {
+            "caller": "nessun chiamante statico",
+            "where": "report lanciato a mano o da job",
+            "change": "se esiste una transazione Z o una voce di menu, va ripuntata all'app: non verificato"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "documento esistente",
+            "input": "test double di I_JournalEntry con società 1000, documento 0100000001, esercizio 2026",
+            "expected": "testata con tipo, data di registrazione e valuta valorizzati",
+            "compare": "BKPF dello stesso documento su S4Q letta dal report vecchio e dall'app: quattro campi uguali"
+          },
+          {
+            "case": "documento inesistente",
+            "input": "numero documento assente",
+            "expected": "messaggio «Document not found» e nessuna riga",
+            "compare": "messaggio del report vecchio con lo stesso input"
+          }
+        ],
+        "check": "Test con CL_CDS_TEST_ENVIRONMENT verdi e confronto dei quattro campi con BKPF su S4Q per tre documenti",
+        "effortLowPd": 0.4,
+        "effortHighPd": 0.8,
+        "effortWhy": "una SELECT di 8 righe, la mappa di 6 campi e due test con test double",
+        "risks": [
+          "I diritti di lettura cambiano perché la vista applica la DCL: prova con un utente senza diritti"
+        ],
+        "n": 1
+      },
+      {
+        "title": "Righe del documento: SELECT su I_OperationalAcctgDocItem al posto di SELECT * FROM BSEG",
+        "objects": [
+          "PROG ZNOVA_FI_DOC_REPORT"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_FI_DOC_REPORT",
+            "include": "main",
+            "block": "START-OF-SELECTION",
+            "lines": "28-31"
+          }
+        ],
+        "technique": "quick fix ATC BSEG → I_OperationalAcctgDocItem con i cinque campi stampati al posto di SELECT *",
+        "change": "SELECT * FROM bseg INTO TABLE gt_bseg diventa SELECT su i_operationalacctgdocitem con cinque campi e ORDER BY posizione, in una tabella con la struttura dei cinque campi.",
+        "before": {
+          "object": "PROG ZNOVA_FI_DOC_REPORT",
+          "include": "main",
+          "lines": "28-31",
+          "code": "  SELECT * FROM bseg INTO TABLE gt_bseg\n    WHERE bukrs = p_bukrs\n      AND belnr = p_belnr\n      AND gjahr = p_gjahr."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_FI_DOC_APP",
+          "code": "    SELECT FROM i_operationalacctgdocitem\n      FIELDS accountingdocumentitem AS buzei,\n             financialaccounttype   AS koart,\n             glaccount              AS hkont,\n             debitcreditcode        AS shkzg,\n             absoluteamountincocodecrcy AS dmbtr\n      WHERE companycode        = @mv_bukrs\n        AND accountingdocument = @mv_belnr\n        AND fiscalyear         = @mv_gjahr\n      ORDER BY accountingdocumentitem\n      INTO TABLE @mt_rows."
+        },
+        "fieldMap": [
+          {
+            "from": "BSEG-BUZEI",
+            "to": "I_OperationalAcctgDocItem.AccountingDocumentItem",
+            "type": "NUMC 3 = NUMC 3",
+            "note": "verificato"
+          },
+          {
+            "from": "BSEG-KOART",
+            "to": "I_OperationalAcctgDocItem.FinancialAccountType",
+            "type": "CHAR 1 = CHAR 1",
+            "note": "verificato"
+          },
+          {
+            "from": "BSEG-HKONT",
+            "to": "I_OperationalAcctgDocItem.GLAccount",
+            "type": "CHAR 10 = CHAR 10",
+            "note": "verificato"
+          },
+          {
+            "from": "BSEG-SHKZG",
+            "to": "I_OperationalAcctgDocItem.DebitCreditCode",
+            "type": "CHAR 1 = CHAR 1",
+            "note": "verificato"
+          },
+          {
+            "from": "BSEG-DMBTR",
+            "to": "I_OperationalAcctgDocItem.AbsoluteAmountInCoCodeCrcy",
+            "type": "CURR 13,2 = CURR 13,2",
+            "note": "importo assoluto come DMBTR; verificato"
+          },
+          {
+            "from": "BSEG-BUKRS, BSEG-BELNR, BSEG-GJAHR (filtro)",
+            "to": "I_OperationalAcctgDocItem.CompanyCode, AccountingDocument, FiscalYear",
+            "type": "CHAR 4, CHAR 10, NUMC 4 = uguali",
+            "note": "verificato"
+          }
+        ],
+        "authorization": "Come per la testata: authorizationCheck #CHECK della vista, DCL non letta.",
+        "performance": "Lettura per chiave del documento: poche righe; l'elenco di cinque campi evita di portare tutte le colonne di BSEG.",
+        "ui": "Le righe vanno nella tabella dell'app (passo 3).",
+        "callers": [
+          {
+            "caller": "nessun chiamante statico",
+            "where": "report lanciato a mano o da job",
+            "change": "nessuna"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "documento con tre righe",
+            "input": "test double di I_OperationalAcctgDocItem con tre righe per società 1000, documento 0100000001, esercizio 2026",
+            "expected": "tre righe in ordine di posizione con conto, dare o avere e importo",
+            "compare": "BSEG dello stesso documento su S4Q: cinque campi uguali, riga per riga"
+          }
+        ],
+        "check": "Test verdi e confronto con BSEG su S4Q per tre documenti a differenza zero",
+        "effortLowPd": 0.4,
+        "effortHighPd": 0.8,
+        "effortWhy": "una SELECT di 10 righe, la mappa di 6 voci e un test",
+        "risks": [
+          "Gli importi in valute diverse dalla valuta della società: DMBTR resta in valuta della società come oggi"
+        ],
+        "n": 2
+      },
+      {
+        "title": "App abap2UI5 ZCL_NOVA_FI_DOC_APP al posto di PARAMETERS e WRITE",
+        "objects": [
+          "PROG ZNOVA_FI_DOC_REPORT"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_FI_DOC_APP",
+            "what": "app abap2UI5 con tre campi di input, il pulsante Esegui, la testata e la tabella delle righe"
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_FI_DOC_REPORT",
+            "include": "main",
+            "block": "PARAMETERS e START-OF-SELECTION",
+            "lines": "9-15"
+          },
+          {
+            "object": "PROG ZNOVA_FI_DOC_REPORT",
+            "include": "main",
+            "block": "START-OF-SELECTION (output)",
+            "lines": "33-38"
+          }
+        ],
+        "technique": "classe che implementa z2ui5_if_app con vista XML, tre campi collegati e una tabella collegata",
+        "change": "PARAMETERS p_bukrs, p_belnr e p_gjahr diventano mv_bukrs, mv_belnr, mv_gjahr; WRITE e ULINE diventano la tabella dell'app con le colonne buzei, koart, hkont, shkzg e dmbtr. Sintassi del framework abap2UI5 da confermare con il ramo installato (compatibilità con SAP_BASIS 816 non verificata).",
+        "before": {
+          "object": "PROG ZNOVA_FI_DOC_REPORT",
+          "include": "main",
+          "lines": "33-38",
+          "code": "  WRITE: / gs_bkpf-belnr, gs_bkpf-blart, gs_bkpf-budat, gs_bkpf-waers.\n  ULINE.\n  LOOP AT gt_bseg INTO gs_bseg.\n    WRITE: / gs_bseg-buzei, gs_bseg-koart, gs_bseg-hkont,\n             gs_bseg-shkzg, gs_bseg-dmbtr.\n  ENDLOOP."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_FI_DOC_APP",
+          "code": "CLASS zcl_nova_fi_doc_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_bukrs TYPE bukrs VALUE '1000'.\n    DATA mv_belnr TYPE belnr_d.\n    DATA mv_gjahr TYPE gjahr.\n    TYPES: BEGIN OF ty_row,\n             buzei TYPE buzei,\n             koart TYPE koart,\n             hkont TYPE hkont,\n             shkzg TYPE shkzg,\n             dmbtr TYPE dmbtr,\n           END OF ty_row.\n    DATA mt_rows TYPE STANDARD TABLE OF ty_row WITH EMPTY KEY.\n  PRIVATE SECTION.\n    METHODS load_data.\nENDCLASS.\n\nCLASS zcl_nova_fi_doc_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      \" valori iniziali dei campi: società 1000\n      DATA(lo_page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Documento contabile' ).\n      lo_page->simple_form( editable = abap_true )->content( 'form' )\n        ->label( 'Società' )->input( client->_bind_edit( mv_bukrs ) )\n        ->label( 'Documento' )->input( client->_bind_edit( mv_belnr ) )\n        ->label( 'Esercizio' )->input( client->_bind_edit( mv_gjahr ) )\n        ->button( text = 'Esegui' press = client->_event( 'LOAD' ) ).\n      DATA(lo_tab) = lo_page->table( items = client->_bind( mt_rows ) ).\n      lo_tab->columns( )->column( )->text( 'Posizione' ).\n      lo_tab->columns( )->column( )->text( 'Tipo conto' ).\n      lo_tab->columns( )->column( )->text( 'Conto' ).\n      lo_tab->columns( )->column( )->text( 'D/A' ).\n      lo_tab->columns( )->column( )->text( 'Importo' ).\n      DATA(lo_cells) = lo_tab->items( )->column_list_item( )->cells( ).\n      lo_cells->text( '{BUZEI}' ).\n      lo_cells->text( '{KOART}' ).\n      lo_cells->text( '{HKONT}' ).\n      lo_cells->text( '{SHKZG}' ).\n      lo_cells->text( '{DMBTR}' ).\n      client->view_display( lo_page->stringify( ) ).\n    ELSEIF client->check_on_event( 'LOAD' ).\n      load_data( ).\n      client->view_model_update( ).\n    ENDIF.\n  ENDMETHOD.\n\n  METHOD load_data.\n    \" testata e righe: le due SELECT dei passi 1 e 2\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "GS_BKPF-BELNR",
+            "to": "testata dell'app: ls_head-accountingdocument",
+            "type": "CHAR 10 = CHAR 10",
+            "note": "stampato come prima colonna della testata"
+          },
+          {
+            "from": "GS_BKPF-BLART",
+            "to": "ls_head-accountingdocumenttype",
+            "type": "CHAR 2 = CHAR 2",
+            "note": "testata"
+          },
+          {
+            "from": "GS_BKPF-BUDAT",
+            "to": "ls_head-postingdate",
+            "type": "DATS 8 = DATS 8",
+            "note": "testata"
+          },
+          {
+            "from": "GS_BKPF-WAERS",
+            "to": "ls_head-transactioncurrency",
+            "type": "CUKY 5 = CUKY 5",
+            "note": "testata"
+          },
+          {
+            "from": "GS_BSEG-BUZEI",
+            "to": "mt_rows-buzei",
+            "type": "NUMC 3 = NUMC 3",
+            "note": "colonna Posizione"
+          },
+          {
+            "from": "GS_BSEG-KOART",
+            "to": "mt_rows-koart",
+            "type": "CHAR 1 = CHAR 1",
+            "note": "colonna Tipo conto"
+          },
+          {
+            "from": "GS_BSEG-HKONT",
+            "to": "mt_rows-hkont",
+            "type": "CHAR 10 = CHAR 10",
+            "note": "colonna Conto"
+          },
+          {
+            "from": "GS_BSEG-SHKZG",
+            "to": "mt_rows-shkzg",
+            "type": "CHAR 1 = CHAR 1",
+            "note": "colonna D/A"
+          },
+          {
+            "from": "GS_BSEG-DMBTR",
+            "to": "mt_rows-dmbtr",
+            "type": "CURR 13,2 = CURR 13,2",
+            "note": "colonna Importo; la valuta della società si mostra accanto se serve"
+          }
+        ],
+        "authorization": "Nessun AUTHORITY-CHECK nel report di oggi; l'app eredita i diritti delle viste (DCL non letta) e l'accesso all'app abap2UI5 si limita con il ruolo dell'applicazione.",
+        "performance": "Una lettura per chiave e una per documento: tempi invariati; la tabella mostra poche righe per documento.",
+        "ui": "Schermata di selezione con tre campi e un pulsante; sotto, testata e tabella delle righe.",
+        "callers": [
+          {
+            "caller": "transazione Z o voce di menu eventuali (non verificate)",
+            "where": "avvio del report",
+            "change": "ripuntare all'app abap2UI5 con il suo avvio"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "avvio e caricamento",
+            "input": "app avviata con società 1000, documento 0100000001, esercizio 2026 su S4Q",
+            "expected": "la testata e tutte le righe del documento sono visibili con gli stessi valori del report vecchio",
+            "compare": "lista WRITE del report vecchio e tabella dell'app affiancate, valore per valore"
+          },
+          {
+            "case": "documento inesistente",
+            "input": "documento 9999999999",
+            "expected": "finestra con «Document not found» e tabella vuota",
+            "compare": "messaggio del report vecchio"
+          }
+        ],
+        "check": "Test manuale dell'app su S4Q con tre documenti e ATC Clean Core a 0 rilievi sulla classe",
+        "effortLowPd": 1.5,
+        "effortHighPd": 3,
+        "effortWhy": "una classe di circa 50 righe, la vista XML con tre campi e una tabella, la conversione della lista WRITE e prove manuali; il framework abap2UI5 non è stato provato su questo sistema",
+        "risks": [
+          "abap2UI5 non è supportato da SAP e la compatibilità con SAP_BASIS 816 non è verificata: mitigazione, prova su S4Q prima del lavoro e RAP con Fiori elements come alternativa"
+        ],
+        "n": 3
+      },
+      {
+        "title": "Spostare nel package cloud, eseguire l'ATC con la variante Clean Core e trasportare",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_FI_DOC_REPORT",
+          "CLAS ZCL_NOVA_FI_DOC_APP"
+        ],
+        "change": "La classe dell'app passa nel package ZNOVA_FI_CLOUD con ABAP for Cloud Development, si esegue l'ATC con la variante Clean Core, si confrontano per tre documenti vecchio e nuovo e, a confronto riuscito, il report ZNOVA_FI_DOC_REPORT si ritira con il suo trasporto.",
+        "check": "ATC con la variante Clean Core a 0 rilievi sulle classi nuove e sintassi in ABAP for Cloud Development senza errori",
+        "effortLowPd": 0.3,
+        "effortHighPd": 0.6,
+        "effortWhy": "un solo trasporto per la wave, nessuna riscrittura: lavoro di Basis e di sviluppo per package, language version e controllo ATC",
+        "risks": [
+          "Il package cloud non è ancora approvato (D-ABAP-CLOUD-TARGET): senza di esso l'ATC senza rilievi non prova il livello A"
+        ],
+        "n": 4
+      }
+    ],
+    "tests": [
+      "Test unitari delle due SELECT con CL_CDS_TEST_ENVIRONMENT",
+      "Prova manuale dell'app su S4Q con tre documenti confrontati con la lista del report vecchio"
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a 0 rilievi",
+      "Sintassi in ABAP for Cloud Development senza errori",
+      "Tre documenti di prova con testata e righe uguali al report vecchio",
+      "Report vecchio ritirato dopo il confronto"
+    ],
+    "risks": [
+      {
+        "what": "abap2UI5 non è un prodotto SAP e la compatibilità con SAP_BASIS 816 non è verificata",
+        "mitigation": "Prova di installazione su S4Q e RAP con Fiori elements come ripiego"
+      },
+      {
+        "what": "La funzione esiste già come app standard: la riscrittura sarebbe superflua",
+        "mitigation": "Confronto con F2217 e F0717A nella Fiori Apps Reference Library prima del passo 3"
+      }
+    ],
+    "openPoints": [
+      "Parità con le app standard Display Line Items in General Ledger (F2217) e Manage Journal Entries (F0717A): non verificata",
+      "Numero di utenti e uso reale del report: non verificati (nessun dato d'uso)",
+      "Sintassi di abap2UI5 e ramo installato: da confermare",
+      "DCL delle viste: non letta"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "API_STATE: BKPF → I_JOURNALENTRY, BSEG → I_OPERATIONALACCTGDOCITEM"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "DSAG ABAP Guide: i report non fanno parte di ABAP Cloud, successori app Fiori (RAP) e application job"
+      }
+    ],
+    "effortLowPd": 2.6,
+    "effortHighPd": 5.2
+  },
+  "review": {
+    "answer": "CONFIRMED",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "2026-12-12",
+    "reason": "BKPF e BSEG hanno successori rilasciati con mappa verificata (I_JournalEntry, I_OperationalAcctgDocItem); la UI WRITE diventa abap2UI5 (D-CLASSIC-REPORT-UI); F2217/F0717A restano l'alternativa standard da provare con l'utente.",
+    "toVerify": "",
+    "planVerdict": "piano confermato"
+  }
+}

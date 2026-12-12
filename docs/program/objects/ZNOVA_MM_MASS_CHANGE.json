@@ -1,0 +1,842 @@
+{
+  "effortLowPd": 3,
+  "effortHighPd": 5.5,
+  "confidence": "bassa",
+  "effortWhy": "scrittura con EML al posto del batch input di undici istruzioni e un'app di interfaccia nuova; la definizione del business object è letta, restano la prova dell'ETag e il ripiego a livello B solo se fallisce",
+  "unit": "ZNOVA_MM_MASS_CHANGE",
+  "title": "Cambio del gruppo merce con batch input MM02",
+  "functional": "Report del 2008 del team anagrafiche materiali: cambia il gruppo merce (MATKL) di un materiale eseguendo la transazione MM02 con batch input in background. È in modalità test per default (spunta p_test) e in test non cambia nulla. Chi lo usa è il team anagrafiche (dal commento del sorgente); frequenza, utenti e criticità non sono noti (nessun chiamante, dati d'uso assenti, proprietario di business non letto). Impatto: è una scrittura su dati anagrafici SAP: un errore si propaga ai documenti e alla reportistica per gruppo merce.",
+  "technical": "Oggetti: PROG ZNOVA_MM_MASS_CHANGE, PROG ZNOVA_MM_MASS_CHANGE_TOP. Dati e API SAP usati: MM02 (CALL TRANSACTION con batch input), BDCDATA, BDCMSGCOLL. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili. Area funzionale: Acquisti e gestione materiali.",
+  "asIs": {
+    "why": "Oggi l'unità è al livello B: r.31 CALL TRANSACTION 'MM02' USING gt_bdcdata MODE 'N' UPDATE 'S' (Call Transaction 'MM02'). Il livello è quello del rilievo peggiore.",
+    "findings": [
+      "r.31: CALL TRANSACTION 'MM02' USING gt_bdcdata MODE 'N' UPDATE 'S' — Call Transaction 'MM02' (livello B)"
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, a livello A, con MODIFY ENTITIES OF I_PRODUCTTP_2 (campo ProductGroup) (destinazione confermata dalla revisione: ProductGroup è modificabile).",
+    "how": "Sullo stack: la scrittura del gruppo merce diventa una MODIFY ENTITIES con EML sul business object rilasciato I_PRODUCTTP_2 (ProductGroup è modificabile nella definizione letta), con gestione di failed e reported e COMMIT ENTITIES, in una classe del package ABAP Cloud di destinazione. Interfaccia: PARAMETERS e WRITE non sono ABAP Cloud; l'obiettivo A richiede una nuova interfaccia (abap2UI5 per un report interno, RAP con Fiori elements per le app di business). Il ripiego è il livello B (il batch input resta come Critical Statement) solo se la prova in ADT dell'EML fallisce.",
+    "when": "Dopo le decisioni comuni da cui dipende (Strategia per le scritture dirette sui dati SAP; Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
+    "priority": "media",
+    "prerequisites": [
+      "Package ABAP Cloud di destinazione con language version «ABAP for Cloud Development»",
+      "Successore diretto del batch input MM02: Nessun successore dichiarato: si tratta di una scrittura con EML sul business object; il wrapper di livello B è il ripiego.",
+      "Prova in ADT dell'ETag e delle validazioni al salvataggio di I_ProductTP_2: se l'EML fallisce, l'unità resta a livello B con il batch input."
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "name": "Sullo stack, livello A",
+      "applicable": true,
+      "summary": "Riscrivere la modifica del gruppo merce con EML su I_PRODUCTTP_2 in una classe del package ABAP Cloud di destinazione e sostituire WRITE e schermata di selezione con la nuova interfaccia.",
+      "pros": [
+        "Elimina il batch input e la dipendenza dai dynpro SAPLMGMM",
+        "Gestione esplicita di failed e reported al posto dei codici dei messaggi"
+      ],
+      "cons": [
+        "ETag di modifica e validazioni al salvataggio da provare in ADT",
+        "Impegno alto: scrittura più nuova interfaccia"
+      ],
+      "effort": "alto",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Cosa dice SAP: I_PRODUCTTP_2 è rilasciato (C1) sul sistema e nella definizione di base R_ProductTP ProductGroup non è fra i campi in sola lettura: il livello A è raggiungibile."
+        },
+        "EFFORT": {
+          "score": 2,
+          "source": "Stima dell'analisi: riscrittura della scrittura più nuova interfaccia; impegno alto."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Stima dell'analisi: scrittura su anagrafica con validazioni al salvataggio e ETag di modifica; rischio medio."
+        },
+        "BUSINESS": {
+          "score": 3,
+          "source": "Scrittura su dati anagrafici con uso e criticità non noti (ipotesi): un errore si propaga ai documenti."
+        },
+        "DEPENDENCIES": {
+          "score": 2,
+          "source": "Dipendenze: decisioni comuni sulle scritture, sui report classici e sul package ABAP Cloud, tutte aperte."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Cosa dice SAP: business object rilasciato, contratto stabile negli upgrade."
+        },
+        "COST": {
+          "score": 2,
+          "source": "Ipotesi: costo alto, proporzionale all'impegno."
+        }
+      }
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "B",
+      "name": "Sullo stack, livello B",
+      "applicable": true,
+      "summary": "Restare a livello B: tenere il batch input MM02 (Critical Statement B), isolato nella classe e con la UI invariata.",
+      "pros": [
+        "Nessuna modifica: il codice è già a livello B",
+        "Nessuna dipendenza dalla BDEF"
+      ],
+      "cons": [
+        "Resta la dipendenza dai dynpro SAPLMGMM, fragile agli upgrade (ipotesi)",
+        "Livello finale B"
+      ],
+      "effort": "basso",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 3,
+          "source": "Cosa dice SAP: il livello B è ammesso on-premise per le tecnologie classiche (guida DSAG, nota 3578329 citata, testo non letto)."
+        },
+        "EFFORT": {
+          "score": 5,
+          "source": "Nessuna modifica del codice, già a livello B secondo l'ATC."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: il batch input dipende dai dynpro SAPLMGMM 0060, 0070 e 4004, che possono cambiare con gli upgrade."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Ipotesi: comportamento invariato per il team anagrafiche."
+        },
+        "DEPENDENCIES": {
+          "score": 4,
+          "source": "Ipotesi: nessun prerequisito nuovo."
+        },
+        "SUSTAINABILITY": {
+          "score": 1,
+          "source": "Ipotesi: CALL TRANSACTION è un Critical Statement e la UI classica non è ABAP Cloud; sostenibilità bassa."
+        },
+        "COST": {
+          "score": 4,
+          "source": "Ipotesi: nessun costo di sviluppo, restano i costi di manutenzione."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "name": "Side-by-side su SAP BTP",
+      "applicable": false,
+      "why": "ZNOVA_MM_MASS_CHANGE scrive MARA-MATKL tramite MM02, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Ipotesi: il livello A sarebbe misurato su BTP, ma nessun servizio rilasciato né destinazione è stato letto."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: nuovo progetto su SAP BTP con replica o API dei dati locali."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: consistenza e latenza dei dati locali S/4."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: cambia il canale di accesso per gli utenti."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Ipotesi: richiede subaccount BTP, destinazione e servizi rilasciati inesistenti in questa simulazione."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: disaccoppiato dagli upgrade S/4 se usa API rilasciate."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: licenze e operatività BTP in più."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "name": "Ritorno allo standard",
+      "applicable": false,
+      "why": "Nessuna funzione SAP standard verificata che copra il bisogno di ZNOVA_MM_MASS_CHANGE con parità approvata; nessuna app per la modifica in massa del gruppo merce è stata trovata o confermata; il ritorno allo standard non è punteggiato senza una funzione verificata. Nessuna funzione standard identificata."
+    },
+    {
+      "kind": "RETIRE",
+      "name": "Ritiro",
+      "applicable": false,
+      "why": "Nessun segnale di non uso per ZNOVA_MM_MASS_CHANGE: l'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job), i chiamanti dinamici non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Livello A sullo stack: CALL TRANSACTION 'MM02' con batch input → MODIFY ENTITIES OF I_PRODUCTTP_2 (campo ProductGroup). Destinazione confermata: ProductGroup è modificabile (definizione R_ProductTP letta). Il livello B resta il ripiego ammesso on-premise. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
+  },
+  "firstVsSecond": "Con i pesi del metodo il livello B, che è già quello di oggi, può avere un totale più alto del livello A perché non richiede lavoro; l'analisi propone A perché il livello raggiungibile è A anche con riscrittura (regola dell'analisi). La definizione è stata letta nella revisione: ProductGroup è modificabile, quindi la scelta di A è confermata.",
+  "reversal": "La classifica cambierebbe se la verifica di «BDEF di I_PRODUCTTP_2 e modificabilità di ProductGroup» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",
+  "reasoning": "I fatti: un solo rilievo Clean Core, il batch input con CALL TRANSACTION 'MM02' (Critical Statements, priorità 3, livello B, nessun quick fix); l'ATC non trova altro. Il livello di partenza è quindi B. Le fonti: il batch input non ha un successore diretto; il business object I_PRODUCTTP_2 è rilasciato A nel dato del ricercatore (sesta tornata) e gestisce i dati prodotto, ma la BDEF non è stata letta e la modificabilità di ProductGroup è ipotesi: la destinazione A resta «da confermare». Per questo il successore è un'analogia funzionale con la BAPI_MATERIAL_SAVEDATA (non usata dal codice), non un successore dichiarato. Il livello raggiungibile è A con riscrittura (EML più nuova interfaccia), impegno alto e rischio medio; se la BDEF non copre ProductGroup l'unità resta B. La scrittura dell'anagrafica dipende dalla decisione comune sulle scritture e la lista WRITE da quella sui report classici. Il batch input è sensibile ai dynpro SAPLMGMM, quindi il ripiego B è fragile negli upgrade (ipotesi). Revisione dell'architetto (12/12/2026): confermato, livello A. La definizione R_ProductTP (base di I_ProductTP_2, rilasciata C1) non ha ProductGroup fra i campi in sola lettura (solo creazione, modifica, ultima modifica e configurazione variante lo sono) e l'update è esposto; l'entità ha validazioni al salvataggio. Il rischio alto resta dichiarato: è un dato anagrafico. Rettifica dopo la revisione: il passo «leggere la definizione di I_ProductTP_2» è fatto e viene tolto; la BDEF è managed with unmanaged save con ETag su LastChangeDateTime: in ADT va verificato se l'EML locale richiede l'ETag; in modo di prova (P_TEST attivo) nessun MODIFY, come oggi; i messaggi vengono da REPORTED al posto di BDCMSGCOLL.",
+  "sap": [
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+      "says": "Il controllo «Usage of APIs» usa la classificazione degli oggetti SAP: nessun finding = livello A, info = API classica (B), warning = C, error = D. Fonte: blog SAP del 26/08/2025 sulla governance Clean Core con ATC; il testo della nota non è stato letto (me.sap.com non accessibile).",
+      "why": "È la regola con cui i rilievi ATC di questa unità sono stati tradotti in livello di partenza; lo stato della nota sul sistema non è stato letto.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3578329 (API classiche, livello B)",
+      "says": "La guida DSAG indica il livello B per le tecnologie classiche (IDoc, ALV Grid, API classiche) con rimando alla nota 3578329; il testo della nota non è stato letto.",
+      "why": "Sostiene il livello B come ripiego ammesso on-premise per le API classiche usate o candidate in questa unità.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori (RAP) e application job. Il livello B comprende tecnologie classiche come IDoc o ALV Grid.",
+      "why": "La lista WRITE o la schermata di selezione dell'unità non sono rilasciate per ABAP Cloud: l'obiettivo A richiede una nuova interfaccia o un job.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+      "says": "Interfacce UI5 scritte solo in ABAP, senza OData né RAP; licenza MIT; progetto community senza supporto SAP; installazione con abapGit; il ramo per S/4HANA 2025 candidato è main; compatibilità esplicita con SAP_BASIS 816 non trovata.",
+      "why": "Alternativa per la nuova interfaccia di un report piccolo e interno. Sul sistema S4H il frontend Z2UI5 risulta presente ma il ramo non è determinato e abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 abapGit fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis».",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository (dataset on_premise), BAPI_MATERIAL_SAVEDATA e business object I_PRODUCTTP_2",
+      "says": "BAPI_MATERIAL_SAVEDATA: C notToBeReleased con successore I_PRODUCTTP_2 (released A, LO-MD-MM). Campi e azioni modificabili della BDEF non letti: il tool non espone le BDEF.",
+      "why": "Dà il candidato per la scrittura rilasciata dell'anagrafica prodotto; non è un successore dichiarato del batch input MM02.",
+      "releaseState": "released A (dato del ricercatore)",
+      "successor": "I_PRODUCTTP_2",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Modificabilità di ProductGroup nella BDEF di I_PRODUCTTP_2 (Lettura della BDEF in ADT)",
+    "API_STATE di I_PRODUCTTP_2 (Lettura del contratto C1 in ADT)",
+    "Utenti e criticità del report (SCMON/SUSG con Basis e intervista al team anagrafiche)"
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "Report ZNOVA_MM_MASS_CHANGE (51 righe lette) con include ZNOVA_MM_MASS_CHANGE_TOP (6 righe: tabelle gt_bdcdata di tipo BDCDATA e gt_messages di tipo BDCMSGCOLL). PARAMETERS P_MATNR, P_MATKL, P_TEST (default 'X'). Se il materiale è vuoto o P_TEST = 'X' scrive «Test mode: no change» ed esce. Altrimenti costruisce il batch input con le form locali BDC_DYNPRO e BDC_FIELD sui dynpro SAPLMGMM 0060 (campo RMMG1-MATNR), SAPLMGMM 0070 (selezione vista MSICHTAUSW-KZSEL(01)) e SAPLMGMM 4004 (campo MARA-MATKL, ok-code =BU), poi `CALL TRANSACTION 'MM02' USING gt_bdcdata MODE 'N' UPDATE 'S' MESSAGES INTO gt_messages` (r.31, rilievo ATC) e scrive tipo, id e numero di ogni messaggio.\n\nTabelle SAP lette o scritte direttamente: nessuna (la scrittura passa dalla transazione). Chiamate: CALL TRANSACTION MM02. Strutture usate: BDCDATA, BDCMSGCOLL. Interfaccia: PARAMETERS e WRITE (non rilasciate per ABAP Cloud). Chiamanti: nessun chiamante statico; l'include è usato solo dal report (where-used 12/12/2026). Osservazioni sul sorgente: i messaggi sono scritti solo come codici, senza testo; non c'è controllo dell'esito per materiale né della validità del gruppo merce prima del batch input.",
+      "lines": 57,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TRAN MM02 (CALL TRANSACTION con batch input)",
+        "kind": "TRAN",
+        "how": "Cambio del campo MARA-MATKL tramite dynpro SAPLMGMM 0060, 0070 e 4004 (r.31)",
+        "releaseState": "Critical Statement (livello B per l'ATC); nessun contratto di rilascio",
+        "successor": "nessun successore diretto del batch input",
+        "source": "ATC Z_CLEAN_CORE, 12/12/2026",
+        "note": "Per analogia funzionale il business object I_PRODUCTTP_2 (released A, dato del ricercatore) gestisce i dati prodotto: non è dichiarato successore del batch input."
+      },
+      {
+        "object": "TABL BDCDATA",
+        "kind": "TABL",
+        "how": "Tabella del batch input (include TOP)",
+        "releaseState": "NOT_RELEASED (C0, C1)",
+        "successor": "nessuno",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026",
+        "note": "Nessun finding ATC; non nel dataset del ricercatore."
+      },
+      {
+        "object": "TABL BDCMSGCOLL",
+        "kind": "TABL",
+        "how": "Messaggi restituiti da CALL TRANSACTION (include TOP)",
+        "releaseState": "NOT_RELEASED (C0, C1)",
+        "successor": "nessuno",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026",
+        "note": "Nessun finding ATC; non nel dataset del ricercatore."
+      }
+    ],
+    "replacements": [
+      {
+        "from": "CALL TRANSACTION 'MM02' con batch input",
+        "to": "MODIFY ENTITIES OF I_PRODUCTTP_2 (campo ProductGroup)",
+        "toKind": "RAP business object rilasciato + EML",
+        "releaseState": "released A (dato del ricercatore); API_STATE non letto sul sistema",
+        "source": "Cloudification Repository (dataset on_premise), I_PRODUCTTP_2, componente LO-MD-MM, 12/12/2026",
+        "note": "Definizione R_ProductTP letta: ProductGroup non è in sola lettura e l'update è esposto; I_PRODUCTTP_2 è il successore dichiarato di BAPI_MATERIAL_SAVEDATA, che il codice non usa."
+      }
+    ],
+    "technique": [
+      "Sullo stack: la scrittura del gruppo merce diventa una MODIFY ENTITIES con EML sul business object rilasciato I_PRODUCTTP_2 (ProductGroup è modificabile nella definizione letta), con gestione di failed e reported e COMMIT ENTITIES, in una classe del package ABAP Cloud di destinazione.",
+      "Interfaccia: PARAMETERS e WRITE non sono ABAP Cloud; l'obiettivo A richiede una nuova interfaccia (abap2UI5 per un report interno, RAP con Fiori elements per le app di business).",
+      "Il ripiego è il livello B (il batch input resta) solo se la prova in ADT dell'EML fallisce."
+    ],
+    "fieldMap": [
+      {
+        "from": "RMMG1-MATNR (P_MATNR)",
+        "to": "I_ProductTP_2.Product (chiave, readonly:update)",
+        "type": "DDIC oggi: MATNR (CHAR 40 in S/4HANA 2025)",
+        "note": "verificato; definizione di R_PRODUCTTP"
+      },
+      {
+        "from": "MARA-MATKL (P_MATKL)",
+        "to": "I_ProductTP_2.ProductGroup (modificabile)",
+        "type": "DDIC oggi: MATKL (CHAR 9)",
+        "note": "verificato; definizione di I_PRODUCTTP_2 r.41; BDEF-R_PRODUCTTP.txt r.70-80"
+      },
+      {
+        "from": "CALL TRANSACTION … MESSAGES INTO",
+        "to": "FAILED/REPORTED dell'EML",
+        "note": "pratica RAP"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Critical Statements",
+        "message": "Call Transaction 'MM02'",
+        "priority": 3,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "Per il livello A: MODIFY ENTITIES OF I_PRODUCTTP_2 con ProductGroup e COMMIT ENTITIES, leggendo failed e reported al posto di BDCMSGCOLL (ProductGroup è modificabile, letto nella revisione); il livello B resta il ripiego se la prova in ADT fallisce."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_MM_MASS_CHANGE",
+        "line": "31",
+        "check": "Critical Statements",
+        "message": "Call Transaction 'MM02'",
+        "priority": 3,
+        "level": "B",
+        "quickFix": "no",
+        "code": "CALL TRANSACTION 'MM02' USING gt_bdcdata MODE 'N' UPDATE 'S'",
+        "solution": "Per il livello A: MODIFY ENTITIES OF I_PRODUCTTP_2 con ProductGroup e COMMIT ENTITIES, leggendo failed e reported al posto di BDCMSGCOLL (ProductGroup è modificabile, letto nella revisione); il livello B resta il ripiego se la prova in ADT fallisce."
+      }
+    ],
+    "sap": [
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "says": "Il controllo «Usage of APIs» usa la classificazione degli oggetti SAP: nessun finding = livello A, info = API classica (B), warning = C, error = D. Fonte: blog SAP del 26/08/2025 sulla governance Clean Core con ATC; il testo della nota non è stato letto (me.sap.com non accessibile).",
+        "why": "È la regola con cui i rilievi ATC di questa unità sono stati tradotti in livello di partenza; lo stato della nota sul sistema non è stato letto.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3578329 (API classiche, livello B)",
+        "says": "La guida DSAG indica il livello B per le tecnologie classiche (IDoc, ALV Grid, API classiche) con rimando alla nota 3578329; il testo della nota non è stato letto.",
+        "why": "Sostiene il livello B come ripiego ammesso on-premise per le API classiche usate o candidate in questa unità.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori (RAP) e application job. Il livello B comprende tecnologie classiche come IDoc o ALV Grid.",
+        "why": "La lista WRITE o la schermata di selezione dell'unità non sono rilasciate per ABAP Cloud: l'obiettivo A richiede una nuova interfaccia o un job.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+        "says": "Interfacce UI5 scritte solo in ABAP, senza OData né RAP; licenza MIT; progetto community senza supporto SAP; installazione con abapGit; il ramo per S/4HANA 2025 candidato è main; compatibilità esplicita con SAP_BASIS 816 non trovata.",
+        "why": "Alternativa per la nuova interfaccia di un report piccolo e interno. Sul sistema S4H il frontend Z2UI5 risulta presente ma il ramo non è determinato e abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 abapGit fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis».",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository (dataset on_premise), BAPI_MATERIAL_SAVEDATA e business object I_PRODUCTTP_2",
+        "says": "BAPI_MATERIAL_SAVEDATA: C notToBeReleased con successore I_PRODUCTTP_2 (released A, LO-MD-MM). Campi e azioni modificabili della BDEF non letti: il tool non espone le BDEF.",
+        "why": "Dà il candidato per la scrittura rilasciata dell'anagrafica prodotto; non è un successore dichiarato del batch input MM02.",
+        "releaseState": "released A (dato del ricercatore)",
+        "successor": "I_PRODUCTTP_2",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Cosa dice SAP: I_PRODUCTTP_2 è rilasciato (C1) sul sistema e nella definizione di base R_ProductTP ProductGroup non è fra i campi in sola lettura: il livello A è raggiungibile."
+          },
+          "EFFORT": {
+            "score": 2,
+            "source": "Stima dell'analisi: riscrittura della scrittura più nuova interfaccia; impegno alto."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Stima dell'analisi: scrittura su anagrafica con validazioni al salvataggio e ETag di modifica; rischio medio."
+          },
+          "BUSINESS": {
+            "score": 3,
+            "source": "Scrittura su dati anagrafici con uso e criticità non noti (ipotesi): un errore si propaga ai documenti."
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "Dipendenze: decisioni comuni sulle scritture, sui report classici e sul package ABAP Cloud, tutte aperte."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Cosa dice SAP: business object rilasciato, contratto stabile negli upgrade."
+          },
+          "COST": {
+            "score": 2,
+            "source": "Ipotesi: costo alto, proporzionale all'impegno."
+          }
+        },
+        "why": "Riscrivere la modifica del gruppo merce con EML su I_PRODUCTTP_2 in una classe del package ABAP Cloud di destinazione e sostituire WRITE e schermata di selezione con la nuova interfaccia."
+      },
+      {
+        "option": "Sullo stack, livello B",
+        "kind": "ON_STACK",
+        "level": "B",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 3,
+            "source": "Cosa dice SAP: il livello B è ammesso on-premise per le tecnologie classiche (guida DSAG, nota 3578329 citata, testo non letto)."
+          },
+          "EFFORT": {
+            "score": 5,
+            "source": "Nessuna modifica del codice, già a livello B secondo l'ATC."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: il batch input dipende dai dynpro SAPLMGMM 0060, 0070 e 4004, che possono cambiare con gli upgrade."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Ipotesi: comportamento invariato per il team anagrafiche."
+          },
+          "DEPENDENCIES": {
+            "score": 4,
+            "source": "Ipotesi: nessun prerequisito nuovo."
+          },
+          "SUSTAINABILITY": {
+            "score": 1,
+            "source": "Ipotesi: CALL TRANSACTION è un Critical Statement e la UI classica non è ABAP Cloud; sostenibilità bassa."
+          },
+          "COST": {
+            "score": 4,
+            "source": "Ipotesi: nessun costo di sviluppo, restano i costi di manutenzione."
+          }
+        },
+        "why": "Restare a livello B: tenere il batch input MM02 (Critical Statement B), isolato nella classe e con la UI invariata."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Ipotesi: il livello A sarebbe misurato su BTP, ma nessun servizio rilasciato né destinazione è stato letto."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: nuovo progetto su SAP BTP con replica o API dei dati locali."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: consistenza e latenza dei dati locali S/4."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Ipotesi: cambia il canale di accesso per gli utenti."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Ipotesi: richiede subaccount BTP, destinazione e servizi rilasciati inesistenti in questa simulazione."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: disaccoppiato dagli upgrade S/4 se usa API rilasciate."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: licenze e operatività BTP in più."
+          }
+        },
+        "why": "ZNOVA_MM_MASS_CHANGE scrive MARA-MATKL tramite MM02, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Nessuna funzione SAP standard verificata che copra il bisogno di ZNOVA_MM_MASS_CHANGE con parità approvata; nessuna app per la modifica in massa del gruppo merce è stata trovata o confermata; il ritorno allo standard non è punteggiato senza una funzione verificata."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "ZNOVA_MM_MASS_CHANGE è logica di scrittura sull'anagrafica MARA tramite MM02, non un campo, una UI o un form di un'app standard: nessun punto di estensione Key User letto."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "ZNOVA_MM_MASS_CHANGE scrive MARA-MATKL tramite MM02, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      },
+      {
+        "option": "Soluzione ibrida",
+        "why": "ZNOVA_MM_MASS_CHANGE non ha una parte da tenere on-stack e una da portare su BTP: una sola scrittura sul dato locale MARA-MATKL."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Un wrapper non è la prima scelta per ZNOVA_MM_MASS_CHANGE: non esiste un successore diretto del batch input MM02 e l'analogia con I_PRODUCTTP_2 è la strada verso A; il wrapper di livello B resta il ripiego."
+      },
+      {
+        "option": "Livello B",
+        "why": "Livello B per ZNOVA_MM_MASS_CHANGE: è il livello di oggi (Critical Statement CALL TRANSACTION MM02) e il ripiego ammesso on-premise; non primario perché A è raggiungibile con EML su I_PRODUCTTP_2 (ProductGroup modificabile, letto nella revisione)."
+      },
+      {
+        "option": "Interfaccia per il livello A",
+        "why": "Per l'interfaccia di ZNOVA_MM_MASS_CHANGE (il batch input su MM02): Per l'interfaccia di ZNOVA_MM_MASS_CHANGE (il batch input su MM02): abap2UI5: il frontend Z2UI5 è presente sul sistema S4H ma il ramo (main o cloud) e la compatibilità con SAP_BASIS 816 non sono verificati; abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis»; progetto community MIT senza supporto SAP. Per un'app di business a uso diffuso la strada è RAP con Fiori elements. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso per ZNOVA_MM_MASS_CHANGE: l'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job), i chiamanti dinamici non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro."
+      }
+    ],
+    "decision": "Strategia per le scritture dirette sui dati SAP; Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version (le unità che aspettano solo queste decisioni vanno in wave dopo di esse)",
+    "gaps": [
+      {
+        "what": "ETag e validazioni al salvataggio dell'EML locale su I_ProductTP_2",
+        "handling": "Prova in ADT con un materiale di prova; se serve l'ETag, leggerlo prima della modifica."
+      },
+      {
+        "what": "Successore diretto del batch input MM02",
+        "handling": "Nessun successore dichiarato: si tratta di una scrittura con EML sul business object rilasciato; il wrapper di livello B è il ripiego."
+      }
+    ],
+    "verified": [
+      "Sorgente del report e dell'include letto per intero",
+      "Rilievo ATC Clean Core con riga",
+      "Stato di rilascio di BDCDATA e BDCMSGCOLL sul sistema S4H",
+      "I_PRODUCTTP_2 released A nel dato del ricercatore",
+      "Definizione R_ProductTP letta: ProductGroup non è in sola lettura e l'update è esposto da I_ProductTP_2 (C1 rilasciato)"
+    ],
+    "notVerified": [
+      {
+        "what": "ETag e validazioni al salvataggio dell'EML locale",
+        "how": "Prova in ADT con un materiale di prova"
+      },
+      {
+        "what": "Utenti e criticità del report",
+        "how": "SCMON/SUSG con Basis e intervista al team anagrafiche"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3578329 (API classiche, livello B)",
+        "ref": "Nota SAP 3578329 (API classiche, livello B)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+        "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "CR",
+        "title": "Cloudification Repository (dataset on_premise), BAPI_MATERIAL_SAVEDATA e business object I_PRODUCTTP_2",
+        "ref": "Cloudification Repository (dataset on_premise), BAPI_MATERIAL_SAVEDATA e business object I_PRODUCTTP_2",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Codice e where-used",
+        "text": "Report ZNOVA_MM_MASS_CHANGE (51 righe lette) con include ZNOVA_MM_MASS_CHANGE_TOP (6 righe: tabelle gt_bdcdata di tipo BDCDATA e gt_messages di tipo BDCMSGCOLL). PARAMETERS P_MATNR, P_MATKL, P_TEST (default 'X'). Se il materiale è vuoto o P_TEST = 'X' scrive «Test mode: no change» ed esce. Altrimenti costruisce il batch input con le form locali BDC_DYNPRO e BDC_FIELD sui dynpro SAPLMGMM 0060 (campo RMMG1-MATNR), SAPLMGMM 0070 (selezione vista MSICHTAUSW-KZSEL(01)) e SAPLMGMM 4004 (campo MARA-MATKL, ok-code =BU), poi `CALL TRANSACTION 'MM02' USING gt_bdcdata MODE 'N' UPDATE 'S' MESSAGES INTO gt_messages` (r.31, rilievo ATC) e scrive tipo, id e numero di ogni messaggio.\n\nTabelle SAP lette o scritte direttamente: nessuna (la scrittura passa dalla transazione). Chiamate: CALL TRANSACTION MM02. Strutture usate: BDCDATA, BDCMSGCOLL. Interfaccia: PARAMETERS e WRITE (non rilasciate per ABAP Cloud). Chiamanti: nessun chiamante statico; l'include è usato solo dal report (where-used 12/12/2026). Osservazioni sul sorgente: i messaggi sono scritti solo come codici, senza testo; non c'è controllo dell'esito per materiale né della validità del gruppo merce prima del batch input."
+      },
+      {
+        "title": "Ragionamento",
+        "text": "I fatti: un solo rilievo Clean Core, il batch input con CALL TRANSACTION 'MM02' (Critical Statements, priorità 3, livello B, nessun quick fix); l'ATC non trova altro. Il livello di partenza è quindi B. Le fonti: il batch input non ha un successore diretto; il business object I_PRODUCTTP_2 è rilasciato A nel dato del ricercatore (sesta tornata) e gestisce i dati prodotto, ma la BDEF non è stata letta e la modificabilità di ProductGroup è ipotesi: la destinazione A resta «da confermare». Per questo il successore è un'analogia funzionale con la BAPI_MATERIAL_SAVEDATA (non usata dal codice), non un successore dichiarato. Il livello raggiungibile è A con riscrittura (EML più nuova interfaccia), impegno alto e rischio medio; se la BDEF non copre ProductGroup l'unità resta B. La scrittura dell'anagrafica dipende dalla decisione comune sulle scritture e la lista WRITE da quella sui report classici. Il batch input è sensibile ai dynpro SAPLMGMM, quindi il ripiego B è fragile negli upgrade (ipotesi)."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- BDEF di I_PRODUCTTP_2 e modificabilità di ProductGroup: non lette.\n- API_STATE di I_PRODUCTTP_2 non letto sul sistema.\n- Uso reale e utenti: dati d'uso assenti.\n- Ramo e compatibilità di abap2UI5 con SAP_BASIS 816: non verificati."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Scrittura del gruppo merce con EML su I_ProductTP_2 in una classe e app abap2UI5 al posto del batch input e dei WRITE.",
+    "package": {
+      "name": "ZNOVA_MM_CLD",
+      "languageVersion": "ABAP for Cloud Development",
+      "note": "Nome proposto; il package vero lo fissa la decisione D-ABAP-CLOUD-TARGET."
+    },
+    "ui": {
+      "today": "PARAMETERS, batch input MM02 e lista WRITE",
+      "technology": "ABAP2UI5",
+      "why": "abap2UI5 per un report interno; decisione sui report classici e sulle scritture aperte.",
+      "decision": "D-CLASSIC-REPORT-UI"
+    },
+    "order": "1) classe di scrittura con EML; 2) app; 3) parallelo e ritiro del vecchio report.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET",
+      "D-WRITE-API",
+      "D-CLASSIC-REPORT-UI"
+    ],
+    "prerequisites": [
+      "Package ABAP Cloud ZNOVA_MM_CLD (nome da decidere)",
+      "abap2UI5 installato e configurato per la produzione da Basis (attività preliminare una volta per sistema, fuori dall'unità)",
+      "Mandante di prova con materiali modificabili",
+      "Prova in ADT dell'ETag richiesto dall'EML locale su I_ProductTP_2"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "title": "Classe di scrittura: MODIFY ENTITIES su I_ProductTP_2 per il gruppo merce al posto del batch input MM02",
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_MM_PRODUCT_WRITER",
+            "what": "classe nel package ABAP Cloud con CHANGE_PRODUCT_GROUP(iv_product, iv_group, iv_test) che scrive il gruppo merce con EML e restituisce i messaggi"
+          }
+        ],
+        "objects": [
+          "PROG ZNOVA_MM_MASS_CHANGE",
+          "PROG ZNOVA_MM_MASS_CHANGE_TOP"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_MM_MASS_CHANGE",
+            "block": "START-OF-SELECTION",
+            "lines": "21-36"
+          },
+          {
+            "object": "PROG ZNOVA_MM_MASS_CHANGE",
+            "block": "FORM BDC_DYNPRO / FORM BDC_FIELD",
+            "lines": "38-51"
+          },
+          {
+            "object": "PROG ZNOVA_MM_MASS_CHANGE_TOP",
+            "block": "dati del batch input",
+            "lines": "4-6"
+          }
+        ],
+        "before": {
+          "object": "PROG ZNOVA_MM_MASS_CHANGE",
+          "lines": "21-32",
+          "code": "  PERFORM bdc_dynpro USING 'SAPLMGMM' '0060'.\n  PERFORM bdc_field  USING 'RMMG1-MATNR' p_matnr.\n  PERFORM bdc_field  USING 'BDC_OKCODE' '=ENTR'.\n  PERFORM bdc_dynpro USING 'SAPLMGMM' '0070'.\n  PERFORM bdc_field  USING 'MSICHTAUSW-KZSEL(01)' 'X'.\n  PERFORM bdc_field  USING 'BDC_OKCODE' '=ENTR'.\n  PERFORM bdc_dynpro USING 'SAPLMGMM' '4004'.\n  PERFORM bdc_field  USING 'MARA-MATKL' p_matkl.\n  PERFORM bdc_field  USING 'BDC_OKCODE' '=BU'.\n\n  CALL TRANSACTION 'MM02' USING gt_bdcdata MODE 'N' UPDATE 'S'\n       MESSAGES INTO gt_messages."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_PRODUCT_WRITER",
+          "code": "CLASS zcl_nova_mm_product_writer DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES ty_messages TYPE STANDARD TABLE OF string WITH EMPTY KEY.\n    METHODS change_product_group\n      IMPORTING iv_product TYPE matnr\n                iv_group   TYPE matkl\n                iv_test    TYPE abap_bool\n      RETURNING VALUE(rt_messages) TYPE ty_messages.\nENDCLASS.\n\nCLASS zcl_nova_mm_product_writer IMPLEMENTATION.\n  METHOD change_product_group.\n    IF iv_test = abap_true.\n      RETURN.   \" modo di prova: nessuna MODIFY, come oggi\n    ENDIF.\n    \" entità Product e campo ProductGroup letti nella definizione R_ProductTP; ETag da verificare in ADT\n    MODIFY ENTITIES OF I_ProductTP_2\n      ENTITY Product\n        UPDATE FIELDS ( ProductGroup )\n        WITH VALUE #( ( Product = iv_product ProductGroup = iv_group ) )\n      FAILED   DATA(ls_failed)\n      REPORTED DATA(ls_reported).\n    IF ls_failed IS INITIAL.\n      COMMIT ENTITIES RESPONSE OF I_ProductTP_2\n        FAILED DATA(ls_commit_failed) REPORTED DATA(ls_commit_reported).\n    ENDIF.\n    LOOP AT ls_reported-product INTO DATA(ls_msg).\n      APPEND ls_msg-%msg->if_message~get_text( ) TO rt_messages.\n    ENDLOOP.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "RMMG1-MATNR (P_MATNR)",
+            "to": "I_ProductTP_2.Product (chiave dell'entità)",
+            "type": "MATNR CHAR 40 = CHAR 40",
+            "note": "verificato nella definizione R_ProductTP (chiave solo in creazione)"
+          },
+          {
+            "from": "MARA-MATKL (valore scritto da P_MATKL)",
+            "to": "I_ProductTP_2.ProductGroup",
+            "type": "MATKL CHAR 9 = CHAR 9",
+            "note": "verificato in I_Product e nella definizione R_ProductTP: modificabile"
+          },
+          {
+            "from": "GS_MESSAGE-MSGTYP / MSGID / MSGNR (BDCMSGCOLL)",
+            "to": "REPORTED con %msg e IF_MESSAGE~GET_TEXT",
+            "type": "CHAR 1, CHAR 20, NUMC 3 -> testo",
+            "note": "il messaggio non è più identificato da classe e numero"
+          }
+        ],
+        "authorization": "Le autorizzazioni del materiale le applica il business object (controllo della sua definizione, da verificare in ADT); oggi le applica la transazione MM02 all'utente del batch input.",
+        "performance": "Una MODIFY ENTITIES per materiale; se il report passa a molti materiali, raggruppare in una sola chiamata con più righe.",
+        "ui": {
+          "today": "Schermata di selezione con PARAMETERS, casella di prova e lista WRITE dei messaggi",
+          "technology": "ABAP2UI5",
+          "why": "Report interno di anagrafica: abap2UI5 per la schermata, secondo la decisione sui report classici.",
+          "decision": "D-CLASSIC-REPORT-UI"
+        },
+        "callers": [],
+        "testCases": [
+          {
+            "case": "modo di prova attivo",
+            "input": "materiale esistente e gruppo nuovo, IV_TEST = X",
+            "expected": "nessuna modifica sul materiale e nessun errore",
+            "compare": "esecuzione nello stesso sistema del vecchio report con P_TEST attivo (nessuna modifica): stesso esito"
+          },
+          {
+            "case": "modifica reale su materiale di prova",
+            "input": "materiale di test in un mandante di prova, gruppo ammesso",
+            "expected": "ProductGroup aggiornato e nessun messaggio di errore",
+            "compare": "lettura di MARA-MATKL prima e dopo e confronto con una modifica fatta a mano con MM02"
+          },
+          {
+            "case": "gruppo merce inesistente",
+            "input": "gruppo non presente in T023",
+            "expected": "failed valorizzato e messaggio in REPORTED",
+            "compare": "confronto con i messaggi del batch input MM02 sullo stesso valore"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi sulla classe e modifica reale su un materiale di prova del mandante di test",
+        "risks": [
+          "l'EML locale può richiedere l'ETag di modifica (etag master su LastChangeDateTime) o scattare le validazioni al salvataggio",
+          "la versione del business object cambia con gli aggiornamenti: nome entità e campi da rileggere"
+        ],
+        "effortLowPd": 1.5,
+        "effortHighPd": 3,
+        "effortWhy": "il batch input di undici istruzioni diventa una MODIFY ENTITIES con failed e reported, COMMIT ENTITIES e modo di prova; la definizione del business object è letta, resta la prova dell'ETag e il test double di una scrittura EML è costoso"
+      },
+      {
+        "n": 2,
+        "title": "App abap2UI5 ZCL_NOVA_MM_MASS_CHANGE_APP al posto di PARAMETERS e WRITE",
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_MM_MASS_CHANGE_APP",
+            "what": "app abap2UI5 con materiale, gruppo merce, casella di prova e i messaggi dell'esecuzione"
+          }
+        ],
+        "objects": [
+          "PROG ZNOVA_MM_MASS_CHANGE"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_MM_MASS_CHANGE",
+            "block": "PARAMETERS e blocco di prova",
+            "lines": "11-19, 34-36"
+          }
+        ],
+        "before": {
+          "object": "PROG ZNOVA_MM_MASS_CHANGE",
+          "lines": "11-19",
+          "code": "PARAMETERS: p_matnr TYPE matnr,\n            p_matkl TYPE matkl,\n            p_test  AS CHECKBOX DEFAULT 'X'.\n\nSTART-OF-SELECTION.\n  IF p_matnr IS INITIAL OR p_test = 'X'.\n    WRITE / 'Test mode: no change'.\n    RETURN.\n  ENDIF."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_MASS_CHANGE_APP",
+          "code": "CLASS zcl_nova_mm_mass_change_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_matnr TYPE matnr.\n    DATA mv_matkl TYPE matkl.\n    DATA mv_test  TYPE abap_bool VALUE abap_true.\n    TYPES: BEGIN OF ty_msg, text TYPE string, END OF ty_msg.\n    DATA mt_msg TYPE STANDARD TABLE OF ty_msg WITH EMPTY KEY.\nENDCLASS.\n\nCLASS zcl_nova_mm_mass_change_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      DATA(page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Cambio gruppo merce' ).\n      page->simple_form( title = 'Selezione' editable = abap_true )->content( 'form'\n        )->label( 'Materiale' )->input( client->_bind_edit( mv_matnr )\n        )->label( 'Nuovo gruppo merce' )->input( client->_bind_edit( mv_matkl )\n        )->label( 'Solo prova' )->checkbox( selected = client->_bind_edit( mv_test )\n        )->button( text = 'Esegui' press = client->_event( 'GO' ) ).\n      page->list( items = client->_bind( mt_msg ) )->items( )->standard_list_item( title = '{TEXT}' ).\n      client->view_display( page->stringify( ) ).\n    ENDIF.\n    IF client->get( )-event = 'GO'.\n      IF mv_matnr IS INITIAL.\n        mt_msg = VALUE #( ( text = 'Materiale mancante' ) ).\n      ELSE.\n        mt_msg = VALUE #( FOR m IN NEW zcl_nova_mm_product_writer( )->change_product_group(\n                   iv_product = mv_matnr iv_group = mv_matkl iv_test = mv_test ) ( text = m ) ).\n      ENDIF.\n      client->view_model_update( ).\n    ENDIF.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "P_MATNR / P_MATKL / P_TEST",
+            "to": "MV_MATNR / MV_MATKL / MV_TEST",
+            "type": "MATNR CHAR 40, MATKL CHAR 9, CHAR 1 -> ABAP_BOOL",
+            "note": "campi di selezione dell'app al posto dei PARAMETERS"
+          }
+        ],
+        "authorization": "L'app gira con l'utente che la chiama: le autorizzazioni di modifica sono quelle del business object; autorizzazione di avvio da fissare con Basis.",
+        "performance": "Un materiale per esecuzione, come oggi.",
+        "ui": {
+          "today": "PARAMETERS con casella di prova e lista WRITE di messaggi",
+          "technology": "ABAP2UI5",
+          "why": "abap2UI5 per un report interno con pochi campi.",
+          "decision": "D-CLASSIC-REPORT-UI"
+        },
+        "callers": [],
+        "testCases": [
+          {
+            "case": "prova attiva",
+            "input": "materiale di prova, gruppo nuovo, casella Solo prova selezionata",
+            "expected": "la lista mostra i messaggi e il materiale non cambia",
+            "compare": "confronto con il vecchio report in modalità di prova: stesso messaggio, nessuna modifica"
+          },
+          {
+            "case": "materiale mancante",
+            "input": "campo materiale vuoto",
+            "expected": "messaggio Materiale mancante",
+            "compare": "il vecchio report scriveva Test mode: no change e usciva"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi sulla classe dell'app e prova manuale con un materiale di prova",
+        "risks": [
+          "il ramo di abap2UI5 installato non coincide con i nomi dei metodi usati"
+        ],
+        "effortLowPd": 1.5,
+        "effortHighPd": 2.5,
+        "effortWhy": "una classe applicativa di circa quaranta righe con tre campi e una lista di messaggi, framework con ramo non determinato"
+      }
+    ],
+    "tests": [
+      "Test della classe di scrittura su un mandante di prova (la scrittura EML si prova con dati reali del mandante di test)",
+      "Prova manuale dell'app"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a zero rilievi",
+      "Sintassi corretta in ABAP for Cloud Development",
+      "Gruppo merce modificato su un materiale di prova",
+      "Modo di prova senza modifiche"
+    ],
+    "effortLowPd": 3,
+    "effortHighPd": 5.5,
+    "effortWhy": "scrittura con EML al posto del batch input di undici istruzioni e un'app di interfaccia nuova; la definizione del business object è letta, restano la prova dell'ETag e il ripiego a livello B solo se fallisce",
+    "risks": [
+      {
+        "what": "ProductGroup non è modificabile nel business object",
+        "mitigation": "passo 3: livello B con il batch input o un'API classica"
+      },
+      {
+        "what": "nomi di entità e campi diversi da quelli del codice proposto",
+        "mitigation": "rilettura della definizione in ADT prima del passo 1"
+      }
+    ],
+    "openPoints": [
+      "ETag di modifica e validazioni al salvataggio dell'EML locale su I_ProductTP_2: da provare in ADT",
+      "Compatibilità di abap2UI5 con SAP_BASIS 816: non verificata; Metodi e nomi del framework come nel ramo main di abap2UI5: da confrontare con la versione installata sul sistema (ramo non determinato).",
+      "Nome del tipo REPORTED nel codice proposto: ipotesi"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Stato di rilascio delle viste CDS citate, letto sul sistema il 12/12/2026"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
+      }
+    ]
+  },
+  "verified": [
+    "ETag e validazioni al salvataggio dell'EML locale (Prova in ADT)",
+    "Utenti e criticità del report (SCMON/SUSG con Basis)"
+  ],
+  "review": {
+    "answer": "confermato",
+    "levelAfter": "A",
+    "route": "adeguamento on-stack a livello A (invariata); il livello B resta il ripiego solo se la prova in ADT fallisce",
+    "date": "12/12/2026",
+    "reason": "ProductGroup non è in sola lettura nella definizione di I_ProductTP_2 e l'update è esposto: scrittura rilasciata al livello A, nessun campo manca",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
+  }
+}

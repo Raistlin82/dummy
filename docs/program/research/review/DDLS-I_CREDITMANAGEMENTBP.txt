@@ -1,0 +1,49 @@
+@AbapCatalog.sqlViewName: 'ICREDMGMNTBP'
+@AbapCatalog.compiler.compareFilter:true
+@EndUserText.label: 'Credit Management Business Partner'
+@VDM.viewType: #BASIC
+//@Analytics: { dataCategory: #DIMENSION, dataExtraction.enabled: true }
+@Analytics: { dataCategory: #DIMENSION }
+@AccessControl.authorizationCheck: #CHECK
+@AccessControl.personalData.blocking: #REQUIRED
+@AccessControl.personalData.blockingIndicator:[ '_BusinessPartner.AuthorizationGroup' ]
+@ClientHandling.algorithm: #SESSION_VARIABLE
+@Metadata.ignorePropagatedAnnotations:true
+@Metadata.allowExtensions:true
+@ObjectModel.representativeKey: 'BusinessPartner' 
+@ObjectModel.usageType.serviceQuality: #B
+@ObjectModel.usageType.sizeCategory: #XL
+@ObjectModel.usageType.dataClass: #MASTER
+@ObjectModel.supportedCapabilities: [#SQL_DATA_SOURCE,
+                                     #CDS_MODELING_DATA_SOURCE,
+                                     #CDS_MODELING_ASSOCIATION_TARGET ]
+define view I_CreditManagementBP
+  as select from ukmbp_cms
+
+  association [0..1] to I_BusinessPartner as _BusinessPartner on $projection.BusinessPartner = _BusinessPartner.BusinessPartner
+  association [1..1] to I_CreditRiskClass as _CreditRiskClass on $projection.CreditRiskClass = _CreditRiskClass.CreditRiskClass
+{
+      @ObjectModel.text.element: ['BusinessPartnerName']
+  key partner      as BusinessPartner,
+
+      @Semantics.text:true
+      _BusinessPartner.BusinessPartnerName,
+      _BusinessPartner.AuthorizationGroup,
+      //OWN_RATING
+      check_rule   as CreditCheckRule,
+      limit_rule   as CreditScoreAndLimitCalcRule,
+      //RATING_VAL_DATE
+      //RATING_CHG_DATE
+      //ALTERNATE_BP
+      //OWN_RATING_CALC
+      risk_class   as CreditRiskClass,
+      //RISK_CLASS_CALC
+      //RISK_CLASS_CHGDT
+
+      credit_group as CreditAccountGroup, //obsolete, wrong GFN used
+
+      credit_group as CrdtMgmtBusinessPartnerGroup,
+
+      _BusinessPartner,
+      _CreditRiskClass
+}

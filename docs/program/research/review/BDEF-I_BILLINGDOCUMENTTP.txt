@@ -1,0 +1,22 @@
+interface;
+
+with privileged mode;
+
+define behavior for I_BillingDocumentTP alias BillingDocument
+{
+
+  field ( readonly ) BillingDocument;
+  use update;
+  use action CreateFromSDDocument;
+  use action CreateCancellationDocument deep parameter D_BillgDocCrteCanclnDocP;
+  use action PostToAccounting;
+
+  use association _Item;
+}
+
+define behavior for I_BillingDocumentItemTP alias BillingDocumentItem
+{
+
+  field ( readonly ) BillingDocumentItem;
+  use association _BillingDocument;
+}

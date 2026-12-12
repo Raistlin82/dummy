@@ -1,0 +1,12 @@
+@EndUserText.label: 'Create Billing Document from SD Document - Parameter'
+@VDM.usage.type: [#ACTION_PARAMETER_STRUCTURE]
+@ObjectModel.supportedCapabilities: [#DATA_STRUCTURE]
+define root abstract entity D_BillgDocCrteFrmSDDocP
+{
+  key DummyKey    : abap.char(1); //technically required
+//  DummyKey    : abap.char(1); //technically required Still technically required, because we need one field
+
+      _Reference : composition [1..*] of D_BillgDocCrteFrmSDDocRefP;
+      _Control   : composition [0..1] of D_BillgDocCrteFrmSDDocControlP; 
+
+}

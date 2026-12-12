@@ -1,0 +1,914 @@
+{
+  "unit": "ZNOVA_FI_YEAR_END_CLOSE",
+  "effortLowPd": 2,
+  "effortHighPd": 4.6,
+  "confidence": "media",
+  "effortWhy": "report di 31 righe con una SELECT da sostituire e una schermata da rifare; la prova su dati reali conferma che la vista espone i parcheggiati (la definizione della vista non li esclude)",
+  "title": "Controllo dei documenti parcheggiati a fine anno",
+  "functional": "A fine anno elenca i documenti contabili parcheggiati non ancora registrati di una società e di un esercizio, per decidere se si può chiudere.",
+  "technical": "Un report con lista WRITE che legge BKPF con BSTAT = V; successore rilasciato e quick fix ATC disponibili. Area funzionale: Finanza e contabilità.",
+  "asIs": {
+    "why": "Il report legge BKPF, tabella standard non più destinata al rilascio con una vista rilasciata sostitutiva: livello C, con quick fix; la lista WRITE non è ABAP Cloud.",
+    "findings": [
+      "Usage of APIs — Reading from DDIC database tables or DDIC table views is not recommended (successor available) (riga 18, PROG ZNOVA_FI_YEAR_END_CLOSE)"
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, con la vista rilasciata I_JournalEntry e una interfaccia nuova.",
+    "how": "La SELECT dei documenti parcheggiati su BKPF diventa una SELECT su I_JournalEntry con AccountingDocumentCategory, che include anche i parcheggiati (la vista non filtra per stato; la prova su dati reali resta come controllo); la lista WRITE diventa un'app abap2UI5.",
+    "when": "In wave dopo la chiusura delle decisioni comuni «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e «Dove si riscrive il codice che arriva al livello A», ancora aperte.",
+    "priority": "media",
+    "prerequisites": [
+      "abap2UI5 installato e funzionante su S4H da parte di Basis (attività una tantum per sistema)",
+      "Package cloud approvato («Dove si riscrive il codice che arriva al livello A»)",
+      "Su S4Q almeno due documenti parcheggiati in una società e un esercizio"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "applicable": true,
+      "summary": "La SELECT dei documenti parcheggiati su BKPF diventa una SELECT su I_JournalEntry con AccountingDocumentCategory, che include anche i parcheggiati (la vista non filtra per stato; la prova su dati reali resta come controllo); la lista WRITE diventa un'app abap2UI5.",
+      "pros": [
+        "Il successore rilasciato esiste e il quick fix ATC è disponibile",
+        "Il report è piccolo e gira una volta l'anno"
+      ],
+      "cons": [
+        "La vista non filtra per stato e include i parcheggiati; la copertura sui dati reali resta da provare con un test (la vista di base non è stata letta)",
+        "Serve una interfaccia nuova: la lista WRITE non è ABAP Cloud",
+        "abap2UI5 è un progetto della community senza supporto SAP e la sua compatibilità non è verificata"
+      ],
+      "effort": "basso",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Cosa dice SAP: I_JOURNALENTRY C1=RELEASED, AccountingDocumentCategory verificato; copertura dei parcheggiati non verificata. Il livello lo misura l'ATC sul codice dell'app: abap2UI5 non lo alza da solo."
+        },
+        "EFFORT": {
+          "score": 4,
+          "source": "Stima qualitativa dell'analisi (ipotesi): impegno basso. Una sola SELECT con quick fix ATC; lista WRITE e schermata da rifare."
+        },
+        "RISK": {
+          "score": 3,
+          "source": "Stima qualitativa dell'analisi (ipotesi): rischio medio. Report annuale (31 dicembre) usato per decidere la chiusura dell'esercizio; I_JOURNALENTRY potrebbe non esporre i documenti parcheggiati (non verificato)."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Fatto: lanciato una volta all'anno dalla contabilità il 31 dicembre; un errore pesa sulla chiusura; la forma della lista cambia."
+        },
+        "DEPENDENCIES": {
+          "score": 2,
+          "source": "Fatto: abap2UI5 installato, ramo e compatibilità con SAP_BASIS 816 non verificati; abapGit non disponibile su S4H e da SAP_BASIS 816 fallisce sui package (issue abapGit #7479); serve il package ABAP Cloud («Dove si riscrive il codice che arriva al livello A», aperta)."
+        },
+        "SUSTAINABILITY": {
+          "score": 3,
+          "source": "Ipotesi: progetto community senza supporto SAP (MIT), compatibilità con SAP_BASIS 816 non verificata; le viste rilasciate sono stabili (C1 RELEASED)."
+        },
+        "COST": {
+          "score": 4,
+          "source": "Ipotesi: segue l'impegno basso più l'installazione/aggiornamento del framework da parte del Basis."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "Seconda scelta in classifica (punteggi bassi, quasi tutti ipotesi): Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Per ZNOVA_FI_YEAR_END_CLOSE richiederebbe servizi rilasciati e una destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo autonomo) letto. Ricostruire il controllo dei documenti parcheggiati fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti).",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack)."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Per ZNOVA_FI_YEAR_END_CLOSE (lettura di BKPF): nessuna app SAP confermata per l'elenco dei documenti parcheggiati a fine anno; F0717A «Manage Journal Entries - New Version» (SAP Help 2025.002) è nello stesso ambito ma non è stata letta come equivalente: «non verificato»."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto (una sola revisione per oggetto, SCMON/SUSG non letti, l'assenza di chiamanti statici è normale per report lanciati a mano o da job); candidato alla verifica nel decommissioning solo con uso nullo provato. Nessun punteggio. Candidato alla verifica del programma di decommissioning, senza punteggio."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "BKPF ha un successore rilasciato e un quick fix, quindi il livello A è raggiungibile sullo stack con una interfaccia nuova; la confidenza è media: la vista non filtra per stato e include i parcheggiati, ma la prova su dati reali resta da fare. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
+  },
+  "firstVsSecond": "L'alternativa con RAP e app Fiori elements è sproporzionata per un report annuale piccolo; il side-by-side su SAP BTP non è giustificato da alcun requisito letto; il livello B non è dimostrato perché BKPF non è un'API classica documentata.",
+  "reversal": "Se la prova su dati reali mostrasse che la vista non espone i parcheggiati (la sua definizione dice di sì), servirebbe un'altra vista e la strada resterebbe aperta; se una app standard risultasse equivalente, il report si ritirerebbe.",
+  "reasoning": "BKPF ha un successore rilasciato e un quick fix, quindi il livello A è raggiungibile sullo stack con una interfaccia nuova; la confidenza è media: la vista non filtra per stato e include i parcheggiati, ma la prova su dati reali resta da fare.",
+  "sap": [
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H",
+      "releaseState": "NOT_TO_BE_RELEASED",
+      "successor": "I_JOURNALENTRY",
+      "says": "BKPF: notToBeReleased, livello C, successore I_JOURNALENTRY. API_STATE: C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_JOURNALENTRY; C3=NOT_RELEASED.",
+      "why": "Dà il successore rilasciato per ogni accesso a BKPF dell'unità; la corrispondenza fra release del dataset e S4CORE 109 non è verificata.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "API_HUB",
+      "ref": "I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto",
+      "releaseState": "RELEASED",
+      "successor": "",
+      "says": "API_STATE: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. Il sorgente DDLS espone CompanyCode, AccountingDocument, FiscalYear, AccountingDocumentType, PostingDate, DocumentDate, TransactionCurrency, AccountingDocumentCategory, AccountingDocCreatedByUser, DocumentReferenceID.",
+      "why": "Vista rilasciata (C1) su cui si rifanno le letture di BKPF; la mappa campi è verificata sul sorgente.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Universal Journal: BKPF/BSEG con ACDOCA (Simplification Item non letto)",
+      "releaseState": "",
+      "successor": "",
+      "says": "Nessun testo letto; i successori I_JOURNALENTRY e I_OPERATIONALACCTGDOCITEM vengono da API_STATE sul sistema.",
+      "why": "Contesto del modello dati FI su S/4HANA; da leggere nel PDF SIMPL_OP2025 (non accessibile al ricercatore).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core solution approach",
+      "releaseState": "",
+      "successor": "",
+      "says": "«Level B ... classic technologies such as IDOC or the ALV Grid ... note 3578329»; «reports are no longer part of ABAP Cloud ... successors: Fiori App (RAP), Application Job».",
+      "why": "Per un report classico il livello A richiede un'interfaccia nuova (Fiori app con RAP, o abap2UI5); la stessa guida fonda il livello B ammesso on-premise per le API classiche.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5) e stato sul sistema S4H",
+      "releaseState": "",
+      "successor": "",
+      "says": "«Build UI5 Apps Purely in ABAP - no JavaScript, OData, or RAP needed». Sul sistema S4H il frontend Z2UI5 è presente (WAPA Z2UI5, package $ABAP2UI5_03_02); il ramo (main/cloud) non è determinato.",
+      "why": "Alternativa per un report classico piccolo e interno; stato: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. Nessun supporto SAP. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abapGit issue #7479 (16/12/2025)",
+      "releaseState": "",
+      "successor": "",
+      "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+      "why": "abapGit non è disponibile su S4H (servizio ICF non attivo): installare o aggiornare abap2UI5 e portare il codice in un package nuovo passa da CTS e dal Basis.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152",
+      "releaseState": "",
+      "successor": "",
+      "says": "Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D.",
+      "why": "È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto.",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "La definizione di I_JOURNALENTRY non filtra per stato e include i parcheggiati; resta la prova su dati reali (la vista di base P_BKPF_COM non è stata letta).",
+    "sy-datum nel package ABAP Cloud (default dell'anno corrente): ipotesi, lo dirà l'ATC sul package di destinazione.",
+    "abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati.",
+    "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
+    "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
+    "Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.",
+    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione «Dove si riscrive il codice che arriva al livello A», aperta).",
+    "Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.",
+    "Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
+  ],
+  "sources": [
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "**Struttura**: report con p_bukrs (default 1000) e p_gjahr (default anno corrente da INITIALIZATION, r.12-13).\n\n**Logica** (r.15-32): SELECT belnr, blart, bldat, usnam FROM bkpf WHERE bukrs, gjahr AND bstat = V ORDER BY belnr INTO TABLE (r.17-23); se vuota, WRITE «No parked documents: the year can be closed.» e RETURN (r.25-28); LOOP con WRITE di belnr, blart, bldat, usnam (r.30-32).\n\n**Tabelle**: legge BKPF; nessuna scrittura.",
+      "lines": 31,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL BKPF",
+        "kind": "TABL",
+        "how": "SELECT belnr, blart, bldat, usnam WHERE bukrs, gjahr, bstat = V ORDER BY belnr (r.17-23)",
+        "releaseState": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED",
+        "successor": "I_JOURNALENTRY",
+        "source": "API_STATE sul sistema e dataset, 12/12/2026",
+        "note": ""
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL BKPF",
+        "to": "SELECT AccountingDocument, AccountingDocumentType, DocumentDate, AccountingDocCreatedByUser FROM I_JOURNALENTRY WHERE CompanyCode = @p_bukrs AND FiscalYear = @p_gjahr AND AccountingDocumentCategory = V ORDER BY AccountingDocument",
+        "toKind": "vista CDS rilasciata",
+        "releaseState": "C1 RELEASED",
+        "source": "API_STATE sul sistema, 12/12/2026",
+        "note": "quick fix ATC disponibile; la vista non filtra per stato e include i parcheggiati (prova su dati reali di controllo)"
+      },
+      {
+        "from": "WRITE / schermata di selezione",
+        "to": "interfaccia abap2UI5 oppure servizio RAP con Fiori elements",
+        "toKind": "UI (D-CLASSIC-REPORT-UI)",
+        "releaseState": "—",
+        "source": "DSAG ABAP Guide; abap2UI5",
+        "note": "decisione comune aperta"
+      }
+    ],
+    "technique": [
+      "On-stack livello A: quick fix ATC su BKPF → I_JOURNALENTRY con AccountingDocumentCategory",
+      "Prova su dati reali di controllo: la definizione di I_JOURNALENTRY non filtra per stato e include i parcheggiati",
+      "Interfaccia secondo D-CLASSIC-REPORT-UI"
+    ],
+    "fieldMap": [
+      {
+        "from": "BKPF-BUKRS",
+        "to": "I_JOURNALENTRY.CompanyCode",
+        "note": "verificato"
+      },
+      {
+        "from": "BKPF-GJAHR",
+        "to": "I_JOURNALENTRY.FiscalYear",
+        "note": "verificato"
+      },
+      {
+        "from": "BKPF-BSTAT",
+        "to": "I_JOURNALENTRY.AccountingDocumentCategory",
+        "note": "verificato: elemento AccountingDocumentCategory (r.164 della definizione) e nessun filtro sullo stato nella vista (r.47); prova su dati reali di controllo"
+      },
+      {
+        "from": "BKPF-BELNR",
+        "to": "I_JOURNALENTRY.AccountingDocument",
+        "note": "verificato"
+      },
+      {
+        "from": "BKPF-BLART",
+        "to": "I_JOURNALENTRY.AccountingDocumentType",
+        "note": "verificato"
+      },
+      {
+        "from": "BKPF-BLDAT",
+        "to": "I_JOURNALENTRY.DocumentDate",
+        "note": "verificato"
+      },
+      {
+        "from": "BKPF-USNAM",
+        "to": "I_JOURNALENTRY.AccountingDocCreatedByUser",
+        "note": "verificato"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "sì",
+        "solution": "Applicare il quick fix ATC: BKPF → I_JOURNALENTRY; poi verificare i documenti parcheggiati."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_FI_YEAR_END_CLOSE",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "18",
+        "quickFix": "sì",
+        "solution": "FROM bkpf → FROM I_JOURNALENTRY con AccountingDocumentCategory = V (la vista non filtra per stato)."
+      }
+    ],
+    "sap": [
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H",
+        "releaseState": "NOT_TO_BE_RELEASED",
+        "successor": "I_JOURNALENTRY",
+        "says": "BKPF: notToBeReleased, livello C, successore I_JOURNALENTRY. API_STATE: C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_JOURNALENTRY; C3=NOT_RELEASED.",
+        "why": "Dà il successore rilasciato per ogni accesso a BKPF dell'unità; la corrispondenza fra release del dataset e S4CORE 109 non è verificata.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto",
+        "releaseState": "RELEASED",
+        "successor": "",
+        "says": "API_STATE: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. Il sorgente DDLS espone CompanyCode, AccountingDocument, FiscalYear, AccountingDocumentType, PostingDate, DocumentDate, TransactionCurrency, AccountingDocumentCategory, AccountingDocCreatedByUser, DocumentReferenceID.",
+        "why": "Vista rilasciata (C1) su cui si rifanno le letture di BKPF; la mappa campi è verificata sul sorgente.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "Universal Journal: BKPF/BSEG con ACDOCA (Simplification Item non letto)",
+        "releaseState": "",
+        "successor": "",
+        "says": "Nessun testo letto; i successori I_JOURNALENTRY e I_OPERATIONALACCTGDOCITEM vengono da API_STATE sul sistema.",
+        "why": "Contesto del modello dati FI su S/4HANA; da leggere nel PDF SIMPL_OP2025 (non accessibile al ricercatore).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core solution approach",
+        "releaseState": "",
+        "successor": "",
+        "says": "«Level B ... classic technologies such as IDOC or the ALV Grid ... note 3578329»; «reports are no longer part of ABAP Cloud ... successors: Fiori App (RAP), Application Job».",
+        "why": "Per un report classico il livello A richiede un'interfaccia nuova (Fiori app con RAP, o abap2UI5); la stessa guida fonda il livello B ammesso on-premise per le API classiche.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5) e stato sul sistema S4H",
+        "releaseState": "",
+        "successor": "",
+        "says": "«Build UI5 Apps Purely in ABAP - no JavaScript, OData, or RAP needed». Sul sistema S4H il frontend Z2UI5 è presente (WAPA Z2UI5, package $ABAP2UI5_03_02); il ramo (main/cloud) non è determinato.",
+        "why": "Alternativa per un report classico piccolo e interno; stato: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. Nessun supporto SAP. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abapGit issue #7479 (16/12/2025)",
+        "releaseState": "",
+        "successor": "",
+        "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+        "why": "abapGit non è disponibile su S4H (servizio ICF non attivo): installare o aggiornare abap2UI5 e portare il codice in un package nuovo passa da CTS e dal Basis.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152",
+        "releaseState": "",
+        "successor": "",
+        "says": "Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D.",
+        "why": "È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "On-stack livello A: letture da viste rilasciate + interfaccia abap2UI5",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Cosa dice SAP: I_JOURNALENTRY C1=RELEASED, AccountingDocumentCategory verificato; copertura dei parcheggiati non verificata. Il livello lo misura l'ATC sul codice dell'app: abap2UI5 non lo alza da solo."
+          },
+          "EFFORT": {
+            "score": 4,
+            "source": "Stima qualitativa dell'analisi (ipotesi): impegno basso. Una sola SELECT con quick fix ATC; lista WRITE e schermata da rifare."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Stima qualitativa dell'analisi (ipotesi): rischio medio. Report annuale (31 dicembre) usato per decidere la chiusura dell'esercizio; I_JOURNALENTRY potrebbe non esporre i documenti parcheggiati (non verificato)."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Fatto: lanciato una volta all'anno dalla contabilità il 31 dicembre; un errore pesa sulla chiusura; la forma della lista cambia."
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "Fatto: abap2UI5 installato, ramo e compatibilità con SAP_BASIS 816 non verificati; abapGit non disponibile su S4H e da SAP_BASIS 816 fallisce sui package (issue abapGit #7479); serve il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta)."
+          },
+          "SUSTAINABILITY": {
+            "score": 3,
+            "source": "Ipotesi: progetto community senza supporto SAP (MIT), compatibilità con SAP_BASIS 816 non verificata; le viste rilasciate sono stabili (C1 RELEASED)."
+          },
+          "COST": {
+            "score": 4,
+            "source": "Ipotesi: segue l'impegno basso più l'installazione/aggiornamento del framework da parte del Basis."
+          }
+        },
+        "why": "Sostituire le letture con le viste rilasciate (quick fix ATC dove c'è) e rifare la schermata di selezione e la lista in abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend). La lista WRITE e la schermata di selezione non sono ABAP Cloud (DSAG: «reports are no longer part of ABAP Cloud»): il livello A richiede anche un'interfaccia nuova. Stato di abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. "
+      },
+      {
+        "option": "On-stack livello A: letture da viste rilasciate + RAP con Fiori elements",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Cosa dice SAP: I_JOURNALENTRY C1=RELEASED, AccountingDocumentCategory verificato; copertura dei parcheggiati non verificata. Il livello lo misura l'ATC sul codice dell'app."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Ipotesi: modello CDS, BDEF/servizio e app Fiori elements in più rispetto a abap2UI5; impegno basso → più alto."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Stima qualitativa dell'analisi (ipotesi): rischio medio. Report annuale (31 dicembre) usato per decidere la chiusura dell'esercizio; I_JOURNALENTRY potrebbe non esporre i documenti parcheggiati (non verificato)."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Fatto: lanciato una volta all'anno dalla contabilità il 31 dicembre; un errore pesa sulla chiusura; la forma della lista cambia."
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "Fatto: richiede il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta) e il frontend Fiori; nessun framework community da installare."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Fonte DSAG: successore Fiori app (RAP) dei report classici; modello supportato da SAP."
+          },
+          "COST": {
+            "score": 2,
+            "source": "Ipotesi: più oggetti da sviluppare e da trasportare (CDS, servizio, app)."
+          }
+        },
+        "why": "Stesse letture rilasciate, ma l'interfaccia diventa un servizio RAP con app Fiori elements: strada standard per le app di business; per un report piccolo e interno con pochi utenti (ipotesi: il numero di utenti non è noto) è sproporzionata. "
+      },
+      {
+        "option": "Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma)",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack)."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura."
+          }
+        },
+        "why": "Ricostruire il controllo dei documenti parcheggiati fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti). "
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Per ZNOVA_FI_YEAR_END_CLOSE (lettura di BKPF): nessuna app SAP confermata per l'elenco dei documenti parcheggiati a fine anno; F0717A «Manage Journal Entries - New Version» (SAP Help 2025.002) è nello stesso ambito ma non è stata letta come equivalente: «non verificato»."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "Non applicabile a ZNOVA_FI_YEAR_END_CLOSE: è un report/logica dati, non un'estensione di campo, UI o form di un'app standard; nessun punto di estensione Key User letto."
+      },
+      {
+        "option": "Ibrido",
+        "why": "Nessuna divisione fra parte transazionale on-stack e parte side-by-side in ZNOVA_FI_YEAR_END_CLOSE."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "Seconda scelta in classifica (punteggi bassi, quasi tutti ipotesi): Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Per ZNOVA_FI_YEAR_END_CLOSE richiederebbe servizi rilasciati e una destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo autonomo) letto."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Non serve: I_JOURNALENTRY è il successore rilasciato per BKPF, con la sola prova su dati reali per i parcheggiati."
+      },
+      {
+        "option": "Livello B",
+        "why": "Ripiego ammesso on-premise (A preferito, B permesso; DSAG: classic API = B, nota 3578329 non letta), non primario perché A è raggiungibile. Per ZNOVA_FI_YEAR_END_CLOSE il B non è dimostrato: BKPF non è un'API classica documentata e la lista WRITE resta non ABAP Cloud."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto (una sola revisione per oggetto, SCMON/SUSG non letti, l'assenza di chiamanti statici è normale per report lanciati a mano o da job); candidato alla verifica nel decommissioning solo con uso nullo provato. Nessun punteggio."
+      }
+    ],
+    "decision": "D-CLASSIC-REPORT-UI (strada dei report classici) e D-ABAP-CLOUD-TARGET (package ABAP Cloud di destinazione): l'unità entra in wave dopo di esse.",
+    "gaps": [
+      {
+        "what": "Se I_JOURNALENTRY include i documenti parcheggiati (BSTAT = V)",
+        "handling": "Letto: la vista non filtra per stato (nessuna condizione su P_BKPF_COM, r.47 e r.164); resta il test su dati reali."
+      }
+    ],
+    "verified": [
+      "Sorgente letto per intero (31 righe)",
+      "ATC: 1 finding Clean Core con quick fix (r.18)",
+      "Elemento AccountingDocumentCategory presente in I_JOURNALENTRY"
+    ],
+    "notVerified": [
+      {
+        "what": "Presenza dei documenti parcheggiati (BSTAT = V) in I_JOURNALENTRY",
+        "how": "Prova con un documento parcheggiato nel sistema di sviluppo"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H",
+        "ref": "Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "API_HUB",
+        "title": "I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto",
+        "ref": "I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "SIMPLIFICATION_ITEM",
+        "title": "Universal Journal: BKPF/BSEG con ACDOCA (Simplification Item non letto)",
+        "ref": "Universal Journal: BKPF/BSEG con ACDOCA (Simplification Item non letto)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "DSAG ABAP Guide, Clean Core solution approach",
+        "ref": "https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "abap2UI5 (github.com/abap2UI5/abap2UI5) e stato sul sistema S4H",
+        "ref": "https://github.com/abap2UI5/abap2UI5",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "abapGit issue #7479 (16/12/2025)",
+        "ref": "https://github.com/abapGit/abapGit/issues/7479",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3",
+        "ref": "https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Analisi funzionale",
+        "text": "Report del 2004, lanciato una volta all'anno dalla contabilità il 31 dicembre: per una società e un esercizio (default anno corrente) elenca i documenti parcheggiati non contabilizzati (stato V), con numero, tipo, data documento e utente; se non ce ne sono scrive «No parked documents: the year can be closed.».\n\n**Chi la usa e quando**: La contabilità, una volta all'anno il 31 dicembre (dal commento del 2004); chi lo lancia e quanti sono non è noto. Utenti, frequenza e owner di business non letti (nessun dato d'uso).\n\n**Impatti**: Medio: report di controllo della chiusura annuale; se la vista rilasciata non espone i documenti parcheggiati il report darebbe un falso «l'anno si può chiudere». Va provato prima del 31 dicembre successivo."
+      },
+      {
+        "title": "Codice e where-used",
+        "text": "**Struttura**: report con p_bukrs (default 1000) e p_gjahr (default anno corrente da INITIALIZATION, r.12-13).\n\n**Logica** (r.15-32): SELECT belnr, blart, bldat, usnam FROM bkpf WHERE bukrs, gjahr AND bstat = V ORDER BY belnr INTO TABLE (r.17-23); se vuota, WRITE «No parked documents: the year can be closed.» e RETURN (r.25-28); LOOP con WRITE di belnr, blart, bldat, usnam (r.30-32).\n\n**Tabelle**: legge BKPF; nessuna scrittura.\n\n**Oggetti SAP usati**:\n\n| Oggetto | Uso | Stato di rilascio letto | Successore | Fonte |\n|---|---|---|---|---|\n| TABL BKPF | SELECT belnr, blart, bldat, usnam WHERE bukrs, gjahr, bstat = V ORDER BY belnr (r.17-23) | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED | I_JOURNALENTRY | API_STATE sul sistema e dataset, 12/12/2026 |\n\n**Chiamanti (where-used statico, SAPNavigate, 12/12/2026)**: nessun chiamante statico; lanciato a mano il 31 dicembre (dal commento).\n\n**Righe lette**: znova_fi_year_end_close.prog.abap: 31 righe, per intero."
+      },
+      {
+        "title": "Cosa dice SAP",
+        "text": "- **CR** — Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H. Release: dataset SAP/abap-atc-cr-cv-s4hc (on_premise, release non dichiarata); API_STATE sul sistema (SAP_BASIS 816). Dice: BKPF: notToBeReleased, livello C, successore I_JOURNALENTRY. API_STATE: C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_JOURNALENTRY; C3=NOT_RELEASED. Perché conta: Dà il successore rilasciato per ogni accesso a BKPF dell'unità; la corrispondenza fra release del dataset e S4CORE 109 non è verificata. (letto il 12/12/2026)\n- **API_HUB** — I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto. Release: S4CORE 109 (sistema S4H). Dice: API_STATE: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. Il sorgente DDLS espone CompanyCode, AccountingDocument, FiscalYear, AccountingDocumentType, PostingDate, DocumentDate, TransactionCurrency, AccountingDocumentCategory, AccountingDocCreatedByUser, DocumentReferenceID. Perché conta: Vista rilasciata (C1) su cui si rifanno le letture di BKPF; la mappa campi è verificata sul sorgente. (letto il 12/12/2026)\n- **SIMPLIFICATION_ITEM** — Universal Journal: BKPF/BSEG con ACDOCA (Simplification Item non letto). Release: non verificato. Dice: Nessun testo letto; i successori I_JOURNALENTRY e I_OPERATIONALACCTGDOCITEM vengono da API_STATE sul sistema. Perché conta: Contesto del modello dati FI su S/4HANA; da leggere nel PDF SIMPL_OP2025 (non accessibile al ricercatore). (letto il 12/12/2026)\n- **GUIDE** — DSAG ABAP Guide, Clean Core solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/). Release: guida (nessuna release); nota 3578329 citata dalla guida, testo non letto. Dice: «Level B ... classic technologies such as IDOC or the ALV Grid ... note 3578329»; «reports are no longer part of ABAP Cloud ... successors: Fiori App (RAP), Application Job». Perché conta: Per un report classico il livello A richiede un'interfaccia nuova (Fiori app con RAP, o abap2UI5); la stessa guida fonda il livello B ammesso on-premise per le API classiche. (letto il 12/12/2026)\n- **GUIDE** — abap2UI5 (github.com/abap2UI5/abap2UI5) e stato sul sistema S4H (https://github.com/abap2UI5/abap2UI5). Release: progetto community (MIT), CI su Standard ABAP e ABAP Cloud; ramo main candidato per S/4HANA 2025. Dice: «Build UI5 Apps Purely in ABAP - no JavaScript, OData, or RAP needed». Sul sistema S4H il frontend Z2UI5 è presente (WAPA Z2UI5, package $ABAP2UI5_03_02); il ramo (main/cloud) non è determinato. Perché conta: Alternativa per un report classico piccolo e interno; stato: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. Nessun supporto SAP. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. (letto il 12/12/2026)\n- **GUIDE** — abapGit issue #7479 (16/12/2025) (https://github.com/abapGit/abapGit/issues/7479). Release: da SAP_BASIS 816. Dice: Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit. Perché conta: abapGit non è disponibile su S4H (servizio ICF non attivo): installare o aggiornare abap2UI5 e portare il codice in un package nuovo passa da CTS e dal Basis. (letto il 12/12/2026)\n- **GUIDE** — Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152 (https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130). Release: S/4HANA 2023+ on-premise (release esatta del sistema non mappata). Dice: Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D. Perché conta: È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto. (letto il 12/12/2026)"
+      },
+      {
+        "title": "Rilievi ATC",
+        "text": "Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core), esecuzione del 12/12/2026 con variantSource=requested, complete=true, nessun troncamento. Output originale: docs/program/research/atc-ZNOVA_FI.json. 2 finding di altri check non Clean Core non conteggiati.\n\n| Oggetto | Check | Messaggio | Prio | Riga | Quick fix | Soluzione progettata |\n|---|---|---|---|---|---|---|\n| PROG ZNOVA_FI_YEAR_END_CLOSE | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | 18 | sì | FROM bkpf → FROM I_JOURNALENTRY con AccountingDocumentCategory = V (la vista non filtra per stato). |"
+      },
+      {
+        "title": "Ragionamento",
+        "text": "**Fatti**: BKPF ha C1=NOT_TO_BE_RELEASED con successore I_JOURNALENTRY (C1=RELEASED, letto); l'ATC dà C con quick fix. AccountingDocumentCategory (BSTAT) è un elemento verificato, ma che la vista contenga i documenti parcheggiati (BSTAT = V) non è verificato.\n\n**Livello raggiungibile**: A, **confirmed** dopo la revisione di A-02: I_JOURNALENTRY non filtra per stato e include i parcheggiati. **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60). L'UI classica richiede D-CLASSIC-REPORT-UI. Rischio medio: report di chiusura annuale.\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\n| Campo di oggi | Successore | Nota |\n|---|---|---|\n| BKPF-BUKRS | I_JOURNALENTRY.CompanyCode | verificato |\n| BKPF-GJAHR | I_JOURNALENTRY.FiscalYear | verificato |\n| BKPF-BSTAT | I_JOURNALENTRY.AccountingDocumentCategory | verificato: elemento AccountingDocumentCategory (r.164 della definizione) e nessun filtro sullo stato nella vista (r.47); prova su dati reali di controllo |\n| BKPF-BELNR | I_JOURNALENTRY.AccountingDocument | verificato |\n| BKPF-BLART | I_JOURNALENTRY.AccountingDocumentType | verificato |\n| BKPF-BLDAT | I_JOURNALENTRY.DocumentDate | verificato |\n| BKPF-USNAM | I_JOURNALENTRY.AccountingDocCreatedByUser | verificato |\n\n**Tecnica**: On-stack livello A: quick fix ATC su BKPF → I_JOURNALENTRY con AccountingDocumentCategory · Prova su dati reali di controllo: la definizione di I_JOURNALENTRY non filtra per stato e include i parcheggiati · Interfaccia secondo D-CLASSIC-REPORT-UI\n\n**Revisione di A-02** (12/12/2026): confermato; piano corretto. BKPF-BSTAT → I_JournalEntry.AccountingDocumentCategory; la vista legge P_BKPF_COM senza WHERE (r.47), quindi espone anche i parcheggiati (BSTAT = V): nessun campo manca.\n\nRettifica dopo la revisione di A-02: la domanda «la vista contiene i parcheggiati?» è chiusa dalla definizione della vista: nessun filtro sullo stato (la vista legge P_BKPF_COM senza condizioni) e AccountingDocumentCategory corrisponde a BSTAT, quindi il valore V è incluso; resta una prova su dati reali perché P_BKPF_COM non è stata letta (passo 1, 0,5-1,5 giorni persona); lo stato dell'obiettivo passa da da confermare a confermato.\n"
+      },
+      {
+        "title": "Opzioni",
+        "text": "Punteggi da 1 a 5 (5 = il migliore) sui sette criteri del metodo, senza pesi; ogni punteggio ha la fonte o il fatto, altrimenti «ipotesi». Il totale lo calcola WOLF.\n\n### On-stack livello A: letture da viste rilasciate + interfaccia abap2UI5 (livello A)\n\nSostituire le letture con le viste rilasciate (quick fix ATC dove c'è) e rifare la schermata di selezione e la lista in abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend). La lista WRITE e la schermata di selezione non sono ABAP Cloud (DSAG: «reports are no longer part of ABAP Cloud»): il livello A richiede anche un'interfaccia nuova. Stato di abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. \n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 5 | Cosa dice SAP: I_JOURNALENTRY C1=RELEASED, AccountingDocumentCategory verificato; copertura dei parcheggiati non verificata. Il livello lo misura l'ATC sul codice dell'app: abap2UI5 non lo alza da solo. |\n| impegno | 4 | Stima qualitativa dell'analisi (ipotesi): impegno basso. Una sola SELECT con quick fix ATC; lista WRITE e schermata da rifare. |\n| rischio | 3 | Stima qualitativa dell'analisi (ipotesi): rischio medio. Report annuale (31 dicembre) usato per decidere la chiusura dell'esercizio; I_JOURNALENTRY potrebbe non esporre i documenti parcheggiati (non verificato). |\n| impatto sul business | 4 | Fatto: lanciato una volta all'anno dalla contabilità il 31 dicembre; un errore pesa sulla chiusura; la forma della lista cambia. |\n| dipendenze e prerequisiti | 2 | Fatto: abap2UI5 installato, ramo e compatibilità con SAP_BASIS 816 non verificati; abapGit non disponibile su S4H e da SAP_BASIS 816 fallisce sui package (issue abapGit #7479); serve il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta). |\n| sostenibilità negli upgrade | 3 | Ipotesi: progetto community senza supporto SAP (MIT), compatibilità con SAP_BASIS 816 non verificata; le viste rilasciate sono stabili (C1 RELEASED). |\n| costo | 4 | Ipotesi: segue l'impegno basso più l'installazione/aggiornamento del framework da parte del Basis. |\n\n### On-stack livello A: letture da viste rilasciate + RAP con Fiori elements (livello A)\n\nStesse letture rilasciate, ma l'interfaccia diventa un servizio RAP con app Fiori elements: strada standard per le app di business; per un report piccolo e interno con pochi utenti (ipotesi: il numero di utenti non è noto) è sproporzionata. \n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 5 | Cosa dice SAP: I_JOURNALENTRY C1=RELEASED, AccountingDocumentCategory verificato; copertura dei parcheggiati non verificata. Il livello lo misura l'ATC sul codice dell'app. |\n| impegno | 3 | Ipotesi: modello CDS, BDEF/servizio e app Fiori elements in più rispetto a abap2UI5; impegno basso → più alto. |\n| rischio | 3 | Stima qualitativa dell'analisi (ipotesi): rischio medio. Report annuale (31 dicembre) usato per decidere la chiusura dell'esercizio; I_JOURNALENTRY potrebbe non esporre i documenti parcheggiati (non verificato). |\n| impatto sul business | 4 | Fatto: lanciato una volta all'anno dalla contabilità il 31 dicembre; un errore pesa sulla chiusura; la forma della lista cambia. |\n| dipendenze e prerequisiti | 3 | Fatto: richiede il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta) e il frontend Fiori; nessun framework community da installare. |\n| sostenibilità negli upgrade | 5 | Fonte DSAG: successore Fiori app (RAP) dei report classici; modello supportato da SAP. |\n| costo | 2 | Ipotesi: più oggetti da sviluppare e da trasportare (CDS, servizio, app). |\n\n### Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma) (livello A)\n\nRicostruire il controllo dei documenti parcheggiati fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti). \n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 4 | Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi. |\n| impegno | 1 | Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire. |\n| rischio | 2 | Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire. |\n| impatto sul business | 2 | Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). |\n| dipendenze e prerequisiti | 1 | Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto. |\n| sostenibilità negli upgrade | 4 | Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP. |\n| costo | 1 | Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura. |\n\n### Ritorno allo standard\n\nNessuna funzione standard identificata (nessuna app verificata per l'elenco dei documenti parcheggiati a fine anno). Nessun punteggio.\n\n### Ritiro\n\nCandidato alla verifica nel programma di decommissioning solo se l'uso risulta nullo; oggi nessun segnale di non uso letto (una sola revisione per oggetto non è un segnale; SCMON/SUSG non letti; l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico). Nessun punteggio."
+      },
+      {
+        "title": "Alternative scartate",
+        "text": "- **Ritorno allo standard**: Per ZNOVA_FI_YEAR_END_CLOSE (lettura di BKPF): nessuna app SAP confermata per l'elenco dei documenti parcheggiati a fine anno; F0717A «Manage Journal Entries - New Version» (SAP Help 2025.002) è nello stesso ambito ma non è stata letta come equivalente: «non verificato».\n- **Key User on-stack**: Non applicabile a ZNOVA_FI_YEAR_END_CLOSE: è un report/logica dati, non un'estensione di campo, UI o form di un'app standard; nessun punto di estensione Key User letto.\n- **Ibrido**: Nessuna divisione fra parte transazionale on-stack e parte side-by-side in ZNOVA_FI_YEAR_END_CLOSE.\n- **Side-by-side su SAP BTP**: Seconda scelta in classifica (punteggi bassi, quasi tutti ipotesi): Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Per ZNOVA_FI_YEAR_END_CLOSE richiederebbe servizi rilasciati e una destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo autonomo) letto.\n- **Wrapper**: Non serve: I_JOURNALENTRY è il successore rilasciato per BKPF, con la sola prova su dati reali per i parcheggiati.\n- **Livello B**: Ripiego ammesso on-premise (A preferito, B permesso; DSAG: classic API = B, nota 3578329 non letta), non primario perché A è raggiungibile. Per ZNOVA_FI_YEAR_END_CLOSE il B non è dimostrato: BKPF non è un'API classica documentata e la lista WRITE resta non ABAP Cloud.\n- **Ritiro**: Nessun segnale di non uso letto (una sola revisione per oggetto, SCMON/SUSG non letti, l'assenza di chiamanti statici è normale per report lanciati a mano o da job); candidato alla verifica nel decommissioning solo con uso nullo provato. Nessun punteggio."
+      },
+      {
+        "title": "Decisione comune",
+        "text": "Dipende da **D-CLASSIC-REPORT-UI** (strada dei report classici: abap2UI5, RAP con Fiori elements, app standard dove verificata, B come ripiego) e da **D-ABAP-CLOUD-TARGET** (package ABAP Cloud di destinazione), entrambe aperte. L'unità entra in wave dopo di esse; non è un caso singolo."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- La definizione di I_JOURNALENTRY non filtra per stato e include i parcheggiati; resta la prova su dati reali (la vista di base P_BKPF_COM non è stata letta).\n- sy-datum nel package ABAP Cloud (default dell'anno corrente): ipotesi, lo dirà l'ATC sul package di destinazione.\n- abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati.\n- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.\n- Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).\n- Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.\n- Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).\n- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.\n- Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "package": {
+      "name": "ZNOVA_FI_CLOUD",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "summary": "La SELECT dei documenti parcheggiati su BKPF diventa una SELECT su I_JournalEntry con AccountingDocumentCategory; la vista non filtra per stato e include i parcheggiati, e si ripete la prova su dati reali come controllo; la lista WRITE diventa un'app abap2UI5.",
+    "ui": {
+      "today": "schermata di selezione con PARAMETERS (società, esercizio) e lista WRITE dei documenti parcheggiati",
+      "technology": "ABAP2UI5",
+      "why": "ALV, dynpro e WRITE non sono rilasciati per ABAP Cloud; il report gira una volta l'anno per il team contabile, quindi abap2UI5 (poche decine di righe). In alternativa Manage Journal Entries (F0717A), parità non verificata",
+      "decision": "D-CLASSIC-REPORT-UI (raccomandazione: abap2UI5 per i report piccoli e interni) e D-ABAP-CLOUD-TARGET; l'installazione di abap2UI5 da parte di Basis è un'attività preliminare per sistema, fuori dall'unità"
+    },
+    "order": "1) prova su dati reali di controllo (la vista non filtra per stato); 2) SELECT; 3) app abap2UI5; 4) package cloud, confronto e ritiro del report vecchio",
+    "dependsOn": [
+      "D-CLASSIC-REPORT-UI",
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "abap2UI5 installato e funzionante su S4H da parte di Basis (attività una tantum per sistema)",
+      "Package cloud approvato (D-ABAP-CLOUD-TARGET)",
+      "Su S4Q almeno due documenti parcheggiati in una società e un esercizio"
+    ],
+    "steps": [
+      {
+        "title": "Documenti parcheggiati: SELECT su I_JournalEntry al posto di BKPF",
+        "objects": [
+          "PROG ZNOVA_FI_YEAR_END_CLOSE"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_FI_YEAR_END_APP",
+            "what": "app abap2UI5 del passo 3: contiene la SELECT nel metodo load_data"
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_FI_YEAR_END_CLOSE",
+            "include": "main",
+            "block": "START-OF-SELECTION",
+            "lines": "17-23"
+          }
+        ],
+        "technique": "quick fix ATC BKPF → I_JournalEntry con AccountingDocumentCategory = 'V'; prova su dati reali di controllo (la vista non filtra per stato)",
+        "change": "FROM bkpf diventa FROM i_journalentry; bstat = 'V' diventa accountingdocumentcategory = 'V'; i quattro campi si rinominano con AS per restare uguali nel resto del codice. Prima di sostituire, su S4Q si conta con la vista un documento parcheggiato noto: se la vista non lo mostra serve un'altra vista (non letta).",
+        "before": {
+          "object": "PROG ZNOVA_FI_YEAR_END_CLOSE",
+          "include": "main",
+          "lines": "17-23",
+          "code": "  SELECT belnr, blart, bldat, usnam\n    FROM bkpf\n    WHERE bukrs = @p_bukrs\n      AND gjahr = @p_gjahr\n      AND bstat = 'V'\n    ORDER BY belnr\n    INTO TABLE @DATA(lt_parked)."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_FI_YEAR_END_APP",
+          "code": "    SELECT accountingdocument         AS belnr,\n           accountingdocumenttype     AS blart,\n           documentdate               AS bldat,\n           accountingdoccreatedbyuser AS usnam\n      FROM i_journalentry\n      WHERE companycode = @mv_bukrs\n        AND fiscalyear  = @mv_gjahr\n        AND accountingdocumentcategory = 'V'\n      ORDER BY accountingdocument\n      INTO TABLE @DATA(lt_parked)."
+        },
+        "fieldMap": [
+          {
+            "from": "BKPF-BELNR",
+            "to": "I_JournalEntry.AccountingDocument",
+            "type": "CHAR 10 = CHAR 10",
+            "note": "verificato; è anche la chiave dell'ORDER BY"
+          },
+          {
+            "from": "BKPF-BLART",
+            "to": "I_JournalEntry.AccountingDocumentType",
+            "type": "CHAR 2 = CHAR 2",
+            "note": "verificato"
+          },
+          {
+            "from": "BKPF-BLDAT",
+            "to": "I_JournalEntry.DocumentDate",
+            "type": "DATS 8 = DATS 8",
+            "note": "verificato"
+          },
+          {
+            "from": "BKPF-USNAM",
+            "to": "I_JournalEntry.AccountingDocCreatedByUser",
+            "type": "CHAR 12 = CHAR 12",
+            "note": "verificato"
+          },
+          {
+            "from": "BKPF-BSTAT (filtro 'V')",
+            "to": "I_JournalEntry.AccountingDocumentCategory",
+            "type": "CHAR 1 = CHAR 1",
+            "note": "elemento verificato; la vista non filtra per stato e include i parcheggiati (prova su dati reali di controllo)"
+          },
+          {
+            "from": "BKPF-BUKRS (filtro)",
+            "to": "I_JournalEntry.CompanyCode",
+            "type": "CHAR 4 = CHAR 4",
+            "note": "verificato"
+          },
+          {
+            "from": "BKPF-GJAHR (filtro)",
+            "to": "I_JournalEntry.FiscalYear",
+            "type": "NUMC 4 = NUMC 4",
+            "note": "verificato"
+          }
+        ],
+        "authorization": "La vista ha authorizationCheck #CHECK (DDLS letta): oggi il report legge BKPF senza controllo; con la vista chi non ha i diritti sulla società non vede i parcheggiati e il report direbbe «anno chiudibile». DCL non letta.",
+        "performance": "Filtro su società, esercizio e categoria: poche righe; nessun problema.",
+        "ui": "Il risultato va nella tabella dell'app (passo 3).",
+        "callers": [
+          {
+            "caller": "nessun chiamante statico",
+            "where": "report lanciato a mano ogni 31 dicembre dal team contabile",
+            "change": "nessuna"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "documenti parcheggiati presenti",
+            "input": "su S4Q società 1000, esercizio con due documenti parcheggiati noti (categoria V)",
+            "expected": "i due documenti compaiono con tipo, data documento e utente",
+            "compare": "stesso input con il report vecchio che legge BKPF: stessi documenti, stesso ordine"
+          },
+          {
+            "case": "nessun parcheggiato",
+            "input": "società ed esercizio senza documenti in categoria V",
+            "expected": "nessuna riga, quindi il messaggio «anno chiudibile»",
+            "compare": "messaggio del report vecchio con lo stesso input"
+          }
+        ],
+        "check": "Prova su S4Q con documenti parcheggiati noti e test con CL_CDS_TEST_ENVIRONMENT verdi; confronto con BKPF a differenza zero",
+        "effortLowPd": 0.5,
+        "effortHighPd": 1.5,
+        "effortWhy": "una SELECT di 7 righe, la mappa di 7 voci e due test; l'intervallo comprende la prova su dati reali di controllo",
+        "risks": [
+          "La vista non contiene i documenti parcheggiati: il report direbbe che l'anno è chiudibile con documenti ancora da registrare; mitigazione, prova su dati reali prima di sostituire e un'altra vista se serve"
+        ],
+        "n": 1
+      },
+      {
+        "title": "App abap2UI5 ZCL_NOVA_FI_YEAR_END_APP al posto di PARAMETERS, INITIALIZATION e WRITE",
+        "objects": [
+          "PROG ZNOVA_FI_YEAR_END_CLOSE"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_FI_YEAR_END_APP",
+            "what": "app abap2UI5 con società ed esercizio, pulsante Esegui, messaggio di anno chiudibile e tabella dei parcheggiati"
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_FI_YEAR_END_CLOSE",
+            "include": "main",
+            "block": "PARAMETERS e INITIALIZATION",
+            "lines": "9-13"
+          },
+          {
+            "object": "PROG ZNOVA_FI_YEAR_END_CLOSE",
+            "include": "main",
+            "block": "START-OF-SELECTION (stampa)",
+            "lines": "25-32"
+          }
+        ],
+        "technique": "classe che implementa z2ui5_if_app con due campi collegati, un messaggio e una tabella collegata",
+        "change": "p_gjahr = sy-datum(4) all'avvio diventa il valore iniziale di mv_gjahr letto dalla classe di contesto; WRITE «No parked documents» diventa una finestra di messaggio e la lista diventa la tabella dell'app. Sintassi del framework abap2UI5 da confermare con il ramo installato (compatibilità con SAP_BASIS 816 non verificata).",
+        "before": {
+          "object": "PROG ZNOVA_FI_YEAR_END_CLOSE",
+          "include": "main",
+          "lines": "25-32",
+          "code": "  IF lt_parked IS INITIAL.\n    WRITE / 'No parked documents: the year can be closed.'.\n    RETURN.\n  ENDIF.\n\n  LOOP AT lt_parked INTO DATA(ls_parked).\n    WRITE: / ls_parked-belnr, ls_parked-blart, ls_parked-bldat, ls_parked-usnam.\n  ENDLOOP."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_FI_YEAR_END_APP",
+          "code": "CLASS zcl_nova_fi_year_end_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_bukrs TYPE bukrs VALUE '1000'.\n    DATA mv_gjahr TYPE gjahr.\n    TYPES: BEGIN OF ty_row,\n             belnr TYPE belnr_d,\n             blart TYPE blart,\n             bldat TYPE bldat,\n             usnam TYPE usnam,\n           END OF ty_row.\n    DATA mt_rows TYPE STANDARD TABLE OF ty_row WITH EMPTY KEY.\n  PRIVATE SECTION.\n    METHODS load_data.\nENDCLASS.\n\nCLASS zcl_nova_fi_year_end_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      DATA(lv_today) = cl_abap_context_info=>get_system_date( ).\n      mv_gjahr = lv_today(4).\n      DATA(lo_page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Documenti parcheggiati a fine anno' ).\n      lo_page->simple_form( editable = abap_true )->content( 'form' )\n        ->label( 'Società' )->input( client->_bind_edit( mv_bukrs ) )\n        ->label( 'Esercizio' )->input( client->_bind_edit( mv_gjahr ) )\n        ->button( text = 'Esegui' press = client->_event( 'LOAD' ) ).\n      DATA(lo_tab) = lo_page->table( items = client->_bind( mt_rows ) ).\n      lo_tab->columns( )->column( )->text( 'Documento' ).\n      lo_tab->columns( )->column( )->text( 'Tipo' ).\n      lo_tab->columns( )->column( )->text( 'Data documento' ).\n      lo_tab->columns( )->column( )->text( 'Utente' ).\n      DATA(lo_cells) = lo_tab->items( )->column_list_item( )->cells( ).\n      lo_cells->text( '{BELNR}' ).\n      lo_cells->text( '{BLART}' ).\n      lo_cells->text( '{BLDAT}' ).\n      lo_cells->text( '{USNAM}' ).\n      client->view_display( lo_page->stringify( ) ).\n    ELSEIF client->check_on_event( 'LOAD' ).\n      load_data( ).\n      client->view_model_update( ).\n    ENDIF.\n  ENDMETHOD.\n\n  METHOD load_data.\n    \" la SELECT del passo 1 riempie mt_rows\n    IF mt_rows IS INITIAL.\n      client->message_box_display( 'No parked documents: the year can be closed.' ).\n    ENDIF.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "LS_PARKED-BELNR",
+            "to": "mt_rows-belnr",
+            "type": "CHAR 10 = CHAR 10",
+            "note": "colonna Documento"
+          },
+          {
+            "from": "LS_PARKED-BLART",
+            "to": "mt_rows-blart",
+            "type": "CHAR 2 = CHAR 2",
+            "note": "colonna Tipo"
+          },
+          {
+            "from": "LS_PARKED-BLDAT",
+            "to": "mt_rows-bldat",
+            "type": "DATS 8 = DATS 8",
+            "note": "colonna Data documento"
+          },
+          {
+            "from": "LS_PARKED-USNAM",
+            "to": "mt_rows-usnam",
+            "type": "CHAR 12 = CHAR 12",
+            "note": "colonna Utente"
+          },
+          {
+            "from": "P_GJAHR (valore iniziale)",
+            "to": "mv_gjahr",
+            "type": "NUMC 4 = NUMC 4",
+            "note": "anno della data di sistema letta dalla classe di contesto"
+          }
+        ],
+        "authorization": "Nessun AUTHORITY-CHECK oggi; l'app eredita la DCL della vista (non letta) e l'accesso all'app si limita con il ruolo del team contabile.",
+        "performance": "Poche righe l'anno: nessun problema.",
+        "ui": "Due campi, un pulsante, un messaggio di anno chiudibile e una tabella dei parcheggiati.",
+        "callers": [
+          {
+            "caller": "team contabile, lancio manuale il 31 dicembre",
+            "where": "avvio del report",
+            "change": "la procedura di chiusura punta all'app abap2UI5: va aggiornata dal responsabile della chiusura"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "lista dei parcheggiati e messaggio",
+            "input": "su S4Q società 1000 con parcheggiati, poi una società senza",
+            "expected": "tabella con i parcheggiati nel primo caso, finestra «anno chiudibile» nel secondo",
+            "compare": "lista WRITE e messaggio del report vecchio con gli stessi input"
+          }
+        ],
+        "check": "Prova manuale su S4Q con i due casi e ATC Clean Core a 0 rilievi sulla classe",
+        "effortLowPd": 1.2,
+        "effortHighPd": 2.5,
+        "effortWhy": "una classe di circa 50 righe con due campi, un messaggio e una tabella, la conversione della lista WRITE e prove manuali; abap2UI5 non è stato provato su questo sistema",
+        "risks": [
+          {
+            "what": "abap2UI5 non è un prodotto SAP e la compatibilità con SAP_BASIS 816 non è verificata",
+            "mitigation": "Prova di installazione su S4Q e RAP con Fiori elements come ripiego"
+          }
+        ],
+        "n": 2
+      },
+      {
+        "title": "Spostare nel package cloud, eseguire l'ATC con la variante Clean Core e trasportare",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_FI_YEAR_END_CLOSE",
+          "CLAS ZCL_NOVA_FI_YEAR_END_APP"
+        ],
+        "change": "La classe dell'app passa nel package ZNOVA_FI_CLOUD con ABAP for Cloud Development, si esegue l'ATC con la variante Clean Core, si confrontano vecchio e nuovo e il report ZNOVA_FI_YEAR_END_CLOSE si ritira con il suo trasporto.",
+        "check": "ATC con la variante Clean Core a 0 rilievi sulle classi nuove e sintassi in ABAP for Cloud Development senza errori",
+        "effortLowPd": 0.3,
+        "effortHighPd": 0.6,
+        "effortWhy": "un solo trasporto per la wave, nessuna riscrittura: lavoro di Basis e di sviluppo per package, language version e controllo ATC",
+        "risks": [
+          "Il package cloud non è ancora approvato (D-ABAP-CLOUD-TARGET): senza di esso l'ATC senza rilievi non prova il livello A"
+        ],
+        "n": 3
+      }
+    ],
+    "tests": [
+      "Test unitari della SELECT con CL_CDS_TEST_ENVIRONMENT",
+      "Prova su S4Q con documenti parcheggiati noti: stesso elenco di BKPF"
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a 0 rilievi",
+      "Sintassi in ABAP for Cloud Development senza errori",
+      "Elenco dei parcheggiati uguale a quello letto da BKPF su S4Q",
+      "Report vecchio ritirato dopo il confronto"
+    ],
+    "risks": [
+      {
+        "what": "I_JournalEntry non espone i documenti parcheggiati: il report darebbe un via libera sbagliato alla chiusura",
+        "mitigation": "Prova su dati reali nel passo 1"
+      },
+      {
+        "what": "abap2UI5 non è un prodotto SAP e la compatibilità con SAP_BASIS 816 non è verificata",
+        "mitigation": "Prova di installazione su S4Q e RAP con Fiori elements come ripiego"
+      }
+    ],
+    "openPoints": [
+      "Se I_JournalEntry contiene i documenti con AccountingDocumentCategory V: la definizione della vista non filtra per stato; resta la prova su dati reali",
+      "Parità con Manage Journal Entries (F0717A): non verificata",
+      "Sintassi di abap2UI5 e ramo installato: da confermare",
+      "DCL della vista: non letta"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "API_STATE: BKPF → I_JOURNALENTRY"
+      },
+      {
+        "kind": "HELP",
+        "ref": "Manage Journal Entries - New Version (F0717A), SAP Help 2025.002"
+      }
+    ],
+    "effortLowPd": 2,
+    "effortHighPd": 4.6
+  },
+  "review": {
+    "answer": "CONFIRMED",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "2026-12-12",
+    "reason": "BKPF-BSTAT → I_JournalEntry.AccountingDocumentCategory; la vista legge P_BKPF_COM senza WHERE (r.47), quindi espone anche i parcheggiati (BSTAT = V): nessun campo manca.",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
+  }
+}

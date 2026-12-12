@@ -13,49 +13,7 @@
       }
     ]
   },
-  "enabledMcpjsonServers": [
-    "adt",
-    "btp-administration",
-    "drawio",
-    "exa",
-    "lisa",
-    "nova-arc-1",
-    "nova-arc-1-source",
-    "sap-developers",
-    "sap-docs"
-  ],
-  "enabledPlugins": {
-    "claude-security@nova-skills": true,
-    "security-guidance@nova-skills": true
-  },
-  "extraKnownMarketplaces": {
-    "nova-skills": {
-      "source": {
-        "source": "settings",
-        "name": "nova-skills",
-        "plugins": [
-          {
-            "name": "claude-security",
-            "source": {
-              "source": "git-subdir",
-              "url": "https://github.com/anthropics/claude-plugins-official.git",
-              "path": "plugins/claude-security",
-              "sha": "e0ab6e51219eef74e417a0e1d89e5d53e5e763d4"
-            }
-          },
-          {
-            "name": "security-guidance",
-            "source": {
-              "source": "git-subdir",
-              "url": "https://github.com/anthropics/claude-plugins-official.git",
-              "path": "plugins/security-guidance",
-              "sha": "e0ab6e51219eef74e417a0e1d89e5d53e5e763d4"
-            }
-          }
-        ]
-      }
-    }
-  },
+  "enabledMcpjsonServers": ["nova-arc-1", "sap-docs"],
   "env": {
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-5-5",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",

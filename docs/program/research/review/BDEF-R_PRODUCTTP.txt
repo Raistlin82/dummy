@@ -1,0 +1,558 @@
+managed with unmanaged save and cleanup implementation in class cl_md_r_producttp unique;
+strict(2);
+
+with privileged mode disabling NoCheckWhenPrivileged;
+
+define authorization context NoCheckWhenPrivileged
+{
+  'M_MATE_MAN';
+  'M_MATE_MAR';
+  'M_MATE_MAT';
+  'M_MATE_STA';
+  'M_MATE_VKO';
+  'M_MATE_WGR';
+  'M_MATE_WRK';
+  'K_PCA_MD';
+  // 'M_MATE_MAF';
+  'M_MATE_NEU';
+  'C_TCLA_BKA';
+  'F_FAGL_LDR';
+  'K_ML_VA';
+  'Q_MATERIAL';
+  '/SCWM/PROD';
+  'PLM_TRUSR' ;
+  'C_AENR_BGR';
+  'C_AENR_RV1';
+  'C_AENR_ERW';
+  'PLM_SPUSR';
+}
+
+define own authorization context
+{
+  'M_MATE_MAN';
+  'M_MATE_MAR';
+  'M_MATE_MAT';
+  'M_MATE_STA';
+  'M_MATE_VKO';
+  'M_MATE_WGR';
+  'M_MATE_WRK';
+  'K_PCA_MD';
+  // 'M_MATE_MAF';
+  'M_MATE_NEU';
+  'C_TCLA_BKA';
+  'F_FAGL_LDR';
+  'K_ML_VA';
+  'Q_MATERIAL';
+  '/SCWM/PROD';
+  'B_BUP_PCPT';
+  'PLM_TRUSR' ;
+  'C_AENR_BGR';
+  'C_AENR_RV1';
+  'C_AENR_ERW';
+  'PLM_SPUSR';
+}
+define authorization context NoCheckWhenReadingOrModifying
+for disable ( modify, read )
+{
+  'B_BUPA_RLT';
+  'B_BUP_DCPD';
+}
+
+define behavior for R_ProductTP alias Product
+//persistent table <???>
+lock master
+authorization master ( global, instance )
+etag master LastChangeDateTime
+{
+  create ( precheck );
+  update ( precheck );
+  field ( readonly:update ) Product;
+  field ( readonly )
+  CreatedByUser,
+  CreationDate,
+  CreationTime,
+  LastChangedByUser,
+  LastChangeDate,
+  LastChangeTime,
+  LastChangeDateTime,
+  VarConfigurationBusObjectKey,
+  VarConfigurationBusObjectType,
+  ProductConfiguration;
+
+  define pure key VarCnfKey { VarConfigurationBusObjectType; VarConfigurationBusObjectKey; }
+  key (VarCnfKey) function ReadByVarCnfKey result selective [1] $self;
+  validation validateAll on save { create; update; }
+  association _ProductSales { create ( precheck ); }
+  association _ProductProcurement { create ( precheck ); }
+  association _ProductQualityManagement { create ( precheck ); }
+  association _ProductDescription { create ( precheck ); }
+  association _ProductPlant { create ( precheck ); }
+  association _ProductSalesDelivery { create ( precheck ); }
+  association _ProductUnitOfMeasure { create ( precheck ); }
+  association _ProductValuation { create ( precheck ); }
+  association _ProductStorage { create ( precheck ); }
+  association _ProductEWMWarehouse { create ( precheck ); }
+  association _ProductChangeMaster { create ( precheck ); }
+  unmanaged association _VariantConfiguration abbreviation Variantconfig { to dependent using own VarCnfKey;  }
+
+  //Events
+  event Created parameter D_ProductCreated ;
+  event Changed parameter D_ProductChanged ;
+}
+
+define behavior for R_ProductSalesTP alias ProductSales
+//persistent table <???>
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product;
+  validation validateAll on save { create; update; }
+  association _Product;
+}
+
+define behavior for R_ProdSalesDeliverySalesTaxTP alias ProductSalesDeliverySalesTax
+//persistent table <???>
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, ProductSalesOrg, ProductDistributionChnl;
+  field ( readonly:update ) Country, ProductSalesTaxCategory;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductSalesDelivery;
+}
+
+define behavior for R_ProductProcurementTP alias ProductProcurement
+//persistent table <???>
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product;
+  validation validateAll on save { create; update; }
+  association _Product;
+}
+
+define behavior for R_ProductQualityManagementTP alias ProductQualityManagement
+//persistent table <???>
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product;
+  validation validateAll on save { create; update; }
+  association _Product;
+}
+
+define behavior for R_ProductDescriptionTP alias ProductDescription
+//persistent table <???>
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+
+  update ( precheck );
+  delete ( precheck );
+  field ( mandatory:create , readonly:update ) Language;
+  field ( readonly ) Product;
+  validation validateAll on save { create; update; delete; }
+  association _Product;
+}
+
+define behavior for R_ProductPlantTP alias ProductPlant
+//persistent table <???>
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product,
+  VarConfigurationBusObjectKey,
+  VarConfigurationBusObjectType,
+  ProductConfiguration;
+  field ( mandatory:create, readonly:update ) Plant;
+  define pure key VarCnfKey { VarConfigurationBusObjectType; VarConfigurationBusObjectKey; }
+  key (VarCnfKey) function ReadByVarCnfKey result selective [1] $self;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductPlantWorkScheduling { create ( precheck ); }
+  association _ProductPlantCosting { create ( precheck ); }
+  association _ProductPlantSupplyPlanning { create ( precheck ); }
+  association _ProductPlantStorage { create ( precheck ); }
+  association _ProductPlantStorageLocation { create ( precheck ); }
+  association _ProductPlantMRP { create ( precheck ); }
+  association _ProductPlantPurchaseTax { create ( precheck ); }
+  association _ProductPlantQualityManagement { create ( precheck ); }
+  association _ProductPlantProcurement { create ( precheck ); }
+  association _ProductPlantSales { create ( precheck ); }
+  association _ProdPlantInternationalTrade { create ( precheck ); }
+  association _ProductPlantForecast { create ( precheck ); }
+  association _ProductPlantInspTypeSetting { create ( precheck ); }
+  association _ProductPlantPlanning { create ( precheck ); }
+  unmanaged association _VariantConfiguration abbreviation Variantconfig { to dependent using own VarCnfKey;  }
+  }
+
+define behavior for R_ProductSalesDeliveryTP alias ProductSalesDelivery
+//persistent table <???>
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product;
+  field ( mandatory:create, readonly:update ) ProductSalesOrg, ProductDistributionChnl;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProdSalesDeliverySalesTax { create ( precheck ); }
+  association _ProdSlsDelivPointOfSale { create ( precheck ); }
+}
+
+define behavior for R_ProductUnitOfMeasureTP alias ProductUnitOfMeasure
+//persistent table <???>
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  delete ( precheck );
+  field ( readonly ) Product;
+  field ( mandatory:create, readonly:update ) AlternativeUnit;
+  validation validateAll on save { create; update; delete; }
+  association _Product;
+  association _ProductUnitOfMeasureEAN { create ( precheck ); }
+  association _ProdUoMSuplrEAN { create ( precheck ); }
+}
+
+define behavior for R_ProductUnitOfMeasureEANTP alias ProductUnitOfMeasureEAN
+//persistent table MEAN
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+
+{
+  update ( precheck );
+  delete ( precheck );
+  field ( readonly ) Product, AlternativeUnit;
+  //field ( readonly ) Product;
+  //field ( mandatory:create, readonly:update ) AlternativeUnit;
+  field ( readonly:update ) ConsecutiveNumber;
+  validation validateAll on save { create; update; delete; }
+  association _Product;
+  association _ProductUnitOfMeasure;
+}
+define behavior for R_ProductValuationTP alias ProductValuation
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product;
+  field ( mandatory:create , readonly:update ) ValuationArea;
+  field ( readonly:update ) ValuationType;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductValuationAccounting { create ( precheck ); }
+  association _ProductValuationLedgerAccount { create ( precheck ); }
+  association _ProductValuationLedgerPrices { create ( precheck ); }
+  association _ProductValuationCosting { create ( precheck ); }
+}
+
+define behavior for R_ProductValuationAccountingTP alias ProductValuationAccounting
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, ValuationArea, ValuationType;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductValuation;
+}
+define behavior for R_ProdValuationLedgerAccountTP alias ProductValuationLedgerAccount
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, ValuationArea, ValuationType;
+  field ( mandatory:create, readonly:update ) CurrencyRole, Ledger;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductValuation;
+}
+define behavior for R_ProdValuationLedgerPricesTP alias ProductValuationLedgerPrices
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, ValuationArea, ValuationType;
+  field ( mandatory:create , readonly:update ) CurrencyRole, Ledger;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductValuation;
+}
+
+define behavior for R_ProductValuationCostingTP alias ProductValuationCosting
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, ValuationArea, ValuationType;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductValuation;
+}
+
+define behavior for R_ProdPlantWorkSchedulingTP alias ProductPlantWorkScheduling
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, Plant;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductPlant;
+}
+
+define behavior for R_ProductPlantCostingTP alias ProductPlantCosting
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, Plant;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductPlant;
+}
+define behavior for R_ProductPlantSupplyPlanningTP alias ProductPlantSupplyPlanning
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, Plant;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductPlant;
+}
+define behavior for R_ProductPlantStorageTP alias ProductPlantStorage
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, Plant;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductPlant;
+}
+define behavior for R_ProdPlantStorageLocationTP alias ProductPlantStorageLocation
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, Plant;
+  field ( readonly:update ) StorageLocation;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductPlant;
+}
+define behavior for R_ProductPlantMRPTP alias ProductPlantMRP
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, Plant;
+  field ( readonly:update ) MRPArea;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductPlant;
+}
+define behavior for R_ProductPlantPurchaseTaxTP alias ProductPlantPurchaseTax
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, Plant;
+  field ( readonly:update ) DepartureCountry;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductPlant;
+}
+define behavior for R_ProdPlantQualityManagementTP alias ProductPlantQualityManagement
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, Plant;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductPlant;
+}
+define behavior for R_ProductPlantProcurementTP alias ProductPlantProcurement
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, Plant;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductPlant;
+}
+define behavior for R_ProductPlantSalesTP alias ProductPlantSales
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, Plant;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductPlant;
+}
+define behavior for R_ProdPlntInternationalTradeTP alias ProductPlantInternationalTrade
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, Plant;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductPlant;
+}
+define behavior for R_ProductPlantForecastTP alias ProductPlantForecast
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, Plant;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductPlant;
+}
+define behavior for R_ProdPlntInspTypeSettingTP alias ProductPlantInspTypeSetting
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, Plant;
+  field ( readonly:update ) InspectionLotType;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductPlant;
+}
+
+define behavior for R_ProductStorageTP alias ProductStorage
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product;
+  validation validateAll on save { create; update; }
+  association _Product;
+}
+
+define behavior for R_ProductEWMWarehouseTP alias ProductEWMWarehouse
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product;
+  field ( readonly:update ) EWMWarehouse,EntitledToDisposeParty;
+  validation validateAll on save { create; update;}
+  association _Product;
+  association _ProductEWMStorageType { create ( precheck ); }
+}
+
+define behavior for R_ProductEWMStorageTypeTP alias ProductEWMStorageType
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  delete ( precheck );
+  field ( readonly ) Product, EWMWarehouse,EntitledToDisposeParty;
+  field ( mandatory:create, readonly:update ) EWMStorageType;
+  validation validateAll on save { create; update; delete; }
+  association _Product;
+  association _ProductEWMWarehouse;
+}
+
+define behavior for R_ProdSlsDelivPointOfSaleTP alias ProdSlsDelivPointOfSale
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+   update ( precheck );
+   field ( readonly ) Product,ProductSalesOrg,ProductDistributionChnl;
+   field ( mandatory:create , readonly:update ) Plant;
+   association _Product;
+   association _ProductSalesDelivery;
+   validation validateAll on save { create; update; }
+}
+
+define behavior for R_ProdUoMSuplrEANTP alias ProdUoMSuplrEAN
+//persistent table MLEA
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+
+{
+  update ( precheck );
+  delete ( precheck );
+  field ( readonly ) Product, AlternativeUnit;
+  field ( mandatory:create , readonly:update )  Supplier,ConsecutiveNumber ;
+  validation validateAll on save { create; update; delete; }
+  association _Product;
+  association _ProductUnitOfMeasure;
+}
+
+define behavior for R_ProductPlantPlanningTP alias ProductPlantPlanning
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  update ( precheck );
+  field ( readonly ) Product, Plant;
+  validation validateAll on save { create; update; }
+  association _Product;
+  association _ProductPlant;
+ }
+ define behavior for R_ProductChangeMasterTP alias ProductChangeMaster
+//persistent table aeoi
+lock dependent by _Product
+authorization dependent by _Product
+etag dependent by _Product
+{
+  // update ( precheck );
+  field ( mandatory : create, readonly : update ) ChangeNumber;
+  field ( readonly ) Product;
+
+
+  determination passChangestoCM on save { create; }
+  validation ValidationChangeMaster on save { create; }
+  association _Product;
+}
+
+
+foreign entity R_VariantConfigurationTP alias VariantConfiguration ; //Variant confirguration Integration

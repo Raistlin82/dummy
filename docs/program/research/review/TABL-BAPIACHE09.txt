@@ -1,0 +1,53 @@
+@EndUserText.label : 'Kopfzeile'
+@AbapCatalog.enhancement.category : #EXTENSIBLE_CHARACTER_NUMERIC
+define structure bapiache09 {
+
+  obj_type             : awtyp;
+  obj_key              : awkey;
+  obj_sys              : awsys;
+  bus_act              : glvor;
+  username             : usnam;
+  header_txt           : bktxt;
+  comp_code            : bukrs;
+  doc_date             : bldat;
+  pstng_date           : budat;
+  trans_date           : wwert_d;
+  fisc_year            : gjahr;
+  fis_period           : monat;
+  doc_type             : blart;
+  ref_doc_no           : xblnr;
+  ac_doc_no            : belnr_d;
+  obj_key_r            : awkey_rev;
+  reason_rev           : acpi_stgrd;
+  compo_acc            : compo;
+  ref_doc_no_long      : xblnr_long;
+  acc_principle        : accounting_principle;
+  neg_postng           : xnegp;
+  obj_key_inv          : awkey_reb;
+  bill_category        : fktyp;
+  vatdate              : vatdate;
+  invoice_rec_date     : reindat;
+  ecs_env              : acc_dte_ecs_if_type;
+  partial_rev          : bapi_part_rev;
+  doc_status           : bapi_acc_doc_status;
+  tax_calc_date        : txdat;
+  glo_ref1_hd          : fac_glo_ref1_hd;
+  glo_dat1_hd          : fac_glo_dat1_hd;
+  glo_ref2_hd          : fac_glo_ref2_hd;
+  glo_dat2_hd          : fac_glo_dat2_hd;
+  glo_ref3_hd          : fac_glo_ref3_hd;
+  glo_dat3_hd          : fac_glo_dat3_hd;
+  glo_ref4_hd          : fac_glo_ref4_hd;
+  glo_dat4_hd          : fac_glo_dat4_hd;
+  glo_ref5_hd          : fac_glo_ref5_hd;
+  glo_dat5_hd          : fac_glo_dat5_hd;
+  glo_bp1_hd           : fac_glo_bp1_hd;
+  glo_bp2_hd           : fac_glo_bp2_hd;
+  ev_postng_ctrl       : fins_entry_view_postng_control;
+  ledger_group         : fagl_ldgrp;
+  planned_rev_date     : stodt;
+  bus_transaction_type : fins_custbttype;
+  closingstep          : fins_closingstep;
+  fulfilldate          : fot_fulfilldate;
+
+}

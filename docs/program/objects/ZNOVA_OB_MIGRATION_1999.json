@@ -1,0 +1,466 @@
+{
+  "unit": "ZNOVA_OB_MIGRATION_1999",
+  "effortLowPd": 0,
+  "effortHighPd": 0,
+  "confidence": "alta",
+  "effortWhy": "Nessuna stima di refactoring: candidato al decommissioning (migrazione del 1999 dichiarata dal sorgente). La verifica d'uso e il ritiro appartengono al programma di decommissioning e non sono stimati qui.",
+  "title": "Mappatura dei numeri cliente dall'AS/400 (migrazione 1999)",
+  "functional": "Serviva a ritrovare un cliente partendo dal vecchio numero dell'AS/400, durante la migrazione del 1999. Il vecchio numero è conservato nel campo del termine di ricerca.",
+  "technical": "Un report di 32 righe con una lettura in SQL nativo e una lettura normale della tabella clienti KNA1. Area funzionale: Codice obsoleto.",
+  "asIs": {
+    "why": "Usa SQL nativo e legge la tabella clienti non rilasciata; esiste una vista successore.",
+    "findings": [
+      "Un rilievo per SQL nativo (livello C).",
+      "Un rilievo per la lettura della tabella clienti non rilasciata (livello C), con correzione automatica.",
+      "Dichiarato come migrazione del 1999: segnale di non uso, non prova."
+    ]
+  },
+  "toBe": {
+    "where": "Ritiro: nessun livello obiettivo.",
+    "how": "Verifica d'uso; se non usato quarantena e ritiro; se usato, lettura dalla vista cliente rilasciata senza SQL nativo.",
+    "when": "Con il programma di ritiro. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche.",
+    "priority": "bassa",
+    "prerequisites": [
+      "Decisione sul trattamento degli oggetti obsoleti",
+      "Dati d'uso"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "RETIRE",
+      "applicable": true,
+      "summary": "Candidata alla verifica nel decommissioning: segnale di non uso dichiarato dal sorgente (migrazione del 1999). Non è una prova.",
+      "why": "Candidata alla verifica nel decommissioning: segnale di non uso dichiarato dal sorgente (migrazione del 1999). Non è una prova.",
+      "pros": [
+        "nessun codice da adeguare",
+        "riduce la superficie da mantenere"
+      ],
+      "cons": [
+        "richiede la verifica d'uso prima di togliere",
+        "il ripristino va previsto"
+      ],
+      "effort": "basso",
+      "risk": "basso"
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "applicable": true,
+      "summary": "Se l'uso fosse confermato: ABAP SQL su I_CUSTOMER (SortField) al posto di EXEC SQL e SELECT SINGLE; nuova UI.",
+      "pros": [
+        "Native SQL eliminato",
+        "poche righe"
+      ],
+      "cons": [
+        "mantiene una mappatura del 1999 forse inutile"
+      ],
+      "effort": "basso",
+      "risk": "basso",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Cosa dice SAP: KNA1 → I_CUSTOMER; Customer, SortField, OrganizationBPName1 verificati nella vista; il Native SQL sparisce."
+        },
+        "EFFORT": {
+          "score": 4,
+          "source": "Fatto: due letture da riscrivere in 32 righe; quick fix per la seconda; ipotesi: UI da rifare."
+        },
+        "RISK": {
+          "score": 4,
+          "source": "Ipotesi: report di sola lettura; il campo SORTL come vecchio numero va controllato sui dati reali."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Fatto: migrazione del 1999; ipotesi: nessun beneficio attuale (uso non letto)."
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "Fatto: richiede «Ritiro del codice obsoleto e dei correttivi una tantum» e (ipotesi) un package ABAP Cloud e una UI."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Cosa dice SAP: I_CUSTOMER è la vista rilasciata per il cliente."
+        },
+        "COST": {
+          "score": 4,
+          "source": "Ipotesi: costo basso."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "ZNOVA_OB_MIGRATION_1999: ZNOVA_OB_MATNR_CONVERT: ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Non applicabile: non si investe su un oggetto candidato al ritiro e non è stato letto un requisito di business attivo.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 1,
+          "source": "Non applicabile: spostare ZNOVA_OB_EDI_EXPORT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_OB_EDI_EXPORT senza requisito di business che lo giustifichi."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_OB_EDI_EXPORT."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_OB_EDI_EXPORT."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_OB_EDI_EXPORT."
+        },
+        "SUSTAINABILITY": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_OB_EDI_EXPORT."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_OB_EDI_EXPORT."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "ZNOVA_OB_MIGRATION_1999: ZNOVA_OB_MATNR_CONVERT: ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Nessuna funzione standard identificata che copra il bisogno con parità verificata."
+    }
+  ],
+  "recommendation": {
+    "kind": "RETIRE",
+    "why": "È uno strumento di una migrazione del 1999: il ritiro costa meno che adeguarlo, dopo la verifica d'uso. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche."
+  },
+  "firstVsSecond": "Il ritiro è raccomandato (senza punteggio) perché lo strumento serviva a una migrazione di venticinque anni fa; l'adeguamento sarebbe semplice ma tiene in vita codice probabilmente inutile.",
+  "reversal": "Cambierebbe se i dati d'uso mostrassero ricerche per vecchio numero: allora si adegua con la vista cliente rilasciata.",
+  "sap": [
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Business Partner approach (integrazione cliente/fornitore), nota 2265093 (testo non letto)",
+      "says": "In S/4HANA clienti e fornitori passano dal Business Partner; ID 2025 non verificato.",
+      "why": "Contesto della lettura di KNA1; il successore CDS per la lettura è I_CUSTOMER."
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API Release State, KNA1; sorgente DDLS I_CUSTOMER",
+      "says": "KNA1 notToBeReleased C con successore I_CUSTOMER; Customer, SortField e OrganizationBPName1 verificati nel sorgente della vista.",
+      "why": "Spiega i finding e dà la sostituzione se servisse."
+    },
+    {
+      "type": "NOTE",
+      "ref": "SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+      "says": "Il check «Usage of APIs» classifica con la classificazione degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile).",
+      "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto."
+    }
+  ],
+  "reasoning": "Fatti: (1) il commento dichiara «data migration R/3 4.5B» del 1999-10-04: segnale di non uso dichiarato (una migrazione una tantum), non prova; il sorgente non dice che la mappatura sia stata dismessa; (2) 2 finding Clean Core (Native SQL e lettura KNA1, entrambi C); (3) la sostituzione con I_CUSTOMER è diretta (SortField verificato), ma ha senso solo se qualcuno cerca ancora i clienti per vecchio numero. Strada ritiro, candidata alla verifica nel decommissioning. Dopo la revisione dell'architetto: ritiro confermato, candidata al decommissioning, senza punteggio e senza impegno di refactoring.",
+  "unverified": [
+    "Uso reale: dati d'uso non letti.",
+    "Se la mappatura serve ancora."
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS"
+  ],
+  "solution": {
+    "code": {
+      "text": "**Struttura** (PROG ZNOVA_OB_MIGRATION_1999, 32 righe): PARAMETERS P_OLDNR (CHAR 8); PERFORM FIND_CUSTOMER: EXEC SQL … SELECT kunnr INTO :cv_kunnr FROM kna1 WHERE mandt = :sy-mandt AND sortl = :iv_oldnr … ENDEXEC (r.20-25); PERFORM SHOW_CUSTOMER: SELECT SINGLE name1 FROM kna1 INTO gv_name1 WHERE kunnr (r.29-30) e WRITE.\n\n**Tabelle lette**: KNA1 (KUNNR, SORTL, NAME1). **Scritte**: nessuna. **Native SQL**: sì (EXEC SQL, r.20). **Where-used**: nessun chiamante statico. **Cloni**: nessun indizio.",
+      "lines": 32,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL KNA1",
+        "kind": "TABL",
+        "how": "Native SQL SELECT KUNNR WHERE SORTL (r.20-25) e SELECT SINGLE name1 (r.29)",
+        "releaseState": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED",
+        "successor": "I_CUSTOMER",
+        "source": "Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: KNA1 → I_CUSTOMER",
+        "note": "nessun conflitto"
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL KNA1 (Native SQL e SELECT)",
+        "to": "CDS I_CUSTOMER (Customer, SortField, OrganizationBPName1)",
+        "toKind": "Vista CDS rilasciata",
+        "releaseState": "C1 RELEASED (A nel dataset)",
+        "source": "Sorgente DDLS I_CUSTOMER letto sul sistema S4H, 12/12/2026",
+        "note": "solo se l'uso fosse confermato; il Native SQL non è ammesso al livello A"
+      }
+    ],
+    "technique": [
+      "Strada: ritiro. Se l'uso fosse confermato: sostituire l'EXEC SQL con ABAP SQL su I_CUSTOMER (SortField = p_oldnr) e la SELECT SINGLE con I_CUSTOMER (quick fix ATC alla r.29); nuova UI al posto di PARAMETERS/WRITE."
+    ],
+    "fieldMap": [
+      {
+        "from": "KNA1-KUNNR",
+        "to": "I_CUSTOMER.Customer",
+        "note": "verificato"
+      },
+      {
+        "from": "KNA1-SORTL",
+        "to": "I_CUSTOMER.SortField",
+        "note": "verificato"
+      },
+      {
+        "from": "KNA1-NAME1",
+        "to": "I_CUSTOMER.OrganizationBPName1",
+        "note": "verificato"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Critical Statements",
+        "message": "Use of Native SQL",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "EXEC SQL (r.20) → ABAP SQL su I_CUSTOMER; solo se l'uso fosse confermato."
+      },
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "sì",
+        "solution": "SELECT SINGLE name1 FROM kna1 (r.29) → I_CUSTOMER con il quick fix ATC."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_OB_MIGRATION_1999",
+        "check": "Critical Statements",
+        "message": "Use of Native SQL",
+        "priority": 2,
+        "line": "20",
+        "quickFix": "no",
+        "solution": "Sostituire EXEC SQL con SELECT su I_CUSTOMER WHERE SortField = p_oldnr."
+      },
+      {
+        "object": "PROG ZNOVA_OB_MIGRATION_1999",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "29",
+        "quickFix": "sì",
+        "solution": "SELECT SINGLE name1 FROM kna1 → SELECT SINGLE OrganizationBPName1 FROM I_CUSTOMER (quick fix)."
+      }
+    ],
+    "sap": [
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "Business Partner approach (integrazione cliente/fornitore), nota 2265093 (testo non letto)",
+        "says": "In S/4HANA clienti e fornitori passano dal Business Partner; ID 2025 non verificato.",
+        "why": "Contesto della lettura di KNA1; il successore CDS per la lettura è I_CUSTOMER.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API Release State, KNA1; sorgente DDLS I_CUSTOMER",
+        "releaseState": "C1 NOT_TO_BE_RELEASED -> I_CUSTOMER",
+        "successor": "I_CUSTOMER",
+        "says": "KNA1 notToBeReleased C con successore I_CUSTOMER; Customer, SortField e OrganizationBPName1 verificati nel sorgente della vista.",
+        "why": "Spiega i finding e dà la sostituzione se servisse.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+        "says": "Il check «Usage of APIs» classifica con la classificazione degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile).",
+        "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Ritiro tramite il programma di decommissioning (ritiro)",
+        "kind": "RETIRE",
+        "applicable": true,
+        "why": "Candidata alla verifica nel decommissioning: segnale di non uso dichiarato dal sorgente (migrazione del 1999). Non è una prova."
+      },
+      {
+        "option": "Adeguare on-stack a livello A solo se l'uso fosse confermato (livello A sullo stack)",
+        "kind": "ON_STACK",
+        "level": "A",
+        "applicable": true,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Cosa dice SAP: KNA1 → I_CUSTOMER; Customer, SortField, OrganizationBPName1 verificati nella vista; il Native SQL sparisce."
+          },
+          "EFFORT": {
+            "score": 4,
+            "source": "Fatto: due letture da riscrivere in 32 righe; quick fix per la seconda; ipotesi: UI da rifare."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Ipotesi: report di sola lettura; il campo SORTL come vecchio numero va controllato sui dati reali."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Fatto: migrazione del 1999; ipotesi: nessun beneficio attuale (uso non letto)."
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "Fatto: richiede D-OBSOLETE-DECOM e (ipotesi) un package ABAP Cloud e una UI."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Cosa dice SAP: I_CUSTOMER è la vista rilasciata per il cliente."
+          },
+          "COST": {
+            "score": 4,
+            "source": "Ipotesi: costo basso."
+          }
+        },
+        "why": "Se l'uso fosse confermato: ABAP SQL su I_CUSTOMER (SortField) al posto di EXEC SQL e SELECT SINGLE; nuova UI."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "applicable": false,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 1,
+            "source": "Non applicabile: spostare ZNOVA_OB_EDI_EXPORT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_OB_EDI_EXPORT senza requisito di business che lo giustifichi."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_OB_EDI_EXPORT."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_OB_EDI_EXPORT."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_OB_EDI_EXPORT."
+          },
+          "SUSTAINABILITY": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_OB_EDI_EXPORT."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_OB_EDI_EXPORT."
+          }
+        },
+        "why": "ZNOVA_OB_MIGRATION_1999: ZNOVA_OB_MATNR_CONVERT: ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Non applicabile: non si investe su un oggetto candidato al ritiro e non è stato letto un requisito di business attivo."
+      },
+      {
+        "option": "Ritorno allo standard",
+        "kind": "STANDARD",
+        "applicable": false,
+        "why": "ZNOVA_OB_MIGRATION_1999: ZNOVA_OB_MATNR_CONVERT: ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Nessuna funzione standard identificata che copra il bisogno con parità verificata."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Back to standard (ritorno allo standard)",
+        "why": "ZNOVA_OB_MIGRATION_1999: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning."
+      },
+      {
+        "option": "Livello B (livello B)",
+        "why": "ZNOVA_OB_MIGRATION_1999: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro."
+      },
+      {
+        "option": "Side-by-side BTP / ibrido / wrapper / Key User",
+        "why": "ZNOVA_OB_MIGRATION_1999: Scartati: non si investe su un oggetto candidato al ritiro; nessuna estensione di app standard e nessuna logica di business attiva letta."
+      }
+    ],
+    "decision": "D-OBSOLETE-DECOM — Trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum",
+    "gaps": [
+      {
+        "what": "Dati d'uso reali: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso.",
+        "handling": "Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino."
+      },
+      {
+        "what": "Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede.",
+        "handling": "Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis."
+      },
+      {
+        "what": "Se qualcuno cerca ancora i clienti per vecchio numero AS/400 (campo SORTL): non letto.",
+        "handling": "Chiedere ai proprietari di vendite; verifica d'uso del decommissioning."
+      },
+      {
+        "what": "ID del Simplification Item 2025 sul Business Partner e testo della nota 2265093: non verificati.",
+        "handling": "Lettura del PDF SIMPL_OP2025 o della nota."
+      }
+    ],
+    "verified": [
+      "Sorgente letto per intero.",
+      "ATC Z_CLEAN_CORE: 2 finding Clean Core.",
+      "API_STATE di KNA1 letto sul sistema; campi di I_CUSTOMER verificati nel sorgente della vista."
+    ],
+    "notVerified": [
+      {
+        "what": "Uso reale",
+        "how": "SCMON/SUSG da Basis; verifica nel decommissioning."
+      }
+    ],
+    "sources": [
+      {
+        "kind": "SIMPLIFICATION_ITEM",
+        "title": "Business Partner approach",
+        "ref": "nota 2265093 (testo non letto)",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Analisi funzionale",
+        "text": "- **Processo di business**: Mappatura dei numeri cliente dal vecchio sistema AS/400: dato il vecchio numero (P_OLDNR, 8 caratteri) cerca con Native SQL il cliente in KNA1 con SORTL uguale (il vecchio numero è nel campo termine di ricerca) e ne mostra numero e nome (migrazione dati R/3 4.5B del 1999-10-04, dal commento).\n- **Chi la usa**: Segnale di non uso dichiarato dal sorgente: «data migration R/3 4.5B» del 1999. Il sorgente non dice che sia stato dismesso: la mappatura potrebbe servire ancora. Utenti e owner non letti.\n- **Quando**: Non letto; nata per la migrazione del 1999.\n- **Impatti**: Nessuno noto; se qualcuno usa ancora i vecchi numeri cliente per la ricerca, il ritiro lo toglie (da verificare)."
+      },
+      {
+        "title": "Codice e where-used",
+        "text": "**Struttura** (PROG ZNOVA_OB_MIGRATION_1999, 32 righe): PARAMETERS P_OLDNR (CHAR 8); PERFORM FIND_CUSTOMER: EXEC SQL … SELECT kunnr INTO :cv_kunnr FROM kna1 WHERE mandt = :sy-mandt AND sortl = :iv_oldnr … ENDEXEC (r.20-25); PERFORM SHOW_CUSTOMER: SELECT SINGLE name1 FROM kna1 INTO gv_name1 WHERE kunnr (r.29-30) e WRITE.\n\n**Tabelle lette**: KNA1 (KUNNR, SORTL, NAME1). **Scritte**: nessuna. **Native SQL**: sì (EXEC SQL, r.20). **Where-used**: nessun chiamante statico. **Cloni**: nessun indizio.\n\n- **Righe lette**: 32\n- **Chiamanti**: nessuno statico\n\n**Oggetti SAP usati** (stato di rilascio letto sul sistema S4H):\n\n| Oggetto | Uso | Stato | Successore | Fonte |\n|---|---|---|---|---|\n| TABL KNA1 | Native SQL SELECT KUNNR WHERE SORTL (r.20-25) e SELECT SINGLE name1 (r.29) | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED | I_CUSTOMER | Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: KNA1 → I_CUSTOMER — nessun conflitto |\n\n**Mappa campo per campo**:\n\n| Da | A | Nota |\n|---|---|---|\n| KNA1-KUNNR | I_CUSTOMER.Customer | verificato |\n| KNA1-SORTL | I_CUSTOMER.SortField | verificato |\n| KNA1-NAME1 | I_CUSTOMER.OrganizationBPName1 | verificato |"
+      },
+      {
+        "title": "Cosa dice SAP",
+        "text": "- **SIMPLIFICATION_ITEM** — Business Partner approach (integrazione cliente/fornitore), nota 2265093 (testo non letto) · letto il 2026-12-12. Dice: In S/4HANA clienti e fornitori passano dal Business Partner; ID 2025 non verificato. Perché conta: Contesto della lettura di KNA1; il successore CDS per la lettura è I_CUSTOMER.\n- **CR** — Cloudification Repository / API Release State, KNA1; sorgente DDLS I_CUSTOMER · stato: C1 NOT_TO_BE_RELEASED -> I_CUSTOMER · successore: I_CUSTOMER · letto il 2026-12-12. Dice: KNA1 notToBeReleased C con successore I_CUSTOMER; Customer, SortField e OrganizationBPName1 verificati nel sorgente della vista. Perché conta: Spiega i finding e dà la sostituzione se servisse.\n- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto."
+      },
+      {
+        "title": "Rilievi ATC",
+        "text": "| Check | Messaggio | Prio | N. | Quick fix | Soluzione progettata |\n|---|---|---|---|---|---|\n| Critical Statements | Use of Native SQL | 2 | 1 | no | EXEC SQL (r.20) → ABAP SQL su I_CUSTOMER; solo se l'uso fosse confermato. |\n| Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | 1 | sì | SELECT SINGLE name1 FROM kna1 (r.29) → I_CUSTOMER con il quick fix ATC. |\n\n| Oggetto | Riga | Check | Messaggio | Prio | Quick fix | Soluzione |\n|---|---|---|---|---|---|---|\n| PROG ZNOVA_OB_MIGRATION_1999 | 20 | Critical Statements | Use of Native SQL | 2 | no | Sostituire EXEC SQL con SELECT su I_CUSTOMER WHERE SortField = p_oldnr. |\n| PROG ZNOVA_OB_MIGRATION_1999 | 29 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | sì | SELECT SINGLE name1 FROM kna1 → SELECT SINGLE OrganizationBPName1 FROM I_CUSTOMER (quick fix). |\n\n2 finding Clean Core, 1 di altro check (SLIN fusi orari). Output originale: docs/program/research/atc-<package>.json. Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core); la coincidenza dei finding con ABAP_CLEAN_CORE_DEVELOPMENT non è verificata. I finding non Clean Core (SLIN, ordinamento, buffer) non contano nel livello."
+      },
+      {
+        "title": "Ragionamento",
+        "text": "Fatti: (1) il commento dichiara «data migration R/3 4.5B» del 1999-10-04: segnale di non uso dichiarato (una migrazione una tantum), non prova; il sorgente non dice che la mappatura sia stata dismessa; (2) 2 finding Clean Core (Native SQL e lettura KNA1, entrambi C); (3) la sostituzione con I_CUSTOMER è diretta (SortField verificato), ma ha senso solo se qualcuno cerca ancora i clienti per vecchio numero. Strada ANY_TO_REMOVED, candidata alla verifica nel decommissioning.\n\n**Giudizio di A-02 (12/12/2026): RITIRO, candidata al decommissioning, nessun punteggio.** Ritiro: candidato al decommissioning. Migrazione del 1999 dichiarata dal sorgente. Nessun piano di refactoring e nessun impegno di stima: ritirare costa meno che adeguare, e la verifica d'uso (SCMON e SUSG non attivi) spetta al programma di decommissioning."
+      },
+      {
+        "title": "Opzioni",
+        "text": "### Ritiro tramite il programma di decommissioning  (RETIRE)\n\nCandidata alla verifica nel decommissioning: segnale di non uso dichiarato dal sorgente (migrazione del 1999). Non è una prova.\n\n_Senza punteggio: candidata alla verifica nel programma di decommissioning (uso verificato, quarantena, ripristino)._\n\nPro:\n- nessun codice da adeguare\n- riduce la superficie da mantenere\n\nContro:\n- richiede la verifica d'uso prima di togliere\n- il ripristino va previsto\n\n### Adeguare on-stack a livello A solo se l'uso fosse confermato (adeguamento on-stack a livello A)  (ON_STACK, livello A)\n\nSe l'uso fosse confermato: ABAP SQL su I_CUSTOMER (SortField) al posto di EXEC SQL e SELECT SINGLE; nuova UI.\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 5 | Cosa dice SAP: KNA1 → I_CUSTOMER; Customer, SortField, OrganizationBPName1 verificati nella vista; il Native SQL sparisce. |\n| Impegno | 4 | Fatto: due letture da riscrivere in 32 righe; quick fix per la seconda; ipotesi: UI da rifare. |\n| Rischio | 4 | Ipotesi: report di sola lettura; il campo SORTL come vecchio numero va controllato sui dati reali. |\n| Impatto sul business | 2 | Fatto: migrazione del 1999; ipotesi: nessun beneficio attuale (uso non letto). |\n| Dipendenze e prerequisiti | 3 | Fatto: richiede D-OBSOLETE-DECOM e (ipotesi) un package ABAP Cloud e una UI. |\n| Sostenibilità negli upgrade | 5 | Cosa dice SAP: I_CUSTOMER è la vista rilasciata per il cliente. |\n| Costo | 4 | Ipotesi: costo basso. |\n\nPro:\n- Native SQL eliminato\n- poche righe\n\nContro:\n- mantiene una mappatura del 1999 forse inutile\n\n### Side-by-side su SAP BTP  (SIDE_BY_SIDE)\n\n_Non applicabile._ ZNOVA_OB_MIGRATION_1999: ZNOVA_OB_MATNR_CONVERT: ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Non applicabile: non si investe su un oggetto candidato al ritiro e non è stato letto un requisito di business attivo.\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 1 | Non applicabile: spostare ZNOVA_OB_EDI_EXPORT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H. |\n| Impegno | 1 | Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_OB_EDI_EXPORT senza requisito di business che lo giustifichi. |\n| Rischio | 2 | Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_OB_EDI_EXPORT. |\n| Impatto sul business | 2 | Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_OB_EDI_EXPORT. |\n| Dipendenze e prerequisiti | 1 | Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_OB_EDI_EXPORT. |\n| Sostenibilità negli upgrade | 2 | Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_OB_EDI_EXPORT. |\n| Costo | 1 | Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_OB_EDI_EXPORT. |\n\n### Ritorno allo standard  (STANDARD)\n\n_Non applicabile._ ZNOVA_OB_MIGRATION_1999: ZNOVA_OB_MATNR_CONVERT: ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Nessuna funzione standard identificata che copra il bisogno con parità verificata.\n\n_Nessuna funzione standard identificata: non punteggiata._"
+      },
+      {
+        "title": "Alternative scartate",
+        "text": "- **Back to standard**: ZNOVA_OB_MIGRATION_1999: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning.\n- **Livello B**: ZNOVA_OB_MIGRATION_1999: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro.\n- **Side-by-side BTP / ibrido / wrapper / Key User**: ZNOVA_OB_MIGRATION_1999: Scartati: non si investe su un oggetto candidato al ritiro; nessuna estensione di app standard e nessuna logica di business attiva letta."
+      },
+      {
+        "title": "Decisione comune",
+        "text": "D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ricerca."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- Dati d'uso reali: SCMON/SUSG non attivi (il rilievo d'uso del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.\n- Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede. — Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis.\n- Se qualcuno cerca ancora i clienti per vecchio numero AS/400 (campo SORTL): non letto. — Chiedere ai proprietari di vendite; verifica d'uso del decommissioning.\n- ID del Simplification Item 2025 sul Business Partner e testo della nota 2265093: non verificati. — Lettura del PDF SIMPL_OP2025 o della nota."
+      }
+    ]
+  },
+  "review": {
+    "answer": "RITIRO",
+    "levelAfter": null,
+    "route": "ritiro, candidata alla verifica nel programma di decommissioning (nessun punteggio, nessun livello obiettivo)",
+    "date": "12/12/2026",
+    "reason": "Ritiro: candidato al decommissioning. Migrazione del 1999 dichiarata dal sorgente.",
+    "toVerify": "",
+    "planVerdict": "piano confermato"
+  }
+}

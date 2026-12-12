@@ -1,0 +1,685 @@
+{
+  "effortLowPd": 0.75,
+  "effortHighPd": 1.5,
+  "confidence": "media",
+  "effortWhy": "una SELECT di sette righe con FOR ALL ENTRIES da riscrivere; l'incertezza è il significato di aperto",
+  "unit": "ZCL_NOVA_MM_PURCHASING",
+  "title": "Ordini d'acquisto aperti per fornitore",
+  "functional": "Servizio per gli acquisti: data una lista di fornitori restituisce numero, fornitore e data degli ordini d'acquisto (BSTYP = 'F') non cancellati (LOEKZ vuoto). Chi la usa e quando non è noto (nessun chiamante statico, proprietario di business non letto, dati d'uso assenti). Impatto: il filtro «aperto» è espresso solo come «non cancellato»; non verifica consegne residue o stato: se serve il significato di «aperto» va definito con gli acquisti.",
+  "technical": "Oggetti: CLAS ZCL_NOVA_MM_PURCHASING. Dati e API SAP usati: EKKO. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili. Area funzionale: Acquisti e gestione materiali.",
+  "asIs": {
+    "why": "Oggi l'unità è al livello C: r.23 FROM ekko (Reading from DDIC database tables or DDIC table views is not recommended (successor available)). Il livello è quello del rilievo peggiore.",
+    "findings": [
+      "r.23: FROM ekko — Reading from DDIC database tables or DDIC table views is not recommended (successor available) (livello C)"
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, a livello A, con I_PURCHASEORDERAPI01 (destinazione confermata dalla revisione: il filtro per categoria è già nella vista I_PURCHASEORDERAPI01).",
+    "how": "Sullo stack: SELECT da I_PURCHASEORDERAPI01 con IN o JOIN al posto di FOR ALL ENTRIES, e controllo esplicito della lista fornitori vuota. Il significato di «aperto» e il filtro BSTYP vanno confermati con gli acquisti prima di eliminare la condizione.",
+    "when": "Dopo le decisioni comuni da cui dipende (Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa.",
+    "priority": "media",
+    "prerequisites": [
+      "Package ABAP Cloud di destinazione con language version «ABAP for Cloud Development»",
+      "Filtro per categoria documento BSTYP nella vista I_PURCHASEORDERAPI01: Leggere in ADT gli elementi della vista e confrontare il numero di ordini con la SELECT su EKKO per BSTYP = 'F' su un campione.",
+      "Definizione di «aperto» per gli acquisti: Confermare con gli acquisti se basta «non cancellato» o se servono consegne e quantità residue."
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "name": "Sullo stack, livello A",
+      "applicable": true,
+      "summary": "SELECT da I_PURCHASEORDERAPI01 in una classe del package ABAP Cloud di destinazione, con range sui fornitori al posto di FOR ALL ENTRIES.",
+      "pros": [
+        "Successore rilasciato verificato sui campi usati",
+        "Elimina il rischio della lista fornitori vuota"
+      ],
+      "cons": [
+        "Il significato di «aperto» va confermato con gli acquisti"
+      ],
+      "effort": "basso",
+      "risk": "basso",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Cosa dice SAP: I_PURCHASEORDERAPI01 ha C1=RELEASED sul sistema S4H e i quattro campi usati sono verificati."
+        },
+        "EFFORT": {
+          "score": 4,
+          "source": "Stima dell'analisi: un solo metodo e una sola SELECT; impegno basso."
+        },
+        "RISK": {
+          "score": 4,
+          "source": "Stima dell'analisi: rischio basso; il filtro BSTYP non serve, la vista contiene già solo ordini d'acquisto."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Nessun chiamante statico; interfaccia del metodo invariata (ipotesi)."
+        },
+        "DEPENDENCIES": {
+          "score": 4,
+          "source": "Dipendenza dal package ABAP Cloud di destinazione (decisione comune aperta)."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Cosa dice SAP: vista rilasciata, contratto stabile negli upgrade (C1=RELEASED)."
+        },
+        "COST": {
+          "score": 4,
+          "source": "Ipotesi: costo basso, proporzionale all'impegno."
+        }
+      }
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "B",
+      "name": "Sullo stack, livello B",
+      "applicable": true,
+      "summary": "Livello B: nessuna API classica letta per gli ordini d'acquisto aperti; resterebbe un wrapper classico attorno alla lettura di EKKO.",
+      "pros": [
+        "Nessuna riscrittura della SELECT"
+      ],
+      "cons": [
+        "La lettura di EKKO resta livello C senza wrapper",
+        "Peggiora la sostenibilità negli upgrade"
+      ],
+      "effort": "basso",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 2,
+          "source": "Cosa dice SAP: il livello B è ammesso on-premise per le API classiche (guida DSAG, nota 3578329 citata, testo non letto), ma nessuna API classica che sostituisca la lettura è stata letta: senza un wrapper la lettura resta livello C."
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Ipotesi: serve costruire un wrapper di API classica, meno lavoro della riscrittura completa."
+        },
+        "RISK": {
+          "score": 3,
+          "source": "Ipotesi: il wrapper dipende da un API classica non letta."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Ipotesi: nessun cambio per chi usa il programma."
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "Ipotesi: il wrapper è un oggetto in più da mantenere."
+        },
+        "SUSTAINABILITY": {
+          "score": 2,
+          "source": "Ipotesi: le API classiche non hanno la stabilità dei contratti rilasciati (la guida DSAG indica A come preferito)."
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: costo del wrapper e della sua manutenzione."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "name": "Side-by-side su SAP BTP",
+      "applicable": false,
+      "why": "ZCL_NOVA_MM_PURCHASING legge EKKO, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Ipotesi: il livello A sarebbe misurato su BTP, ma nessun servizio rilasciato né destinazione è stato letto."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: nuovo progetto su SAP BTP con replica o API dei dati locali."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: consistenza e latenza dei dati locali S/4."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: cambia il canale di accesso per gli utenti."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Ipotesi: richiede subaccount BTP, destinazione e servizi rilasciati inesistenti in questa simulazione."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: disaccoppiato dagli upgrade S/4 se usa API rilasciate."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: licenze e operatività BTP in più."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "name": "Ritorno allo standard",
+      "applicable": false,
+      "why": "Nessuna funzione SAP standard verificata che copra il bisogno di ZCL_NOVA_MM_PURCHASING con parità approvata; nessuna app per gli ordini aperti per fornitore è stata trovata o confermata; il ritorno allo standard non è punteggiato senza una funzione verificata. Nessuna funzione standard identificata."
+    },
+    {
+      "kind": "RETIRE",
+      "name": "Ritiro",
+      "applicable": false,
+      "why": "Nessun segnale di non uso per ZCL_NOVA_MM_PURCHASING: l'assenza di chiamanti statici è normale per questo perimetro, i chiamanti dinamici non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Livello A sullo stack: TABL EKKO → I_PURCHASEORDERAPI01. Destinazione confermata: il filtro per categoria documento è già nella vista. Il livello B resta il ripiego ammesso on-premise. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
+  },
+  "firstVsSecond": "Il livello A batte il livello B perché elimina la dipendenza da EKKO con viste rilasciate (C1=RELEASED) e dà contratti stabili negli upgrade; il livello B lascia le letture non rilasciate o richiede un wrapper. Il totale e la posizione sono calcolati dai punteggi.",
+  "reversal": "La classifica cambierebbe se la verifica di «Filtro per categoria documento BSTYP nella vista I_PURCHASEORDERAPI01» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",
+  "reasoning": "I fatti: un rilievo Clean Core (SELECT con FOR ALL ENTRIES su EKKO, livello C, successore disponibile, nessun quick fix). Le fonti: EKKO ha come successore I_PURCHASEORDERAPI01 (C1 = RELEASED sul sistema); ordine, fornitore, data e codice di cancellazione sono verificati nel sorgente della vista, mentre il filtro BSTYP = 'F' non ha un elemento. Il livello raggiungibile è A, da confermare solo per il filtro BSTYP e per il significato di «aperto». La strada è sullo stack: dato transazionale locale, nessuna esigenza di utenti esterni. FOR ALL ENTRIES si sostituisce con IN o JOIN sulla vista rilasciata e risolve anche il rilievo di priorità 3 sulla lista vuota. Revisione dell'architetto (12/12/2026): confermato, livello A. La mappa è verificata e il filtro BSTYP = 'F' non serve: la vista di base (R_PurchaseOrder) ha già PurchasingDocumentCategory = 'F'. Rettifica dopo la revisione: il gap «filtro BSTYP nella vista» è chiuso: nessuna condizione sulla categoria nel codice nuovo; destinazione confermata.",
+  "sap": [
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+      "says": "Il controllo «Usage of APIs» usa la classificazione degli oggetti SAP: nessun finding = livello A, info = API classica (B), warning = C, error = D. Fonte: blog SAP del 26/08/2025 sulla governance Clean Core con ATC; il testo della nota non è stato letto (me.sap.com non accessibile).",
+      "why": "È la regola con cui i rilievi ATC di questa unità sono stati tradotti in livello di partenza; lo stato della nota sul sistema non è stato letto.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL EKKO",
+      "says": "EKKO: C1=NOT_TO_BE_RELEASED con successore I_PURCHASEORDERAPI01; I_PURCHASEORDERAPI01: C1=RELEASED.",
+      "why": "Il successore rilasciato copre ordine, fornitore, data e cancellazione; il filtro BSTYP non ha un elemento corrispondente (ipotesi: la vista è già limitata agli ordini d'acquisto).",
+      "releaseState": "NOT_TO_BE_RELEASED",
+      "successor": "I_PURCHASEORDERAPI01",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Filtro BSTYP nella vista (Elementi della vista in ADT e confronto sul numero di ordini)",
+    "Chiamanti e uso reale (SCMON/SUSG con Basis)"
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "Classe ZCL_NOVA_MM_PURCHASING (31 righe lette), un metodo pubblico:\n- **GET_OPEN_ORDERS** (IT_VENDORS TYPE TY_VENDORS → RT_ORDERS TY_ORDERS): `SELECT ebeln, lifnr, bedat FROM ekko FOR ALL ENTRIES IN @it_vendors WHERE lifnr = @it_vendors-table_line AND loekz = @space AND bstyp = 'F' INTO TABLE @rt_orders` (r.22-28; l'ATC segnala FROM ekko a r.23).\n\nTabelle lette: EKKO (EBELN, LIFNR, BEDAT, filtri LOEKZ e BSTYP); nessuna scritta. Chiamate SAP: nessuna. Dipendenze: nessuna interna. Chiamanti: nessun chiamante statico (where-used 12/12/2026). Nota: FOR ALL ENTRIES senza controllo che IT_VENDORS sia vuota (rilievo ATC di priorità 3 non Clean Core): con tabella vuota la condizione WHERE sui fornitori cade e la SELECT legge tutti gli ordini.",
+      "lines": 31,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL EKKO",
+        "kind": "TABL",
+        "how": "SELECT … FOR ALL ENTRIES su EBELN, LIFNR, BEDAT con LOEKZ e BSTYP (r.22-28)",
+        "releaseState": "NOT_TO_BE_RELEASED (C1)",
+        "successor": "I_PURCHASEORDERAPI01",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026; mappa dei campi sulla vista letta",
+        "note": "Il filtro BSTYP non ha un elemento nella vista (ipotesi: già limitata agli ordini d'acquisto)."
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL EKKO",
+        "to": "I_PURCHASEORDERAPI01",
+        "toKind": "vista CDS rilasciata",
+        "releaseState": "C1 RELEASED",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026",
+        "note": "PurchaseOrder, Supplier, PurchaseOrderDate e PurchasingDocumentDeletionCode verificati."
+      }
+    ],
+    "technique": [
+      "Sullo stack: SELECT da I_PURCHASEORDERAPI01 con IN o JOIN al posto di FOR ALL ENTRIES, e controllo esplicito della lista fornitori vuota.",
+      "Il significato di «aperto» e il filtro BSTYP vanno confermati con gli acquisti prima di eliminare la condizione."
+    ],
+    "fieldMap": [
+      {
+        "from": "EKKO-EBELN",
+        "to": "I_PURCHASEORDERAPI01.PurchaseOrder",
+        "type": "DDIC oggi: EBELN (CHAR 10)",
+        "note": "verificato (scheda); mappa precedente della scheda"
+      },
+      {
+        "from": "EKKO-LIFNR",
+        "to": "I_PURCHASEORDERAPI01.Supplier",
+        "type": "DDIC oggi: LIFNR (CHAR 10)",
+        "note": "verificato (scheda); mappa precedente della scheda"
+      },
+      {
+        "from": "EKKO-BEDAT",
+        "to": "I_PURCHASEORDERAPI01.PurchaseOrderDate",
+        "type": "DDIC oggi: EBDAT (DATS)",
+        "note": "verificato (scheda); mappa precedente della scheda"
+      },
+      {
+        "from": "EKKO-LOEKZ",
+        "to": "I_PURCHASEORDERAPI01.PurchasingDocumentDeletionCode (alias PurchaseOrderDeletionCode)",
+        "type": "DDIC oggi: ELOEK (CHAR 1)",
+        "note": "verificato (scheda); mappa precedente della scheda"
+      },
+      {
+        "from": "EKKO-BSTYP = 'F'",
+        "to": "nessuna condizione: la vista contiene già solo ordini d'acquisto (categoria F)",
+        "type": "DDIC oggi: BSTYP (CHAR 1)",
+        "note": "verificato; definizione di R_PURCHASEORDER r.207"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "SELECT PurchaseOrder, Supplier, PurchaseOrderDate FROM I_PURCHASEORDERAPI01 WHERE Supplier IN @lr_suppliers AND PurchasingDocumentDeletionCode = @space (range costruito da IT_VENDORS, con controllo del caso lista vuota); il filtro BSTYP si toglie solo dopo la conferma che la vista contiene soli ordini d'acquisto."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "CLAS ZCL_NOVA_MM_PURCHASING (GET_OPEN_ORDERS)",
+        "line": "23",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "level": "C",
+        "quickFix": "no",
+        "code": "FROM ekko",
+        "solution": "SELECT PurchaseOrder, Supplier, PurchaseOrderDate FROM I_PURCHASEORDERAPI01 WHERE Supplier IN @lr_suppliers AND PurchasingDocumentDeletionCode = @space (range costruito da IT_VENDORS, con controllo del caso lista vuota); il filtro BSTYP si toglie solo dopo la conferma che la vista contiene soli ordini d'acquisto."
+      }
+    ],
+    "sap": [
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "says": "Il controllo «Usage of APIs» usa la classificazione degli oggetti SAP: nessun finding = livello A, info = API classica (B), warning = C, error = D. Fonte: blog SAP del 26/08/2025 sulla governance Clean Core con ATC; il testo della nota non è stato letto (me.sap.com non accessibile).",
+        "why": "È la regola con cui i rilievi ATC di questa unità sono stati tradotti in livello di partenza; lo stato della nota sul sistema non è stato letto.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL EKKO",
+        "says": "EKKO: C1=NOT_TO_BE_RELEASED con successore I_PURCHASEORDERAPI01; I_PURCHASEORDERAPI01: C1=RELEASED.",
+        "why": "Il successore rilasciato copre ordine, fornitore, data e cancellazione; il filtro BSTYP non ha un elemento corrispondente (ipotesi: la vista è già limitata agli ordini d'acquisto).",
+        "releaseState": "NOT_TO_BE_RELEASED",
+        "successor": "I_PURCHASEORDERAPI01",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Cosa dice SAP: I_PURCHASEORDERAPI01 ha C1=RELEASED sul sistema S4H e i quattro campi usati sono verificati."
+          },
+          "EFFORT": {
+            "score": 4,
+            "source": "Stima dell'analisi: un solo metodo e una sola SELECT; impegno basso."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Stima dell'analisi: rischio basso; il filtro BSTYP non serve, la vista contiene già solo ordini d'acquisto."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Nessun chiamante statico; interfaccia del metodo invariata (ipotesi)."
+          },
+          "DEPENDENCIES": {
+            "score": 4,
+            "source": "Dipendenza dal package ABAP Cloud di destinazione (decisione comune aperta)."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Cosa dice SAP: vista rilasciata, contratto stabile negli upgrade (C1=RELEASED)."
+          },
+          "COST": {
+            "score": 4,
+            "source": "Ipotesi: costo basso, proporzionale all'impegno."
+          }
+        },
+        "why": "SELECT da I_PURCHASEORDERAPI01 in una classe del package ABAP Cloud di destinazione, con range sui fornitori al posto di FOR ALL ENTRIES."
+      },
+      {
+        "option": "Sullo stack, livello B",
+        "kind": "ON_STACK",
+        "level": "B",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 2,
+            "source": "Cosa dice SAP: il livello B è ammesso on-premise per le API classiche (guida DSAG, nota 3578329 citata, testo non letto), ma nessuna API classica che sostituisca la lettura è stata letta: senza un wrapper la lettura resta livello C."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Ipotesi: serve costruire un wrapper di API classica, meno lavoro della riscrittura completa."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Ipotesi: il wrapper dipende da un API classica non letta."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Ipotesi: nessun cambio per chi usa il programma."
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "Ipotesi: il wrapper è un oggetto in più da mantenere."
+          },
+          "SUSTAINABILITY": {
+            "score": 2,
+            "source": "Ipotesi: le API classiche non hanno la stabilità dei contratti rilasciati (la guida DSAG indica A come preferito)."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: costo del wrapper e della sua manutenzione."
+          }
+        },
+        "why": "Livello B: nessuna API classica letta per gli ordini d'acquisto aperti; resterebbe un wrapper classico attorno alla lettura di EKKO."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Ipotesi: il livello A sarebbe misurato su BTP, ma nessun servizio rilasciato né destinazione è stato letto."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: nuovo progetto su SAP BTP con replica o API dei dati locali."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: consistenza e latenza dei dati locali S/4."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Ipotesi: cambia il canale di accesso per gli utenti."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Ipotesi: richiede subaccount BTP, destinazione e servizi rilasciati inesistenti in questa simulazione."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: disaccoppiato dagli upgrade S/4 se usa API rilasciate."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: licenze e operatività BTP in più."
+          }
+        },
+        "why": "ZCL_NOVA_MM_PURCHASING legge EKKO, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Nessuna funzione SAP standard verificata che copra il bisogno di ZCL_NOVA_MM_PURCHASING con parità approvata; nessuna app per gli ordini aperti per fornitore è stata trovata o confermata; il ritorno allo standard non è punteggiato senza una funzione verificata."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "ZCL_NOVA_MM_PURCHASING è logica di lettura di EKKO, non un campo, una UI o un form di un'app standard: nessun punto di estensione Key User letto."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "ZCL_NOVA_MM_PURCHASING legge EKKO, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      },
+      {
+        "option": "Soluzione ibrida",
+        "why": "ZCL_NOVA_MM_PURCHASING non ha una parte da tenere on-stack e una da portare su BTP: un solo metodo che legge EKKO."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Non serve un wrapper per ZCL_NOVA_MM_PURCHASING: I_PURCHASEORDERAPI01 è rilasciata e copre i campi usati."
+      },
+      {
+        "option": "Livello B",
+        "why": "Livello B per ZCL_NOVA_MM_PURCHASING: ripiego ammesso on-premise, non primario perché A è raggiungibile con una SELECT su I_PURCHASEORDERAPI01."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso per ZCL_NOVA_MM_PURCHASING: l'assenza di chiamanti statici è normale per questo perimetro, i chiamanti dinamici non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro."
+      }
+    ],
+    "decision": "Package ABAP Cloud di destinazione e language version (le unità che aspettano solo queste decisioni vanno in wave dopo di esse)",
+    "gaps": [
+      {
+        "what": "Definizione di «aperto» per gli acquisti",
+        "handling": "Confermare con gli acquisti se basta «non cancellato» o se servono consegne e quantità residue."
+      }
+    ],
+    "verified": [
+      "Sorgente della classe letto per intero",
+      "Stato di rilascio di EKKO e I_PURCHASEORDERAPI01 sul sistema S4H",
+      "Quattro campi nel sorgente della vista",
+      "Rilievo ATC Clean Core con riga",
+      "Filtro per categoria documento: la vista contiene già solo ordini d'acquisto (categoria F), letto sul sistema il 12/12/2026"
+    ],
+    "notVerified": [
+      {
+        "what": "Chiamanti e uso reale",
+        "how": "SCMON/SUSG con Basis"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "CR",
+        "title": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL EKKO",
+        "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL EKKO",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Codice e where-used",
+        "text": "Classe ZCL_NOVA_MM_PURCHASING (31 righe lette), un metodo pubblico:\n- **GET_OPEN_ORDERS** (IT_VENDORS TYPE TY_VENDORS → RT_ORDERS TY_ORDERS): `SELECT ebeln, lifnr, bedat FROM ekko FOR ALL ENTRIES IN @it_vendors WHERE lifnr = @it_vendors-table_line AND loekz = @space AND bstyp = 'F' INTO TABLE @rt_orders` (r.22-28; l'ATC segnala FROM ekko a r.23).\n\nTabelle lette: EKKO (EBELN, LIFNR, BEDAT, filtri LOEKZ e BSTYP); nessuna scritta. Chiamate SAP: nessuna. Dipendenze: nessuna interna. Chiamanti: nessun chiamante statico (where-used 12/12/2026). Nota: FOR ALL ENTRIES senza controllo che IT_VENDORS sia vuota (rilievo ATC di priorità 3 non Clean Core): con tabella vuota la condizione WHERE sui fornitori cade e la SELECT legge tutti gli ordini."
+      },
+      {
+        "title": "Ragionamento",
+        "text": "I fatti: un rilievo Clean Core (SELECT con FOR ALL ENTRIES su EKKO, livello C, successore disponibile, nessun quick fix). Le fonti: EKKO ha come successore I_PURCHASEORDERAPI01 (C1 = RELEASED sul sistema); ordine, fornitore, data e codice di cancellazione sono verificati nel sorgente della vista, mentre il filtro BSTYP = 'F' non ha un elemento. Il livello raggiungibile è A, da confermare solo per il filtro BSTYP e per il significato di «aperto». La strada è sullo stack: dato transazionale locale, nessuna esigenza di utenti esterni. FOR ALL ENTRIES si sostituisce con IN o JOIN sulla vista rilasciata e risolve anche il rilievo di priorità 3 sulla lista vuota."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- Filtro per categoria documento (BSTYP) nella vista: ipotesi; serve la lettura degli elementi in ADT.\n- Chiamanti dinamici e uso reale: non visibili, dati d'uso non attivi.\n- Definizione di «aperto»: da concordare con gli acquisti."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "SELECT da I_PurchaseOrderAPI01 con IN al posto di FOR ALL ENTRIES e controllo esplicito della lista fornitori vuota.",
+    "package": {
+      "name": "ZNOVA_MM_CLD",
+      "languageVersion": "ABAP for Cloud Development",
+      "note": "Nome proposto; il package vero lo fissa la decisione D-ABAP-CLOUD-TARGET."
+    },
+    "ui": {
+      "today": "Nessuna interfaccia",
+      "technology": "NONE",
+      "why": "Logica dati.",
+      "decision": "D-ABAP-CLOUD-TARGET"
+    },
+    "order": "1) SELECT e test; 2) conferma con gli acquisti; 3) trasporto con le altre classi MM.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Package ABAP Cloud ZNOVA_MM_CLD (nome da decidere)",
+      "Elementi di I_PurchaseOrderAPI01 letti in ADT"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "title": "Metodo GET_OPEN_ORDERS: SELECT da I_PurchaseOrderAPI01 con range di fornitori al posto di FOR ALL ENTRIES",
+        "create": [],
+        "objects": [
+          "CLAS ZCL_NOVA_MM_PURCHASING"
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_MM_PURCHASING",
+            "block": "ZCL_NOVA_MM_PURCHASING->GET_OPEN_ORDERS",
+            "lines": "21-29"
+          }
+        ],
+        "before": {
+          "object": "CLAS ZCL_NOVA_MM_PURCHASING",
+          "lines": "22-28",
+          "code": "    SELECT ebeln, lifnr, bedat\n      FROM ekko\n      FOR ALL ENTRIES IN @it_vendors\n      WHERE lifnr = @it_vendors-table_line\n        AND loekz = @space\n        AND bstyp = 'F'\n      INTO TABLE @rt_orders."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_PURCHASING",
+          "code": "METHOD get_open_orders.\n  IF it_vendors IS INITIAL.\n    RETURN.   \" con FOR ALL ENTRIES su tabella vuota oggi si leggono tutti gli ordini: ora nessuno\n  ENDIF.\n  DATA(lr_vendors) = VALUE ty_vendor_range( FOR v IN it_vendors\n                       ( sign = 'I' option = 'EQ' low = v ) ).\n  SELECT PurchaseOrder AS ebeln, Supplier AS lifnr, PurchaseOrderDate AS bedat\n    FROM I_PurchaseOrderAPI01\n    WHERE Supplier IN @lr_vendors\n      AND PurchasingDocumentDeletionCode = @space\n    ORDER BY PurchaseOrder\n    INTO TABLE @rt_orders.\nENDMETHOD."
+        },
+        "fieldMap": [
+          {
+            "from": "EKKO-EBELN",
+            "to": "I_PurchaseOrderAPI01.PurchaseOrder",
+            "type": "CHAR 10 = CHAR 10",
+            "note": "verificato"
+          },
+          {
+            "from": "EKKO-LIFNR",
+            "to": "I_PurchaseOrderAPI01.Supplier",
+            "type": "CHAR 10 = CHAR 10",
+            "note": "verificato"
+          },
+          {
+            "from": "EKKO-BEDAT",
+            "to": "I_PurchaseOrderAPI01.PurchaseOrderDate",
+            "type": "DATS = DATS",
+            "note": "verificato"
+          },
+          {
+            "from": "EKKO-LOEKZ",
+            "to": "I_PurchaseOrderAPI01.PurchasingDocumentDeletionCode",
+            "type": "CHAR 1 = CHAR 1",
+            "note": "verificato (alias di PurchaseOrderDeletionCode)"
+          },
+          {
+            "from": "EKKO-BSTYP = F",
+            "to": "già nella vista (solo ordini d'acquisto, categoria F)",
+            "type": "CHAR 1",
+            "note": "ipotesi: la vista contiene solo ordini d'acquisto; il filtro cade solo dopo il confronto dei conteggi"
+          }
+        ],
+        "authorization": "La vista I_PurchaseOrderAPI01 non porta un controllo di accesso letto in questa analisi: se ne esiste uno, restringe gli ordini per organizzazione acquisti rispetto a oggi.",
+        "performance": "Range di fornitori in un IN al posto di FOR ALL ENTRIES; ORDER BY aggiunto per risultati deterministici.",
+        "ui": {
+          "today": "Nessuna interfaccia: classe di servizio",
+          "technology": "NONE",
+          "why": "Solo logica dati.",
+          "decision": "D-ABAP-CLOUD-TARGET"
+        },
+        "callers": [
+          {
+            "caller": "Chiamanti dinamici di ZCL_NOVA_MM_PURCHASING",
+            "where": "nessun chiamante statico trovato",
+            "change": "nessuno se la firma resta; verificare che nessuno conti sulla lista vuota che restituisce tutti gli ordini"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "due fornitori con ordini aperti e uno cancellato",
+            "input": "test double di I_PurchaseOrderAPI01 con tre ordini, uno con deletion code X",
+            "expected": "restituisce i due ordini non cancellati dei fornitori richiesti",
+            "compare": "stessi fornitori con il vecchio metodo su EKKO e con il nuovo: stessi numeri d'ordine"
+          },
+          {
+            "case": "lista fornitori vuota",
+            "input": "IT_VENDORS vuota",
+            "expected": "tabella vuota",
+            "compare": "confronto con il vecchio metodo, che oggi restituisce tutti gli ordini: differenza voluta e comunicata agli acquisti"
+          },
+          {
+            "case": "ordine di categoria diversa da F",
+            "input": "riga di una richiesta d'offerta nella tabella EKKO di confronto",
+            "expected": "assente dal risultato nuovo perché la vista ha solo ordini d'acquisto",
+            "compare": "conteggio degli ordini vecchio con BSTYP F contro il nuovo sullo stesso insieme di fornitori"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi e conteggio degli ordini identico a EKKO con BSTYP F su un campione di fornitori",
+        "risks": [
+          "nessuna condizione sulla categoria nel codice nuovo: la vista contiene già solo ordini d'acquisto",
+          "il significato di aperto non è definito: oggi basta non cancellato"
+        ],
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "una SELECT di sette righe, cinque campi in mappa, gestione della lista vuota (che oggi legge tutto) e due test con test double"
+      },
+      {
+        "n": 2,
+        "kind": "ORGANISATIONAL",
+        "title": "Conferma con gli acquisti: definizione di ordine aperto e lista fornitori vuota",
+        "change": "Confermare con gli acquisti se aperto significa solo non cancellato o anche consegne e quantità residue, e se la lista vuota deve restituire nulla; leggere in ADT gli elementi di I_PurchaseOrderAPI01 e confrontare i conteggi con EKKO per BSTYP F.",
+        "check": "Conteggio uguale sul campione di fornitori e definizione di aperto scritta dagli acquisti",
+        "risks": [
+          "una definizione di aperto più stretta richiede campi di consegna non mappati"
+        ],
+        "effortLowPd": 0.3,
+        "effortHighPd": 0.5,
+        "effortWhy": "un colloquio con gli acquisti e un confronto dei conteggi su un campione, senza codice",
+        "objects": []
+      }
+    ],
+    "tests": [
+      "Test unitari con CL_CDS_TEST_ENVIRONMENT per I_PurchaseOrderAPI01",
+      "Confronto dei conteggi con EKKO su un campione di fornitori"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a zero rilievi",
+      "Sintassi corretta in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "Conteggi uguali a EKKO sul campione"
+    ],
+    "effortLowPd": 0.8,
+    "effortHighPd": 1.5,
+    "effortWhy": "una SELECT di sette righe con FOR ALL ENTRIES da riscrivere; l'incertezza è il significato di aperto",
+    "risks": [
+      {
+        "what": "la lista vuota restituiva tutti gli ordini e ora restituisce nulla",
+        "mitigation": "comunicare la differenza agli acquisti e cercare i chiamanti prima del trasporto"
+      }
+    ],
+    "openPoints": [
+      "Definizione di aperto per gli acquisti",
+      "Il tipo ty_vendor_range va dichiarato nella classe: non esiste oggi",
+      "I tipi EBELN, LIFNR, EBDAT sono usabili in ABAP for Cloud Development: da confermare"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Stato di rilascio delle viste CDS citate, letto sul sistema il 12/12/2026"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
+      }
+    ]
+  },
+  "verified": [],
+  "review": {
+    "answer": "confermato",
+    "levelAfter": "A",
+    "route": "adeguamento on-stack a livello A (invariata)",
+    "date": "12/12/2026",
+    "reason": "EKKO → I_PurchaseOrderAPI01 rilasciata con mappa verificata; il filtro per categoria è già nella vista",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
+  }
+}

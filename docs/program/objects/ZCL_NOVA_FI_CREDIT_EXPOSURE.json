@@ -1,0 +1,722 @@
+{
+  "unit": "ZCL_NOVA_FI_CREDIT_EXPOSURE",
+  "effortLowPd": 1.5,
+  "effortHighPd": 3.25,
+  "confidence": "bassa",
+  "effortWhy": "metodo di circa 20 righe e una tabella; limite ed esposizione hanno viste rilasciate lette, restano la mappatura delle categorie di esposizione e del cliente e la scelta del credit management in uso: confidenza bassa",
+  "title": "Credito libero di un cliente",
+  "functional": "Calcola il credito ancora disponibile di un cliente in un'area di controllo crediti (limite meno esposizione).",
+  "technical": "Una classe con un metodo che legge KNKK (limite, crediti, impegni) e restituisce la differenza. Nessun chiamante statico. Area funzionale: Finanza e contabilità.",
+  "asIs": {
+    "why": "La classe legge una tabella del credit management classico che SAP non rilascia (C1 NOT_RELEASED): è livello C.",
+    "findings": [
+      "Usage of APIs — Reading from DDIC database tables or DDIC table views is not recommended (riga 17, CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE)"
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, con le viste rilasciate di SAP Credit Management.",
+    "how": "Il limite si legge da I_CreditManagementAccount e l'esposizione da I_CreditExposureItem (importo per categoria di esposizione); la classe passa nel package ABAP Cloud.",
+    "when": "In wave dopo la chiusura delle decisioni comuni «Da dove si legge il dato di credito dei clienti» e «Dove si riscrive il codice che arriva al livello A», ancora aperte.",
+    "priority": "media",
+    "prerequisites": [
+      "Conferma del Finance su quale credit management è in uso (KNKK classico o SAP Credit Management)",
+      "Tabella di conversione cliente → business partner e area di controllo crediti → credit segment (configurazione non letta)",
+      "Package cloud approvato («Dove si riscrive il codice che arriva al livello A»)"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "applicable": true,
+      "summary": "Il limite si legge da I_CreditManagementAccount e l'esposizione da I_CreditExposureItem (importo per categoria di esposizione); la classe passa nel package ABAP Cloud.",
+      "pros": [
+        "Per il limite di credito esiste un successore rilasciato",
+        "Nessuna interfaccia utente da rifare: cambia solo la sorgente dei dati"
+      ],
+      "cons": [
+        "Le categorie di esposizione per SKFOR e SSOBL sono dati di customizing non letti",
+        "Servono la scelta del credit management in uso e le conversioni da cliente a business partner e da area di controllo a credit segment, non lette"
+      ],
+      "effort": "medio",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Cosa dice SAP: I_CREDITMANAGEMENTACCOUNT released A (FIN-FSCM-CR) ma senza esposizione: A raggiungibile da confermare."
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Stima qualitativa dell'analisi (ipotesi): impegno medio; vista di esposizione da cercare e mappature da costruire."
+        },
+        "RISK": {
+          "score": 3,
+          "source": "Stima qualitativa dell'analisi (ipotesi): rischio medio; i numeri possono divergere fra KNKK e UKM."
+        },
+        "BUSINESS": {
+          "score": 3,
+          "source": "Ipotesi: il credito libero deve restare uguale per chi lo usa; chiamanti non letti."
+        },
+        "DEPENDENCIES": {
+          "score": 2,
+          "source": "Fatto: dipende da «Da dove si legge il dato di credito dei clienti» (aperta), da «Dove si riscrive il codice che arriva al livello A» e dalla configurazione UKM non letta."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Cosa dice SAP: SAP Credit Management è il successore del credit management classico (note 2270544 e collegate; testi non letti)."
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: segue l'impegno medio."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Il dato KNKK/UKM è locale al S/4; nessun servizio né destinazione letti. Ricostruire il calcolo del credito fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti). Il dato di credito resta in S/4 (UKM o KNKK).",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack)."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Per ZCL_NOVA_FI_CREDIT_EXPOSURE (credito letto da KNKK): le app di credito (Display Credit Exposure, Display Credit Master Data, Manage Documented Credit Decisions) sono eliminate dal launchpad da S/4HANA 2021; l'app attuale non è verificata: nessun back to standard."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZCL_NOVA_FI_CREDIT_EXPOSURE; dati d'uso non disponibili. Candidato alla verifica del programma di decommissioning, senza punteggio."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Per il limite esiste un successore rilasciato, quindi il livello A è raggiungibile sullo stack; la confidenza è bassa: l'esposizione ha una vista rilasciata (I_CreditExposureItem), ma la mappatura delle categorie e del cliente e il credit management in uso non sono verificati. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Da dove si legge il dato di credito dei clienti» e va in una wave dopo di esse."
+  },
+  "firstVsSecond": "Il side-by-side su SAP BTP aggiungerebbe una piattaforma per un dato di credito che resta in S/4. Il livello B non è dimostrato: la tabella letta oggi non è un'API classica documentata.",
+  "reversal": "Se la scelta comune sul credito fosse di tenere la tabella classica come eccezione a tempo, servirebbe un wrapper con scadenza invece del passaggio alle viste. Se le categorie di esposizione non corrispondono a SKFOR e SSOBL, la strada resta provvisoria.",
+  "reasoning": "Per il limite esiste un successore rilasciato, quindi il livello A è raggiungibile sullo stack; la confidenza è bassa: l'esposizione ha una vista rilasciata (I_CreditExposureItem), ma la mappatura delle categorie e del cliente e il credit management in uso non sono verificati.",
+  "sap": [
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Credit Management → SAP Credit Management (FIN-FSCM-CR, UKM): note 2270544, 2217124, 2227014, 2267306, 2518127",
+      "releaseState": "",
+      "successor": "",
+      "says": "Il ricercatore indica queste note per KNKK (successore SAP Credit Management, UKM). Nessun testo letto; nella terza tornata nessuna evidenza specifica su KNKK.",
+      "why": "Il credit management classico (KNKK) è sostituito da SAP Credit Management: la fonte del dato di credito è una scelta comune («Da dove si legge il dato di credito dei clienti»).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "API_STATE TABL KNKK; DDLS I_CREDITMANAGEMENTACCOUNT, _BP, _SEGMENT, _SEGMENTTXT (sesta tornata)",
+      "releaseState": "NOT_RELEASED",
+      "successor": "I_CREDITMANAGEMENTACCOUNT",
+      "says": "KNKK: C0/C1/C3=NOT_RELEASED, nessun successore. I_CREDITMANAGEMENTACCOUNT: C1=RELEASED, espone il limite (credit_limit as CustomerCreditLimitAmount), non SKFOR/SSOBL/SAUFT. I_CREDITMANAGEMENTACCOUNT, _BP, _SEGMENT, _SEGMENTTXT released A (FIN-FSCM-CR); I_CREDITMANAGEMENTEXPOSURE e I_CREDITEXPOSURE non trovate; I_BUSINESSPARTNERCREDITPROFILE C0/C1/C2=NOT_RELEASED.",
+      "why": "Il successore rilasciato copre il limite ma non l'esposizione: gap sul calcolo del credito libero.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "HELP",
+      "ref": "SAP Help 2021.000: app «Display Credit Exposure», «Display Credit Master Data», «Manage Documented Credit Decisions»",
+      "releaseState": "",
+      "successor": "",
+      "says": "Le tre app sono eliminate dal launchpad da S/4HANA 2021.",
+      "why": "Esclude un back to standard sulle app di credito di allora; l'app che copre oggi l'esposizione non è verificata.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152",
+      "releaseState": "",
+      "successor": "",
+      "says": "Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D.",
+      "why": "È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto.",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Categorie di esposizione per crediti (SKFOR) e impegni speciali (SSOBL): customizing non letto; mappatura cliente → business partner e area → segmento non letta.",
+    "La vista del limite legge SAP Credit Management; se KNKK sia ancora alimentata non è verificato (ipotesi: no, nota non letta).",
+    "Successore 2025 delle app di credito eliminate dal 2021: non verificato.",
+    "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
+    "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
+    "Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.",
+    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione «Dove si riscrive il codice che arriva al livello A», aperta).",
+    "Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.",
+    "Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
+  ],
+  "sources": [
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "**Struttura**: classe pubblica finale con tipo ty_amount (P 15,2) e il metodo get_free_credit(iv_kunnr, iv_kkber).\n\n**Logica** (r.15-24): SELECT SINGLE klimk, skfor, ssobl FROM knkk WHERE kunnr = iv_kunnr AND kkber = iv_kkber (r.16-20); se sy-subrc = 0, rv_amount = klimk − skfor − ssobl (r.22).\n\n**Tabelle**: legge KNKK; nessuna scrittura. **Chiamate**: nessuna.",
+      "lines": 25,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL KNKK",
+        "kind": "TABL",
+        "how": "SELECT SINGLE klimk, skfor, ssobl WHERE kunnr, kkber (r.16-20)",
+        "releaseState": "C0=NOT_RELEASED; C1=NOT_RELEASED; C3=NOT_RELEASED",
+        "successor": "nessuno in API_STATE; candidato I_CREDITMANAGEMENTACCOUNT (solo limite)",
+        "source": "API_STATE sul sistema S4H, 12/12/2026; DDLS I_CREDITMANAGEMENTACCOUNT letto",
+        "note": "KNKK non nel dataset del Cloudification Repository"
+      },
+      {
+        "object": "DDLS I_CREDITMANAGEMENTACCOUNT",
+        "kind": "DDLS",
+        "how": "successore candidato (non usato oggi)",
+        "releaseState": "C1=RELEASED",
+        "successor": "",
+        "source": "API_STATE sul sistema S4H e sorgente DDLS, 12/12/2026",
+        "note": "espone il limite, non l'esposizione"
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL KNKK-KLIMK",
+        "to": "I_CREDITMANAGEMENTACCOUNT.CustomerCreditLimitAmount",
+        "toKind": "vista CDS rilasciata",
+        "releaseState": "C1 RELEASED (FIN-FSCM-CR, released A)",
+        "source": "API_STATE e dataset, 12/12/2026",
+        "note": "mappatura cliente→business partner e area→credit segment da configurazione non letta"
+      },
+      {
+        "from": "TABL KNKK-SKFOR, SSOBL (e SAUFT per l'esposizione completa)",
+        "to": "SUM( I_CreditExposureItem.ExposureAmount ) per CreditExposureCategory",
+        "toKind": "vista CDS rilasciata (esposizione per categoria)",
+        "releaseState": "C1 RELEASED",
+        "source": "DDLS e stato di rilascio di I_CREDITEXPOSUREITEM, letture del 12/12/2026",
+        "note": "verificato: I_CreditExposureItem è rilasciata (C1); le categorie per SKFOR e SSOBL sono da mappare (customizing non letto)"
+      }
+    ],
+    "technique": [
+      "On-stack livello A: lettura del limite da I_CREDITMANAGEMENTACCOUNT; l'esposizione da I_CREDITEXPOSUREITEM",
+      "Passaggio cliente → business partner e area di controllo → credit segment da configurazione (non letta)",
+      "Se la scelta comune D-KNKK-CREDIT è «KNKK come eccezione tempificata»: wrapper con scadenza (non punteggiato)"
+    ],
+    "fieldMap": [
+      {
+        "from": "KNKK-KUNNR",
+        "to": "I_CreditManagementAccount.BusinessPartner / I_CreditExposureItem.BusinessPartner",
+        "note": "elemento verificato; mappatura cliente → BP da confermare; fonte: DDLS I_CREDITMANAGEMENTACCOUNT, DDLS-I_CREDITEXPOSUREITEM.txt r.29"
+      },
+      {
+        "from": "KNKK-KKBER",
+        "to": "…CreditSegment",
+        "note": "elemento verificato; mappatura area → segmento (customizing) da confermare; fonte: idem r.31"
+      },
+      {
+        "from": "KNKK-KLIMK",
+        "to": "I_CreditManagementAccount.CustomerCreditLimitAmount",
+        "note": "verificato (credit_limit); fonte: DDLS I_CREDITMANAGEMENTACCOUNT"
+      },
+      {
+        "from": "KNKK-SKFOR",
+        "to": "SUM(I_CreditExposureItem.ExposureAmount) per CreditExposureCategory dei crediti",
+        "note": "elementi verificati (r.38, r.41); codice categoria GAP (customizing); fonte: DDLS I_CREDITEXPOSUREITEM"
+      },
+      {
+        "from": "KNKK-SSOBL",
+        "to": "SUM(ExposureAmount) per categoria impegni speciali",
+        "note": "idem"
+      },
+      {
+        "from": "valuta",
+        "to": "I_CreditManagementAccount.CreditSegmentCurrency / I_CreditExposureItem.Currency",
+        "note": "verificato; fonte: idem r.44"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "Leggere il limite da I_CREDITMANAGEMENTACCOUNT e l'esposizione da I_CREDITEXPOSUREITEM; dipende da D-KNKK-CREDIT."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "line": "17",
+        "quickFix": "no",
+        "solution": "FROM knkk → I_CREDITMANAGEMENTACCOUNT per il limite; esposizione (skfor, ssobl) da I_CREDITEXPOSUREITEM per categoria."
+      }
+    ],
+    "sap": [
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "Credit Management → SAP Credit Management (FIN-FSCM-CR, UKM): note 2270544, 2217124, 2227014, 2267306, 2518127",
+        "releaseState": "",
+        "successor": "",
+        "says": "Il ricercatore indica queste note per KNKK (successore SAP Credit Management, UKM). Nessun testo letto; nella terza tornata nessuna evidenza specifica su KNKK.",
+        "why": "Il credit management classico (KNKK) è sostituito da SAP Credit Management: la fonte del dato di credito è una scelta comune (D-KNKK-CREDIT).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "API_STATE TABL KNKK; DDLS I_CREDITMANAGEMENTACCOUNT, _BP, _SEGMENT, _SEGMENTTXT (sesta tornata)",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_CREDITMANAGEMENTACCOUNT",
+        "says": "KNKK: C0/C1/C3=NOT_RELEASED, nessun successore. I_CREDITMANAGEMENTACCOUNT: C1=RELEASED, espone il limite (credit_limit as CustomerCreditLimitAmount), non SKFOR/SSOBL/SAUFT. I_CREDITMANAGEMENTACCOUNT, _BP, _SEGMENT, _SEGMENTTXT released A (FIN-FSCM-CR); I_CREDITMANAGEMENTEXPOSURE e I_CREDITEXPOSURE non trovate; I_BUSINESSPARTNERCREDITPROFILE C0/C1/C2=NOT_RELEASED.",
+        "why": "Il successore rilasciato copre il limite ma non l'esposizione: gap sul calcolo del credito libero.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "HELP",
+        "ref": "SAP Help 2021.000: app «Display Credit Exposure», «Display Credit Master Data», «Manage Documented Credit Decisions»",
+        "releaseState": "",
+        "successor": "",
+        "says": "Le tre app sono eliminate dal launchpad da S/4HANA 2021.",
+        "why": "Esclude un back to standard sulle app di credito di allora; l'app che copre oggi l'esposizione non è verificata.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152",
+        "releaseState": "",
+        "successor": "",
+        "says": "Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D.",
+        "why": "È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "On-stack livello A: viste SAP Credit Management (UKM)",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Cosa dice SAP: I_CREDITMANAGEMENTACCOUNT released A (FIN-FSCM-CR) ma senza esposizione: A raggiungibile da confermare."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Stima qualitativa dell'analisi (ipotesi): impegno medio; vista di esposizione da cercare e mappature da costruire."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Stima qualitativa dell'analisi (ipotesi): rischio medio; i numeri possono divergere fra KNKK e UKM."
+          },
+          "BUSINESS": {
+            "score": 3,
+            "source": "Ipotesi: il credito libero deve restare uguale per chi lo usa; chiamanti non letti."
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "Fatto: dipende da D-KNKK-CREDIT (aperta), da D-ABAP-CLOUD-TARGET e dalla configurazione UKM non letta."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Cosa dice SAP: SAP Credit Management è il successore del credit management classico (note 2270544 e collegate; testi non letti)."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: segue l'impegno medio."
+          }
+        },
+        "why": "Limite da I_CREDITMANAGEMENTACCOUNT, esposizione da I_CREDITEXPOSUREITEM; mappature cliente→BP e area→segment da configurazione."
+      },
+      {
+        "option": "Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma)",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack)."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura."
+          }
+        },
+        "why": "Ricostruire il calcolo del credito fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti). Il dato di credito resta in S/4 (UKM o KNKK)."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Per ZCL_NOVA_FI_CREDIT_EXPOSURE (credito letto da KNKK): le app di credito (Display Credit Exposure, Display Credit Master Data, Manage Documented Credit Decisions) sono eliminate dal launchpad da S/4HANA 2021; l'app attuale non è verificata: nessun back to standard."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "Non applicabile a ZCL_NOVA_FI_CREDIT_EXPOSURE: la classe legge il credito da KNKK (logica dati), non è un'estensione di campo, UI o form."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Il dato KNKK/UKM è locale al S/4; nessun servizio né destinazione letti."
+      },
+      {
+        "option": "Ibrido",
+        "why": "Nessuna divisione fra parte transazionale e parte side-by-side: ZCL_NOVA_FI_CREDIT_EXPOSURE è una sola lettura di KNKK e delle viste UKM."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Per il limite esiste un successore rilasciato; per l'esposizione il wrapper di KNKK è solo l'opzione KNKK_EXCEPTION di D-KNKK-CREDIT, non punteggiata."
+      },
+      {
+        "option": "Livello B",
+        "why": "Non dimostrato: la lettura diretta di KNKK (C1 NOT_RELEASED) non è un'API classica documentata; il ripiego B ammesso on-premise non vale per una tabella non rilasciata."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZCL_NOVA_FI_CREDIT_EXPOSURE; dati d'uso non disponibili."
+      }
+    ],
+    "decision": "D-KNKK-CREDIT (fonte del dato di credito: KNKK o SAP Credit Management) e D-ABAP-CLOUD-TARGET: l'unità entra in wave dopo di esse.",
+    "gaps": [
+      {
+        "what": "SKFOR, SSOBL e SAUFT non sono elementi singoli ma categorie di esposizione (customizing UKMCOMM_TYPES non letto)",
+        "handling": "Mappare le categorie con il Finance (I_CreditExposureCategory non è rilasciata) o scegliere l'eccezione tempificata di D-KNKK-CREDIT."
+      },
+      {
+        "what": "Mappatura cliente→business partner e area di controllo→credit segment",
+        "handling": "Configurazione non letta: chiedere al Finance."
+      },
+      {
+        "what": "Quale credit management è in uso (KNKK classico o UKM)",
+        "handling": "Verificare con il responsabile credito."
+      }
+    ],
+    "verified": [
+      "Sorgente letto per intero (25 righe)",
+      "API_STATE di KNKK (C0/C1/C3 NOT_RELEASED) e di I_CREDITMANAGEMENTACCOUNT (C1 RELEASED)",
+      "KLIMK → CustomerCreditLimitAmount nel sorgente DDLS"
+    ],
+    "notVerified": [
+      {
+        "what": "Mappatura categoria di esposizione → SKFOR, SSOBL, SAUFT e cliente → business partner, area → segmento",
+        "how": "Finance e configurazione (UKMCOMM_TYPES e conversioni), non leggibili con gli strumenti dell'analisi"
+      },
+      {
+        "what": "ID 2025 del Simplification Item e testi delle note",
+        "how": "Leggere SIMPL_OP2025 e le note da me.sap.com"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "SIMPLIFICATION_ITEM",
+        "title": "Credit Management → SAP Credit Management (FIN-FSCM-CR, UKM): note 2270544, 2217124, 2227014, 2267306, 2518127",
+        "ref": "Credit Management → SAP Credit Management (FIN-FSCM-CR, UKM): note 2270544, 2217124, 2227014, 2267306, 2518127",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "CR",
+        "title": "API_STATE TABL KNKK; DDLS I_CREDITMANAGEMENTACCOUNT, _BP, _SEGMENT, _SEGMENTTXT (sesta tornata)",
+        "ref": "API_STATE TABL KNKK; DDLS I_CREDITMANAGEMENTACCOUNT, _BP, _SEGMENT, _SEGMENTTXT (sesta tornata)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "HELP",
+        "title": "SAP Help 2021.000: app «Display Credit Exposure», «Display Credit Master Data», «Manage Documented Credit Decisions»",
+        "ref": "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e296651f454c4284ade361292c633d69/3490dc3c142648479bbafd378ac5438f.html?version=2021.000",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3",
+        "ref": "https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Analisi funzionale",
+        "text": "La classe calcola il credito libero di un cliente in un'area di controllo crediti: limite (KLIMK) meno crediti aperti (SKFOR) meno impegni speciali (SSOBL), letti dalla tabella del credit management classico KNKK. Se non c'è la riga restituisce zero.\n\n**Chi la usa e quando**: Non letto: nessun chiamante statico; ZNOVA_SD_CREDIT_CHECK legge KNKK in modo indipendente. Utenti, frequenza e owner di business non letti (nessun dato d'uso).\n\n**Impatti**: Il credito libero può alimentare blocchi o controlli di ordini (ipotesi, nessun chiamante letto): un cambio di fonte (KNKK → SAP Credit Management) cambia i numeri se i due non sono allineati; dipende dalla scelta di business D-KNKK-CREDIT."
+      },
+      {
+        "title": "Codice e where-used",
+        "text": "**Struttura**: classe pubblica finale con tipo ty_amount (P 15,2) e il metodo get_free_credit(iv_kunnr, iv_kkber).\n\n**Logica** (r.15-24): SELECT SINGLE klimk, skfor, ssobl FROM knkk WHERE kunnr = iv_kunnr AND kkber = iv_kkber (r.16-20); se sy-subrc = 0, rv_amount = klimk − skfor − ssobl (r.22).\n\n**Tabelle**: legge KNKK; nessuna scrittura. **Chiamate**: nessuna.\n\n**Oggetti SAP usati**:\n\n| Oggetto | Uso | Stato di rilascio letto | Successore | Fonte |\n|---|---|---|---|---|\n| TABL KNKK | SELECT SINGLE klimk, skfor, ssobl WHERE kunnr, kkber (r.16-20) | C0=NOT_RELEASED; C1=NOT_RELEASED; C3=NOT_RELEASED | nessuno in API_STATE; candidato I_CREDITMANAGEMENTACCOUNT (solo limite) | API_STATE sul sistema S4H, 12/12/2026; DDLS I_CREDITMANAGEMENTACCOUNT letto — KNKK non nel dataset del Cloudification Repository |\n| DDLS I_CREDITMANAGEMENTACCOUNT | successore candidato (non usato oggi) | C1=RELEASED | — | API_STATE sul sistema S4H e sorgente DDLS, 12/12/2026 — espone il limite, non l'esposizione |\n\n**Chiamanti (where-used statico, SAPNavigate, 12/12/2026)**: nessun chiamante statico (where-used 12/12/2026); chiamanti dinamici non visibili.\n\n**Righe lette**: zcl_nova_fi_credit_exposure.clas.abap: 25 righe, per intero; include di classe (definitions, implementations, macros) di 3-4 righe, vuoti."
+      },
+      {
+        "title": "Cosa dice SAP",
+        "text": "- **SIMPLIFICATION_ITEM** — Credit Management → SAP Credit Management (FIN-FSCM-CR, UKM): note 2270544, 2217124, 2227014, 2267306, 2518127. Release: ID 2025 non verificato; testi delle note non letti. Dice: Il ricercatore indica queste note per KNKK (successore SAP Credit Management, UKM). Nessun testo letto; nella terza tornata nessuna evidenza specifica su KNKK. Perché conta: Il credit management classico (KNKK) è sostituito da SAP Credit Management: la fonte del dato di credito è una scelta comune (D-KNKK-CREDIT). (letto il 12/12/2026)\n- **CR** — API_STATE TABL KNKK; DDLS I_CREDITMANAGEMENTACCOUNT, _BP, _SEGMENT, _SEGMENTTXT (sesta tornata). Release: S4CORE 109 (API_STATE); dataset on_premise (release non dichiarata). Dice: KNKK: C0/C1/C3=NOT_RELEASED, nessun successore. I_CREDITMANAGEMENTACCOUNT: C1=RELEASED, espone il limite (credit_limit as CustomerCreditLimitAmount), non SKFOR/SSOBL/SAUFT. I_CREDITMANAGEMENTACCOUNT, _BP, _SEGMENT, _SEGMENTTXT released A (FIN-FSCM-CR); I_CREDITMANAGEMENTEXPOSURE e I_CREDITEXPOSURE non trovate; I_BUSINESSPARTNERCREDITPROFILE C0/C1/C2=NOT_RELEASED. Perché conta: Il successore rilasciato copre il limite ma non l'esposizione: gap sul calcolo del credito libero. (letto il 12/12/2026)\n- **HELP** — SAP Help 2021.000: app «Display Credit Exposure», «Display Credit Master Data», «Manage Documented Credit Decisions» (https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e296651f454c4284ade361292c633d69/3490dc3c142648479bbafd378ac5438f.html?version=2021.000). Release: S/4HANA 2021.000 (snippet); successore 2025 da verificare. Dice: Le tre app sono eliminate dal launchpad da S/4HANA 2021. Perché conta: Esclude un back to standard sulle app di credito di allora; l'app che copre oggi l'esposizione non è verificata. (letto il 12/12/2026)\n- **GUIDE** — Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152 (https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130). Release: S/4HANA 2023+ on-premise (release esatta del sistema non mappata). Dice: Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D. Perché conta: È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto. (letto il 12/12/2026)"
+      },
+      {
+        "title": "Rilievi ATC",
+        "text": "Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core), esecuzione del 12/12/2026 con variantSource=requested, complete=true, nessun troncamento. Output originale: docs/program/research/atc-ZNOVA_FI.json. 1 finding di altri check non conteggiato.\n\n| Oggetto | Check | Messaggio | Prio | Riga | Quick fix | Soluzione progettata |\n|---|---|---|---|---|---|---|\n| CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended | 2 | 17 | no | FROM knkk → I_CREDITMANAGEMENTACCOUNT per il limite; esposizione (skfor, ssobl) da I_CREDITEXPOSUREITEM per categoria. |"
+      },
+      {
+        "title": "Ragionamento",
+        "text": "**Fatti**: la classe legge KNKK, NOT_RELEASED su S4H (C0/C1/C3) e senza successore in API_STATE; l'ATC dà C (prio 2). Il Simplification Item sul credit management (note 2270544 e collegate, ID 2025 non verificato) porta a SAP Credit Management (UKM). Le viste rilasciate lette (I_CREDITMANAGEMENTACCOUNT, _BP, _SEGMENT, _SEGMENTTXT, released A) danno il limite ma non l'esposizione; I_CREDITMANAGEMENTEXPOSURE e I_CREDITEXPOSURE non sono state trovate.\n\n**Livello raggiungibile**: A, con le viste UKM, **to_confirm** dopo la revisione di A-02: l'esposizione ha una vista rilasciata (I_CreditExposureItem), ma SKFOR/SSOBL sono categorie di esposizione da mappare, la mappatura cliente→business partner e area→credit segment non è letta, e non è verificato quale credit management sia in uso (KNKK classico o UKM). **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60, successore rilasciato letto sul sistema); wrapper non serve per il limite. Dipende da D-KNKK-CREDIT.\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\n| Campo di oggi | Successore | Nota |\n|---|---|---|\n| KNKK-KUNNR | I_CreditManagementAccount.BusinessPartner / I_CreditExposureItem.BusinessPartner | elemento verificato; mappatura cliente → BP da confermare; fonte: DDLS I_CREDITMANAGEMENTACCOUNT, DDLS-I_CREDITEXPOSUREITEM.txt r.29 |\n| KNKK-KKBER | …CreditSegment | elemento verificato; mappatura area → segmento (customizing) da confermare; fonte: idem r.31 |\n| KNKK-KLIMK | I_CreditManagementAccount.CustomerCreditLimitAmount | verificato (credit_limit); fonte: DDLS I_CREDITMANAGEMENTACCOUNT |\n| KNKK-SKFOR | SUM(I_CreditExposureItem.ExposureAmount) per CreditExposureCategory dei crediti | elementi verificati (r.38, r.41); codice categoria GAP (customizing); fonte: DDLS I_CREDITEXPOSUREITEM |\n| KNKK-SSOBL | SUM(ExposureAmount) per categoria impegni speciali | idem |\n| valuta | I_CreditManagementAccount.CreditSegmentCurrency / I_CreditExposureItem.Currency | verificato; fonte: idem r.44 |\n\n**Tecnica**: On-stack livello A: lettura del limite da I_CREDITMANAGEMENTACCOUNT; l'esposizione da I_CREDITEXPOSUREITEM · Passaggio cliente → business partner e area di controllo → credit segment da configurazione (non letta) · Se la scelta comune D-KNKK-CREDIT è «KNKK come eccezione tempificata»: wrapper con scadenza (non punteggiato)\n\n**Revisione di A-02** (12/12/2026): da confermare; piano corretto. Il limite ha un successore rilasciato (I_CreditManagementAccount.CustomerCreditLimitAmount, C1 RELEASED) e la vista legge UKMBP_CMS_SGM, cioè SAP Credit Management, sul sistema; l'esposizione ha una vista rilasciata: I_CreditExposureItem (C1 RELEASED, ExposureAmount per CreditExposureCategory, DDLS I_CREDITEXPOSUREITEM r.29-44). Dipende solo da D-KNKK-CREDIT.\n\nRettifica dopo la revisione di A-02: (1) il passo di lettura delle viste di esposizione è fatto: la vista è I_CreditExposureItem (rilasciata, importo per categoria di esposizione); I_CreditExposureTotal, I_CreditManagementItem, I_BusinessPartnerCreditProfile e le classi CL_UKM_CREDITEXPOSURE_* non sono rilasciate; resta la mappatura dei codici di categoria per crediti (SKFOR) e impegni speciali (SSOBL), 0,25-0,75 giorni persona; (2) codice: credito libero = I_CreditManagementAccount.CustomerCreditLimitAmount meno la somma di I_CreditExposureItem.ExposureAmount per BusinessPartner, CreditSegment e categorie di esposizione di SKFOR e SSOBL; la valuta del segmento va confrontata con quella della riga di esposizione (conversione se diverse); (3) rischio nuovo: KNKK in S/4HANA potrebbe non essere alimentata dalla gestione del credito (ipotesi, nota non letta), quindi la classe di oggi può restituire valori vecchi e il confronto del passo 2 va fatto contro SAP Credit Management (transazione UKM_BP) e non contro KNKK; (4) impegno 0,25-0,75 + 1-2 + 0,25-0,5 = 1,5-3,25 giorni persona (era 1,75-4).\n\n**Da verificare**: Vuoto reale: nessun elemento per SKFOR e SSOBL come importi singoli: sono categorie di esposizione (CreditExposureCategory, customizing UKMCOMM_TYPES non letto; I_CreditExposureCategory NOT_RELEASED); mappatura KUNNR → BusinessPartner e KKBER → CreditSegment (customizing non letto). Impegno 0,25-0,75 pd (passo 1).\n"
+      },
+      {
+        "title": "Opzioni",
+        "text": "Punteggi da 1 a 5 (5 = il migliore) sui sette criteri del metodo, senza pesi; ogni punteggio ha la fonte o il fatto, altrimenti «ipotesi». Il totale lo calcola WOLF.\n\n### On-stack livello A: viste SAP Credit Management (UKM) (livello A)\n\nLimite da I_CREDITMANAGEMENTACCOUNT, esposizione da I_CREDITEXPOSUREITEM; mappature cliente→BP e area→segment da configurazione.\n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 4 | Cosa dice SAP: I_CREDITMANAGEMENTACCOUNT released A (FIN-FSCM-CR) ma senza esposizione: A raggiungibile da confermare. |\n| impegno | 3 | Stima qualitativa dell'analisi (ipotesi): impegno medio; vista di esposizione da cercare e mappature da costruire. |\n| rischio | 3 | Stima qualitativa dell'analisi (ipotesi): rischio medio; i numeri possono divergere fra KNKK e UKM. |\n| impatto sul business | 3 | Ipotesi: il credito libero deve restare uguale per chi lo usa; chiamanti non letti. |\n| dipendenze e prerequisiti | 2 | Fatto: dipende da D-KNKK-CREDIT (aperta), da D-ABAP-CLOUD-TARGET e dalla configurazione UKM non letta. |\n| sostenibilità negli upgrade | 4 | Cosa dice SAP: SAP Credit Management è il successore del credit management classico (note 2270544 e collegate; testi non letti). |\n| costo | 3 | Ipotesi: segue l'impegno medio. |\n\n### Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma) (livello A)\n\nRicostruire il calcolo del credito fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti). Il dato di credito resta in S/4 (UKM o KNKK).\n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 4 | Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi. |\n| impegno | 1 | Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire. |\n| rischio | 2 | Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire. |\n| impatto sul business | 2 | Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). |\n| dipendenze e prerequisiti | 1 | Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto. |\n| sostenibilità negli upgrade | 4 | Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP. |\n| costo | 1 | Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura. |\n\n### Eccezione tempificata KNKK (wrapper, opzione di D-KNKK-CREDIT)\n\nTenere KNKK con un wrapper a scadenza finché non c'è la vista di esposizione: non punteggiata come livello raggiunto perché KNKK è NOT_RELEASED senza classic API documentata (il livello B non è dimostrato). Resta un'opzione della decisione comune.\n\n### Ritiro\n\nCandidato alla verifica nel programma di decommissioning solo se l'uso risulta nullo; oggi nessun segnale di non uso letto (una sola revisione per oggetto non è un segnale; SCMON/SUSG non letti; l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico). Nessun punteggio.\n\n### Ritorno allo standard\n\nNessuna funzione standard identificata: le app «Display Credit Exposure», «Display Credit Master Data», «Manage Documented Credit Decisions» sono eliminate dal launchpad da S/4HANA 2021; il successore 2025 non è verificato. Nessun punteggio."
+      },
+      {
+        "title": "Alternative scartate",
+        "text": "- **Ritorno allo standard**: Per ZCL_NOVA_FI_CREDIT_EXPOSURE (credito letto da KNKK): le app di credito (Display Credit Exposure, Display Credit Master Data, Manage Documented Credit Decisions) sono eliminate dal launchpad da S/4HANA 2021; l'app attuale non è verificata: nessun back to standard.\n- **Key User on-stack**: Non applicabile a ZCL_NOVA_FI_CREDIT_EXPOSURE: la classe legge il credito da KNKK (logica dati), non è un'estensione di campo, UI o form.\n- **Side-by-side su SAP BTP**: Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Il dato KNKK/UKM è locale al S/4; nessun servizio né destinazione letti.\n- **Ibrido**: Nessuna divisione fra parte transazionale e parte side-by-side: ZCL_NOVA_FI_CREDIT_EXPOSURE è una sola lettura di KNKK e delle viste UKM.\n- **Wrapper**: Per il limite esiste un successore rilasciato; per l'esposizione il wrapper di KNKK è solo l'opzione KNKK_EXCEPTION di D-KNKK-CREDIT, non punteggiata.\n- **Livello B**: Non dimostrato: la lettura diretta di KNKK (C1 NOT_RELEASED) non è un'API classica documentata; il ripiego B ammesso on-premise non vale per una tabella non rilasciata.\n- **Ritiro**: Nessun segnale di non uso letto per ZCL_NOVA_FI_CREDIT_EXPOSURE; dati d'uso non disponibili."
+      },
+      {
+        "title": "Decisione comune",
+        "text": "Dipende da **D-KNKK-CREDIT** (fonte del dato di credito: KNKK o SAP Credit Management; unità: questa e ZNOVA_SD_CREDIT_CHECK) e da **D-ABAP-CLOUD-TARGET**, entrambe aperte. Entra in wave dopo di esse; non è un caso singolo."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- Categorie di esposizione per crediti (SKFOR) e impegni speciali (SSOBL): customizing non letto; mappatura cliente → business partner e area → segmento non letta.\n- La vista del limite legge SAP Credit Management; se KNKK sia ancora alimentata non è verificato (ipotesi: no, nota non letta).\n- Successore 2025 delle app di credito eliminate dal 2021: non verificato.\n- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.\n- Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).\n- Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.\n- Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).\n- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.\n- Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library.\n- Revisione A-02: Vuoto reale: nessun elemento per SKFOR e SSOBL come importi singoli: sono categorie di esposizione (CreditExposureCategory, customizing UKMCOMM_TYPES non letto; I_CreditExposureCategory NOT_RELEASED); mappatura KUNNR → BusinessPartner e KKBER → CreditSegment (customizing non letto). Impegno 0,25-0,75 pd (passo 1)."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "package": {
+      "name": "ZNOVA_FI_CLOUD",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "summary": "Si chiude D-KNKK-CREDIT e si mappano categorie, business partner e segmento (le viste sono già lette); poi il limite si legge da I_CreditManagementAccount e l'esposizione da I_CreditExposureItem; la classe passa al package cloud.",
+    "ui": {
+      "today": "nessuna: classe di servizio con un metodo pubblico",
+      "technology": "NONE",
+      "why": "la classe non ha schermata: cambia solo la sorgente dati e la firma del metodo",
+      "decision": "D-KNKK-CREDIT e D-ABAP-CLOUD-TARGET"
+    },
+    "order": "1) decisione D-KNKK-CREDIT e mappatura di categorie, cliente e area; 2) riscrittura del metodo; 3) package cloud e trasporto",
+    "dependsOn": [
+      "D-KNKK-CREDIT",
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Conferma del Finance su quale credit management è in uso (KNKK classico o SAP Credit Management)",
+      "Tabella di conversione cliente → business partner e area di controllo crediti → credit segment (configurazione non letta)",
+      "Package cloud approvato (D-ABAP-CLOUD-TARGET)"
+    ],
+    "steps": [
+      {
+        "title": "Chiudere D-KNKK-CREDIT e mappare categorie di esposizione, cliente e area di controllo (viste già lette)",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE"
+        ],
+        "change": "Il Finance conferma se SKFOR, SSOBL e SAUFT di KNKK sono ancora alimentati o se il credito passa da SAP Credit Management; si mappano i codici di categoria di esposizione (UKMCOMM_TYPES) per crediti e impegni speciali e le regole di conversione da KUNNR a BusinessPartner e da KKBER a CreditSegment; le viste di esposizione sono già state lette (I_CreditExposureItem).",
+        "check": "Elenco scritto: categorie di esposizione per ogni componente (crediti, impegni speciali, valore degli ordini) con la conversione di cliente e area di controllo, oppure la decisione di tenere KNKK come eccezione tempificata",
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.75,
+        "effortWhy": "nessun codice: una domanda al Finance sulle categorie di esposizione per crediti e impegni speciali e la raccolta della configurazione di conversione di cliente e area di controllo; le viste sono già lette",
+        "risks": [
+          "Le categorie di esposizione non corrispondono a SKFOR e SSOBL: la parte di esposizione resta provvisoria e D-KNKK-CREDIT decide l'eccezione"
+        ],
+        "n": 1
+      },
+      {
+        "title": "Leggere il limite da I_CreditManagementAccount e l'esposizione da I_CreditExposureItem",
+        "objects": [
+          "CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE"
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE",
+            "block": "ZCL_NOVA_FI_CREDIT_EXPOSURE->GET_FREE_CREDIT",
+            "lines": "15-24"
+          }
+        ],
+        "technique": "SELECT SINGLE sulla vista rilasciata del limite; metodo privato per l'esposizione con SUM su I_CreditExposureItem per le categorie mappate nel passo 1",
+        "change": "SELECT SINGLE su KNKK diventa SELECT SINGLE su I_CreditManagementAccount per KLIMK; la firma passa da KUNNR e KKBER a BusinessPartner e CreditSegment; la sottrazione di SKFOR e SSOBL passa a un metodo privato che legge l'esposizione.",
+        "before": {
+          "object": "CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE",
+          "include": "main",
+          "lines": "15-24",
+          "code": "  METHOD get_free_credit.\n    SELECT SINGLE klimk, skfor, ssobl\n      FROM knkk\n      WHERE kunnr = @iv_kunnr\n        AND kkber = @iv_kkber\n      INTO @DATA(ls_credit).\n    IF sy-subrc = 0.\n      rv_amount = ls_credit-klimk - ls_credit-skfor - ls_credit-ssobl.\n    ENDIF.\n  ENDMETHOD."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE",
+          "code": "  METHOD get_free_credit.\n    SELECT SINGLE FROM i_creditmanagementaccount\n      FIELDS customercreditlimitamount\n      WHERE businesspartner = @iv_businesspartner\n        AND creditsegment   = @iv_creditsegment\n      INTO @DATA(lv_limit).\n    IF sy-subrc = 0.\n      rv_amount = lv_limit - get_exposure( iv_businesspartner = iv_businesspartner\n                                           iv_creditsegment   = iv_creditsegment ).\n    ENDIF.\n  ENDMETHOD.\n\n  METHOD get_exposure.\n    \" Somma dell'esposizione per le categorie di crediti (SKFOR) e impegni speciali (SSOBL):\n    \" mt_exposure_categories si riempie con la mappatura del passo 1 (customizing UKMCOMM_TYPES, non letto)\n    SELECT SINGLE FROM i_creditexposureitem\n      FIELDS SUM( exposureamount )\n      WHERE businesspartner        = @iv_businesspartner\n        AND creditsegment          = @iv_creditsegment\n        AND creditexposurecategory IN @mt_exposure_categories\n      INTO @rv_exposure.\n  ENDMETHOD.\n"
+        },
+        "fieldMap": [
+          {
+            "from": "KNKK-KLIMK",
+            "to": "I_CreditManagementAccount.CustomerCreditLimitAmount",
+            "type": "CURR 15,2 = CURR 15,2 (valuta in CreditSegmentCurrency)",
+            "note": "verificato nella DDLS letta (credit_limit); il limite è nella valuta del segmento, non dell'area di controllo"
+          },
+          {
+            "from": "KNKK-SKFOR",
+            "to": "SUM( I_CreditExposureItem.ExposureAmount ) per le categorie di esposizione dei crediti",
+            "type": "CURR 15,2",
+            "note": "elementi verificati (ExposureAmount, CreditExposureCategory); il codice di categoria per SKFOR è da mappare (customizing non letto)"
+          },
+          {
+            "from": "KNKK-SSOBL",
+            "to": "SUM( I_CreditExposureItem.ExposureAmount ) per la categoria degli impegni speciali",
+            "type": "CURR 15,2",
+            "note": "elementi verificati; il codice di categoria per SSOBL è da mappare (customizing non letto)"
+          },
+          {
+            "from": "KNKK-KUNNR (parametro IV_KUNNR)",
+            "to": "I_CreditManagementAccount.BusinessPartner",
+            "type": "CHAR 10 (KUNNR) → CHAR 10 (BU_PARTNER)",
+            "note": "conversione cliente → business partner da configurazione non letta; il numero può coincidere con quello del cliente solo se così impostato"
+          },
+          {
+            "from": "KNKK-KKBER (parametro IV_KKBER)",
+            "to": "I_CreditManagementAccount.CreditSegment",
+            "type": "CHAR 4 (KKBER) → CHAR 4 (UKM_CREDIT_SGMNT)",
+            "note": "mappatura area di controllo → segmento da configurazione non letta"
+          }
+        ],
+        "authorization": "La vista ha authorizationCheck #CHECK (verificato nel sorgente DDLS): chi legge senza diritti sul business partner ottiene zero righe. KNKK oggi si legge senza controllo di autorizzazione.",
+        "performance": "Una lettura per chiave completa (business partner e segmento), come oggi per chiave su KNKK.",
+        "ui": "Nessuna interfaccia utente.",
+        "callers": [
+          {
+            "caller": "nessun chiamante statico",
+            "where": "get_free_credit",
+            "change": "eventuali chiamanti dinamici o esterni passano BusinessPartner e CreditSegment al posto di KUNNR e KKBER; da cercare nel registro delle esecuzioni"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "cliente con limite e senza esposizione",
+            "input": "test double di I_CreditManagementAccount con limite 10000 per BusinessPartner 0000001000 e segmento 0001",
+            "expected": "rv_amount uguale al limite di 10000",
+            "compare": "valore dello stesso cliente in SAP Credit Management (transazione UKM_BP); KNKK può non essere alimentata"
+          },
+          {
+            "case": "cliente assente",
+            "input": "BusinessPartner senza riga nella vista",
+            "expected": "rv_amount iniziale come oggi quando KNKK non ha la riga",
+            "compare": "risultato del metodo di oggi con un cliente senza riga in KNKK"
+          }
+        ],
+        "check": "Test unitari con CL_CDS_TEST_ENVIRONMENT verdi; ATC Clean Core a 0 rilievi; confronto su S4Q tra credito libero di oggi e nuovo per cinque clienti campione",
+        "effortLowPd": 1,
+        "effortHighPd": 2,
+        "effortWhy": "un metodo di circa 20 righe, due viste lette (limite ed esposizione), la mappa dei campi e due test con test double; conversione di valuta se diverse",
+        "risks": [
+          "Le categorie di esposizione da sommare non sono ancora mappate su SKFOR e SSOBL: il risultato resta incompleto finché il passo 1 non le mappa",
+          "Il limite del segmento è in valuta diversa dall'area di controllo: serve conversione se le valute differiscono"
+        ],
+        "n": 2
+      },
+      {
+        "title": "Spostare nel package cloud, eseguire l'ATC con la variante Clean Core e trasportare",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE"
+        ],
+        "change": "La classe passa nel package ZNOVA_FI_CLOUD con language version ABAP for Cloud Development; si esegue l'ATC con la variante Clean Core e si trasporta con la wave.",
+        "check": "ATC con la variante Clean Core a 0 rilievi sulle classi nuove e sintassi in ABAP for Cloud Development senza errori",
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "un solo trasporto per la wave, nessuna riscrittura: lavoro di Basis e di sviluppo per package, language version e controllo ATC",
+        "risks": [
+          "Il package cloud non è ancora approvato (D-ABAP-CLOUD-TARGET): senza di esso l'ATC senza rilievi non prova il livello A"
+        ],
+        "n": 3
+      }
+    ],
+    "tests": [
+      "Test unitari della classe con CL_CDS_TEST_ENVIRONMENT sulla vista del limite",
+      "Confronto su S4Q del credito libero di oggi e di domani per un campione di clienti"
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a 0 rilievi",
+      "Sintassi in ABAP for Cloud Development senza errori",
+      "Test unitari verdi",
+      "Credito libero uguale a quello di oggi sul campione, o differenza spiegata dal Finance"
+    ],
+    "risks": [
+      {
+        "what": "SKFOR, SSOBL e SAUFT non sono elementi singoli ma categorie di esposizione (customizing non letto)",
+        "mitigation": "Passo 1 e, se non esiste, eccezione tempificata decisa in D-KNKK-CREDIT"
+      },
+      {
+        "what": "Il cliente non usa SAP Credit Management: le viste UKM sono vuote",
+        "mitigation": "Conferma del Finance prima di scrivere codice"
+      },
+      {
+        "what": "KNKK non alimentata: la classe di oggi può restituire valori vecchi, quindi il confronto con KNKK non prova nulla",
+        "mitigation": "Confronto del passo 2 contro SAP Credit Management (UKM_BP)"
+      }
+    ],
+    "openPoints": [
+      "Quale credit management è in uso: non verificato",
+      "Vista di esposizione: I_CreditExposureItem (rilasciata) letta; I_CreditExposureTotal, I_CreditManagementItem, I_BusinessPartnerCreditProfile e le classi CL_UKM_CREDITEXPOSURE_* non sono rilasciate",
+      "Conversione cliente → business partner e area di controllo → credit segment: configurazione non letta",
+      "Autorizzazioni della DCL della vista: non lette",
+      "KNKK in S/4HANA potrebbe non essere alimentata dalla gestione del credito (ipotesi, nota non letta): il confronto del passo 2 va fatto contro SAP Credit Management (transazione UKM_BP), non contro KNKK"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Cloudification Repository: I_CREDITMANAGEMENTACCOUNT rilasciata A (FIN-FSCM-CR)"
+      },
+      {
+        "kind": "NOTE",
+        "ref": "2270544"
+      }
+    ],
+    "effortLowPd": 1.5,
+    "effortHighPd": 3.25
+  },
+  "review": {
+    "answer": "TO_CONFIRM",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "2026-12-12",
+    "reason": "Il limite ha un successore rilasciato (I_CreditManagementAccount.CustomerCreditLimitAmount, C1 RELEASED) e la vista legge UKMBP_CMS_SGM, cioè SAP Credit Management, sul sistema; l'esposizione ha una vista rilasciata: I_CreditExposureItem (C1 RELEASED, ExposureAmount per CreditExposureCategory, DDLS I_CREDITEXPOSUREITEM r.29-44). Dipende solo da D-KNKK-CREDIT.",
+    "toVerify": "Vuoto reale: nessun elemento per SKFOR e SSOBL come importi singoli: sono categorie di esposizione (CreditExposureCategory, customizing UKMCOMM_TYPES non letto; I_CreditExposureCategory NOT_RELEASED); mappatura KUNNR → BusinessPartner e KKBER → CreditSegment (customizing non letto).",
+    "planVerdict": "piano corretto"
+  }
+}

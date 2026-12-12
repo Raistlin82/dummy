@@ -1,0 +1,81 @@
+[CL_SYSTEM_UUID section=main]
+13 match(es) for /METHODS|CLASS-METHODS/i:
+    41: 
+    42: *"* private components of class CL_SYSTEM_UUID
+    43: *"* do not include other source files here!!!
+>   44:     class-methods _CONVERT_SYSTEMUUID_C26X16
+    45:       importing
+    46:         !UUID_C26 type CSEQUENCE
+    47:       exporting
+    48:         !UUID_OK  type I
+    49:         !UUID_X16 type XSEQUENCE .
+>   50:     class-methods _CONVERT_SYSTEMUUID_X16C26
+    51:       importing
+    52:         !UUID_X16 type XSEQUENCE
+    53:       exporting
+    54:         !UUID_OK  type I
+    55:         !UUID_C26 type CSEQUENCE .
+>   56:     class-methods _CREATE_SYSTEMUUID_C26
+    57:       exporting
+    58:         !UUID_OK type I
+    59:         !UUID    type CSEQUENCE .
+>   60:     class-methods _CONVERT_SYSTEMUUID_C22X16
+    61:       importing
+    62:         !UUID_C22 type CSEQUENCE
+    63:       exporting
+--
+    65:         !UUID_X16 type XSEQUENCE
+    66:       raising
+    67:         CX_UUID_ERROR .
+>   68:     class-methods _CONVERT_SYSTEMUUID_C32C36
+    69:       importing
+    70:         !UUID_C32 type CSEQUENCE
+    71:       exporting
+--
+    73:         !UUID_C36 type CSEQUENCE
+    74:       raising
+    75:         CX_UUID_ERROR .
+>   76:     class-methods _CONVERT_SYSTEMUUID_C36X16
+    77:       importing
+    78:         !UUID_C36 type CSEQUENCE
+    79:       exporting
+--
+    81:         !UUID_X16 type XSEQUENCE
+    82:       raising
+    83:         CX_UUID_ERROR .
+>   84:     class-methods _CONVERT_SYSTEMUUID_X16C36
+    85:       importing
+    86:         !UUID_X16 type XSEQUENCE
+    87:       exporting
+--
+    89:         !UUID_C36 type CSEQUENCE
+    90:       raising
+    91:         CX_UUID_ERROR .
+>   92:     class-methods _CONVERT_SYSTEMUUID_X16C22
+    93:       importing
+    94:         !UUID_X16 type XSEQUENCE
+    95:       exporting
+    96:         !UUID_OK  type I
+    97:         !UUID_C22 type CSEQUENCE .
+>   98:     class-methods _CREATE_SYSTEMUUID_C22
+    99:       exporting
+   100:         !UUID_OK type I
+   101:         !UUID    type CSEQUENCE .
+>  102:     class-methods _CREATE_SYSTEMUUID_C32
+   103:       exporting
+   104:         !UUID_OK type I
+   105:         !UUID    type CSEQUENCE .
+>  106:     class-methods _CREATE_RANDOMUUID_X16
+   107:       exporting
+   108:         !UUID_OK type I
+   109:         !UUID    type XSEQUENCE .
+>  110:     class-methods _CREATE_RFC4122UUID_X16
+   111:       importing
+   112:         !VERSION type I
+   113:       exporting
+   114:         !UUID_OK type I
+   115:         !UUID    type XSEQUENCE .
+>  116:     class-methods _CREATE_SYSTEMUUID_X16
+   117:       exporting
+   118:         !UUID_OK type I
+   119:         !UUID    type XSEQUENCE .

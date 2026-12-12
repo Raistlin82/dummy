@@ -1,0 +1,1201 @@
+unmanaged implementation in class cl_mm_pur_po_bil_purchaseorder unique; //cl_mm_pur_po_bil
+strict ( 2 );
+with privileged mode disabling NoCheckWhenPrivileged; //Donotcheck
+
+define authorization context NoCheckWhenPrivileged    //Donotcheck
+{
+
+  // Primary AOs
+  'M_BEST_EKO';
+  'M_BEST_EKG';
+  'M_BEST_BSA';
+  'M_BEST_WRK';
+
+  // Secondary AOs
+  'M_RAHM_BSA';
+  'M_RAHM_EKG';
+  'M_RAHM_EKO';
+  'M_RAHM_WRK';
+
+  'M_BANF_BSA';
+  'M_BANF_EKG';
+  'M_BANF_EKO';
+  'M_BANF_WRK';
+
+  'M_EINF_EKG';
+  'M_EINF_EKO';
+  'M_EINF_WRK';
+
+  'M_QTN_BSA';
+  'M_QTN_EKG';
+  'M_QTN_EKO';
+
+  'M_SES_EKG';
+  'M_SES_EKO';
+
+  //-- need to recheck - ATC error occurs when deleted
+  'M_MATE_MAN';
+  'M_MATE_STA';
+  'M_MATE_WRK';
+  //--
+
+  'F_LFA1_GEN';
+  'F_LFA1_GRP';
+  'B_BUP_DCPD';
+}
+
+define own authorization context // Check
+{
+  // Primary AOs
+  'M_BEST_EKO';
+  'M_BEST_EKG';
+  'M_BEST_BSA';
+  'M_BEST_WRK';
+
+  // Secondary AOs
+  'M_RAHM_BSA';
+  'M_RAHM_EKG';
+  'M_RAHM_EKO';
+  'M_RAHM_WRK';
+
+  'M_BANF_BSA';
+  'M_BANF_EKG';
+  'M_BANF_EKO';
+  'M_BANF_WRK';
+
+  'M_EINF_EKG';
+  'M_EINF_EKO';
+  'M_EINF_WRK';
+
+  'M_QTN_BSA';
+  'M_QTN_EKG';
+  'M_QTN_EKO';
+
+  'M_SES_EKG';
+  'M_SES_EKO';
+
+  //-- need to recheck - ATC error occurs when deleted
+  'M_MATE_MAN';
+  'M_MATE_STA';
+  'M_MATE_WRK';
+  //--
+
+  'F_LFA1_GEN';
+  'F_LFA1_GRP';
+
+  // DPP relevant AOs
+  'F_LFA1_BEK';
+  'B_BUP_PCPT'; //Do not add to SU22 in PAAS API; DPP related AO
+  'B_BUP_DCPD';
+
+}
+
+define authorization context NoCheckWhenReadingOrModifying
+for disable ( modify, read )
+{
+
+  // Disable AOs
+  'C_PSCVP_DB';
+  'CRM_ORD_PR';
+  'CRM_SEO';
+  'CRMS4_SLSO';
+  'F_FUNDSRES';
+  'T_ADMIN';
+  'C_DRAD_OBJ';
+
+  //-- need to recheck - ATC error occurs when deleted
+  'M_MATE_MAN';
+  'M_MATE_STA';
+  'M_MATE_WRK';
+
+  'A_S_ANLKL';
+  'A_S_GSBER';
+  'A_S_KOSTL';
+  'A_S_MD';
+  'A_S_WERK';
+  'RSMTEAM';
+  'B_BUP_DCPD';
+
+  'CPE_SETTIN';
+  //--
+}
+
+define behavior for R_PurchaseOrderTP alias PurchaseOrder
+lock master
+late numbering
+etag master LastChangeDateTime
+authorization master ( global )
+{
+  create ( precheck );
+  update ( features : instance, precheck );
+  delete ( features : instance );
+
+  // Supported funtions
+  function GetOutputBinaryData  result [1] D_PurOrdGetOutputBinaryDataR;
+
+  // Mapping for internal API structure
+  mapping for mepoheader control mepoheaderx corresponding
+    {
+      PurchaseOrder                  = ebeln;
+      PurchaseOrderType              = bsart;
+      PurchaseOrderSubType           = bsakz;
+      PurchaseOrderDate              = bedat;
+      CompanyCode                    = bukrs;
+      PurchaseOrderDeletionCode      = loekz;
+      PurchasingProcessingStatus     = procstat;
+      PurchasingDocumentOrigin       = statu;
+      PurchasingDocumentProcessCode  = process_indicator;
+      CreationDate                   = aedat;
+      CreatedByUser                  = ernam;
+      Supplier                       = lifnr;
+      Language                       = spras;
+      PaymentTerms                   = zterm;
+      CashDiscount1Days              = zbd1t;
+      CashDiscount2Days              = zbd2t;
+      NetPaymentDays                 = zbd3t;
+      CashDiscount1Percent           = zbd1p;
+      CashDiscount2Percent           = zbd2p;
+      PurchasingOrganization         = ekorg;
+      PurchasingGroup                = ekgrp;
+      DocumentCurrency               = waers;
+      ExchangeRate                   = wkurs;
+      ValidityStartDate              = kdatb;
+      ValidityEndDate                = kdate;
+      SupplierQuotationExternalID    = angnr;
+      SupplierRespSalesPersonName    = verkf;
+      SupplierPhoneNumber            = telf1;
+      SupplyingSupplier              = llief;
+      SupplyingPlant                 = reswk;
+      IncotermsVersion               = incov;
+      IncotermsClassification        = inco1;
+      IncotermsLocation1             = inco2_l;
+      IncotermsLocation2             = inco3_l;
+      InvoicingParty                 = lifre;
+      ReleaseIsNotCompleted          = frgrl;
+      PurchasingCompletenessStatus   = memory;
+      ManualSupplierAddressID        = adrnr;
+      CorrespncExternalReference     = ihrez;
+      CorrespncInternalReference     = unsez;
+      ExchangeRateIsFixed            = kufix;
+      PurgAggrgdProdCmplncSuplrSts   = total_status_pcs;
+      PurgAggrgdProdMarketabilitySts = total_status_pma;
+      PurgProdCmplncTotDngrsGoodsSts = total_status_dg;
+      PurgAggrgdSftyDataSheetStatus  = total_status_sds;
+      // Newly added mapping fields
+      LastChangeDateTime             = LASTCHANGEDATETIME;
+      PurgReleaseSequenceStatus      = FRGZU;
+      ReleaseCode                    = FRGKE;
+      PurchasingReleaseStrategy      = FRGSX;
+      PurgReasonForDocCancellation   = ABSGR;
+      Customer                       = KUNNR;
+      PurchaseContract               = KONNR;
+      QuotationSubmissionDate        = IHRAN;
+      ItemNumberIntervalForSubItems  = UPINC;
+      DownPaymentType                = DPTYP;
+      DownPaymentPercentageOfTotAmt  = DPPCT;
+      DownPaymentAmount              = DPAMT;
+      DownPaymentDueDate             = DPDAT;
+      IncotermsTransferLocation      = INCO2;
+      IsIntrastatReportingRelevant   = INTRA_REL;
+      IsIntrastatReportingExcluded   = INTRA_EXCL;
+      PricingDocument                = KNUMV;
+      PricingProcedure               = KALSM;
+      TaxReturnCountry               = LANDS;
+      VATRegistrationCountry         = STCEG_L;
+    }
+
+  // Statical field control
+  field ( readonly : update ) PurchaseOrder;
+  field ( mandatory ) PurchaseOrderType;
+  field ( mandatory ) Supplier;
+  field ( readonly ) ManualSupplierAddressID;
+
+  field ( readonly ) PurchaseOrderDeletionCode;
+  field ( readonly ) PurchaseOrderSubtype;
+  field ( readonly ) PurchasingDocumentOrigin;
+  field ( readonly ) PurchasingProcessingStatus;
+
+  field ( readonly ) CreatedByUser;
+  field ( readonly ) CreationDate;
+  field ( readonly ) LastChangeDateTime;
+
+  // field ( readonly ) IsEndOfPurposeBlocked;
+  field ( readonly ) ReleaseIsNotCompleted;
+
+  field ( readonly ) PurgAggrgdProdCmplncSuplrSts;
+  field ( readonly ) PurgAggrgdProdMarketabilitySts;
+  field ( readonly ) PurgProdCmplncTotDngrsGoodsSts;
+  field ( readonly ) PurgAggrgdSftyDataSheetStatus;
+
+  // associtiations
+  association _PurchaseOrderItem { create (precheck); }
+  association _PurchaseOrderNote { create (precheck); }
+  association _SupplierAddress { create; }
+  association _PurchaseOrderPartner { }
+
+  // events
+  event Created;
+  event Changed;
+  event Approved;
+  event ApprovalRejected;
+  event ItemCreated   parameter D_PurchaseOrderItemCreated;
+  event ItemChanged   parameter D_PurchaseOrderItemChanged;
+  event ItemDeleted   parameter D_PurchaseOrderItemDeleted;
+  event ItemBlocked   parameter D_PurchaseOrderItemBlocked;
+  event ItemUnblocked parameter D_PurchaseOrderItemUnblocked;
+
+}
+
+define behavior for R_PurchaseOrderItemTP alias PurchaseOrderItem
+late numbering
+lock dependent by _PurchaseOrder
+etag dependent by _PurchaseOrder
+authorization dependent by _PurchaseOrder
+{
+  //create;
+  update ( features : instance, precheck );
+  delete ( features : instance );
+
+  // Mapping for internal API structure
+  mapping for mepoitem control mepoitemx corresponding
+    {
+      PurchaseOrder                  = ebeln;
+      PurchaseOrderItem              = ebelp;
+      PurchaseOrderCategory          = bstyp;
+      PurchasingDocumentDeletionCode = loekz;
+      PurchaseOrderItemText          = txz01;
+      Plant                          = werks;
+      StorageLocation                = lgort;
+      MaterialGroup                  = matkl;
+      PurchasingInfoRecord           = infnr;
+      SupplierMaterialNumber         = idnlf;
+      OrderQuantity                  = menge;
+      PurchaseOrderQuantityUnit      = meins;
+      OrderPriceUnit                 = bprme;
+      OrderPriceUnitToOrderUnitNmrtr = bpumz;
+      OrdPriceUnitToOrderUnitDnmntr  = bpumn;
+      DocumentCurrency               = waers;
+      NetPriceAmount                 = netpr;
+      NetPriceQuantity               = peinh;
+      IsToBeAcceptedAtOrigin         = weora;
+      TaxCode                        = mwskz;
+      PriceIsToBePrinted             = prsdr;
+      OverdelivTolrtdLmtRatioInPct   = uebto;
+      UnlimitedOverdeliveryIsAllowed = uebtk;
+      UnderdelivTolrtdLmtRatioInPct  = untto;
+      ValuationType                  = bwtar;
+      IsCompletelyDelivered          = elikz;
+      IsFinallyInvoiced              = erekz;
+      PurchaseOrderItemCategory      = pstyp;
+      AccountAssignmentCategory      = knttp;
+      MultipleAcctAssgmtDistribution = vrtkz;
+      PartialInvoiceDistribution     = twrkz;
+      GoodsReceiptIsExpected         = wepos;
+      GoodsReceiptIsNonValuated      = weunb;
+      InvoiceIsExpected              = repos;
+      InvoiceIsGoodsReceiptBased     = webre;
+      PurchaseContract               = konnr;
+      PurchaseContractItem           = ktpnr;
+      Customer                       = kunnr;
+      ItemNetWeight                  = ntgew;
+      ItemWeightUnit                 = gewei;
+      TaxJurisdiction                = txjcd;
+      PricingDateControl             = meprf;
+      ItemVolume                     = volum;
+      ItemVolumeUnit                 = voleh;
+      SupplierConfirmationControlKey = bstae;
+      IncotermsClassification        = inco1;
+      IncotermsTransferLocation      = inco2;
+      EvaldRcptSettlmtIsAllowed      = xersy;
+      PurchaseRequisition            = banfn;
+      PurchaseRequisitionItem        = bnfpo;
+      IsReturnsItem                  = retpo;
+      RequisitionerName              = afnam;
+      ServicePackage                 = packno;
+      EarmarkedFundsDocument         = kblnr;
+      EarmarkedFundsDocumentItem     = kblpos;
+      IncotermsLocation1             = inco2_l;
+      IncotermsLocation2             = inco3_l;
+      Material                       = matnr;
+      InternationalArticleNumber     = ean11;
+      ManufacturerMaterial           = ematn;
+      ServicePerformer               = serviceperformer;
+      ProductTypeCode                = producttype;
+      ExpectedOverallLimitAmount     = expected_value;
+      OverallLimitAmount             = limit_amount;
+      ManualDeliveryAddressID        = adrnr;
+      ReferenceDeliveryAddressID     = adrn2;
+      Subcontractor                  = emlif;
+      SupplierIsSubcontractor        = lblkz;
+      PurContractForOverallLimit     = contract_for_limit;
+      PurContractItemForOverallLimit = contract_item_for_limit;
+      DownPaymentType                = dptyp;
+      DownPaymentPercentageOfTotAmt  = dppct;
+      DownPaymentAmount              = dpamt;
+      DownPaymentDueDate             = dpdat;
+      BR_MaterialUsage               = j_1bmatuse;
+      BR_MaterialOrigin              = j_1bmatorg;
+      BR_CFOPCategory                = j_1bindust;
+      BR_IsProducedInHouse           = j_1bownpro;
+      ConsumptionTaxCtrlCode         = j_1bnbm;
+      TaxCountry                     = tax_country;
+      TaxDeterminationDate           = txdat;
+      PurgProdCmplncSupplierStatus   = status_pcs;
+      PurgProductMarketabilityStatus = status_pma;
+      PurgProdCmplncDngrsGoodsStatus = status_dg;
+      PurgSafetyDataSheetStatus      = status_sds;
+      PurchasingInfoRecordUpdateCode = spinf;
+      PurgConfigurableItemNumber     = exlin;
+      PurgDocAggrgdSubitemCategory   = upvor;
+      PurgExternalSortNumber         = exsnr;
+      //PurgExternalHierarchyCategory = ehtyp;
+      // Newly added Item Fields
+
+      Batch                          = CHARG;
+      PurchasingItemIsFreeOfCharge   = UMSON;
+      MaterialType                   = MTART;
+      SupplierSubrange               = LTSNR;
+      ManufacturerPartNmbr           = MFRPN;
+      Manufacturer                   = MFRNR;
+      CompanyCode                    = BUKRS;
+      CrossPlantConfigurableProduct  = SATNR;
+      ArticleCategory                = ATTYP;
+      PlndOrderReplnmtElmntType      = KANBA;
+      ProductPurchasePointsQtyUnit   = PUNEI;
+      ProductPurchasePointsQty       = ANZPU;
+      OrderItemQtyToBaseQtyNmrtr     = UMREZ;
+      OrderItemQtyToBaseQtyDnmntr    = UMREN;
+      IsOrderAcknRqd                 = KZABS;
+      RequirementTracking            = BEDNR;
+      SupplierQuotation              = ANFNR;
+      SupplierQuotationItem          = ANFPS;
+      PlannedDeliveryDurationInDays  = PLIFZ;
+      GoodsReceiptDurationInDays     = WEBAZ;
+      PartialDeliveryIsAllowed       = KZTLF;
+      ConsumptionPosting             = KZVBR;
+      BaseUnit                       = LMEIN;
+      ProfitCenter                   = KO_PRCTR;
+      IsStatisticalItem              = STAPO;
+      PurchasingParentItem           = UEBPO;
+      GoodsReceiptLatestCreationDate = LEWED;
+      PurchasingOrderReason          = BSGRU;
+      PriorSupplier                  = KOLIF;
+      IntrastatServiceCode           = ISVCO;
+      CommodityCode                  = STAWN;
+      MaterialFreightGroup           = MFRGR;
+      DiscountInKindEligibility      = NRFHG;
+      PurgItemIsBlockedForDelivery   = NOVET;
+      PurgDocOrderAcknNumber         = LABNR;
+      NetAmount                      = NETWR;
+      GrossAmount                    = BRTWR;
+      EffectiveAmount                = EFFWR;
+      Subtotal1Amount                = KZWI1;
+      Subtotal2Amount                = KZWI2;
+      Subtotal3Amount                = KZWI3;
+      Subtotal4Amount                = KZWI4;
+      Subtotal5Amount                = KZWI5;
+      Subtotal6Amount                = KZWI6;
+      ShippingInstruction            = EVERS;
+      NonDeductibleInputTaxAmount    = NAVNW;
+      StockType                      = INSMK;
+      ValuationCategory              = BWTTY;
+      ItemIsRejectedBySupplier       = ABSKZ;
+      PurgDocPriceDate               = PRDAT;
+      InventorySpecialStockType      = SOBKZ;
+      DeliveryDocumentType           = LFRET;
+      IssuingStorageLocation         = RESLO;
+      AllocationTable                = ABELN;
+      AllocationTableItem            = ABELP;
+      RetailPromotion                = AKTNR;
+      PurgDocSubitemCategory         = UPTYP;
+      RequirementSegment             = SGT_RCAT;
+      Fund                           = GEBER;
+      BudgetPeriod                   = BUDGET_PD;
+      FundsCenter                    = FISTL;
+      CommitmentItemShortID          = FIPOS;
+      FunctionalArea                 = FKBER;
+      GrantID                        = GRANT_NBR;
+      CostCenter                     = KOSTL;
+      GLAccount                      = SAKTO;
+      WBSElementInternalID           = PS_PSP_PNR;
+      //BR_NCM = J_1BNBM;
+      ProductSeasonYear              = FSH_SEASON_YEAR;
+      ProductSeason                  = FSH_SEASON;
+      ProductCollection              = FSH_COLLECTION;
+      ProductTheme                   = FSH_THEME;
+      SeasonCompletenessStatus       = RFM_SCC_INDICATOR;
+      ShippingGroupRule              = RFM_PSST_RULE;
+      ShippingGroupNumber            = RFM_PSST_GROUP;
+      ProductCharacteristic1         = WRF_CHARSTC1;
+      ProductCharacteristic2         = WRF_CHARSTC2;
+      ProductCharacteristic3         = WRF_CHARSTC3;
+      DiversionStatus                = RFM_DIVERSION;
+      ReferenceDocumentNumber        = RFM_REF_DOC;
+      ReferenceDocumentItem          = RFM_REF_ITEM;
+      PurchaseOrderReferenceType     = RFM_REF_ACTION;
+      ItemHasValueAddedService       = FSH_VAS_REL;
+      ValAddedSrvcParentItmNumber    = FSH_VAS_PRNT_ID;
+      StockSegment                   = SGT_SCAT;
+      ItemGrossWeight                = BRGEW;
+      InvoicingPlan                  = fplnr;
+      RefDocSchdLnNmbrForTrcblyInPO  = RFM_REF_SLITEM;
+    }
+
+
+  // Statical field control
+  field ( readonly : update ) PurchaseOrder;
+  field ( readonly : update ) PurchaseOrderItem;
+  field ( mandatory ) Plant;
+
+  //field ( readonly ) DocumentCurrency;
+  field ( features : instance ) DocumentCurrency;
+
+  field ( features : instance ) PurgConfigurableItemNumber;
+  field ( features : instance ) PurgDocAggrgdSubitemCategory;
+  field ( features : instance ) PurgDocSubitemCategory;
+  field ( features : instance ) PurgExternalSortNumber;
+  field ( features : instance ) PurchasingParentItem;
+
+  field ( readonly ) PurchasingDocumentDeletionCode;
+  field ( readonly ) ManualDeliveryAddressID;
+
+  //field ( readonly ) PurgDocSubitemCategory;
+  //field ( readonly ) PurgExternalSortNumber;
+  //field ( readonly ) PurgConfigurableItemNumber;
+  //field ( readonly ) PurchasingParentItem;
+  //field ( readonly ) PurgDocAggrgdSubitemCategory;
+
+  field ( readonly ) PurgProdCmplncSupplierStatus;
+  field ( readonly ) PurgProductMarketabilityStatus;
+  field ( readonly ) PurgProdCmplncDngrsGoodsStatus;
+  field ( readonly ) PurgSafetyDataSheetStatus;
+
+  association _PurchaseOrderItemNote { create (precheck); }
+  association _PurchaseOrderScheduleLineTP { create; }
+  association _DeliveryAddress { create; }
+  association _PurOrdAccountAssignment { create; }
+  association _PurOrdPricingElement { create; }
+  association _PurchaseOrderInvoicingPlan { create (precheck); }
+  association _PurchaseOrderItemReturn abbreviation ItemReturn { create; }
+  association _PurchaseOrder { }
+  association _POItemValueAddedService { create; }
+}
+
+define behavior for R_POSubcontractingComponentTP alias SubcontractingComponent
+late numbering
+lock dependent by _PurchaseOrder
+etag dependent by _PurchaseOrder
+authorization dependent by _PurchaseOrder
+{
+  // create;
+  update;
+
+  field ( readonly : update ) PurchaseOrder;
+  field ( readonly : update ) PurchaseOrderItem;
+  field ( readonly : update ) ScheduleLine;
+  field ( readonly : update ) ReservationItem;
+  field ( readonly : update ) RecordType;
+  field ( readonly ) BOMItemDescription;
+  field ( readonly ) RequiredQuantity;
+  field ( readonly : update ) BaseUnit;
+  field ( readonly ) WithdrawnQuantity;
+  field ( readonly ) Batch;
+  mapping for porder_component control porder_componentx corresponding
+    {
+      Material                       = matnr;
+      RequiredQuantity               = bdmng;
+      BaseUnit                       = lagme;
+      RequirementDate                = bdter;
+      QuantityInEntryUnit            = erfmg;
+      EntryUnit                      = erfme;
+      WithdrawnQuantity              = enmng;
+      Plant                          = werks;
+      Batch                          = charg;
+      PurchaseOrderItem              = ebelp;
+      ScheduleLine                   = etenr;
+      ReservationItem                = rspos;
+      Reservation                    = rsnum;
+      // Newly added mapping fields
+      //IsMaterialProvision = BEIKZ; deprecated
+      MaterialProvisionType          = BEIKZ;
+      MaterialRevisionLevel          = REVLV;
+      MaterialCompIsVariableSized    = rohps;
+      MaterialComponentIsPhantomItem = dumps;
+      VariableSizeItemQuantity       = roanz;
+      VariableSizeItemUnit           = ROAME;
+      VariableSizeComponentQuantity  = ROMNG;
+      UnitOfMeasureForSize1To3       = ROMEI;
+      Size1                          = ROMS1;
+      Size2                          = ROMS2;
+      Size3                          = ROMS3;
+      LatestRequirementDate          = sbter;
+      OrderLevelValue                = aufst;
+      BillOfMaterialItemNumber       = posnr;
+      BOMItemCategory                = postp;
+      //    IsBulkMaterialComponent = SGTPS;
+      InventorySpecialStockType      = sobkz;
+      QuantityIsFixed                = fmeng;
+      ComponentScrapInPercent        = KMPAS;
+      QuantityDistributionKey        = verti;
+      FormulaKey                     = RFORM;
+      StorageLocation                = LGPRO;
+      ProductionSupplyArea           = PRVBE;
+      ChangeNumber                   = aennr;
+      RequirementSegment             = sgt_rcat;
+    }
+
+  mapping for mdpm_x corresponding
+    {
+      ScheduleLine                   = etenr;
+      PurchaseOrder                  = ebeln;
+      PurchaseOrderItem              = ebelp;
+      ReservationItem                = rspos;
+      RecordType                     = rsart;
+      Material                       = matnr;
+      Plant                          = werks;
+      BaseUnit                       = lagme;
+      Batch                          = charg;
+      RequiredQuantity               = bdmng;
+      RequirementDate                = bdter;
+      QuantityInEntryUnit            = erfmg;
+      EntryUnit                      = erfme;
+      WithdrawnQuantity              = enmng;
+      Reservation                    = rsnum;
+      // Newly added mapping fields
+      //IsMaterialProvision = BEIKZ; deprecated
+      MaterialProvisionType          = BEIKZ;
+      MaterialQtyToBaseQtyNmrtr      = UMREZ;
+      MaterialRevisionLevel          = REVLV;
+      MaterialCompIsVariableSized    = rohps;
+      MaterialComponentIsPhantomItem = dumps;
+      ReservationIsFinallyIssued     = kzear;
+      VariableSizeItemQuantity       = roanz;
+      VariableSizeItemUnit           = ROAME;
+      VariableSizeComponentQuantity  = ROMNG;
+      UnitOfMeasureForSize1To3       = ROMEI;
+      Size1                          = ROMS1;
+      Size2                          = ROMS2;
+      Size3                          = ROMS3;
+      LatestRequirementDate          = sbter;
+      OrderLevelValue                = aufst;
+      OrderPathValue                 = BAUWG;
+      BillOfMaterialItemNumber       = posnr;
+      BOMItemCategory                = postp;
+      IsBulkMaterialComponent        = SGTPS;
+      AccountAssignmentCategory      = knttp;
+      InventorySpecialStockType      = sobkz;
+      ConsumptionPosting             = kzvbr;
+      InventorySpecialStockValnType  = kzbws;
+      DebitCreditCode                = shkzg;
+      QuantityIsFixed                = fmeng;
+      ComponentScrapInPercent        = KMPAS;
+      OperationScrapInPercent        = AVOAS;
+      IsNetScrap                     = AVONT;
+      LeadTimeOffset                 = NLFZT;
+      QuantityDistributionKey        = verti;
+      FormulaKey                     = RFORM;
+      StorageLocation                = LGPRO;
+      ProductionSupplyArea           = PRVBE;
+      ChangeNumber                   = aennr;
+    }
+
+  association _PurchaseOrder abbreviation PURCHASEORDER { }
+  association _PurchaseOrderItem abbreviation POItem { }
+  association _ScheduleLine { }
+}
+
+define behavior for R_PurchaseOrderItemNoteTP alias PurchaseOrderItemNote
+//implementation in class cl_mm_pur_po_bil_item_notes unique
+late numbering
+lock dependent by _PurchaseOrder
+etag dependent by _PurchaseOrder
+authorization dependent by _PurchaseOrder
+{
+  //create;
+
+  field ( readonly : update ) PurchaseOrder;
+  field ( readonly : update ) PurchaseOrderItem;
+  field ( readonly : update ) TextObjectType;
+  field ( readonly : update ) Language;
+
+  association _PurchaseOrderItem { }
+  association _PurchaseOrder abbreviation PURCHASEORDER { }
+}
+
+define behavior for R_PurchaseOrderScheduleLineTP alias ScheduleLine
+//implementation in class cl_mm_pur_po_bil_scheduleline unique
+late numbering
+lock dependent by _PurchaseOrder
+etag dependent by _PurchaseOrder
+authorization dependent by _PurchaseOrder
+{
+  //create;
+  update;
+  mapping for meposchedule control meposchedulex corresponding
+    {
+      PurchaseOrder              = ebeln;
+      PurchaseOrderItem          = ebelp;
+      ScheduleLine               = etenr;
+      DelivDateCategory          = lpein;
+      ScheduleLineDeliveryDate   = eindt;
+      ScheduleLineOrderQuantity  = menge;
+      ScheduleLineDeliveryTime   = uzeit;
+      SchedLineStscDeliveryDate  = slfdt;
+      PurchaseRequisition        = banfn;
+      PurchaseRequisitionItem    = bnfpo;
+      PerformancePeriodStartDate = startdate;
+      PerformancePeriodEndDate   = enddate;
+      Batch                      = charg;
+      BatchBySupplier            = licha;
+      //GeographicalRoute = geo_route;
+      // Newly added mapping fields
+      ScheduleLineOrderDate      = bedat;
+      ProductAvailabilityDate    = mbdat;
+      LoadingDate                = lddat;
+      LoadingTime                = lduhr;
+      TransportationPlanningDate = tddat;
+      TransportationPlanningTime = tduhr;
+      GoodsIssueDate             = wadat;
+      GoodsIssueTime             = wauhr;
+      RouteSchedule              = aulwe;
+      ProductAvailabilityTime    = mbuhr;
+    }
+
+
+  field ( readonly : update ) PurchaseOrder;
+  field ( readonly : update ) PurchaseOrderItem;
+  field ( readonly : update ) ScheduleLine;
+  field ( readonly ) PurchaseOrderQuantityUnit;
+
+  association _PurchaseOrderItem { }
+  association _PurchaseOrder abbreviation PURCHASEORDER { }
+  association _SubcontractingComponent { create; }
+}
+
+define behavior for R_PurchaseOrderItemReturnTP alias PurchaseOrderItemReturn
+
+late numbering
+lock dependent by _PurchaseOrder
+etag dependent by _PurchaseOrder
+authorization dependent by _PurchaseOrder
+{
+  update;
+
+  field ( readonly : update ) PurchaseOrder;
+  field ( readonly : update ) PurchaseOrderItem;
+  mapping for porder_return control porder_returnx corresponding
+ {
+   PurchaseOrder                  = ebeln;
+   PurchaseOrderItem              = ebelp;
+   SupplierRetMatlAuthzn          = rma_vendor;
+//   ReturnReason                   = bsgru;
+   ReturnsFollowUpActivity        = fu_code;
+//   ReturnsRefundRjcnReason        = abgru;
+   ReplacementMaterialIsRequested = replace_request;
+ }
+  association _PurchaseOrderItem { }
+  association _PurchaseOrder abbreviation PURCHASEORDER { }
+  association _PurOrdItmRetProcNxtPlant { create; }
+}
+
+define behavior for R_PurOrdItmRetProcNxtPlantTP alias ItemReturnNextPlant
+
+late numbering
+lock dependent by _PurchaseOrder
+etag dependent by _PurchaseOrder
+authorization dependent by _PurchaseOrder
+{
+  update;delete;
+
+
+  field ( readonly : update ) PurchaseOrder;
+  field ( readonly : update ) PurchaseOrderItem;
+  field ( readonly : update ) NumberOfNextPlants;
+  mapping for mmpur_s_po_next_plant control mmpur_s_po_next_plantx corresponding
+ {
+   PurchaseOrder                  = ebeln;
+   PurchaseOrderItem              = ebelp;
+   NumberOfNextPlants             = counter;
+   NextPlantForFollowUpActivity   = next_plant;
+   ReturnsTransshipmentPlant      = TRANSSHIPMENT;
+ }
+  association _PurchaseOrderItemReturn { }
+  association _PurchaseOrder abbreviation PURCHASEORDER { }
+}
+
+
+define behavior for R_PurOrdItemDeliveryAddressTP alias DeliveryAddress
+//implementation in class cl_mm_pur_po_bil_deliveryaddr unique
+late numbering
+lock dependent by _PurchaseOrder
+etag dependent by _PurchaseOrder
+authorization dependent by _PurchaseOrder
+{
+  // create;
+  update;
+
+  field ( readonly : update ) DeliveryAddressID;
+  field ( readonly : update ) PurchaseOrder;
+  field ( readonly : update ) PurchaseOrderItem;
+  mapping for mepoaddressdata control mepoaddressdatax corresponding
+    {
+      DeliveryAddressID            = addrnumber;
+      //AddressID = address_id;
+      CorrespondenceLanguage       = langu;
+      CityName                     = city1;
+      DistrictName                 = city2;
+      PostalCode                   = post_code1;
+      CompanyPostalCode            = post_code3;
+      StreetName                   = street;
+      StreetPrefixName1            = str_suppl1;
+      StreetPrefixName2            = str_suppl2;
+      HouseNumber                  = house_num1;
+      HouseNumberSupplementText    = house_num2;
+      Building                     = Building;
+      Floor                        = Floor;
+      RoomNumber                   = RoomNumber;
+      Country                      = country;
+      Region                       = region;
+      TaxJurisdiction              = taxjurcode;
+      TransportZone                = transpzone;
+      POBox                        = po_box;
+      //POBoxIsWithoutNumber = po_box_num;
+      POBoxPostalCode              = post_code2;
+      POBoxDeviatingCityName       = po_box_loc;
+      //POBoxDeviatingRegion = po_box_reg;
+      //POBoxDeviatingCountry = po_box_cty;
+      //POBoxLobbyName = po_box_lobby;
+      CareOfName                   = name_co;
+      //DeliveryServiceTypeCode = deli_serv_type;
+      //DeliveryServiceNumber = deli_serv_number;
+      AddressTimeZone              = time_zone;
+      FormOfAddress                = title;
+      EmailAddress                 = E_MAIL;
+      InternationalPhoneNumber     = TEL_NUMBER;
+      //PhoneAreaCodeSubscriberNumber = TEL_NUMBER;
+      InternationalFaxNumber       = FAX_NUMBER;
+      //FaxExtensionNumber = FAX_EXTENS;
+      //Newly added mapping fields
+      //    AddresseeFullName = name1;
+      StreetSuffixName2            = LOCATION;
+      PrfrdCommMediumType          = DEFLT_COMM;
+      //    StorageLocation = StorageLocation;
+      //    Plant = Plant;
+      OrganizationName1            = name1;
+      OrganizationName2            = name2;
+      OrganizationName3            = name3;
+      OrganizationName4            = name4;
+      AddressSearchTerm1           = sort1;
+      AddressSearchTerm2           = sort2;
+      RegionalStructureCheckStatus = CHCKSTATUS;
+    }
+
+
+  association _PurchaseOrderItem { }
+  association _PurchaseOrder abbreviation PURCHASEORDER { }
+}
+
+define behavior for R_PurOrdAccountAssignmentTP alias AccountAssignment
+//implementation in class cl_mm_pur_po_bil_accountassign unique
+late numbering
+lock dependent by _PurchaseOrder
+etag dependent by _PurchaseOrder
+authorization dependent by _PurchaseOrder
+{
+  // create;
+  update;
+
+  field ( readonly : update ) PurchaseOrder;
+  field ( readonly : update ) PurchaseOrderItem;
+  field ( readonly : update ) AccountAssignmentNumber;
+  field ( readonly ) IsDeleted;
+
+  //field ( readonly ) DocumentCurrency;
+  //field ( features : instance ) DocumentCurrency;
+  mapping for exkn control mepoaccounting_datax corresponding
+    {
+      WBSElementInternalID           = ps_psp_pnr;
+      WBSElementExternalID           = psp_pnr;
+      AccountAssignmentNumber        = zexkn;
+      IsDeleted                      = loekz;
+      Quantity                       = menge;
+      MultipleAcctAssgmtDistrPercent = vproz;
+      PurgDocNetAmount               = netwr;
+      GLAccount                      = sakto;
+      BusinessArea                   = gsber;
+      CostCenter                     = kostl;
+      SalesOrder                     = vbeln;
+      SalesOrderItem                 = vbelp;
+      SalesOrderScheduleLine         = veten;
+      MasterFixedAsset               = anln1;
+      FixedAsset                     = anln2;
+      GoodsRecipientName             = wempf;
+      UnloadingPointName             = ablad;
+      ControllingArea                = kokrs;
+      CostObject                     = kstrg;
+      OrderID                        = aufnr;
+      ProfitCenter                   = prctr;
+      ProjectNetwork                 = nplnr;
+      NetworkActivity                = vornr;
+      //RealEstateObject = imkey;
+      PartnerAccountNumber           = vptnr;
+      //CommitmentItem = fipos;
+      JointVentureRecoveryCode       = recid;
+      FundsCenter                    = fistl;
+      Fund                           = geber;
+      FunctionalArea                 = fkber;
+      SettlementReferenceDate        = dabrz;
+      TaxCode                        = mwskz;
+      TaxJurisdiction                = txjcd;
+      CostCtrActivityType            = lstar;
+      BusinessProcess                = prznr;
+      EarmarkedFundsDocument         = kblnr;
+      GrantID                        = grant_nbr;
+      BudgetPeriod                   = budget_pd;
+    }
+
+
+  // Associations
+  association _PurchaseOrderItem { }
+  association _PurchaseOrder abbreviation PURCHASEORDER { }
+}
+
+define behavior for R_PurOrderItemPricingElementTP alias PricingElement
+//implementation in class cl_mm_pur_po_bil_pricing_elmnt unique
+late numbering
+lock dependent by _PurchaseOrder
+etag dependent by _PurchaseOrder
+authorization dependent by _PurchaseOrder
+{
+  // create;
+  update ( features : instance );
+
+  //  Static field control
+  field ( readonly : update ) PurchaseOrder;
+  field ( readonly : update ) PurchaseOrderItem;
+  field ( readonly : update ) PricingDocument;
+  field ( readonly : update ) PricingDocumentItem;
+  field ( readonly : update ) PricingProcedureStep;
+  field ( readonly : update ) PricingProcedureCounter;
+  field ( readonly ) PriceDetnExchangeRate;
+
+  //field ( readonly ) TransactionCurrency;
+  field ( features : instance ) TransactionCurrency;
+
+  field ( readonly ) ConditionApplication;
+  field ( readonly ) PriceConditionDeterminationDte;
+  field ( readonly ) ConditionCalculationType;
+  field ( readonly ) ConditionBaseValue;
+  field ( readonly ) ConditionCategory;
+  field ( readonly ) ConditionIsForStatistics;
+  field ( readonly ) PricingScaleType;
+  field ( readonly ) IsRelevantForAccrual;
+  field ( readonly ) CndnIsRelevantForInvoiceList;
+  field ( readonly ) ConditionOrigin;
+  field ( readonly ) IsGroupCondition;
+  field ( readonly ) CndnIsRelevantForLimitValue;
+  field ( readonly ) ConditionSequentialNumber;
+  field ( readonly ) ConditionControl;
+  field ( readonly ) ConditionAmount;
+  field ( readonly ) ConditionInactiveReason;
+  field ( readonly ) ConditionClass;
+  field ( readonly ) FactorForConditionBasisValue;
+  field ( readonly ) PricingScaleBasis;
+  field ( readonly ) ConditionScaleBasisValue;
+  field ( readonly ) ConditionScaleBasisCurrency;
+  field ( readonly ) ConditionScaleBasisUnit;
+  field ( readonly ) CndnIsRelevantForIntcoBilling;
+  field ( readonly ) ConditionIsForConfiguration;
+  field ( readonly ) ConditionIsManuallyChanged;
+  field ( readonly ) ConditionRecord;
+  field ( readonly ) AccessNumberOfAccessSequence;
+  mapping for komv control mepoconditionx corresponding
+    {
+      PricingDocument                = knumv;
+      PricingDocumentItem            = kposn;
+      PricingProcedureStep           = stunr;
+      PricingProcedureCounter        = zaehk;
+      ConditionCurrency              = waers;
+      ConditionType                  = kschl;
+      // ConditionRateValue = kbetr;
+      ConditionAmount                = kwert;
+      ConditionQuantityUnit          = kmein;
+      ConditionQuantity              = kpein;
+      ConditionApplication           = kappl;
+      PriceConditionDeterminationDte = kdatu;
+      ConditionCalculationType       = krech;
+      ConditionBaseValue             = kawrt;
+      ConditionToBaseQtyNmrtr        = kumza;
+      ConditionToBaseQtyDnmntr       = kumne;
+      ConditionCategory              = kntyp;
+      ConditionIsForStatistics       = kstat;
+      PricingScaleType               = knprs;
+      IsRelevantForAccrual           = kruek;
+      CndnIsRelevantForInvoiceList   = kreli;
+      ConditionOrigin                = kherk;
+      IsGroupCondition               = kgrpe;
+      CndnIsRelevantForLimitValue    = koupd;
+      ConditionSequentialNumber      = kopos;
+      ConditionControl               = ksteu;
+      ConditionInactiveReason        = kinak;
+      ConditionClass                 = koaid;
+      FactorForConditionBasisValue   = kfaktor;
+      PricingScaleBasis              = kzbzg;
+      ConditionScaleBasisValue       = kstbs;
+      ConditionScaleBasisCurrency    = konws;
+      ConditionScaleBasisUnit        = konms;
+      CndnIsRelevantForIntcoBilling  = kfkiv;
+      ConditionIsForConfiguration    = kvarc;
+      ConditionIsManuallyChanged     = kmprs;
+      ConditionRecord                = knumh;
+      AccessNumberOfAccessSequence   = kolnr;
+      //Newly added mapping fields
+      PriceDetnExchangeRate          = kkurs;
+      //      AccountKeyForGLAccount = kvsl1;
+      //      GLAccount = sakn1;
+      //      TaxCode = mwsk1;
+      //      AcctKeyForAccrualsGLAccount = kvsl2;
+      //      AccrualsGLAccount = sakn2;
+      //      WithholdingTaxCode = mwsk2;
+      //      FreightSupplier = lifnr;
+      //      CndnRoundingOffDiffAmount = kdiff;
+      //     // TransactionCurrency = waerk;
+      //      PrcgProcedureCounterForHeader = zaeko;
+      //      StructureCondition = kdupl;
+      //      PeriodFactorForCndnBasisValue = kfaktor1;
+      //      ConditionAlternativeCurrency = kwaeh;
+      //      ConditionAmountInLocalCrcy = kwert_k;
+      //      BillingPriceSource = prsqu;
+      //      TaxJurisdictionLevel = txjlv;
+      //      ConditionByteSequence = kbflag;
+      //      ConditionBasisLimitExceeded = kmxaw;
+      //      ConditionAmountLimitExceeded = kmxwr;
+      //      CumulatedConditionBasisValue = kawrt_k;
+      //      CustomerRebateRecipient = kunnr;
+      //      VariantCondition = varcond;
+      //      ConditionAcctAssgmtRelevance = ktrel;
+      //      ConditionMatrixMaintRelevance = mdflg;
+      //      ConfigblParametersAndFormulas = cpf_guid;
+      //      ConditionAdjustedQuantity = kaqty;
+    }
+
+  association _PurchaseOrderItem { }
+  association _PurchaseOrder abbreviation PURCHASEORDER { }
+}
+
+define behavior for R_PurchaseOrderNoteTP alias PurchaseOrderNote
+//implementation in class cl_mm_pur_po_bil_order_note unique
+late numbering
+lock dependent by _PurchaseOrder
+//etag dependent by _PurchaseOrder
+authorization dependent by _PurchaseOrder
+{
+  // create;
+
+  field ( readonly : update ) PurchaseOrder;
+  field ( readonly : update ) TextObjectType;
+  field ( readonly : update ) Language;
+
+  association _PurchaseOrder { }
+}
+
+define behavior for R_PurchaseOrdSupplierAddressTP alias SupplierAddress
+//implementation in class cl_mm_pur_po_bil_supplier_addr unique
+late numbering
+lock dependent by _PurchaseOrderTP
+etag dependent by _PurchaseOrderTP
+authorization dependent by _PurchaseOrderTP
+{
+  // create;
+  update;
+
+  field ( readonly : update ) PurchaseOrder;
+  field ( readonly : update ) SupplierAddressID;
+  mapping for mepoaddressdata control mepoaddressdatax corresponding
+    {
+      SupplierAddressID            = addrnumber;
+      //AddressID = address_id;
+      CorrespondenceLanguage       = langu;
+      CityName                     = city1;
+      DistrictName                 = city2;
+      PostalCode                   = post_code1;
+      CompanyPostalCode            = post_code3;
+      StreetName                   = street;
+      StreetPrefixName1            = str_suppl1;
+      StreetPrefixName2            = str_suppl2;
+      HouseNumber                  = house_num1;
+      HouseNumberSupplementText    = house_num2;
+      Building                     = Building;
+      Floor                        = Floor;
+      RoomNumber                   = RoomNumber;
+      Country                      = country;
+      Region                       = region;
+      TaxJurisdiction              = taxjurcode;
+      TransportZone                = transpzone;
+      POBox                        = po_box;
+      //POBoxIsWithoutNumber = po_box_num;
+      POBoxPostalCode              = post_code2;
+      POBoxDeviatingCityName       = po_box_loc;
+      // POBoxDeviatingRegion = po_box_reg;
+      // POBoxDeviatingCountry = po_box_cty;
+      // POBoxLobbyName = po_box_lobby;
+      CareOfName                   = name_co;
+      // DeliveryServiceTypeCode = deli_serv_type;
+      // DeliveryServiceNumber = deli_serv_number;
+      AddressTimeZone              = time_zone;
+      FormOfAddress                = title;
+      EmailAddress                 = E_MAIL;
+      InternationalPhoneNumber     = TEL_NUMBER;
+      //PhoneAreaCodeSubscriberNumber = TEL_NUMBER;
+      InternationalFaxNumber       = FAX_NUMBER;
+      //FaxExtensionNumber = FAX_EXTENS;
+      //Newly added mapping fields
+      //    AddresseeFullName = name1;
+      StreetSuffixName2            = LOCATION;
+      PrfrdCommMediumType          = DEFLT_COMM;
+      OrganizationName1            = name1;
+      OrganizationName2            = name2;
+      OrganizationName3            = name3;
+      OrganizationName4            = name4;
+      AddressSearchTerm1           = sort1;
+      AddressSearchTerm2           = sort2;
+      RegionalStructureCheckStatus = CHCKSTATUS;
+    }
+
+  association _PurchaseOrderTP abbreviation PURCHASEORDER { }
+
+}
+
+define behavior for R_PurchaseOrderPartnerTP alias PurchaseOrderPartner
+//implementation in class cl_mm_pur_po_bil_partner unique
+late numbering
+lock dependent by _PurchaseOrderTP
+etag dependent by _PurchaseOrderTP
+authorization dependent by _PurchaseOrderTP
+{
+  // create;
+  // update;
+
+  field ( readonly : update ) PurchaseOrder;
+  field ( readonly : update ) PartnerFunction;
+  mapping for mmpa
+    {
+      purchaseorder          = ebeln;
+      partnerfunction        = parvw;
+      defaultpartner         = defpa;
+      partnercounter         = parza;
+      plant                  = werks;
+      purchasingorganization = ekorg;
+      supplier               = lifn2;
+      suppliersubrange       = ltsnr;
+      CreatedByUser          = ernam;
+      CreationDate           = erdat;
+    }
+
+  association _PurchaseOrderTP { }
+}
+
+define behavior for R_PurchaseOrderInvoicingPlanTP alias PurchaseOrderInvoicingPlan
+late numbering
+lock dependent by _PurchaseOrder
+etag dependent by _PurchaseOrder
+authorization dependent by _PurchaseOrder
+{
+  update;
+
+  //  create;
+  //  update ( features : instance );
+  //  delete ( features : instance );
+
+  // Mapping for internal API structure
+  mapping for invoice_plan_header
+    {
+      InvoicingPlan          = iv_plan_num;
+      InvoicingPlanEndDate   = end_date;
+      InvoicingPlanStartDate = start_date;
+      InvoicingPlanType      = ip_type;
+    }
+
+  mapping for invoice_plan_headerx
+    {
+      InvoicingPlan          = iv_plan_num;
+      InvoicingPlanEndDate   = end_date;
+      InvoicingPlanStartDate = start_date;
+      InvoicingPlanType      = ip_type;
+    }
+
+  field ( readonly : update ) PurchaseOrder, PurchaseOrderItem, InvoicingPlan;
+
+  association _PurchaseOrder abbreviation PURCHASEORDER { }
+  association _PurchaseOrderItem { }
+  association _POInvoicingPlanItem { create (precheck); }
+
+}
+
+define behavior for R_POInvoicingPlanItemTP alias PurchaseOrderInvoicingPlanItem
+late numbering
+lock dependent by _PurchaseOrder
+etag dependent by _PurchaseOrder
+authorization dependent by _PurchaseOrder
+{
+  update;
+
+  //  create;
+  //  update ( features : instance );
+  //  delete ( features : instance );
+
+  // Mapping for internal API structure
+  mapping for invoice_plan_item
+    {
+      InvoicingPlan                  = iv_plan_num;
+      InvoicingPlanItem              = iv_plan_item;
+      InvoicingPlanAmount            = bill_value;
+      InvoicingPlanAmountPercent     = invoice_percentage;
+      InvoicingPlanInvoicingDate     = bill_date;
+      InvoicingPlanSettlementToDte   = sett_date_to;
+      InvoicingPlanSettlementFromDte = sett_date_from;
+    }
+
+  // Mapping for internal API structure
+  mapping for invoice_plan_itemx
+    {
+      InvoicingPlan                  = iv_plan_num;
+      InvoicingPlanItem              = iv_plan_item;
+      InvoicingPlanAmount            = bill_value;
+      InvoicingPlanAmountPercent     = invoice_percentage;
+      InvoicingPlanInvoicingDate     = bill_date;
+      InvoicingPlanSettlementToDte   = sett_date_to;
+      InvoicingPlanSettlementFromDte = sett_date_from;
+    }
+
+  field ( readonly : update ) PurchaseOrder, PurchaseOrderItem, InvoicingPlan, InvoicingPlanItem;
+  association _PurchaseOrder abbreviation PURCHASEORDER { }
+  association _PurchaseOrderItem abbreviation POItem { }
+  association _PurchaseOrderInvoicingPlan { }
+}
+
+define behavior for R_ValAddedSrvcMMTP alias POItemValueAddedService
+late numbering
+lock dependent by _PurchaseOrder
+etag dependent by _PurchaseOrder
+authorization dependent by _PurchaseOrder
+{
+update;
+
+//create;
+//update ( features : instance );
+//delete ( features : instance );
+
+field ( readonly : update ) PurchaseOrder, PurchaseOrderItem, ValueAddedServiceType, ValueAddedSubServiceType;
+
+field ( readonly )  ValAddedSrvcTransactionNumber;
+field ( readonly )  ValAddedSrvcItemGroup;
+field ( readonly )  ValAddedSrvcItemNumber;
+field ( readonly )  ValAddedSrvcItemNumberInMM;
+field ( readonly )  ValAddedSrvcIsCreatedManually;
+field ( readonly )  ValueAddedServiceDeletionCode;
+
+
+association _PurchaseOrder abbreviation PURCHASEORDER { }
+association _PurchaseOrderItem abbreviation POItem { }
+}

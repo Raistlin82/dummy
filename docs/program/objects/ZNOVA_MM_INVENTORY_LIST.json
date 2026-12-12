@@ -1,0 +1,806 @@
+{
+  "effortLowPd": 2.5,
+  "effortHighPd": 4.5,
+  "confidence": "media",
+  "effortWhy": "una SELECT con cancellazione dei duplicati di sette righe e un'app di interfaccia nuova; l'incertezza è il bisogno di giacenza e il framework",
+  "unit": "ZNOVA_MM_INVENTORY_LIST",
+  "title": "Elenco dei gruppi merce per tipo materiale",
+  "functional": "Report del 2010 per l'inventario: per un tipo materiale (default HAWA) elenca i gruppi merce con un materiale per gruppo, escludendo i materiali con flag di cancellazione. L'intestazione parla di «gruppi merce con giacenza», ma il codice non legge alcuna giacenza: legge solo MARA. Chi lo usa non è noto (nessun chiamante, proprietario di business non letto, dati d'uso assenti). Impatto: lista di sola lettura; il materiale mostrato per ogni gruppo dipende dall'ordine di lettura, perché DELETE ADJACENT DUPLICATES lavora su una SELECT senza ORDER BY.",
+  "technical": "Oggetti: PROG ZNOVA_MM_INVENTORY_LIST. Dati e API SAP usati: MARA. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili. Area funzionale: Acquisti e gestione materiali.",
+  "asIs": {
+    "why": "Oggi l'unità è al livello C: r.20 SELECT matkl matnr FROM mara (Reading from DDIC database tables or DDIC table views is not recommended (successor available)). Il livello è quello del rilievo peggiore.",
+    "findings": [
+      "r.20: SELECT matkl matnr FROM mara — Reading from DDIC database tables or DDIC table views is not recommended (successor available) (livello C)"
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, a livello A, con I_PRODUCT.",
+    "how": "Sullo stack: SELECT da I_PRODUCT con ORDER BY ProductGroup, Product, che rende deterministico anche il materiale mostrato per gruppo (risolve i rilievi non Clean Core su DELETE ADJACENT DUPLICATES e WRITE senza ORDER BY). Interfaccia: PARAMETERS e WRITE non sono ABAP Cloud; l'obiettivo A richiede una nuova interfaccia secondo la decisione comune sui report classici (abap2UI5 per un report piccolo e interno, RAP con Fiori elements per le app di business).",
+    "when": "Dopo le decisioni comuni da cui dipende (Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
+    "priority": "media",
+    "prerequisites": [
+      "Package ABAP Cloud di destinazione con language version «ABAP for Cloud Development»",
+      "Significato funzionale «gruppi merce con giacenza» contro il codice che non legge giacenza: Chiedere ai responsabili dell'inventario se serve la giacenza (I_MATERIALSTOCK) o solo l'elenco dei gruppi; deciderlo prima della riscrittura.",
+      "Interfaccia di arrivo (abap2UI5 o RAP con Fiori elements): Decisione comune sui report classici, dopo utenti e criticità dall'uso reale."
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "name": "Sullo stack, livello A",
+      "applicable": true,
+      "summary": "Leggere I_PRODUCT con ORDER BY in una classe del package ABAP Cloud di destinazione e sostituire WRITE e schermata di selezione con la nuova interfaccia scelta dalla decisione sui report classici.",
+      "pros": [
+        "Successore rilasciato verificato, quick fix ATC disponibile",
+        "Corregge il difetto dell'ordine dei gruppi"
+      ],
+      "cons": [
+        "Serve una nuova interfaccia",
+        "Dipende dalla decisione comune sui report classici"
+      ],
+      "effort": "basso",
+      "risk": "basso",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Cosa dice SAP: I_PRODUCT ha C1=RELEASED sul sistema S4H e i quattro campi usati sono verificati."
+        },
+        "EFFORT": {
+          "score": 4,
+          "source": "Stima dell'analisi: una SELECT e una lista breve; impegno basso."
+        },
+        "RISK": {
+          "score": 4,
+          "source": "Stima dell'analisi: report di sola lettura; rischio basso."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Lista di sola lettura: nessun dato modificato (ipotesi sull'uso)."
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "Dipendenze: decisione comune sui report classici e package ABAP Cloud di destinazione, entrambe aperte."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Cosa dice SAP: vista rilasciata, contratto stabile negli upgrade (C1=RELEASED)."
+        },
+        "COST": {
+          "score": 4,
+          "source": "Ipotesi: costo basso, proporzionale all'impegno."
+        }
+      }
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "B",
+      "name": "Sullo stack, livello B",
+      "applicable": true,
+      "summary": "Livello B: nessuna API classica letta per l'anagrafica materiale; resterebbe la lettura di MARA (livello C) o un wrapper classico, con la lista WRITE invariata.",
+      "pros": [
+        "Nessuna nuova interfaccia"
+      ],
+      "cons": [
+        "La lettura di MARA resta livello C senza wrapper",
+        "Il difetto dell'ordine resta"
+      ],
+      "effort": "basso",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 2,
+          "source": "Cosa dice SAP: il livello B è ammesso on-premise per le API classiche (guida DSAG, nota 3578329 citata, testo non letto), ma nessuna API classica che sostituisca la lettura è stata letta: senza un wrapper la lettura resta livello C."
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Ipotesi: serve costruire un wrapper di API classica, meno lavoro della riscrittura completa."
+        },
+        "RISK": {
+          "score": 3,
+          "source": "Ipotesi: il wrapper dipende da un API classica non letta."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Ipotesi: nessun cambio per chi usa il programma."
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "Ipotesi: il wrapper è un oggetto in più da mantenere."
+        },
+        "SUSTAINABILITY": {
+          "score": 2,
+          "source": "Ipotesi: le API classiche non hanno la stabilità dei contratti rilasciati (la guida DSAG indica A come preferito)."
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: costo del wrapper e della sua manutenzione."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "name": "Side-by-side su SAP BTP",
+      "applicable": false,
+      "why": "ZNOVA_MM_INVENTORY_LIST legge MARA, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Ipotesi: il livello A sarebbe misurato su BTP, ma nessun servizio rilasciato né destinazione è stato letto."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: nuovo progetto su SAP BTP con replica o API dei dati locali."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: consistenza e latenza dei dati locali S/4."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: cambia il canale di accesso per gli utenti."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Ipotesi: richiede subaccount BTP, destinazione e servizi rilasciati inesistenti in questa simulazione."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: disaccoppiato dagli upgrade S/4 se usa API rilasciate."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: licenze e operatività BTP in più."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "name": "Ritorno allo standard",
+      "applicable": false,
+      "why": "Nessuna funzione SAP standard verificata che copra il bisogno di ZNOVA_MM_INVENTORY_LIST con parità approvata; nessuna app per l'elenco dei gruppi merce per tipo materiale è stata trovata o confermata; il ritorno allo standard non è punteggiato senza una funzione verificata. Nessuna funzione standard identificata."
+    },
+    {
+      "kind": "RETIRE",
+      "name": "Ritiro",
+      "applicable": false,
+      "why": "Nessun segnale di non uso per ZNOVA_MM_INVENTORY_LIST: l'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job), i chiamanti dinamici non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Livello A sullo stack: TABL MARA → I_PRODUCT. Il livello B resta il ripiego ammesso on-premise. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
+  },
+  "firstVsSecond": "Il livello A batte il livello B perché elimina la dipendenza da MARA con viste rilasciate (C1=RELEASED) e dà contratti stabili negli upgrade; il livello B lascia le letture non rilasciate o richiede un wrapper. Il totale e la posizione sono calcolati dai punteggi.",
+  "reversal": "La classifica cambierebbe se la verifica di «Significato funzionale «gruppi merce con giacenza» contro il codice che non legge giacenza» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",
+  "reasoning": "I fatti: un rilievo Clean Core, la SELECT su MARA (livello C, successore disponibile, quick fix ATC). Le fonti: I_PRODUCT è rilasciata (C1) e ProductGroup, Product, ProductType, IsMarkedForDeletion sono verificati nel sorgente della vista. Il livello raggiungibile è A (destinazione confermata per i dati). Resta la lista WRITE con la schermata di selezione, non rilasciate per ABAP Cloud (guida DSAG): la UI dipende dalla decisione comune sui report classici; per un report piccolo e interno abap2UI5 (framework presente sul sistema, ramo e compatibilità con SAP_BASIS 816 non verificati, installazione «dopo l'installazione da parte di Basis»), per un uso diffuso RAP con Fiori elements. La riscrittura è l'occasione per correggere il difetto dell'ordine: senza ORDER BY il materiale per gruppo è casuale. Nessuna app standard verificata per l'elenco, quindi nessun back to standard punteggiato. Revisione dell'architetto (12/12/2026): confermato, livello A. La mappa campo per campo è verificata e il piano è confermato senza correzioni; i fatti nuovi letti sul sistema non lo toccano.",
+  "sap": [
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+      "says": "Il controllo «Usage of APIs» usa la classificazione degli oggetti SAP: nessun finding = livello A, info = API classica (B), warning = C, error = D. Fonte: blog SAP del 26/08/2025 sulla governance Clean Core con ATC; il testo della nota non è stato letto (me.sap.com non accessibile).",
+      "why": "È la regola con cui i rilievi ATC di questa unità sono stati tradotti in livello di partenza; lo stato della nota sul sistema non è stato letto.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MARA",
+      "says": "MARA: C0=NOT_RELEASED, C1=NOT_TO_BE_RELEASED con successori I_PRODUCT, I_PRODUCTPROCUREMENT, I_PRODUCTQM, I_PRODUCTSALES, I_PRODUCTSTORAGE_2; C3=NOT_RELEASED. I_PRODUCT: C1=RELEASED.",
+      "why": "La lettura diretta di MARA è il rilievo ATC di livello C; la vista I_PRODUCT rilasciata la sostituisce (campi verificati nel sorgente della vista).",
+      "releaseState": "NOT_TO_BE_RELEASED",
+      "successor": "I_PRODUCT",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori (RAP) e application job. Il livello B comprende tecnologie classiche come IDoc o ALV Grid.",
+      "why": "La lista WRITE o la schermata di selezione dell'unità non sono rilasciate per ABAP Cloud: l'obiettivo A richiede una nuova interfaccia o un job.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+      "says": "Interfacce UI5 scritte solo in ABAP, senza OData né RAP; licenza MIT; progetto community senza supporto SAP; installazione con abapGit; il ramo per S/4HANA 2025 candidato è main; compatibilità esplicita con SAP_BASIS 816 non trovata.",
+      "why": "Alternativa per la nuova interfaccia di un report piccolo e interno. Sul sistema S4H il frontend Z2UI5 risulta presente ma il ramo non è determinato e abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 abapGit fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis».",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Utenti e criticità del report (SCMON/SUSG con Basis e intervista ai responsabili dell'inventario)",
+    "Se il report deve includere la giacenza (Conferma con i responsabili dell'inventario)",
+    "Compatibilità di abap2UI5 con SAP_BASIS 816 (Ramo del frontend Z2UI5 presente sul sistema, a cura di Basis)"
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "Report ZNOVA_MM_INVENTORY_LIST (30 righe lette). PARAMETERS P_MTART; `SELECT matkl matnr FROM mara INTO TABLE gt_groups WHERE mtart = p_mtart AND lvorm = space` (r.20-23, rilievo ATC a r.20); `DELETE ADJACENT DUPLICATES FROM gt_groups COMPARING matkl` (r.26, commento «the list comes sorted by group» ma nessun ORDER BY); LOOP con WRITE di gruppo e materiale.\n\nTabelle lette: MARA (MATKL, MATNR; filtri MTART e LVORM); nessuna scritta. Chiamate SAP: nessuna. Interfaccia: PARAMETERS e WRITE (non rilasciate per ABAP Cloud). Chiamanti: nessun chiamante statico (where-used 12/12/2026). Clonazione: confronto con RM07MLBS (6180 righe), 13% di righe uguali, solo costrutti generici: nessun clone.",
+      "lines": 30,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL MARA",
+        "kind": "TABL",
+        "how": "SELECT matkl matnr con filtro MTART e LVORM (r.20-23)",
+        "releaseState": "NOT_TO_BE_RELEASED (C1)",
+        "successor": "I_PRODUCT",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026; mappa dei campi sulla vista letta",
+        "note": "Quick fix ATC disponibile."
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL MARA",
+        "to": "I_PRODUCT",
+        "toKind": "vista CDS rilasciata",
+        "releaseState": "C1 RELEASED",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026",
+        "note": "ProductGroup, Product, ProductType, IsMarkedForDeletion verificati."
+      }
+    ],
+    "technique": [
+      "Sullo stack: SELECT da I_PRODUCT con ORDER BY ProductGroup, Product, che rende deterministico anche il materiale mostrato per gruppo (risolve i rilievi non Clean Core su DELETE ADJACENT DUPLICATES e WRITE senza ORDER BY).",
+      "Interfaccia: PARAMETERS e WRITE non sono ABAP Cloud; l'obiettivo A richiede una nuova interfaccia secondo la decisione comune sui report classici (abap2UI5 per un report piccolo e interno, RAP con Fiori elements per le app di business)."
+    ],
+    "fieldMap": [
+      {
+        "from": "MARA-MATKL",
+        "to": "I_PRODUCT.ProductGroup",
+        "type": "DDIC oggi: MATKL (CHAR 9)",
+        "note": "verificato (scheda); mappa precedente della scheda"
+      },
+      {
+        "from": "MARA-MATNR",
+        "to": "I_PRODUCT.Product",
+        "type": "DDIC oggi: MATNR (CHAR 40 in S/4HANA 2025)",
+        "note": "verificato (scheda); mappa precedente della scheda"
+      },
+      {
+        "from": "MARA-MTART",
+        "to": "I_PRODUCT.ProductType",
+        "type": "DDIC oggi: MTART (CHAR 4)",
+        "note": "verificato (scheda); mappa precedente della scheda"
+      },
+      {
+        "from": "MARA-LVORM",
+        "to": "I_PRODUCT.IsMarkedForDeletion",
+        "type": "DDIC oggi: LVORM (CHAR 1)",
+        "note": "verificato (scheda); mappa precedente della scheda"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "sì (quick fix ATC, non applicato)",
+        "solution": "SELECT ProductGroup, Product FROM I_PRODUCT WHERE ProductType = @p_mtart AND IsMarkedForDeletion = @abap_false ORDER BY ProductGroup, Product INTO TABLE @gt_groups; il quick fix ATC propone lo stesso successore."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_MM_INVENTORY_LIST",
+        "line": "20",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "level": "C",
+        "quickFix": "sì (quick fix ATC, non applicato)",
+        "code": "SELECT matkl matnr FROM mara",
+        "solution": "SELECT ProductGroup, Product FROM I_PRODUCT WHERE ProductType = @p_mtart AND IsMarkedForDeletion = @abap_false ORDER BY ProductGroup, Product INTO TABLE @gt_groups; il quick fix ATC propone lo stesso successore."
+      }
+    ],
+    "sap": [
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "says": "Il controllo «Usage of APIs» usa la classificazione degli oggetti SAP: nessun finding = livello A, info = API classica (B), warning = C, error = D. Fonte: blog SAP del 26/08/2025 sulla governance Clean Core con ATC; il testo della nota non è stato letto (me.sap.com non accessibile).",
+        "why": "È la regola con cui i rilievi ATC di questa unità sono stati tradotti in livello di partenza; lo stato della nota sul sistema non è stato letto.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MARA",
+        "says": "MARA: C0=NOT_RELEASED, C1=NOT_TO_BE_RELEASED con successori I_PRODUCT, I_PRODUCTPROCUREMENT, I_PRODUCTQM, I_PRODUCTSALES, I_PRODUCTSTORAGE_2; C3=NOT_RELEASED. I_PRODUCT: C1=RELEASED.",
+        "why": "La lettura diretta di MARA è il rilievo ATC di livello C; la vista I_PRODUCT rilasciata la sostituisce (campi verificati nel sorgente della vista).",
+        "releaseState": "NOT_TO_BE_RELEASED",
+        "successor": "I_PRODUCT",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori (RAP) e application job. Il livello B comprende tecnologie classiche come IDoc o ALV Grid.",
+        "why": "La lista WRITE o la schermata di selezione dell'unità non sono rilasciate per ABAP Cloud: l'obiettivo A richiede una nuova interfaccia o un job.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+        "says": "Interfacce UI5 scritte solo in ABAP, senza OData né RAP; licenza MIT; progetto community senza supporto SAP; installazione con abapGit; il ramo per S/4HANA 2025 candidato è main; compatibilità esplicita con SAP_BASIS 816 non trovata.",
+        "why": "Alternativa per la nuova interfaccia di un report piccolo e interno. Sul sistema S4H il frontend Z2UI5 risulta presente ma il ramo non è determinato e abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 abapGit fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis».",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Cosa dice SAP: I_PRODUCT ha C1=RELEASED sul sistema S4H e i quattro campi usati sono verificati."
+          },
+          "EFFORT": {
+            "score": 4,
+            "source": "Stima dell'analisi: una SELECT e una lista breve; impegno basso."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Stima dell'analisi: report di sola lettura; rischio basso."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Lista di sola lettura: nessun dato modificato (ipotesi sull'uso)."
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "Dipendenze: decisione comune sui report classici e package ABAP Cloud di destinazione, entrambe aperte."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Cosa dice SAP: vista rilasciata, contratto stabile negli upgrade (C1=RELEASED)."
+          },
+          "COST": {
+            "score": 4,
+            "source": "Ipotesi: costo basso, proporzionale all'impegno."
+          }
+        },
+        "why": "Leggere I_PRODUCT con ORDER BY in una classe del package ABAP Cloud di destinazione e sostituire WRITE e schermata di selezione con la nuova interfaccia scelta dalla decisione sui report classici."
+      },
+      {
+        "option": "Sullo stack, livello B",
+        "kind": "ON_STACK",
+        "level": "B",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 2,
+            "source": "Cosa dice SAP: il livello B è ammesso on-premise per le API classiche (guida DSAG, nota 3578329 citata, testo non letto), ma nessuna API classica che sostituisca la lettura è stata letta: senza un wrapper la lettura resta livello C."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Ipotesi: serve costruire un wrapper di API classica, meno lavoro della riscrittura completa."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Ipotesi: il wrapper dipende da un API classica non letta."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Ipotesi: nessun cambio per chi usa il programma."
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "Ipotesi: il wrapper è un oggetto in più da mantenere."
+          },
+          "SUSTAINABILITY": {
+            "score": 2,
+            "source": "Ipotesi: le API classiche non hanno la stabilità dei contratti rilasciati (la guida DSAG indica A come preferito)."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: costo del wrapper e della sua manutenzione."
+          }
+        },
+        "why": "Livello B: nessuna API classica letta per l'anagrafica materiale; resterebbe la lettura di MARA (livello C) o un wrapper classico, con la lista WRITE invariata."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Ipotesi: il livello A sarebbe misurato su BTP, ma nessun servizio rilasciato né destinazione è stato letto."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: nuovo progetto su SAP BTP con replica o API dei dati locali."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: consistenza e latenza dei dati locali S/4."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Ipotesi: cambia il canale di accesso per gli utenti."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Ipotesi: richiede subaccount BTP, destinazione e servizi rilasciati inesistenti in questa simulazione."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: disaccoppiato dagli upgrade S/4 se usa API rilasciate."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: licenze e operatività BTP in più."
+          }
+        },
+        "why": "ZNOVA_MM_INVENTORY_LIST legge MARA, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Nessuna funzione SAP standard verificata che copra il bisogno di ZNOVA_MM_INVENTORY_LIST con parità approvata; nessuna app per l'elenco dei gruppi merce per tipo materiale è stata trovata o confermata; il ritorno allo standard non è punteggiato senza una funzione verificata."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "ZNOVA_MM_INVENTORY_LIST è un report di lettura di MARA, non un campo, una UI o un form di un'app standard: nessun punto di estensione Key User letto."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "ZNOVA_MM_INVENTORY_LIST legge MARA, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      },
+      {
+        "option": "Soluzione ibrida",
+        "why": "ZNOVA_MM_INVENTORY_LIST non ha una parte da tenere on-stack e una da portare su BTP: una lista di sola lettura sull'anagrafica locale MARA."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Non serve un wrapper per ZNOVA_MM_INVENTORY_LIST: I_PRODUCT è rilasciata e copre i campi usati."
+      },
+      {
+        "option": "Livello B",
+        "why": "Livello B per ZNOVA_MM_INVENTORY_LIST: ripiego ammesso on-premise (WRITE e PARAMETERS restano), non primario perché A è raggiungibile."
+      },
+      {
+        "option": "Interfaccia per il livello A",
+        "why": "Per l'interfaccia di ZNOVA_MM_INVENTORY_LIST (la lettura di MARA): Per l'interfaccia di ZNOVA_MM_INVENTORY_LIST (la lettura di MARA): abap2UI5: il frontend Z2UI5 è presente sul sistema S4H ma il ramo (main o cloud) e la compatibilità con SAP_BASIS 816 non sono verificati; abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis»; progetto community MIT senza supporto SAP. Per un'app di business a uso diffuso la strada è RAP con Fiori elements. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso per ZNOVA_MM_INVENTORY_LIST: l'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job), i chiamanti dinamici non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro."
+      }
+    ],
+    "decision": "Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version (le unità che aspettano solo queste decisioni vanno in wave dopo di esse)",
+    "gaps": [
+      {
+        "what": "Significato funzionale «gruppi merce con giacenza» contro il codice che non legge giacenza",
+        "handling": "Chiedere ai responsabili dell'inventario se serve la giacenza (I_MATERIALSTOCK) o solo l'elenco dei gruppi; deciderlo prima della riscrittura."
+      },
+      {
+        "what": "Interfaccia di arrivo (abap2UI5 o RAP con Fiori elements)",
+        "handling": "Decisione comune sui report classici, dopo utenti e criticità dall'uso reale."
+      }
+    ],
+    "verified": [
+      "Sorgente del report letto per intero",
+      "Stato di rilascio di MARA e I_PRODUCT sul sistema S4H",
+      "Quattro campi nel sorgente della vista",
+      "Rilievo ATC Clean Core con riga e quick fix",
+      "Confronto con RM07MLBS: nessuna copia"
+    ],
+    "notVerified": [
+      {
+        "what": "Utenti e criticità del report",
+        "how": "SCMON/SUSG con Basis e intervista ai responsabili dell'inventario"
+      },
+      {
+        "what": "Se il report deve includere la giacenza",
+        "how": "Conferma con i responsabili dell'inventario"
+      },
+      {
+        "what": "Compatibilità di abap2UI5 con SAP_BASIS 816",
+        "how": "Ramo del frontend Z2UI5 presente sul sistema, a cura di Basis"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "CR",
+        "title": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MARA",
+        "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MARA",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+        "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Codice e where-used",
+        "text": "Report ZNOVA_MM_INVENTORY_LIST (30 righe lette). PARAMETERS P_MTART; `SELECT matkl matnr FROM mara INTO TABLE gt_groups WHERE mtart = p_mtart AND lvorm = space` (r.20-23, rilievo ATC a r.20); `DELETE ADJACENT DUPLICATES FROM gt_groups COMPARING matkl` (r.26, commento «the list comes sorted by group» ma nessun ORDER BY); LOOP con WRITE di gruppo e materiale.\n\nTabelle lette: MARA (MATKL, MATNR; filtri MTART e LVORM); nessuna scritta. Chiamate SAP: nessuna. Interfaccia: PARAMETERS e WRITE (non rilasciate per ABAP Cloud). Chiamanti: nessun chiamante statico (where-used 12/12/2026). Clonazione: confronto con RM07MLBS (6180 righe), 13% di righe uguali, solo costrutti generici: nessun clone."
+      },
+      {
+        "title": "Ragionamento",
+        "text": "I fatti: un rilievo Clean Core, la SELECT su MARA (livello C, successore disponibile, quick fix ATC). Le fonti: I_PRODUCT è rilasciata (C1) e ProductGroup, Product, ProductType, IsMarkedForDeletion sono verificati nel sorgente della vista. Il livello raggiungibile è A (destinazione confermata per i dati). Resta la lista WRITE con la schermata di selezione, non rilasciate per ABAP Cloud (guida DSAG): la UI dipende dalla decisione comune sui report classici; per un report piccolo e interno abap2UI5 (framework presente sul sistema, ramo e compatibilità con SAP_BASIS 816 non verificati, installazione «dopo l'installazione da parte di Basis»), per un uso diffuso RAP con Fiori elements. La riscrittura è l'occasione per correggere il difetto dell'ordine: senza ORDER BY il materiale per gruppo è casuale. Nessuna app standard verificata per l'elenco, quindi nessun back to standard punteggiato."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- Uso reale: non verificato (dati d'uso assenti).\n- Differenza fra il titolo («con stock») e il codice (nessuna lettura di giacenza): da chiarire.\n- Ramo e compatibilità di abap2UI5 con SAP_BASIS 816: non verificati."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Lettura da I_Product con GROUP BY in una classe e app abap2UI5 al posto di PARAMETERS e WRITE.",
+    "package": {
+      "name": "ZNOVA_MM_CLD",
+      "languageVersion": "ABAP for Cloud Development",
+      "note": "Nome proposto; il package vero lo fissa la decisione D-ABAP-CLOUD-TARGET."
+    },
+    "ui": {
+      "today": "PARAMETERS e lista WRITE",
+      "technology": "ABAP2UI5",
+      "why": "abap2UI5 per un report interno piccolo; decisione sui report classici ancora aperta.",
+      "decision": "D-CLASSIC-REPORT-UI"
+    },
+    "order": "1) classe di lettura; 2) app; 3) conferma funzionale, parallelo e ritiro del vecchio report.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET",
+      "D-CLASSIC-REPORT-UI"
+    ],
+    "prerequisites": [
+      "Package ABAP Cloud ZNOVA_MM_CLD (nome da decidere)",
+      "abap2UI5 installato e configurato per la produzione da Basis (attività preliminare una volta per sistema, fuori dall'unità)"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "title": "Classe di lettura: un materiale per gruppo merce da I_Product con GROUP BY e ORDER BY",
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_MM_INVENTORY_READER",
+            "what": "classe nel package ABAP Cloud con GET_GROUPS(iv_product_type) che restituisce un materiale per gruppo merce"
+          }
+        ],
+        "objects": [
+          "PROG ZNOVA_MM_INVENTORY_LIST"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_MM_INVENTORY_LIST",
+            "block": "START-OF-SELECTION",
+            "lines": "20-26"
+          }
+        ],
+        "before": {
+          "object": "PROG ZNOVA_MM_INVENTORY_LIST",
+          "lines": "20-26",
+          "code": "  SELECT matkl matnr FROM mara\n    INTO TABLE gt_groups\n    WHERE mtart = p_mtart\n      AND lvorm = space.\n\n* one line per material group: the list comes sorted by group\n  DELETE ADJACENT DUPLICATES FROM gt_groups COMPARING matkl."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_INVENTORY_READER",
+          "code": "CLASS zcl_nova_mm_inventory_reader DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES: BEGIN OF ty_group,\n             matkl TYPE matkl,\n             matnr TYPE matnr,\n           END OF ty_group,\n           ty_groups TYPE STANDARD TABLE OF ty_group WITH EMPTY KEY.\n    METHODS get_groups\n      IMPORTING iv_product_type TYPE mtart\n      RETURNING VALUE(rt_groups) TYPE ty_groups.\nENDCLASS.\n\nCLASS zcl_nova_mm_inventory_reader IMPLEMENTATION.\n  METHOD get_groups.\n    \" un materiale per gruppo: il più piccolo, così il risultato è sempre lo stesso\n    SELECT ProductGroup AS matkl, MIN( Product ) AS matnr\n      FROM I_Product\n      WHERE ProductType = @iv_product_type\n        AND IsMarkedForDeletion = @space\n      GROUP BY ProductGroup\n      ORDER BY ProductGroup\n      INTO TABLE @rt_groups.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "MARA-MATKL",
+            "to": "I_Product.ProductGroup",
+            "type": "CHAR 9 = CHAR 9",
+            "note": "verificato"
+          },
+          {
+            "from": "MARA-MATNR",
+            "to": "I_Product.Product",
+            "type": "MATNR CHAR 40 = CHAR 40",
+            "note": "verificato; la struttura TY_GROUP usa MATNR"
+          },
+          {
+            "from": "MARA-MTART",
+            "to": "I_Product.ProductType",
+            "type": "CHAR 4 = CHAR 4",
+            "note": "filtro; verificato"
+          },
+          {
+            "from": "MARA-LVORM",
+            "to": "I_Product.IsMarkedForDeletion",
+            "type": "CHAR 1 = CHAR 1",
+            "note": "filtro; verificato"
+          }
+        ],
+        "authorization": "Nessun controllo oggi; I_Product è dato anagrafico di lettura.",
+        "performance": "GROUP BY sul database al posto della cancellazione dei duplicati in memoria: meno righe trasferite.",
+        "ui": {
+          "today": "PARAMETERS e lista WRITE",
+          "technology": "ABAP2UI5",
+          "why": "Report interno di inventario piccolo: abap2UI5, secondo la decisione sui report classici.",
+          "decision": "D-CLASSIC-REPORT-UI"
+        },
+        "callers": [],
+        "testCases": [
+          {
+            "case": "tipo HAWA con più materiali per gruppo",
+            "input": "test double di I_Product con tre materiali HAWA in due gruppi, uno marcato per la cancellazione",
+            "expected": "una riga per gruppo con il materiale minore non cancellato",
+            "compare": "vecchio report e nuovo sullo stesso tipo: stessi gruppi; il materiale mostrato può cambiare perché oggi dipende dall'ordine del database"
+          },
+          {
+            "case": "tipo senza materiali",
+            "input": "tipo materiale vuoto nel test double",
+            "expected": "tabella vuota",
+            "compare": "il vecchio report non stampa righe"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi sulla classe e stesso elenco di gruppi del vecchio report",
+        "risks": [
+          "il materiale mostrato per gruppo cambia rispetto a oggi, dove non è deterministico"
+        ],
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "una SELECT con DELETE ADJACENT DUPLICATES di sette righe da riscrivere in una SELECT con GROUP BY, quattro campi in mappa e un test con test double"
+      },
+      {
+        "n": 2,
+        "title": "App abap2UI5 ZCL_NOVA_MM_INVENTORY_APP al posto di PARAMETERS e WRITE",
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_MM_INVENTORY_APP",
+            "what": "app abap2UI5 con il tipo materiale e la tabella gruppo e materiale"
+          }
+        ],
+        "objects": [
+          "PROG ZNOVA_MM_INVENTORY_LIST"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_MM_INVENTORY_LIST",
+            "block": "PARAMETERS e LOOP con WRITE",
+            "lines": "9, 28-30"
+          }
+        ],
+        "before": {
+          "object": "PROG ZNOVA_MM_INVENTORY_LIST",
+          "lines": "28-30",
+          "code": "  LOOP AT gt_groups INTO DATA(gs_group).\n    WRITE: / gs_group-matkl, gs_group-matnr.\n  ENDLOOP."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_INVENTORY_APP",
+          "code": "CLASS zcl_nova_mm_inventory_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_mtart  TYPE mtart VALUE 'HAWA'.\n    DATA mt_groups TYPE zcl_nova_mm_inventory_reader=>ty_groups.\nENDCLASS.\n\nCLASS zcl_nova_mm_inventory_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      DATA(page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Gruppi merce per l'inventario' ).\n      page->simple_form( title = 'Selezione' editable = abap_true )->content( 'form'\n        )->label( 'Tipo materiale' )->input( client->_bind_edit( mv_mtart )\n        )->button( text = 'Esegui' press = client->_event( 'GO' ) ).\n      page->table( items = client->_bind( mt_groups ) )->columns(\n        )->column( )->text( 'Gruppo merce' )->get_parent(\n        )->column( )->text( 'Materiale' )->get_parent( )->get_parent(\n        )->items( )->column_list_item( )->cells(\n        )->text( '{MATKL}' )->text( '{MATNR}' ).\n      client->view_display( page->stringify( ) ).\n    ENDIF.\n    IF client->get( )-event = 'GO'.\n      mt_groups = NEW zcl_nova_mm_inventory_reader( )->get_groups( mv_mtart ).\n      client->view_model_update( ).\n    ENDIF.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "P_MTART",
+            "to": "MV_MTART della classe",
+            "type": "MTART CHAR 4",
+            "note": "campo di selezione dell'app al posto del PARAMETERS"
+          },
+          {
+            "from": "GS_GROUP-MATKL / GS_GROUP-MATNR",
+            "to": "MT_GROUPS-MATKL / MT_GROUPS-MATNR",
+            "type": "MATKL CHAR 9, MATNR CHAR 40",
+            "note": "colonne della tabella UI5 al posto della riga WRITE"
+          }
+        ],
+        "authorization": "L'app gira con l'utente che la chiama; autorizzazione di avvio da fissare con Basis.",
+        "performance": "Una lettura per pressione del tasto Esegui; il risultato è una riga per gruppo merce.",
+        "ui": {
+          "today": "PARAMETERS e lista WRITE",
+          "technology": "ABAP2UI5",
+          "why": "abap2UI5: schermata piccola per un uso interno; non servono Fiori elements.",
+          "decision": "D-CLASSIC-REPORT-UI"
+        },
+        "callers": [],
+        "testCases": [
+          {
+            "case": "apertura con HAWA",
+            "input": "avvio dell'app senza input",
+            "expected": "il campo tipo materiale mostra HAWA e la tabella è vuota",
+            "compare": "confronto con la schermata di selezione del vecchio report"
+          },
+          {
+            "case": "pressione di Esegui",
+            "input": "tipo HAWA con il test double del lettore",
+            "expected": "tabella con una riga per gruppo merce",
+            "compare": "righe confrontate con la lista WRITE del vecchio report"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi sulla classe dell'app e prova manuale dell'app",
+        "risks": [
+          "il ramo di abap2UI5 installato non coincide con i nomi dei metodi usati"
+        ],
+        "effortLowPd": 1.5,
+        "effortHighPd": 2.5,
+        "effortWhy": "una classe applicativa di circa quaranta righe con un campo e una tabella di due colonne, framework con ramo non determinato"
+      },
+      {
+        "n": 3,
+        "kind": "ORGANISATIONAL",
+        "title": "Conferma funzionale: la lista deve includere la giacenza?",
+        "change": "Chiedere ai responsabili dell'inventario se serve la giacenza dei gruppi (oggi il codice non legge giacenza); se sì, aggiungere un join con I_MaterialStock nel lettore; poi parallelo con il vecchio report e ritiro di ZNOVA_MM_INVENTORY_LIST.",
+        "check": "Risposta scritta dei responsabili dell'inventario e lista nuova accettata",
+        "risks": [
+          "la lista nuova non risponde al bisogno reale dell'inventario"
+        ],
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "un colloquio con i responsabili dell'inventario e, se serve la giacenza, la lettura di I_MaterialStock in ADT e una colonna in più",
+        "objects": []
+      }
+    ],
+    "tests": [
+      "Test unitari del lettore con CL_CDS_TEST_ENVIRONMENT per I_Product",
+      "Prova manuale dell'app con dati reali"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a zero rilievi",
+      "Sintassi corretta in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "Stessi gruppi del vecchio report sul tipo HAWA"
+    ],
+    "effortLowPd": 2.5,
+    "effortHighPd": 4.5,
+    "effortWhy": "una SELECT con cancellazione dei duplicati di sette righe e un'app di interfaccia nuova; l'incertezza è il bisogno di giacenza e il framework",
+    "risks": [
+      {
+        "what": "il bisogno reale include la giacenza e la lista di oggi non la dà",
+        "mitigation": "passo 3 prima della riscrittura"
+      }
+    ],
+    "openPoints": [
+      "Utenti e criticità del report: dati d'uso non disponibili",
+      "Compatibilità di abap2UI5 con SAP_BASIS 816: non verificata; Metodi e nomi del framework come nel ramo main di abap2UI5: da confrontare con la versione installata sul sistema (ramo non determinato).",
+      "Se la lista deve includere la giacenza: da confermare"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Stato di rilascio delle viste CDS citate, letto sul sistema il 12/12/2026"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
+      }
+    ]
+  },
+  "review": {
+    "answer": "confermato",
+    "levelAfter": "A",
+    "route": "adeguamento on-stack a livello A (invariata)",
+    "date": "12/12/2026",
+    "reason": "MARA → I_Product con mappa verificata; interfaccia nuova dopo D-CLASSIC-REPORT-UI",
+    "toVerify": "",
+    "planVerdict": "piano confermato"
+  }
+}

@@ -1,0 +1,126 @@
+@ObjectModel: {
+  usageType: {
+    serviceQuality:      #B,
+    sizeCategory:        #XXL,
+    dataClass:           #TRANSACTIONAL
+  },
+  representativeKey:     'OutputRequestItemUUID',
+  semanticKey:           [ 'OutputControlApplObjectType',
+                           'OutputControlApplicationObject',
+                           'OutputRequestItem' ],
+  modelingPattern:       #TRANSACTIONAL_INTERFACE,
+  supportedCapabilities: [ #TRANSACTIONAL_PROVIDER ]
+}
+@AccessControl: {
+  authorizationCheck:     #PRIVILEGED_ONLY,
+  privilegedAssociations: [ '_OutputRequest',
+                            '_OutputRequestItemEmail',
+                            '_OutputRequestItemEmailTo',
+                            '_OutputRequestItemEmailCc',
+                            '_OutputRequestItemEmailBcc',
+                            '_OutputRequestItemAttachment',
+                            '_OutputRequestItemLog' ],
+  personalData.blocking:  #REQUIRED
+}
+@VDM: {
+  viewType:                #TRANSACTIONAL,
+  lifecycle.contract.type: #PUBLIC_LOCAL_API,
+  usage.type:              [ #TRANSACTIONAL_PROCESSING_SERVICE ]
+}
+@Metadata: {
+  ignorePropagatedAnnotations: true,//?
+  allowExtensions: false
+}
+@EndUserText.label: 'Output Request Item'
+define view entity I_OutputRequestItemTP
+  as projection on R_OutputRequestItemTP as OutputRequestItem
+{
+  key OutputRequestItemUUID,
+      @ObjectModel.foreignKey.association: '_OutputControlApplObjectType'
+      OutputControlApplObjectType,
+      OutputControlApplicationObject,
+      OutputRequestItem,
+      OutputRequestUUID,
+      @ObjectModel.foreignKey.association: '_OutputRequestItemStatus'
+      OutputRequestItemStatus,
+      @ObjectModel.foreignKey.association: '_OutputDocumentType'
+      OutputDocumentType,
+      @ObjectModel.foreignKey.association: '_OutputChannel'
+      OutputChannel,
+      OutputRequestItemOrigin,
+      Recipient,
+      RecipientRole,
+      IsChangeDocument,
+      @ObjectModel.foreignKey.association: '_DispatchTime'
+      DispatchTime,
+      @UI.hidden: true
+      OutputRequestItemRefUUID,
+      @Semantics.systemDateTime.createdAt: true
+      CreationDateTime,
+      @Semantics.user.createdBy: true
+      CreatedByUser,
+      @Semantics.systemDateTime.lastChangedAt: true
+      LastChangeDateTime,
+      @Semantics.user.lastChangedBy: true
+      LastChangedByUser,
+      @ObjectModel.foreignKey.association: '_FormTemplate'
+      FormTemplate,
+      FormTemplateType,
+      FormTemplateLanguage,
+      FormTemplateCountry,
+      SenderOrganizationalCenter,
+      @ObjectModel.foreignKey.association: '_OutputSenderOrgType'
+      SenderOrganizationalCenterType,
+      SenderOrganizationalUnit,
+      @ObjectModel.foreignKey.association: '_OutputSenderOrgUnitType'
+      SenderOrganizationalUnitType,
+      SenderCountry,
+      @ObjectModel.foreignKey.association: '_EmailTemplate'
+      EmailTemplate,
+      SenderEmailAddress,
+      @ObjectModel.foreignKey.association: '_PrintQueueVH'
+      PrintQueue,
+      PrintQueueItem,
+      PrintCopyNumber,
+      OutputQueue,
+      OutputQueueItem,
+      OutputItemDataTransferMode,
+      TotalPageNumber,
+      DocumentPageDescriptionLang,
+      KnowledgeProviderObjectCat,
+      KnowledgeProviderObject,
+      FormPDFIsUntagged,
+      /* Associations */
+      @ObjectModel.filter.enabled: false
+      @ObjectModel.sort.enabled:   false
+      _OutputRequest               : redirected to parent I_OutputRequestTP,
+      @ObjectModel.filter.enabled: false
+      @ObjectModel.sort.enabled:   false
+      _OutputRequestItemEmail      : redirected to composition child I_OutputRequestItemEmailTP,
+      @ObjectModel.filter.enabled: false
+      @ObjectModel.sort.enabled:   false
+      _OutputRequestItemAttachment : redirected to composition child I_OutputRequestItemAttchTP,
+      @ObjectModel.filter.enabled: false
+      @ObjectModel.sort.enabled:   false
+      _OutputRequestItemLog        : redirected to composition child I_OutputRequestItemLogTP,
+      _OutputRequestItemEmailTo    : redirected to I_OutputRequestItemEmailTP,
+      _OutputRequestItemEmailCc    : redirected to I_OutputRequestItemEmailTP,
+      _OutputRequestItemEmailBcc   : redirected to I_OutputRequestItemEmailTP,
+      _DispatchTime,
+      _DataTransferMode,
+      _OutputChannel,
+      _OutputControlApplObjectType,
+      _OutputDocumentType,
+      _OutputRequestItemStatus,
+      _OutputReqBinaryDataStandard,
+      _OutputSenderOrgType,
+      _OutputSenderOrgUnitType,
+      _PrintQueueVH,
+      _OutputQueueVH,
+      _SenderCountry,
+      _EmailTemplate,
+      _FormTemplate,
+      _FormTemplateCountry,
+      _FormTemplateLanguage
+
+}

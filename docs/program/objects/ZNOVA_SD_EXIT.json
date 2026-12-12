@@ -1,0 +1,617 @@
+{
+  "unit": "ZNOVA_SD_EXIT",
+  "effortLowPd": 0,
+  "effortHighPd": 0,
+  "confidence": "media",
+  "effortWhy": "Nessuna stima di refactoring: candidato al decommissioning, perché lo user exit che avrebbe chiamato Z_NOVA_SD_CHECK_ORDER è vuoto e la funzione non ha riferimenti statici. La verifica d'uso e il ritiro appartengono al programma di decommissioning e non sono stimati qui; il piano di adeguamento a livello A (stima precedente 3.25–6.5) resta nel dossier solo come opzione se l'uso fosse confermato.",
+  "title": "Controllo del blocco ordini cliente al salvataggio dell'ordine",
+  "functional": "Funzione Z_NOVA_SD_CHECK_ORDER: quando si salva un ordine per un cliente con blocco ordini (KNA1-AUFSD) scrive un avviso nel registro delle esecuzioni (ZCL_NOVA_LOGGER) e, in modalità strict, solleva l'eccezione CUSTOMER_BLOCKED che impedisce il salvataggio.\n\nChi la usa: nessun uso verificato. Rettifica dopo la revisione: l'include MV45AFZZ è stato letto e USEREXIT_SAVE_DOCUMENT_PREPARE è vuoto, senza alcun riferimento alla funzione; il commento «chiamata dallo user exit» non è confermato. L'unico richiamo è dinamico, dal driver di test ZCL_NOVA_USAGE_DRIVER, che non è uso di business. Impatti: se la funzione fosse davvero usata, in modalità strict bloccherebbe il salvataggio dell'ordine; oggi non risulta agganciata.",
+  "technical": "Oggetti: FUGR ZNOVA_SD_EXIT. Letta: KNA1 (SELECT SINGLE aufsd WHERE kunnr = is_vbak-kunnr). Nessuna scrittura su tabelle SAP; scrive il registro Nova tramite ZCL_NOVA_LOGGER (tabella ZNOVA_RUNLOG, package ZNOVA). ZCL_NOVA_LOGGER e ZIF_NOVA_LOGGER (package ZNOVA; la classe del registro è livello A nell'ATC). Nessun chiamante statico (where-used statico). Il commento dichiara come chiamante USEREXIT_SAVE_DOCUMENT_PREPARE in MV45AFZZ, ma l'include è stato letto sul sistema e quel form è vuoto: aggancio non confermato. Area funzionale: Vendite e distribuzione.",
+  "asIs": {
+    "why": "Il controllo legge una tabella standard non rilasciata (KNA1); l'aggancio dichiarato dal commento a uno user exit di un include SAP non è confermato (il form è vuoto), quindi la funzione risulta non agganciata.",
+    "findings": [
+      "Reading from DDIC database tables or DDIC table views is not recommended (successor available) (riga 18: SELECT SINGLE aufsd FROM kna1 INTO lv_aufsd)"
+    ]
+  },
+  "toBe": {
+    "where": "Ritiro: nessun livello obiettivo.",
+    "how": "Il programma di decommissioning verifica l'uso di Z_NOVA_SD_CHECK_ORDER (uso dinamico da job, RFC o BAdI non letti), mette in quarantena e può ripristinare. Se l'uso fosse confermato: lettura da I_Customer e controllo al salvataggio su un punto di estensione rilasciato.",
+    "when": "Con il programma di decommissioning, non in wave automatica. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche.",
+    "priority": "bassa",
+    "prerequisites": [
+      "Decisione sul trattamento degli oggetti obsoleti («Ritiro del codice obsoleto e dei correttivi una tantum»)",
+      "Dati d'uso (SCMON/SUSG) da Basis",
+      "Conferma dei proprietari funzionali che nessun controllo del blocco ordini dipenda da questa funzione"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "RETIRE",
+      "applicable": true,
+      "summary": "Candidata alla verifica nel programma di decommissioning: lo user exit che avrebbe chiamato la funzione è vuoto e Z_NOVA_SD_CHECK_ORDER non ha riferimenti statici (l'unico richiamo è dinamico, dal driver di test ZCL_NOVA_USAGE_DRIVER). Non è una prova: i dati d'uso non sono stati letti.",
+      "pros": [
+        "nessun codice da adeguare",
+        "riduce la superficie da mantenere"
+      ],
+      "cons": [
+        "richiede la verifica d'uso prima di togliere",
+        "il ripristino va previsto"
+      ],
+      "effort": "basso",
+      "risk": "basso"
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "applicable": true,
+      "summary": "Solo se il decommissioning trovasse un uso: controllo al salvataggio dell'ordine su un punto di estensione rilasciato (l'interfaccia della BAdI di vendita BADI_SD_SALES non è rilasciata, C1; una BAdI rilasciata non è verificata) e lettura da I_Customer.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "ipotesi: se esiste un punto di estensione rilasciato il codice sarebbe tutto su oggetti rilasciati (I_Customer RELEASED, DDLS letto); il punto di estensione non è verificato"
+        },
+        "EFFORT": {
+          "score": 2,
+          "source": "ipotesi: servono ricerca del punto di estensione, riscrittura del controllo e del log, test sul salvataggio d'ordine"
+        },
+        "RISK": {
+          "score": 2,
+          "source": "ipotesi: il controllo può bloccare il salvataggio (modalità strict); errore = ordini bloccati o non controllati"
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "ipotesi: ricade sugli utenti che salvano ordini; frequenza non letta"
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "dipende dalla ricerca del punto di estensione (non verificato) e da «Dove si riscrive il codice che arriva al livello A»"
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "ipotesi: punto di estensione rilasciato stabile negli upgrade"
+        },
+        "COST": {
+          "score": 2,
+          "source": "ipotesi: costo di ricerca e di test dell'aggancio"
+        }
+      },
+      "pros": [
+        "Ipotesi: se esiste un punto di estensione rilasciato il codice sarebbe tutto su oggetti rilasciati (I_Customer RELEASED, DDLS letto); il punto di estensione non è verificato",
+        "Ipotesi: punto di estensione rilasciato stabile negli upgrade"
+      ],
+      "cons": [
+        "Dipende dalla ricerca del punto di estensione (non verificato) e da «Dove si riscrive il codice che arriva al livello A»",
+        "Ipotesi: il controllo può bloccare il salvataggio (modalità strict); errore = ordini bloccati o non controllati"
+      ],
+      "effort": "Ipotesi: servono ricerca del punto di estensione, riscrittura del controllo e del log, test sul salvataggio d'ordine",
+      "risk": "Ipotesi: il controllo può bloccare il salvataggio (modalità strict); errore = ordini bloccati o non controllati"
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "B",
+      "name": "BAdI classico",
+      "applicable": true,
+      "summary": "Ripiego on-premise solo se l'uso fosse confermato: aggancio con una BAdI classica al posto dello user exit in MV45AFZZ, che è vuoto; nessuna BAdI rilasciata verificata.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 3,
+          "source": "livello B ammesso on-premise (guida DSAG, nota 3578329 non letta); BAdI non verificato"
+        },
+        "EFFORT": {
+          "score": 2,
+          "source": "ipotesi: stesso lavoro di ricerca e riscrittura dell'opzione A"
+        },
+        "RISK": {
+          "score": 2,
+          "source": "ipotesi: dipende dalla disponibilità del BAdI"
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "ipotesi: stessa funzione, aggancio diverso"
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "BAdI non trovato nel dataset (sesta tornata)"
+        },
+        "SUSTAINABILITY": {
+          "score": 3,
+          "source": "ipotesi: i BAdI classici restano stabili ma sono API classiche"
+        },
+        "COST": {
+          "score": 2,
+          "source": "ipotesi: stesso costo di ricerca e di test dell'opzione A"
+        }
+      },
+      "pros": [
+        "Livello B ammesso on-premise (guida DSAG, nota 3578329 non letta); BAdI non verificato",
+        "Ipotesi: i BAdI classici restano stabili ma sono API classiche"
+      ],
+      "cons": [
+        "BAdI non trovato nel dataset (sesta tornata)",
+        "Ipotesi: dipende dalla disponibilità del BAdI"
+      ],
+      "effort": "Ipotesi: stesso lavoro di ricerca e riscrittura dell'opzione A",
+      "risk": "Ipotesi: dipende dalla disponibilità del BAdI"
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "level": "A",
+      "name": "BTP",
+      "applicable": false,
+      "summary": "Non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack).",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "ipotesi: il codice nuovo nascerebbe su BTP con API rilasciate, ma il controllo al salvataggio dell'ordine (che deve restare dentro la transazione S/4) resterebbe appoggiato a dati locali S/4"
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "ipotesi: richiede un progetto BTP, una destinazione verso S4H e servizi rilasciati che in questa simulazione non esistono (estimate, riga side-by-side)"
+        },
+        "RISK": {
+          "score": 2,
+          "source": "ipotesi: latenza e consistenza fra due sistemi per un accesso che oggi è locale"
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "ipotesi: nessun requisito indipendente (utenti non SAP, ciclo di rilascio autonomo) letto per ZNOVA_SD_EXIT"
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "ipotesi: destinazione verso S4H, sottoscrizione BTP e API rilasciate da verificare (non lette)"
+        },
+        "SUSTAINABILITY": {
+          "score": 3,
+          "source": "ipotesi: dipende dal ciclo di rilascio delle API usate"
+        },
+        "COST": {
+          "score": 1,
+          "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
+        }
+      },
+      "why": "Per ZNOVA_SD_EXIT (legge KNA1, VBAK, VBAP): non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack)."
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Nessuna funzione standard identificata per il blocco ordini del cliente (KNA1-AUFSD) in ZNOVA_SD_EXIT: il ricercatore non ha confermato nessuna app (ricerca fino alla settima tornata); senza funzione verificata la strada non si punteggia."
+    }
+  ],
+  "firstVsSecond": "Il ritiro è raccomandato (senza punteggio): lo user exit MV45AFZZ che dovrebbe chiamare Z_NOVA_SD_CHECK_ORDER è vuoto, la funzione non ha riferimenti statici e l'adeguamento a livello A richiederebbe un punto di estensione rilasciato che non è verificato.",
+  "reversal": "Cambierebbe se la verifica d'uso mostrasse chiamate reali di Z_NOVA_SD_CHECK_ORDER (per esempio da una BAdI o da un job non letti): allora si adegua a livello A con lettura da I_Customer e controllo al salvataggio su un punto di estensione rilasciato.",
+  "recommendation": {
+    "kind": "RETIRE",
+    "why": "Lo user exit USEREXIT_SAVE_DOCUMENT_PREPARE di MV45AFZZ è vuoto e la funzione Z_NOVA_SD_CHECK_ORDER non ha riferimenti statici: il commento «chiamata dallo user exit» non è confermato. Candidata al ritiro con i dati d'uso, invece di costruire un controllo al salvataggio su un punto di estensione non verificato. Attende la decisione comune «Ritiro del codice obsoleto e dei correttivi una tantum» e passa dal programma di decommissioning, non dalle wave automatiche."
+  },
+  "sap": [
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
+      "says": "Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+      "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza."
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "says": "Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job.",
+      "why": "Dà la scala dei livelli usata per le opzioni A e B dell'unità."
+    },
+    {
+      "type": "CR",
+      "ref": "API Release State del sistema S4H, TABL KNA1",
+      "says": "API_STATE sistema S4H (C1=NOT_TO_BE_RELEASED->I_CUSTOMER), 12/12/2026. OrderIsBlockedForCustomer verificato nel DDLS (kna1.aufsd)",
+      "why": "Stato di rilascio di un oggetto usato da ZNOVA_SD_EXIT: decide il livello di partenza e la sostituzione."
+    },
+    {
+      "type": "CR",
+      "ref": "API Release State del sistema S4H, TABL VBAK",
+      "says": "API_STATE sistema S4H, 12/12/2026. tipo non segnalato dall'ATC; sostituzione con campi tipizzati da verificare",
+      "why": "Stato di rilascio di un oggetto usato da ZNOVA_SD_EXIT: decide il livello di partenza e la sostituzione."
+    },
+    {
+      "type": "CR",
+      "ref": "API Release State del sistema S4H, TABL VBAP",
+      "says": "API_STATE sistema S4H, 12/12/2026. solo lines( it_vbap[] ) è usato",
+      "why": "Stato di rilascio di un oggetto usato da ZNOVA_SD_EXIT: decide il livello di partenza e la sostituzione."
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository on_premise, BAdI SD (BADI_SD_SALES, BADI_SD_SALES_DOC), sesta tornata del ricercatore",
+      "says": "BADI_SD_SALES e BADI_SD_SALES_DOC non sono nel dataset; nessun BAdI SD pertinente ai controlli al salvataggio; I_SalesDocument e I_SalesDocumentItem sono rilasciate A (SD-SLS). Nessun oggetto di Key User extensibility trovato (non è prova di assenza).",
+      "why": "Senza un punto di estensione rilasciato il livello A del controllo al salvataggio non è dimostrabile."
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository, KNA1 → I_CUSTOMER; nota 2265093 (Business Partner)",
+      "says": "Il modello cliente/fornitore passa all'approccio Business Partner; testo della nota 2265093 non letto.",
+      "why": "Giustifica la lettura da I_Customer per il blocco ordini."
+    }
+  ],
+  "reasoning": "Fatti: la funzione legge KNA1 (livello C, quick fix sì), usa tipi VBAK/VBAP nell'interfaccia e scrive il registro Nova. Rettifica dopo la revisione: l'include MV45AFZZ è stato letto sul sistema; USEREXIT_SAVE_DOCUMENT_PREPARE è vuoto e l'include non contiene né Z_NOVA_ né ZNOVA; il where-used di Z_NOVA_SD_CHECK_ORDER ha zero riferimenti; l'unico richiamo è dinamico, dal driver di test ZCL_NOVA_USAGE_DRIVER, che non è uso di business.\n\nDalle fonti: la lettura ha un successore rilasciato verificato (I_Customer.OrderIsBlockedForCustomer). Il controllo al salvataggio non ha un punto di estensione rilasciato verificato: l'interfaccia della BAdI di vendita BADI_SD_SALES non è rilasciata (C1) e lo stato delle definizioni BAdI non è leggibile.\n\nConclusione: ritiro, candidata alla verifica nel programma di decommissioning (nessun punteggio). Se la verifica trovasse un uso, la strada diventa livello A con lettura da I_Customer e controllo su un punto di estensione rilasciato; il piano è conservato come opzione.",
+  "unverified": [
+    "Uso reale di Z_NOVA_SD_CHECK_ORDER: dati d'uso non letti; chiamate dinamiche (job, RFC, BAdI) non visibili al where-used.",
+    "Punto di estensione rilasciato per il controllo al salvataggio dell'ordine (BAdI rilasciata o validazione del business object), solo se l'uso fosse confermato.",
+    "Key User extensibility (logica personalizzata) sul salvataggio.",
+    "Dati d'uso e frequenza: SCMON/SUSG non attivi."
+  ],
+  "sources": [
+    "ATC",
+    "CR",
+    "SOURCE",
+    "RELATIONS",
+    "ESTIMATE",
+    "RESEARCH"
+  ],
+  "solution": {
+    "code": {
+      "text": "- FUGR ZNOVA_SD_EXIT: una funzione, Z_NOVA_SD_CHECK_ORDER (include LZNOVA_SD_EXITU01, 35 righe di funzione) più include di sistema TOP e UXX.\n- Interfaccia: IS_VBAK TYPE VBAK, IV_STRICT (ABAP_BOOL, default falso), tabella IT_VBAP STRUCTURE VBAP (opzionale), eccezione CUSTOMER_BLOCKED. I tipi VBAK e VBAP nell'interfaccia sono tipi di tabelle non rilasciate: l'ATC non li segnala, ma in un package ABAP Cloud sarebbero da sostituire (ipotesi, non verificata).\n- Tabelle SAP: Letta: KNA1 (SELECT SINGLE aufsd WHERE kunnr = is_vbak-kunnr). Nessuna scrittura su tabelle SAP; scrive il registro Nova tramite ZCL_NOVA_LOGGER (tabella ZNOVA_RUNLOG, package ZNOVA).\n- Chiamate: ZCL_NOVA_LOGGER (NEW), metodi log e save tramite ZIF_NOVA_LOGGER; costante zif_nova_logger=>c_status-warning.\n- Dipendenze: ZCL_NOVA_LOGGER e ZIF_NOVA_LOGGER (package ZNOVA; la classe del registro è livello A nell'ATC).\n- Chiamanti: nessun riferimento statico (where-used: zero). Rettifica dopo la revisione: il commento dichiara come chiamante USEREXIT_SAVE_DOCUMENT_PREPARE in MV45AFZZ, ma l'include è stato letto sul sistema e il form è vuoto; l'unico richiamo è dinamico, dal driver di test ZCL_NOVA_USAGE_DRIVER.",
+      "lines": 36,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL KNA1",
+        "kind": "TABL",
+        "how": "SELECT SINGLE aufsd",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_Customer",
+        "source": "Stato di rilascio letto sul sistema S4H e Cloudification Repository, 12/12/2026",
+        "note": "OrderIsBlockedForCustomer verificato nel DDLS (kna1.aufsd)"
+      },
+      {
+        "object": "TABL VBAK",
+        "kind": "TABL",
+        "how": "tipo di IS_VBAK nell'interfaccia (nessuna SELECT)",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_SalesDocument",
+        "source": "Stato di rilascio letto sul sistema S4H e Cloudification Repository, 12/12/2026",
+        "note": "tipo non segnalato dall'ATC; sostituzione con campi tipizzati da verificare"
+      },
+      {
+        "object": "TABL VBAP",
+        "kind": "TABL",
+        "how": "tipo di IT_VBAP nell'interfaccia (nessuna SELECT)",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_SalesDocumentItem",
+        "source": "Stato di rilascio letto sul sistema S4H e Cloudification Repository, 12/12/2026",
+        "note": "solo lines( it_vbap[] ) è usato"
+      }
+    ],
+    "replacements": [
+      {
+        "from": "SELECT SINGLE aufsd FROM kna1",
+        "to": "SELECT SINGLE FROM I_Customer (OrderIsBlockedForCustomer) WHERE Customer = is_vbak-kunnr",
+        "toKind": "CDS view rilasciata",
+        "releaseState": "RELEASED (C1)",
+        "source": "Cloudification Repository / DDLS I_Customer, 12/12/2026",
+        "note": "quick fix ATC disponibile"
+      },
+      {
+        "from": "Aggancio con USEREXIT_SAVE_DOCUMENT_PREPARE (MV45AFZZ)",
+        "to": "nessun sostituto se il decommissioning conferma il non uso; se l'uso fosse confermato, un punto di estensione rilasciato sul salvataggio dell'ordine",
+        "toKind": "da individuare, solo se l'uso fosse confermato",
+        "releaseState": "non verificato",
+        "source": "MV45AFZZ e where-used letti sul sistema il 12/12/2026; interfaccia della BAdI di vendita non rilasciata (C1), definizioni BAdI non leggibili",
+        "note": "il form USEREXIT_SAVE_DOCUMENT_PREPARE è vuoto: oggi non esiste un aggancio da sostituire"
+      }
+    ],
+    "technique": [
+      "Strada: ritiro, candidata al programma di decommissioning, perché lo user exit è vuoto e la funzione non ha riferimenti statici.",
+      "Solo se l'uso fosse confermato: SELECT su I_Customer (OrderIsBlockedForCustomer, quick fix ATC) e controllo spostato su un punto di estensione rilasciato sul salvataggio dell'ordine, ancora da individuare; la BAdI di vendita non è rilasciata a livello di interfaccia."
+    ],
+    "fieldMap": [
+      {
+        "from": "KNA1-KUNNR",
+        "to": "I_Customer.Customer",
+        "note": "verificato"
+      },
+      {
+        "from": "KNA1-AUFSD",
+        "to": "I_Customer.OrderIsBlockedForCustomer",
+        "note": "verificato (kna1.aufsd nel DDLS)"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "sì",
+        "solution": "SELECT SINGLE su I_Customer (OrderIsBlockedForCustomer); quick fix ATC applicabile"
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "FUGR ZNOVA_SD_EXIT",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "18",
+        "quickFix": "applicabile",
+        "solution": "I_Customer.OrderIsBlockedForCustomer"
+      }
+    ],
+    "sap": [
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
+        "releaseState": "",
+        "successor": "",
+        "says": "Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+        "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "releaseState": "",
+        "successor": "",
+        "says": "Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job.",
+        "why": "Dà la scala dei livelli usata per le opzioni A e B dell'unità.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "API Release State del sistema S4H, TABL KNA1",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_Customer",
+        "says": "API_STATE sistema S4H (C1=NOT_TO_BE_RELEASED->I_CUSTOMER), 12/12/2026. OrderIsBlockedForCustomer verificato nel DDLS (kna1.aufsd)",
+        "why": "Stato di rilascio di un oggetto usato da ZNOVA_SD_EXIT: decide il livello di partenza e la sostituzione.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "API Release State del sistema S4H, TABL VBAK",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_SalesDocument",
+        "says": "API_STATE sistema S4H, 12/12/2026. tipo non segnalato dall'ATC; sostituzione con campi tipizzati da verificare",
+        "why": "Stato di rilascio di un oggetto usato da ZNOVA_SD_EXIT: decide il livello di partenza e la sostituzione.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "API Release State del sistema S4H, TABL VBAP",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_SalesDocumentItem",
+        "says": "API_STATE sistema S4H, 12/12/2026. solo lines( it_vbap[] ) è usato",
+        "why": "Stato di rilascio di un oggetto usato da ZNOVA_SD_EXIT: decide il livello di partenza e la sostituzione.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository on_premise, BAdI SD (BADI_SD_SALES, BADI_SD_SALES_DOC), sesta tornata del ricercatore",
+        "releaseState": "non trovati",
+        "successor": "",
+        "says": "BADI_SD_SALES e BADI_SD_SALES_DOC non sono nel dataset; nessun BAdI SD pertinente ai controlli al salvataggio; I_SalesDocument e I_SalesDocumentItem sono rilasciate A (SD-SLS). Nessun oggetto di Key User extensibility trovato (non è prova di assenza).",
+        "why": "Senza un punto di estensione rilasciato il livello A del controllo al salvataggio non è dimostrabile.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository, KNA1 → I_CUSTOMER; nota 2265093 (Business Partner)",
+        "releaseState": "KNA1 NOT_RELEASED; I_CUSTOMER RELEASED",
+        "successor": "I_Customer",
+        "says": "Il modello cliente/fornitore passa all'approccio Business Partner; testo della nota 2265093 non letto.",
+        "why": "Giustifica la lettura da I_Customer per il blocco ordini.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Ritiro tramite il programma di decommissioning (ritiro)",
+        "kind": "RETIRE",
+        "applicable": true,
+        "why": "Candidata alla verifica nel programma di decommissioning: lo user exit che avrebbe chiamato la funzione è vuoto e Z_NOVA_SD_CHECK_ORDER non ha riferimenti statici (l'unico richiamo è dinamico, dal driver di test ZCL_NOVA_USAGE_DRIVER). Non è una prova: i dati d'uso non sono stati letti."
+      },
+      {
+        "option": "Sullo stack, livello A: punto di estensione rilasciato (provvisorio)",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "ipotesi: se esiste un punto di estensione rilasciato il codice sarebbe tutto su oggetti rilasciati (I_Customer RELEASED, DDLS letto); il punto di estensione non è verificato"
+          },
+          "EFFORT": {
+            "score": 2,
+            "source": "ipotesi: servono ricerca del punto di estensione, riscrittura del controllo e del log, test sul salvataggio d'ordine"
+          },
+          "RISK": {
+            "score": 2,
+            "source": "ipotesi: il controllo può bloccare il salvataggio (modalità strict); errore = ordini bloccati o non controllati"
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "ipotesi: ricade sugli utenti che salvano ordini; frequenza non letta"
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "dipende dalla ricerca del punto di estensione (non verificato) e da D-ABAP-CLOUD-TARGET"
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "ipotesi: punto di estensione rilasciato stabile negli upgrade"
+          },
+          "COST": {
+            "score": 2,
+            "source": "ipotesi: costo di ricerca e di test dell'aggancio"
+          }
+        },
+        "why": "Solo se il decommissioning trovasse un uso: controllo al salvataggio dell'ordine su un punto di estensione rilasciato (l'interfaccia della BAdI di vendita BADI_SD_SALES non è rilasciata, C1; una BAdI rilasciata non è verificata) e lettura da I_Customer."
+      },
+      {
+        "option": "Sullo stack, livello B: BAdI classico sul salvataggio ordine",
+        "kind": "ON_STACK",
+        "level": "B",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 3,
+            "source": "livello B ammesso on-premise (guida DSAG, nota 3578329 non letta); BAdI non verificato"
+          },
+          "EFFORT": {
+            "score": 2,
+            "source": "ipotesi: stesso lavoro di ricerca e riscrittura dell'opzione A"
+          },
+          "RISK": {
+            "score": 2,
+            "source": "ipotesi: dipende dalla disponibilità del BAdI"
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "ipotesi: stessa funzione, aggancio diverso"
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "BAdI non trovato nel dataset (sesta tornata)"
+          },
+          "SUSTAINABILITY": {
+            "score": 3,
+            "source": "ipotesi: i BAdI classici restano stabili ma sono API classiche"
+          },
+          "COST": {
+            "score": 2,
+            "source": "ipotesi: stesso costo di ricerca e di test dell'opzione A"
+          }
+        },
+        "why": "Ripiego on-premise solo se l'uso fosse confermato: aggancio con una BAdI classica al posto dello user exit in MV45AFZZ, che è vuoto; nessuna BAdI rilasciata verificata."
+      },
+      {
+        "option": "Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "ipotesi: il codice nuovo nascerebbe su BTP con API rilasciate, ma il controllo al salvataggio dell'ordine (che deve restare dentro la transazione S/4) resterebbe appoggiato a dati locali S/4"
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "ipotesi: richiede un progetto BTP, una destinazione verso S4H e servizi rilasciati che in questa simulazione non esistono (estimate, riga side-by-side)"
+          },
+          "RISK": {
+            "score": 2,
+            "source": "ipotesi: latenza e consistenza fra due sistemi per un accesso che oggi è locale"
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "ipotesi: nessun requisito indipendente (utenti non SAP, ciclo di rilascio autonomo) letto per ZNOVA_SD_EXIT"
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "ipotesi: destinazione verso S4H, sottoscrizione BTP e API rilasciate da verificare (non lette)"
+          },
+          "SUSTAINABILITY": {
+            "score": 3,
+            "source": "ipotesi: dipende dal ciclo di rilascio delle API usate"
+          },
+          "COST": {
+            "score": 1,
+            "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
+          }
+        },
+        "why": "Non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack)."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Nessuna funzione standard SAP verificata che copra il controllo del blocco ordini al salvataggio: il ricercatore non ha confermato nessuna app per il blocco ordini del cliente (KNA1-AUFSD) in ZNOVA_SD_EXIT (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZNOVA_SD_EXIT va al decommissioning."
+      },
+      {
+        "option": "Key User extensibility",
+        "why": "Per ZNOVA_SD_EXIT: non verificato: una logica personalizzata Key User sul salvataggio dell'ordine non è stata letta; il ricercatore non ha trovato oggetti di Key User extensibility (non è prova di assenza)."
+      },
+      {
+        "option": "Ibrido (HYBRID)",
+        "why": "Nessuna divisione di responsabilità fra una parte transazionale sullo stack e una side-by-side: ZNOVA_SD_EXIT è una sola logica sui dati locali (KNA1)."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Possibile solo con un'API classica documentata e isolata (consumer A + wrapper B) o con un'eccezione tempificata (consumer A + wrapper C, wrapper con eccezione tempificata); per questo aggancio (MV45AFZZ) non verificata."
+      },
+      {
+        "option": "Livello B",
+        "why": "Per ZNOVA_SD_EXIT: ripiego ammesso on-premise e descritto come opzione B sopra (BAdI classico, non verificato)."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZNOVA_SD_EXIT: l'assenza di chiamanti statici è normale per questo perimetro (il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (rilievo d'uso del 3/12/2026). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio."
+      },
+      {
+        "option": "Adeguamento sullo stack a livello A prima della verifica d'uso",
+        "why": "ZNOVA_SD_EXIT: investire in un controllo al salvataggio su un punto di estensione non verificato per una funzione che il suo user exit non chiama sarebbe sproporzionato; l'adeguamento resta opzione se la verifica d'uso mostrasse chiamate."
+      }
+    ],
+    "decision": "D-OBSOLETE-DECOM — Trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum: la funzione passa al programma di decommissioning come candidata (nessuna decisione comune sul refactoring).",
+    "gaps": [
+      {
+        "what": "Uso reale di Z_NOVA_SD_CHECK_ORDER: dati d'uso non letti; chiamate dinamiche (job, RFC, BAdI) non visibili al where-used",
+        "handling": "Snapshot SCMON/SUSG da Basis; il decommissioning verifica uso, quarantena e ripristino"
+      },
+      {
+        "what": "Punto di estensione rilasciato per il controllo al salvataggio dell'ordine (BAdI rilasciata o validazione del business object), solo se l'uso fosse confermato",
+        "handling": "Lo stato di rilascio delle BAdI di vendita non è leggibile con gli strumenti usati; cercare in ADT e nell'API Business Hub"
+      },
+      {
+        "what": "Key User extensibility (logica personalizzata) sul salvataggio",
+        "handling": "Verificare sul sistema; il ricercatore non ha trovato oggetti, ma non è prova di assenza"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Stato di rilascio degli oggetti usati",
+        "ref": "API Release State del sistema S4H e Cloudification Repository (dataset SAP/abap-atc-cr-cv-s4hc)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3627152",
+        "ref": "Nota SAP 3627152 e blog SAP Community ba-p/14186130",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "DSAG ABAP Guide, Clean Core",
+        "ref": "marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "CR",
+        "ref": "Include MV45AFZZ, where-used di Z_NOVA_SD_CHECK_ORDER e stato della BAdI di vendita, letti sul sistema S4H il 12/12/2026"
+      }
+    ],
+    "verified": [
+      "Sorgente letto dalla copia locale (36 righe)",
+      "ATC Z_CLEAN_CORE del 12/12/2026 sull'oggetto",
+      "Stato di rilascio degli oggetti usati (API Release State del sistema S4H)",
+      "Campi delle viste candidate letti nei DDLS (dove indicato verificato)",
+      "Include MV45AFZZ letto sul sistema: USEREXIT_SAVE_DOCUMENT_PREPARE vuoto, nessun riferimento a Z_NOVA_ o ZNOVA",
+      "Where-used di Z_NOVA_SD_CHECK_ORDER: zero riferimenti; unico richiamo dinamico dal driver di test ZCL_NOVA_USAGE_DRIVER"
+    ],
+    "notVerified": [
+      {
+        "what": "Uso reale di Z_NOVA_SD_CHECK_ORDER: dati d'uso non letti; chiamate dinamiche (job, RFC, BAdI) non visibili al where-used",
+        "how": "Snapshot SCMON/SUSG da Basis; il decommissioning verifica uso, quarantena e ripristino"
+      },
+      {
+        "what": "Punto di estensione rilasciato per il controllo al salvataggio dell'ordine (BAdI rilasciata o validazione del business object), solo se l'uso fosse confermato",
+        "how": "Lo stato di rilascio delle BAdI di vendita non è leggibile con gli strumenti usati; cercare in ADT e nell'API Business Hub"
+      },
+      {
+        "what": "Key User extensibility (logica personalizzata) sul salvataggio",
+        "how": "Verificare sul sistema; il ricercatore non ha trovato oggetti, ma non è prova di assenza"
+      }
+    ]
+  },
+  "review": {
+    "answer": "RETIREMENT",
+    "levelAfter": null,
+    "route": "ritiro (candidato al decommissioning)",
+    "date": "12/12/2026",
+    "reason": "Ritiro: candidato al decommissioning. Fatti letti sul sistema: lo user exit USEREXIT_SAVE_DOCUMENT_PREPARE di MV45AFZZ è vuoto e l'include non contiene né Z_NOVA_ né ZNOVA; il where-used di Z_NOVA_SD_CHECK_ORDER non ha riferimenti; l'unico richiamo è dinamico, dal driver di test ZCL_NOVA_USAGE_DRIVER, che non è uso di business. Il commento «Called from the user exit» del sorgente non è confermato. Se il decommissioning trovasse un uso: livello A con controllo al salvataggio dell'ordine su un punto di estensione rilasciato (l'interfaccia della BAdI di vendita BADI_SD_SALES non è rilasciata, C1; una BAdI rilasciata non è verificata) e lettura di I_Customer.OrderIsBlockedForCustomer.",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
+  }
+}

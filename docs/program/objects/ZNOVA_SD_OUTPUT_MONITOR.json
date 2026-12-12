@@ -1,0 +1,929 @@
+{
+  "unit": "ZNOVA_SD_OUTPUT_MONITOR",
+  "effortLowPd": 2.5,
+  "effortHighPd": 5,
+  "confidence": "bassa",
+  "effortWhy": "Report di 30 righe con una sola SELECT su NAST: la revisione ha letto CL_APOC_OUTPUT_REQUEST_API (C1 RELEASED), quindi il piano passa al livello A con una classe dati che enumera i documenti e chiama l'API per ognuno, e una interfaccia nuova al posto di WRITE; l'intervallo resta largo perché la configurazione dell'output (NAST o Output Management) non è letta e una chiamata per documento può pesare sulle prestazioni.",
+  "title": "Documenti di output in errore (conferme d'ordine e fatture)",
+  "functional": "Report dell'helpdesk: elenca le conferme d'ordine e le fatture il cui output è andato in errore negli ultimi giorni, per applicazione. Serve a ritrovare i documenti che non sono usciti.",
+  "technical": "Report ZNOVA_SD_OUTPUT_MONITOR di sola lettura. Legge NAST (record di output con stato in errore) e stampa con WRITE oggetto, tipo di output, modalità e data. Nessun chiamante statico; il driver di test lo richiama senza parametri. Area funzionale: Vendite e distribuzione.",
+  "asIs": {
+    "why": "Il livello è C perché legge direttamente NAST, tabella standard non rilasciata e senza successore rilasciato verificato.",
+    "findings": [
+      "SELECT da NAST (riga 19): lettura non raccomandata, nessun quick fix e nessun successore indicato."
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, al livello A con la classe rilasciata CL_APOC_OUTPUT_REQUEST_API e una interfaccia nuova; ripiego al livello B con un wrapper tempificato su NAST solo se V1 e V3 usano ancora l'output classico.",
+    "how": "I documenti creati o modificati nei giorni indicati si enumerano da I_SalesDocument (V1) e I_BillingDocument (V3), per ognuno si chiama get_output_request_items e si tengono gli output in stato 5 (errore); la lista WRITE diventa una interfaccia nuova.",
+    "when": "Dopo la verifica del modello di output in uso e dopo le decisioni comuni sulla interfaccia dei report e sul package ABAP Cloud. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
+    "priority": "bassa",
+    "prerequisites": [
+      "Verifica del modello di output in uso per V1 e V3 (output classico NAST o Output Management)",
+      "Package ABAP Cloud di destinazione approvato e decisione comune sulla interfaccia dei report classici",
+      "Valori del tipo di oggetto applicativo per ordini di vendita e fatture da confermare in ADT"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "applicable": true,
+      "summary": "Stato degli output in errore da CL_APOC_OUTPUT_REQUEST_API per i documenti di vendita e di fatturazione enumerati da I_SalesDocument e I_BillingDocument, e interfaccia nuova al posto della lista WRITE.",
+      "pros": [
+        "Porta il report da C ad A con una classe rilasciata letta sul sistema",
+        "Elimina l'unico accesso a NAST"
+      ],
+      "cons": [
+        "Nessun elenco rilasciato per stato e data: serve una chiamata per documento",
+        "La data di creazione dell'output non c'è, solo quella di modifica",
+        "Se V1 e V3 usano ancora NAST l'API non vede nulla"
+      ],
+      "effort": "medio",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "La classe CL_APOC_OUTPUT_REQUEST_API è C1 RELEASED (letto sul sistema, 12/12/2026) ed espone stato, tipo, canale e data di modifica degli output; le viste I_OutputRequest* non sono rilasciate ma non servono. Il livello A non dipende dalla verifica dell'equivalenza con NAST, solo dalla configurazione in uso."
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Impegno medio: verifica del modello di output, classe dati che enumera i documenti e chiama l'API per ognuno, nuova interfaccia al posto di WRITE, parallelo; la firma della classe è letta."
+        },
+        "RISK": {
+          "score": 3,
+          "source": "Rischio medio: l'API restituisce l'elenco vuoto se l'utente non è autorizzato dal punto di estensione di autorizzazione dell'applicazione ospite (letto nel sorgente della classe), una chiamata per documento pesa sulle prestazioni e, se V1 e V3 usano ancora NAST, nessuna API rilasciata legge NAST."
+        },
+        "BUSINESS": {
+          "score": 3,
+          "source": "Ipotesi: l'helpdesk ottiene gli output in errore per documento; la data di creazione dell'output (ERDAT) non c'è, solo la data di modifica, quindi il filtro per giorni cambia leggermente significato."
+        },
+        "DEPENDENCIES": {
+          "score": 2,
+          "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta); in più dipende dalla verifica del modello di output in uso (NAST o Output Management)."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Una classe C1 RELEASED ha un contratto stabile negli upgrade (stato letto sul sistema, 12/12/2026)."
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: il costo segue l'impegno medio stimato; nessun dato di costo è stato letto."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "ZNOVA_SD_OUTPUT_MONITOR: ZNOVA_SD_OUTPUT_MONITOR legge lo stato degli output di S/4 (NAST) per l'helpdesk interno: dati e consistenza locali. Un'estensione su SAP BTP (ambiente ABAP o CAP su Cloud Foundry o Kyma) richiederebbe servizi rilasciati e una destinazione verso S/4 che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Ipotesi: un'app su BTP ABAP Environment sarebbe ABAP Cloud; non c'è un requisito che la imponga per ZNOVA_SD_OUTPUT_MONITOR."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: servono progetto su BTP, destinazione verso S/4 ed esposizione dei dati con servizi rilasciati; ZNOVA_SD_OUTPUT_MONITOR legge lo stato degli output di S/4 (NAST) per l'helpdesk interno: dati e consistenza locali."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: un salto di piattaforma per ZNOVA_SD_OUTPUT_MONITOR aggiunge consistenza fra sistemi e autorizzazioni da replicare."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: ZNOVA_SD_OUTPUT_MONITOR oggi gira dentro S/4 e un'app esterna cambia accesso e utenza per chi la usa; nessun requisito di utenti non SAP letto."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Fatto: in questa simulazione non esistono sottoscrizione BTP, destinazione né servizi rilasciati di esposizione dei dati di ZNOVA_SD_OUTPUT_MONITOR."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: i servizi rilasciati sono stabili, ma l'integrazione aggiunge un punto da mantenere ad ogni upgrade."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: piattaforma, connettività e sviluppo separati; nessun dato di costo letto."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Per ZNOVA_SD_OUTPUT_MONITOR il ricercatore non ha trovato l'app standard «Manage Output Items» nelle fonti lette: nessuna app standard con parità verificata sulla lista degli output in errore; il ritorno allo standard non si scrive, «non verificato». Per l'Output Management esiste solo una pagina SAP Help del cloud pubblico (versione 2608), non on-premise 2025."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZNOVA_SD_OUTPUT_MONITOR: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026 non cita fonte né strumento), una sola versione di setup (KEY2_ADMIN, 2026-11-20), e l'assenza di chiamanti statici è normale per un report lanciato a mano o da job. Il driver di test ZCL_NOVA_USAGE_DRIVER lo richiama dinamicamente (plan(), r.89): il where-used statico non vede quel richiamo. Candidato alla verifica del programma di decommissioning, senza punteggio."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "CL_APOC_OUTPUT_REQUEST_API (C1 RELEASED, letta sul sistema) dà lo stato dell'output per oggetto applicativo, quindi la lettura di NAST si sostituisce con la classe rilasciata e il report arriva al livello A; resta da verificare che V1 e V3 usino l'Output Management e non NAST. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
+  },
+  "firstVsSecond": "Il side-by-side su SAP BTP perderebbe: lo stato degli output è un dato locale di S/4 e la classe rilasciata CL_APOC_OUTPUT_REQUEST_API è già utilizzabile sullo stack.",
+  "reversal": "Se la verifica trova l'output classico NAST per V1 e V3, nessuna API rilasciata lo legge: la scelta torna al programma (eccezione al livello C con proprietario e scadenza, fuori da questa analisi) oppure al ritiro; se il cliente è già sul nuovo Output Management e NAST è vuota, la strada resta il livello A.",
+  "reasoning": "NAST non ha successore rilasciato come tabella, ma la revisione ha letto CL_APOC_OUTPUT_REQUEST_API (C1 RELEASED): restituisce per oggetto applicativo stato (5 = Errore), tipo di output, canale e data di modifica. Le viste I_OutputRequest* non sono rilasciate. Il livello A è raggiungibile con l'enumerazione dei documenti; resta da confermare la configurazione dell'output in uso.",
+  "sap": [
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API_STATE, TABL NAST (S4H, 12/12/2026; non nel dataset)",
+      "releaseState": "NOT_RELEASED (C0, C1, C3)",
+      "successor": "nessuno",
+      "says": "NAST non è rilasciata e non ha un successore; non è nel dataset del ricercatore.",
+      "why": "Il C della lettura di ZNOVA_SD_OUTPUT_MONITOR viene da qui e non ha quick fix né successore.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "API_HUB",
+      "ref": "DDLS I_OUTPUTREQUEST e I_OUTPUTREQUESTITEM (Output Management, sorgenti letti sul sistema, 12/12/2026)",
+      "releaseState": "NOT_RELEASED (C0, C1, C2)",
+      "successor": "",
+      "says": "Le viste dell'Output Management esistono ma sono tutte NOT_RELEASED (C0, C1, C2) sul sistema, come le entità I_OutputRequestTP e I_OutputRequestItemTP.",
+      "why": "Escludono una lettura rilasciata per vista: serve la classe CL_APOC_OUTPUT_REQUEST_API.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "API_HUB",
+      "ref": "Classe CL_APOC_OUTPUT_REQUEST_API (area CA-GTF-OC, componente SAP_ABA; sesta tornata, 12/12/2026)",
+      "releaseState": "released A",
+      "successor": "",
+      "says": "La classe è C1 RELEASED (letta sul sistema, 12/12/2026): get_output_request_items restituisce per un oggetto applicativo gli output con stato (dominio APOC_OR_OUTPUT_STATUS: 5 = Errore), tipo di documento, canale e data di modifica; non ha filtro per stato o data; I_OutputRequest e API_OUTPUT_REQUEST_SRV non sono rilasciati.",
+      "why": "Sostituisce la lettura di NAST per lo stato in errore, un documento alla volta.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "S4TWL - OUTPUT MANAGEMENT, nota 2470711 (lista 1709, per la 2025 da verificare; testo non letto)",
+      "releaseState": "n/a",
+      "successor": "Output Management (BRF+, Adobe Forms)",
+      "says": "Il nuovo Output Management sostituisce la gestione dei messaggi con NAST; nessuna evidenza specifica letta nella terza tornata.",
+      "why": "Per ZNOVA_SD_OUTPUT_MONITOR dice che NAST potrebbe non essere più la fonte; il successore on-premise 2025 non è verificato.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "HELP",
+      "ref": "SAP Help, Output Management con BRF+ e Adobe Forms (Best Practices Cloud Public 2608, non pagina on-premise 2025; quarta tornata)",
+      "releaseState": "n/a",
+      "successor": "Output Management",
+      "says": "Descrive l'Output Management nel cloud pubblico; la pagina on-premise 2025 non è stata trovata.",
+      "why": "Indizio sul successore funzionale, non prova per la release on-premise.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "releaseState": "n/a",
+      "successor": "Fiori app (RAP), application job",
+      "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori su RAP e application job. Livello B = tecnologie classiche (IDoc, ALV Grid), nota 3578329.",
+      "why": "Dice quale interfaccia sostituisce un report classico con WRITE, ALV o dynpro per arrivare al livello A.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 (https://github.com/abap2UI5/abap2UI5)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Build UI5 Apps Purely in ABAP, senza JavaScript, OData o RAP; licenza MIT; CI su Standard ABAP e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP.",
+      "why": "Alternativa di interfaccia per un report interno piccolo; compatibilità con SAP_BASIS 816 e ramo del frontend Z2UI5 già presente sul sistema non verificati; il livello lo misura l'ATC sul codice dell'app, il framework non lo alza.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abapGit issue 7479 (https://github.com/abapGit/abapGit/issues/7479, 16/12/2025)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+      "why": "Vincolo sull'installazione di abap2UI5 (abapGit non è disponibile su S4H: servizio ICF non attivo).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Testo non letto (me.sap.com non accessibile); blog SAP del 26/08/2025: il check «Usage of APIs» usa la classificazione degli oggetti SAP; nessun finding = A, info = classic API B, warning = C, error = D.",
+      "why": "Regola con cui l'ATC misura il livello di partenza; stato della nota sul sistema non letto.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3578329 (classic API, livello B)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Testo non letto; la guida DSAG la cita per il livello B (tecnologie classiche).",
+      "why": "Giustifica il livello B come ripiego on-premise.",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Se V1 e V3 usano ancora l'output classico NAST (configurazione non letta): in tal caso nessuna API rilasciata li legge.",
+    "Valori del tipo di oggetto applicativo per ordini di vendita e fatture non letti.",
+    "Uso reale non noto."
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "PROG ZNOVA_SD_OUTPUT_MONITOR, report senza include. Legge NAST (OBJKY, KSCHL, NACHA, ERDAT, VSTAT; filtro KAPPL, VSTAT = 2 e data) e stampa con WRITE i record di output in errore. Solo lettura.",
+      "lines": 30,
+      "callers": [
+        "where-used statico (SAPNavigate references, 12/12/2026): nessun riferimento esterno, nessun chiamante fuori dai package ZNOVA*",
+        "ZCL_NOVA_USAGE_DRIVER (package ZNOVA_TOOLS, metodo plan(), r.89, passo SD di tipo PROG, senza parametri: chiamata dinamica, generatore di uso di test, non un segnale d'uso di business)"
+      ]
+    },
+    "uses": [
+      {
+        "object": "TABL NAST",
+        "kind": "TABL",
+        "how": "SELECT dei record di output in errore (VSTAT = 2) per applicazione e data",
+        "releaseState": "NOT_RELEASED (C0, C1, C3); non presente nel dataset",
+        "successor": "CL_APOC_OUTPUT_REQUEST_API (C1 RELEASED) per stato, tipo, canale e data di modifica per oggetto applicativo; nessun elenco per stato e data",
+        "source": "API_STATE sul sistema S4H e ricerca SAP (quarta e sesta tornata), 12/12/2026",
+        "note": "Simplification «S4TWL - OUTPUT MANAGEMENT» (nota 2470711, lista 1709; per la 2025 da verificare)."
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL NAST (lettura dello stato degli output)",
+        "to": "CL_APOC_OUTPUT_REQUEST_API=>get_instance( )->get_output_request_items, per documento enumerato da I_SALESDOCUMENT e I_BILLINGDOCUMENT",
+        "toKind": "Classe rilasciata (API di Output Management)",
+        "releaseState": "CL_APOC_OUTPUT_REQUEST_API C1 RELEASED; I_OUTPUTREQUEST e viste I_OutputRequest* NOT_RELEASED",
+        "source": "API_STATE sul sistema S4H e Cloudification Repository (sesta tornata), 12/12/2026",
+        "note": "Letto sul sistema: l'unico metodo ha come ingressi il tipo e l'ID dell'oggetto applicativo e come uscita la tabella degli output (stato 5 = Errore, tipo, canale, data di modifica); restituisce l'elenco vuoto se l'utente non è autorizzato dall'applicazione ospite."
+      }
+    ],
+    "technique": [
+      "Livello A: la SELECT su NAST sparisce; i documenti creati o modificati da p_days giorni si enumerano da I_SALESDOCUMENT (V1) e I_BILLINGDOCUMENT (V3) e per ognuno si chiama CL_APOC_OUTPUT_REQUEST_API=>get_instance( )->get_output_request_items, tenendo gli output in stato 5 (errore).",
+      "Interfaccia: lista WRITE e schermata di selezione non sono ABAP Cloud; per il livello A servono una interfaccia nuova (abap2UI5 per un monitor interno, decisione comune sui report classici).",
+      "Ripiego: se la verifica trova l'output classico NAST per V1 e V3, nessuna API rilasciata lo legge; resterebbe un wrapper tempificato (eccezione con proprietario e scadenza, fuori da questa analisi)."
+    ],
+    "fieldMap": [
+      {
+        "from": "NAST-KAPPL",
+        "to": "parametro outputcontrolapplobjecttype della classe (tipo di oggetto applicativo, V1 o V3)",
+        "type": "CHAR 2 → tipo APOC",
+        "note": "verificato (parametro); valore per ordini e fatture da confermare in ADT"
+      },
+      {
+        "from": "NAST-OBJKY",
+        "to": "parametro outputcontrolapplicationobject (numero documento enumerato da I_SalesDocument o I_BillingDocument)",
+        "type": "CHAR 30 → ID oggetto APOC",
+        "note": "verificato (parametro)"
+      },
+      {
+        "from": "NAST-KSCHL",
+        "to": "outputrequestitems-outputdocumenttype",
+        "type": "CHAR 4 → tipo output",
+        "note": "verificato"
+      },
+      {
+        "from": "NAST-NACHA",
+        "to": "outputrequestitems-outputchannel",
+        "type": "CHAR 1 → canale",
+        "note": "verificato"
+      },
+      {
+        "from": "NAST-ERDAT",
+        "to": "outputrequestitems-lastchangedatetime (non è la data di creazione)",
+        "type": "DATS 8 → timestamp",
+        "note": "vuoto parziale: la data di creazione dell'output non c'è"
+      },
+      {
+        "from": "NAST-VSTAT",
+        "to": "outputrequestitems-outputrequestitemstatus = '5' (errore)",
+        "type": "CHAR 1 → stato 1-5",
+        "note": "verificato nel dominio APOC_OR_OUTPUT_STATUS (5 = Errore)"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "Nessun quick fix",
+        "solution": "Lettura dello stato degli output con CL_APOC_OUTPUT_REQUEST_API (C1 RELEASED) per i documenti enumerati da I_SALESDOCUMENT e I_BILLINGDOCUMENT."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_SD_OUTPUT_MONITOR",
+        "line": "19",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "quickFix": "no",
+        "solution": "Sostituire la SELECT su NAST con una classe dati che enumera i documenti (I_SalesDocument, I_BillingDocument) e chiama get_output_request_items di CL_APOC_OUTPUT_REQUEST_API per ognuno, filtrando lo stato 5; ERDAT diventa la data di modifica dell'output."
+      }
+    ],
+    "sap": [
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API_STATE, TABL NAST (S4H, 12/12/2026; non nel dataset)",
+        "releaseState": "NOT_RELEASED (C0, C1, C3)",
+        "successor": "nessuno",
+        "says": "NAST non è rilasciata e non ha un successore; non è nel dataset del ricercatore.",
+        "why": "Il C della lettura di ZNOVA_SD_OUTPUT_MONITOR viene da qui e non ha quick fix né successore.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "DDLS I_OUTPUTREQUEST e I_OUTPUTREQUESTITEM (Output Management, sorgenti letti sul sistema, 12/12/2026)",
+        "releaseState": "NOT_RELEASED (C0, C1, C2)",
+        "successor": "",
+        "says": "Le viste dell'Output Management esistono ma sono tutte NOT_RELEASED (C0, C1, C2) sul sistema, come le entità I_OutputRequestTP e I_OutputRequestItemTP.",
+        "why": "Escludono una lettura rilasciata per vista: serve la classe CL_APOC_OUTPUT_REQUEST_API.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "Classe CL_APOC_OUTPUT_REQUEST_API (area CA-GTF-OC, componente SAP_ABA; sesta tornata, 12/12/2026)",
+        "releaseState": "released A",
+        "successor": "",
+        "says": "La classe è C1 RELEASED (letta sul sistema, 12/12/2026): get_output_request_items restituisce per un oggetto applicativo gli output con stato (dominio APOC_OR_OUTPUT_STATUS: 5 = Errore), tipo di documento, canale e data di modifica; non ha filtro per stato o data; I_OutputRequest e API_OUTPUT_REQUEST_SRV non sono rilasciati.",
+        "why": "Sostituisce la lettura di NAST per lo stato in errore, un documento alla volta.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "S4TWL - OUTPUT MANAGEMENT, nota 2470711 (lista 1709, per la 2025 da verificare; testo non letto)",
+        "releaseState": "n/a",
+        "successor": "Output Management (BRF+, Adobe Forms)",
+        "says": "Il nuovo Output Management sostituisce la gestione dei messaggi con NAST; nessuna evidenza specifica letta nella terza tornata.",
+        "why": "Per ZNOVA_SD_OUTPUT_MONITOR dice che NAST potrebbe non essere più la fonte; il successore on-premise 2025 non è verificato.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "HELP",
+        "ref": "SAP Help, Output Management con BRF+ e Adobe Forms (Best Practices Cloud Public 2608, non pagina on-premise 2025; quarta tornata)",
+        "releaseState": "n/a",
+        "successor": "Output Management",
+        "says": "Descrive l'Output Management nel cloud pubblico; la pagina on-premise 2025 non è stata trovata.",
+        "why": "Indizio sul successore funzionale, non prova per la release on-premise.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "releaseState": "n/a",
+        "successor": "Fiori app (RAP), application job",
+        "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori su RAP e application job. Livello B = tecnologie classiche (IDoc, ALV Grid), nota 3578329.",
+        "why": "Dice quale interfaccia sostituisce un report classico con WRITE, ALV o dynpro per arrivare al livello A.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abap2UI5 (https://github.com/abap2UI5/abap2UI5)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Build UI5 Apps Purely in ABAP, senza JavaScript, OData o RAP; licenza MIT; CI su Standard ABAP e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP.",
+        "why": "Alternativa di interfaccia per un report interno piccolo; compatibilità con SAP_BASIS 816 e ramo del frontend Z2UI5 già presente sul sistema non verificati; il livello lo misura l'ATC sul codice dell'app, il framework non lo alza.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abapGit issue 7479 (https://github.com/abapGit/abapGit/issues/7479, 16/12/2025)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+        "why": "Vincolo sull'installazione di abap2UI5 (abapGit non è disponibile su S4H: servizio ICF non attivo).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Testo non letto (me.sap.com non accessibile); blog SAP del 26/08/2025: il check «Usage of APIs» usa la classificazione degli oggetti SAP; nessun finding = A, info = classic API B, warning = C, error = D.",
+        "why": "Regola con cui l'ATC misura il livello di partenza; stato della nota sul sistema non letto.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3578329 (classic API, livello B)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Testo non letto; la guida DSAG la cita per il livello B (tecnologie classiche).",
+        "why": "Giustifica il livello B come ripiego on-premise.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A: stato degli output da CL_APOC_OUTPUT_REQUEST_API e interfaccia nuova",
+        "kind": "ON_STACK",
+        "level": "A",
+        "total": 72,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "La classe CL_APOC_OUTPUT_REQUEST_API è C1 RELEASED (letto sul sistema, 12/12/2026) ed espone stato, tipo, canale e data di modifica degli output; le viste I_OutputRequest* non sono rilasciate ma non servono. Il livello A non dipende dalla verifica dell'equivalenza con NAST, solo dalla configurazione in uso."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Impegno medio: verifica del modello di output, classe dati che enumera i documenti e chiama l'API per ognuno, nuova interfaccia al posto di WRITE, parallelo; la firma della classe è letta."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Rischio medio: l'API restituisce l'elenco vuoto se l'utente non è autorizzato dal punto di estensione di autorizzazione dell'applicazione ospite (letto nel sorgente della classe), una chiamata per documento pesa sulle prestazioni e, se V1 e V3 usano ancora NAST, nessuna API rilasciata legge NAST."
+          },
+          "BUSINESS": {
+            "score": 3,
+            "source": "Ipotesi: l'helpdesk ottiene gli output in errore per documento; la data di creazione dell'output (ERDAT) non c'è, solo la data di modifica, quindi il filtro per giorni cambia leggermente significato."
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta); in più dipende dalla verifica del modello di output in uso (NAST o Output Management)."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Una classe C1 RELEASED ha un contratto stabile negli upgrade (stato letto sul sistema, 12/12/2026)."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: il costo segue l'impegno medio stimato; nessun dato di costo è stato letto."
+          }
+        },
+        "why": "CL_APOC_OUTPUT_REQUEST_API (C1 RELEASED) dà per ogni oggetto applicativo lo stato dell'output (5 = Errore), il tipo di documento di output, il canale e la data di modifica: la lettura di NAST sparisce, i documenti si enumerano da I_SalesDocument e I_BillingDocument e la lista WRITE si sostituisce con una interfaccia nuova (abap2UI5)."
+      },
+      {
+        "option": "Ripiego sullo stack, livello B provvisorio: lettura di NAST in un wrapper tempificato (solo se V1 e V3 usano ancora NAST)",
+        "kind": "ON_STACK",
+        "level": "B",
+        "total": 62,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 3,
+            "source": "Destinazione provvisoria B: senza successore rilasciato letto per NAST e senza API classica documentata, il wrapper è un'eccezione tempificata (consumatore A, wrapper C secondo il modello di estimate); il livello va confermato con la ricerca."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Impegno medio (estimate): wrapper su NAST, nuova interfaccia al posto di WRITE; la ricerca del successore è un lavoro a parte non stimato."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Rischio medio (estimate): il successore e il tipo di output in uso non sono noti; il wrapper su NAST può non funzionare più se il cliente è migrato al nuovo Output Management."
+          },
+          "BUSINESS": {
+            "score": 3,
+            "source": "Ipotesi: l'helpdesk continua a vedere gli output in errore finché NAST è la fonte; se il cliente passa a Output Management, la lista di oggi si svuota."
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta); in più dipende dalla ricerca del successore di NAST su S/4HANA 2025 on-premise e dalla verifica del tipo di output in uso."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Le viste l'API di Output Management (da verificare) sono rilasciate (stato C1 RELEASED letto sul sistema, 12/12/2026): contratto stabile negli upgrade, a differenza delle tabelle non rilasciate che il codice legge oggi."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: il costo segue l'impegno medio stimato; nessun dato di costo è stato letto."
+          }
+        },
+        "why": "Se la verifica del primo passo trova l'output classico NAST per V1 e V3, nessuna API rilasciata lo legge: la lettura di NAST resta isolata in un wrapper (eccezione tempificata, da decidere fuori da questa analisi con proprietario e scadenza) e la lista WRITE resta o si sostituisce con una interfaccia nuova."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "total": 52,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Ipotesi: un'app su BTP ABAP Environment sarebbe ABAP Cloud; non c'è un requisito che la imponga per ZNOVA_SD_OUTPUT_MONITOR."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: servono progetto su BTP, destinazione verso S/4 ed esposizione dei dati con servizi rilasciati; ZNOVA_SD_OUTPUT_MONITOR legge lo stato degli output di S/4 (NAST) per l'helpdesk interno: dati e consistenza locali."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: un salto di piattaforma per ZNOVA_SD_OUTPUT_MONITOR aggiunge consistenza fra sistemi e autorizzazioni da replicare."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Ipotesi: ZNOVA_SD_OUTPUT_MONITOR oggi gira dentro S/4 e un'app esterna cambia accesso e utenza per chi la usa; nessun requisito di utenti non SAP letto."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Fatto: in questa simulazione non esistono sottoscrizione BTP, destinazione né servizi rilasciati di esposizione dei dati di ZNOVA_SD_OUTPUT_MONITOR."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: i servizi rilasciati sono stabili, ma l'integrazione aggiunge un punto da mantenere ad ogni upgrade."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: piattaforma, connettività e sviluppo separati; nessun dato di costo letto."
+          }
+        },
+        "why": "Estensione separata su SAP BTP (ambiente ABAP o CAP) che rilegge i dati di ZNOVA_SD_OUTPUT_MONITOR da S/4 tramite API rilasciate."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Per ZNOVA_SD_OUTPUT_MONITOR il ricercatore non ha trovato l'app standard «Manage Output Items» nelle fonti lette: nessuna app standard con parità verificata sulla lista degli output in errore; il ritorno allo standard non si scrive, «non verificato». Per l'Output Management esiste solo una pagina SAP Help del cloud pubblico (versione 2608), non on-premise 2025."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "Non applicabile a ZNOVA_SD_OUTPUT_MONITOR: non è un'estensione di campo, UI o form di un'app standard ma logica di lettura di stato output e report; nessun punto di estensione Key User letto per NAST."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "ZNOVA_SD_OUTPUT_MONITOR: ZNOVA_SD_OUTPUT_MONITOR legge lo stato degli output di S/4 (NAST) per l'helpdesk interno: dati e consistenza locali. Un'estensione su SAP BTP (ambiente ABAP o CAP su Cloud Foundry o Kyma) richiederebbe servizi rilasciati e una destinazione verso S/4 che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      },
+      {
+        "option": "Ibrido",
+        "why": "Per ZNOVA_SD_OUTPUT_MONITOR non c'è una divisione di responsabilità fra una parte transazionale on-stack e una parte su SAP BTP: la lettura dello stato degli output e la lista per l'helpdesk di ZNOVA_SD_OUTPUT_MONITOR non si dividono in una parte on-stack e una su SAP BTP."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Per ZNOVA_SD_OUTPUT_MONITOR un wrapper è il ripiego solo se V1 e V3 usano ancora NAST: la classe CL_APOC_OUTPUT_REQUEST_API è rilasciata (C1 RELEASED) e rende il wrapper superfluo per l'Output Management; per NAST non è verificata alcuna API classica."
+      },
+      {
+        "option": "Livello B come destinazione",
+        "why": "Livello B non è la destinazione di ZNOVA_SD_OUTPUT_MONITOR: la classe CL_APOC_OUTPUT_REQUEST_API (C1 RELEASED) porta la lettura al livello A; il livello B con wrapper è solo il ripiego se V1 e V3 usano ancora NAST."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZNOVA_SD_OUTPUT_MONITOR: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026 non cita fonte né strumento), una sola versione di setup (KEY2_ADMIN, 2026-11-20), e l'assenza di chiamanti statici è normale per un report lanciato a mano o da job. Il driver di test ZCL_NOVA_USAGE_DRIVER lo richiama dinamicamente (plan(), r.89): il where-used statico non vede quel richiamo. Candidato alla verifica del programma di decommissioning, senza punteggio."
+      }
+    ],
+    "decision": "Interfaccia dei report classici e package ABAP Cloud di destinazione; non è più un caso singolo: dopo le scelte comuni la strada è il livello A",
+    "gaps": [
+      {
+        "what": "Elenco rilasciato degli output in errore per stato e data",
+        "handling": "Vuoto reale: nessuna API rilasciata elenca per stato e data; si enumerano i documenti e si chiama l'API per ognuno (ERDAT non c'è: solo la data di modifica)."
+      },
+      {
+        "what": "Output classico NAST o Output Management per V1 e V3",
+        "handling": "Verificare la configurazione nel primo passo; se NAST, nessuna API rilasciata lo legge."
+      }
+    ],
+    "verified": [
+      "Sorgente di ZNOVA_SD_OUTPUT_MONITOR letto per intero dalla copia locale (PROG ZNOVA_SD_OUTPUT_MONITOR, 30 righe lette per intero dalla copia locale).",
+      "ATC con la variante Z_CLEAN_CORE eseguita il 12/12/2026, variante richiesta, esecuzione completa e senza troncamenti: i rilievi riportati sono quelli letti.",
+      "Stato di rilascio delle tabelle e dei successori letto sul sistema S4H (contratti C0, C1, C3 dove presenti) il 12/12/2026.",
+      "Accesso a NAST letto nel sorgente (unica fonte dati).",
+      "NAST non rilasciata senza successore e viste I_OutputRequest non rilasciate, lette sul sistema.",
+      "Letta la classe CL_APOC_OUTPUT_REQUEST_API (C1 RELEASED): l'unico metodo get_output_request_items ha come ingressi tipo e ID dell'oggetto applicativo e come uscita la tabella degli output con stato, tipo, canale e data di modifica; restituisce l'elenco vuoto se l'applicazione ospite non autorizza.",
+      "Letto il dominio APOC_OR_OUTPUT_STATUS: 1 in preparazione, 2 da emettere, 3 in sospeso, 4 completato, 5 errore."
+    ],
+    "notVerified": [
+      {
+        "what": "Dati d'uso reali di ZNOVA_SD_OUTPUT_MONITOR (utenti, frequenza)",
+        "how": "Leggere gli snapshot di SUSG o SCMON quando Basis li consegna; oggi non sono attivi."
+      },
+      {
+        "what": "Chiamanti esterni e dinamici oltre al driver di test",
+        "how": "Controllo dei job (SM37) e delle autorizzazioni di esecuzione presso il responsabile del processo."
+      },
+      {
+        "what": "Stato della nota SAP 3627152 sul sistema e corrispondenza della release del dataset con S4CORE 109",
+        "how": "Leggere la nota in SNOTE sul sistema e il Cloudification Repository della release esatta."
+      },
+      {
+        "what": "Se il cliente gestisce gli output di V1 e V3 con NAST o con il nuovo Output Management",
+        "how": "Chiederlo al responsabile SD e verificare la configurazione dell'Output Management; se NAST, l'API non restituisce nulla."
+      },
+      {
+        "what": "Valori del tipo di oggetto applicativo (APOC_APPL_OBJECT_TYPE) per ordini di vendita e fatture",
+        "how": "Leggerli in ADT o nella configurazione dell'applicazione ospite; sono un parametro della classe dati."
+      },
+      {
+        "what": "Prestazioni dell'enumerazione per documento",
+        "how": "Misurare su un sistema di test con i giorni di default e, se serve, limitare i documenti agli ultimi giorni."
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Stato di rilascio NAST e successori (API_STATE sul sistema S4H)",
+        "ref": "Cloudification Repository / API_STATE, NAST",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "RESEARCH",
+        "title": "Ricerca su documentazione SAP",
+        "ref": "Simplification List, SAP Help, community, DSAG ABAP Guide (vedi riferimenti SAP della scheda)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "SOURCE",
+        "title": "Sorgente di ZNOVA_SD_OUTPUT_MONITOR",
+        "ref": "Copia locale del sorgente letto il 12/12/2026",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "ATC",
+        "title": "ATC Z_CLEAN_CORE su ZNOVA_SD_OUTPUT_MONITOR",
+        "ref": "Esecuzione ATC del 12/12/2026",
+        "date": "2026-12-12"
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Si verifica il modello di output in uso per V1 e V3; una classe dati ZCL_NOVA_SD_OUTERR_DATA enumera i documenti creati o modificati da p_days giorni e chiama CL_APOC_OUTPUT_REQUEST_API per ognuno, tenendo gli output in errore; una app abap2UI5 ZCL_NOVA_SD_OUTERR_APP sostituisce selezione e lista WRITE; parallelo e dismissione.",
+    "package": {
+      "name": "ZNOVA_SD_CLOUD (nome da decidere)",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "ui": {
+      "today": "Schermata di selezione (applicazione, giorni) e lista WRITE",
+      "technology": "ABAP2UI5",
+      "why": "Monitor interno con due parametri e una tabella di output in errore: WRITE e schermata di selezione non sono rilasciati per ABAP Cloud; abap2UI5 per un report interno, come da D-CLASSIC-REPORT-UI.",
+      "decision": "D-CLASSIC-REPORT-UI (aperta: abap2UI5 per i report piccoli e interni)"
+    },
+    "order": "Dopo la verifica del modello di output (passo 1), D-ABAP-CLOUD-TARGET e D-CLASSIC-REPORT-UI; la classe dati precede la app.",
+    "dependsOn": [
+      "D-CLASSIC-REPORT-UI",
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Package ZNOVA_SD_CLOUD (nome da decidere) con language version ABAP for Cloud Development approvato",
+      "Framework abap2UI5 installato in produzione dal Basis, ramo compatibile con SAP_BASIS 816 (attività preliminare una tantum per sistema, fuori dalle unità)",
+      "Verifica del modello di output in uso per V1 e V3 (output classico NAST o Output Management)"
+    ],
+    "steps": [
+      {
+        "title": "Verifica del modello di output in uso per V1 e V3 e dei valori del tipo di oggetto applicativo",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_OUTPUT_MONITOR"
+        ],
+        "change": "Si chiede al responsabile SD se per V1 (ordini) e V3 (fatture) il cliente usa l'output classico NAST o il nuovo Output Management e, in ADT, quali valori di tipo di oggetto applicativo (APOC_APPL_OBJECT_TYPE) usano ordini e fatture; se è NAST nessuna API rilasciata lo legge: la scelta torna al programma (eccezione al livello C con proprietario e scadenza, fuori da questa analisi) e i passi 2 e 3 cadono.",
+        "effortPd": [
+          0.25,
+          0.5
+        ],
+        "effortWhy": "Una domanda al responsabile SD e la lettura di una configurazione in ADT; la classe CL_APOC_OUTPUT_REQUEST_API è già letta.",
+        "n": 1
+      },
+      {
+        "title": "Classe dati che enumera i documenti e legge gli output in errore da CL_APOC_OUTPUT_REQUEST_API al posto della SELECT su NAST",
+        "objects": [
+          "PROG ZNOVA_SD_OUTPUT_MONITOR"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_OUTERR_DATA",
+            "what": "Classe finale nel package cloud con il metodo get_in_error: enumera i documenti creati o modificati da una data (I_SalesDocument per V1, I_BillingDocument per V3), chiama get_output_request_items per ognuno e restituisce gli output in stato errore; con la sua parte di test locale."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_OUTPUT_MONITOR",
+            "block": "START-OF-SELECTION",
+            "lines": "17-23"
+          }
+        ],
+        "technique": "La SELECT su NAST diventa l'enumerazione dei documenti da I_SalesDocument o I_BillingDocument per data e una chiamata get_output_request_items per documento, con filtro sullo stato 5; ERDAT diventa lastchangedatetime dell'output e il filtro per giorni si applica alla data del documento.",
+        "before": {
+          "object": "PROG ZNOVA_SD_OUTPUT_MONITOR",
+          "lines": "17-23",
+          "code": "* output records in error (processing status 2)\r\n  SELECT objky, kschl, nacha, erdat, vstat\r\n    FROM nast\r\n    WHERE kappl = @p_kappl\r\n      AND vstat = '2'\r\n      AND erdat >= @gv_from\r\n    INTO TABLE @DATA(lt_nast).\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_OUTERR_DATA",
+          "code": "CLASS zcl_nova_sd_outerr_data DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES: BEGIN OF ty_error,\n             document     TYPE cl_apoc_output_request_api=>ty_appl_object_id,\n             output_type  TYPE cl_apoc_output_request_api=>ts_output_request_item-outputdocumenttype,\n             channel      TYPE cl_apoc_output_request_api=>ts_output_request_item-outputchannel,\n             changed_at   TYPE cl_apoc_output_request_api=>ts_output_request_item-lastchangedatetime,\n           END OF ty_error,\n           tt_error TYPE STANDARD TABLE OF ty_error WITH EMPTY KEY.\n    METHODS get_in_error\n      IMPORTING iv_application TYPE c\n                iv_object_type TYPE cl_apoc_output_request_api=>ty_appl_object_type\n                iv_from_date   TYPE d\n      RETURNING VALUE(rt_error) TYPE tt_error.\nENDCLASS.\n\nCLASS zcl_nova_sd_outerr_data IMPLEMENTATION.\n  METHOD get_in_error.\n    DATA lt_docs TYPE STANDARD TABLE OF cl_apoc_output_request_api=>ty_appl_object_id WITH EMPTY KEY.\n    CASE iv_application.\n      WHEN 'V1'.\n        SELECT FROM i_salesdocument FIELDS salesdocument\n          WHERE creationdate >= @iv_from_date\n          INTO TABLE @DATA(lt_sales).\n        lt_docs = VALUE #( FOR ls_s IN lt_sales ( CONV #( ls_s-salesdocument ) ) ).\n      WHEN 'V3'.\n        SELECT FROM i_billingdocument FIELDS billingdocument\n          WHERE billingdocumentdate >= @iv_from_date\n          INTO TABLE @DATA(lt_bill).\n        lt_docs = VALUE #( FOR ls_b IN lt_bill ( CONV #( ls_b-billingdocument ) ) ).\n    ENDCASE.\n\n    DATA(lo_api) = cl_apoc_output_request_api=>get_instance( ).\n    LOOP AT lt_docs INTO DATA(lv_doc).\n      lo_api->get_output_request_items(\n        EXPORTING outputcontrolapplobjecttype    = iv_object_type\n                  outputcontrolapplicationobject = lv_doc\n        IMPORTING outputrequestitems             = DATA(lt_items) ).\n      \" stato 5 = Errore (dominio APOC_OR_OUTPUT_STATUS)\n      LOOP AT lt_items INTO DATA(ls_item) WHERE outputrequestitemstatus = '5'.\n        APPEND VALUE #( document    = lv_doc\n                        output_type = ls_item-outputdocumenttype\n                        channel     = ls_item-outputchannel\n                        changed_at  = ls_item-lastchangedatetime ) TO rt_error.\n      ENDLOOP.\n    ENDLOOP.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "NAST-KAPPL",
+            "to": "iv_application (V1 o V3) e iv_object_type (outputcontrolapplobjecttype)",
+            "type": "CHAR 2 → CHAR 2 e tipo APOC",
+            "note": "il tipo di oggetto applicativo per ordini e fatture è da confermare in ADT"
+          },
+          {
+            "from": "NAST-OBJKY",
+            "to": "ty_error-document (outputcontrolapplicationobject)",
+            "type": "CHAR 30 → ID oggetto APOC",
+            "note": "numero del documento enumerato dalle viste rilasciate"
+          },
+          {
+            "from": "NAST-KSCHL",
+            "to": "ty_error-output_type (outputdocumenttype)",
+            "type": "CHAR 4 → tipo output",
+            "note": "verificato"
+          },
+          {
+            "from": "NAST-NACHA",
+            "to": "ty_error-channel (outputchannel)",
+            "type": "CHAR 1 → canale",
+            "note": "verificato"
+          },
+          {
+            "from": "NAST-ERDAT",
+            "to": "ty_error-changed_at (lastchangedatetime) e filtro iv_from_date sulla data del documento",
+            "type": "DATS 8 → timestamp",
+            "note": "vuoto parziale: la data di creazione dell'output non esiste, solo la data di modifica"
+          },
+          {
+            "from": "NAST-VSTAT",
+            "to": "filtro outputrequestitemstatus = '5'",
+            "type": "CHAR 1 → stato APOC",
+            "note": "verificato (5 = Errore)"
+          }
+        ],
+        "authorization": "L'API restituisce l'elenco vuoto se l'utente non è autorizzato dall'applicazione ospite del documento (controllo di autorizzazione letto nel sorgente della classe): il monitor mostra solo gli output dei documenti che l'utente può vedere.",
+        "performance": "Una chiamata dell'API per ogni documento dei giorni indicati, al posto di una SELECT su NAST: da misurare sul sistema di test con i giorni di default.",
+        "callers": [
+          {
+            "caller": "PROG ZNOVA_SD_OUTPUT_MONITOR",
+            "where": "START-OF-SELECTION, r.17-23",
+            "change": "Il report non chiama la classe: la chiama l'app del passo 3."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "output in errore per documenti recenti",
+            "input": "due ordini recenti con un test double dell'API: uno con un output in stato 5 e uno con output completato (stato 4)",
+            "expected": "una riga per l'ordine con l'output in errore, nessuna per l'altro",
+            "compare": "stesso periodo sul vecchio report: confrontare i documenti con output in errore sul sistema di test"
+          },
+          {
+            "case": "applicazione V3",
+            "input": "una fattura recente con un output in stato 5",
+            "expected": "una riga con il numero fattura, il tipo di output e il canale",
+            "compare": "stesso periodo nel vecchio report con applicazione V3: stessi documenti"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe; test unitari verdi con test double delle viste e dell'API; confronto dei documenti con output in errore con il vecchio report sul sistema di test.",
+        "effortPd": [
+          1,
+          2
+        ],
+        "effortWhy": "Una classe di circa 40 righe con enumerazione e chiamata per documento, un test con un caso per applicazione; il margine alto copre il tipo di oggetto applicativo da trovare e le prestazioni.",
+        "risks": [
+          "Se V1 e V3 usano ancora l'output classico NAST l'API non restituisce nulla: il passo 1 lo verifica per primo.",
+          "Una chiamata per documento può essere lenta con molti documenti nei giorni indicati.",
+          "La data usata per il filtro è quella del documento e non quella di creazione dell'output: il periodo può includere output diversi dal vecchio."
+        ],
+        "n": 2
+      },
+      {
+        "title": "App abap2UI5 al posto di schermata di selezione e lista WRITE",
+        "objects": [
+          "PROG ZNOVA_SD_OUTPUT_MONITOR"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_OUTPUT_MONITOR",
+            "block": "START-OF-SELECTION",
+            "lines": "14-31"
+          }
+        ],
+        "technique": "Classe che implementa z2ui5_if_app: PARAMETERS p_kappl e p_days diventano due campi, la lista WRITE una tabella UI5 e il messaggio finale una riga di testo; il pulsante chiama la classe dati del passo 2.",
+        "before": {
+          "object": "PROG ZNOVA_SD_OUTPUT_MONITOR",
+          "lines": "14-31",
+          "code": "START-OF-SELECTION.\r\n  gv_from = sy-datum - p_days.\r\n\r\n* output records in error (processing status 2)\r\n  SELECT objky, kschl, nacha, erdat, vstat\r\n    FROM nast\r\n    WHERE kappl = @p_kappl\r\n      AND vstat = '2'\r\n      AND erdat >= @gv_from\r\n    INTO TABLE @DATA(lt_nast).\r\n\r\n  LOOP AT lt_nast INTO DATA(ls_nast).\r\n    WRITE: / ls_nast-objky, ls_nast-kschl, ls_nast-nacha, ls_nast-erdat.\r\n  ENDLOOP.\r\n\r\n  IF sy-subrc <> 0.\r\n    WRITE / 'No output in error'.\r\n  ENDIF."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_OUTERR_APP",
+          "code": "CLASS zcl_nova_sd_outerr_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_application TYPE c LENGTH 2 VALUE 'V1'.\n    DATA mv_days        TYPE i VALUE 7.\n    DATA mt_error       TYPE zcl_nova_sd_outerr_data=>tt_error.\n    DATA mv_message     TYPE string.\n  PRIVATE SECTION.\n    METHODS build_view IMPORTING client TYPE REF TO z2ui5_if_client.\nENDCLASS.\n\nCLASS zcl_nova_sd_outerr_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      build_view( client ).\n      RETURN.\n    ENDIF.\n    CASE client->get( )-event.\n      WHEN 'GO'.\n        DATA(lv_from) = cl_abap_context_info=>get_system_date( ) - mv_days.\n        \" il tipo di oggetto applicativo per V1 e V3 si conferma nel passo 1\n        mt_error = NEW zcl_nova_sd_outerr_data( )->get_in_error(\n          iv_application = mv_application\n          iv_object_type = CONV #( mv_application )\n          iv_from_date   = lv_from ).\n        mv_message = COND #( WHEN mt_error IS INITIAL THEN 'No output in error' ELSE '' ).\n        client->view_model_update( ).\n      WHEN 'BACK'.\n        client->nav_app_leave( ).\n    ENDCASE.\n  ENDMETHOD.\n\n  METHOD build_view.\n    DATA(lo_page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Output in errore' ).\n    lo_page->input( value = client->_bind_edit( mv_application ) ).\n    lo_page->input( value = client->_bind_edit( mv_days ) ).\n    lo_page->button( text = 'Esegui' press = client->_event( 'GO' ) ).\n    lo_page->text( text = client->_bind( mv_message ) ).\n    DATA(lo_table) = lo_page->table( items = client->_bind( mt_error ) ).\n    lo_table->columns( )->column( )->text( 'Documento' )->get_parent( )->column( )->text( 'Tipo' )->get_parent( )->column( )->text( 'Canale' )->get_parent( )->column( )->text( 'Modificato' ).\n    lo_table->items( )->column_list_item( )->cells(\n      )->text( '{DOCUMENT}' )->text( '{OUTPUT_TYPE}' )->text( '{CHANNEL}' )->text( '{CHANGED_AT}' ).\n    client->view_display( lo_page->stringify( ) ).\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "NAST-OBJKY, KSCHL, NACHA, ERDAT",
+            "to": "ty_error-document, output_type, channel, changed_at",
+            "type": "CHAR 30, CHAR 4, CHAR 1, DATS 8 → ID, tipo, canale, timestamp",
+            "note": "le colonne della tabella al posto della riga WRITE; ERDAT diventa la data di modifica"
+          },
+          {
+            "from": "P_KAPPL",
+            "to": "ZCL_NOVA_SD_OUTERR_APP.mv_application",
+            "type": "NAST-KAPPL CHAR 2 → CHAR 2",
+            "note": "default V1 come oggi"
+          },
+          {
+            "from": "GV_FROM",
+            "to": "lv_from (data di sistema meno mv_days)",
+            "type": "SY-DATUM DATS 8 → D",
+            "note": "data di sistema meno i giorni indicati, come oggi"
+          }
+        ],
+        "authorization": "Accesso alla app con ruolo dedicato deciso con il Basis; i documenti visibili seguono l'autorizzazione dell'applicazione ospite letta dall'API.",
+        "performance": "Una chiamata alla classe dati per ogni pressione di Esegui.",
+        "ui": "Tabella UI5 a quattro colonne al posto della lista WRITE, con il messaggio «No output in error» quando la tabella è vuota.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.89, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "esecuzione con i parametri di default",
+            "input": "applicazione V1 e sette giorni sul sistema di test con output in errore",
+            "expected": "la tabella con gli stessi documenti della lista di prima e il messaggio solo se non ce ne sono",
+            "compare": "lanciare il vecchio report e la nuova app sullo stesso sistema di test e confrontare i documenti riga per riga"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe app; prova manuale con e senza output in errore; lista dei documenti coerente con quella di prima.",
+        "effortPd": [
+          1,
+          2
+        ],
+        "effortWhy": "Una classe app di circa 40 righe con due campi, un evento e una tabella a quattro colonne; il margine alto copre la firma della libreria del ramo installato.",
+        "risks": [
+          "La firma della libreria abap2UI5 del ramo installato può differire da quella scritta qui.",
+          "Il tipo di oggetto applicativo non coincide con il codice V1 o V3: va confermato nel passo 1 e passato alla classe dati."
+        ],
+        "n": 3,
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_OUTERR_APP",
+            "what": "App abap2UI5 con applicazione e giorni e una tabella degli output in errore (documento, tipo, canale, data di modifica)."
+          }
+        ]
+      },
+      {
+        "title": "Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_OUTPUT_MONITOR",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_OUTPUT_MONITOR",
+          "CLAS ZCL_NOVA_SD_OUTERR_APP"
+        ],
+        "change": "Sul sistema di test si lanciano il vecchio report ZNOVA_SD_OUTPUT_MONITOR e la nuova app ZCL_NOVA_SD_OUTERR_APP con gli stessi parametri e si confrontano i documenti con output in errore; l'helpdesk firma, poi il vecchio report esce dal trasporto e si segnala al programma di decommissioning.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.89, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "effortPd": [
+          0.25,
+          0.5
+        ],
+        "effortWhy": "Un confronto delle liste su un periodo di prova e la firma dell'helpdesk.",
+        "n": 4
+      }
+    ],
+    "tests": [
+      "Test unitari della classe dati con test double di I_SalesDocument, I_BillingDocument e dell'API (output in errore e completati).",
+      "Confronto dei documenti con output in errore fra il vecchio report e la nuova app sullo stesso sistema di test."
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a zero rilievi sulla classe dati e sulla app",
+      "Sintassi in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "I documenti con output in errore della app coincidono con quelli del vecchio report sullo stesso periodo"
+    ],
+    "risks": [
+      {
+        "what": "V1 e V3 usano ancora l'output classico NAST e l'API non restituisce nulla",
+        "mitigation": "Il passo 1 lo verifica per primo; in quel caso nessuna API rilasciata legge NAST e la scelta torna al programma (eccezione al livello C con proprietario e scadenza)."
+      },
+      {
+        "what": "Una chiamata per documento pesa sulle prestazioni con molti documenti",
+        "mitigation": "Misurare con i giorni di default sul sistema di test e, se serve, limitare i giorni o i documenti."
+      }
+    ],
+    "openPoints": [
+      "Configurazione dell'output di V1 e V3 (NAST o Output Management) non letta: se NAST, nessuna API rilasciata lo legge.",
+      "Valori del tipo di oggetto applicativo per ordini e fatture non letti.",
+      "Data di creazione dell'output (ERDAT) non disponibile: solo la data di modifica.",
+      "Uso reale non noto.",
+      "I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.",
+      "La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare."
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Cloudification Repository / API_STATE, NAST e CL_APOC_OUTPUT_REQUEST_API, sistema S4H 12/12/2026"
+      },
+      {
+        "kind": "SIMPLIFICATION_ITEM",
+        "ref": "S4TWL - OUTPUT MANAGEMENT (nota 2470711, da verificare per la release 2025)"
+      }
+    ],
+    "effortLowPd": 2.5,
+    "effortHighPd": 5,
+    "effortWhy": "Report di 30 righe con una sola SELECT su NAST: la revisione ha letto CL_APOC_OUTPUT_REQUEST_API (C1 RELEASED), quindi il piano passa al livello A con una classe dati che enumera i documenti e chiama l'API per ognuno, e una interfaccia nuova al posto di WRITE; l'intervallo resta largo perché la configurazione dell'output (NAST o Output Management) non è letta e una chiamata per documento può pesare sulle prestazioni."
+  },
+  "review": {
+    "answer": "da confermare",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "12/12/2026",
+    "reason": "Livello rialzato da B (provvisorio) ad A: la classe CL_APOC_OUTPUT_REQUEST_API è C1 RELEASED e restituisce per oggetto applicativo lo stato dell'output (dominio APOC_OR_OUTPUT_STATUS: 5 = Errore), il tipo di documento di output, il canale e la data di modifica. Le viste I_OutputRequest e I_OutputRequestTP non sono rilasciate. Non è più un caso singolo: dipende da D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET.",
+    "toVerify": "Vuoto reale: nessun elenco rilasciato per stato e data su tutti gli oggetti (oggi NAST-VSTAT = 2 e ERDAT recente): si enumerano i documenti (I_SalesDocument per V1, I_BillingDocument per V3) e si chiama l'API per ognuno; ERDAT (creazione dell'output) non esiste, c'è solo la data di modifica; se V1 e V3 usano ancora l'output classico NAST (configurazione non letta) l'API non vede nulla. La verifica della configurazione è il primo passo del piano.",
+    "planVerdict": "piano corretto"
+  }
+}

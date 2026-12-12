@@ -1,0 +1,1014 @@
+{
+  "unit": "ZNOVA_SD_BILLING_RUN",
+  "effortLowPd": 5,
+  "effortHighPd": 10,
+  "confidence": "bassa",
+  "effortWhy": "Report di 21 righe più un include di 36: la lettura passa a I_BillingDocument con elementi verificati; la scrittura di ZUONR dopo la creazione non ha API rilasciata (il campo è di sola lettura nel business object), quindi si progetta la determinazione alla creazione della fattura con un punto di estensione rilasciato o con il customizing del tipo di fattura, entrambi da verificare; l'intervallo resta largo e la confidenza bassa per questo.",
+  "title": "Assegnazione del numero sulle fatture del giorno",
+  "functional": "Report di fatturazione che assegna alle fatture del giorno senza riferimento il numero di assegnazione (organizzazione commerciale più numero della fattura) e, a richiesta, lo scrive direttamente sulle fatture già contabilizzate. Lo usa chi gestisce la fatturazione clienti; lanciato a mano o da job dopo la fatturazione del giorno.",
+  "technical": "Report ZNOVA_SD_BILLING_RUN con include ZNOVA_SD_BILLING_RUN_F01. Legge VBRK con SELECT * e scrive VBRK-ZUONR con UPDATE diretto e COMMIT WORK. Nessun controllo di autorizzazione nel sorgente, interfaccia con schermata di selezione e WRITE. Nessun chiamante statico; il driver di test lo richiama in modo dinamico. Area funzionale: Vendite e distribuzione.",
+  "asIs": {
+    "why": "Il livello è D perché il report aggiorna con UPDATE diretto una tabella standard (VBRK): l'ATC lo vieta a ogni livello. La lettura con SELECT * è un livello C.",
+    "findings": [
+      "UPDATE VBRK SET ZUONR (include F01, riga 22): scrittura diretta su tabella SAP, non ammessa; nessun quick fix.",
+      "SELECT * FROM VBRK (riga 6): lettura non raccomandata, esiste il successore I_BILLINGDOCUMENT."
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, con API rilasciate: lettura da I_BillingDocument e assegnazione di ZUONR alla creazione della fattura con un punto di estensione rilasciato o con il customizing del tipo di fattura (da verificare).",
+    "how": "La SELECT passa a I_BillingDocument; l'UPDATE su VBRK-ZUONR sparisce e il valore (organizzazione commerciale più numero fattura) si determina alla creazione della fattura; la lista WRITE diventa una interfaccia nuova di sola consultazione.",
+    "when": "Dopo la ricerca del punto di estensione o dell'opzione standard con SD, e dopo le decisioni comuni sulle scritture, sulla interfaccia dei report e sul package ABAP Cloud. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
+    "priority": "media",
+    "prerequisites": [
+      "Verifica con SD e FI del punto di estensione rilasciato della fatturazione o dell'opzione standard del tipo di fattura per assegnare ZUONR alla creazione",
+      "Decisione comune sulle scritture dirette sui dati SAP",
+      "Package ABAP Cloud di destinazione approvato"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "applicable": true,
+      "summary": "Lettura da I_BillingDocument, ZUONR determinato alla creazione della fattura con un punto di estensione rilasciato o con il customizing del tipo di fattura, e interfaccia nuova di consultazione al posto della lista WRITE.",
+      "pros": [
+        "Porta il report da D ad A senza UPDATE diretti, se il punto di estensione esiste",
+        "La lettura ha già una vista rilasciata verificata"
+      ],
+      "cons": [
+        "Il campo ZUONR è di sola lettura nel business object rilasciato: il punto di estensione alla creazione non è verificato",
+        "Le fatture già create non si riallineano con API rilasciate: ZUONR resta quello che hanno"
+      ],
+      "effort": "alto",
+      "risk": "alto",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "I_BillingDocument (C0 e C1 RELEASED) copre la lettura; per la scrittura il business object I_BillingDocumentTP (C1 RELEASED) ha AssignmentReference tra i campi di sola lettura, quindi il livello A dipende da un punto di estensione della fatturazione che imposti ZUONR alla creazione, non verificato (il ricercatore non ha trovato BADI_SD_BILLING): livello A provvisorio."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Impegno alto (estimate): ricerca del punto di estensione o dell'opzione standard, lettura da I_BillingDocument, determinazione di ZUONR alla creazione della fattura, nuova interfaccia al posto di WRITE, test su fatture reali."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Rischio alto (estimate): ZNOVA_SD_BILLING_RUN oggi scrive ZUONR su fatture già contabilizzate; con la determinazione alla creazione cambia il processo di fatturazione e le fatture esistenti non si riallineano (ipotesi)."
+        },
+        "BUSINESS": {
+          "score": 3,
+          "source": "Ipotesi: l'assegnazione di ZUONR sulle fatture nuove continua se il punto di estensione esiste; il formato può cambiare se si usa l'opzione standard del tipo di fattura, e questo si decide con SD e contabilità clienti."
+        },
+        "DEPENDENCIES": {
+          "score": 2,
+          "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta), dalla decisione comune sulla interfaccia dei report classici (aperta) e dalla decisione comune sulle scritture dirette sui dati SAP (aperta); in più dipende dalla verifica con SD del punto di estensione alla creazione."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "La vista I_BILLINGDOCUMENT è rilasciata (stato C1 RELEASED letto sul sistema, 12/12/2026): contratto stabile negli upgrade, a differenza delle tabelle non rilasciate che il codice legge oggi; il punto di estensione per la scrittura non è verificato."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: il costo segue l'impegno alto stimato; nessun dato di costo è stato letto."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "ZNOVA_SD_BILLING_RUN: la fattura (VBRK) vive in S/4 e ZNOVA_SD_BILLING_RUN la modifica con consistenza locale: segnali AEM «stessa transazione S/4, dati locali» e nessuna API rilasciata di scrittura su BTP. Un'estensione su SAP BTP (ambiente ABAP o CAP su Cloud Foundry o Kyma) richiederebbe servizi rilasciati e una destinazione verso S/4 che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Ipotesi: un'app su BTP ABAP Environment sarebbe ABAP Cloud; non c'è un requisito che la imponga per ZNOVA_SD_BILLING_RUN."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: servono progetto su BTP, destinazione verso S/4 ed esposizione dei dati con servizi rilasciati; la fattura (VBRK) vive in S/4 e ZNOVA_SD_BILLING_RUN la modifica con consistenza locale: segnali AEM «stessa transazione S/4, dati locali» e nessuna API rilasciata di scrittura su BTP."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: un salto di piattaforma per ZNOVA_SD_BILLING_RUN aggiunge consistenza fra sistemi e autorizzazioni da replicare."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: ZNOVA_SD_BILLING_RUN oggi gira dentro S/4 e un'app esterna cambia accesso e utenza per chi la usa; nessun requisito di utenti non SAP letto."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Fatto: in questa simulazione non esistono sottoscrizione BTP, destinazione né servizi rilasciati di esposizione dei dati di ZNOVA_SD_BILLING_RUN."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: i servizi rilasciati sono stabili, ma l'integrazione aggiunge un punto da mantenere ad ogni upgrade."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: piattaforma, connettività e sviluppo separati; nessun dato di costo letto."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Nessuna funzione SAP standard verificata copre l'assegnazione di ZUONR sulle fatture di ZNOVA_SD_BILLING_RUN: API_BILLING_DOCUMENT_SRV (SAP Help 2025.002) offre lettura, storno, PDF e pro forma, non la modifica di ZUONR, e il ricercatore non ha confermato alcuna app. Resta da verificare con SD l'opzione standard di assegnazione del tipo di fattura, se il business accetta un altro formato di ZUONR: «non verificato»."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZNOVA_SD_BILLING_RUN: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026 non cita fonte né strumento), una sola versione di setup (KEY2_ADMIN, 2026-11-20), e l'assenza di chiamanti statici è normale per un report lanciato a mano o da job. Il driver di test ZCL_NOVA_USAGE_DRIVER lo richiama dinamicamente (plan(), r.95): il where-used statico non vede quel richiamo. Candidato alla verifica del programma di decommissioning, senza punteggio."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "È l'unica strada che porta ZNOVA_SD_BILLING_RUN al livello A con API rilasciate; resta da confermare perché la scrittura di ZUONR dopo la creazione non ha API rilasciata e la strada dipende da un punto di estensione alla creazione non ancora verificato. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
+  },
+  "firstVsSecond": "Il side-by-side su SAP BTP perderebbe: i dati di VBRK sono locali a S/4, e non esiste una API rilasciata di scrittura di ZUONR da esporre; sullo stack almeno la lettura ha già il successore I_BillingDocument.",
+  "reversal": "Se non esiste un punto di estensione rilasciato alla creazione e l'opzione standard del tipo di fattura non basta, la strada sullo stack cade: resterebbero il formato di assegnazione dello standard accettato dal business, lo spostamento del riferimento sulla riga contabile con la modifica di I_JournalEntryTP (non equivalente: cambia BSEG e non VBRK) o il ritiro di ZNOVA_SD_BILLING_RUN verificato dal decommissioning.",
+  "reasoning": "L'UPDATE su VBRK-ZUONR è l'unico punto che impedisce il livello A: la lettura ha un successore rilasciato, la scrittura no. La revisione ha letto il business object I_BillingDocumentTP: AssignmentReference è di sola lettura e nessuna azione lo espone, quindi la scrittura dopo la creazione non è realizzabile con API rilasciate; la strada resta una ricerca (caso singolo) del punto di estensione alla creazione o dell'opzione standard.",
+  "sap": [
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API_STATE, TABL VBRK (sistema S4H, 12/12/2026)",
+      "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+      "successor": "I_BILLINGDOCUMENTBASIC (API_STATE), I_BILLINGDOCUMENT (letto)",
+      "says": "VBRK non è rilasciata; il successore indicato è una vista CDS di sola lettura (dataset proxy: livello C, notToBeReleased).",
+      "why": "Per la lettura di ZNOVA_SD_BILLING_RUN esiste un successore rilasciato; per la scrittura no.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API_STATE, DDLS I_BILLINGDOCUMENT (S4H, 12/12/2026)",
+      "releaseState": "C0 RELEASED; C1 RELEASED; C2 NOT_RELEASED",
+      "successor": "",
+      "says": "Il sorgente della vista contiene l'elemento AssignmentReference (campo ZUONR) oltre a BillingDocument, BillingDocumentDate, SalesOrganization, BillingDocumentIsCancelled.",
+      "why": "Mappa campo per campo della lettura verificata sul sistema.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "API_HUB",
+      "ref": "BDEF I_BILLINGDOCUMENTTP (Cloudification Repository, area SD-BIL, sesta tornata, 12/12/2026)",
+      "releaseState": "released A",
+      "successor": "",
+      "says": "Business object di fatturazione rilasciato (C1 RELEASED letto sul sistema): la sua BDEF di base elenca AssignmentReference tra i campi di sola lettura; l'unico campo di testata modificabile è BillingDocumentDate; le azioni di creazione da documento commerciale e di storno non espongono ZUONR.",
+      "why": "Esclude la scrittura rilasciata di ZUONR dopo la creazione tramite il business object: vuoto reale, non dubbio da leggere.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "HELP",
+      "ref": "SAP Help 2025.002, API_BILLING_DOCUMENT_SRV (URL non riportato dal ricercatore)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Il servizio espone lettura, storno, PDF e pro forma; la modifica di ZUONR non è stata trovata.",
+      "why": "Esclude una scrittura di ZUONR tramite il servizio OData documentato (fra quelli letti).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "S4TWL - SD Simplified Data Models (nota 2267306, secondo il ricercatore; testo non letto)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Gli stati di documento passano in VBAK/VBAP, LIKP/LIPS e VBRK. Per VBRK nessun Simplification Item specifico è stato letto.",
+      "why": "Per VBRK non risulta un Simplification Item che cambi il campo ZUONR; la lettura del PDF della lista 2025 non è stata fatta.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "releaseState": "n/a",
+      "successor": "Fiori app (RAP), application job",
+      "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori su RAP e application job. Livello B = tecnologie classiche (IDoc, ALV Grid), nota 3578329.",
+      "why": "Dice quale interfaccia sostituisce un report classico con WRITE, ALV o dynpro per arrivare al livello A.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 (https://github.com/abap2UI5/abap2UI5)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Build UI5 Apps Purely in ABAP, senza JavaScript, OData o RAP; licenza MIT; CI su Standard ABAP e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP.",
+      "why": "Alternativa di interfaccia per un report interno piccolo; compatibilità con SAP_BASIS 816 e ramo del frontend Z2UI5 già presente sul sistema non verificati; il livello lo misura l'ATC sul codice dell'app, il framework non lo alza.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abapGit issue 7479 (https://github.com/abapGit/abapGit/issues/7479, 16/12/2025)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+      "why": "Vincolo sull'installazione di abap2UI5 (abapGit non è disponibile su S4H: servizio ICF non attivo).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Testo non letto (me.sap.com non accessibile); blog SAP del 26/08/2025: il check «Usage of APIs» usa la classificazione degli oggetti SAP; nessun finding = A, info = classic API B, warning = C, error = D.",
+      "why": "Regola con cui l'ATC misura il livello di partenza; stato della nota sul sistema non letto.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3578329 (classic API, livello B)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Testo non letto; la guida DSAG la cita per il livello B (tecnologie classiche).",
+      "why": "Giustifica il livello B come ripiego on-premise.",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Esistenza e rilascio di un punto di estensione della fatturazione che imposti ZUONR alla creazione: non verificato (BADI_SD_BILLING non trovato dal ricercatore).",
+    "Uso reale e proprietario di business del report non sono noti.",
+    "Effetto di ZUONR sul documento contabile non è verificato."
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "singleReason": "Il programma non sa portare ZNOVA_SD_BILLING_RUN oltre l'UPDATE diretto su VBRK-ZUONR neppure dopo la decisione comune sulle scritture: il campo è di sola lettura nel business object rilasciato e la scelta (determinazione alla creazione con punto di estensione o customizing, oppure riferimento sulla riga contabile) cambia il processo di fatturazione ed è propria di questa unità, con SD e contabilità clienti.",
+  "solution": {
+    "code": {
+      "text": "PROG ZNOVA_SD_BILLING_RUN con include ZNOVA_SD_BILLING_RUN_F01. Legge VBRK con SELECT * (campi usati: VBELN, FKDAT, VKORG, FKSTO, ZUONR) e scrive VBRK-ZUONR con UPDATE diretto seguito da COMMIT WORK quando p_upd è attivo. Nessuna chiamata di funzione, nessun controllo di autorizzazione nel sorgente; interfaccia con schermata di selezione e WRITE.",
+      "lines": 57,
+      "callers": [
+        "where-used statico (SAPNavigate references, 12/12/2026): nessun riferimento esterno, nessun chiamante fuori dai package ZNOVA* (l'include F01 è incluso solo dal report padre)",
+        "ZCL_NOVA_USAGE_DRIVER (package ZNOVA_TOOLS, metodo plan(), r.95, passo SD di tipo PROG, parametri P_VKORG: chiamata dinamica, generatore di uso di test, non un segnale d'uso di business)"
+      ]
+    },
+    "uses": [
+      {
+        "object": "TABL VBRK",
+        "kind": "TABL",
+        "how": "SELECT * con filtro su data, organizzazione commerciale e storno; UPDATE diretto del campo ZUONR sulle fatture contabilizzate",
+        "releaseState": "NOT_RELEASED (C0 e C3; C1 NOT_TO_BE_RELEASED)",
+        "successor": "I_BILLINGDOCUMENT per la lettura (indicato da API_STATE: I_BILLINGDOCUMENTBASIC); per la scrittura nessun successore verificato",
+        "source": "API_STATE sul sistema S4H e Cloudification Repository (dataset proxy), 12/12/2026",
+        "note": "Il livello D viene dall'UPDATE, vietato a ogni livello."
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL VBRK (SELECT)",
+        "to": "SELECT su I_BILLINGDOCUMENT",
+        "toKind": "Vista CDS rilasciata",
+        "releaseState": "C0 e C1 RELEASED",
+        "source": "API_STATE sul sistema S4H, 12/12/2026",
+        "note": "Elementi letti nei sorgenti della vista: BillingDocument, BillingDocumentDate, SalesOrganization, BillingDocumentIsCancelled, AssignmentReference."
+      },
+      {
+        "from": "UPDATE VBRK SET ZUONR",
+        "to": "Determinazione di ZUONR alla creazione della fattura (punto di estensione rilasciato o customizing del tipo di fattura)",
+        "toKind": "Punto di estensione o customizing standard (da verificare)",
+        "releaseState": "non verificato (I_BILLINGDOCUMENTTP C1 RELEASED, ma AssignmentReference è di sola lettura)",
+        "source": "Cloudification Repository, sesta tornata di ricerca, 12/12/2026",
+        "note": "Letto sul sistema: AssignmentReference è nell'elenco dei campi di sola lettura della BDEF di base di I_BillingDocumentTP; nessuna BAPI rilasciata cambia VBRK-ZUONR. Il punto di estensione alla creazione non è stato trovato (BADI_SD_BILLING)."
+      }
+    ],
+    "technique": [
+      "Sullo stack: lettura con SELECT su I_BILLINGDOCUMENT; scrittura non più dopo la creazione ma alla creazione della fattura: ZUONR = organizzazione commerciale più numero fattura con un punto di estensione rilasciato della fatturazione o con il customizing del tipo di fattura (da verificare con SD).",
+      "Interfaccia: la lista WRITE e la schermata di selezione non sono ABAP Cloud; per il livello A serve un'interfaccia nuova (abap2UI5 per un monitor interno, oppure app RAP con Fiori elements).",
+      "Alternative lette: la modifica di I_JournalEntryTP imposta AssignmentReference sulla riga contabile (BSEG), non su VBRK, quindi non è equivalente; il formato di assegnazione dello standard può essere accettato dal business al posto di quello di oggi."
+    ],
+    "fieldMap": [
+      {
+        "from": "VBRK-VBELN",
+        "to": "I_BillingDocument.BillingDocument",
+        "type": "tipo non letto",
+        "note": "verificato nel sorgente della vista"
+      },
+      {
+        "from": "VBRK-FKDAT",
+        "to": "I_BillingDocument.BillingDocumentDate",
+        "type": "tipo non letto",
+        "note": "verificato"
+      },
+      {
+        "from": "VBRK-VKORG",
+        "to": "I_BillingDocument.SalesOrganization",
+        "type": "tipo non letto",
+        "note": "verificato"
+      },
+      {
+        "from": "VBRK-FKSTO",
+        "to": "I_BillingDocument.BillingDocumentIsCancelled",
+        "type": "tipo non letto",
+        "note": "verificato; il codice filtra fksto = space (non stornate)"
+      },
+      {
+        "from": "VBRK-ZUONR",
+        "to": "I_BillingDocument.AssignmentReference",
+        "type": "tipo non letto",
+        "note": "lettura verificata; la scrittura dopo la creazione non ha un campo modificabile: AssignmentReference è di sola lettura in I_BillingDocumentTP (vuoto reale)"
+      },
+      {
+        "from": "VBRK-ZUONR (UPDATE)",
+        "to": "nessun campo modificabile in I_BillingDocumentTP.AssignmentReference (sola lettura)",
+        "type": "CHAR 18",
+        "note": "vuoto reale letto sul sistema; alternativa non equivalente: I_JournalEntryTP Change su AssignmentReference della riga contabile (BSEG)"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "Segnalato dall'ATC come disponibile (non applicato: sola lettura)",
+        "solution": "SELECT su I_BILLINGDOCUMENT con i cinque elementi usati."
+      },
+      {
+        "check": "Usage of APIs",
+        "message": "Updating DDIC database tables or DDIC table views is not allowed",
+        "priority": 1,
+        "count": 1,
+        "quickFix": "Nessun quick fix",
+        "solution": "Nessuna scrittura rilasciata dopo la creazione: ZUONR si determina alla creazione della fattura con un punto di estensione rilasciato o con il customizing del tipo di fattura (da verificare); senza di essi l'unità resta un caso singolo."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_SD_BILLING_RUN (include ZNOVA_SD_BILLING_RUN_F01)",
+        "line": "6",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "quickFix": "sì, segnalato dall'ATC (non applicato)",
+        "solution": "Sostituire SELECT * FROM vbrk con una SELECT di BillingDocument, BillingDocumentDate, SalesOrganization, BillingDocumentIsCancelled, AssignmentReference FROM I_BillingDocument con gli stessi filtri (data, organizzazione commerciale, non stornate). Il finding è riportato sul report padre."
+      },
+      {
+        "object": "PROG ZNOVA_SD_BILLING_RUN (include ZNOVA_SD_BILLING_RUN_F01)",
+        "line": "22",
+        "check": "Usage of APIs",
+        "message": "Updating DDIC database tables or DDIC table views is not allowed",
+        "priority": 1,
+        "quickFix": "no",
+        "solution": "Nessuna sostituzione realizzabile con il business object: AssignmentReference è di sola lettura in I_BillingDocumentTP. Strada: determinazione di ZUONR alla creazione della fattura con un punto di estensione rilasciato (non verificato) o con il customizing del tipo di fattura; alternative non equivalenti: modifica della riga contabile con I_JournalEntryTP, oppure formato standard. Le fatture già create non si riallineano con API rilasciate."
+      }
+    ],
+    "sap": [
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API_STATE, TABL VBRK (sistema S4H, 12/12/2026)",
+        "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+        "successor": "I_BILLINGDOCUMENTBASIC (API_STATE), I_BILLINGDOCUMENT (letto)",
+        "says": "VBRK non è rilasciata; il successore indicato è una vista CDS di sola lettura (dataset proxy: livello C, notToBeReleased).",
+        "why": "Per la lettura di ZNOVA_SD_BILLING_RUN esiste un successore rilasciato; per la scrittura no.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API_STATE, DDLS I_BILLINGDOCUMENT (S4H, 12/12/2026)",
+        "releaseState": "C0 RELEASED; C1 RELEASED; C2 NOT_RELEASED",
+        "successor": "",
+        "says": "Il sorgente della vista contiene l'elemento AssignmentReference (campo ZUONR) oltre a BillingDocument, BillingDocumentDate, SalesOrganization, BillingDocumentIsCancelled.",
+        "why": "Mappa campo per campo della lettura verificata sul sistema.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "BDEF I_BILLINGDOCUMENTTP (Cloudification Repository, area SD-BIL, sesta tornata, 12/12/2026)",
+        "releaseState": "released A",
+        "successor": "",
+        "says": "Business object di fatturazione rilasciato (C1 RELEASED letto sul sistema): la sua BDEF di base elenca AssignmentReference tra i campi di sola lettura; l'unico campo di testata modificabile è BillingDocumentDate; le azioni di creazione da documento commerciale e di storno non espongono ZUONR.",
+        "why": "Esclude la scrittura rilasciata di ZUONR dopo la creazione tramite il business object: vuoto reale, non dubbio da leggere.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "HELP",
+        "ref": "SAP Help 2025.002, API_BILLING_DOCUMENT_SRV (URL non riportato dal ricercatore)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Il servizio espone lettura, storno, PDF e pro forma; la modifica di ZUONR non è stata trovata.",
+        "why": "Esclude una scrittura di ZUONR tramite il servizio OData documentato (fra quelli letti).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "S4TWL - SD Simplified Data Models (nota 2267306, secondo il ricercatore; testo non letto)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Gli stati di documento passano in VBAK/VBAP, LIKP/LIPS e VBRK. Per VBRK nessun Simplification Item specifico è stato letto.",
+        "why": "Per VBRK non risulta un Simplification Item che cambi il campo ZUONR; la lettura del PDF della lista 2025 non è stata fatta.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "releaseState": "n/a",
+        "successor": "Fiori app (RAP), application job",
+        "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori su RAP e application job. Livello B = tecnologie classiche (IDoc, ALV Grid), nota 3578329.",
+        "why": "Dice quale interfaccia sostituisce un report classico con WRITE, ALV o dynpro per arrivare al livello A.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abap2UI5 (https://github.com/abap2UI5/abap2UI5)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Build UI5 Apps Purely in ABAP, senza JavaScript, OData o RAP; licenza MIT; CI su Standard ABAP e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP.",
+        "why": "Alternativa di interfaccia per un report interno piccolo; compatibilità con SAP_BASIS 816 e ramo del frontend Z2UI5 già presente sul sistema non verificati; il livello lo misura l'ATC sul codice dell'app, il framework non lo alza.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abapGit issue 7479 (https://github.com/abapGit/abapGit/issues/7479, 16/12/2025)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+        "why": "Vincolo sull'installazione di abap2UI5 (abapGit non è disponibile su S4H: servizio ICF non attivo).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Testo non letto (me.sap.com non accessibile); blog SAP del 26/08/2025: il check «Usage of APIs» usa la classificazione degli oggetti SAP; nessun finding = A, info = classic API B, warning = C, error = D.",
+        "why": "Regola con cui l'ATC misura il livello di partenza; stato della nota sul sistema non letto.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3578329 (classic API, livello B)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Testo non letto; la guida DSAG la cita per il livello B (tecnologie classiche).",
+        "why": "Giustifica il livello B come ripiego on-premise.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A: lettura da I_BillingDocument, ZUONR alla creazione della fattura e nuova interfaccia",
+        "kind": "ON_STACK",
+        "level": "A",
+        "total": 54,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "I_BillingDocument (C0 e C1 RELEASED) copre la lettura; per la scrittura il business object I_BillingDocumentTP (C1 RELEASED) ha AssignmentReference tra i campi di sola lettura, quindi il livello A dipende da un punto di estensione della fatturazione che imposti ZUONR alla creazione, non verificato (il ricercatore non ha trovato BADI_SD_BILLING): livello A provvisorio."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Impegno alto (estimate): ricerca del punto di estensione o dell'opzione standard, lettura da I_BillingDocument, determinazione di ZUONR alla creazione della fattura, nuova interfaccia al posto di WRITE, test su fatture reali."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Rischio alto (estimate): ZNOVA_SD_BILLING_RUN oggi scrive ZUONR su fatture già contabilizzate; con la determinazione alla creazione cambia il processo di fatturazione e le fatture esistenti non si riallineano (ipotesi)."
+          },
+          "BUSINESS": {
+            "score": 3,
+            "source": "Ipotesi: l'assegnazione di ZUONR sulle fatture nuove continua se il punto di estensione esiste; il formato può cambiare se si usa l'opzione standard del tipo di fattura, e questo si decide con SD e contabilità clienti."
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta), dalla decisione comune sulla interfaccia dei report classici (aperta) e dalla decisione comune sulle scritture dirette sui dati SAP (aperta); in più dipende dalla verifica con SD del punto di estensione alla creazione."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "La vista I_BILLINGDOCUMENT è rilasciata (stato C1 RELEASED letto sul sistema, 12/12/2026): contratto stabile negli upgrade, a differenza delle tabelle non rilasciate che il codice legge oggi; il punto di estensione per la scrittura non è verificato."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: il costo segue l'impegno alto stimato; nessun dato di costo è stato letto."
+          }
+        },
+        "why": "La lettura passa a I_BILLINGDOCUMENT (rilasciata); la scrittura dopo la creazione non ha un'API rilasciata, quindi ZUONR si assegna alla creazione della fattura con un punto di estensione rilasciato o con il customizing del tipo di fattura (da verificare); la lista WRITE si sostituisce con abap2UI5 o con un'app RAP."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "total": 52,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Ipotesi: un'app su BTP ABAP Environment sarebbe ABAP Cloud; non c'è un requisito che la imponga per ZNOVA_SD_BILLING_RUN."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: servono progetto su BTP, destinazione verso S/4 ed esposizione dei dati con servizi rilasciati; la fattura (VBRK) vive in S/4 e ZNOVA_SD_BILLING_RUN la modifica con consistenza locale: segnali AEM «stessa transazione S/4, dati locali» e nessuna API rilasciata di scrittura su BTP."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: un salto di piattaforma per ZNOVA_SD_BILLING_RUN aggiunge consistenza fra sistemi e autorizzazioni da replicare."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Ipotesi: ZNOVA_SD_BILLING_RUN oggi gira dentro S/4 e un'app esterna cambia accesso e utenza per chi la usa; nessun requisito di utenti non SAP letto."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Fatto: in questa simulazione non esistono sottoscrizione BTP, destinazione né servizi rilasciati di esposizione dei dati di ZNOVA_SD_BILLING_RUN."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: i servizi rilasciati sono stabili, ma l'integrazione aggiunge un punto da mantenere ad ogni upgrade."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: piattaforma, connettività e sviluppo separati; nessun dato di costo letto."
+          }
+        },
+        "why": "Estensione separata su SAP BTP (ambiente ABAP o CAP) che rilegge i dati di ZNOVA_SD_BILLING_RUN da S/4 tramite API rilasciate."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Nessuna funzione SAP standard verificata copre l'assegnazione di ZUONR sulle fatture di ZNOVA_SD_BILLING_RUN: API_BILLING_DOCUMENT_SRV (SAP Help 2025.002) offre lettura, storno, PDF e pro forma, non la modifica di ZUONR, e il ricercatore non ha confermato alcuna app. Resta da verificare con SD l'opzione standard di assegnazione del tipo di fattura, se il business accetta un altro formato di ZUONR: «non verificato»."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "Non applicabile a ZNOVA_SD_BILLING_RUN: non è un'estensione di campo, UI o form di un'app standard ma logica di dati e report; nessun punto di estensione Key User letto per VBRK."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "ZNOVA_SD_BILLING_RUN: la fattura (VBRK) vive in S/4 e ZNOVA_SD_BILLING_RUN la modifica con consistenza locale: segnali AEM «stessa transazione S/4, dati locali» e nessuna API rilasciata di scrittura su BTP. Un'estensione su SAP BTP (ambiente ABAP o CAP su Cloud Foundry o Kyma) richiederebbe servizi rilasciati e una destinazione verso S/4 che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      },
+      {
+        "option": "Ibrido",
+        "why": "Per ZNOVA_SD_BILLING_RUN non c'è una divisione di responsabilità fra una parte transazionale on-stack e una parte su SAP BTP: la sola scrittura di ZUONR sulla fattura contabilizzata non può uscire da S/4 senza una API rilasciata che non è stata letta."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Non valutabile per ZNOVA_SD_BILLING_RUN: per VBRK-ZUONR non esiste un successore di scrittura verificato (VBRK → I_BILLINGDOCUMENT è di lettura), quindi non c'è un'API classica da isolare in un wrapper."
+      },
+      {
+        "option": "Livello B come destinazione",
+        "why": "Livello B come destinazione non disponibile per ZNOVA_SD_BILLING_RUN: l'UPDATE diretto su VBRK non è ammesso a nessun livello (ATC prio 1) e nessuna API classica di scrittura per ZUONR è stata letta; il livello B è dimostrato solo per la lettura."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZNOVA_SD_BILLING_RUN: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026 non cita fonte né strumento), una sola versione di setup (KEY2_ADMIN, 2026-11-20), e l'assenza di chiamanti statici è normale per un report lanciato a mano o da job. Il driver di test ZCL_NOVA_USAGE_DRIVER lo richiama dinamicamente (plan(), r.95): il where-used statico non vede quel richiamo. Candidato alla verifica del programma di decommissioning, senza punteggio."
+      }
+    ],
+    "decision": "Scritture dirette sui dati SAP, interfaccia dei report classici e package ABAP Cloud di destinazione; resta un caso singolo anche dopo la decisione sulle scritture, perché il campo è di sola lettura nel business object rilasciato",
+    "gaps": [
+      {
+        "what": "Successore di scrittura per VBRK-ZUONR",
+        "handling": "Vuoto reale: AssignmentReference è di sola lettura in I_BillingDocumentTP. Verificare con SD l'esistenza di un punto di estensione rilasciato alla creazione o l'opzione standard del tipo di fattura; in assenza, formato standard accettato dal business o ritiro verificato dal decommissioning."
+      },
+      {
+        "what": "Effetto sul documento contabile collegato alla fattura",
+        "handling": "Non verificato: chiedere al responsabile FI se ZUONR della fattura deve riflettersi sul documento contabile."
+      }
+    ],
+    "verified": [
+      "Sorgente di ZNOVA_SD_BILLING_RUN letto per intero dalla copia locale (PROG ZNOVA_SD_BILLING_RUN 21 righe + include F01 36 righe, lette per intero dalla copia locale (.nova-work/abap/ZNOVA_SD/)).",
+      "ATC con la variante Z_CLEAN_CORE eseguita il 12/12/2026, variante richiesta, esecuzione completa e senza troncamenti: i rilievi riportati sono quelli letti.",
+      "Stato di rilascio delle tabelle e dei successori letto sul sistema S4H (contratti C0, C1, C3 dove presenti) il 12/12/2026.",
+      "Sintassi del report controllata sul sistema: nessun errore.",
+      "Elementi di I_BillingDocument trovati nel sorgente della vista (BillingDocument, BillingDocumentDate, SalesOrganization, BillingDocumentIsCancelled, AssignmentReference).",
+      "Letta nella revisione la BDEF di base di I_BillingDocumentTP: AssignmentReference, DocumentReferenceID e PurchaseOrderByCustomer sono campi di sola lettura; le azioni di creazione da documento commerciale e di storno non espongono ZUONR; l'unico campo di testata modificabile è BillingDocumentDate.",
+      "Letto che la modifica di I_JournalEntryTP (azione Change) cambia AssignmentReference sulla riga contabile, non su VBRK."
+    ],
+    "notVerified": [
+      {
+        "what": "Dati d'uso reali di ZNOVA_SD_BILLING_RUN (utenti, frequenza)",
+        "how": "Leggere gli snapshot di SUSG o SCMON quando Basis li consegna; oggi non sono attivi."
+      },
+      {
+        "what": "Chiamanti esterni e dinamici oltre al driver di test",
+        "how": "Controllo dei job (SM37) e delle autorizzazioni di esecuzione presso il responsabile del processo."
+      },
+      {
+        "what": "Stato della nota SAP 3627152 sul sistema e corrispondenza della release del dataset con S4CORE 109",
+        "how": "Leggere la nota in SNOTE sul sistema e il Cloudification Repository della release esatta."
+      },
+      {
+        "what": "Punto di estensione rilasciato della fatturazione che imposti ZUONR alla creazione (e suo rilascio on-premise 2025)",
+        "how": "Cercare nel Cloudification Repository e in ADT i punti di estensione rilasciati della fatturazione (il ricercatore non ha trovato BADI_SD_BILLING) e chiedere a SD l'opzione standard del tipo di fattura; la verifica è il primo passo del piano."
+      },
+      {
+        "what": "Come lo standard assegna ZUONR alla creazione della fattura",
+        "how": "Chiedere al responsabile SD la configurazione del tipo di fattura e leggere la Simplification List 2025 (PDF non letto)."
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Stato di rilascio VBRK e successori (API_STATE sul sistema S4H)",
+        "ref": "Cloudification Repository / API_STATE, VBRK",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "RESEARCH",
+        "title": "Ricerca su documentazione SAP",
+        "ref": "Simplification List, SAP Help, community, DSAG ABAP Guide (vedi riferimenti SAP della scheda)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "SOURCE",
+        "title": "Sorgente di ZNOVA_SD_BILLING_RUN",
+        "ref": "Copia locale del sorgente letto il 12/12/2026",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "ATC",
+        "title": "ATC Z_CLEAN_CORE su ZNOVA_SD_BILLING_RUN",
+        "ref": "Esecuzione ATC del 12/12/2026",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "BDEF",
+        "title": "BDEF di base di I_BillingDocumentTP e I_JournalEntryTP letti sul sistema (revisione)",
+        "ref": "Lettura ARC-1 del 12/12/2026: AssignmentReference di sola lettura; Change di I_JournalEntryTP sulla riga contabile",
+        "date": "2026-12-12"
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Si cerca con SD e FI il punto di estensione rilasciato della fatturazione o l'opzione standard per assegnare ZUONR alla creazione; una classe dati ZCL_NOVA_SD_BILLRUN_DATA legge I_BillingDocument; una classe ZCL_NOVA_SD_BILLRUN_ZUONR determina il valore organizzazione più numero fattura e lo mette a disposizione del punto di estensione; una app abap2UI5 ZCL_NOVA_SD_BILLRUN_APP sostituisce selezione e log in sola consultazione; parallelo e dismissione.",
+    "package": {
+      "name": "ZNOVA_SD_CLOUD (nome da decidere)",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "ui": {
+      "today": "Schermata di selezione (data fattura, organizzazione commerciale, casella di aggiornamento) e log WRITE",
+      "technology": "ABAP2UI5",
+      "why": "Monitor interno con una tabella di fatture e una casella di aggiornamento: WRITE e schermata di selezione non sono rilasciati per ABAP Cloud; abap2UI5 per un report interno, come da D-CLASSIC-REPORT-UI.",
+      "decision": "D-CLASSIC-REPORT-UI (aperta: abap2UI5 per i report piccoli e interni) e D-WRITE-API (aperta)"
+    },
+    "order": "Dopo D-WRITE-API, D-ABAP-CLOUD-TARGET e D-CLASSIC-REPORT-UI e dopo la ricerca del passo 1; se né un punto di estensione né l'opzione standard coprono il bisogno, il passo 3 non si fa e l'unità resta un caso singolo da ritirare o da riprogettare.",
+    "dependsOn": [
+      "D-WRITE-API",
+      "D-CLASSIC-REPORT-UI",
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Package ZNOVA_SD_CLOUD (nome da decidere) con language version ABAP for Cloud Development approvato",
+      "Framework abap2UI5 installato in produzione dal Basis, ramo compatibile con SAP_BASIS 816 (attività preliminare una tantum per sistema, fuori dalle unità)",
+      "Punto di estensione rilasciato della fatturazione o opzione standard del tipo di fattura verificati con SD",
+      "Risposta del responsabile FI sull'effetto di ZUONR della fattura sul documento contabile"
+    ],
+    "steps": [
+      {
+        "title": "Ricerca del punto di estensione rilasciato della fatturazione o dell'opzione standard per assegnare ZUONR alla creazione",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_BILLING_RUN"
+        ],
+        "change": "Si cerca nel Cloudification Repository e in ADT un punto di estensione rilasciato della fatturazione che permetta di impostare AssignmentReference alla creazione della fattura (il ricercatore non ha trovato BADI_SD_BILLING); si chiede al responsabile SD come lo standard assegna ZUONR alla creazione (configurazione del tipo di fattura) e se il formato standard è accettabile al posto di organizzazione più numero fattura; si chiede al responsabile FI se il valore deve riflettersi sul documento contabile e se le fatture già create vanno riallineate (con API rilasciate non si può); se né il punto di estensione né l'opzione standard coprono il bisogno, il passo 3 cade e il report resta un caso singolo da ritirare o da riprogettare.",
+        "effortPd": [
+          0.5,
+          1
+        ],
+        "effortWhy": "Una ricerca nei punti di estensione rilasciati, una domanda a SD e una a FI; la BDEF di I_BillingDocumentTP è già letta e il margine alto copre l'assenza di un punto di estensione.",
+        "n": 1
+      },
+      {
+        "title": "Lettura delle fatture da I_BillingDocument al posto di SELECT * da VBRK",
+        "objects": [
+          "PROG ZNOVA_SD_BILLING_RUN"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_BILLRUN_DATA",
+            "what": "Classe finale nel package cloud con il metodo get_invoices, che legge le fatture non stornate della data e dell'organizzazione indicate, e la sua parte di test locale con CL_CDS_TEST_ENVIRONMENT su I_BillingDocument."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_BILLING_RUN",
+            "include": "ZNOVA_SD_BILLING_RUN_F01",
+            "block": "FORM read_invoices",
+            "lines": "5-10"
+          }
+        ],
+        "technique": "SELECT con i soli cinque elementi usati sulla vista rilasciata I_BillingDocument al posto di SELECT * da VBRK; il filtro fksto vuoto diventa BillingDocumentIsCancelled vuoto.",
+        "before": {
+          "object": "PROG ZNOVA_SD_BILLING_RUN",
+          "include": "ZNOVA_SD_BILLING_RUN_F01",
+          "lines": "5-10",
+          "code": "FORM read_invoices.\r\n  SELECT * FROM vbrk INTO TABLE gt_vbrk\r\n    WHERE fkdat = p_fkdat\r\n      AND vkorg = p_vkorg\r\n      AND fksto = space.\r\nENDFORM.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_BILLRUN_DATA",
+          "code": "CLASS zcl_nova_sd_billrun_data DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES: BEGIN OF ty_invoice,\n             billing_document      TYPE i_billingdocument-billingdocument,\n             billing_document_date TYPE i_billingdocument-billingdocumentdate,\n             sales_organization    TYPE i_billingdocument-salesorganization,\n             assignment_reference  TYPE i_billingdocument-assignmentreference,\n           END OF ty_invoice,\n           tt_invoice TYPE STANDARD TABLE OF ty_invoice WITH EMPTY KEY.\n    METHODS get_invoices\n      IMPORTING iv_billing_date    TYPE i_billingdocument-billingdocumentdate\n                iv_sales_org       TYPE i_billingdocument-salesorganization\n      RETURNING VALUE(rt_invoices) TYPE tt_invoice.\nENDCLASS.\n\nCLASS zcl_nova_sd_billrun_data IMPLEMENTATION.\n  METHOD get_invoices.\n    SELECT FROM i_billingdocument\n      FIELDS billingdocument, billingdocumentdate, salesorganization, assignmentreference\n      WHERE billingdocumentdate = @iv_billing_date\n        AND salesorganization = @iv_sales_org\n        AND billingdocumentiscancelled = @space\n      ORDER BY billingdocument\n      INTO TABLE @rt_invoices.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "VBRK-VBELN",
+            "to": "I_BillingDocument.BillingDocument",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "verificato nel sorgente della vista (key BillingDocument)"
+          },
+          {
+            "from": "VBRK-FKDAT",
+            "to": "I_BillingDocument.BillingDocumentDate",
+            "type": "DATS 8 → DATS 8",
+            "note": "filtro, verificato"
+          },
+          {
+            "from": "VBRK-VKORG",
+            "to": "I_BillingDocument.SalesOrganization",
+            "type": "CHAR 4 → CHAR 4",
+            "note": "filtro, verificato"
+          },
+          {
+            "from": "VBRK-FKSTO",
+            "to": "I_BillingDocument.BillingDocumentIsCancelled",
+            "type": "CHAR 1 → CHAR 1",
+            "note": "verificato; il filtro fksto = space diventa BillingDocumentIsCancelled = space"
+          },
+          {
+            "from": "VBRK-ZUONR",
+            "to": "I_BillingDocument.AssignmentReference",
+            "type": "CHAR 18 → CHAR 18",
+            "note": "lettura verificata; la scrittura è nel passo 3"
+          }
+        ],
+        "authorization": "Il report di oggi non controlla autorizzazioni; I_BillingDocument ha il proprio controllo di accesso CDS (non letto in dettaglio): chi non ha le autorizzazioni di fatturazione vedrà meno fatture.",
+        "performance": "Una SELECT sui cinque elementi usati al posto di SELECT * su tutte le colonne di VBRK.",
+        "callers": [
+          {
+            "caller": "PROG ZNOVA_SD_BILLING_RUN",
+            "where": "FORM read_invoices dell'include ZNOVA_SD_BILLING_RUN_F01, r.5-10",
+            "change": "Il report non chiama la classe: la sostituisce l'app del passo 4."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "fatture del giorno non stornate",
+            "input": "data fattura di prova e organizzazione 1000 con due fatture e una stornata",
+            "expected": "le due fatture non stornate, ordinate per numero",
+            "compare": "stessa data e organizzazione nel vecchio report: confrontare numeri fattura e valore di ZUONR"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe; test unitari verdi con test double di I_BillingDocument.",
+        "effortPd": [
+          0.5,
+          1
+        ],
+        "effortWhy": "Una SELECT di 6 righe con cinque campi, tutti con elemento letto nel sorgente della vista, e un test double con un caso; la lettura di I_BillingDocument è già verificata.",
+        "risks": [
+          "SELECT * leggeva tutte le colonne di VBRK: se il codice del cliente usa altri campi di gs_vbrk non letti nelle 57 righe, vanno aggiunti."
+        ],
+        "n": 2
+      },
+      {
+        "title": "Determinazione di ZUONR alla creazione della fattura al posto dell'UPDATE su VBRK",
+        "objects": [
+          "PROG ZNOVA_SD_BILLING_RUN"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_BILLRUN_ZUONR",
+            "what": "Classe finale nel package cloud che compone il valore da assegnare (organizzazione commerciale e numero fattura) e lo restituisce al punto di estensione della fatturazione o al customizing del tipo di fattura, con la sua parte di test locale; non scrive su VBRK."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_BILLING_RUN",
+            "include": "ZNOVA_SD_BILLING_RUN_F01",
+            "block": "FORM set_assignment",
+            "lines": "12-31"
+          }
+        ],
+        "technique": "L'UPDATE vbrk SET zuonr e il COMMIT WORK spariscono dal report: il valore (CONCATENATE vkorg vbeln) si calcola in una classe pura che il punto di estensione rilasciato della fatturazione chiama alla creazione della fattura, o che l'opzione standard del tipo di fattura rende superflua; il punto di aggancio si conferma nel passo 1 e il suo codice dipende dal punto trovato. Il business object I_BillingDocumentTP non si usa per scrivere: AssignmentReference è di sola lettura.",
+        "before": {
+          "object": "PROG ZNOVA_SD_BILLING_RUN",
+          "include": "ZNOVA_SD_BILLING_RUN_F01",
+          "lines": "12-31",
+          "code": "FORM set_assignment.\r\n  DATA lv_zuonr TYPE ordnr_v.\r\n\r\n  LOOP AT gt_vbrk INTO gs_vbrk.\r\n    IF gs_vbrk-zuonr IS NOT INITIAL.\r\n      CONTINUE.\r\n    ENDIF.\r\n    CONCATENATE gs_vbrk-vkorg gs_vbrk-vbeln INTO lv_zuonr.\r\n    IF p_upd = 'X'.\r\n*     the invoice is already posted: set the field directly\r\n      UPDATE vbrk SET zuonr = lv_zuonr\r\n        WHERE vbeln = gs_vbrk-vbeln.\r\n    ENDIF.\r\n    gs_vbrk-zuonr = lv_zuonr.\r\n    MODIFY gt_vbrk FROM gs_vbrk.\r\n  ENDLOOP.\r\n  IF p_upd = 'X'.\r\n    COMMIT WORK.\r\n  ENDIF.\r\nENDFORM.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_BILLRUN_ZUONR",
+          "code": "CLASS zcl_nova_sd_billrun_zuonr DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    CLASS-METHODS get_value\n      IMPORTING iv_sales_org        TYPE i_billingdocument-salesorganization\n                iv_billing_document TYPE i_billingdocument-billingdocument\n      RETURNING VALUE(rv_zuonr)     TYPE i_billingdocument-assignmentreference.\nENDCLASS.\n\nCLASS zcl_nova_sd_billrun_zuonr IMPLEMENTATION.\n  METHOD get_value.\n    \" stesso valore di oggi: organizzazione commerciale più numero fattura.\n    \" Il punto di aggancio alla creazione della fattura (punto di estensione rilasciato o\n    \" customizing del tipo di fattura) si conferma nel passo 1: qui solo il calcolo.\n    rv_zuonr = |{ iv_sales_org }{ iv_billing_document }|.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "VBRK-ZUONR",
+            "to": "I_BillingDocument.AssignmentReference (solo lettura nel business object I_BillingDocumentTP)",
+            "type": "CHAR 18 → CHAR 18",
+            "note": "vuoto reale: nessuna scrittura rilasciata dopo la creazione; il valore si determina alla creazione (punto di estensione o customizing, da verificare)"
+          },
+          {
+            "from": "VBRK-VBELN",
+            "to": "I_BillingDocument.BillingDocument",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "verificato; seconda parte del valore assegnato"
+          },
+          {
+            "from": "VBRK-VKORG",
+            "to": "I_BillingDocument.SalesOrganization",
+            "type": "CHAR 4 → CHAR 4",
+            "note": "verificato; prima parte del valore assegnato"
+          }
+        ],
+        "authorization": "La classe non scrive dati e non controlla autorizzazioni; l'esecuzione del punto di estensione alla creazione segue i controlli della fatturazione standard (non letti).",
+        "performance": "Un calcolo di concatenazione per fattura alla creazione, senza accessi al database e senza COMMIT proprio.",
+        "callers": [
+          {
+            "caller": "PROG ZNOVA_SD_BILLING_RUN",
+            "where": "PERFORM set_assignment, r.19",
+            "change": "Il report non chiama la classe: la sostituisce l'app del passo 4."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "valore determinato per una fattura nuova",
+            "input": "organizzazione commerciale 1000 e numero fattura 0090000001",
+            "expected": "ZUONR uguale a 10000090000001, cioè organizzazione e numero fattura concatenati",
+            "compare": "il vecchio report assegnava lo stesso valore con CONCATENATE vkorg vbeln: confrontare il valore su una fattura di prova"
+          },
+          {
+            "case": "fattura che ha già ZUONR",
+            "input": "una fattura creata con ZUONR già valorizzato",
+            "expected": "nessuna sovrascrittura e valore invariato",
+            "compare": "il vecchio report la saltava con CONTINUE: stesso risultato"
+          },
+          {
+            "case": "fatture già create prima della modifica",
+            "input": "una fattura contabilizzata senza ZUONR creata prima del passaggio",
+            "expected": "ZUONR resta vuoto: le API rilasciate non lo riallineano",
+            "compare": "il vecchio report lo scriveva con p_upd: la differenza va accettata da SD e FI nel passo 1"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe; test unitari della classe; prova della determinazione alla creazione di una fattura sul sistema di test una volta confermato il punto di aggancio.",
+        "effortPd": [
+          2,
+          4
+        ],
+        "effortWhy": "Una classe di 10 righe con il calcolo e il suo test, più l'aggancio al punto di estensione o al customizing trovato nel passo 1, con prova su fatture nuove; il margine alto copre il punto di estensione da scrivere e la prova del processo di fatturazione.",
+        "risks": [
+          "Se non esiste un punto di estensione rilasciato alla creazione né un'opzione standard accettata, il passo cade e il caso resta singolo.",
+          "Le fatture già create non si riallineano con API rilasciate: ZUONR resta vuoto dove oggi il report lo scrive; da accettare con FI."
+        ],
+        "n": 3
+      },
+      {
+        "title": "App abap2UI5 di consultazione al posto di schermata di selezione e log WRITE",
+        "objects": [
+          "PROG ZNOVA_SD_BILLING_RUN"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_BILLRUN_APP",
+            "what": "App abap2UI5 con data fattura e organizzazione commerciale e una tabella delle fatture con il valore di ZUONR, in sola consultazione: la scrittura non passa più dall'app."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_BILLING_RUN",
+            "include": "ZNOVA_SD_BILLING_RUN_F01",
+            "block": "FORM write_log",
+            "lines": "33-37"
+          }
+        ],
+        "technique": "Classe che implementa z2ui5_if_app: PARAMETERS p_fkdat e p_vkorg diventano due campi, il log WRITE una tabella UI5; p_upd sparisce perché ZUONR si determina alla creazione della fattura; il pulsante chiama la classe dati del passo 2.",
+        "before": {
+          "object": "PROG ZNOVA_SD_BILLING_RUN",
+          "include": "ZNOVA_SD_BILLING_RUN_F01",
+          "lines": "33-37",
+          "code": "FORM write_log.\r\n  LOOP AT gt_vbrk INTO gs_vbrk.\r\n    WRITE: / gs_vbrk-vbeln, gs_vbrk-fkdat, gs_vbrk-zuonr.\r\n  ENDLOOP.\r\nENDFORM."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_BILLRUN_APP",
+          "code": "CLASS zcl_nova_sd_billrun_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_date      TYPE d.\n    DATA mv_sales_org TYPE i_billingdocument-salesorganization VALUE '1000'.\n    DATA mt_invoices  TYPE zcl_nova_sd_billrun_data=>tt_invoice.\n  PRIVATE SECTION.\n    METHODS build_view IMPORTING client TYPE REF TO z2ui5_if_client.\nENDCLASS.\n\nCLASS zcl_nova_sd_billrun_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      mv_date = cl_abap_context_info=>get_system_date( ).\n      build_view( client ).\n      RETURN.\n    ENDIF.\n    CASE client->get( )-event.\n      WHEN 'GO'.\n        mt_invoices = NEW zcl_nova_sd_billrun_data( )->get_invoices(\n          iv_billing_date = mv_date\n          iv_sales_org    = mv_sales_org ).\n        client->view_model_update( ).\n      WHEN 'BACK'.\n        client->nav_app_leave( ).\n    ENDCASE.\n  ENDMETHOD.\n\n  METHOD build_view.\n    DATA(lo_page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Assegnazione sulle fatture del giorno' ).\n    lo_page->date_picker( value = client->_bind_edit( mv_date ) ).\n    lo_page->input( value = client->_bind_edit( mv_sales_org ) ).\n    lo_page->button( text = 'Esegui' press = client->_event( 'GO' ) ).\n    DATA(lo_table) = lo_page->table( items = client->_bind( mt_invoices ) ).\n    lo_table->columns( )->column( )->text( 'Fattura' )->get_parent( )->column( )->text( 'Data' )->get_parent( )->column( )->text( 'Assegnazione' ).\n    lo_table->items( )->column_list_item( )->cells(\n      )->text( '{BILLING_DOCUMENT}' )->text( '{BILLING_DOCUMENT_DATE}' )->text( '{ASSIGNMENT_REFERENCE}' ).\n    client->view_display( lo_page->stringify( ) ).\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "P_FKDAT",
+            "to": "ZCL_NOVA_SD_BILLRUN_APP.mv_date",
+            "type": "FKDAT DATS 8 → D",
+            "note": "default la data di sistema come oggi (sy-datum)"
+          },
+          {
+            "from": "P_VKORG",
+            "to": "ZCL_NOVA_SD_BILLRUN_APP.mv_sales_org",
+            "type": "VKORG CHAR 4 → CHAR 4",
+            "note": "default 1000 come oggi"
+          },
+          {
+            "from": "P_UPD",
+            "to": "nessun campo: la scrittura passa alla determinazione alla creazione (passo 3)",
+            "type": "CHAR 1 → —",
+            "note": "la casella di aggiornamento non serve più: la app è in sola consultazione"
+          },
+          {
+            "from": "GS_VBRK-VBELN, FKDAT, ZUONR",
+            "to": "ty_invoice-billing_document, billing_document_date, assignment_reference",
+            "type": "CHAR 10, DATS 8, CHAR 18",
+            "note": "colonne della tabella al posto della riga WRITE"
+          }
+        ],
+        "authorization": "L'app è in sola consultazione: accesso con ruolo dedicato deciso con il Basis e il responsabile FI (non letto).",
+        "performance": "Una chiamata alla classe dati per ogni pressione di Esegui.",
+        "ui": "Tabella UI5 a tre colonne con data, organizzazione commerciale e valore di ZUONR al posto del log WRITE.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.95, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "consultazione delle fatture del giorno",
+            "input": "data e organizzazione di prova con due fatture non stornate e una stornata",
+            "expected": "la tabella mostra le due fatture non stornate con il loro ZUONR, senza alcuna scrittura",
+            "compare": "stessa data e organizzazione nel vecchio report con la casella di aggiornamento spenta e confronto riga per riga"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe app; prova manuale con e senza aggiornamento.",
+        "effortPd": [
+          1.5,
+          3
+        ],
+        "effortWhy": "Una classe app di circa 35 righe con due campi, un evento e una tabella a tre colonne; il margine alto copre la firma della libreria del ramo installato.",
+        "risks": [
+          "La firma della libreria abap2UI5 del ramo installato può differire da quella scritta qui.",
+          "La app non scrive più: chi usava la casella di aggiornamento deve contare sulla determinazione alla creazione; da confermare con SD e FI nel passo 1."
+        ],
+        "n": 4
+      },
+      {
+        "title": "Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_BILLING_RUN",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_BILLING_RUN",
+          "CLAS ZCL_NOVA_SD_BILLRUN_APP"
+        ],
+        "change": "Sul sistema di test si lanciano il vecchio report ZNOVA_SD_BILLING_RUN in sola lettura e la nuova app ZCL_NOVA_SD_BILLRUN_APP con gli stessi parametri, e si crea una fattura di prova per verificare la determinazione di ZUONR alla creazione; SD e FI firmano, poi il vecchio report esce dal trasporto e si segnala al programma di decommissioning.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.95, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "effortPd": [
+          0.5,
+          1
+        ],
+        "effortWhy": "Un confronto di ZUONR su fatture di prova e la firma di SD e FI.",
+        "n": 5
+      }
+    ],
+    "tests": [
+      "Test unitari della classe dati con CL_CDS_TEST_ENVIRONMENT su I_BillingDocument e della classe che determina ZUONR (valore, già assegnata).",
+      "Prova su una fattura nuova della determinazione di ZUONR alla creazione e confronto con il valore che assegnava il vecchio report."
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a zero rilievi sulle classi nuove",
+      "Sintassi in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "Il valore di ZUONR determinato alla creazione coincide con quello che assegnava il vecchio report, oppure SD e FI hanno firmato il formato standard"
+    ],
+    "risks": [
+      {
+        "what": "Nessun punto di estensione rilasciato alla creazione né opzione standard del tipo di fattura copre ZUONR (AssignmentReference è di sola lettura nel business object)",
+        "mitigation": "Il passo 1 lo verifica per primo; in quel caso si accetta il formato standard, si sposta il riferimento sulla riga contabile con la modifica di I_JournalEntryTP (non equivalente: cambia BSEG e non VBRK) oppure il report va al programma di decommissioning, senza scrittura diretta."
+      },
+      {
+        "what": "Il valore di ZUONR della fattura deve riflettersi sul documento contabile",
+        "mitigation": "Chiedere al responsabile FI nel passo 1 prima di scrivere codice."
+      },
+      {
+        "what": "Le fatture già create non si possono riallineare con API rilasciate",
+        "mitigation": "Dichiararlo a SD e FI nel passo 1; ZUONR resta vuoto sulle fatture create prima della modifica."
+      }
+    ],
+    "openPoints": [
+      "Punto di estensione rilasciato della fatturazione che imposti ZUONR alla creazione non trovato: la BDEF di I_BillingDocumentTP è letta e il campo è di sola lettura, quindi senza punto di estensione o opzione standard l'unità resta un caso singolo (D-WRITE-API).",
+      "Come lo standard assegna ZUONR alla creazione della fattura non verificato (configurazione del tipo di fattura, Simplification List 2025 non letta).",
+      "Effetto di ZUONR della fattura sul documento contabile non verificato.",
+      "Uso reale e proprietario di business del report non noti; il driver di test lo lancia, il che non indica un uso di business.",
+      "I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.",
+      "La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare."
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Cloudification Repository / API_STATE, VBRK, I_BILLINGDOCUMENT e I_BILLINGDOCUMENTTP, sistema S4H 12/12/2026; BDEF di base di I_BillingDocumentTP letta sul sistema nella revisione"
+      },
+      {
+        "kind": "API_HUB",
+        "ref": "Sorgente DDLS I_BILLINGDOCUMENT letto sul sistema S4H 12/12/2026"
+      }
+    ],
+    "effortLowPd": 5,
+    "effortHighPd": 10,
+    "effortWhy": "Report di 21 righe più un include di 36: la lettura passa a I_BillingDocument con elementi verificati; la scrittura di ZUONR dopo la creazione non ha API rilasciata (il campo è di sola lettura nel business object), quindi si progetta la determinazione alla creazione della fattura con un punto di estensione rilasciato o con il customizing del tipo di fattura, entrambi da verificare; l'intervallo resta largo e la confidenza bassa per questo."
+  },
+  "review": {
+    "answer": "da confermare",
+    "levelAfter": "A",
+    "route": "ricerca (caso singolo)",
+    "date": "12/12/2026",
+    "reason": "Vuoto reale: VBRK-ZUONR (AssignmentReference) non si può modificare con le API rilasciate dopo la creazione. Il business object di fatturazione rilasciato I_BillingDocumentTP lo elenca tra i campi di sola lettura e nessuna azione lo espone; nessuna BAPI rilasciata cambia VBRK-ZUONR; la modifica di I_JournalEntryTP cambia il campo sulla riga contabile (BSEG), non su VBRK, quindi non è equivalente. La strada al livello A è assegnare ZUONR alla creazione della fattura con un punto di estensione rilasciato della fatturazione (non verificato) o con il customizing standard del tipo di fattura.",
+    "toVerify": "Esistenza e rilascio on-premise 2025 di un punto di estensione della fatturazione che imposti AssignmentReference alla creazione (il ricercatore non ha trovato BADI_SD_BILLING) e se l'opzione standard del tipo di fattura basta al business.",
+    "planVerdict": "piano corretto"
+  }
+}

@@ -1,0 +1,712 @@
+{
+  "unit": "ZCL_NOVA_FI_GL_ACCOUNTS",
+  "effortLowPd": 0.95,
+  "effortHighPd": 1.9,
+  "confidence": "alta",
+  "effortWhy": "due SELECT di una classe di 33 righe con quick fix ATC disponibile e mappa dei campi verificata sulle DDLS lette",
+  "title": "Anagrafica conti di mastro (partite aperte e testo)",
+  "functional": "Dice se un conto di mastro è gestito a partite aperte in una società e ne restituisce il testo lungo.",
+  "technical": "Una classe con due metodi di lettura su SKB1 e SKAT, per i quali il sistema indica i successori rilasciati e l'ATC propone il quick fix. Area funzionale: Finanza e contabilità.",
+  "asIs": {
+    "why": "Le due letture usano tabelle di anagrafica che SAP non destina più al rilascio ma per le quali indica una vista rilasciata sostitutiva: livello C, correggibile quasi meccanicamente.",
+    "findings": [
+      "Usage of APIs — Reading from DDIC database tables or DDIC table views is not recommended (successor available) (riga 19, CLAS ZCL_NOVA_FI_GL_ACCOUNTS)",
+      "Usage of APIs — Reading from DDIC database tables or DDIC table views is not recommended (successor available) (riga 27, CLAS ZCL_NOVA_FI_GL_ACCOUNTS)"
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, con le viste rilasciate I_GLAccountInCompanyCode e I_GLAccountText.",
+    "how": "Le due SELECT su SKB1 e SKAT diventano SELECT sulle due viste rilasciate, con il testo lungo GLAccountLongName; poi package ABAP Cloud e controllo ATC.",
+    "when": "In wave dopo la chiusura delle decisioni comuni «Dove si riscrive il codice che arriva al livello A», ancora aperte.",
+    "priority": "media",
+    "prerequisites": [
+      "Package cloud approvato («Dove si riscrive il codice che arriva al livello A»)",
+      "Piano dei conti e conto di prova su S4Q, con e senza gestione a partite aperte"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "applicable": true,
+      "summary": "Le due SELECT su SKB1 e SKAT diventano SELECT sulle due viste rilasciate, con il testo lungo GLAccountLongName; poi package ABAP Cloud e controllo ATC.",
+      "pros": [
+        "L'ATC propone il quick fix per entrambe le letture",
+        "La mappa dei campi è interamente verificata sul sorgente delle viste",
+        "Firma dei metodi invariata: i chiamanti non cambiano"
+      ],
+      "cons": [
+        "Va usato il testo lungo (GLAccountLongName) e non il testo corto, che tronca",
+        "Se la lingua di accesso non è ammessa nel package ABAP Cloud, serve un'API rilasciata (non verificato)"
+      ],
+      "effort": "basso",
+      "risk": "basso",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Cosa dice SAP: successori C1=RELEASED letti sul sistema; ATC con quick fix."
+        },
+        "EFFORT": {
+          "score": 5,
+          "source": "Stima qualitativa dell'analisi (ipotesi): impegno basso; due SELECT con quick fix."
+        },
+        "RISK": {
+          "score": 4,
+          "source": "Stima qualitativa dell'analisi (ipotesi): rischio basso; attenzione a GLAccountLongName e al cast txt50."
+        },
+        "BUSINESS": {
+          "score": 5,
+          "source": "Fatto: stessi dati di anagrafica, firma dei metodi invariata."
+        },
+        "DEPENDENCIES": {
+          "score": 4,
+          "source": "Fatto: richiede il package ABAP Cloud («Dove si riscrive il codice che arriva al livello A», aperta)."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Cosa dice SAP: viste rilasciate C1 stabili."
+        },
+        "COST": {
+          "score": 5,
+          "source": "Ipotesi: segue l'impegno basso."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Per due SELECT di anagrafica sarebbe sproporzionato. Ricostruire la lettura dell'anagrafica conti fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti).",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack)."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Nessuna funzione SAP standard verificata che copra la lettura di anagrafica da codice ZCL_NOVA_FI_GL_ACCOUNTS: «non verificato»."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZCL_NOVA_FI_GL_ACCOUNTS; dati d'uso non disponibili. Candidato alla verifica del programma di decommissioning, senza punteggio."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Le due tabelle hanno un successore rilasciato con mappa dei campi verificata e quick fix, quindi il livello A è raggiungibile con un intervento quasi meccanico. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
+  },
+  "firstVsSecond": "Il side-by-side su SAP BTP sarebbe sproporzionato per due SELECT di anagrafica su dati locali di S/4; il livello B non è dimostrato per tabelle non rilasciate.",
+  "reversal": "Se la lingua di accesso non è ammessa nel package ABAP Cloud e manca un'API rilasciata per leggerla, il metodo del testo va rivisto; se il package non fosse approvato, la modifica non può partire.",
+  "reasoning": "Le due tabelle hanno un successore rilasciato con mappa dei campi verificata e quick fix, quindi il livello A è raggiungibile con un intervento quasi meccanico.",
+  "sap": [
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository e API_STATE: TABL SKB1, TABL SKAT; DDLS I_GLACCOUNTINCOMPANYCODE, I_GLACCOUNTTEXT",
+      "releaseState": "NOT_TO_BE_RELEASED",
+      "successor": "",
+      "says": "SKB1: C1=NOT_TO_BE_RELEASED->I_GLACCOUNTINCOMPANYCODE; SKAT: C1=NOT_TO_BE_RELEASED->I_GLACCOUNTTEXT; le due viste hanno C0=NOT_RELEASED, C1=RELEASED, C2=NOT_RELEASED. I_GLACCOUNTTEXT: GLAccountName = testo corto TXT20 (r.53), GLAccountLongName = cast txt50 (r.58).",
+      "why": "Successori rilasciati con mappa campi verificata sul sorgente DDLS; l'ATC propone il quick fix.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152",
+      "releaseState": "",
+      "successor": "",
+      "says": "Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D.",
+      "why": "È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto.",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "sy-langu nel package ABAP Cloud: se non ammesso, serve un'API rilasciata per la lingua (non letta: ipotesi); lo dirà l'ATC sul package di destinazione.",
+    "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
+    "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
+    "Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.",
+    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione «Dove si riscrive il codice che arriva al livello A», aperta).",
+    "Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.",
+    "Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
+  ],
+  "sources": [
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "**Struttura**: classe pubblica finale con is_open_item_managed(iv_bukrs, iv_saknr) → abap_bool e get_text(iv_ktopl, iv_saknr) → txt50_skat.\n\n**Logica**: is_open_item_managed (r.18-24): SELECT SINGLE xopvw FROM skb1 WHERE bukrs, saknr (r.19-22), risultato xsdbool( lv_xopvw = abap_true ); get_text (r.26-32): SELECT SINGLE txt50 FROM skat WHERE spras = sy-langu AND ktopl AND saknr (r.27-31).\n\n**Tabelle**: legge SKB1 e SKAT; nessuna scrittura.",
+      "lines": 33,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL SKB1",
+        "kind": "TABL",
+        "how": "SELECT SINGLE xopvw WHERE bukrs, saknr (r.19-22)",
+        "releaseState": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED",
+        "successor": "I_GLACCOUNTINCOMPANYCODE (C1=RELEASED)",
+        "source": "API_STATE sul sistema S4H e dataset, 12/12/2026",
+        "note": ""
+      },
+      {
+        "object": "TABL SKAT",
+        "kind": "TABL",
+        "how": "SELECT SINGLE txt50 WHERE spras, ktopl, saknr (r.27-31)",
+        "releaseState": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED",
+        "successor": "I_GLACCOUNTTEXT (C1=RELEASED)",
+        "source": "API_STATE sul sistema S4H e dataset, 12/12/2026",
+        "note": ""
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL SKB1",
+        "to": "SELECT SINGLE IsOpenItemManaged FROM I_GLACCOUNTINCOMPANYCODE WHERE CompanyCode = @iv_bukrs AND GLAccount = @iv_saknr",
+        "toKind": "vista CDS rilasciata",
+        "releaseState": "C1 RELEASED",
+        "source": "API_STATE sul sistema, 12/12/2026",
+        "note": "quick fix ATC disponibile"
+      },
+      {
+        "from": "TABL SKAT",
+        "to": "SELECT SINGLE GLAccountLongName FROM I_GLACCOUNTTEXT WHERE Language = @sy-langu AND ChartOfAccounts = @iv_ktopl AND GLAccount = @iv_saknr",
+        "toKind": "vista CDS rilasciata",
+        "releaseState": "C1 RELEASED",
+        "source": "API_STATE sul sistema, 12/12/2026",
+        "note": "quick fix ATC disponibile; GLAccountName è il testo corto TXT20 e non va usato"
+      }
+    ],
+    "technique": [
+      "On-stack livello A: quick fix ATC (migrate-custom-code), poi ATC e test unitari",
+      "Per il testo usare GLAccountLongName (TXT50), non GLAccountName (TXT20)",
+      "Dove sy-langu non fosse ammesso nel package cloud: ipotesi, lo dirà l'ATC"
+    ],
+    "fieldMap": [
+      {
+        "from": "SKB1-BUKRS",
+        "to": "I_GLACCOUNTINCOMPANYCODE.CompanyCode",
+        "note": "verificato"
+      },
+      {
+        "from": "SKB1-SAKNR",
+        "to": "I_GLACCOUNTINCOMPANYCODE.GLAccount",
+        "note": "verificato"
+      },
+      {
+        "from": "SKB1-XOPVW",
+        "to": "I_GLACCOUNTINCOMPANYCODE.IsOpenItemManaged",
+        "note": "verificato"
+      },
+      {
+        "from": "SKAT-SPRAS",
+        "to": "I_GLACCOUNTTEXT.Language",
+        "note": "verificato"
+      },
+      {
+        "from": "SKAT-KTOPL",
+        "to": "I_GLACCOUNTTEXT.ChartOfAccounts",
+        "note": "verificato"
+      },
+      {
+        "from": "SKAT-SAKNR",
+        "to": "I_GLACCOUNTTEXT.GLAccount",
+        "note": "verificato"
+      },
+      {
+        "from": "SKAT-TXT50",
+        "to": "I_GLACCOUNTTEXT.GLAccountLongName",
+        "note": "verificato (cast txt50 as fis_txt50_skat, I_GLACCOUNTTEXT r.58); NON GLAccountName (TXT20, r.53)"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 2,
+        "quickFix": "sì",
+        "solution": "Applicare il quick fix ATC: SKB1 → I_GLACCOUNTINCOMPANYCODE, SKAT → I_GLACCOUNTTEXT (GLAccountLongName)."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "CLAS ZCL_NOVA_FI_GL_ACCOUNTS",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "19",
+        "quickFix": "sì",
+        "solution": "SELECT SINGLE xopvw FROM skb1 → I_GLACCOUNTINCOMPANYCODE (IsOpenItemManaged)."
+      },
+      {
+        "object": "CLAS ZCL_NOVA_FI_GL_ACCOUNTS",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "27",
+        "quickFix": "sì",
+        "solution": "SELECT SINGLE txt50 FROM skat → I_GLACCOUNTTEXT (GLAccountLongName)."
+      }
+    ],
+    "sap": [
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository e API_STATE: TABL SKB1, TABL SKAT; DDLS I_GLACCOUNTINCOMPANYCODE, I_GLACCOUNTTEXT",
+        "releaseState": "NOT_TO_BE_RELEASED",
+        "successor": "",
+        "says": "SKB1: C1=NOT_TO_BE_RELEASED->I_GLACCOUNTINCOMPANYCODE; SKAT: C1=NOT_TO_BE_RELEASED->I_GLACCOUNTTEXT; le due viste hanno C0=NOT_RELEASED, C1=RELEASED, C2=NOT_RELEASED. I_GLACCOUNTTEXT: GLAccountName = testo corto TXT20 (r.53), GLAccountLongName = cast txt50 (r.58).",
+        "why": "Successori rilasciati con mappa campi verificata sul sorgente DDLS; l'ATC propone il quick fix.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152",
+        "releaseState": "",
+        "successor": "",
+        "says": "Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D.",
+        "why": "È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "On-stack livello A: viste I_GLACCOUNTINCOMPANYCODE e I_GLACCOUNTTEXT",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Cosa dice SAP: successori C1=RELEASED letti sul sistema; ATC con quick fix."
+          },
+          "EFFORT": {
+            "score": 5,
+            "source": "Stima qualitativa dell'analisi (ipotesi): impegno basso; due SELECT con quick fix."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Stima qualitativa dell'analisi (ipotesi): rischio basso; attenzione a GLAccountLongName e al cast txt50."
+          },
+          "BUSINESS": {
+            "score": 5,
+            "source": "Fatto: stessi dati di anagrafica, firma dei metodi invariata."
+          },
+          "DEPENDENCIES": {
+            "score": 4,
+            "source": "Fatto: richiede il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta)."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Cosa dice SAP: viste rilasciate C1 stabili."
+          },
+          "COST": {
+            "score": 5,
+            "source": "Ipotesi: segue l'impegno basso."
+          }
+        },
+        "why": "Quick fix ATC su entrambe le SELECT; verifica del tipo del testo."
+      },
+      {
+        "option": "Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma)",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack)."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura."
+          }
+        },
+        "why": "Ricostruire la lettura dell'anagrafica conti fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti). "
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Nessuna funzione SAP standard verificata che copra la lettura di anagrafica da codice ZCL_NOVA_FI_GL_ACCOUNTS: «non verificato»."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "Non applicabile a ZCL_NOVA_FI_GL_ACCOUNTS: è una classe di lettura dati (SKB1, SKAT), non un'estensione di campo, UI o form."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Per due SELECT di anagrafica sarebbe sproporzionato."
+      },
+      {
+        "option": "Ibrido",
+        "why": "Nessuna divisione fra parti: ZCL_NOVA_FI_GL_ACCOUNTS fa due SELECT di anagrafica (SKB1, SKAT)."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Non serve: i successori rilasciati esistono per SKB1 e SKAT."
+      },
+      {
+        "option": "Livello B",
+        "why": "Non primario perché A è raggiungibile con un quick fix su SKB1 e SKAT; B non dimostrato per tabelle non rilasciate."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZCL_NOVA_FI_GL_ACCOUNTS; dati d'uso non disponibili."
+      }
+    ],
+    "decision": "D-ABAP-CLOUD-TARGET (package ABAP Cloud di destinazione): l'unità entra in wave dopo di essa.",
+    "gaps": [
+      {
+        "what": "Nessun gap sulla mappa campi: SKAT-TXT50 → GLAccountLongName verificato",
+        "handling": "Usare GLAccountName (TXT20) troncherebbe il testo: vietato."
+      }
+    ],
+    "verified": [
+      "Sorgente letto per intero",
+      "ATC con quick fix sui due finding",
+      "Mappa campi verificata nei DDLS (I_GLACCOUNTTEXT r.53 e r.58)"
+    ],
+    "notVerified": [
+      {
+        "what": "Uso di sy-langu nel package ABAP Cloud",
+        "how": "ATC sul package di destinazione"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Cloudification Repository e API_STATE: TABL SKB1, TABL SKAT; DDLS I_GLACCOUNTINCOMPANYCODE, I_GLACCOUNTTEXT",
+        "ref": "Cloudification Repository e API_STATE: TABL SKB1, TABL SKAT; DDLS I_GLACCOUNTINCOMPANYCODE, I_GLACCOUNTTEXT",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3",
+        "ref": "https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Analisi funzionale",
+        "text": "La classe risponde a due domande sull'anagrafica dei conti di mastro: se un conto è gestito a partite aperte nella società (SKB1-XOPVW) e qual è il suo testo in lingua di accesso (SKAT-TXT50, piano dei conti e conto).\n\n**Chi la usa e quando**: Non letto: nessun chiamante statico. Utenti, frequenza e owner di business non letti (nessun dato d'uso).\n\n**Impatti**: Basso: due letture di anagrafica; attenzione al testo, che deve restare quello lungo (50 caratteri), altrimenti si tronca."
+      },
+      {
+        "title": "Codice e where-used",
+        "text": "**Struttura**: classe pubblica finale con is_open_item_managed(iv_bukrs, iv_saknr) → abap_bool e get_text(iv_ktopl, iv_saknr) → txt50_skat.\n\n**Logica**: is_open_item_managed (r.18-24): SELECT SINGLE xopvw FROM skb1 WHERE bukrs, saknr (r.19-22), risultato xsdbool( lv_xopvw = abap_true ); get_text (r.26-32): SELECT SINGLE txt50 FROM skat WHERE spras = sy-langu AND ktopl AND saknr (r.27-31).\n\n**Tabelle**: legge SKB1 e SKAT; nessuna scrittura.\n\n**Oggetti SAP usati**:\n\n| Oggetto | Uso | Stato di rilascio letto | Successore | Fonte |\n|---|---|---|---|---|\n| TABL SKB1 | SELECT SINGLE xopvw WHERE bukrs, saknr (r.19-22) | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED | I_GLACCOUNTINCOMPANYCODE (C1=RELEASED) | API_STATE sul sistema S4H e dataset, 12/12/2026 |\n| TABL SKAT | SELECT SINGLE txt50 WHERE spras, ktopl, saknr (r.27-31) | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED | I_GLACCOUNTTEXT (C1=RELEASED) | API_STATE sul sistema S4H e dataset, 12/12/2026 |\n\n**Chiamanti (where-used statico, SAPNavigate, 12/12/2026)**: nessun chiamante statico (where-used 12/12/2026); chiamanti dinamici non visibili.\n\n**Righe lette**: zcl_nova_fi_gl_accounts.clas.abap: 33 righe, per intero; include di classe vuoti."
+      },
+      {
+        "title": "Cosa dice SAP",
+        "text": "- **CR** — Cloudification Repository e API_STATE: TABL SKB1, TABL SKAT; DDLS I_GLACCOUNTINCOMPANYCODE, I_GLACCOUNTTEXT. Release: dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata); API_STATE sul sistema. Dice: SKB1: C1=NOT_TO_BE_RELEASED->I_GLACCOUNTINCOMPANYCODE; SKAT: C1=NOT_TO_BE_RELEASED->I_GLACCOUNTTEXT; le due viste hanno C0=NOT_RELEASED, C1=RELEASED, C2=NOT_RELEASED. I_GLACCOUNTTEXT: GLAccountName = testo corto TXT20 (r.53), GLAccountLongName = cast txt50 (r.58). Perché conta: Successori rilasciati con mappa campi verificata sul sorgente DDLS; l'ATC propone il quick fix. (letto il 12/12/2026)\n- **GUIDE** — Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152 (https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130). Release: S/4HANA 2023+ on-premise (release esatta del sistema non mappata). Dice: Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D. Perché conta: È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto. (letto il 12/12/2026)"
+      },
+      {
+        "title": "Rilievi ATC",
+        "text": "Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core), esecuzione del 12/12/2026 con variantSource=requested, complete=true, nessun troncamento. Output originale: docs/program/research/atc-ZNOVA_FI.json. 1 finding di altri check non conteggiato.\n\n| Oggetto | Check | Messaggio | Prio | Riga | Quick fix | Soluzione progettata |\n|---|---|---|---|---|---|---|\n| CLAS ZCL_NOVA_FI_GL_ACCOUNTS | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | 19 | sì | SELECT SINGLE xopvw FROM skb1 → I_GLACCOUNTINCOMPANYCODE (IsOpenItemManaged). |\n| CLAS ZCL_NOVA_FI_GL_ACCOUNTS | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | 27 | sì | SELECT SINGLE txt50 FROM skat → I_GLACCOUNTTEXT (GLAccountLongName). |"
+      },
+      {
+        "title": "Ragionamento",
+        "text": "**Fatti**: SKB1 e SKAT hanno C1=NOT_TO_BE_RELEASED con successori I_GLACCOUNTINCOMPANYCODE e I_GLACCOUNTTEXT (C1=RELEASED, letti sul sistema); l'ATC dà C con quick fix su entrambi i finding. La mappa campi è interamente verificata sui sorgenti DDLS, compreso il testo lungo.\n\n**Livello raggiungibile**: A, confermato. **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60), primo passo il quick fix ATC; è il caso meccanico del programma. Dipende solo da D-ABAP-CLOUD-TARGET.\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\n| Campo di oggi | Successore | Nota |\n|---|---|---|\n| SKB1-BUKRS | I_GLACCOUNTINCOMPANYCODE.CompanyCode | verificato |\n| SKB1-SAKNR | I_GLACCOUNTINCOMPANYCODE.GLAccount | verificato |\n| SKB1-XOPVW | I_GLACCOUNTINCOMPANYCODE.IsOpenItemManaged | verificato |\n| SKAT-SPRAS | I_GLACCOUNTTEXT.Language | verificato |\n| SKAT-KTOPL | I_GLACCOUNTTEXT.ChartOfAccounts | verificato |\n| SKAT-SAKNR | I_GLACCOUNTTEXT.GLAccount | verificato |\n| SKAT-TXT50 | I_GLACCOUNTTEXT.GLAccountLongName | verificato (cast txt50 as fis_txt50_skat, I_GLACCOUNTTEXT r.58); NON GLAccountName (TXT20, r.53) |\n\n**Tecnica**: On-stack livello A: quick fix ATC (migrate-custom-code), poi ATC e test unitari · Per il testo usare GLAccountLongName (TXT50), non GLAccountName (TXT20) · Dove sy-langu non fosse ammesso nel package cloud: ipotesi, lo dirà l'ATC\n\n**Revisione di A-02** (12/12/2026): confermato; piano confermato. SKB1 e SKAT hanno successori rilasciati con mappa interamente verificata (I_GLAccountInCompanyCode.IsOpenItemManaged, I_GLAccountText.GLAccountLongName) e quick fix ATC.\n\nRettifica dopo la revisione di A-02: nessuna, il piano è confermato.\n"
+      },
+      {
+        "title": "Opzioni",
+        "text": "Punteggi da 1 a 5 (5 = il migliore) sui sette criteri del metodo, senza pesi; ogni punteggio ha la fonte o il fatto, altrimenti «ipotesi». Il totale lo calcola WOLF.\n\n### On-stack livello A: viste I_GLACCOUNTINCOMPANYCODE e I_GLACCOUNTTEXT (livello A)\n\nQuick fix ATC su entrambe le SELECT; verifica del tipo del testo.\n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 5 | Cosa dice SAP: successori C1=RELEASED letti sul sistema; ATC con quick fix. |\n| impegno | 5 | Stima qualitativa dell'analisi (ipotesi): impegno basso; due SELECT con quick fix. |\n| rischio | 4 | Stima qualitativa dell'analisi (ipotesi): rischio basso; attenzione a GLAccountLongName e al cast txt50. |\n| impatto sul business | 5 | Fatto: stessi dati di anagrafica, firma dei metodi invariata. |\n| dipendenze e prerequisiti | 4 | Fatto: richiede il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta). |\n| sostenibilità negli upgrade | 5 | Cosa dice SAP: viste rilasciate C1 stabili. |\n| costo | 5 | Ipotesi: segue l'impegno basso. |\n\n### Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma) (livello A)\n\nRicostruire la lettura dell'anagrafica conti fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti). \n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 4 | Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi. |\n| impegno | 1 | Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire. |\n| rischio | 2 | Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire. |\n| impatto sul business | 2 | Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). |\n| dipendenze e prerequisiti | 1 | Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto. |\n| sostenibilità negli upgrade | 4 | Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP. |\n| costo | 1 | Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura. |\n\n### Ritiro\n\nCandidato alla verifica nel programma di decommissioning solo se l'uso risulta nullo; oggi nessun segnale di non uso letto (una sola revisione per oggetto non è un segnale; SCMON/SUSG non letti; l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico). Nessun punteggio.\n\n### Ritorno allo standard\n\nNessuna funzione standard identificata: nessuna app verificata che sostituisca una classe di lettura anagrafica usata da codice. Nessun punteggio."
+      },
+      {
+        "title": "Alternative scartate",
+        "text": "- **Ritorno allo standard**: Nessuna funzione SAP standard verificata che copra la lettura di anagrafica da codice ZCL_NOVA_FI_GL_ACCOUNTS: «non verificato».\n- **Key User on-stack**: Non applicabile a ZCL_NOVA_FI_GL_ACCOUNTS: è una classe di lettura dati (SKB1, SKAT), non un'estensione di campo, UI o form.\n- **Side-by-side su SAP BTP**: Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Per due SELECT di anagrafica sarebbe sproporzionato.\n- **Ibrido**: Nessuna divisione fra parti: ZCL_NOVA_FI_GL_ACCOUNTS fa due SELECT di anagrafica (SKB1, SKAT).\n- **Wrapper**: Non serve: i successori rilasciati esistono per SKB1 e SKAT.\n- **Livello B**: Non primario perché A è raggiungibile con un quick fix su SKB1 e SKAT; B non dimostrato per tabelle non rilasciate.\n- **Ritiro**: Nessun segnale di non uso letto per ZCL_NOVA_FI_GL_ACCOUNTS; dati d'uso non disponibili."
+      },
+      {
+        "title": "Decisione comune",
+        "text": "Dipende solo da **D-ABAP-CLOUD-TARGET** (aperta): entra in wave dopo di essa (primo passo meccanico: quick fix ATC). Non è un caso singolo."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- sy-langu nel package ABAP Cloud: se non ammesso, serve un'API rilasciata per la lingua (non letta: ipotesi); lo dirà l'ATC sul package di destinazione.\n- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.\n- Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).\n- Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.\n- Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).\n- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.\n- Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "package": {
+      "name": "ZNOVA_FI_CLOUD",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "summary": "Le due SELECT su SKB1 e SKAT diventano SELECT su I_GLAccountInCompanyCode e I_GLAccountText (testo lungo GLAccountLongName); poi package cloud e ATC.",
+    "ui": {
+      "today": "nessuna: classe di servizio con due metodi pubblici",
+      "technology": "NONE",
+      "why": "nessuna schermata: i due metodi mantengono firma e tipi",
+      "decision": "D-ABAP-CLOUD-TARGET"
+    },
+    "order": "1) is_open_item_managed; 2) get_text; 3) package cloud e trasporto",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Package cloud approvato (D-ABAP-CLOUD-TARGET)",
+      "Piano dei conti e conto di prova su S4Q, con e senza gestione a partite aperte"
+    ],
+    "steps": [
+      {
+        "title": "is_open_item_managed: SELECT su I_GLAccountInCompanyCode al posto di SKB1",
+        "objects": [
+          "CLAS ZCL_NOVA_FI_GL_ACCOUNTS"
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_FI_GL_ACCOUNTS",
+            "block": "ZCL_NOVA_FI_GL_ACCOUNTS->IS_OPEN_ITEM_MANAGED",
+            "lines": "18-24"
+          }
+        ],
+        "technique": "quick fix ATC «successor available» (SKB1 → I_GLAccountInCompanyCode) e controllo dei nomi",
+        "change": "FROM skb1 diventa FROM i_glaccountincompanycode con i campi CompanyCode, GLAccount e IsOpenItemManaged.",
+        "before": {
+          "object": "CLAS ZCL_NOVA_FI_GL_ACCOUNTS",
+          "include": "main",
+          "lines": "18-24",
+          "code": "  METHOD is_open_item_managed.\n    SELECT SINGLE xopvw FROM skb1\n      WHERE bukrs = @iv_bukrs\n        AND saknr = @iv_saknr\n      INTO @DATA(lv_xopvw).\n    rv_result = xsdbool( lv_xopvw = abap_true ).\n  ENDMETHOD."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_FI_GL_ACCOUNTS",
+          "code": "  METHOD is_open_item_managed.\n    SELECT SINGLE FROM i_glaccountincompanycode\n      FIELDS isopenitemmanaged\n      WHERE companycode = @iv_bukrs\n        AND glaccount   = @iv_saknr\n      INTO @DATA(lv_xopvw).\n    rv_result = xsdbool( lv_xopvw = abap_true ).\n  ENDMETHOD."
+        },
+        "fieldMap": [
+          {
+            "from": "SKB1-XOPVW",
+            "to": "I_GLAccountInCompanyCode.IsOpenItemManaged",
+            "type": "CHAR 1 (XFELD) = CHAR 1",
+            "note": "verificato nella DDLS letta (skb1.xopvw as IsOpenItemManaged)"
+          },
+          {
+            "from": "SKB1-BUKRS (filtro)",
+            "to": "I_GLAccountInCompanyCode.CompanyCode",
+            "type": "CHAR 4 = CHAR 4",
+            "note": "verificato"
+          },
+          {
+            "from": "SKB1-SAKNR (filtro)",
+            "to": "I_GLAccountInCompanyCode.GLAccount",
+            "type": "CHAR 10 = CHAR 10",
+            "note": "verificato"
+          }
+        ],
+        "authorization": "La vista ha authorizationCheck #CHECK (DDLS letta): senza diritti sul conto il metodo restituisce abap_false come per una riga assente. SKB1 oggi si legge senza controllo. DCL non letta.",
+        "performance": "Lettura per chiave completa (società e conto) su una vista che legge SKB1: nessun cambio.",
+        "ui": "Nessuna interfaccia utente.",
+        "callers": [
+          {
+            "caller": "nessun chiamante statico",
+            "where": "IS_OPEN_ITEM_MANAGED",
+            "change": "nessuna modifica: firma e risultato restano uguali"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "conto a partite aperte",
+            "input": "test double di I_GLAccountInCompanyCode con IsOpenItemManaged = X per società 1000 e conto 0000140000",
+            "expected": "rv_result = abap_true",
+            "compare": "SKB1-XOPVW dello stesso conto su S4Q letto con il metodo di oggi"
+          },
+          {
+            "case": "conto senza partite aperte e conto assente",
+            "input": "una riga con IsOpenItemManaged vuoto e una chiave inesistente",
+            "expected": "rv_result = abap_false in entrambi i casi",
+            "compare": "risultato del metodo di oggi per gli stessi due conti su S4Q"
+          }
+        ],
+        "check": "Test con CL_CDS_TEST_ENVIRONMENT verdi e ATC Clean Core senza il rilievo sulla riga di SKB1",
+        "effortLowPd": 0.3,
+        "effortHighPd": 0.6,
+        "effortWhy": "una SELECT di 4 righe con quick fix ATC disponibile, la mappa di 3 campi e due test",
+        "risks": [
+          "La vista applica la DCL: un utente tecnico senza diritti sul conto vedrebbe abap_false invece del valore reale"
+        ],
+        "n": 1
+      },
+      {
+        "title": "get_text: SELECT su I_GLAccountText con il testo lungo al posto di SKAT",
+        "objects": [
+          "CLAS ZCL_NOVA_FI_GL_ACCOUNTS"
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_FI_GL_ACCOUNTS",
+            "block": "ZCL_NOVA_FI_GL_ACCOUNTS->GET_TEXT",
+            "lines": "26-32"
+          }
+        ],
+        "technique": "quick fix ATC SKAT → I_GLAccountText con scelta dell'elemento GLAccountLongName",
+        "change": "FROM skat diventa FROM i_glaccounttext e TXT50 diventa GLAccountLongName (non GLAccountName, che è il testo corto di 20 caratteri e tronca il testo).",
+        "before": {
+          "object": "CLAS ZCL_NOVA_FI_GL_ACCOUNTS",
+          "include": "main",
+          "lines": "26-32",
+          "code": "  METHOD get_text.\n    SELECT SINGLE txt50 FROM skat\n      WHERE spras = @sy-langu\n        AND ktopl = @iv_ktopl\n        AND saknr = @iv_saknr\n      INTO @rv_text.\n  ENDMETHOD."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_FI_GL_ACCOUNTS",
+          "code": "  METHOD get_text.\n    SELECT SINGLE FROM i_glaccounttext\n      FIELDS glaccountlongname\n      WHERE language        = @sy-langu\n        AND chartofaccounts = @iv_ktopl\n        AND glaccount       = @iv_saknr\n      INTO @rv_text.\n  ENDMETHOD."
+        },
+        "fieldMap": [
+          {
+            "from": "SKAT-TXT50",
+            "to": "I_GLAccountText.GLAccountLongName",
+            "type": "CHAR 50 (TXT50_SKAT) = CHAR 50 (FIS_TXT50_SKAT)",
+            "note": "verificato nella DDLS letta (riga con cast di txt50); GLAccountName è TXT20 e non va usato"
+          },
+          {
+            "from": "SKAT-SPRAS (filtro)",
+            "to": "I_GLAccountText.Language",
+            "type": "LANG 1 = LANG 1",
+            "note": "verificato; sy-langu da verificare con l'ATC nel package cloud, alternativa la lingua dell'utente letta dalla classe di contesto"
+          },
+          {
+            "from": "SKAT-KTOPL (filtro)",
+            "to": "I_GLAccountText.ChartOfAccounts",
+            "type": "CHAR 4 = CHAR 4",
+            "note": "verificato"
+          },
+          {
+            "from": "SKAT-SAKNR (filtro)",
+            "to": "I_GLAccountText.GLAccount",
+            "type": "CHAR 10 = CHAR 10",
+            "note": "verificato"
+          }
+        ],
+        "authorization": "La vista ha authorizationCheck #CHECK (DDLS letta); DCL non letta. SKAT oggi si legge senza controllo.",
+        "performance": "Lettura per chiave completa con la lingua: nessun cambio.",
+        "ui": "Nessuna interfaccia utente.",
+        "callers": [
+          {
+            "caller": "nessun chiamante statico",
+            "where": "GET_TEXT",
+            "change": "nessuna modifica: il tipo di ritorno TXT50_SKAT resta"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "testo lungo di 50 caratteri",
+            "input": "test double di I_GLAccountText con GLAccountLongName di 50 caratteri per lingua IT, piano dei conti YCOA e conto 0000140000",
+            "expected": "rv_text uguale ai 50 caratteri, non troncato a 20",
+            "compare": "SKAT-TXT50 dello stesso conto su S4Q con il metodo di oggi, carattere per carattere"
+          },
+          {
+            "case": "testo assente",
+            "input": "chiave senza riga nella vista",
+            "expected": "rv_text vuoto",
+            "compare": "risultato di oggi per una chiave senza riga in SKAT"
+          }
+        ],
+        "check": "Test verdi e ATC Clean Core senza il rilievo sulla riga di SKAT; confronto del testo con SKAT su S4Q per tre conti",
+        "effortLowPd": 0.4,
+        "effortHighPd": 0.8,
+        "effortWhy": "una SELECT di 6 righe, scelta dell'elemento giusto tra testo corto e lungo, la mappa di 4 campi e due test",
+        "risks": [
+          "sy-langu può non essere ammesso nel package cloud: lo dirà l'ATC; in tal caso si usa la lingua dell'utente dalla classe di contesto"
+        ],
+        "n": 2
+      },
+      {
+        "title": "Spostare nel package cloud, eseguire l'ATC con la variante Clean Core e trasportare",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "CLAS ZCL_NOVA_FI_GL_ACCOUNTS"
+        ],
+        "change": "La classe passa nel package ZNOVA_FI_CLOUD con ABAP for Cloud Development, si esegue l'ATC con la variante Clean Core e si trasporta con la wave.",
+        "check": "ATC con la variante Clean Core a 0 rilievi sulle classi nuove e sintassi in ABAP for Cloud Development senza errori",
+        "effortLowPd": 0.3,
+        "effortHighPd": 0.5,
+        "effortWhy": "un solo trasporto per la wave, nessuna riscrittura: lavoro di Basis e di sviluppo per package, language version e controllo ATC",
+        "risks": [
+          "Il package cloud non è ancora approvato (D-ABAP-CLOUD-TARGET): senza di esso l'ATC senza rilievi non prova il livello A"
+        ],
+        "n": 3
+      }
+    ],
+    "tests": [
+      "Test unitari con CL_CDS_TEST_ENVIRONMENT su entrambe le viste",
+      "Confronto su S4Q con SKB1 e SKAT per tre conti"
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a 0 rilievi",
+      "Sintassi in ABAP for Cloud Development senza errori",
+      "Test unitari verdi",
+      "Testo lungo di 50 caratteri non troncato"
+    ],
+    "risks": [
+      {
+        "what": "Scelta sbagliata di GLAccountName al posto di GLAccountLongName: il testo si troncherebbe a 20 caratteri",
+        "mitigation": "Test con un testo di 50 caratteri"
+      }
+    ],
+    "openPoints": [
+      "sy-langu nel package cloud: non verificato, lo dirà l'ATC",
+      "DCL delle due viste: non letta"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "API_STATE: SKB1 → I_GLACCOUNTINCOMPANYCODE, SKAT → I_GLACCOUNTTEXT"
+      }
+    ],
+    "effortLowPd": 1,
+    "effortHighPd": 1.9
+  },
+  "review": {
+    "answer": "CONFIRMED",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "2026-12-12",
+    "reason": "SKB1 e SKAT hanno successori rilasciati con mappa interamente verificata (I_GLAccountInCompanyCode.IsOpenItemManaged, I_GLAccountText.GLAccountLongName) e quick fix ATC.",
+    "toVerify": "",
+    "planVerdict": "piano confermato"
+  }
+}

@@ -1,59 +1,218 @@
 {
-  "development": "ce701536-65ed-4946-9dd3-00fb26565ce2",
+  "development": "61430937-e598-4ae4-b458-ada642fc6412",
   "steps": {
-    "CC_USAGE_SETUP": {
-      "status": "SKIPPED",
-      "at": "2026-12-03T16:15:42.005Z",
-      "reason": "Dati d'uso non disponibili: facoltativi in questo programma"
+    "SOURCES_CHECK": {
+      "status": "DONE",
+      "started": "2026-12-12T16:02:39.178Z",
+      "at": "2026-12-12T16:03:19.361Z",
+      "evidence": "sap-docs test search answered 3 results via nova-researcher 2026-12-12; nova-arc-1 SAPRead SYSTEM answered; ATC variant ABAP_CLEAN_CORE_DEVELOPMENT present",
+      "tree": "14e8d28b22c0d02d76aa25a3e4697213921237b4"
     },
-    "CC_USAGE": {
-      "status": "SKIPPED",
-      "at": "2026-12-03T16:15:42.108Z",
-      "reason": "Dati d'uso non disponibili: facoltativi in questo programma"
+    "CC_SYSTEM_READY": {
+      "status": "DONE",
+      "started": "2026-12-12T16:03:16.902Z",
+      "at": "2026-12-12T16:04:23.519Z",
+      "evidence": "docs/program/system-info.md written from docs/program/system-context.json (SAP_READ 5/5: SAP_BASIS 816, 90 components, 223 ATC variants, ABAP_CLEAN_CORE_DEVELOPMENT present); abap2UI5 found read-only; no inherited analysis",
+      "tree": "ebc53d0194dfe51c45b0436f0ca62a87c830e7d0"
     },
-    "CC_RETIRE_CANDIDATES": {
-      "status": "SKIPPED",
-      "at": "2026-12-03T16:15:42.205Z",
-      "reason": "Dati d'uso non disponibili: facoltativi in questo programma"
+    "CC_PERIMETER": {
+      "status": "DONE",
+      "started": "2026-12-12T16:04:23.708Z",
+      "at": "2026-12-12T16:20:58.816Z"
     },
-    "CC_RETIRE_CONFIRM": {
-      "status": "SKIPPED",
-      "at": "2026-12-03T16:15:42.301Z",
-      "reason": "Dati d'uso non disponibili: facoltativi in questo programma"
+    "CC_ATC_EXTRACT": {
+      "status": "DONE",
+      "started": "2026-12-12T16:20:58.907Z",
+      "at": "2026-12-12T16:41:18.075Z",
+      "evidence": "0 of 80 objects checked with the variant Z_CLEAN_CORE: 0 findings, 22 objects without an outcome; 54 already checked by this analysis before a stop"
     },
-    "CC_RETIRE_QUARANTINE": {
-      "status": "SKIPPED",
-      "at": "2026-12-03T16:15:42.393Z",
-      "reason": "Dati d'uso non disponibili: facoltativi in questo programma"
-    },
-    "CC_RETIRE_USAGE": {
-      "status": "SKIPPED",
-      "at": "2026-12-03T16:15:42.485Z",
-      "reason": "Dati d'uso non disponibili: facoltativi in questo programma"
-    },
-    "CC_RETIRE_DELETE": {
-      "status": "SKIPPED",
-      "at": "2026-12-03T16:15:42.580Z",
-      "reason": "Dati d'uso non disponibili: facoltativi in questo programma"
-    },
-    "CC_RETIRE_RELEASED": {
-      "status": "SKIPPED",
-      "at": "2026-12-03T16:15:42.674Z",
-      "reason": "Dati d'uso non disponibili: facoltativi in questo programma"
-    },
-    "CC_MOD_DECISION": {
-      "waiting": {
-        "for": "Responsabile",
-        "reason": "Da decidere con il cliente",
-        "at": "2026-12-03T16:15:54.319Z"
+    "CR_DISCOVER": {
+      "status": "DONE",
+      "started": "2026-12-12T16:42:05.194Z",
+      "at": "2026-12-12T18:25:51.039Z",
+      "challenges": {
+        "explain-abap-code": {
+          "at": "2026-12-12T18:25:48.247Z",
+          "report": ".nova-work/challenges/CR_DISCOVER-explain-abap-code.md",
+          "accepted": 20,
+          "rejected": 0,
+          "escalated": 0
+        }
       }
     },
-    "CC_MOD_CLEANUP": {
-      "waiting": {
-        "for": "Responsabile",
-        "reason": "Da decidere con il cliente",
-        "at": "2026-12-03T16:15:54.399Z"
+    "CR_ESTIMATE": {
+      "status": "DONE",
+      "started": "2026-12-12T18:25:54.100Z",
+      "at": "2026-12-12T18:50:17.698Z",
+      "evidence": "54 unità: 45 con piano e stima (schede docs/program/objects/*.json con implementation, effortLowPd/HighPd, confidence), 9 al ritiro senza stima; riepilogo docs/program/estimate/summary.md; 101,95-206,9 pd, 45.877,5-93.105 EUR a 450 EUR/pd; controllo forma schede 0 problemi"
+    },
+    "CC_POTENTIAL_REVIEW": {
+      "status": "DONE",
+      "started": "2026-12-12T18:50:27.434Z",
+      "at": "2026-12-12T19:48:37.791Z",
+      "evidence": "confermate 27, abbassate 0, da confermare 17, al ritiro 10 (54 unità); 96,65-196,55 pd",
+      "by": "A-02 SAP Technical Architect Agent (nova-wolf-step-a-02)"
+    },
+    "CC_POTENTIAL_REPORT": {
+      "status": "DONE",
+      "started": "2026-12-12T19:48:43.836Z",
+      "at": "2026-12-12T19:51:56.534Z"
+    },
+    "CC_SIMPLE_CARDS": {
+      "status": "DONE",
+      "at": "2026-12-12T20:39:18.622Z",
+      "evidence": "an analysis not divided in lots: no batch, CC_OBJECT_CARDS writes every card."
+    },
+    "CC_OBJECT_CARDS": {
+      "status": "DONE",
+      "started": "2026-12-12T20:40:04.440Z",
+      "at": "2026-12-12T20:50:46.037Z"
+    },
+    "CC_ASSESSMENT_DIAGRAMS": {
+      "status": "SKIPPED",
+      "started": "2026-12-12T20:50:48.522Z",
+      "at": "2026-12-12T20:59:42.881Z",
+      "reason": "Skill btp-diagram-generator non installata in questo sandbox (non è nel piano, non va scaricata): cc-diagrams.py non genera le coppie AS-IS/TO-BE. Scritto solo docs/program/architecture.json."
+    },
+    "CC_CLIENT_REPORT": {
+      "status": "DONE",
+      "started": "2026-12-12T20:59:44.782Z",
+      "at": "2026-12-12T21:07:42.615Z",
+      "challenges": {
+        "kpi-dashboard-design": {
+          "at": "2026-12-12T21:07:42.408Z",
+          "report": "docs/program/challenges/CC_CLIENT_REPORT-kpi-dashboard-design.md",
+          "accepted": 7,
+          "rejected": 9,
+          "escalated": 0
+        }
       }
+    },
+    "CC_ASSESSMENT_CLOSE": {
+      "status": "DONE",
+      "started": "2026-12-12T21:07:45.101Z",
+      "at": "2026-12-12T21:07:57.464Z"
+    }
+  },
+  "outputDigests": {
+    "docs/deliverables/client-report.docx": "d91891990d9e2ee61e2a276ca3b6b08aeb6f5a15",
+    "docs/deliverables/client-report.pdf": "6ef3e03fd7207528e3c4301deb21ab701dbd7015",
+    "docs/deliverables/client-report.pptx": "6ba804fece79e75692f8a7a8b4cbda8297e967d2",
+    "docs/program/architecture.json": "8f477ba70768b06a9236f02c3ff9c9469bb2d43f",
+    "docs/program/areas.json": "5cdc5df9e9831834b290e36e174af8f899ad2ccc",
+    "docs/program/atc-findings.json": "51b8a109cb93aa1f08560ea31152edeaf7b44f96",
+    "docs/program/atc-solutions.json": "c01d7f5a7a528df80da4898957f809379dac8ce0",
+    "docs/program/cards-left.json": "75f9fdacfd3d3894d1cbe30d43f888e6249a2eea",
+    "docs/program/client-report.md": "5adb8366fc0925330e44addc8c2f795bae006d3e",
+    "docs/program/decisions.json": "cbc514a58fddf2d1eabf7cabae1f32d44e415a75",
+    "docs/program/estimate/ZNOVA.md": "5a63231bfcb32d59035afa94974257a843352581",
+    "docs/program/estimate/ZNOVA_CLEAN.md": "4a2ccba67124bc6dc4e77e19ce72252e30cbe0a6",
+    "docs/program/estimate/ZNOVA_FI.md": "34d8eaddb31564f973d9c7129df8cbdfc59eae65",
+    "docs/program/estimate/ZNOVA_MM.md": "60e12e63ff71510b26d9c3bde42b592755888285",
+    "docs/program/estimate/ZNOVA_OBSOLETE.md": "4cd380f9f3e88afd2952fc2d2b5068f38215a548",
+    "docs/program/estimate/ZNOVA_SD.md": "7fea30329eddf756847b067bf45a06b3cf02ecfe",
+    "docs/program/estimate/ZNOVA_TOOLS.md": "6c19082cc4be201c70794944c605183222bf96ad",
+    "docs/program/estimate/summary.md": "b8547e93214cd0a2279421b9941440d70fcc76b0",
+    "docs/program/objects/ZCL_NOVA_FI_CREDIT_EXPOSURE.json": "81e75deb9787a382a027b6d2785b1fc942b61b8e",
+    "docs/program/objects/ZCL_NOVA_FI_CUSTOMER_ITEMS.json": "2618d7426832ff199219c2d1523e47d269831f04",
+    "docs/program/objects/ZCL_NOVA_FI_GL_ACCOUNTS.json": "b067f52ec0e6683cce7bd1cfc0ad4f2a10b99e06",
+    "docs/program/objects/ZCL_NOVA_FI_JOURNAL_READER.json": "b10ac9618fb419f36db2f0e6b63d2e890b078248",
+    "docs/program/objects/ZCL_NOVA_LOGGER.json": "eeb8c85f3e28f6f71fc128a4ab98c59284c73133",
+    "docs/program/objects/ZCL_NOVA_MM_MATERIAL.json": "bb92f89479f6033f86fc5bccc7ae8e3e81109056",
+    "docs/program/objects/ZCL_NOVA_MM_PURCHASING.json": "0427a6cf5f0e05f1147c12bc1291e44839b1529c",
+    "docs/program/objects/ZCL_NOVA_MM_STOCK.json": "be674ac7d2cf3500dc706603fac1f6031837645d",
+    "docs/program/objects/ZCL_NOVA_MM_VALUATION.json": "85ed415f6038695a4a1fedc5e1718819467633a2",
+    "docs/program/objects/ZCL_NOVA_OB_OLD_PRICING.json": "af0f4d5909a8ef305f7ec07a51efbef62f8182a3",
+    "docs/program/objects/ZCL_NOVA_SD_CUSTOMER.json": "30e25b4c72a139a7c314ab9b6ff57d40e189a403",
+    "docs/program/objects/ZCL_NOVA_SD_DOC_FLOW.json": "6fa137bfca960a2c52f30e242d8ad95856be0a81",
+    "docs/program/objects/ZCL_NOVA_SD_ORDER_API.json": "2e46f163a6e4a14f97706664706f831ecb3160b9",
+    "docs/program/objects/ZCL_NOVA_SD_ORDER_DAO.json": "9c33e64fdb9568349faa6be70a3bedbee50e5d39",
+    "docs/program/objects/ZCL_NOVA_SD_ORDER_READER.json": "b63a5b6025b96eaf2dc7d182dd5a51da62f03a14",
+    "docs/program/objects/ZCL_NOVA_SD_PRICING.json": "a1f538e4ae6156db4172db21d4cc40de575fa717",
+    "docs/program/objects/ZCL_NOVA_SD_TOP_CUSTOMERS.json": "14d6f2399a62c4221dd6ab20f132fa935ab1ad00",
+    "docs/program/objects/ZNOVA_FI_DOC_REPORT.json": "8baa914b9f514cc3119e2cc5d46a8eab7208e21f",
+    "docs/program/objects/ZNOVA_FI_DUNNING_NOTES.json": "edc5bf45ac8603713c4b6ee9c712855d733ae152",
+    "docs/program/objects/ZNOVA_FI_OPEN_ITEMS.json": "7749d8be36eba90077ca5e2ab37b6830b6dbccf4",
+    "docs/program/objects/ZNOVA_FI_PAYMENT_LIST.json": "3ea5b17b53cf5f31b130ee1ba7703be93f6a4784",
+    "docs/program/objects/ZNOVA_FI_POSTING.json": "ed9969bb7dea1cbb1a8b718f1f423c8008c6c918",
+    "docs/program/objects/ZNOVA_FI_VENDOR_AGING.json": "87587b76d70f6984b995d5df9518dafdde563656",
+    "docs/program/objects/ZNOVA_FI_YEAR_END_CLOSE.json": "c343ec8a2ff097904a48a919ed6e88e1b1cc47e6",
+    "docs/program/objects/ZNOVA_MATNR18.json": "d01b2fd4b4777c94e645575d1faab3a13da61175",
+    "docs/program/objects/ZNOVA_MM_GOODS_MVT_LIST.json": "5179df396bb4388f18b0454b7c51af9fe1f88993",
+    "docs/program/objects/ZNOVA_MM_INVENTORY_LIST.json": "0a131f2712140e0bed6f16379e5a1587ffb93449",
+    "docs/program/objects/ZNOVA_MM_MASS_CHANGE.json": "7e5843311975a242e6a6527515ef7f7beeb093df",
+    "docs/program/objects/ZNOVA_MM_MATERIAL_LABELS.json": "de2dff60df32a481c10c706fb04411d64ccee0ec",
+    "docs/program/objects/ZNOVA_MM_MVT_TEXT_FIX.json": "4b224942babc480c96d8768d2acd355855d6f030",
+    "docs/program/objects/ZNOVA_MM_PO_UPLOAD.json": "cf9fe0a2c153f3a99617847a041fd586667fcb50",
+    "docs/program/objects/ZNOVA_MM_UTIL.json": "c236ad863f130a72376ab9ba90fcd89500a6b950",
+    "docs/program/objects/ZNOVA_OB_EDI_EXPORT.json": "65f2ae496f15d1d33057db30fb358dc7e7f4eff9",
+    "docs/program/objects/ZNOVA_OB_KONV_FIX_2014.json": "43b95adab1bf429d5690edac83833ea3cae5ef6b",
+    "docs/program/objects/ZNOVA_OB_MATNR_CONVERT.json": "1d8501ca5c01d21552d4797335ad70bcc68093db",
+    "docs/program/objects/ZNOVA_OB_MIGRATION_1999.json": "75935e7aed58a1e03746b9df260e6f31a1dff881",
+    "docs/program/objects/ZNOVA_OB_STATUS_REPAIR.json": "1ba9b261f36b0b421bb5bee69edc81fcc418a18e",
+    "docs/program/objects/ZNOVA_OB_TEST_JSB.json": "56ce239bd12c067ca741d8fff209495826cd3f87",
+    "docs/program/objects/ZNOVA_OB_UNUSED_RFC.json": "a55638ea4d8195b0e175ed0950d9af5c3a84f32b",
+    "docs/program/objects/ZNOVA_PILOT_PREFLIGHT.json": "5b9dc3af2cfc3fc9b4d3051592d47dfbdf30befc",
+    "docs/program/objects/ZNOVA_SD_BILLING_RUN.json": "7ae0b6b8857fd8e859dac9b678bdf3b122ad16e1",
+    "docs/program/objects/ZNOVA_SD_CREDIT_CHECK.json": "84b6b349e38488094c543401a6830fba72968f4d",
+    "docs/program/objects/ZNOVA_SD_DELIVERY_DUE.json": "4c06dc92e034be5b8ef38d331dfc7a936091c63b",
+    "docs/program/objects/ZNOVA_SD_EXIT.json": "6f76c9900a83eb28e3537c26b5fb65f88d071b72",
+    "docs/program/objects/ZNOVA_SD_ORDER_ENTRY.json": "e62b7806cba5f270cc1d59e919ff0a0e913e26fc",
+    "docs/program/objects/ZNOVA_SD_ORDER_MONITOR.json": "ecd81a60ffa47f7cc0dba57db401e0092993fb1d",
+    "docs/program/objects/ZNOVA_SD_ORDER_STATUS.json": "2c1fb06ff14ac7f0333e7201ab24b8a567d9a316",
+    "docs/program/objects/ZNOVA_SD_ORDER_UPLOAD.json": "802f10691e0fe75fb084c3ca2cbb6808d1978bcc",
+    "docs/program/objects/ZNOVA_SD_OUTPUT_MONITOR.json": "5735bf983be982653d8f0cdab4b21519f815401a",
+    "docs/program/objects/ZNOVA_SD_PRICE_LIST.json": "2fa66de8ced509c7d77689bbad49c66fce2c3096",
+    "docs/program/objects/ZNOVA_SD_PRICING_REPORT.json": "55b23983122318b848c73143ba44c6c7008cb91c",
+    "docs/program/objects/ZNOVA_SD_RFC.json": "33d82c5b01cabe8367b3646444792301e7443461",
+    "docs/program/objects/ZNOVA_USAGE_JOB.json": "45c0292a5555ca10ec75808c9b9d53cb8b28797f",
+    "docs/program/objects/Z_CLEAN_CORE.json": "bd853e5f0fdee4447e82492ea89934b88bd5e8b3",
+    "docs/program/perimeter.md": "95e0d476ae1780633aa6fd6c8a5f8b4e539207b9",
+    "docs/program/potential-review.md": "4de10131874963f02fe35e3f1a1a2c531940675f",
+    "docs/program/potential.json": "e7135d028b26eff779a110612080c161d9383a67",
+    "docs/program/system-info.md": "106a3f8de899fbec63f7c034d2b61895a4933f1d"
+  },
+  "dossiersDigest": "38e4b6846de8187f08166c7ae0a0350137b87d17be52c55e15f499465e98d77a",
+  "volumes": {
+    "CC_LEVEL_A": {
+      "value": 5,
+      "step": "CR_DISCOVER",
+      "at": "2026-12-12T18:25:51.039Z"
+    },
+    "CC_LEVEL_B": {
+      "value": 5,
+      "step": "CR_DISCOVER",
+      "at": "2026-12-12T18:25:51.039Z"
+    },
+    "CC_LEVEL_C": {
+      "value": 38,
+      "step": "CR_DISCOVER",
+      "at": "2026-12-12T18:25:51.039Z"
+    },
+    "CC_LEVEL_D": {
+      "value": 4,
+      "step": "CR_DISCOVER",
+      "at": "2026-12-12T18:25:51.039Z"
+    },
+    "CC_LEVEL_UNKNOWN": {
+      "value": 2,
+      "step": "CR_DISCOVER",
+      "at": "2026-12-12T18:25:51.039Z"
+    },
+    "UNITS_PLANNED": {
+      "value": 45,
+      "step": "CR_ESTIMATE",
+      "at": "2026-12-12T18:50:17.698Z"
+    },
+    "EFFORT_LOW_PD": {
+      "value": 96.65,
+      "step": "CC_POTENTIAL_REPORT",
+      "at": "2026-12-12T19:51:56.534Z"
+    },
+    "EFFORT_HIGH_PD": {
+      "value": 196.55,
+      "step": "CC_POTENTIAL_REPORT",
+      "at": "2026-12-12T19:51:56.534Z"
     }
   }
 }

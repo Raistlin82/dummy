@@ -1,0 +1,708 @@
+{
+  "unit": "ZCL_NOVA_SD_TOP_CUSTOMERS",
+  "effortLowPd": 1,
+  "effortHighPd": 2,
+  "confidence": "media",
+  "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 0.25–0.5, passo 3 0.25–0.5. 2 passi di codice e 1 organizzativi; confidenza media.",
+  "title": "Primi clienti per valore degli ordini",
+  "functional": "Restituisce i dieci clienti con il maggior valore d'ordini di un'organizzazione commerciale a partire da una data: somma NETWR per cliente, ordina in modo decrescente e tiene i primi dieci. Il commento dichiara una messa a punto del 2015 per l'ottimizzatore Oracle (hint sull'indice VBAK~VKO).\n\nChi la usa: nessun chiamante statico (where-used); consumer non verificati (probabilmente un report o una classe di analisi vendite: ipotesi). Quando: non letto. Impatti: il risultato somma importi in valuta di documento senza conversione (VBAK-NETWR); è un comportamento da conservare o da chiarire con il business, non un effetto del refactoring.",
+  "technical": "Oggetti: CLAS ZCL_NOVA_SD_TOP_CUSTOMERS. Letta: VBAK (kunnr, SUM(netwr) WHERE vkorg, erdat >= data GROUP BY kunnr, con %_HINTS ORACLE su VBAK~VKO). Nessuna scrittura. Nessuna dipendenza da altri oggetti Z. Nessun chiamante statico (where-used statico). Area funzionale: Vendite e distribuzione.",
+  "asIs": {
+    "why": "La classe legge VBAK con una SELECT aggregata e un hint Oracle: tabella non rilasciata e istruzione critica, livello C.",
+    "findings": [
+      "Reading from DDIC database tables or DDIC table views is not recommended (successor available) (riga 23: FROM vbak)",
+      "Use of Database Hint: %_HINTS ORACLE 'INDEX(\"VBAK\" \"VBAK~VKO\")' (riga 28: %_HINTS ORACLE 'INDEX(\"VBAK\" \"VBAK~VKO\")'.)"
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack",
+    "how": "La SELECT passa a una vista rilasciata e l'hint Oracle viene tolto.",
+    "when": "In wave dopo «Dove si riscrive il codice che arriva al livello A»",
+    "priority": "bassa",
+    "prerequisites": [
+      "Package ABAP Cloud di destinazione («Dove si riscrive il codice che arriva al livello A»)"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "applicable": true,
+      "summary": "Aggregazione su vista rilasciata senza hint Oracle.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "I_SalesDocument C1=RELEASED; campi verificati; l'hint (Critical Statements) sparisce"
+        },
+        "EFFORT": {
+          "score": 4,
+          "source": "una SELECT con quick fix ATC; l'hint si elimina (estimate: impegno basso)"
+        },
+        "RISK": {
+          "score": 4,
+          "source": "estimate: rischio basso; differenza di insieme di righe fra I_SalesDocument e I_SalesOrder da provare; prestazioni senza hint non misurate (ipotesi)"
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "nessun chiamante statico; il valore somma valute diverse come oggi"
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "«Dove si riscrive il codice che arriva al livello A» (decisione comune, aperta): package di destinazione e language version non ancora scelti"
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "vista con contratto rilasciato"
+        },
+        "COST": {
+          "score": 4,
+          "source": "ipotesi: impegno basso"
+        }
+      },
+      "pros": [
+        "I_SalesDocument C1=RELEASED; campi verificati; l'hint (Critical Statements) sparisce",
+        "Vista con contratto rilasciato"
+      ],
+      "cons": [
+        "«Dove si riscrive il codice che arriva al livello A» (decisione comune, aperta): package di destinazione e language version non ancora scelti",
+        "Estimate: rischio basso; differenza di insieme di righe fra I_SalesDocument e I_SalesOrder da provare; prestazioni senza hint non misurate (ipotesi)"
+      ],
+      "effort": "Una SELECT con quick fix ATC; l'hint si elimina (estimate: impegno basso)",
+      "risk": "Estimate: rischio basso; differenza di insieme di righe fra I_SalesDocument e I_SalesOrder da provare; prestazioni senza hint non misurate (ipotesi)"
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "level": "A",
+      "name": "BTP",
+      "applicable": false,
+      "summary": "Non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack).",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "ipotesi: il codice nuovo nascerebbe su BTP con API rilasciate, ma il calcolo dei primi clienti di ZCL_NOVA_SD_TOP_CUSTOMERS resterebbe appoggiato a dati locali S/4"
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "ipotesi: richiede un progetto BTP, una destinazione verso S4H e servizi rilasciati che in questa simulazione non esistono (estimate, riga side-by-side)"
+        },
+        "RISK": {
+          "score": 2,
+          "source": "ipotesi: latenza e consistenza fra due sistemi per un accesso che oggi è locale"
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "ipotesi: nessun requisito indipendente (utenti non SAP, ciclo di rilascio autonomo) letto per ZCL_NOVA_SD_TOP_CUSTOMERS"
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "ipotesi: destinazione verso S4H, sottoscrizione BTP e API rilasciate da verificare (non lette)"
+        },
+        "SUSTAINABILITY": {
+          "score": 3,
+          "source": "ipotesi: dipende dal ciclo di rilascio delle API usate"
+        },
+        "COST": {
+          "score": 1,
+          "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
+        }
+      },
+      "why": "Per ZCL_NOVA_SD_TOP_CUSTOMERS (legge VBAK): non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack)."
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Nessuna funzione standard identificata per la classifica clienti di ZCL_NOVA_SD_TOP_CUSTOMERS (nessuna app confermata): il ricercatore non ha confermato nessuna app (ricerca fino alla settima tornata); senza funzione verificata la strada non si punteggia."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZCL_NOVA_SD_TOP_CUSTOMERS (dati d'uso SCMON/SUSG non attivi; l'assenza di chiamanti statici non è un segnale); candidata alla verifica nel programma di decommissioning solo con prove d'uso nullo. Nessun punteggio."
+    }
+  ],
+  "firstVsSecond": "«Sullo stack, livello A: viste e API rilasciate» precede «Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)»: Aggregazione su vista rilasciata senza hint Oracle. Ha punteggio migliore su livello clean core raggiunto, impegno, rischio, impatto sul business, dipendenze e prerequisiti, sostenibilità negli upgrade, costo; i punteggi senza fonte letta sono ipotesi da confermare.",
+  "reversal": "La classifica cambierebbe se la verifica di «Piattaforma del database (HANA solo dedotta) e prestazioni della SELECT senza hint» desse esito negativo, o se la decisione comune («Dove si riscrive il codice che arriva al livello A») fosse presa in modo diverso.",
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Sullo stack, livello A: viste e API rilasciate: Aggregazione su vista rilasciata senza hint Oracle. Attende la decisione comune «Dove si riscrive il codice che arriva al livello A» e va in una wave dopo di essa."
+  },
+  "sap": [
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
+      "says": "Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+      "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza."
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "says": "Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job.",
+      "why": "Dà la scala dei livelli usata per le opzioni A e B dell'unità."
+    },
+    {
+      "type": "CR",
+      "ref": "API Release State del sistema S4H, TABL VBAK",
+      "says": "API_STATE sistema S4H (C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT; C3=NOT_RELEASED), 12/12/2026. quick fix ATC sulla lettura; nessun quick fix sull'hint",
+      "why": "Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_TOP_CUSTOMERS: decide il livello di partenza e la sostituzione."
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository, VBAK → I_SALESDOCUMENT / I_SALESORDER; DDLS I_SalesOrder",
+      "says": "I_SalesOrder legge da I_SalesDocument con SDDocumentCategory = C (DDLS letto); I_SalesDocument espone SalesOrganization, SoldToParty, TotalNetAmount, CreationDate.",
+      "why": "Fissa la vista di arrivo e la differenza di filtro rispetto alla SELECT attuale."
+    }
+  ],
+  "reasoning": "Fatti: SELECT aggregata su VBAK (ATC C priorità 2, quick fix sì) e un hint Oracle (Critical Statements, priorità 2, C, nessun quick fix). Livello di partenza C.\n\nDalle fonti: I_SalesDocument espone tutti i campi usati; I_SalesOrder aggiunge il filtro categoria ordine (DDLS letto). L'hint non ha successore: si elimina. Il database è dedotto HANA dai componenti (le informazioni di sistema), non confermato.\n\nConclusione: A raggiungibile sullo stack con una SELECT; resta da scegliere fra I_SalesDocument (stesso insieme di righe di oggi) e I_SalesOrder (solo ordini). Estimate: impegno e rischio bassi.",
+  "unverified": [
+    "Piattaforma del database (HANA solo dedotta) e prestazioni della SELECT senza hint",
+    "Scelta fra I_SalesDocument e I_SalesOrder (categoria documento) e trattamento di valute diverse nella somma",
+    "Chiamanti dinamici/esterni: non verificati.",
+    "Piattaforma DB: dedotta, non confermata.",
+    "Release esatta del Cloudification Repository (dataset senza release dichiarata); stato della nota 3627152: non letto."
+  ],
+  "sources": [
+    "ATC",
+    "CR",
+    "SOURCE",
+    "RELATIONS",
+    "ESTIMATE",
+    "RESEARCH"
+  ],
+  "solution": {
+    "code": {
+      "text": "- CLAS ZCL_NOVA_SD_TOP_CUSTOMERS (36 righe lette): tipo ty_top (KUNNR, NETWR) e il metodo get_top (SELECT con GROUP BY e hint, SORT, DELETE oltre la decima riga).\n- Tabelle SAP: Letta: VBAK (kunnr, SUM(netwr) WHERE vkorg, erdat >= data GROUP BY kunnr, con %_HINTS ORACLE su VBAK~VKO). Nessuna scrittura.\n- Chiamate: Nessuna chiamata a funzioni o classi SAP.\n- Dipendenze: Nessuna dipendenza da altri oggetti Z.\n- Chiamanti: Nessun chiamante statico (where-used statico).",
+      "lines": 36,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL VBAK",
+        "kind": "TABL",
+        "how": "SELECT aggregata (SUM di NETWR per KUNNR) con hint Oracle",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_SalesDocument / I_SalesOrder",
+        "source": "Stato di rilascio letto sul sistema S4H e Cloudification Repository, 12/12/2026",
+        "note": "quick fix ATC sulla lettura; nessun quick fix sull'hint"
+      }
+    ],
+    "replacements": [
+      {
+        "from": "SELECT kunnr SUM( netwr ) FROM vbak … GROUP BY kunnr %_HINTS ORACLE",
+        "to": "SELECT SoldToParty, SUM( TotalNetAmount ) FROM I_SalesDocument (o I_SalesOrder) WHERE SalesOrganization = iv_vkorg AND CreationDate >= iv_from GROUP BY SoldToParty, senza hint",
+        "toKind": "CDS view rilasciata",
+        "releaseState": "RELEASED (C1)",
+        "source": "Cloudification Repository / DDLS, 12/12/2026",
+        "note": "I_SalesOrder è definita su I_SalesDocument con SDDocumentCategory = C (DDLS letto): restringe ai soli ordini, mentre la SELECT di oggi non filtra la categoria; la scelta va confermata con il business"
+      }
+    ],
+    "technique": [
+      "Sullo stack, livello A: SELECT aggregata su I_SalesDocument (o I_SalesOrder) senza hint; l'ordinamento e il taglio ai dieci primi possono restare in ABAP o passare nella SELECT (ORDER BY e UP TO 10 ROWS, ipotesi di ottimizzazione).",
+      "L'hint Oracle va eliminato: il database dedotto dai componenti è HANA (non confermato) e un hint Oracle non ha effetto su HANA."
+    ],
+    "fieldMap": [
+      {
+        "from": "VBAK-KUNNR",
+        "to": "I_SalesDocument.SoldToParty",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-NETWR",
+        "to": "…TotalNetAmount",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-VKORG",
+        "to": "…SalesOrganization",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-ERDAT",
+        "to": "…CreationDate",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-VBTYP (non usato oggi)",
+        "to": "I_SalesOrder: SDDocumentCategory = C",
+        "note": "la vista ordine filtra la categoria; I_SalesDocument no"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "sì",
+        "solution": "SELECT aggregata su I_SalesDocument (o I_SalesOrder); quick fix ATC applicabile"
+      },
+      {
+        "check": "Critical Statements",
+        "message": "Use of Database Hint: %_HINTS ORACLE 'INDEX(\"VBAK\" \"VBAK~VKO\")'",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "nessuno",
+        "solution": "Eliminare l'hint: sulle viste rilasciate l'ottimizzazione è del database"
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "CLAS ZCL_NOVA_SD_TOP_CUSTOMERS",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "23",
+        "quickFix": "applicabile",
+        "solution": "I_SalesDocument / I_SalesOrder"
+      },
+      {
+        "object": "CLAS ZCL_NOVA_SD_TOP_CUSTOMERS",
+        "check": "Critical Statements",
+        "message": "Use of Database Hint: %_HINTS ORACLE 'INDEX(\"VBAK\" \"VBAK~VKO\")'",
+        "priority": 2,
+        "line": "28",
+        "quickFix": "non disponibile",
+        "solution": "eliminare l'hint (database dedotto HANA, non confermato)"
+      }
+    ],
+    "sap": [
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
+        "releaseState": "",
+        "successor": "",
+        "says": "Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+        "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "releaseState": "",
+        "successor": "",
+        "says": "Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job.",
+        "why": "Dà la scala dei livelli usata per le opzioni A e B dell'unità.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "API Release State del sistema S4H, TABL VBAK",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_SalesDocument / I_SalesOrder",
+        "says": "API_STATE sistema S4H (C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT; C3=NOT_RELEASED), 12/12/2026. quick fix ATC sulla lettura; nessun quick fix sull'hint",
+        "why": "Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_TOP_CUSTOMERS: decide il livello di partenza e la sostituzione.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository, VBAK → I_SALESDOCUMENT / I_SALESORDER; DDLS I_SalesOrder",
+        "releaseState": "VBAK NOT_RELEASED; I_SALESDOCUMENT e I_SALESORDER RELEASED (C1)",
+        "successor": "I_SalesDocument, I_SalesOrder",
+        "says": "I_SalesOrder legge da I_SalesDocument con SDDocumentCategory = C (DDLS letto); I_SalesDocument espone SalesOrganization, SoldToParty, TotalNetAmount, CreationDate.",
+        "why": "Fissa la vista di arrivo e la differenza di filtro rispetto alla SELECT attuale.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A: viste e API rilasciate",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "I_SalesDocument C1=RELEASED; campi verificati; l'hint (Critical Statements) sparisce"
+          },
+          "EFFORT": {
+            "score": 4,
+            "source": "una SELECT con quick fix ATC; l'hint si elimina (estimate: impegno basso)"
+          },
+          "RISK": {
+            "score": 4,
+            "source": "estimate: rischio basso; differenza di insieme di righe fra I_SalesDocument e I_SalesOrder da provare; prestazioni senza hint non misurate (ipotesi)"
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "nessun chiamante statico; il valore somma valute diverse come oggi"
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti"
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "vista con contratto rilasciato"
+          },
+          "COST": {
+            "score": 4,
+            "source": "ipotesi: impegno basso"
+          }
+        },
+        "why": "Aggregazione su vista rilasciata senza hint Oracle."
+      },
+      {
+        "option": "Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "ipotesi: il codice nuovo nascerebbe su BTP con API rilasciate, ma il calcolo dei primi clienti di ZCL_NOVA_SD_TOP_CUSTOMERS resterebbe appoggiato a dati locali S/4"
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "ipotesi: richiede un progetto BTP, una destinazione verso S4H e servizi rilasciati che in questa simulazione non esistono (estimate, riga side-by-side)"
+          },
+          "RISK": {
+            "score": 2,
+            "source": "ipotesi: latenza e consistenza fra due sistemi per un accesso che oggi è locale"
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "ipotesi: nessun requisito indipendente (utenti non SAP, ciclo di rilascio autonomo) letto per ZCL_NOVA_SD_TOP_CUSTOMERS"
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "ipotesi: destinazione verso S4H, sottoscrizione BTP e API rilasciate da verificare (non lette)"
+          },
+          "SUSTAINABILITY": {
+            "score": 3,
+            "source": "ipotesi: dipende dal ciclo di rilascio delle API usate"
+          },
+          "COST": {
+            "score": 1,
+            "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
+          }
+        },
+        "why": "Non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack)."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Nessuna funzione standard SAP verificata che copra la classifica dei clienti per valore d'ordini: il ricercatore non ha confermato nessuna app per la classifica clienti di ZCL_NOVA_SD_TOP_CUSTOMERS (nessuna app confermata) (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZCL_NOVA_SD_TOP_CUSTOMERS va al decommissioning."
+      },
+      {
+        "option": "Key User extensibility",
+        "why": "Non applicabile a ZCL_NOVA_SD_TOP_CUSTOMERS: non è un'estensione di campo, UI o form di un'app standard ma logica dati; nessun punto di estensione Key User letto."
+      },
+      {
+        "option": "Ibrido (HYBRID)",
+        "why": "Nessuna divisione di responsabilità fra una parte transazionale sullo stack e una side-by-side: ZCL_NOVA_SD_TOP_CUSTOMERS è una sola logica sui dati locali (VBAK)."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Non serve: per VBAK esiste un successore rilasciato (I_SalesDocument o I_SalesOrder), quindi nessun wrapper intorno a un'API non rilasciata."
+      },
+      {
+        "option": "Livello B",
+        "why": "Non raggiungibile con la lettura diretta di VBAK: l'ATC la classifica C (priorità 2) e non esiste un'API classica che la sostituisca; B non è un ripiego per questa unità, e A è raggiungibile con I_SalesDocument o I_SalesOrder."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZCL_NOVA_SD_TOP_CUSTOMERS: l'assenza di chiamanti statici è normale per questo perimetro (il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (rilievo d'uso del 3/12/2026). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio."
+      }
+    ],
+    "decision": "D-ABAP-CLOUD-TARGET: l'unità entra in wave dopo la scelta del package ABAP Cloud di destinazione e della language version.",
+    "gaps": [
+      {
+        "what": "Piattaforma del database (HANA solo dedotta) e prestazioni della SELECT senza hint",
+        "handling": "Confermare il database con una verifica diretta sul sistema e misurare la SELECT su I_SalesDocument sul volume reale"
+      },
+      {
+        "what": "Scelta fra I_SalesDocument e I_SalesOrder (categoria documento) e trattamento di valute diverse nella somma",
+        "handling": "Chiarire con il business; provare il risultato contro la SELECT attuale"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Stato di rilascio degli oggetti usati",
+        "ref": "API Release State del sistema S4H e Cloudification Repository (dataset SAP/abap-atc-cr-cv-s4hc)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3627152",
+        "ref": "Nota SAP 3627152 e blog SAP Community ba-p/14186130",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "DSAG ABAP Guide, Clean Core",
+        "ref": "marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/",
+        "date": "2026-12-12"
+      }
+    ],
+    "verified": [
+      "Sorgente letto dalla copia locale (36 righe)",
+      "ATC Z_CLEAN_CORE del 12/12/2026 sull'oggetto",
+      "Stato di rilascio degli oggetti usati (API Release State del sistema S4H)",
+      "Where-used statico: nessun chiamante",
+      "Campi delle viste candidate letti nei DDLS (dove indicato verificato)",
+      "Revisione: mappa dei campi di I_SalesDocument riconfermata, nessuna correzione al piano"
+    ],
+    "notVerified": [
+      {
+        "what": "Piattaforma del database (HANA solo dedotta) e prestazioni della SELECT senza hint",
+        "how": "Confermare il database con una verifica diretta sul sistema e misurare la SELECT su I_SalesDocument sul volume reale"
+      },
+      {
+        "what": "Scelta fra I_SalesDocument e I_SalesOrder (categoria documento) e trattamento di valute diverse nella somma",
+        "how": "Chiarire con il business; provare il risultato contro la SELECT attuale"
+      },
+      {
+        "what": "Chiamanti dinamici/esterni: non verificati.",
+        "how": "SCMON/SUSG attivi per un periodo, oppure log di esecuzione dei job e delle chiamate"
+      },
+      {
+        "what": "Piattaforma DB: dedotta, non confermata.",
+        "how": "Lettura in ADT sul sistema S4H"
+      },
+      {
+        "what": "Release esatta del Cloudification Repository (dataset senza release dichiarata); stato della nota 3627152: non letto.",
+        "how": "Confronto con il Cloudification Repository della release S4CORE 109 / SAP_BASIS 816 e stato della nota 3627152 con SNOTE"
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "package": "da decidere in D-ABAP-CLOUD-TARGET (package nuovo con ABAP for Cloud Development)",
+    "ui": {
+      "today": "nessuna interfaccia utente (oggetto richiamato da codice)",
+      "technology": "NONE",
+      "why": "l'oggetto non ha ALV, dynpro né WRITE: nessuna interfaccia da sostituire",
+      "decision": "nessuna"
+    },
+    "order": "Dopo D-ABAP-CLOUD-TARGET; passi 1 e 2 nel package classico con i test, passo 3 trasporto.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Package ABAP Cloud di destinazione (D-ABAP-CLOUD-TARGET)",
+      "Risposta del business su I_SalesDocument (stesso insieme di VBAK) o I_SalesOrder (solo ordini)",
+      "Volume reale di VBAK su S4H per la misura senza hint"
+    ],
+    "summary": "La SELECT aggregata su VBAK diventa una SELECT aggregata su I_SalesDocument (stesso insieme di righe di oggi) senza l'hint Oracle; i tipi passano a elementi della vista; ordinamento e taglio ai dieci primi restano in ABAP; la classe si trasferisce nel package cloud.",
+    "steps": [
+      {
+        "n": 1,
+        "title": "get_top: SELECT aggregata su I_SalesDocument senza hint Oracle",
+        "objects": [
+          "CLAS ZCL_NOVA_SD_TOP_CUSTOMERS"
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_SD_TOP_CUSTOMERS",
+            "include": "zcl_nova_sd_top_customers.clas.abap",
+            "block": "GET_TOP",
+            "lines": "21-28"
+          }
+        ],
+        "technique": "SELECT aggregata sulla vista rilasciata (quick fix ATC applicabile), hint eliminato",
+        "change": "La SELECT di kunnr e SUM( netwr ) da VBAK con GROUP BY kunnr e %_HINTS ORACLE diventa una SELECT di SoldToParty e SUM( TotalNetAmount ) da I_SalesDocument con GROUP BY SoldToParty; l'hint si toglie perché non ha un successore e il database dedotto è HANA. SORT e DELETE restano.",
+        "before": {
+          "object": "CLAS ZCL_NOVA_SD_TOP_CUSTOMERS",
+          "include": "zcl_nova_sd_top_customers.clas.abap",
+          "lines": "21-28",
+          "code": "    \" tuned in 2015 for the Oracle optimizer: force the sales org index\r\n    SELECT kunnr SUM( netwr ) AS netwr\r\n      FROM vbak\r\n      INTO CORRESPONDING FIELDS OF TABLE rt_top\r\n      WHERE vkorg = iv_vkorg\r\n        AND erdat >= iv_from\r\n      GROUP BY kunnr\r\n      %_HINTS ORACLE 'INDEX(\"VBAK\" \"VBAK~VKO\")'.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_TOP_CUSTOMERS",
+          "code": "SELECT SoldToParty AS kunnr,\n       SUM( TotalNetAmount ) AS netwr\n  FROM I_SalesDocument\n  WHERE SalesOrganization = @iv_vkorg\n    AND CreationDate >= @iv_from\n  GROUP BY SoldToParty\n  INTO CORRESPONDING FIELDS OF TABLE @rt_top."
+        },
+        "fieldMap": [
+          {
+            "from": "VBAK-KUNNR",
+            "to": "I_SalesDocument.SoldToParty",
+            "type": "CHAR 10 = CHAR 10"
+          },
+          {
+            "from": "VBAK-NETWR",
+            "to": "SUM( I_SalesDocument.TotalNetAmount ) AS netwr, raggruppato per SoldToParty",
+            "type": "aggregato su CURR 15,2; la somma mescola valute diverse come oggi"
+          },
+          {
+            "from": "VBAK-VKORG",
+            "to": "I_SalesDocument.SalesOrganization",
+            "type": "CHAR 4 = CHAR 4"
+          },
+          {
+            "from": "VBAK-ERDAT",
+            "to": "I_SalesDocument.CreationDate",
+            "type": "DATS 8 = DATS 8"
+          },
+          {
+            "from": "VBAK-AS",
+            "to": "alias, nessun campo",
+            "type": "alias, nessun campo",
+            "note": "token AS dell'alias della SUM, non è un campo: la riga serve solo al controllo di forma"
+          }
+        ],
+        "authorization": "I_SalesDocument ha authorizationCheck #CHECK: per un utente con diritti su una sola organizzazione di vendita il risultato è lo stesso (si filtra per organizzazione), ma senza diritti la lista è vuota. DCL non letto.",
+        "performance": "L'hint Oracle su VBAK~VKO non ha effetto su HANA e il compilatore lo segnala (Critical Statements): togliere. Misurare la SELECT su I_SalesDocument sul volume reale di S4H; se lenta, valutare ORDER BY e UP TO 10 ROWS nella SELECT.",
+        "ui": "nessuna",
+        "callers": [
+          {
+            "where": "nessun chiamante statico; chiamanti dinamici non verificati",
+            "change": "nessuna: stessa firma e stesso ritorno"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "confronto su un'organizzazione di vendita reale",
+            "input": "iv_vkorg di una organizzazione di S4H con ordini nell'ultimo anno e iv_from di un anno fa",
+            "expected": "Le stesse dieci righe kunnr/netwr del metodo vecchio, nello stesso ordine",
+            "compare": "Eseguire la copia della classe vecchia (con l'hint ignorato) e la nuova e confrontare le due tabelle"
+          },
+          {
+            "case": "test unitario con doppio di I_SalesDocument",
+            "input": "CL_CDS_TEST_ENVIRONMENT con dodici clienti con importi diversi e una riga di altra organizzazione",
+            "expected": "get_top restituisce i dieci con importo maggiore in ordine decrescente e ignora l'altra organizzazione",
+            "compare": "Asserzioni cl_abap_unit_assert"
+          },
+          {
+            "case": "misura del tempo",
+            "input": "Stessa chiamata sul volume reale di S4H",
+            "expected": "Tempo di risposta non peggiore di quello senza hint di oggi",
+            "compare": "Traccia SQL (ST05) del vecchio e del nuovo metodo"
+          }
+        ],
+        "check": "Dieci righe identiche a quelle del metodo vecchio e tempo accettato dal responsabile",
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "una SELECT di 8 righe con aggregazione, mappa di 6 campi, test unitario con doppio, confronto su dati reali e misura del tempo",
+        "risks": [
+          "La somma di importi in valute diverse non cambia ma resta senza senso economico: decisione del business",
+          "Senza l'hint la SELECT può essere più lenta su un volume grande: misurare prima del trasporto"
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Tipi di ty_top e dei parametri da elementi di I_SalesDocument",
+        "objects": [
+          "CLAS ZCL_NOVA_SD_TOP_CUSTOMERS"
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_SD_TOP_CUSTOMERS",
+            "include": "zcl_nova_sd_top_customers.clas.abap",
+            "block": "definizione pubblica",
+            "lines": "3-14"
+          }
+        ],
+        "technique": "tipi tramite elementi della vista rilasciata",
+        "change": "kunnr, netwr_ak, vkorg ed erdat (elementi di dati con stato di rilascio non letto) passano a elementi di I_SalesDocument; se in ADT risultano rilasciati, il passo non serve.",
+        "before": {
+          "object": "CLAS ZCL_NOVA_SD_TOP_CUSTOMERS",
+          "include": "zcl_nova_sd_top_customers.clas.abap",
+          "lines": "3-14",
+          "code": "    TYPES:\r\n      BEGIN OF ty_top,\r\n        kunnr TYPE kunnr,\r\n        netwr TYPE netwr_ak,\r\n      END OF ty_top,\r\n      ty_tops TYPE STANDARD TABLE OF ty_top WITH EMPTY KEY.\r\n\r\n    \"! Customers with the highest order intake of a sales organization\r\n    METHODS get_top\r\n      IMPORTING iv_vkorg      TYPE vkorg\r\n                iv_from       TYPE erdat\r\n      RETURNING VALUE(rt_top) TYPE ty_tops.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_TOP_CUSTOMERS",
+          "code": "TYPES:\n  BEGIN OF ty_top,\n    kunnr TYPE i_salesdocument-soldtoparty,\n    netwr TYPE i_salesdocument-totalnetamount,\n  END OF ty_top,\n  ty_tops TYPE STANDARD TABLE OF ty_top WITH EMPTY KEY.\n\nMETHODS get_top\n  IMPORTING iv_vkorg      TYPE i_salesdocument-salesorganization\n            iv_from       TYPE i_salesdocument-creationdate\n  RETURNING VALUE(rt_top) TYPE ty_tops."
+        },
+        "fieldMap": [
+          {
+            "from": "KUNNR (elemento di dati di ty_top-kunnr)",
+            "to": "I_SalesDocument.SoldToParty",
+            "type": "CHAR 10 = CHAR 10"
+          },
+          {
+            "from": "NETWR_AK (elemento di dati di ty_top-netwr)",
+            "to": "I_SalesDocument.TotalNetAmount",
+            "type": "CURR 15,2 = CURR 15,2"
+          },
+          {
+            "from": "VKORG (iv_vkorg)",
+            "to": "I_SalesDocument.SalesOrganization",
+            "type": "CHAR 4 = CHAR 4"
+          },
+          {
+            "from": "ERDAT (iv_from)",
+            "to": "I_SalesDocument.CreationDate",
+            "type": "DATS 8 = DATS 8"
+          }
+        ],
+        "authorization": "Nessun accesso a dati: solo tipi.",
+        "performance": "Nessun effetto.",
+        "ui": "nessuna",
+        "callers": [
+          {
+            "where": "nessun chiamante statico",
+            "change": "nessuna: nomi dei componenti invariati"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "attivazione nel package cloud",
+            "input": "Attivazione della classe con i tipi nuovi",
+            "expected": "Nessun errore di sintassi in ABAP for Cloud Development",
+            "compare": "Controllo di sintassi in ADT prima e dopo; ATC a 0 rilievi dopo"
+          }
+        ],
+        "check": "Attivazione senza errori e ATC a 0 rilievi sull'intera classe",
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "due tipi e due parametri in 12 righe, nessuna logica; il tempo va nella verifica dello stato di rilascio degli elementi di dati",
+        "risks": [
+          "Nessun rischio di compatibilità atteso: i tipi sottostanti coincidono"
+        ]
+      },
+      {
+        "n": 3,
+        "kind": "ORGANISATIONAL",
+        "title": "Spostare CLAS ZCL_NOVA_SD_TOP_CUSTOMERS nel package ABAP Cloud e provare il livello A con l'ATC",
+        "objects": [
+          "CLAS ZCL_NOVA_SD_TOP_CUSTOMERS"
+        ],
+        "change": "Assegnare CLAS ZCL_NOVA_SD_TOP_CUSTOMERS al package di destinazione scelto in D-ABAP-CLOUD-TARGET con language version «ABAP for Cloud Development», trasportarlo con CTS e lanciare l'ATC con la variante Z_CLEAN_CORE nel package nuovo. ",
+        "check": "ATC Z_CLEAN_CORE a 0 rilievi sull'oggetto nel package di destinazione",
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "trasferimento e ATC di un solo oggetto, senza modifiche al codice; il tempo dipende dalla coda dei trasporti"
+      }
+    ],
+    "tests": [
+      "Test unitario con CL_CDS_TEST_ENVIRONMENT su I_SalesDocument (classifica a dieci, filtro per organizzazione)",
+      "Confronto con la copia vecchia su un'organizzazione reale e misura SQL del vecchio e del nuovo metodo"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a 0 rilievi sull'oggetto nel package di destinazione",
+      "Sintassi corretta con ABAP language version «ABAP for Cloud Development»",
+      "Test unitari verdi",
+      "Confronto vecchio/nuovo identico sui casi di test del piano",
+      "Tempo di risposta senza hint accettato sul volume reale di S4H"
+    ],
+    "risks": [
+      {
+        "what": "Senza hint la SELECT è più lenta su un volume grande",
+        "mitigation": "Misura nel passo 1 prima del trasporto; in alternativa ORDER BY e UP TO 10 ROWS nella SELECT"
+      }
+    ],
+    "openPoints": [
+      "Piattaforma del database: HANA solo dedotta dai componenti, non confermata",
+      "Scelta tra I_SalesDocument (come VBAK) e I_SalesOrder (solo ordini, categoria C): da chiarire con il business",
+      "Trattamento di valute diverse nella somma: da chiarire con il business",
+      "Stato di rilascio degli elementi di dati KUNNR, NETWR_AK, VKORG, ERDAT: non letto",
+      "DCL di I_SalesDocument non letto"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "DDLS I_SalesDocument e I_SalesOrder letti su S4H il 12/12/2026"
+      }
+    ],
+    "effortLowPd": 1,
+    "effortHighPd": 2,
+    "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 0.25–0.5, passo 3 0.25–0.5. 2 passi di codice e 1 organizzativi; confidenza media."
+  },
+  "review": {
+    "answer": "CONFIRMED",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "12/12/2026",
+    "reason": "VBAK aggregata → I_SalesDocument senza hint Oracle: mappa verificata.",
+    "toVerify": "",
+    "planVerdict": "piano confermato"
+  }
+}

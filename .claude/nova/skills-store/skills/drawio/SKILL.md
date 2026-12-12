@@ -1,25 +1,25 @@
 ---
 name: drawio
-description: "Always use when user asks to create, generate, draw, or design a diagram, flowchart, architecture diagram, ER diagram, sequence diagram, class diagram, network diagram, mockup, wireframe, or UI sketch, or mentions draw.io, drawio, drawoi, .drawio files, or diagram export to PNG/SVG/PDF. Exception: in a chat that shows diagrams inline (VS Code's or Cursor's own chat, Claude.ai, ChatGPT) where the draw.io MCP server's create_diagram tool is available, call that tool instead, unless the user asks for a file or an export. Claude Code, Codex and Copilot CLI, also in their VS Code and JetBrains extensions, don't show diagrams inline: use this skill there."
+description: "Always use when user asks to create, generate, draw, or design a diagram, flowchart, architecture diagram, ER diagram, sequence diagram, class diagram, network diagram, mockup, wireframe, or UI sketch, or mentions draw.io, drawio, drawoi, .drawio files, or diagram export to PNG/SVG/PDF. Exception: in a chat that shows diagrams inline (VS Code's or Grok Build Desktop's (formerly Cursor's) own chat, Claude.ai, ChatGPT) where the draw.io MCP server's create_diagram tool is available, call that tool instead, unless the user asks for a file or an export. Grok Build TUI, Claude Code, Codex and Copilot CLI, also in their VS Code and JetBrains extensions, don't show diagrams inline: use this skill there."
 ---
 
 # Draw.io Diagram Skill
 
-Generate draw.io diagrams as native `.drawio` files. Author each diagram either as **Mermaid** (concise text that the draw.io desktop CLI converts and lays out for you) or as **draw.io XML** directly. Optionally auto-layout XML-authored diagrams with **ELK**, export to PNG/SVG/PDF with the diagram XML embedded (so the exported file stays editable in draw.io), or generate a browser URL that opens the diagram directly in the draw.io editor.
+Generate draw.io diagrams as native `.drawio` files. Author each diagram either as **Mermaid** (concise text that draw.io converts to editable shapes and connectors and lays out) or as **draw.io XML** directly. Optionally auto-layout XML with **ELK**, export to PNG/SVG/PDF with the diagram XML embedded (so the file stays editable in draw.io), or open the diagram in the draw.io editor through a browser URL.
 
-**Inline viewer first.** This skill writes files and opens them with a shell command. If the draw.io MCP server's `create_diagram` tool is available in a chat that shows diagrams inline (VS Code's or Cursor's own chat, Claude.ai, ChatGPT), and the user hasn't asked for a `.drawio` file, an export or a URL, call `create_diagram` instead: the diagram appears in the conversation, with no file and no shell command. Claude Code, Codex and Copilot CLI don't show diagrams inline, not even in their VS Code or JetBrains extensions: there `create_diagram` only returns a link, so use this skill.
+**Inline viewer first.** This skill writes files and opens them with a shell command. If the draw.io MCP server's `create_diagram` tool is available in a chat that shows diagrams inline (VS Code's or Grok Build Desktop's (formerly Cursor's) own chat, Claude.ai, ChatGPT), and the user hasn't asked for a `.drawio` file, an export or a URL, call `create_diagram` instead: the diagram appears in the conversation, with no file and no shell command. Grok Build TUI, Claude Code, Codex and Copilot CLI don't show diagrams inline, not even in their VS Code or JetBrains extensions: there `create_diagram` only returns a link, so use this skill.
 
 ## Authoring: Mermaid or XML?
 
-The desktop CLI converts Mermaid to a native `.drawio` file and lays it out automatically, which is far more reliable than hand-positioning cells in XML.
+Converted Mermaid is a native `.drawio` file, laid out automatically, which is far more reliable than hand-positioning cells in XML.
 
-| Author as | Best for | Needs desktop CLI? |
-|-----------|----------|--------------------|
-| **Mermaid** | Flowcharts, sequence, class, state, ER, gantt, mindmap, timeline, user journey, quadrant, C4, git graph, pie, and other standard types | Yes — to convert to `.drawio` |
-| **XML** | Custom styling, precise/hand positioning, specific shape libraries (AWS, Azure, network, UML detail…), or when the desktop CLI is not installed | No (optional ELK `--layout` needs the CLI) |
+| Author as | Best for | Needs |
+|-----------|----------|-------|
+| **Mermaid** | Flowcharts, sequence, class, state, ER, gantt, mindmap, timeline, user journey, quadrant, C4, git graph, pie, and other standard types | The desktop CLI, or an installed Chrome, Edge or Chromium, to convert it |
+| **XML** | Custom styling, precise/hand positioning, specific shape libraries (AWS, Azure, network, UML detail…) | Nothing (optional ELK `--layout` needs the CLI) |
 
-- **Prefer Mermaid** when the desktop CLI is available and the request is one of the standard types above.
-- **Use XML** for precise control, or as the universal fallback: XML needs no CLI, so it's the only option when the desktop app isn't installed (deliver a `.drawio` file or a `url`). For XML you can let the CLI apply an [ELK auto-layout](#elk-layout-for-xml) instead of computing coordinates yourself.
+- **Prefer Mermaid** for the standard types above.
+- **Use XML** for precise control, or when nothing can convert Mermaid (deliver a `.drawio` file or a `url`). For XML the CLI can apply an [ELK auto-layout](#elk-layout-for-xml) instead of you computing coordinates.
 
 If you're unsure whether the desktop CLI is present, detect it first (see [Locating the CLI](#locating-the-cli)).
 
@@ -32,6 +32,10 @@ Every diagram becomes a native `.drawio` file first, then is delivered in the re
      ```bash
      drawio -x -f xml -o diagram.drawio diagram.mmd
      ```
+     Without the CLI, the skill's script converts it with draw.io's converter in an installed Chrome, Edge or Chromium (Node.js 18+, network; the Mermaid stays local):
+     ```bash
+     node <skill-folder>/scripts/mermaid-to-drawio.js diagram.mmd
+     ```
      Delete the `.mmd` afterward — the `.drawio` is the artifact.
    - **XML**: write the mxGraphModel XML to `diagram.drawio` (see [XML format](#xml-format)), then run the [repair pass](#repair-pass) on it. Optionally apply an [ELK layout](#elk-layout-for-xml).
 2. **Deliver** (identical for both sources):
@@ -43,13 +47,13 @@ Every diagram becomes a native `.drawio` file first, then is delivered in the re
    - **url** → build a browser URL from the `.drawio` XML, open it, and keep the `.drawio` as a local copy (see [Browser URL output](#browser-url-output)).
 3. **Open the result** — the exported file, the URL, or the `.drawio` (see [Opening the result](#opening-the-result)). If the open command fails, print the absolute path (or URL) so the user can open it manually.
 
-**Always convert Mermaid to `.drawio` first, then export** — direct Mermaid → PNG export with `-e` is broken in current draw.io Desktop (the embedded-XML step crashes); the two-step path is reliable and produces an editable embed.
+**Always convert Mermaid to `.drawio` first, then export**: direct `.mmd` → PNG with `-e` crashes in current draw.io Desktop.
 
-If Mermaid was requested but no desktop CLI is available, author the same diagram as XML.
+If the script finds no browser (exit code 3), `node <skill-folder>/scripts/mermaid-to-drawio.js --link diagram.mmd` prints an `app.diagrams.net` URL that converts the Mermaid when opened: deliver that for `url` or no format, saying there is no local file. For a file or an export, author the same diagram as XML. PNG, SVG and PDF need the desktop CLI either way.
 
 ## ELK layout for XML
 
-The CLI's `--layout` step auto-positions XML-authored diagrams with the same ELK layouts as the editor's *Arrange ▸ Layout* menu and the draw.io MCP app server. Generate the cells with approximate (or even `0,0`) positions and get the graph *structure* — nodes and edges — right. Use `verticalFlow` / `horizontalFlow` for flow-style diagrams and `organic` for networks. Mermaid-authored diagrams are already laid out — don't add `--layout`.
+The CLI's `--layout` step auto-positions XML-authored diagrams with the same ELK layouts as the editor's *Arrange ▸ Layout* menu. Generate the cells with approximate (or even `0,0`) positions and get the graph *structure* — nodes and edges — right. Use `verticalFlow` / `horizontalFlow` for flow-style diagrams and `organic` for networks. Mermaid-authored diagrams are already laid out — don't add `--layout`.
 
 Lay out in place after you write the file (reading and overwriting the same path is supported), or combine layout with export in one call:
 
@@ -107,7 +111,7 @@ Check the user's request for a format preference. Examples:
 
 If no format is mentioned, produce the `.drawio` file and open it; the user can ask to export later.
 
-PNG, SVG and PDF are exported with `-e` (`--embed-diagram`): the file contains the full diagram XML, so opening it in draw.io recovers the editable diagram. `jpg` is lossy and can't embed the XML.
+PNG, SVG and PDF are exported with `-e` (`--embed-diagram`), so draw.io opens them as editable diagrams; `jpg` can't embed the XML.
 
 ## Browser URL output
 
@@ -127,7 +131,7 @@ console.log("https://app.diagrams.net/?grid=0&pv=0&border=10&edit=_blank#R" + en
 ' "DIAGRAM.drawio")
 ```
 
-This is the MCP Tool Server's XML link format. Don't use a `#create=` URL for XML: draw.io rewrites that hash after loading it, and when the rewrite differs from the link (it does for Node's `zlib` output, which isn't byte-identical to draw.io's pako) it asks "All changes will be lost!".
+Don't use a `#create=` URL for XML: draw.io rewrites that hash after loading it, and as Node's `zlib` output differs from draw.io's own, it then asks "All changes will be lost!".
 
 ### Opening the URL
 
@@ -148,7 +152,7 @@ printf '[InternetShortcut]\r\nURL=%s\r\n' "$URL" > "$TMPFILE"
 cmd.exe /c start "" "$(wslpath -w "$TMPFILE")"
 ```
 
-**Windows (native):** do **not** build the `.url` file with `echo URL=%URL%` — the `&` characters (`?grid=0&pv=0&...`) cut the shortcut short and the diagram is lost. Let Node write the file and open only its path, which never contains `&`:
+**Windows (native):** do **not** build the `.url` file with `echo URL=%URL%`: the URL's `&` characters cut the shortcut short and the diagram is lost. Let Node write the file and open only its path:
 
 ```bash
 TMPFILE=$(node -e '
@@ -169,7 +173,7 @@ Opened in browser: <URL>
 Local file: DIAGRAM.drawio
 ```
 
-Very large diagrams may exceed the browser's URL length limit (roughly 32K–2MB depending on the browser); then open the `.drawio` file locally instead.
+If a very large diagram exceeds the browser's URL length limit, open the `.drawio` file locally instead.
 
 ## draw.io CLI
 
@@ -195,17 +199,7 @@ DRAWIO_CMD="/mnt/c/Program Files/draw.io/draw.io.exe"
 
 Double-quote the path so the space in `Program Files` stays part of it. Do **not** wrap it in backticks — in bash that is command substitution, which would *execute* the binary instead of storing its path.
 
-If draw.io is installed in a non-default location, check common alternatives:
-
-```bash
-# Default install path
-"/mnt/c/Program Files/draw.io/draw.io.exe"
-
-# Per-user install (if the above does not exist)
-"/mnt/c/Users/$WIN_USER/AppData/Local/Programs/draw.io/draw.io.exe"
-```
-
-If neither exists, the install is on another drive or in a custom directory — scan the other mounted drives, then ask the registry:
+If the default path doesn't exist, try the per-user install `"/mnt/c/Users/$WIN_USER/AppData/Local/Programs/draw.io/draw.io.exe"`. If neither exists, the install is on another drive or in a custom directory:
 
 ```bash
 # Program Files on the other drives (D:, E:, …)
@@ -236,14 +230,7 @@ Call the binary inside the `.app`: a copy or symlink outside it dies with `Unabl
 
 #### Windows (native, non-WSL2)
 
-Check, in order — a missing PATH entry or a non-`C:` install drive is normal, not a sign that draw.io is missing:
-
-1. **PATH**: `where.exe draw.io` (note the dot — the executable is `draw.io.exe`, not `drawio.exe`)
-2. **Default install paths**: `C:\Program Files\draw.io\draw.io.exe`, then the per-user install `%LOCALAPPDATA%\Programs\draw.io\draw.io.exe`
-3. **The registry** uninstall entries, which record the directory the user picked
-4. **The other drives**: `Program Files\draw.io\draw.io.exe` on `D:`, `E:`, …
-
-Save this as `find-drawio.ps1` to run the whole chain at once — it prints the first executable it finds, and nothing at all if draw.io really is not installed:
+A missing PATH entry or a non-`C:` install drive is normal, not a sign that draw.io is missing. Save this as `find-drawio.ps1`: it checks PATH (the executable is `draw.io.exe`, with a dot), the default and per-user install paths, the registry's uninstall entries and `Program Files\draw.io` on every drive, in that order, and prints the first executable it finds, or nothing if draw.io really is not installed:
 
 ```powershell
 $c = @()
@@ -284,7 +271,7 @@ Key flags:
 - `-x` / `--export`: export mode (also used for Mermaid conversion and layouts)
 - `-f` / `--format`: output format (`xml`, png, svg, pdf, jpg) — use `xml` to produce a `.drawio` from Mermaid or a layout
 - `--layout`: run a layout before writing the output — an ELK preset name, `libavoid` edge routing, or a custom-layout JSON array
-- `--mermaid-image 1`: convert Mermaid to a single static SVG image cell (the Mermaid source stays on the cell for re-editing) instead of an editable diagram — only when the user explicitly asks for a non-editable image cell
+- `--mermaid-image 1`: Mermaid as one static image cell instead of editable shapes — only when the user explicitly asks for that
 - `-e` / `--embed-diagram`: embed diagram XML in the output (PNG, SVG, PDF only)
 - `-o` / `--output`: output file path
 - `-b` / `--border`: border width around diagram (default: 0)
@@ -293,11 +280,11 @@ Key flags:
 - `--width` / `--height`: fit into specified dimensions (preserves aspect ratio)
 - `-a` / `--all-pages`: export all pages (PDF only)
 - `-p` / `--page-index`: select a specific page (1-based)
-- `--disable-gpu`: skip GPU initialisation — add it when a command dies with `GPU process isn't usable` (Windows remote-desktop sessions, VMs, CI runners); no convert, layout, or export path needs the GPU
+- `--disable-gpu`: skip GPU initialisation, when a command dies with `GPU process isn't usable` (see [Troubleshooting](#troubleshooting))
 
 ### Opening the result
 
-**Inside VS Code** (also Cursor or Windsurf, with their `cursor` / `windsurf` commands in place of `code`), open the file in an editor tab, next to the chat: with the [Draw.io Integration](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio) extension installed, VS Code shows `.drawio`, `.drawio.svg` and `.drawio.png` files as editable diagrams. One command checks for the extension and otherwise falls back to the platform's command below (`open` on macOS):
+**Inside VS Code** (also Grok Build / Cursor or Windsurf, with their `cursor` / `windsurf` commands in place of `code`), open the file in an editor tab, next to the chat: with the [Draw.io Integration](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio) extension installed, VS Code shows `.drawio`, `.drawio.svg` and `.drawio.png` files as editable diagrams. One command checks for the extension and otherwise falls back to the platform's command below (`open` on macOS):
 
 ```bash
 code --list-extensions 2>/dev/null | grep -qi '^hediet.vscode-drawio$' && code <file> || open <file>
@@ -312,13 +299,13 @@ PDFs and `url` mode always use the platform's command:
 | WSL2 | `cmd.exe /c start "" "$(wslpath -w <file>)"` |
 | Windows | `start <file>` |
 
-On WSL2, `wslpath -w` turns the path into a Windows path, since `cmd.exe` can't resolve `/mnt/c/...`, and the empty `""` keeps `start` from reading the filename as a window title.
+On WSL2, `wslpath -w` gives `cmd.exe` a Windows path, and the empty `""` keeps `start` from reading the filename as a window title.
 
 ## File naming
 
 - Use a descriptive, lowercase, hyphenated name based on the content (e.g., `login-flow`, `database-schema`)
 - Exports use double extensions — `name.drawio.png`, `name.drawio.svg`, `name.drawio.pdf` — to signal the embedded diagram XML
-- For `url` mode, keep the `.drawio` file (no double extension) — the URL is a view/edit handle and the local file is the persistent copy
+- For `url` mode, the local copy is a plain `.drawio` file (no double extension)
 
 ## XML format
 
@@ -345,14 +332,14 @@ Every diagram must have this structure:
 
 ### CRITICAL: XML well-formedness
 
-- **NEVER include ANY XML comments (`<!-- -->`) in the output.** XML comments are strictly forbidden — they waste tokens, can cause parse errors, and serve no purpose in diagram XML.
+- **NEVER include ANY XML comments (`<!-- -->`) in the output.** They waste tokens and can cause parse errors.
 - Escape special characters in attribute values: `&amp;`, `&lt;`, `&gt;`, `&quot;`
 - Always use unique `id` values for each `mxCell`
 - Every edge needs a child `<mxGeometry relative="1" as="geometry" />` — a self-closing edge `mxCell` doesn't render
 
 ### Repair pass
 
-Run this right after writing XML to a `.drawio` file, before any layout, export or URL step. It fixes the mechanical slips that make draw.io reject a diagram: text around the diagram (a code fence, a sentence, a stray closing tag), `<` or a stray `&` inside an attribute value (an unescaped HTML label, "R&D", `&nbsp;`), and the default layer written as its own parent (`<mxCell id="1" parent="1"/>`, which hides everything). It changes nothing in a well-formed file, and needs only Node.js (skip it if `node` isn't installed). Replace `DIAGRAM.drawio` with the actual filename:
+Run this right after writing XML to a `.drawio` file, before any layout, export or URL step. It fixes the slips that make draw.io reject a diagram: text around the diagram (a code fence, a sentence, a stray closing tag), `<` or a stray `&` in an attribute value (an HTML label, "R&D", `&nbsp;`), and the default layer as its own parent (`<mxCell id="1" parent="1"/>`, which hides everything). It changes nothing in a well-formed file and needs only Node.js (skip it without `node`). Replace `DIAGRAM.drawio` with the actual filename:
 
 ```bash
 node -e '
@@ -390,8 +377,8 @@ node <skill-folder>/scripts/find-shapes.js "aws4 lambda" "github" "slack"
 
 | Problem | Cause | Solution |
 |---------|-------|----------|
-| draw.io CLI not found | Desktop app not installed or not on PATH | Work through [Locating the CLI](#locating-the-cli); if it's really absent, author as XML and deliver a `.drawio` file or `url`, and tell the user that installing the draw.io desktop app enables Mermaid conversion, layouts and image export |
-| Mermaid → PNG export crashes | Direct `.mmd` → PNG with `-e` is broken in current draw.io Desktop | Convert Mermaid to `.drawio` first (`-f xml`), then export the `.drawio` |
+| draw.io CLI not found | Desktop app not installed or not on PATH | Work through [Locating the CLI](#locating-the-cli); if it's really absent, convert Mermaid with `scripts/mermaid-to-drawio.js` or author as XML, deliver a `.drawio` file or `url`, and tell the user that installing the draw.io desktop app enables layouts and image export |
+| `mermaid-to-drawio.js` exits with 3 | No Chrome, Edge or Chromium found, or viewer.diagrams.net unreachable | Set `CHROME_PATH` to the browser, or use `--link` or XML as in [the pipeline](#the-pipeline) |
 | Blank diagram from Mermaid | Misspelled type keyword, or a syntax error (bad node ID, unquoted label) | Check the [Mermaid reference](#mermaid-syntax-reference); the first non-directive line's keyword selects the diagram type |
 | Layout does nothing / errors | Unknown preset name, custom JSON not an array, or a desktop build too old for `--layout` / `.mmd` input | Use a [preset](#layout-presets) or a JSON array starting with `[`; on an old desktop build, author as XML with explicit positions and tell the user updating draw.io Desktop enables Mermaid conversion and layouts |
 | Export produces empty/corrupt file, or the diagram looks blank | Invalid XML, or missing root cells `id="0"` and `id="1"` | Run the [repair pass](#repair-pass) and check the [basic structure](#basic-structure) |

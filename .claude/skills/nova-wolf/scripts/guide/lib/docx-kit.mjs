@@ -3,7 +3,7 @@
 // and for the documents of a custom code program (program-docs.mjs deliver), so the two look the same.
 // `docx` is the docx library, passed in (requireInstalled('docx')); `B` the brand of loadBrand.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { fadePng, pngSize, solidPng } from './brand.mjs';
@@ -18,7 +18,7 @@ export function docxKit(docx, B) {
   const {
     BorderStyle, Document, Footer, Header, HeadingLevel, ImageRun, PageBreak, PageNumber, Paragraph, ShadingType, Tab,
     Table, TableCell, TableRow, TabStopType, TextRun, VerticalAlign, WidthType, TableLayoutType,
-    HorizontalPositionRelativeFrom, VerticalPositionRelativeFrom,
+    HorizontalPositionRelativeFrom, VerticalPositionRelativeFrom, PageOrientation,
   } = docx;
   const K = B.colors;
   const FONT = B.font;
@@ -142,12 +142,17 @@ export function docxKit(docx, B) {
 
   // The document: the cover on a page of its own, then the body with header and footer, numbered from page 2. Without
   // a cover (cover: null, the two pages of a status report or a delivery sheet) the body starts on page 1.
-  const document = ({ creator, title, description, numbering, cover: coverChildren, body, header: head, footer: foot }) => {
+  const document = ({ creator, title, description, numbering, cover: coverChildren, body, segments, header: head, footer: foot }) => {
     const page = { size: { width: PAGE_W, height: PAGE_H } };
-    const bodySection = {
-      properties: { page: { ...page, margin: { top: 1300, bottom: 1134, left: MARGIN, right: MARGIN, header: 560, footer: 560 }, pageNumbers: { start: coverChildren ? 2 : 1 } } },
-      headers: { default: head }, footers: { default: foot }, children: body,
-    };
+    // the body in segments: a landscape one (the pages of the diagrams) is a section of its own, A4 turned, with the same
+    // header and footer and the page numbers going on
+    const parts = (segments ?? [{ landscape: false, children: body }]).filter(s => s.children.length);
+    const bodySections = parts.map((s, n) => ({
+      properties: { page: { size: s.landscape ? { width: PAGE_W, height: PAGE_H, orientation: PageOrientation.LANDSCAPE } : page.size,
+        margin: { top: s.landscape ? 1000 : 1300, bottom: s.landscape ? 900 : 1134, left: MARGIN, right: MARGIN, header: 560, footer: 560 },
+        ...(n === 0 ? { pageNumbers: { start: coverChildren ? 2 : 1 } } : {}) } },
+      headers: { default: head }, footers: { default: foot }, children: s.children,
+    }));
     return new Document({
       creator,
       title,
@@ -164,8 +169,8 @@ export function docxKit(docx, B) {
       },
       numbering: { config: numbering },
       sections: coverChildren
-        ? [{ properties: { page: { ...page, margin: { top: 1700, bottom: 1134, left: MARGIN, right: MARGIN } } }, children: coverChildren }, bodySection]
-        : [bodySection],
+        ? [{ properties: { page: { ...page, margin: { top: 1700, bottom: 1134, left: MARGIN, right: MARGIN } } }, children: coverChildren }, ...bodySections]
+        : bodySections,
     });
   };
 
@@ -188,10 +193,26 @@ export async function fixBookmarkIds(JSZip, buf) {
 
 // The PDF of an Office document, with LibreOffice (soffice) in a profile of its own under `work`: { target } when
 // written, { reason } when not (LibreOffice is not installed, or it failed).
+// the PDF for a mail to a customer (Main, 4/12/2026: under 5 MB): images as JPEG at 85, at most 200 dpi; LibreOffice
+// otherwise stores them without loss, larger than in the Word
+export const PDF_FILTER = 'pdf:writer_pdf_Export:' + JSON.stringify({ UseLosslessCompression: { type: 'boolean', value: 'false' },
+  Quality: { type: 'long', value: '85' }, ReduceImageResolution: { type: 'boolean', value: 'true' }, MaxImageResolution: { type: 'long', value: '200' } });
+// the profile of every conversion is new and never runs a macro (decision of the product owner of 6/12/2026, the reports
+// made by the executor of WOLF): macro security at its highest (3, only signed macros of trusted sources, none here) and
+// the execution of macros turned off
+export const MACRO_OFF = '<?xml version="1.0" encoding="UTF-8"?>\n<oor:items xmlns:oor="http://openoffice.org/2001/registry" ' +
+  'xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n' +
+  '<item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="MacroSecurityLevel" oor:op="fuse"><value>3</value></prop></item>\n' +
+  '<item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="DisableMacrosExecution" oor:op="fuse"><value>true</value></prop></item>\n' +
+  '</oor:items>\n';
 export function officePdf(file, target, work) {
   const tmp = path.join(work, 'pdf');
   rmSync(tmp, { recursive: true, force: true });
-  const r = spawnSync('soffice', [`-env:UserInstallation=${pathToFileURL(path.join(work, 'lo')).href}`, '--headless', '--convert-to', 'pdf', '--outdir', tmp, file], { encoding: 'utf8', timeout: 300_000 });
+  const profile = path.join(work, 'lo');
+  rmSync(profile, { recursive: true, force: true });
+  mkdirSync(path.join(profile, 'user'), { recursive: true });
+  writeFileSync(path.join(profile, 'user', 'registrymodifications.xcu'), MACRO_OFF);
+  const r = spawnSync('soffice', [`-env:UserInstallation=${pathToFileURL(path.join(work, 'lo')).href}`, '--headless', '--convert-to', PDF_FILTER, '--outdir', tmp, file], { encoding: 'utf8', timeout: 300_000 });
   const made = existsSync(tmp) ? readdirSync(tmp).find((x) => x.endsWith('.pdf')) : null;
   if (r.status === 0 && made) { copyFileSync(path.join(tmp, made), target); return { target }; }
   return { reason: r.error?.message ?? r.stderr };

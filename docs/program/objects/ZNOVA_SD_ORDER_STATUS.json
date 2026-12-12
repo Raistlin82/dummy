@@ -1,0 +1,997 @@
+{
+  "unit": "ZNOVA_SD_ORDER_STATUS",
+  "effortLowPd": 2.5,
+  "effortHighPd": 4.5,
+  "confidence": "media",
+  "effortWhy": "Report di 51 righe con tre SELECT (due FOR ALL ENTRIES) e un ciclo che conta le posizioni aperte: diventano una SELECT con LEFT OUTER JOIN e COUNT; una classe dati e una app abap2UI5, test double con tre casi sugli stati.",
+  "title": "Ordini aperti per stato complessivo",
+  "functional": "Report del customer service: mostra gli ordini recenti di un'organizzazione commerciale che non sono ancora completati, con lo stato complessivo di elaborazione e di consegna e il numero di posizioni ancora aperte.",
+  "technical": "Report ZNOVA_SD_ORDER_STATUS di sola lettura. Legge VBAK per gli ordini degli ultimi giorni, poi VBUK (stati di testata) e VBUP (stati di posizione) con FOR ALL ENTRIES, conta le posizioni aperte e stampa con WRITE. Nessun chiamante statico; il driver di test lo richiama in modo dinamico. Area funzionale: Vendite e distribuzione.",
+  "asIs": {
+    "why": "Il livello è C perché legge direttamente VBAK, VBUK e VBUP, tabelle standard non rilasciate; VBUK e VBUP non hanno un successore diretto perché gli stati sono ora in testata e posizione.",
+    "findings": [
+      "SELECT da VBAK (riga 19): successore I_SalesDocument, quick fix disponibile.",
+      "SELECT da VBUK (riga 31) e da VBUP (riga 38): gli stati si leggono da I_SalesDocument e I_SalesDocumentItem; nessun quick fix."
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, con le viste rilasciate I_SalesDocument e I_SalesDocumentItem.",
+    "how": "Le tre SELECT diventano una lettura di I_SalesDocument con gli stati complessivi e un conteggio su I_SalesDocumentItem; la lista WRITE diventa una interfaccia nuova.",
+    "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse.",
+    "priority": "media",
+    "prerequisites": [
+      "Decisione comune sull'interfaccia dei report classici",
+      "Package ABAP Cloud di destinazione approvato"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "applicable": true,
+      "summary": "Letture su I_SalesDocument e I_SalesDocumentItem al posto di VBAK, VBUK e VBUP e interfaccia nuova al posto di WRITE.",
+      "pros": [
+        "Tutti gli stati hanno un elemento verificato nelle viste rilasciate",
+        "Sola lettura: rischio basso"
+      ],
+      "cons": [
+        "Serve una interfaccia nuova per il livello A",
+        "Valori di stato da confermare uguali a quelli delle tabelle di oggi"
+      ],
+      "effort": "medio",
+      "risk": "basso",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "I_SalesDocument e I_SalesDocumentItem sono rilasciate (C0 e C1) e contengono OverallSDProcessStatus, OverallDeliveryStatus e SDProcessStatus (verificati): ZNOVA_SD_ORDER_STATUS non avrebbe finding Clean Core, da misurare con l'ATC sul codice nuovo."
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Impegno medio (estimate): tre SELECT da riunire in viste rilasciate con conteggio delle posizioni aperte, interfaccia nuova al posto di WRITE, test sui valori di stato."
+        },
+        "RISK": {
+          "score": 4,
+          "source": "Rischio basso (estimate): sola lettura e mappa verificata; il rischio è nei valori di stato (semantica uguale a GBSTK, LFSTK, GBSTA: ipotesi) e nel riempimento di VBUK e VBUP di oggi."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Ipotesi: il customer service ottiene la stessa lista degli ordini in corso e, se VBUK e VBUP oggi non sono riempite, anche stati più corretti."
+        },
+        "DEPENDENCIES": {
+          "score": 2,
+          "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta)."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Le viste I_SALESDOCUMENT e I_SALESDOCUMENTITEM sono rilasciate (stato C1 RELEASED letto sul sistema, 12/12/2026): contratto stabile negli upgrade, a differenza delle tabelle non rilasciate che il codice legge oggi."
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: il costo segue l'impegno medio stimato; nessun dato di costo è stato letto."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "ZNOVA_SD_ORDER_STATUS: ZNOVA_SD_ORDER_STATUS legge testata, stati e posizioni locali di S/4 (VBAK, VBUK, VBUP) per il customer service interno. Un'estensione su SAP BTP (ambiente ABAP o CAP su Cloud Foundry o Kyma) richiederebbe servizi rilasciati e una destinazione verso S/4 che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Ipotesi: un'app su BTP ABAP Environment sarebbe ABAP Cloud; non c'è un requisito che la imponga per ZNOVA_SD_ORDER_STATUS."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: servono progetto su BTP, destinazione verso S/4 ed esposizione dei dati con servizi rilasciati; ZNOVA_SD_ORDER_STATUS legge testata, stati e posizioni locali di S/4 (VBAK, VBUK, VBUP) per il customer service interno."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: un salto di piattaforma per ZNOVA_SD_ORDER_STATUS aggiunge consistenza fra sistemi e autorizzazioni da replicare."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: ZNOVA_SD_ORDER_STATUS oggi gira dentro S/4 e un'app esterna cambia accesso e utenza per chi la usa; nessun requisito di utenti non SAP letto."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Fatto: in questa simulazione non esistono sottoscrizione BTP, destinazione né servizi rilasciati di esposizione dei dati di ZNOVA_SD_ORDER_STATUS."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: i servizi rilasciati sono stabili, ma l'integrazione aggiunge un punto da mantenere ad ogni upgrade."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: piattaforma, connettività e sviluppo separati; nessun dato di costo letto."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Per ZNOVA_SD_ORDER_STATUS il ricercatore non ha trovato l'ID dell'app standard «Manage Sales Orders» né ha confermato «Sales Order Fulfillment» (non trovata): nessuna app standard con parità verificata sulla lista degli ordini aperti per stato; il ritorno allo standard non si scrive, «non verificato»."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZNOVA_SD_ORDER_STATUS: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026 non cita fonte né strumento), una sola versione di setup (KEY2_ADMIN, 2026-11-20), e l'assenza di chiamanti statici è normale per un report lanciato a mano o da job. Il driver di test ZCL_NOVA_USAGE_DRIVER lo richiama dinamicamente (plan(), r.87): il where-used statico non vede quel richiamo. Candidato alla verifica del programma di decommissioning, senza punteggio."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Le due viste rilasciate coprono tutti i campi di VBAK, VBUK e VBUP letti da ZNOVA_SD_ORDER_STATUS e portano il report al livello A sullo stack. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)» e va in una wave dopo di esse."
+  },
+  "firstVsSecond": "Il livello B perderebbe: sostituisce solo le SELECT e lascia la lista WRITE fuori da ABAP Cloud, mentre le viste I_SalesDocument e I_SalesDocumentItem permettono già il livello A; il side-by-side su SAP BTP aggiungerebbe una piattaforma per una lista interna di ordini.",
+  "reversal": "Se i valori di stato delle viste non coincidono con quelli di VBUK e VBUP, la query va rivista; se il package ABAP Cloud non viene approvato, si ripiega sul livello B.",
+  "reasoning": "VBUK e VBUP non hanno un successore diretto, ma gli stati sono elementi verificati di I_SalesDocument e I_SalesDocumentItem: il livello A è raggiungibile sullo stack. Revisione dopo il confronto con l'architetto (12/12/2026): confermato il livello A sullo stack: gli stati complessivi e di posizione sono elementi di I_SalesDocument e I_SalesDocumentItem e la mappa è verificata; cambia solo la distribuzione dell'impegno fra i passi, a totale invariato.",
+  "sap": [
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API_STATE, TABL VBAK (S4H, 12/12/2026)",
+      "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+      "successor": "I_SALESDOCUMENT",
+      "says": "VBAK non è rilasciata; il successore indicato è I_SALESDOCUMENT.",
+      "why": "Il C della lettura di VBAK; quick fix ATC segnalato.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API_STATE, TABL VBUK e VBUP (S4H, 12/12/2026)",
+      "releaseState": "NOT_RELEASED (C0, C1, C3)",
+      "successor": "nessuno in API_STATE",
+      "says": "VBUK e VBUP non sono rilasciate e non hanno un successore diretto; non sono nel dataset del ricercatore.",
+      "why": "I due C senza quick fix si risolvono spostando gli stati sulle viste rilasciate di testata e posizione.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "API_HUB",
+      "ref": "DDLS I_SALESDOCUMENT e I_SALESDOCUMENTITEM (sorgente letto sul sistema S4H, 12/12/2026)",
+      "releaseState": "C0 RELEASED; C1 RELEASED; C2 NOT_RELEASED",
+      "successor": "",
+      "says": "I_SalesDocument contiene OverallSDProcessStatus e OverallDeliveryStatus (stati di testata); I_SalesDocumentItem contiene SDProcessStatus e DeliveryStatus (stati di posizione).",
+      "why": "Coprono tutti i campi di VBAK, VBUK e VBUP letti dal report (verificati nei sorgenti delle viste).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "S4TWL - SD Simplified Data Models (nota 2267306 secondo il ricercatore; testo non letto; community https://community.sap.com/t5/enterprise-resource-planning-q-a/what-table-in-s-4-hana-replaced-vbup/qaq-p/12633099)",
+      "releaseState": "n/a",
+      "successor": "stati in VBAK/VBAP, LIKP/LIPS, VBRK",
+      "says": "Gli stati di documento passano nelle tabelle di testata e posizione; VBUK e VBUP esistono ma non sono riempite alla creazione dell'ordine (Learning SAP).",
+      "why": "Spiega perché VBUK e VBUP non sono più la fonte degli stati e perché gli stati si leggono dalle viste rilasciate di testata e posizione.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "releaseState": "n/a",
+      "successor": "Fiori app (RAP), application job",
+      "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori su RAP e application job. Livello B = tecnologie classiche (IDoc, ALV Grid), nota 3578329.",
+      "why": "Dice quale interfaccia sostituisce un report classico con WRITE, ALV o dynpro per arrivare al livello A.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 (https://github.com/abap2UI5/abap2UI5)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Build UI5 Apps Purely in ABAP, senza JavaScript, OData o RAP; licenza MIT; CI su Standard ABAP e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP.",
+      "why": "Alternativa di interfaccia per un report interno piccolo; compatibilità con SAP_BASIS 816 e ramo del frontend Z2UI5 già presente sul sistema non verificati; il livello lo misura l'ATC sul codice dell'app, il framework non lo alza.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abapGit issue 7479 (https://github.com/abapGit/abapGit/issues/7479, 16/12/2025)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+      "why": "Vincolo sull'installazione di abap2UI5 (abapGit non è disponibile su S4H: servizio ICF non attivo).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Testo non letto (me.sap.com non accessibile); blog SAP del 26/08/2025: il check «Usage of APIs» usa la classificazione degli oggetti SAP; nessun finding = A, info = classic API B, warning = C, error = D.",
+      "why": "Regola con cui l'ATC misura il livello di partenza; stato della nota sul sistema non letto.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3578329 (classic API, livello B)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Testo non letto; la guida DSAG la cita per il livello B (tecnologie classiche).",
+      "why": "Giustifica il livello B come ripiego on-premise.",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Valori di stato delle viste rispetto alle tabelle di oggi non letti.",
+    "Se VBUK e VBUP sono riempite sul sistema non è verificato.",
+    "Numero di utenti e uso reale non noti."
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "PROG ZNOVA_SD_ORDER_STATUS, report senza include. Legge VBAK (VBELN, ERDAT, KUNNR; filtro VKORG e ERDAT), VBUK (VBELN, GBSTK, LFSTK) e VBUP (VBELN, POSNR, GBSTA diverso da C) con FOR ALL ENTRIES, calcola le posizioni aperte per ordine e stampa con WRITE gli ordini non completati. Solo lettura.",
+      "lines": 51,
+      "callers": [
+        "where-used statico (SAPNavigate references, 12/12/2026): nessun riferimento esterno, nessun chiamante fuori dai package ZNOVA*",
+        "ZCL_NOVA_USAGE_DRIVER (package ZNOVA_TOOLS, metodo plan(), r.87, passo SD di tipo PROG, parametri P_VKORG: chiamata dinamica, generatore di uso di test, non un segnale d'uso di business)"
+      ]
+    },
+    "uses": [
+      {
+        "object": "TABL VBAK",
+        "kind": "TABL",
+        "how": "SELECT di VBELN, ERDAT, KUNNR per organizzazione commerciale e data di creazione",
+        "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+        "successor": "I_SALESDOCUMENT, rilasciata C0 e C1",
+        "source": "API_STATE sul sistema S4H, 12/12/2026",
+        "note": ""
+      },
+      {
+        "object": "TABL VBUK",
+        "kind": "TABL",
+        "how": "SELECT con FOR ALL ENTRIES di VBELN, GBSTK, LFSTK (stato complessivo di elaborazione e di consegna della testata)",
+        "releaseState": "NOT_RELEASED (C0, C1, C3)",
+        "successor": "nessuno in API_STATE; stati in I_SALESDOCUMENT (OverallSDProcessStatus, OverallDeliveryStatus)",
+        "source": "API_STATE sul sistema S4H e Simplification «SD Simplified Data Models», 12/12/2026",
+        "note": ""
+      },
+      {
+        "object": "TABL VBUP",
+        "kind": "TABL",
+        "how": "SELECT con FOR ALL ENTRIES di VBELN, POSNR, GBSTA per le posizioni non completate",
+        "releaseState": "NOT_RELEASED (C0, C1, C3)",
+        "successor": "nessuno in API_STATE; stato in I_SALESDOCUMENTITEM (SDProcessStatus)",
+        "source": "API_STATE sul sistema S4H e Simplification «SD Simplified Data Models», 12/12/2026",
+        "note": ""
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL VBAK + TABL VBUK (testata e stati)",
+        "to": "una SELECT su I_SALESDOCUMENT con OverallSDProcessStatus e OverallDeliveryStatus",
+        "toKind": "Vista CDS rilasciata",
+        "releaseState": "C0 e C1 RELEASED",
+        "source": "API_STATE sul sistema S4H e sorgente della vista, 12/12/2026",
+        "note": "Gli stati complessivi sono elementi della testata: VBUK non serve più."
+      },
+      {
+        "from": "TABL VBUP",
+        "to": "I_SALESDOCUMENTITEM.SDProcessStatus (conteggio delle posizioni aperte)",
+        "toKind": "Vista CDS rilasciata",
+        "releaseState": "C0 e C1 RELEASED",
+        "source": "API_STATE sul sistema S4H e sorgente della vista, 12/12/2026",
+        "note": "Il conteggio si fa con COUNT sulla vista delle posizioni, senza FOR ALL ENTRIES."
+      }
+    ],
+    "technique": [
+      "Sullo stack: SELECT su I_SALESDOCUMENT con gli stati complessivi e conteggio delle posizioni con SDProcessStatus diverso da C su I_SALESDOCUMENTITEM (association _Item o join), ORDER BY esplicito.",
+      "Interfaccia: lista WRITE e schermata di selezione da sostituire per il livello A (abap2UI5 per un report interno, oppure app RAP)."
+    ],
+    "fieldMap": [
+      {
+        "from": "VBAK-VBELN",
+        "to": "I_SalesDocument.SalesDocument",
+        "type": "tipo non letto",
+        "note": "verificato; riletta dopo la revisione"
+      },
+      {
+        "from": "VBAK-ERDAT",
+        "to": "I_SalesDocument.CreationDate",
+        "type": "data",
+        "note": "verificato; riletta dopo la revisione"
+      },
+      {
+        "from": "VBAK-KUNNR",
+        "to": "I_SalesDocument.SoldToParty",
+        "type": "tipo non letto",
+        "note": "verificato; riletta dopo la revisione"
+      },
+      {
+        "from": "VBAK-VKORG",
+        "to": "I_SalesDocument.SalesOrganization",
+        "type": "tipo non letto",
+        "note": "verificato; riletta dopo la revisione"
+      },
+      {
+        "from": "VBUK-VBELN",
+        "to": "I_SalesDocument.SalesDocument",
+        "type": "tipo non letto",
+        "note": "la testata e lo stato sono nella stessa vista; riletta dopo la revisione"
+      },
+      {
+        "from": "VBUK-GBSTK",
+        "to": "I_SalesDocument.OverallSDProcessStatus",
+        "type": "tipo non letto",
+        "note": "verificato; riletta dopo la revisione"
+      },
+      {
+        "from": "VBUK-LFSTK",
+        "to": "I_SalesDocument.OverallDeliveryStatus",
+        "type": "tipo non letto",
+        "note": "verificato; riletta dopo la revisione"
+      },
+      {
+        "from": "VBUP-VBELN",
+        "to": "I_SalesDocumentItem.SalesDocument",
+        "type": "tipo non letto",
+        "note": "verificato: SalesDocument è la chiave della vista di posizione (vbap.vbeln as SalesDocument, r.238); riletta dopo la revisione"
+      },
+      {
+        "from": "VBUP-POSNR",
+        "to": "I_SalesDocumentItem.SalesDocumentItem",
+        "type": "tipo non letto",
+        "note": "verificato; riletta dopo la revisione"
+      },
+      {
+        "from": "VBUP-GBSTA",
+        "to": "I_SalesDocumentItem.SDProcessStatus",
+        "type": "tipo non letto",
+        "note": "verificato; il codice filtra GBSTA diverso da C; riletta dopo la revisione"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "Segnalato dall'ATC (non applicato: sola lettura)",
+        "solution": "SELECT su I_SALESDOCUMENT al posto di VBAK."
+      },
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "count": 2,
+        "quickFix": "Nessun quick fix",
+        "solution": "Gli stati si leggono dagli elementi di stato di I_SALESDOCUMENT e I_SALESDOCUMENTITEM: spariscono le letture di VBUK e VBUP."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_SD_ORDER_STATUS",
+        "line": "19",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "quickFix": "sì, segnalato dall'ATC (non applicato)",
+        "solution": "SELECT SalesDocument, CreationDate, SoldToParty, OverallSDProcessStatus, OverallDeliveryStatus FROM I_SalesDocument WHERE SalesOrganization = p_vkorg AND CreationDate >= gv_from: unisce testata e stati in una sola lettura."
+      },
+      {
+        "object": "PROG ZNOVA_SD_ORDER_STATUS",
+        "line": "31",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "quickFix": "no",
+        "solution": "Eliminare la SELECT su VBUK con FOR ALL ENTRIES: GBSTK e LFSTK diventano OverallSDProcessStatus e OverallDeliveryStatus della SELECT su I_SalesDocument."
+      },
+      {
+        "object": "PROG ZNOVA_SD_ORDER_STATUS",
+        "line": "38",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "quickFix": "no",
+        "solution": "Sostituire la SELECT su VBUP con un conteggio su I_SalesDocumentItem (SDProcessStatus diverso da C) raggruppato per SalesDocument, oppure con una association dalla testata."
+      }
+    ],
+    "sap": [
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API_STATE, TABL VBAK (S4H, 12/12/2026)",
+        "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+        "successor": "I_SALESDOCUMENT",
+        "says": "VBAK non è rilasciata; il successore indicato è I_SALESDOCUMENT.",
+        "why": "Il C della lettura di VBAK; quick fix ATC segnalato.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API_STATE, TABL VBUK e VBUP (S4H, 12/12/2026)",
+        "releaseState": "NOT_RELEASED (C0, C1, C3)",
+        "successor": "nessuno in API_STATE",
+        "says": "VBUK e VBUP non sono rilasciate e non hanno un successore diretto; non sono nel dataset del ricercatore.",
+        "why": "I due C senza quick fix si risolvono spostando gli stati sulle viste rilasciate di testata e posizione.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "DDLS I_SALESDOCUMENT e I_SALESDOCUMENTITEM (sorgente letto sul sistema S4H, 12/12/2026)",
+        "releaseState": "C0 RELEASED; C1 RELEASED; C2 NOT_RELEASED",
+        "successor": "",
+        "says": "I_SalesDocument contiene OverallSDProcessStatus e OverallDeliveryStatus (stati di testata); I_SalesDocumentItem contiene SDProcessStatus e DeliveryStatus (stati di posizione).",
+        "why": "Coprono tutti i campi di VBAK, VBUK e VBUP letti dal report (verificati nei sorgenti delle viste).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "S4TWL - SD Simplified Data Models (nota 2267306 secondo il ricercatore; testo non letto; community https://community.sap.com/t5/enterprise-resource-planning-q-a/what-table-in-s-4-hana-replaced-vbup/qaq-p/12633099)",
+        "releaseState": "n/a",
+        "successor": "stati in VBAK/VBAP, LIKP/LIPS, VBRK",
+        "says": "Gli stati di documento passano nelle tabelle di testata e posizione; VBUK e VBUP esistono ma non sono riempite alla creazione dell'ordine (Learning SAP).",
+        "why": "Spiega perché VBUK e VBUP non sono più la fonte degli stati e perché gli stati si leggono dalle viste rilasciate di testata e posizione.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "releaseState": "n/a",
+        "successor": "Fiori app (RAP), application job",
+        "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori su RAP e application job. Livello B = tecnologie classiche (IDoc, ALV Grid), nota 3578329.",
+        "why": "Dice quale interfaccia sostituisce un report classico con WRITE, ALV o dynpro per arrivare al livello A.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abap2UI5 (https://github.com/abap2UI5/abap2UI5)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Build UI5 Apps Purely in ABAP, senza JavaScript, OData o RAP; licenza MIT; CI su Standard ABAP e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP.",
+        "why": "Alternativa di interfaccia per un report interno piccolo; compatibilità con SAP_BASIS 816 e ramo del frontend Z2UI5 già presente sul sistema non verificati; il livello lo misura l'ATC sul codice dell'app, il framework non lo alza.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abapGit issue 7479 (https://github.com/abapGit/abapGit/issues/7479, 16/12/2025)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+        "why": "Vincolo sull'installazione di abap2UI5 (abapGit non è disponibile su S4H: servizio ICF non attivo).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Testo non letto (me.sap.com non accessibile); blog SAP del 26/08/2025: il check «Usage of APIs» usa la classificazione degli oggetti SAP; nessun finding = A, info = classic API B, warning = C, error = D.",
+        "why": "Regola con cui l'ATC misura il livello di partenza; stato della nota sul sistema non letto.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3578329 (classic API, livello B)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Testo non letto; la guida DSAG la cita per il livello B (tecnologie classiche).",
+        "why": "Giustifica il livello B come ripiego on-premise.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A: viste rilasciate di testata e posizione e nuova interfaccia",
+        "kind": "ON_STACK",
+        "level": "A",
+        "total": 78,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "I_SalesDocument e I_SalesDocumentItem sono rilasciate (C0 e C1) e contengono OverallSDProcessStatus, OverallDeliveryStatus e SDProcessStatus (verificati): ZNOVA_SD_ORDER_STATUS non avrebbe finding Clean Core, da misurare con l'ATC sul codice nuovo."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Impegno medio (estimate): tre SELECT da riunire in viste rilasciate con conteggio delle posizioni aperte, interfaccia nuova al posto di WRITE, test sui valori di stato."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Rischio basso (estimate): sola lettura e mappa verificata; il rischio è nei valori di stato (semantica uguale a GBSTK, LFSTK, GBSTA: ipotesi) e nel riempimento di VBUK e VBUP di oggi."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Ipotesi: il customer service ottiene la stessa lista degli ordini in corso e, se VBUK e VBUP oggi non sono riempite, anche stati più corretti."
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta)."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Le viste I_SALESDOCUMENT e I_SALESDOCUMENTITEM sono rilasciate (stato C1 RELEASED letto sul sistema, 12/12/2026): contratto stabile negli upgrade, a differenza delle tabelle non rilasciate che il codice legge oggi."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: il costo segue l'impegno medio stimato; nessun dato di costo è stato letto."
+          }
+        },
+        "why": "Le tre SELECT su VBAK, VBUK e VBUP diventano una SELECT su I_SALESDOCUMENT con gli stati complessivi e un conteggio su I_SALESDOCUMENTITEM; la lista WRITE si sostituisce con abap2UI5 o con un'app RAP."
+      },
+      {
+        "option": "Sullo stack, livello B: viste rilasciate e interfaccia classica",
+        "kind": "ON_STACK",
+        "level": "B",
+        "total": 76,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 3,
+            "source": "Livello B ammesso on-premise (guida DSAG, nota 3578329 con testo non letto); la UI classica non è ABAP Cloud (DSAG). Il livello va misurato con l'ATC sul codice nuovo: Z_CLEAN_CORE non ha segnalato WRITE/ALV/dynpro in ZNOVA_SD_ORDER_STATUS (ipotesi che resti B)."
+          },
+          "EFFORT": {
+            "score": 4,
+            "source": "Ipotesi: cambiano solo le istruzioni SELECT di ZNOVA_SD_ORDER_STATUS (quick fix ATC dove segnalato), la UI resta."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Ipotesi: il comportamento visibile di ZNOVA_SD_ORDER_STATUS non cambia; il rischio è nei campi di stato e nella semantica dei valori letti dalle viste."
+          },
+          "BUSINESS": {
+            "score": 5,
+            "source": "Ipotesi: nessun cambio per chi usa ZNOVA_SD_ORDER_STATUS."
+          },
+          "DEPENDENCIES": {
+            "score": 4,
+            "source": "Non richiede una nuova UI né una scelta sull'interfaccia; resta comunque il package di destinazione se si vuole misurare il livello con la language version cloud."
+          },
+          "SUSTAINABILITY": {
+            "score": 3,
+            "source": "La UI classica resta fuori da ABAP Cloud (DSAG): un passaggio futuro ad A richiede ancora il rifacimento della UI di ZNOVA_SD_ORDER_STATUS."
+          },
+          "COST": {
+            "score": 4,
+            "source": "Ipotesi: segue l'impegno ridotto; nessun dato di costo letto."
+          }
+        },
+        "why": "Si sostituiscono solo le letture di VBAK, VBUK e VBUP con le viste rilasciate e si tiene la UI classica di ZNOVA_SD_ORDER_STATUS (ripiego ammesso on-premise). Il livello B richiede solo di sostituire le tre SELECT con le viste rilasciate e di tenere la lista WRITE."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "total": 52,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Ipotesi: un'app su BTP ABAP Environment sarebbe ABAP Cloud; non c'è un requisito che la imponga per ZNOVA_SD_ORDER_STATUS."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: servono progetto su BTP, destinazione verso S/4 ed esposizione dei dati con servizi rilasciati; ZNOVA_SD_ORDER_STATUS legge testata, stati e posizioni locali di S/4 (VBAK, VBUK, VBUP) per il customer service interno."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: un salto di piattaforma per ZNOVA_SD_ORDER_STATUS aggiunge consistenza fra sistemi e autorizzazioni da replicare."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Ipotesi: ZNOVA_SD_ORDER_STATUS oggi gira dentro S/4 e un'app esterna cambia accesso e utenza per chi la usa; nessun requisito di utenti non SAP letto."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Fatto: in questa simulazione non esistono sottoscrizione BTP, destinazione né servizi rilasciati di esposizione dei dati di ZNOVA_SD_ORDER_STATUS."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: i servizi rilasciati sono stabili, ma l'integrazione aggiunge un punto da mantenere ad ogni upgrade."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: piattaforma, connettività e sviluppo separati; nessun dato di costo letto."
+          }
+        },
+        "why": "Estensione separata su SAP BTP (ambiente ABAP o CAP) che rilegge i dati di ZNOVA_SD_ORDER_STATUS da S/4 tramite API rilasciate."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Per ZNOVA_SD_ORDER_STATUS il ricercatore non ha trovato l'ID dell'app standard «Manage Sales Orders» né ha confermato «Sales Order Fulfillment» (non trovata): nessuna app standard con parità verificata sulla lista degli ordini aperti per stato; il ritorno allo standard non si scrive, «non verificato»."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "Non applicabile a ZNOVA_SD_ORDER_STATUS: non è un'estensione di campo, UI o form di un'app standard ma logica di lettura e report; nessun punto di estensione Key User letto per VBAK, VBUK e VBUP."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "ZNOVA_SD_ORDER_STATUS: ZNOVA_SD_ORDER_STATUS legge testata, stati e posizioni locali di S/4 (VBAK, VBUK, VBUP) per il customer service interno. Un'estensione su SAP BTP (ambiente ABAP o CAP su Cloud Foundry o Kyma) richiederebbe servizi rilasciati e una destinazione verso S/4 che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      },
+      {
+        "option": "Ibrido",
+        "why": "Per ZNOVA_SD_ORDER_STATUS non c'è una divisione di responsabilità fra una parte transazionale on-stack e una parte su SAP BTP: la lettura degli stati d'ordine di ZNOVA_SD_ORDER_STATUS e la sua lista non si dividono in una parte on-stack e una su SAP BTP."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Non serve per ZNOVA_SD_ORDER_STATUS: VBAK, VBUK e VBUP hanno il successore rilasciato I_SALESDOCUMENT / I_SALESDOCUMENTITEM (gli stati sono elementi delle viste), quindi non c'è API classica da isolare."
+      },
+      {
+        "option": "Livello B come destinazione",
+        "why": "Ripiego ammesso on-premise (A preferito, B permesso: guida DSAG, nota 3578329 con testo non letto) per ZNOVA_SD_ORDER_STATUS; non è la prima scelta perché i successori rilasciati I_SALESDOCUMENT e I_SALESDOCUMENTITEM permettono il livello A."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZNOVA_SD_ORDER_STATUS: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026 non cita fonte né strumento), una sola versione di setup (KEY2_ADMIN, 2026-11-20), e l'assenza di chiamanti statici è normale per un report lanciato a mano o da job. Il driver di test ZCL_NOVA_USAGE_DRIVER lo richiama dinamicamente (plan(), r.87): il where-used statico non vede quel richiamo. Candidato alla verifica del programma di decommissioning, senza punteggio."
+      }
+    ],
+    "decision": "Interfaccia dei report classici e package ABAP Cloud di destinazione",
+    "gaps": [
+      {
+        "what": "ID del Simplification Item 2025 per VBUK e VBUP",
+        "handling": "Leggere la Simplification List 2025 (PDF non leggibile dal ricercatore) o la nota in SNOTE."
+      }
+    ],
+    "verified": [
+      "Sorgente di ZNOVA_SD_ORDER_STATUS letto per intero dalla copia locale (PROG ZNOVA_SD_ORDER_STATUS, 51 righe lette per intero dalla copia locale).",
+      "ATC con la variante Z_CLEAN_CORE eseguita il 12/12/2026, variante richiesta, esecuzione completa e senza troncamenti: i rilievi riportati sono quelli letti.",
+      "Stato di rilascio delle tabelle e dei successori letto sul sistema S4H (contratti C0, C1, C3 dove presenti) il 12/12/2026.",
+      "Elementi OverallSDProcessStatus e OverallDeliveryStatus di I_SalesDocument e SDProcessStatus e DeliveryStatus di I_SalesDocumentItem trovati nei sorgenti delle viste."
+    ],
+    "notVerified": [
+      {
+        "what": "Dati d'uso reali di ZNOVA_SD_ORDER_STATUS (utenti, frequenza)",
+        "how": "Leggere gli snapshot di SUSG o SCMON quando Basis li consegna; oggi non sono attivi."
+      },
+      {
+        "what": "Chiamanti esterni e dinamici oltre al driver di test",
+        "how": "Controllo dei job (SM37) e delle autorizzazioni di esecuzione presso il responsabile del processo."
+      },
+      {
+        "what": "Stato della nota SAP 3627152 sul sistema e corrispondenza della release del dataset con S4CORE 109",
+        "how": "Leggere la nota in SNOTE sul sistema e il Cloudification Repository della release esatta."
+      },
+      {
+        "what": "Corrispondenza dei valori di stato delle viste con quelli di VBUK e VBUP (per esempio C = completato)",
+        "how": "Leggere i domini e provare la SELECT sul sistema di sviluppo con ordini di test."
+      },
+      {
+        "what": "Se VBUK e VBUP sono riempite sul sistema",
+        "how": "Verificare con una SELECT di prova su ordini recenti in sviluppo (Learning SAP dice che non sono riempite alla creazione ordine)."
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Stato di rilascio VBAK, VBUK e VBUP e successori (API_STATE sul sistema S4H)",
+        "ref": "Cloudification Repository / API_STATE, VBAK, VBUK e VBUP",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "RESEARCH",
+        "title": "Ricerca su documentazione SAP",
+        "ref": "Simplification List, SAP Help, community, DSAG ABAP Guide (vedi riferimenti SAP della scheda)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "SOURCE",
+        "title": "Sorgente di ZNOVA_SD_ORDER_STATUS",
+        "ref": "Copia locale del sorgente letto il 12/12/2026",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "ATC",
+        "title": "ATC Z_CLEAN_CORE su ZNOVA_SD_ORDER_STATUS",
+        "ref": "Esecuzione ATC del 12/12/2026",
+        "date": "2026-12-12"
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Una classe dati ZCL_NOVA_SD_ORDSTA_DATA legge testata, stati complessivi e posizioni aperte con una SELECT sola su I_SalesDocument e I_SalesDocumentItem; una app abap2UI5 ZCL_NOVA_SD_ORDSTA_APP sostituisce schermata di selezione e lista WRITE; parallelo e dismissione.",
+    "package": {
+      "name": "ZNOVA_SD_CLOUD (nome da decidere)",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "ui": {
+      "today": "Schermata di selezione (organizzazione commerciale, giorni) e lista WRITE",
+      "technology": "ABAP2UI5",
+      "why": "Cruscotto interno di sola lettura per il customer service: una tabella con due parametri; WRITE e schermata di selezione non sono rilasciati per ABAP Cloud.",
+      "decision": "D-CLASSIC-REPORT-UI (aperta: abap2UI5 per i report piccoli e interni)"
+    },
+    "order": "Dopo D-ABAP-CLOUD-TARGET e D-CLASSIC-REPORT-UI; passi 1 e 2 nello stesso trasporto, passo 3 dopo l'accettazione.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET",
+      "D-CLASSIC-REPORT-UI"
+    ],
+    "prerequisites": [
+      "Package ZNOVA_SD_CLOUD (nome da decidere) con language version ABAP for Cloud Development approvato",
+      "Framework abap2UI5 installato in produzione dal Basis, ramo compatibile con SAP_BASIS 816 (attività preliminare una tantum per sistema, fuori dalle unità)"
+    ],
+    "steps": [
+      {
+        "title": "Una SELECT su I_SalesDocument con conteggio delle posizioni aperte da I_SalesDocumentItem al posto di VBAK, VBUK e VBUP",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_STATUS"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_ORDSTA_DATA",
+            "what": "Classe finale nel package cloud con il metodo get_open_orders, che restituisce gli ordini non completati con stati e numero di posizioni aperte, e la sua parte di test locale con CL_CDS_TEST_ENVIRONMENT."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_ORDER_STATUS",
+            "block": "START-OF-SELECTION",
+            "lines": "16-42"
+          }
+        ],
+        "technique": "LEFT OUTER JOIN di I_SalesDocument con I_SalesDocumentItem (posizioni con SDProcessStatus diverso da C nella condizione ON), COUNT sull'elemento di posizione e GROUP BY: spariscono le due SELECT con FOR ALL ENTRIES e il REDUCE nel ciclo.",
+        "before": {
+          "object": "PROG ZNOVA_SD_ORDER_STATUS",
+          "lines": "16-42",
+          "code": "  gv_from = sy-datum - p_days.\r\n\r\n  SELECT vbeln, erdat, kunnr\r\n    FROM vbak\r\n    WHERE vkorg = @p_vkorg\r\n      AND erdat >= @gv_from\r\n    INTO TABLE @DATA(lt_orders).\r\n\r\n  IF lt_orders IS INITIAL.\r\n    WRITE / 'No orders found'.\r\n    RETURN.\r\n  ENDIF.\r\n\r\n* overall processing and delivery status of the header\r\n  SELECT vbeln, gbstk, lfstk\r\n    FROM vbuk\r\n    FOR ALL ENTRIES IN @lt_orders\r\n    WHERE vbeln = @lt_orders-vbeln\r\n    INTO TABLE @DATA(lt_status).\r\n\r\n* item status, to count open items\r\n  SELECT vbeln, posnr, gbsta\r\n    FROM vbup\r\n    FOR ALL ENTRIES IN @lt_orders\r\n    WHERE vbeln = @lt_orders-vbeln\r\n      AND gbsta <> 'C'\r\n    INTO TABLE @DATA(lt_items).\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_ORDSTA_DATA",
+          "code": "CLASS zcl_nova_sd_ordsta_data DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES: BEGIN OF ty_order,\n             sales_document          TYPE i_salesdocument-salesdocument,\n             creation_date           TYPE i_salesdocument-creationdate,\n             sold_to_party           TYPE i_salesdocument-soldtoparty,\n             overall_process_status  TYPE i_salesdocument-overallsdprocessstatus,\n             overall_delivery_status TYPE i_salesdocument-overalldeliverystatus,\n             open_items              TYPE i,\n           END OF ty_order,\n           tt_order TYPE STANDARD TABLE OF ty_order WITH EMPTY KEY.\n    METHODS get_open_orders\n      IMPORTING iv_sales_org     TYPE i_salesdocument-salesorganization\n                iv_days          TYPE i DEFAULT 30\n      RETURNING VALUE(rt_orders) TYPE tt_order.\nENDCLASS.\n\nCLASS zcl_nova_sd_ordsta_data IMPLEMENTATION.\n  METHOD get_open_orders.\n    DATA(lv_from) = cl_abap_context_info=>get_system_date( ) - iv_days.\n    SELECT FROM i_salesdocument AS doc\n      LEFT OUTER JOIN i_salesdocumentitem AS itm\n        ON itm~salesdocument = doc~salesdocument\n       AND itm~sdprocessstatus <> 'C'\n      FIELDS doc~salesdocument, doc~creationdate, doc~soldtoparty,\n             doc~overallsdprocessstatus, doc~overalldeliverystatus,\n             COUNT( itm~salesdocumentitem ) AS open_items\n      WHERE doc~salesorganization = @iv_sales_org\n        AND doc~creationdate >= @lv_from\n        AND doc~overallsdprocessstatus <> 'C'\n      GROUP BY doc~salesdocument, doc~creationdate, doc~soldtoparty,\n               doc~overallsdprocessstatus, doc~overalldeliverystatus\n      ORDER BY doc~salesdocument\n      INTO TABLE @rt_orders.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "VBAK-VBELN",
+            "to": "I_SalesDocument.SalesDocument",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "verificato"
+          },
+          {
+            "from": "VBAK-ERDAT",
+            "to": "I_SalesDocument.CreationDate",
+            "type": "DATS 8 → DATS 8",
+            "note": "filtro e colonna, verificato"
+          },
+          {
+            "from": "VBAK-KUNNR",
+            "to": "I_SalesDocument.SoldToParty",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "verificato"
+          },
+          {
+            "from": "VBAK-VKORG",
+            "to": "I_SalesDocument.SalesOrganization",
+            "type": "CHAR 4 → CHAR 4",
+            "note": "filtro, verificato"
+          },
+          {
+            "from": "VBUK-VBELN",
+            "to": "I_SalesDocument.SalesDocument",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "testata e stati nella stessa vista: la lettura di VBUK sparisce"
+          },
+          {
+            "from": "VBUK-GBSTK",
+            "to": "I_SalesDocument.OverallSDProcessStatus",
+            "type": "CHAR 1 → CHAR 1",
+            "note": "verificato; il filtro diverso da C passa nella WHERE della SELECT"
+          },
+          {
+            "from": "VBUK-LFSTK",
+            "to": "I_SalesDocument.OverallDeliveryStatus",
+            "type": "CHAR 1 → CHAR 1",
+            "note": "verificato"
+          },
+          {
+            "from": "VBUP-VBELN",
+            "to": "I_SalesDocumentItem.SalesDocument",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "chiave della vista di posizione, letta nel sorgente (vbap.vbeln as SalesDocument)"
+          },
+          {
+            "from": "VBUP-POSNR",
+            "to": "I_SalesDocumentItem.SalesDocumentItem",
+            "type": "NUMC 6 → NUMC 6",
+            "note": "verificato; è l'elemento contato"
+          },
+          {
+            "from": "VBUP-GBSTA",
+            "to": "I_SalesDocumentItem.SDProcessStatus",
+            "type": "CHAR 1 → CHAR 1",
+            "note": "verificato (vbap.gbsta as SDProcessStatus); il filtro diverso da C entra nella condizione ON"
+          }
+        ],
+        "authorization": "Il report di oggi non fa AUTHORITY-CHECK; la vista rilasciata ha il proprio controllo di accesso CDS (authorizationCheck #CHECK nel sorgente letto): chi non ha le autorizzazioni di vendita vedrà meno righe di oggi.",
+        "performance": "Una SELECT aggregata sul database al posto di tre SELECT con due FOR ALL ENTRIES e di un ciclo con REDUCE per ordine; il carico passa all'HANA.",
+        "callers": [
+          {
+            "caller": "PROG ZNOVA_SD_ORDER_STATUS",
+            "where": "START-OF-SELECTION, r.16-42",
+            "change": "Il report non chiama la classe: viene sostituito dall'app del passo 2 e poi dismesso."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "ordine con stato aperto e due posizioni non completate",
+            "input": "un ordine con stato globale A, una posizione C e due posizioni A e B",
+            "expected": "una riga con le due posizioni aperte e gli stati complessivi dell'ordine",
+            "compare": "stesso ordine nel vecchio report: numero di posizioni aperte e stati devono coincidere"
+          },
+          {
+            "case": "ordine completato",
+            "input": "un ordine con stato globale C nell'intervallo di giorni",
+            "expected": "nessuna riga per quell'ordine",
+            "compare": "il vecchio report salta gli ordini con GBSTK uguale a C: stesso risultato"
+          },
+          {
+            "case": "ordine senza posizioni aperte",
+            "input": "un ordine con stato globale B e tutte le posizioni C",
+            "expected": "riga con zero posizioni aperte",
+            "compare": "il vecchio report stampa zero: confrontare la colonna"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe; test unitari verdi con test double delle due viste.",
+        "effortPd": [
+          0.5,
+          1
+        ],
+        "effortWhy": "Tre SELECT e un ciclo di 27 righe diventano una SELECT di 15 righe con join e COUNT, mappa di 10 campi letta nei sorgenti delle viste, un test double con tre casi sugli stati.",
+        "risks": [
+          "Se VBUK e VBUP non sono riempite sul sistema, la lettura di oggi dà risultati diversi dal nuovo: il confronto del test lo mostra.",
+          "Il filtro su stato globale diverso da C ora è nella SELECT: gli ordini senza riga in VBUK, che il report saltava, ora seguono lo stato della vista."
+        ],
+        "n": 1
+      },
+      {
+        "title": "App abap2UI5 con due parametri al posto di schermata di selezione e lista WRITE",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_STATUS"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_ORDSTA_APP",
+            "what": "App abap2UI5 con organizzazione commerciale e numero di giorni, una tabella degli ordini aperti e un messaggio quando non ce ne sono."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_ORDER_STATUS",
+            "block": "LOOP con WRITE",
+            "lines": "44-52"
+          }
+        ],
+        "technique": "Classe che implementa z2ui5_if_app: PARAMETERS p_vkorg e p_days diventano due campi, WRITE una tabella UI5, il messaggio No orders found un testo della pagina.",
+        "before": {
+          "object": "PROG ZNOVA_SD_ORDER_STATUS",
+          "lines": "44-52",
+          "code": "  LOOP AT lt_orders INTO DATA(ls_order).\r\n    READ TABLE lt_status INTO DATA(ls_status) WITH KEY vbeln = ls_order-vbeln.\r\n    IF sy-subrc <> 0 OR ls_status-gbstk = 'C'.\r\n      CONTINUE.\r\n    ENDIF.\r\n    DATA(lv_open) = REDUCE i( INIT n = 0 FOR item IN lt_items WHERE ( vbeln = ls_order-vbeln ) NEXT n = n + 1 ).\r\n    WRITE: / ls_order-vbeln, ls_order-erdat, ls_order-kunnr,\r\n             ls_status-gbstk, ls_status-lfstk, lv_open.\r\n  ENDLOOP."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_ORDSTA_APP",
+          "code": "CLASS zcl_nova_sd_ordsta_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_sales_org TYPE i_salesdocument-salesorganization VALUE '1000'.\n    DATA mv_days      TYPE i VALUE 30.\n    DATA mv_msg       TYPE string.\n    DATA mt_orders    TYPE zcl_nova_sd_ordsta_data=>tt_order.\n  PRIVATE SECTION.\n    METHODS build_view IMPORTING client TYPE REF TO z2ui5_if_client.\nENDCLASS.\n\nCLASS zcl_nova_sd_ordsta_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      build_view( client ).\n      RETURN.\n    ENDIF.\n    CASE client->get( )-event.\n      WHEN 'GO'.\n        IF mv_sales_org IS INITIAL.\n          mv_msg = 'Organizzazione commerciale obbligatoria'.\n          client->view_model_update( ).\n          RETURN.\n        ENDIF.\n        mt_orders = NEW zcl_nova_sd_ordsta_data( )->get_open_orders(\n          iv_sales_org = mv_sales_org\n          iv_days      = mv_days ).\n        CLEAR mv_msg.\n        IF mt_orders IS INITIAL.\n          mv_msg = 'Nessun ordine trovato'.\n        ENDIF.\n        client->view_model_update( ).\n      WHEN 'BACK'.\n        client->nav_app_leave( ).\n    ENDCASE.\n  ENDMETHOD.\n\n  METHOD build_view.\n    DATA(lo_page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Ordini aperti per stato' ).\n    lo_page->input( value = client->_bind_edit( mv_sales_org ) ).\n    lo_page->input( value = client->_bind_edit( mv_days ) ).\n    lo_page->button( text = 'Esegui' press = client->_event( 'GO' ) ).\n    lo_page->text( text = client->_bind( mv_msg ) ).\n    DATA(lo_table) = lo_page->table( items = client->_bind( mt_orders ) ).\n    lo_table->columns( )->column( )->text( 'Ordine' )->get_parent( )->column( )->text( 'Creato il' )->get_parent( )->column( )->text( 'Cliente' )->get_parent( )->column( )->text( 'Stato globale' )->get_parent( )->column( )->text( 'Stato consegna' )->get_parent( )->column( )->text( 'Posizioni aperte' ).\n    lo_table->items( )->column_list_item( )->cells(\n      )->text( '{SALES_DOCUMENT}' )->text( '{CREATION_DATE}' )->text( '{SOLD_TO_PARTY}'\n      )->text( '{OVERALL_PROCESS_STATUS}' )->text( '{OVERALL_DELIVERY_STATUS}' )->text( '{OPEN_ITEMS}' ).\n    client->view_display( lo_page->stringify( ) ).\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "P_VKORG",
+            "to": "ZCL_NOVA_SD_ORDSTA_APP.mv_sales_org",
+            "type": "VKORG CHAR 4 → CHAR 4",
+            "note": "campo obbligatorio oggi con default 1000: la app rifiuta il campo vuoto"
+          },
+          {
+            "from": "P_DAYS",
+            "to": "ZCL_NOVA_SD_ORDSTA_APP.mv_days",
+            "type": "INT4 → INT4",
+            "note": "default 30 come oggi"
+          },
+          {
+            "from": "LS_STATUS-GBSTK, LS_STATUS-LFSTK",
+            "to": "ty_order-overall_process_status, ty_order-overall_delivery_status",
+            "type": "CHAR 1 → CHAR 1",
+            "note": "colonne di stato della tabella"
+          }
+        ],
+        "authorization": "Nessun controllo aggiuntivo oltre a quello CDS delle viste; accesso alla app regolato dal Basis (non letto).",
+        "performance": "Una chiamata alla classe dati per ogni pressione di Esegui.",
+        "ui": "Tabella UI5 a sei colonne con due campi di selezione al posto della lista WRITE.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.87, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "esecuzione con i parametri di default",
+            "input": "organizzazione 1000 e trenta giorni",
+            "expected": "stessi ordini e stesso numero di posizioni aperte del vecchio report, con il messaggio vuoto",
+            "compare": "esportare lista WRITE e tabella della app e confrontare ordine per ordine"
+          },
+          {
+            "case": "nessun ordine nel periodo",
+            "input": "organizzazione senza ordini negli ultimi trenta giorni",
+            "expected": "tabella vuota e messaggio Nessun ordine trovato",
+            "compare": "il vecchio report stampa No orders found: stesso caso"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe app; prova manuale dei due casi.",
+        "effortPd": [
+          1.5,
+          2.5
+        ],
+        "effortWhy": "Una classe app di circa 50 righe con due campi, un evento e una tabella a sei colonne; il margine alto copre la firma della libreria del ramo installato.",
+        "risks": [
+          "La firma della libreria abap2UI5 del ramo installato può differire da quella scritta qui.",
+          "Il campo obbligatorio del vecchio report va ricreato nella app."
+        ],
+        "n": 2
+      },
+      {
+        "title": "Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_ORDER_STATUS",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_STATUS",
+          "CLAS ZCL_NOVA_SD_ORDSTA_APP"
+        ],
+        "change": "Sul sistema di test si lanciano insieme il vecchio report ZNOVA_SD_ORDER_STATUS e la nuova app ZCL_NOVA_SD_ORDSTA_APP con gli stessi parametri, si confrontano i risultati riga per riga, il responsabile di processo firma l'accettazione, poi il vecchio report esce dal trasporto e si segnala al programma di decommissioning.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.87, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "effortPd": [
+          0.5,
+          1
+        ],
+        "effortWhy": "Un confronto di ordini e posizioni aperte su un periodo di prova e la firma del customer service.",
+        "n": 3
+      }
+    ],
+    "tests": [
+      "Test unitari della classe dati con CL_CDS_TEST_ENVIRONMENT su I_SalesDocument e I_SalesDocumentItem (i tre casi del passo 1).",
+      "Confronto di ordini e posizioni aperte fra vecchio report e app su un periodo del sistema di test."
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a zero rilievi sulle classi nuove",
+      "Sintassi in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "Ordini e numero di posizioni aperte della app coincidono con il vecchio report"
+    ],
+    "risks": [
+      {
+        "what": "Gli stati delle viste differiscono da quelli di VBUK e VBUP sul sistema reale",
+        "mitigation": "Il confronto del passo di parallelo parte da un periodo con ordini in tutti gli stati."
+      },
+      {
+        "what": "Il package ABAP Cloud non viene approvato",
+        "mitigation": "Ripiego al livello B: restano le viste rilasciate e la lista WRITE nel report."
+      }
+    ],
+    "openPoints": [
+      "Valori degli stati nelle viste rispetto a VBUK e VBUP non letti: da confermare con dati del sistema di test.",
+      "Non verificato se VBUK e VBUP sono riempite sul sistema: da controllare per capire se la lettura di oggi è affidabile.",
+      "I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.",
+      "La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare.",
+      "Utenti e uso reale non noti."
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Cloudification Repository / API_STATE, I_SALESDOCUMENT e I_SALESDOCUMENTITEM, sistema S4H 12/12/2026"
+      },
+      {
+        "kind": "API_HUB",
+        "ref": "Sorgenti DDLS I_SALESDOCUMENT e I_SALESDOCUMENTITEM letti sul sistema S4H 12/12/2026"
+      },
+      {
+        "kind": "SIMPLIFICATION_ITEM",
+        "ref": "S4TWL - SD Simplified Data Models (testo non letto)"
+      }
+    ],
+    "effortLowPd": 2.5,
+    "effortHighPd": 4.5,
+    "effortWhy": "Report di 51 righe con tre SELECT (due FOR ALL ENTRIES) e un ciclo che conta le posizioni aperte: diventano una SELECT con LEFT OUTER JOIN e COUNT; una classe dati e una app abap2UI5, test double con tre casi sugli stati."
+  },
+  "review": {
+    "answer": "confermato",
+    "levelAfter": "A",
+    "route": "adeguamento sullo stack a livello A",
+    "date": "12/12/2026",
+    "reason": "Gli stati di VBAK, VBUK e VBUP si leggono dalla testata I_SalesDocument e dalla posizione I_SalesDocumentItem (gli stati stanno nelle tabelle di testata e di posizione): la mappa dei dieci campi è verificata.",
+    "toVerify": "",
+    "planVerdict": "piano corretto"
+  }
+}

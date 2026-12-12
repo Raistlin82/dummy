@@ -256,6 +256,46 @@ It is read-only, adds no decision and reuses the decisions above per unit (`chai
   `conflicts`, never import it as a result.
 - A proposal is not an approval. An approved proposal enters a wave and is decided there with the decisions above.
 
+## Assessment target
+
+A Clean Core assessment (`discover` and `estimate`, read-only) proposes for every logical unit a target A or B,
+never C or D, except retirement:
+
+- **Primary target.** A where it is reachable (released successor, rewrite to RAP or an application job, EML on a released
+  business object, side-by-side), else B (classic API, isolated wrapper). Record the effort range, the risk and the
+  declared confidence with it; a high effort is said, it does not lower the target.
+- **Doubt is `to_confirm`, never a lower level.** Missing evidence, an unverified field coverage, a sensitive area or a
+  `research_required` refusal of the decision matrix leave the unit at its primary target A or B with
+  `targetStatus: "to_confirm"`, the open point and what verifies it. The trade-off is decided later, in `plan` mode or in
+  the approval of the units of the program; `estimate` never answers it with a C or D target.
+- **Read the fields first.** Before marking `to_confirm`, read the fields of the candidate released views and business
+  objects (`SAPRead` of the DDLS and of the BDEF on the system, or the field list on the SAP Business Accelerator Hub) and
+  record the field map from the table to the successor (for example KNUMV, KPOSN, KSCHL, KBETR, KWERT). `to_confirm` only
+  for a real gap, naming the missing field.
+- **D that writes SAP data.** The primary target is the released write (EML on the released business object, for example
+  I_JournalEntryTP or I_SalesOrderTP, at A; a BAPI at B), with high effort and risk and the coverage as an assumption.
+- **Retirement.** Without usage data a retirement candidate is a *signal of no use* with its proofs (versions, callers,
+  syntax check, Simplification Item), never a proven retirement; retired code has no target level.
+- **Read-only and economical.** The assessment makes no SAPTransport call, neither read nor write; it reads object
+  versions on a sample per package, not object by object; it reuses the local source mirror and the perimeter reads
+  instead of reading them again; ATC/dataset disagreements follow `sap-clean-core-atc` (recorded as `conflict`).
+
+## Inherited assessment
+
+When the refactoring starts from a Clean Core assessment already made (Nova copies its dossier into `docs/analysis/`: the
+outcome of the logical units with the chosen option, the unit cards, the diagrams and the ATC solutions of the finding
+groups), `plan` and `apply` start from it and never redo its research:
+
+- **A fact of the assessment with its source is a fact.** Levels, findings, touchpoints, released successors, field maps,
+  usage and the chosen option enter `unit-facts.json` with `source: "analysis:<path in docs/analysis/>"`; the resolver
+  takes them as evidence, and they never become `research_required` again because this run did not read them itself.
+- **Only what the assessment left open is researched.** A unit or a point with `targetStatus: "to_confirm"` keeps its open
+  point and what verifies it; that, and only that, is read again on the system before the plan decides.
+- **A fact that changed on the system wins, and is said.** When a live read contradicts the assessment (an object changed
+  after it, a successor no longer released), record the conflict with both sources; never silently keep the older fact.
+- **The unit dossier is updated, never rewritten.** `apply` adds what it changed and verified to the unit's dossier from
+  the assessment.
+
 ## Confidence policy
 
 | Change | Confidence | Automation |
@@ -278,7 +318,9 @@ It is read-only, adds no decision and reuses the decisions above per unit (`chai
 
 ## Refusal rules
 
-Stop or return `research_required` when the landscape is unknown, the business owner or parity
+In `estimate` mode for an assessment a refusal below is recorded on the unit as `to_confirm` at its primary target
+A or B (see [Assessment target](#assessment-target)), never as a C or D target. Otherwise, stop or return
+`research_required` when the landscape is unknown, the business owner or parity
 decision is missing, a target capability is unavailable, a released successor is unproven, BTP
 ownership/boundary/runtime evidence is incomplete, a wrapper cannot be isolated, a DDIC change has
 an unproven database impact, an upgrade re-assessment runs on a system not proven to be at the target

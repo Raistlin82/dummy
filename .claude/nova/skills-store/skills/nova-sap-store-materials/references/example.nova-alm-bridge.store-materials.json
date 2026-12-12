@@ -1,0 +1,1122 @@
+{
+  "$schema": "store-materials.schema.json",
+  "schemaVersion": 1,
+  "product": {
+    "name": "Nova ALM Bridge",
+    "slug": "nova-alm-bridge",
+    "vendor": "Key2",
+    "vendorLegal": "Key to Business S.r.l.",
+    "tagline": "People beyond AI",
+    "documentVersion": "1.0",
+    "date": "2026-10-28"
+  },
+  "contacts": {
+    "email": "management.sap@key2.it",
+    "website": "www.key2.it"
+  },
+  "output": {
+    "dir": "pdf",
+    "preview": "../../.store-materials/preview"
+  },
+  "sapSolutions": [
+    {
+      "name": "SAP Cloud ALM",
+      "role": "Integration & Exception Monitoring and Health Monitoring are where the operator works (steps 9 to 14). Records arrive through Cloud ALM’s documented inbound APIs, authorised by the customer’s Cloud ALM service key."
+    },
+    {
+      "name": "SAP BTP",
+      "qualifier": "customer subaccount",
+      "role": "Runs the Data Plane on Cloud Foundry or Kyma (steps 7, 8). The **Destination service** holds every credential: Cloud ALM, Boomi, MuleSoft (steps 2, 3)."
+    },
+    {
+      "name": "SAP BTP",
+      "qualifier": "Key2",
+      "role": "Runs the Control Plane, a CAP multitenant application the customer subscribes to; users reach it from their SAP launchpad (step 1)."
+    },
+    {
+      "name": "SAP S/4HANA",
+      "role": "The sender or receiver of the monitored interfaces, named in the landscape (step 2) and shown on every message (step 12). Nova ALM Bridge does not connect to S/4HANA and changes nothing in it."
+    },
+    {
+      "name": "Not required",
+      "notRequired": true,
+      "role": "SAP Integration Suite, SAP Event Mesh and SAP Advanced Event Mesh. Business traffic is not proxied."
+    }
+  ],
+  "walkthrough": {
+    "file": "Nova-ALM-Bridge-solution-walkthrough.pdf",
+    "screenshots": "screenshots",
+    "anchorWidth": 2000,
+    "markerPlacement": "left-of-anchor",
+    "markerCheck": "strict",
+    "maxImageWidth": 1600,
+    "parts": {
+      "B": "Configure",
+      "C": "Monitor in SAP Cloud ALM"
+    },
+    "cover": {
+      "kicker": "Nova ALM Bridge · by Key2",
+      "title": "Solution walkthrough:\nfrom configuration to monitoring in SAP Cloud ALM",
+      "lead": "How a customer connects their MuleSoft and Boomi interfaces to SAP Cloud ALM with Nova ALM Bridge, step by step, as their administrator and their operators see it.",
+      "imagesNote": "**What the screenshots are.** Steps 1 to 8 are the Nova ALM Bridge configuration app, rendered from the application itself with a fictional demonstration landscape (*Order to cash - Europe*). Steps 9 to 14 were captured on 28 October 2026 in Key2’s own SAP Cloud ALM tenant. The records there were produced by the product’s own mapping and delivery code, sent through an SAP BTP destination exactly as a customer’s Data Plane sends them, from a demonstration day of executions, so that no customer data appears. Document numbers carry the prefix `DEMO-`. In the Cloud ALM screenshots the user icon, the notification icons, one tooltip and an unused URL field were blanked; nothing was added."
+    },
+    "solution": {
+      "title": "What runs where, and which SAP solutions it works with",
+      "diagram": "../architecture/nova-alm-bridge-L0.png",
+      "caption": "The **Control Plane** is Key2’s multitenant SaaS on SAP BTP: the configuration app of steps 1 to 8. The **Data Plane** runs in the customer’s own SAP BTP subaccount, reads the integration platforms and writes to SAP Cloud ALM. Monitoring data goes from the customer’s subaccount straight to SAP Cloud ALM, without passing through Key2."
+    },
+    "setup": {
+      "title": "The scenario, and the one-time setup the screenshots start from",
+      "columns": [
+        [
+          {
+            "h": "Order to cash - Europe"
+          },
+          {
+            "p": "A web shop sends sales orders to SAP S/4HANA through **MuleSoft**; SAP S/4HANA sends delivery notifications to the warehouse and invoices back to the web shop through **Boomi**. One order therefore crosses both platforms, and the operator wants one place to see it: SAP Cloud ALM, which already shows their SAP integrations."
+          },
+          {
+            "table": {
+              "columns": [
+                "Interface",
+                "Platform",
+                "From → to"
+              ],
+              "rows": [
+                [
+                  "Sales order creation",
+                  "MuleSoft",
+                  "Web shop Europe → SAP S/4HANA"
+                ],
+                [
+                  "Outbound delivery notification",
+                  "Boomi",
+                  "SAP S/4HANA → Warehouse management"
+                ],
+                [
+                  "Customer invoice",
+                  "Boomi",
+                  "SAP S/4HANA → Web shop Europe"
+                ]
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "h": "Done once, before the configuration"
+          },
+          {
+            "steps": [
+              "The customer **subscribes** to Nova ALM Bridge in their SAP BTP subaccount and assigns the administrator role.",
+              "In **SAP Cloud ALM** they create a service per source (MuleSoft, Boomi) and one for the runtime in Landscape Management, and switch on data collection.",
+              "In their subaccount they create **destinations**: one to the SAP Cloud ALM API with OAuth2 client credentials, one per platform. The secrets are entered there, in the SAP BTP cockpit, and nowhere else.",
+              "They **deploy the Data Plane** (an MTA on Cloud Foundry, or a Helm chart on Kyma); it registers itself with the Control Plane."
+            ]
+          },
+          {
+            "small": "Each step is in the product documentation: the Cloud ALM onboarding and the Data Plane deployment runbooks."
+          }
+        ]
+      ]
+    },
+    "steps": [
+      {
+        "part": "B",
+        "title": "Open the configuration app and choose a landscape",
+        "image": "01-landscapes-list.png",
+        "size": [
+          2000,
+          688
+        ],
+        "intro": "The customer administrator opens **Nova ALM Bridge Configuration** from their SAP launchpad. A landscape groups the systems, interfaces and source adapters of one business process in one environment.",
+        "markers": [
+          [
+            608,
+            25,
+            "The app runs in the customer’s SAP launchpad shell."
+          ],
+          [
+            1486,
+            173,
+            "Landscapes are kept per **environment** (TEST, PROD), so a test interface reports only into the test view."
+          ],
+          [
+            1565,
+            302,
+            "**Create** starts a new landscape; nothing is created in any SAP or vendor system by doing so."
+          ],
+          [
+            40,
+            577,
+            "The landscape used throughout this walkthrough: **Order to cash - Europe**, PROD."
+          ]
+        ]
+      },
+      {
+        "part": "B",
+        "title": "Describe the landscape: SAP Cloud ALM target, systems, interfaces",
+        "image": "02-landscape-object.png",
+        "size": [
+          2000,
+          1125
+        ],
+        "intro": "The landscape says where monitoring goes and what is monitored. It holds references and business descriptions only: no credential and no business payload is stored here.",
+        "markers": [
+          [
+            24,
+            192,
+            "Tabs for the landscape’s **systems**, **interfaces**, **adapter instances** and **runtimes**."
+          ],
+          [
+            372,
+            463,
+            "**Default SAP Cloud ALM target**: `destination:calm-prod`, the name of a destination in the customer’s own SAP BTP subaccount. The Cloud ALM client secret lives in that destination, not in this app."
+          ],
+          [
+            710,
+            347,
+            "The SAP Cloud ALM consumer: **Integration Monitoring**."
+          ],
+          [
+            699,
+            434,
+            "The SAP Cloud ALM service that receives the Data Plane’s own health, and how often it is sent (300 s)."
+          ],
+          [
+            24,
+            732,
+            "The business systems, among them **SAP S/4HANA** (`S4H-100`), the sender or receiver of the monitored interfaces. Nova ALM Bridge does not connect to S/4HANA; it names it so Cloud ALM can show who sent what to whom."
+          ],
+          [
+            24,
+            878,
+            "The four interfaces of the process, each with sender, receiver and business object."
+          ],
+          [
+            1672,
+            122,
+            "**Publish configuration** turns the landscape into a new, numbered configuration version for the Data Plane (step 6)."
+          ]
+        ]
+      },
+      {
+        "part": "B",
+        "title": "Connect a source: the Boomi adapter instance",
+        "image": "06-adapter-object.png",
+        "size": [
+          2000,
+          1125
+        ],
+        "intro": "An adapter instance is one integration platform tenant the Data Plane reads from. Here, a Boomi AtomSphere account; the MuleSoft Anypoint instance is configured the same way.",
+        "markers": [
+          [
+            373,
+            370,
+            "The **adapter type** (Boomi) and the runtime that runs it, here on SAP BTP Cloud Foundry."
+          ],
+          [
+            60,
+            586,
+            "**Collection mode PULL**: the Data Plane reads execution records from Boomi’s documented API, with an overlap window so a restart misses nothing. It stays outside the business traffic."
+          ],
+          [
+            60,
+            822,
+            "**Credential reference**: `destination:boomi-atomsphere-prod`, again a destination in the customer’s subaccount. The Boomi token stays there."
+          ],
+          [
+            60,
+            907,
+            "The **endpoint reference**, resolved the same way."
+          ],
+          [
+            470,
+            245,
+            "Further tabs: the SAP Cloud ALM service this source reports to, self-observability, and defaults inherited by every interface of the source."
+          ]
+        ]
+      },
+      {
+        "part": "B",
+        "title": "Give an interface its business meaning",
+        "image": "05-interface-object.png",
+        "size": [
+          2000,
+          1125
+        ],
+        "intro": "This is where the customer configures business semantics, not telemetry mappings. What is entered here is what an operator will later read, and search for, in SAP Cloud ALM (steps 10 to 12).",
+        "markers": [
+          [
+            373,
+            374,
+            "**Sender** Web shop Europe and **receiver** SAP S/4HANA."
+          ],
+          [
+            688,
+            374,
+            "The **business object**: a SalesOrder."
+          ],
+          [
+            677,
+            450,
+            "The source that carries this interface: the **MuleSoft** adapter instance."
+          ],
+          [
+            24,
+            572,
+            "The **semantic profile**, with its version."
+          ],
+          [
+            24,
+            870,
+            "The **correlation id**, taken from the tracked property `orderNumber`: every leg of one order shares it."
+          ],
+          [
+            13,
+            955,
+            "The **business key** `SALES_ORDER`, from the same property, upper-cased. It becomes the *Sales order* field an operator searches by in Cloud ALM."
+          ],
+          [
+            24,
+            1054,
+            "A plain-language note for the integration developer: a required field that is missing does not fail the integration, the record simply arrives without it."
+          ]
+        ]
+      },
+      {
+        "part": "B",
+        "title": "Check the adapter exceptions Key2 granted",
+        "image": "08-adapter-exceptions-list.png",
+        "size": [
+          2000,
+          688
+        ],
+        "intro": "The subscription’s plan decides which adapter types can be configured at all; an adapter outside it is refused when the landscape is saved. Separately, an adapter version whose verification is still open publishes only with an exception Key2 grants to that customer, in writing. Those exceptions are listed here.",
+        "markers": [
+          [
+            62,
+            401,
+            "The **MuleSoft** and **Boomi** adapter versions Key2 accepted for this customer before their verification closed."
+          ],
+          [
+            1162,
+            350,
+            "Who granted each exception, when and why, readable by the customer as well as by Key2."
+          ]
+        ]
+      },
+      {
+        "part": "B",
+        "title": "Publish, and see the Data Plane activate the configuration",
+        "image": "07-config-bundle-object.png",
+        "size": [
+          2000,
+          1125
+        ],
+        "intro": "After **Publish configuration** the Data Plane in the customer’s subaccount fetches the new version and reports back. Only configuration travels this way; monitoring data goes from the Data Plane straight to SAP Cloud ALM.",
+        "markers": [
+          [
+            60,
+            374,
+            "The **configuration version** and the contract (schema) version it follows."
+          ],
+          [
+            1000,
+            374,
+            "A **hash** of the published content: the runtime checks the configuration it received is the one published."
+          ],
+          [
+            36,
+            640,
+            "**ACTIVATED**: the runtime `nova-rt-eu-prod` acknowledged and applied this version."
+          ]
+        ]
+      },
+      {
+        "part": "B",
+        "title": "Watch the runtimes",
+        "image": "03-runtimes-list.png",
+        "size": [
+          2000,
+          688
+        ],
+        "intro": "Every Data Plane runtime of the customer, on SAP BTP Cloud Foundry or Kyma, with its health and the configuration it runs.",
+        "markers": [
+          [
+            1138,
+            395,
+            "`nova-rt-eu-prod` on Cloud Foundry is **UP**."
+          ],
+          [
+            898,
+            438,
+            "Runtimes can run on **Kyma** as well; this one has not started yet."
+          ],
+          [
+            1390,
+            350,
+            "The **active configuration version** each runtime applied (step 6)."
+          ],
+          [
+            1688,
+            350,
+            "The **last heartbeat**: a silent runtime is visible here before anyone misses data."
+          ]
+        ]
+      },
+      {
+        "part": "B",
+        "title": "Open one runtime",
+        "image": "04-runtime-object.png",
+        "size": [
+          2000,
+          1125
+        ],
+        "intro": "Where a runtime runs and what it runs, as the runtime itself reported it.",
+        "markers": [
+          [
+            60,
+            575,
+            "**Health** and the runtime’s software version."
+          ],
+          [
+            373,
+            575,
+            "Active configuration version and last heartbeat."
+          ],
+          [
+            688,
+            575,
+            "The **SAP BTP region** and the Cloud Foundry space it runs in, in the customer’s subaccount."
+          ],
+          [
+            1000,
+            640,
+            "The technical identity the runtime authenticated with when it registered."
+          ],
+          [
+            24,
+            776,
+            "Every configuration version rolled out to this runtime."
+          ]
+        ]
+      },
+      {
+        "part": "C",
+        "title": "SAP Cloud ALM: both integration platforms in one view",
+        "image": "09-iem-overview.png",
+        "size": [
+          2000,
+          500
+        ],
+        "intro": "From here on the operator works in **SAP Cloud ALM, Integration & Exception Monitoring**, the central view the customer already uses for SAP. Nova ALM Bridge adds the non-SAP integration platforms to it.",
+        "markers": [
+          [
+            900,
+            108,
+            "The scope: the Cloud ALM services the customer created for MuleSoft, Boomi and the Nova ALM Bridge runtime."
+          ],
+          [
+            320,
+            291,
+            "**Boomi**: 28 successful, 1 warning, 2 errors since midnight."
+          ],
+          [
+            775,
+            291,
+            "**MuleSoft**: 15 successful, 1 error."
+          ],
+          [
+            1220,
+            282,
+            "The runtime’s service carries health only (steps 13 and 14), so it has no messages."
+          ]
+        ]
+      },
+      {
+        "part": "C",
+        "title": "Find an order by its business number",
+        "image": "10-tracking-sales-order.png",
+        "size": [
+          2000,
+          620
+        ],
+        "intro": "A customer calls about sales order `DEMO-SO-100207`. The operator types the order number, not a message id.",
+        "markers": [
+          [
+            200,
+            159,
+            "**Tracking**, Cloud ALM’s message search."
+          ],
+          [
+            345,
+            274,
+            "The order number, as the business knows it."
+          ],
+          [
+            1158,
+            190,
+            "Searched across the business service that groups the MuleSoft and Boomi sources."
+          ],
+          [
+            1083,
+            520,
+            "**Matching attributes**: it was found by `Sales order` and `Correlation id`, the two fields configured in step 4."
+          ],
+          [
+            1497,
+            559,
+            "Which platform processed it (MuleSoft), with status **ERROR** and the time."
+          ]
+        ]
+      },
+      {
+        "part": "C",
+        "title": "Read what went wrong",
+        "image": "11a-message-detail-status.png",
+        "size": [
+          2000,
+          1109
+        ],
+        "intro": "Opening the message shows the error in words the operator can act on.",
+        "markers": [
+          [
+            310,
+            474,
+            "The message found in step 10."
+          ],
+          [
+            940,
+            678,
+            "The **status text**: the interface name from step 4, then the cause. Here the sold-to party is blocked for sales orders in SAP S/4HANA."
+          ],
+          [
+            1415,
+            738,
+            "Start, end and processing time of the execution."
+          ],
+          [
+            1410,
+            441,
+            "The **Related messages & exceptions** tab of SAP Cloud ALM."
+          ]
+        ]
+      },
+      {
+        "part": "C",
+        "title": "See the business context of the message",
+        "image": "11b-message-detail-application-data.png",
+        "size": [
+          2000,
+          1109
+        ],
+        "intro": "The application data is the configuration of steps 2 to 4, attached to every message. No business payload is sent: only the fields the customer chose.",
+        "markers": [
+          [
+            375,
+            622,
+            "The **correlation id**: the same value on every leg of one order, so they are found together."
+          ],
+          [
+            375,
+            800,
+            "An **error code** and an **error category** (business, not technical), so alerts can be routed to the right team."
+          ],
+          [
+            375,
+            920,
+            "The **failing component**: the SAP S/4HANA sales order API."
+          ],
+          [
+            341,
+            991,
+            "The **interface** (`ORDER_CREATE`) and its display name, as configured in step 4."
+          ],
+          [
+            1132,
+            860,
+            "The **sales order**: the business key of step 4."
+          ],
+          [
+            1098,
+            931,
+            "**Sender** and **receiver**, from the landscape."
+          ],
+          [
+            1132,
+            622,
+            "Every demonstration record is marked `Nova demo: true`."
+          ]
+        ]
+      },
+      {
+        "part": "C",
+        "title": "SAP Cloud ALM Health Monitoring: the sources and the Data Plane",
+        "image": "14-health-services.png",
+        "size": [
+          2000,
+          410
+        ],
+        "intro": "Next to the messages, **Health Monitoring** shows whether the sources and the Data Plane itself are working, with the same services.",
+        "markers": [
+          [
+            1180,
+            108,
+            "Scope: the three services."
+          ],
+          [
+            92,
+            267,
+            "MuleSoft, the Nova ALM Bridge runtime and Boomi."
+          ],
+          [
+            1200,
+            253,
+            "Each service’s **health**."
+          ],
+          [
+            1420,
+            205,
+            "How many metrics each one sends, and their rating."
+          ],
+          [
+            1755,
+            205,
+            "**Data collection** is switched on in Cloud ALM for each."
+          ]
+        ]
+      },
+      {
+        "part": "C",
+        "title": "Drill into a source’s health",
+        "image": "15-health-boomi-backlog.png",
+        "size": [
+          2000,
+          1109
+        ],
+        "intro": "For the Boomi source: how fresh the collected data is, how much is waiting, and whether the platform answers.",
+        "markers": [
+          [
+            95,
+            382,
+            "The source’s metrics: data staleness, **backlog**, source connected, collection lag and adapter health."
+          ],
+          [
+            735,
+            213,
+            "The **backlog** metric opened."
+          ],
+          [
+            1340,
+            262,
+            "Its labels: the adapter instance and version of step 3, and its **health status UP**."
+          ],
+          [
+            1470,
+            262,
+            "Which **runtime** reported it (step 7) and its service name."
+          ],
+          [
+            1830,
+            262,
+            "The **rating**: thresholds are set by the customer in Cloud ALM."
+          ],
+          [
+            1975,
+            262,
+            "**History**: the metric over time."
+          ]
+        ]
+      }
+    ],
+    "trace": {
+      "title": "What the administrator configured is what the operator reads",
+      "columns": [
+        "Configured in Nova ALM Bridge",
+        "Seen in SAP Cloud ALM"
+      ],
+      "rows": [
+        [
+          "Interface `ORDER_CREATE`, *Sales order creation* (step 4)",
+          "Interface and interface name, and the prefix of the status text (steps 11, 12)"
+        ],
+        [
+          "Business key `SALES_ORDER` from `orderNumber` (step 4)",
+          "*Sales order* `DEMO-SO-100207`, found by Tracking (steps 10, 12)"
+        ],
+        [
+          "Correlation id from `orderNumber` (step 4)",
+          "*Correlation id*, the same on every leg of one order (steps 10, 12)"
+        ],
+        [
+          "Sender, receiver, business object (steps 2, 4)",
+          "*Sender*, *Receiver*, *Business object* (step 12)"
+        ],
+        [
+          "Adapter instance `boomi-atomsphere-prod` (step 3)",
+          "*Adapter.instance.id* of every health metric (step 14)"
+        ],
+        [
+          "Runtime `nova-rt-eu-prod` (steps 7, 8)",
+          "*Nova.runtime.id* of every health metric (step 14)"
+        ],
+        [
+          "SAP Cloud ALM target `destination:…` (step 2)",
+          "Where all of it is delivered, with the customer’s own credential"
+        ]
+      ]
+    },
+    "notShown": {
+      "text": "This walkthrough follows one order from configuration to diagnosis. SAP Cloud ALM’s own functions around it, such as alert rules and notifications in Exception Monitoring, are set up in SAP Cloud ALM as SAP documents them, and are not repeated here. Deploying the Data Plane in the customer’s SAP BTP subaccount is covered by the deployment guide."
+    }
+  },
+  "marketing": {
+    "footer": "KEY2BUSINESS · NOVA ALM BRIDGE",
+    "brief": {
+      "page1": {
+        "tag": "Solution brief",
+        "eyebrow": "Non-SAP interfaces · SAP Cloud ALM",
+        "subhead": "Your Boomi, MuleSoft and point-to-point interfaces, monitored in ==SAP Cloud ALM==.",
+        "lead": "One place for every interface exception, without a new middleware, a new messaging licence or OpenTelemetry mappings to maintain.",
+        "challenge": {
+          "eyebrow": "The challenge",
+          "text": "SAP Cloud ALM Integration & Exception Monitoring shows SAP-managed integrations out of the box. Interfaces that run on Boomi, on MuleSoft or directly between two applications stay outside it: their failures surface in another console, for another team, often after the business has already noticed."
+        },
+        "does": {
+          "eyebrow": "What Nova ALM Bridge does",
+          "items": [
+            {
+              "title": "Reads the platforms you already run",
+              "text": "Boomi, MuleSoft and point-to-point applications, through each vendor’s documented APIs and signed webhooks. Nothing to install on the integration platform."
+            },
+            {
+              "title": "Speaks your business language",
+              "text": "You name interfaces, business objects and error categories in an SAP Fiori app. The bridge produces the telemetry SAP Cloud ALM expects: you do not map a field."
+            },
+            {
+              "title": "Lands in SAP Cloud ALM",
+              "text": "Executions and exceptions in Integration & Exception Monitoring; the health of the source platforms and of the bridge itself in Health Monitoring.",
+              "highlight": true
+            }
+          ]
+        }
+      },
+      "page2": {
+        "how": {
+          "eyebrow": "How it works",
+          "title": "Two planes, one clear boundary",
+          "stages": [
+            {
+              "code": "SRC",
+              "label": "Boomi · MuleSoft · point-to-point",
+              "caption": "Your platforms"
+            },
+            {
+              "code": "DP",
+              "label": "Normalize · enrich · data policy",
+              "caption": "Your SAP BTP"
+            },
+            {
+              "code": "ALM",
+              "label": "Exception and Health Monitoring",
+              "caption": "Your SAP Cloud ALM"
+            }
+          ]
+        },
+        "planes": [
+          {
+            "eyebrow": "Control Plane · run by Key2",
+            "title": "Control Plane",
+            "text": "A multitenant SaaS application on SAP BTP. It holds your configuration, semantic rules and the adapter catalog. No business payloads, no secrets."
+          },
+          {
+            "eyebrow": "Data Plane · in your SAP BTP",
+            "title": "Data Plane",
+            "text": "Runs in your own subaccount, on Cloud Foundry (Light) or Kyma (Enterprise). It holds the credentials, reads the sources and writes to your SAP Cloud ALM tenant.",
+            "highlight": true
+          }
+        ],
+        "benefits": {
+          "eyebrow": "Why it fits your landscape",
+          "items": [
+            "No mandatory SAP Integration Suite, Event Mesh or Advanced Event Mesh",
+            "Business traffic is not proxied: the bridge observes, it does not route",
+            "Interface telemetry goes straight from your Data Plane to SAP Cloud ALM",
+            "Credentials stay in your Destination service; only reference names leave it",
+            "Clean Core level A: side-by-side, released and documented APIs only",
+            "The bridge reports its own health to SAP Cloud ALM via OpenTelemetry"
+          ]
+        },
+        "needs": {
+          "eyebrow": "What you need",
+          "tags": [
+            "SAP Cloud ALM",
+            "SAP BTP · Cloud Foundry or Kyma",
+            "Destination service",
+            "Boomi · MuleSoft · point-to-point",
+            {
+              "text": "SAP Cloud Logging · optional",
+              "tone": "amber"
+            }
+          ]
+        },
+        "cta": {
+          "eyebrow": "Talk to us",
+          "title": "See your own interfaces in SAP Cloud ALM."
+        }
+      }
+    },
+    "architecture": {
+      "eyebrow": "Architecture · at a glance",
+      "title": "Nova ALM Bridge",
+      "subtitle": "Key2 runs the configuration. You keep the data, the credentials and the monitoring.",
+      "top": {
+        "actor": {
+          "title": "Customer administrator",
+          "detail": "SAP Fiori app in SAP Build Work Zone"
+        },
+        "actorLink": "configures",
+        "provider": {
+          "label": "Key2 · SAP BTP provider",
+          "box": {
+            "title": "**Control Plane** · multitenant SaaS on SAP BTP",
+            "detail": "configuration · semantic rules · adapter catalog"
+          }
+        },
+        "note": "Interface telemetry ==does not transit== the provider.",
+        "down": "config bundles\nreferences only",
+        "up": "heartbeats\ncheckpoints"
+      },
+      "lanes": [
+        {
+          "label": "Your platforms",
+          "boxes": [
+            {
+              "title": "Boomi"
+            },
+            {
+              "title": "MuleSoft"
+            },
+            {
+              "title": "Point-to-point apps"
+            }
+          ]
+        },
+        {
+          "label": "Your SAP BTP subaccount",
+          "highlight": true,
+          "boxes": [
+            {
+              "title": "Data Plane",
+              "detail": "normalize · enrich · data policy · OTLP\nCloud Foundry (Light) or Kyma (Enterprise)",
+              "accent": "credentials live here, and only here",
+              "big": true
+            }
+          ]
+        },
+        {
+          "label": "Your SAP Cloud ALM",
+          "boxes": [
+            {
+              "title": "Integration & Exception Monitoring"
+            },
+            {
+              "title": "Health Monitoring",
+              "detail": "sources and the bridge"
+            }
+          ]
+        }
+      ],
+      "flows": [
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "LOGS API",
+          "METRICS API"
+        ]
+      ],
+      "caption": "Interface telemetry flows from your platforms through your Data Plane to your SAP Cloud ALM. The Control Plane holds configuration only: no business payloads, no secrets. No SAP Integration Suite, Event Mesh or Advanced Event Mesh is required; SAP Cloud Logging is optional.",
+      "footerRight": "WWW.KEY2.IT"
+    },
+    "security": {
+      "tag": "Security and trust",
+      "eyebrow": "Nova ALM Bridge · Data protection",
+      "title": "Built so your data stays yours",
+      "lead": "Key2 operates the configuration service. Your interface data, your credentials and your monitoring stay in your own SAP BTP subaccount and your own SAP Cloud ALM tenant.",
+      "principles": [
+        {
+          "eyebrow": "No payloads",
+          "title": "Business data stays with you",
+          "text": "Telemetry goes from your platforms to your Data Plane to your SAP Cloud ALM. The Control Plane keeps configuration, heartbeats and technical checkpoints only."
+        },
+        {
+          "eyebrow": "No secrets",
+          "title": "Credentials stay in your subaccount",
+          "text": "They live in your Destination service. The Control Plane stores a reference name, not the credential it names."
+        },
+        {
+          "eyebrow": "Tenant isolation",
+          "title": "Your tenant comes from your sign-in",
+          "text": "Each customer has its own database container. The tenant is taken from the authenticated subscription, not from data a request carries."
+        },
+        {
+          "eyebrow": "Rules are data",
+          "title": "Configuration is evaluated, not executed",
+          "text": "The rules you configure are evaluated as declarative data. Nothing you enter is executed as a script."
+        },
+        {
+          "eyebrow": "Clean Core · level A",
+          "title": "Documented APIs only",
+          "text": "Side-by-side on SAP BTP. It modifies no SAP system and uses only released, documented SAP and vendor APIs."
+        },
+        {
+          "eyebrow": "Observable",
+          "title": "It reports its own health",
+          "text": "The Data Plane monitors itself with OpenTelemetry and reports to SAP Cloud ALM. SAP Cloud Logging is optional, for deep dives."
+        }
+      ],
+      "identity": {
+        "eyebrow": "Identity and access",
+        "text": "Users sign in through SAP Cloud Identity Services, as a proxy to your corporate identity provider. Roles come from SAP BTP role collections, and every provider administration act is written to an audit log."
+      }
+    }
+  },
+  "decks": {
+    "overview": {
+      "title": "Nova ALM Bridge · Product overview",
+      "slides": [
+        {
+          "type": "cover",
+          "eyebrow": "Product overview",
+          "title": "Nova ALM Bridge",
+          "subtitle": "Your Boomi, MuleSoft and point-to-point interfaces, monitored in SAP Cloud ALM, next to your SAP integrations."
+        },
+        {
+          "type": "bullets",
+          "eyebrow": "The challenge",
+          "title": "Interfaces outside SAP Cloud ALM",
+          "bullets": [
+            "SAP Cloud ALM Integration & Exception Monitoring shows SAP-managed integrations out of the box.",
+            "Interfaces on Boomi, on MuleSoft or directly between two applications stay outside it.",
+            "Their failures surface in another console, for another team, often after the business has already noticed."
+          ]
+        },
+        {
+          "type": "cards",
+          "eyebrow": "What it does",
+          "title": "Three things, end to end",
+          "columns": 3,
+          "cards": [
+            {
+              "title": "Reads the platforms you already run",
+              "text": "Boomi, MuleSoft and point-to-point applications, through documented APIs and signed webhooks."
+            },
+            {
+              "title": "Speaks your business language",
+              "text": "Interfaces, business objects and error categories named in an SAP Fiori app."
+            },
+            {
+              "title": "Lands in SAP Cloud ALM",
+              "text": "Executions and exceptions in Integration & Exception Monitoring, health in Health Monitoring.",
+              "highlight": true
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "eyebrow": "Architecture",
+          "title": "Two planes, one clear boundary",
+          "image": "../architecture/nova-alm-bridge-L0.png",
+          "caption": "The Control Plane, run by Key2, holds configuration only. The Data Plane runs in your SAP BTP subaccount, holds the credentials and writes to your SAP Cloud ALM."
+        },
+        {
+          "type": "image",
+          "eyebrow": "Configuration",
+          "title": "The landscape in the configuration app",
+          "image": "screenshots/02-landscape-object.png",
+          "caption": "SAP Cloud ALM target, systems and interfaces of one business process, in the customer’s SAP launchpad."
+        },
+        {
+          "type": "image",
+          "eyebrow": "In SAP Cloud ALM",
+          "title": "Find an order by its business number",
+          "image": "screenshots/10-tracking-sales-order.png",
+          "caption": "Tracking finds sales order DEMO-SO-100207 by the fields the customer configured."
+        },
+        {
+          "type": "table",
+          "eyebrow": "SAP solutions",
+          "title": "What it works with",
+          "table": {
+            "columns": [
+              "SAP solution",
+              "Role"
+            ],
+            "rows": [
+              [
+                "SAP Cloud ALM",
+                "Integration & Exception Monitoring and Health Monitoring"
+              ],
+              [
+                "SAP BTP, customer subaccount",
+                "Runs the Data Plane on Cloud Foundry or Kyma; the Destination service holds every credential"
+              ],
+              [
+                "SAP BTP, Key2",
+                "Runs the Control Plane, a CAP multitenant application"
+              ],
+              [
+                "SAP S/4HANA",
+                "Sender or receiver of the monitored interfaces, named in the landscape"
+              ]
+            ]
+          }
+        },
+        {
+          "type": "closing",
+          "eyebrow": "Talk to us",
+          "title": "See your own interfaces in SAP Cloud ALM."
+        }
+      ]
+    },
+    "technical": {
+      "title": "Nova ALM Bridge · Technical overview",
+      "slides": [
+        {
+          "type": "cover",
+          "eyebrow": "Technical overview",
+          "title": "Nova ALM Bridge",
+          "subtitle": "Control Plane, Data Plane, the path of a record to SAP Cloud ALM, and the security boundaries."
+        },
+        {
+          "type": "cards",
+          "eyebrow": "Components",
+          "title": "Two planes",
+          "columns": 2,
+          "cards": [
+            {
+              "eyebrow": "Run by Key2",
+              "title": "Control Plane",
+              "text": "A CAP multitenant application on SAP BTP: configuration, semantic rules and the adapter catalog. No business payloads, no secrets."
+            },
+            {
+              "eyebrow": "In your SAP BTP",
+              "title": "Data Plane",
+              "text": "An MTA on Cloud Foundry or a Helm chart on Kyma, in the customer’s subaccount. Reads the sources and writes to SAP Cloud ALM.",
+              "highlight": true
+            }
+          ]
+        },
+        {
+          "type": "steps",
+          "eyebrow": "Data flow",
+          "title": "From a source platform to SAP Cloud ALM",
+          "steps": [
+            {
+              "actor": "Data Plane",
+              "title": "Collects",
+              "text": "Reads execution records through the vendor’s documented API, with an overlap window so a restart misses nothing."
+            },
+            {
+              "actor": "Data Plane",
+              "title": "Normalizes and enriches",
+              "text": "Applies the customer’s semantic profile: correlation id, business key, sender, receiver."
+            },
+            {
+              "actor": "SAP Cloud ALM",
+              "title": "Receives",
+              "text": "Logs API for Integration & Exception Monitoring, Metrics API for Health Monitoring, through a destination."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "eyebrow": "Configuration",
+          "title": "Published, versioned, acknowledged",
+          "table": {
+            "columns": [
+              "Element",
+              "What it carries"
+            ],
+            "rows": [
+              [
+                "Configuration version",
+                "A numbered version and the contract (schema) version it follows"
+              ],
+              [
+                "Hash",
+                "The runtime checks that the configuration it received is the one published"
+              ],
+              [
+                "Acknowledgement",
+                "ACTIVATED when the runtime applied the version"
+              ],
+              [
+                "Heartbeat",
+                "Health, software version and active configuration of every runtime"
+              ]
+            ]
+          }
+        },
+        {
+          "type": "cards",
+          "eyebrow": "Security",
+          "title": "Boundaries by design",
+          "columns": 3,
+          "cards": [
+            {
+              "title": "Credentials",
+              "text": "In the customer’s Destination service; the Control Plane stores reference names only."
+            },
+            {
+              "title": "Tenant isolation",
+              "text": "One database container per customer; the tenant comes from the authenticated subscription."
+            },
+            {
+              "title": "Identity",
+              "text": "SAP Cloud Identity Services, SAP BTP role collections, an audit log of provider administration."
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "eyebrow": "Operations",
+          "title": "The runtimes and their configuration",
+          "image": "screenshots/03-runtimes-list.png",
+          "caption": "Every Data Plane runtime with its health, active configuration version and last heartbeat."
+        },
+        {
+          "type": "closing",
+          "eyebrow": "Talk to us",
+          "title": "Technical questions and a walkthrough on your landscape."
+        }
+      ]
+    }
+  },
+  "store": {
+    "listing": {
+      "solutionName": "Nova ALM Bridge",
+      "headline": "Monitor Boomi, MuleSoft and point-to-point interfaces in SAP Cloud ALM",
+      "shortDescription": "Brings the executions, exceptions and health of interfaces on Boomi, MuleSoft and point-to-point applications into SAP Cloud ALM Integration & Exception Monitoring and Health Monitoring, configured in business terms from an SAP Fiori app, with credentials kept in the customer’s SAP BTP subaccount.",
+      "worksWith": [
+        "SAP Cloud ALM",
+        "SAP Business Technology Platform",
+        "SAP S/4HANA"
+      ]
+    },
+    "uploads": {
+      "architectureDiagrams": [
+        "../architecture/nova-alm-bridge-L0.png"
+      ]
+    }
+  },
+  "checks": {
+    "personalNames": [],
+    "allowedEmails": [],
+    "screenshotMinWidth": 1600
+  }
+}

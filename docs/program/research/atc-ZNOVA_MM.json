@@ -1,0 +1,800 @@
+{
+ "FUGR ZNOVA_MM_UTIL": {
+  "findings": [
+   {
+    "priority": 3,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Usage of transactional-consistent classic API",
+    "uri": "/sap/bc/adt/functions/groups/znova_mm_util/fmodules/z_nova_mm_matnr_input/source/main#start=15,0",
+    "line": 15,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C66829E,127,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 2,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+    "uri": "/sap/bc/adt/functions/groups/znova_mm_util/fmodules/z_nova_mm_matnr_input/source/main#start=27,0",
+    "line": 27,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C66429E,127,XX",
+    "hasQuickfix": true
+   },
+   {
+    "priority": 2,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+    "uri": "/sap/bc/adt/functions/groups/znova_mm_util/fmodules/z_nova_mm_plant_stock/source/main#start=14,0",
+    "line": 14,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C66629E,127,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Extended Program Check (SLIN)",
+    "messageTitle": "Syntax check warning. The table MARD has a replacement object and hence should no longer be used. Internal message code: MESSAGE G2L",
+    "uri": "/sap/bc/adt/functions/groups/znova_mm_util/fmodules/z_nova_mm_plant_stock/source/main#start=14,0",
+    "line": 14,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C66C29E,127,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Prerequisites for the extended program check (SLIN)",
+    "messageTitle": "Inconsistency in the SAP configuration for the time zones in system S4H. Therefore the result cache of SLIN cannot be used Performance problems may occur when releasing transports and running mass tests Check the DB table TTZCU and read SAP Note 481835",
+    "uri": "/sap/bc/adt/functions/groups/znova_mm_util/source/main#start=1,0",
+    "line": 1,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C66A29E,127,",
+    "hasQuickfix": false
+   }
+  ],
+  "worklistId": "F7EE628672E41FD1BDC9952C884D8767",
+  "variant": "Z_CLEAN_CORE",
+  "variantSource": "requested",
+  "maximumVerdicts": 100,
+  "expectedFindingCount": null,
+  "findingStatistics": null,
+  "findingCount": 5,
+  "processedObjectCount": 1,
+  "objectSetIsComplete": true,
+  "truncated": false,
+  "complete": true,
+  "completionEvidence": "asyncRunCompleted",
+  "incompleteReasons": [],
+  "runStatusCode": 201,
+  "runStatus": "Completed",
+  "runInfos": [],
+  "resultDisplayId": "F7EE628672E41FD1BDC99539C4464769",
+  "worklist": {
+   "id": "F7EE628672E41FD1BDC9952C884D8767",
+   "usedObjectSet": "99999999999999999999999999999999"
+  },
+  "infos": []
+ },
+ "CLAS ZCL_NOVA_MM_MATERIAL": {
+  "findings": [
+   {
+    "priority": 2,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+    "uri": "/sap/bc/adt/oo/classes/zcl_nova_mm_material/source/main#start=36,0",
+    "line": 36,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C56029E,128,XX",
+    "hasQuickfix": true
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Prerequisites for the extended program check (SLIN)",
+    "messageTitle": "Inconsistency in the SAP configuration for the time zones in system S4H. Therefore the result cache of SLIN cannot be used Performance problems may occur when releasing transports and running mass tests Check the DB table TTZCU and read SAP Note 481835",
+    "uri": "/sap/bc/adt/oo/classes/zcl_nova_mm_material#start=1,0",
+    "line": 1,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C56229E,128,",
+    "hasQuickfix": false
+   }
+  ],
+  "worklistId": "F7EE628672E41FD1BDC9958484D34775",
+  "variant": "Z_CLEAN_CORE",
+  "variantSource": "requested",
+  "maximumVerdicts": 100,
+  "expectedFindingCount": null,
+  "findingStatistics": null,
+  "findingCount": 2,
+  "processedObjectCount": 1,
+  "objectSetIsComplete": true,
+  "truncated": false,
+  "complete": true,
+  "completionEvidence": "asyncRunCompleted",
+  "incompleteReasons": [],
+  "runStatusCode": 201,
+  "runStatus": "Completed",
+  "runInfos": [],
+  "resultDisplayId": "F7EE628672E41FD1BDC995A9CC57C778",
+  "worklist": {
+   "id": "F7EE628672E41FD1BDC9958484D34775",
+   "usedObjectSet": "99999999999999999999999999999999"
+  },
+  "infos": []
+ },
+ "CLAS ZCL_NOVA_MM_PURCHASING": {
+  "findings": [
+   {
+    "priority": 3,
+    "checkTitle": "Tenuous use of FOR ALL ENTRIES",
+    "messageTitle": "Possible use of IT_VENDORS without prior content validation within procedure",
+    "uri": "/sap/bc/adt/oo/classes/zcl_nova_mm_purchasing/source/main#start=22,0",
+    "line": 22,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C56429E,129,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 2,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+    "uri": "/sap/bc/adt/oo/classes/zcl_nova_mm_purchasing/source/main#start=23,0",
+    "line": 23,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C56629E,129,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Prerequisites for the extended program check (SLIN)",
+    "messageTitle": "Inconsistency in the SAP configuration for the time zones in system S4H. Therefore the result cache of SLIN cannot be used Performance problems may occur when releasing transports and running mass tests Check the DB table TTZCU and read SAP Note 481835",
+    "uri": "/sap/bc/adt/oo/classes/zcl_nova_mm_purchasing#start=1,0",
+    "line": 1,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C56829E,129,",
+    "hasQuickfix": false
+   }
+  ],
+  "worklistId": "F7EE628672E41FD1BDC9960D5A60077F",
+  "variant": "Z_CLEAN_CORE",
+  "variantSource": "requested",
+  "maximumVerdicts": 100,
+  "expectedFindingCount": null,
+  "findingStatistics": null,
+  "findingCount": 3,
+  "processedObjectCount": 1,
+  "objectSetIsComplete": true,
+  "truncated": false,
+  "complete": true,
+  "completionEvidence": "asyncRunCompleted",
+  "incompleteReasons": [],
+  "runStatusCode": 201,
+  "runStatus": "Completed",
+  "runInfos": [],
+  "resultDisplayId": "F7EE628672E41FD1BDC9961AAE858781",
+  "worklist": {
+   "id": "F7EE628672E41FD1BDC9960D5A60077F",
+   "usedObjectSet": "99999999999999999999999999999999"
+  },
+  "infos": []
+ },
+ "CLAS ZCL_NOVA_MM_STOCK": {
+  "findings": [
+   {
+    "priority": 2,
+    "checkTitle": "Critical Statements",
+    "messageTitle": "Use of Native SQL",
+    "uri": "/sap/bc/adt/oo/classes/zcl_nova_mm_stock/source/main#start=14,0",
+    "line": 14,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C56C29E,130,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Prerequisites for the extended program check (SLIN)",
+    "messageTitle": "Inconsistency in the SAP configuration for the time zones in system S4H. Therefore the result cache of SLIN cannot be used Performance problems may occur when releasing transports and running mass tests Check the DB table TTZCU and read SAP Note 481835",
+    "uri": "/sap/bc/adt/oo/classes/zcl_nova_mm_stock#start=1,0",
+    "line": 1,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C56A29E,130,",
+    "hasQuickfix": false
+   }
+  ],
+  "worklistId": "F7EE628672E41FD1BDC9967B72B4C78B",
+  "variant": "Z_CLEAN_CORE",
+  "variantSource": "requested",
+  "maximumVerdicts": 100,
+  "expectedFindingCount": null,
+  "findingStatistics": null,
+  "findingCount": 2,
+  "processedObjectCount": 1,
+  "objectSetIsComplete": true,
+  "truncated": false,
+  "complete": true,
+  "completionEvidence": "asyncRunCompleted",
+  "incompleteReasons": [],
+  "runStatusCode": 201,
+  "runStatus": "Completed",
+  "runInfos": [],
+  "resultDisplayId": "F7EE628672E41FD1BDC996892886078D",
+  "worklist": {
+   "id": "F7EE628672E41FD1BDC9967B72B4C78B",
+   "usedObjectSet": "99999999999999999999999999999999"
+  },
+  "infos": []
+ },
+ "CLAS ZCL_NOVA_MM_VALUATION": {
+  "findings": [
+   {
+    "priority": 2,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Reading from DDIC database tables or DDIC table views is not recommended",
+    "uri": "/sap/bc/adt/oo/classes/zcl_nova_mm_valuation/source/main#start=23,0",
+    "line": 23,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C56E29E,131,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Extended Program Check (SLIN)",
+    "messageTitle": "Syntax check warning. The table MBEW has a replacement object and hence should no longer be used. Internal message code: MESSAGE G2L",
+    "uri": "/sap/bc/adt/oo/classes/zcl_nova_mm_valuation/source/main#start=23,0",
+    "line": 23,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C57229E,131,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Prerequisites for the extended program check (SLIN)",
+    "messageTitle": "Inconsistency in the SAP configuration for the time zones in system S4H. Therefore the result cache of SLIN cannot be used Performance problems may occur when releasing transports and running mass tests Check the DB table TTZCU and read SAP Note 481835",
+    "uri": "/sap/bc/adt/oo/classes/zcl_nova_mm_valuation#start=1,0",
+    "line": 1,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C57029E,131,",
+    "hasQuickfix": false
+   }
+  ],
+  "worklistId": "F7EE628672E41FD1BDC996D3D2174793",
+  "variant": "Z_CLEAN_CORE",
+  "variantSource": "requested",
+  "maximumVerdicts": 100,
+  "expectedFindingCount": null,
+  "findingStatistics": null,
+  "findingCount": 3,
+  "processedObjectCount": 1,
+  "objectSetIsComplete": true,
+  "truncated": false,
+  "complete": true,
+  "completionEvidence": "asyncRunCompleted",
+  "incompleteReasons": [],
+  "runStatusCode": 201,
+  "runStatus": "Completed",
+  "runInfos": [],
+  "resultDisplayId": "F7EE628672E41FD1BDC996F30B5FC796",
+  "worklist": {
+   "id": "F7EE628672E41FD1BDC996D3D2174793",
+   "usedObjectSet": "99999999999999999999999999999999"
+  },
+  "infos": []
+ },
+ "INTF ZIF_NOVA_MM_STOCK": {
+  "findings": [
+   {
+    "priority": 3,
+    "checkTitle": "Prerequisites for the extended program check (SLIN)",
+    "messageTitle": "Inconsistency in the SAP configuration for the time zones in system S4H. Therefore the result cache of SLIN cannot be used Performance problems may occur when releasing transports and running mass tests Check the DB table TTZCU and read SAP Note 481835",
+    "uri": "/sap/bc/adt/oo/interfaces/zif_nova_mm_stock/source/main#start=1,0",
+    "line": 1,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C5B029E,132,",
+    "hasQuickfix": false
+   }
+  ],
+  "worklistId": "F7EE628672E41FD1BDC9973DCF86079F",
+  "variant": "Z_CLEAN_CORE",
+  "variantSource": "requested",
+  "maximumVerdicts": 100,
+  "expectedFindingCount": null,
+  "findingStatistics": null,
+  "findingCount": 1,
+  "processedObjectCount": 1,
+  "objectSetIsComplete": true,
+  "truncated": false,
+  "complete": true,
+  "completionEvidence": "asyncRunCompleted",
+  "incompleteReasons": [],
+  "runStatusCode": 201,
+  "runStatus": "Completed",
+  "runInfos": [],
+  "resultDisplayId": "F7EE628672E41FD1BDC99765294F47A2",
+  "worklist": {
+   "id": "F7EE628672E41FD1BDC9973DCF86079F",
+   "usedObjectSet": "99999999999999999999999999999999"
+  },
+  "infos": []
+ },
+ "PROG ZNOVA_MM_GOODS_MVT_LIST": {
+  "findings": [
+   {
+    "priority": 3,
+    "checkTitle": "Prerequisites for the extended program check (SLIN)",
+    "messageTitle": "Inconsistency in the SAP configuration for the time zones in system S4H. Therefore the result cache of SLIN cannot be used Performance problems may occur when releasing transports and running mass tests Check the DB table TTZCU and read SAP Note 481835",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_goods_mvt_list/source/main#start=1,0",
+    "line": 1,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C62A29E,133,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 2,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_goods_mvt_list/source/main#start=19,0",
+    "line": 19,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C62629E,133,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Extended Program Check (SLIN)",
+    "messageTitle": "Syntax check warning. The table MKPF has a replacement object and hence should no longer be used. Internal message code: MESSAGE G2L",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_goods_mvt_list/source/main#start=19,0",
+    "line": 19,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C62E29E,133,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 2,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_goods_mvt_list/source/main#start=20,0",
+    "line": 20,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C62829E,133,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Extended Program Check (SLIN)",
+    "messageTitle": "Syntax check warning. The table MSEG has a replacement object and hence should no longer be used. Internal message code: MESSAGE G2L",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_goods_mvt_list/source/main#start=20,0",
+    "line": 20,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C62C29E,133,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY",
+    "messageTitle": "WRITE in LOOP for result of statement at Include ZNOVA_MM_GOODS_MVT_LIST line 18",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_goods_mvt_list/source/main#start=27,0",
+    "line": 27,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C61A29E,133,  X",
+    "hasQuickfix": true
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY",
+    "messageTitle": "WRITE in LOOP for result of statement at Include ZNOVA_MM_GOODS_MVT_LIST line 18",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_goods_mvt_list/source/main#start=27,0",
+    "line": 27,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C61E29E,133,  X",
+    "hasQuickfix": true
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY",
+    "messageTitle": "WRITE in LOOP for result of statement at Include ZNOVA_MM_GOODS_MVT_LIST line 18",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_goods_mvt_list/source/main#start=27,0",
+    "line": 27,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C62229E,133,  X",
+    "hasQuickfix": true
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY",
+    "messageTitle": "WRITE in LOOP for result of statement at Include ZNOVA_MM_GOODS_MVT_LIST line 18",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_goods_mvt_list/source/main#start=27,0",
+    "line": 27,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C62429E,133,  X",
+    "hasQuickfix": true
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY",
+    "messageTitle": "WRITE in LOOP for result of statement at Include ZNOVA_MM_GOODS_MVT_LIST line 18",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_goods_mvt_list/source/main#start=28,0",
+    "line": 28,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C61829E,133,  X",
+    "hasQuickfix": true
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY",
+    "messageTitle": "WRITE in LOOP for result of statement at Include ZNOVA_MM_GOODS_MVT_LIST line 18",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_goods_mvt_list/source/main#start=28,0",
+    "line": 28,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C61C29E,133,  X",
+    "hasQuickfix": true
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY",
+    "messageTitle": "WRITE in LOOP for result of statement at Include ZNOVA_MM_GOODS_MVT_LIST line 18",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_goods_mvt_list/source/main#start=28,0",
+    "line": 28,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C62029E,133,  X",
+    "hasQuickfix": true
+   }
+  ],
+  "worklistId": "F7EE628672E41FD1BDC997C1FD9947A9",
+  "variant": "Z_CLEAN_CORE",
+  "variantSource": "requested",
+  "maximumVerdicts": 100,
+  "expectedFindingCount": null,
+  "findingStatistics": null,
+  "findingCount": 12,
+  "processedObjectCount": 1,
+  "objectSetIsComplete": true,
+  "truncated": false,
+  "complete": true,
+  "completionEvidence": "asyncRunCompleted",
+  "incompleteReasons": [],
+  "runStatusCode": 201,
+  "runStatus": "Completed",
+  "runInfos": [],
+  "resultDisplayId": "F7EE628672E41FD1BDC997CF30BE07AB",
+  "worklist": {
+   "id": "F7EE628672E41FD1BDC997C1FD9947A9",
+   "usedObjectSet": "99999999999999999999999999999999"
+  },
+  "infos": []
+ },
+ "PROG ZNOVA_MM_INVENTORY_LIST": {
+  "findings": [
+   {
+    "priority": 3,
+    "checkTitle": "Prerequisites for the extended program check (SLIN)",
+    "messageTitle": "Inconsistency in the SAP configuration for the time zones in system S4H. Therefore the result cache of SLIN cannot be used Performance problems may occur when releasing transports and running mass tests Check the DB table TTZCU and read SAP Note 481835",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_inventory_list/source/main#start=1,0",
+    "line": 1,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C63A29E,134,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 1,
+    "checkTitle": "Analysis of WHERE Condition for SELECT",
+    "messageTitle": "S/4HANA - Large table MARA: No field of a HDB table index in WHERE condition",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_inventory_list/source/main#start=20,0",
+    "line": 20,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C63629E,134,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 2,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_inventory_list/source/main#start=20,0",
+    "line": 20,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C63829E,134,XX",
+    "hasQuickfix": true
+   },
+   {
+    "priority": 1,
+    "checkTitle": "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY",
+    "messageTitle": "DELETE ADJACENT DUPLICATES for result of statement at Include ZNOVA_MM_INVENTORY_LIST line 20",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_inventory_list/source/main#start=26,0",
+    "line": 26,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C63029E,134,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY",
+    "messageTitle": "WRITE in LOOP for result of statement at Include ZNOVA_MM_INVENTORY_LIST line 20",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_inventory_list/source/main#start=29,0",
+    "line": 29,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C63229E,134,  X",
+    "hasQuickfix": true
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY",
+    "messageTitle": "WRITE in LOOP for result of statement at Include ZNOVA_MM_INVENTORY_LIST line 20",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_inventory_list/source/main#start=29,0",
+    "line": 29,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C63429E,134,  X",
+    "hasQuickfix": true
+   }
+  ],
+  "worklistId": "F7EE628672E41FD1BDC9982197EE67B1",
+  "variant": "Z_CLEAN_CORE",
+  "variantSource": "requested",
+  "maximumVerdicts": 100,
+  "expectedFindingCount": null,
+  "findingStatistics": null,
+  "findingCount": 6,
+  "processedObjectCount": 1,
+  "objectSetIsComplete": true,
+  "truncated": false,
+  "complete": true,
+  "completionEvidence": "asyncRunCompleted",
+  "incompleteReasons": [],
+  "runStatusCode": 201,
+  "runStatus": "Completed",
+  "runInfos": [],
+  "resultDisplayId": "F7EE628672E41FD1BDC99839005B27B6",
+  "worklist": {
+   "id": "F7EE628672E41FD1BDC9982197EE67B1",
+   "usedObjectSet": "99999999999999999999999999999999"
+  },
+  "infos": []
+ },
+ "PROG ZNOVA_MM_MASS_CHANGE": {
+  "findings": [
+   {
+    "priority": 3,
+    "checkTitle": "Prerequisites for the extended program check (SLIN)",
+    "messageTitle": "Inconsistency in the SAP configuration for the time zones in system S4H. Therefore the result cache of SLIN cannot be used Performance problems may occur when releasing transports and running mass tests Check the DB table TTZCU and read SAP Note 481835",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_mass_change/source/main#start=1,0",
+    "line": 1,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C63C29E,135,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Extended Program Check (SLIN)",
+    "messageTitle": "Strings without text elements are not translated: 'Test mode: no change'",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_mass_change/source/main#start=17,0",
+    "line": 17,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C63E29E,135,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Critical Statements",
+    "messageTitle": "Call Transaction 'MM02'",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_mass_change/source/main#start=31,0",
+    "line": 31,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C64029E,135,",
+    "hasQuickfix": false
+   }
+  ],
+  "worklistId": "F7EE628672E41FD1BDC998B0B049C7C0",
+  "variant": "Z_CLEAN_CORE",
+  "variantSource": "requested",
+  "maximumVerdicts": 100,
+  "expectedFindingCount": null,
+  "findingStatistics": null,
+  "findingCount": 3,
+  "processedObjectCount": 1,
+  "objectSetIsComplete": true,
+  "truncated": false,
+  "complete": true,
+  "completionEvidence": "asyncRunCompleted",
+  "incompleteReasons": [],
+  "runStatusCode": 201,
+  "runStatus": "Completed",
+  "runInfos": [],
+  "resultDisplayId": "F7EE628672E41FD1BDC998BE064A47C2",
+  "worklist": {
+   "id": "F7EE628672E41FD1BDC998B0B049C7C0",
+   "usedObjectSet": "99999999999999999999999999999999"
+  },
+  "infos": []
+ },
+ "PROG ZNOVA_MM_MATERIAL_LABELS": {
+  "findings": [
+   {
+    "priority": 3,
+    "checkTitle": "Prerequisites for the extended program check (SLIN)",
+    "messageTitle": "Inconsistency in the SAP configuration for the time zones in system S4H. Therefore the result cache of SLIN cannot be used Performance problems may occur when releasing transports and running mass tests Check the DB table TTZCU and read SAP Note 481835",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_material_labels/source/main#start=1,0",
+    "line": 1,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C64A29E,136,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 2,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_material_labels/source/main#start=15,0",
+    "line": 15,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C64829E,136,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Extended Program Check (SLIN)",
+    "messageTitle": "Syntax check warning. The table MARD has a replacement object and hence should no longer be used. Internal message code: MESSAGE G2L",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_material_labels/source/main#start=15,0",
+    "line": 15,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C64C29E,136,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 2,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Reading from DDIC database tables or DDIC table views is not recommended",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_material_labels/source/main#start=16,0",
+    "line": 16,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C64629E,136,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY",
+    "messageTitle": "WRITE in LOOP for result of statement at Include ZNOVA_MM_MATERIAL_LABELS line 14",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_material_labels/source/main#start=24,0",
+    "line": 24,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C64429E,136,  X",
+    "hasQuickfix": true
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY",
+    "messageTitle": "WRITE in LOOP for result of statement at Include ZNOVA_MM_MATERIAL_LABELS line 14",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_material_labels/source/main#start=26,0",
+    "line": 26,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C64229E,136,  X",
+    "hasQuickfix": true
+   }
+  ],
+  "worklistId": "F7EE628672E41FD1BDC9992920C4C7D2",
+  "variant": "Z_CLEAN_CORE",
+  "variantSource": "requested",
+  "maximumVerdicts": 100,
+  "expectedFindingCount": null,
+  "findingStatistics": null,
+  "findingCount": 6,
+  "processedObjectCount": 1,
+  "objectSetIsComplete": true,
+  "truncated": false,
+  "complete": true,
+  "completionEvidence": "asyncRunCompleted",
+  "incompleteReasons": [],
+  "runStatusCode": 201,
+  "runStatus": "Completed",
+  "runInfos": [],
+  "resultDisplayId": "F7EE628672E41FD1BDC99936BF0807D4",
+  "worklist": {
+   "id": "F7EE628672E41FD1BDC9992920C4C7D2",
+   "usedObjectSet": "99999999999999999999999999999999"
+  },
+  "infos": []
+ },
+ "PROG ZNOVA_MM_MVT_TEXT_FIX": {
+  "findings": [
+   {
+    "priority": 3,
+    "checkTitle": "Prerequisites for the extended program check (SLIN)",
+    "messageTitle": "Inconsistency in the SAP configuration for the time zones in system S4H. Therefore the result cache of SLIN cannot be used Performance problems may occur when releasing transports and running mass tests Check the DB table TTZCU and read SAP Note 481835",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_mvt_text_fix/source/main#start=1,0",
+    "line": 1,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C65229E,137,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 2,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_mvt_text_fix/source/main#start=16,0",
+    "line": 16,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C64E29E,137,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Extended Program Check (SLIN)",
+    "messageTitle": "Syntax check warning. The table MSEG has a replacement object and hence should no longer be used. Internal message code: MESSAGE G2L",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_mvt_text_fix/source/main#start=16,0",
+    "line": 16,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C65A29E,137,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Extended Program Check (SLIN)",
+    "messageTitle": "Strings without text elements are not translated: 'Items found:'",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_mvt_text_fix/source/main#start=19,0",
+    "line": 19,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C65629E,137,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 1,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Updating DDIC database tables or DDIC table views is not allowed",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_mvt_text_fix/source/main#start=22,0",
+    "line": 22,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C65029E,137,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Extended Program Check (SLIN)",
+    "messageTitle": "Syntax check warning. The table MSEG has a replacement object and hence should no longer be used. Internal message code: MESSAGE G2L",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_mvt_text_fix/source/main#start=22,0",
+    "line": 22,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C65829E,137,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Extended Program Check (SLIN)",
+    "messageTitle": "Strings without text elements are not translated: 'Items changed:'",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_mvt_text_fix/source/main#start=25,0",
+    "line": 25,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C65429E,137,",
+    "hasQuickfix": false
+   }
+  ],
+  "worklistId": "F7EE628672E41FD1BDC999A542C307E6",
+  "variant": "Z_CLEAN_CORE",
+  "variantSource": "requested",
+  "maximumVerdicts": 100,
+  "expectedFindingCount": null,
+  "findingStatistics": null,
+  "findingCount": 7,
+  "processedObjectCount": 1,
+  "objectSetIsComplete": true,
+  "truncated": false,
+  "complete": true,
+  "completionEvidence": "asyncRunCompleted",
+  "incompleteReasons": [],
+  "runStatusCode": 201,
+  "runStatus": "Completed",
+  "runInfos": [],
+  "resultDisplayId": "F7EE628672E41FD1BDC999B2573787E8",
+  "worklist": {
+   "id": "F7EE628672E41FD1BDC999A542C307E6",
+   "usedObjectSet": "99999999999999999999999999999999"
+  },
+  "infos": []
+ },
+ "PROG ZNOVA_MM_PO_UPLOAD": {
+  "findings": [
+   {
+    "priority": 3,
+    "checkTitle": "Prerequisites for the extended program check (SLIN)",
+    "messageTitle": "Inconsistency in the SAP configuration for the time zones in system S4H. Therefore the result cache of SLIN cannot be used Performance problems may occur when releasing transports and running mass tests Check the DB table TTZCU and read SAP Note 481835",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_po_upload/source/main#start=1,0",
+    "line": 1,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C66029E,138,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Extended Program Check (SLIN)",
+    "messageTitle": "Strings without text elements are not translated: 'No file given'",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_po_upload/source/main#start=25,0",
+    "line": 25,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C66229E,138,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Usage of classic API",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_po_upload/source/main#start=30,0",
+    "line": 30,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C65C29E,138,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Usage of transactional-consistent classic API",
+    "uri": "/sap/bc/adt/programs/programs/znova_mm_po_upload/source/main#start=58,0",
+    "line": 58,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C65E29E,138,",
+    "hasQuickfix": false
+   }
+  ],
+  "worklistId": "F7EE628672E41FD1BDC999FCE98847F2",
+  "variant": "Z_CLEAN_CORE",
+  "variantSource": "requested",
+  "maximumVerdicts": 100,
+  "expectedFindingCount": null,
+  "findingStatistics": null,
+  "findingCount": 4,
+  "processedObjectCount": 1,
+  "objectSetIsComplete": true,
+  "truncated": false,
+  "complete": true,
+  "completionEvidence": "asyncRunCompleted",
+  "incompleteReasons": [],
+  "runStatusCode": 201,
+  "runStatus": "Completed",
+  "runInfos": [],
+  "resultDisplayId": "F7EE628672E41FD1BDC99A229B4F47F5",
+  "worklist": {
+   "id": "F7EE628672E41FD1BDC999FCE98847F2",
+   "usedObjectSet": "99999999999999999999999999999999"
+  },
+  "infos": []
+ }
+}

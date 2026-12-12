@@ -1,0 +1,52 @@
+@VDM.viewType: #TRANSACTIONAL
+@EndUserText.label: 'Journal Entry Projection - TP'
+@AccessControl.authorizationCheck: #CHECK
+@Metadata.ignorePropagatedAnnotations: true
+@VDM.lifecycle.contract.type: #PUBLIC_LOCAL_API
+@ObjectModel: {
+   sapObjectNodeType:{
+      name: 'JournalEntry'},
+   modelingPattern:       #TRANSACTIONAL_INTERFACE,
+   supportedCapabilities: [#TRANSACTIONAL_PROVIDER],
+   usageType: {
+     serviceQuality: #A,
+     sizeCategory:   #XXL,
+     dataClass:      #TRANSACTIONAL
+   }
+ }
+
+define root view entity I_JournalEntryTP
+  provider contract transactional_interface
+  as projection on R_JournalEntryTP
+{
+  key CompanyCode,
+  key FiscalYear,
+  key AccountingDocument,
+      LedgerGroup,
+      ReferenceDocumentType,
+      OriginalReferenceDocument,
+      ReferenceDocumentLogicalSystem,
+      BusinessTransactionType,
+      AccountingDocumentType,
+      TaxReportingDate,
+      InvoiceReceiptDate,
+      ExchangeRateDate,
+      DocumentDate,
+      PostingDate,
+      AccountingDocCreatedByUser,
+      DocumentReferenceID,
+      AccountingDocumentHeaderText,
+      JrnlEntryCntrySpecificRef1,
+      JrnlEntryCntrySpecificDate1,
+      JrnlEntryCntrySpecificRef2,
+      JrnlEntryCntrySpecificDate2,
+      JrnlEntryCntrySpecificRef3,
+      JrnlEntryCntrySpecificDate3,
+      JrnlEntryCntrySpecificRef4,
+      JrnlEntryCntrySpecificDate4,
+      JrnlEntryCntrySpecificRef5,
+      JrnlEntryCntrySpecificDate5,
+      JrnlEntryCntrySpecificBP1,
+      JrnlEntryCntrySpecificBP2
+            
+}
