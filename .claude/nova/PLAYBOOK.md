@@ -32,7 +32,7 @@ Existing development: ZNOVA*
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 2/13 steps closed. Next: CC_PERIMETER · Perimetro del programma (action, skill setup-abap-mirror, delegated to A-04). Run: node .claude/nova/install.mjs next
+Playbook: 3/13 steps closed. Next: CC_ATC_EXTRACT · Finding ATC del perimetro estratti da WOLF (action, delegated to A-10). Run: node .claude/nova/install.mjs next
 
 ## A · Fondamenta
 
@@ -40,7 +40,7 @@ Playbook: 2/13 steps closed. Next: CC_PERIMETER · Perimetro del programma (acti
 - [x] **CC_SYSTEM_READY** · Sistema del programma pronto · _gate_ · `bootstrap-system-context` — done 2026-12-12 in 1 min: docs/program/system-info.md written from docs/program/system-context.json (SAP_READ 5/5: SAP_BASIS 816, 90 components, 223 ATC variants, ABAP_CLEAN_CORE_DEVELOPMENT present); abap2UI5 found read-only; no inherited analysis
 ## B · Analisi e disegno
 
-- [ ] **CC_PERIMETER** · Perimetro del programma · _action_ · `setup-abap-mirror` · delegated to A-04
+- [x] **CC_PERIMETER** · Perimetro del programma · _action_ · `setup-abap-mirror` · delegated to A-04 — done 2026-12-12 in 17 min
 - [ ] **CC_ATC_EXTRACT** · Finding ATC del perimetro estratti da WOLF · _action_ · NOVA toolkit · delegated to A-10
 - [ ] **CR_DISCOVER** · Discover su tutto il perimetro · _action_ · `sap-erp-clean-core-refactor` · delegated to A-04 · challenge required
 - [ ] **CR_ESTIMATE** · Stima di tutto il perimetro · _action_ · `sap-erp-clean-core-refactor` · delegated to A-13
