@@ -1,0 +1,474 @@
+{
+  "unit": "ZNOVA_OB_STATUS_REPAIR",
+  "title": "Elenco degli ordini con stato testata mancante (strumento di supporto 2003)",
+  "functional": "Strumento di supporto del 2003: elenca gli ordini di una data il cui stato testata risulta vuoto, per far intervenire il supporto. Non modifica nulla.",
+  "technical": "Un report di 22 righe che unisce due tabelle SAP (documenti di vendita e stati) e stampa le righe trovate.",
+  "asIs": {
+    "why": "Legge due tabelle SAP non rilasciate; per la prima esiste una vista successore, la seconda è sostituita dall'integrazione degli stati nel documento di vendita.",
+    "findings": [
+      "Due rilievi di lettura di tabelle non rilasciate (livello C).",
+      "In S/4HANA la tabella degli stati non è più riempita come prima: il report potrebbe non misurare più quello che dichiara.",
+      "Segnale di non uso debole (solo data, nome e package)."
+    ]
+  },
+  "toBe": {
+    "where": "Ritiro (da verificare): nessun livello obiettivo.",
+    "how": "Verifica d'uso; se non usato quarantena e ritiro; se usato, lettura dello stato dalla vista documento di vendita rilasciata.",
+    "when": "Con il programma di ritiro.",
+    "priority": "bassa",
+    "prerequisites": [
+      "Decisione sul trattamento degli oggetti obsoleti",
+      "Dati d'uso"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "RETIRE",
+      "applicable": true,
+      "summary": "Candidata alla verifica nel decommissioning, con segnale di non uso debole (solo data 2003, nome e package).",
+      "why": "Candidata alla verifica nel decommissioning, con segnale di non uso debole (solo data 2003, nome e package).",
+      "pros": [
+        "nessun codice da adeguare",
+        "riduce la superficie da mantenere"
+      ],
+      "cons": [
+        "richiede la verifica d'uso prima di togliere",
+        "il ripristino va previsto"
+      ],
+      "effort": "basso",
+      "risk": "basso"
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "applicable": true,
+      "summary": "Se l'uso fosse confermato: SELECT su I_SALESDOCUMENT con OverallSDProcessStatus al posto del JOIN VBAK/VBUK; nuova UI.",
+      "pros": [
+        "una sola SELECT da cambiare"
+      ],
+      "cons": [
+        "la logica potrebbe non avere più senso in S/4HANA"
+      ],
+      "effort": "basso",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Cosa dice SAP: VBAK → I_SALESDOCUMENT; VBUK-GBSTK → OverallSDProcessStatus, elementi verificati nel sorgente della vista."
+        },
+        "EFFORT": {
+          "score": 4,
+          "source": "Fatto: una SELECT con JOIN in 22 righe; ipotesi: l'UI WRITE va riscritta."
+        },
+        "RISK": {
+          "score": 3,
+          "source": "Fatto: VBUK non riempita in S/4HANA (Simplification Item SD): la logica dell'elenco va rivalutata, non solo riscritta."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Fatto: strumento del 2003; ipotesi: valore attuale da verificare con il supporto vendite."
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "Fatto: richiede D-OBSOLETE-DECOM e (ipotesi) un package ABAP Cloud e una UI."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Cosa dice SAP: I_SALESDOCUMENT è la vista rilasciata per il documento di vendita."
+        },
+        "COST": {
+          "score": 4,
+          "source": "Ipotesi: costo basso."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "ZNOVA_OB_STATUS_REPAIR: ZNOVA_OB_MIGRATION_1999: ZNOVA_OB_MATNR_CONVERT: ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Non applicabile: non si investe su un oggetto candidato al ritiro e non è stato letto un requisito di business attivo.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 1,
+          "source": "Non applicabile: spostare ZNOVA_OB_EDI_EXPORT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_OB_EDI_EXPORT senza requisito di business che lo giustifichi."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_OB_EDI_EXPORT."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_OB_EDI_EXPORT."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_OB_EDI_EXPORT."
+        },
+        "SUSTAINABILITY": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_OB_EDI_EXPORT."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_OB_EDI_EXPORT."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "ZNOVA_OB_STATUS_REPAIR: ZNOVA_OB_MIGRATION_1999: ZNOVA_OB_MATNR_CONVERT: ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Nessuna funzione standard identificata che copra il bisogno con parità verificata."
+    }
+  ],
+  "recommendation": {
+    "kind": "RETIRE",
+    "why": "Uno strumento del 2003 su una tabella di stato che in S/4HANA è cambiata difficilmente serve ancora; il ritiro va confermato con i dati d'uso perché il segnale è debole."
+  },
+  "firstVsSecond": "Il ritiro è raccomandato (senza punteggio) con prudenza: riscrivere la lettura è facile, ma la logica stessa va ripensata perché la tabella degli stati è cambiata.",
+  "reversal": "Cambierebbe se i dati d'uso mostrassero esecuzioni recenti: allora si riscrive con la vista documento di vendita e si controlla la logica dello stato.",
+  "sap": [
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "S4TWL - SD Simplified Data Models, nota 2267306 (secondo il ricercatore; testo non letto); SAP Learning «Identifying Data Model Simplifications in SAP S/4HANA Sales»; community.sap.com/t5/enterprise-resource-planning-q-a/what-table-in-s-4-hana-replaced-vbup/qaq-p/12633099",
+      "says": "Gli stati di documento sono in VBAK/VBAP, LIKP/LIPS, VBRK; VBUK e VBUP sono presenti ma non riempite alla creazione di un ordine. ID 2025 non verificato.",
+      "why": "Un report che legge VBUK-GBSTK potrebbe non misurare più quello che dichiara."
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API Release State, VBAK e VBUK; sorgente DDLS I_SALESDOCUMENT",
+      "says": "VBAK notToBeReleased C con successore CDS; VBUK non nel dataset e senza successore: gli stati sono in VBAK/VBAP.",
+      "why": "Spiega i finding e dove si legge oggi lo stato."
+    },
+    {
+      "type": "NOTE",
+      "ref": "SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+      "says": "Il check «Usage of APIs» classifica con la classificazione degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile).",
+      "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto."
+    }
+  ],
+  "reasoning": "Fatti: (1) 2 finding Clean Core (VBAK e VBUK, entrambi C); (2) il segnale di non uso è debole: la data 2003, il nome e il package; il sorgente non dichiara dismissione; (3) la semantica potrebbe essere cambiata: VBUK in S/4HANA non è riempita alla creazione dell'ordine (fonte: SAP Learning e community, citate dal ricercatore), quindi il report potrebbe non misurare più ciò che dichiara — ipotesi, comportamento reale non letto. La sostituzione con I_SALESDOCUMENT è diretta (OverallSDProcessStatus verificato) ma serve solo se il report è usato. Strada ritiro, candidata alla verifica d'uso; senza ulteriori prove la scelta è debole.",
+  "unverified": [
+    "Uso reale: dati d'uso non letti.",
+    "Se VBUK è ancora valorizzata per gli ordini creati."
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS"
+  ],
+  "solution": {
+    "code": {
+      "text": "**Struttura** (PROG ZNOVA_OB_STATUS_REPAIR, 22 righe): PARAMETERS P_ERDAT (default SY-DATUM); SELECT k~vbeln, k~erdat, s~gbstk FROM vbak AS k INNER JOIN vbuk AS s ON s~vbeln = k~vbeln WHERE k~erdat = @p_erdat AND s~gbstk = @space INTO TABLE (r.13-18); LOOP con WRITE (r.20-22).\n\n**Tabelle lette**: VBAK (VBELN, ERDAT), VBUK (VBELN, GBSTK). **Scritte**: nessuna. **Where-used**: nessun chiamante statico. **Cloni**: nessun indizio.",
+      "lines": 22,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL VBAK",
+        "kind": "TABL",
+        "how": "SELECT … FROM vbak (r.14)",
+        "releaseState": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED",
+        "successor": "I_SALESDOCUMENT",
+        "source": "Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: VBAK → I_SALESDOCUMENT",
+        "note": "nessun conflitto"
+      },
+      {
+        "object": "TABL VBUK",
+        "kind": "TABL",
+        "how": "INNER JOIN vbuk (r.15)",
+        "releaseState": "C0, C1, C3 = NOT_RELEASED",
+        "successor": "",
+        "source": "Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: non trovata",
+        "note": "nessun successore in API_STATE; gli stati sono in VBAK/VBAP (Simplification Item SD)"
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL VBAK + VBUK (GBSTK)",
+        "to": "CDS I_SALESDOCUMENT (SalesDocument, CreationDate, OverallSDProcessStatus)",
+        "toKind": "Vista CDS rilasciata",
+        "releaseState": "C1 RELEASED (A nel dataset)",
+        "source": "Sorgente DDLS I_SALESDOCUMENT letto sul sistema S4H, 12/12/2026",
+        "note": "solo se l'uso fosse confermato"
+      }
+    ],
+    "technique": [
+      "Strada: ritiro. Se l'uso fosse confermato: SELECT SalesDocument, CreationDate FROM I_SALESDOCUMENT WHERE CreationDate = p_erdat AND OverallSDProcessStatus = space; senza il JOIN su VBUK; nuova UI al posto di WRITE."
+    ],
+    "fieldMap": [
+      {
+        "from": "VBAK-VBELN",
+        "to": "I_SALESDOCUMENT.SalesDocument",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-ERDAT",
+        "to": "I_SALESDOCUMENT.CreationDate",
+        "note": "verificato"
+      },
+      {
+        "from": "VBUK-VBELN",
+        "to": "I_SALESDOCUMENT.SalesDocument",
+        "note": "chiave del join, non serve più"
+      },
+      {
+        "from": "VBUK-GBSTK",
+        "to": "I_SALESDOCUMENT.OverallSDProcessStatus",
+        "note": "verificato; VBUK senza successore (C1 NOT_RELEASED)"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "FROM vbak (r.14) → I_SALESDOCUMENT; solo se l'uso fosse confermato."
+      },
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "INNER JOIN vbuk (r.15): nessun successore; lo stato si legge da I_SALESDOCUMENT (OverallSDProcessStatus)."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_OB_STATUS_REPAIR",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "14",
+        "quickFix": "no",
+        "solution": "vbak → I_SALESDOCUMENT."
+      },
+      {
+        "object": "PROG ZNOVA_OB_STATUS_REPAIR",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "line": "15",
+        "quickFix": "no",
+        "solution": "JOIN vbuk eliminato: GBSTK → OverallSDProcessStatus di I_SALESDOCUMENT."
+      }
+    ],
+    "sap": [
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "S4TWL - SD Simplified Data Models, nota 2267306 (secondo il ricercatore; testo non letto); SAP Learning «Identifying Data Model Simplifications in SAP S/4HANA Sales»; community.sap.com/t5/enterprise-resource-planning-q-a/what-table-in-s-4-hana-replaced-vbup/qaq-p/12633099",
+        "says": "Gli stati di documento sono in VBAK/VBAP, LIKP/LIPS, VBRK; VBUK e VBUP sono presenti ma non riempite alla creazione di un ordine. ID 2025 non verificato.",
+        "why": "Un report che legge VBUK-GBSTK potrebbe non misurare più quello che dichiara.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API Release State, VBAK e VBUK; sorgente DDLS I_SALESDOCUMENT",
+        "releaseState": "VBAK: C1 NOT_TO_BE_RELEASED -> I_SALESDOCUMENT; VBUK: C1 NOT_RELEASED, nessun successore",
+        "successor": "I_SALESDOCUMENT (OverallSDProcessStatus)",
+        "says": "VBAK notToBeReleased C con successore CDS; VBUK non nel dataset e senza successore: gli stati sono in VBAK/VBAP.",
+        "why": "Spiega i finding e dove si legge oggi lo stato.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+        "says": "Il check «Usage of APIs» classifica con la classificazione degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile).",
+        "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Ritiro tramite il programma di decommissioning (ritiro)",
+        "kind": "RETIRE",
+        "applicable": true,
+        "why": "Candidata alla verifica nel decommissioning, con segnale di non uso debole (solo data 2003, nome e package)."
+      },
+      {
+        "option": "Adeguare on-stack a livello A solo se l'uso fosse confermato (livello A sullo stack)",
+        "kind": "ON_STACK",
+        "level": "A",
+        "applicable": true,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Cosa dice SAP: VBAK → I_SALESDOCUMENT; VBUK-GBSTK → OverallSDProcessStatus, elementi verificati nel sorgente della vista."
+          },
+          "EFFORT": {
+            "score": 4,
+            "source": "Fatto: una SELECT con JOIN in 22 righe; ipotesi: l'UI WRITE va riscritta."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Fatto: VBUK non riempita in S/4HANA (Simplification Item SD): la logica dell'elenco va rivalutata, non solo riscritta."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Fatto: strumento del 2003; ipotesi: valore attuale da verificare con il supporto vendite."
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "Fatto: richiede D-OBSOLETE-DECOM e (ipotesi) un package ABAP Cloud e una UI."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Cosa dice SAP: I_SALESDOCUMENT è la vista rilasciata per il documento di vendita."
+          },
+          "COST": {
+            "score": 4,
+            "source": "Ipotesi: costo basso."
+          }
+        },
+        "why": "Se l'uso fosse confermato: SELECT su I_SALESDOCUMENT con OverallSDProcessStatus al posto del JOIN VBAK/VBUK; nuova UI."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "applicable": false,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 1,
+            "source": "Non applicabile: spostare ZNOVA_OB_EDI_EXPORT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_OB_EDI_EXPORT senza requisito di business che lo giustifichi."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_OB_EDI_EXPORT."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_OB_EDI_EXPORT."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_OB_EDI_EXPORT."
+          },
+          "SUSTAINABILITY": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_OB_EDI_EXPORT."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_OB_EDI_EXPORT."
+          }
+        },
+        "why": "ZNOVA_OB_STATUS_REPAIR: ZNOVA_OB_MIGRATION_1999: ZNOVA_OB_MATNR_CONVERT: ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Non applicabile: non si investe su un oggetto candidato al ritiro e non è stato letto un requisito di business attivo."
+      },
+      {
+        "option": "Ritorno allo standard",
+        "kind": "STANDARD",
+        "applicable": false,
+        "why": "ZNOVA_OB_STATUS_REPAIR: ZNOVA_OB_MIGRATION_1999: ZNOVA_OB_MATNR_CONVERT: ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Nessuna funzione standard identificata che copra il bisogno con parità verificata."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Back to standard (ritorno allo standard)",
+        "why": "ZNOVA_OB_STATUS_REPAIR: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning."
+      },
+      {
+        "option": "Livello B (livello B)",
+        "why": "ZNOVA_OB_STATUS_REPAIR: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro."
+      },
+      {
+        "option": "Side-by-side BTP / ibrido / wrapper / Key User",
+        "why": "ZNOVA_OB_STATUS_REPAIR: Scartati: non si investe su un oggetto candidato al ritiro; nessuna estensione di app standard e nessuna logica di business attiva letta."
+      }
+    ],
+    "decision": "D-OBSOLETE-DECOM — Trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum",
+    "gaps": [
+      {
+        "what": "Dati d'uso reali: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso.",
+        "handling": "Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino."
+      },
+      {
+        "what": "Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede.",
+        "handling": "Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis."
+      },
+      {
+        "what": "Comportamento reale di VBUK su S4H (riempita o no per gli ordini creati): non letto dai dati.",
+        "handling": "Lettura dei dati di VBUK sul sistema di test o della nota 2267306."
+      },
+      {
+        "what": "Il sorgente non dichiara dismissione: il segnale di non uso è debole.",
+        "handling": "La verifica d'uso del decommissioning è condizione."
+      },
+      {
+        "what": "ID del Simplification Item 2025 «S4TWL - SD Simplified Data Models» e testo della nota 2267306: non verificati.",
+        "handling": "Lettura del PDF SIMPL_OP2025."
+      }
+    ],
+    "verified": [
+      "Sorgente letto per intero.",
+      "ATC Z_CLEAN_CORE: 2 finding Clean Core.",
+      "API_STATE di VBAK e VBUK letto sul sistema; campi di I_SALESDOCUMENT verificati nel sorgente della vista."
+    ],
+    "notVerified": [
+      {
+        "what": "Uso reale",
+        "how": "SCMON/SUSG da Basis; verifica nel decommissioning."
+      },
+      {
+        "what": "Stato VBUK reale",
+        "how": "Lettura dei dati su un ordine recente in un sistema di test."
+      }
+    ],
+    "sources": [
+      {
+        "kind": "SIMPLIFICATION_ITEM",
+        "title": "S4TWL - SD Simplified Data Models",
+        "ref": "nota 2267306 (testo non letto)",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Analisi funzionale",
+        "text": "- **Processo di business**: Strumento di supporto (2003-07-15): elenca gli ordini di vendita creati in una data (P_ERDAT, default oggi) per i quali lo stato globale in VBUK (GBSTK) è vuoto, e li stampa con «status missing». Nonostante il nome, non ripara: elenca soltanto.\n- **Chi la usa**: Segnale di non uso **debole**: solo la data (2003), il nome e il package; il sorgente non dichiara dismissione. Utenti e owner non letti.\n- **Quando**: Non letto.\n- **Impatti**: Fatto tecnico, non segnale di non uso: in S/4HANA VBUK è presente ma non riempita alla creazione dell'ordine (SAP Learning, community SAP); ipotesi dell'analista, da verificare: il report potrebbe quindi elencare tutti gli ordini o nessuno e non misurare più ciò che dichiara (comportamento reale non letto)."
+      },
+      {
+        "title": "Codice e where-used",
+        "text": "**Struttura** (PROG ZNOVA_OB_STATUS_REPAIR, 22 righe): PARAMETERS P_ERDAT (default SY-DATUM); SELECT k~vbeln, k~erdat, s~gbstk FROM vbak AS k INNER JOIN vbuk AS s ON s~vbeln = k~vbeln WHERE k~erdat = @p_erdat AND s~gbstk = @space INTO TABLE (r.13-18); LOOP con WRITE (r.20-22).\n\n**Tabelle lette**: VBAK (VBELN, ERDAT), VBUK (VBELN, GBSTK). **Scritte**: nessuna. **Where-used**: nessun chiamante statico. **Cloni**: nessun indizio.\n\n- **Righe lette**: 22\n- **Chiamanti**: nessuno statico\n\n**Oggetti SAP usati** (stato di rilascio letto sul sistema S4H):\n\n| Oggetto | Uso | Stato | Successore | Fonte |\n|---|---|---|---|---|\n| TABL VBAK | SELECT … FROM vbak (r.14) | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED | I_SALESDOCUMENT | Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: VBAK → I_SALESDOCUMENT — nessun conflitto |\n| TABL VBUK | INNER JOIN vbuk (r.15) | C0, C1, C3 = NOT_RELEASED | — | Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: non trovata — nessun successore in API_STATE; gli stati sono in VBAK/VBAP (Simplification Item SD) |\n\n**Mappa campo per campo**:\n\n| Da | A | Nota |\n|---|---|---|\n| VBAK-VBELN | I_SALESDOCUMENT.SalesDocument | verificato |\n| VBAK-ERDAT | I_SALESDOCUMENT.CreationDate | verificato |\n| VBUK-VBELN | I_SALESDOCUMENT.SalesDocument | chiave del join, non serve più |\n| VBUK-GBSTK | I_SALESDOCUMENT.OverallSDProcessStatus | verificato; VBUK senza successore (C1 NOT_RELEASED) |"
+      },
+      {
+        "title": "Cosa dice SAP",
+        "text": "- **SIMPLIFICATION_ITEM** — S4TWL - SD Simplified Data Models, nota 2267306 (secondo il ricercatore; testo non letto); SAP Learning «Identifying Data Model Simplifications in SAP S/4HANA Sales»; community.sap.com/t5/enterprise-resource-planning-q-a/what-table-in-s-4-hana-replaced-vbup/qaq-p/12633099 · letto il 2026-12-12. Dice: Gli stati di documento sono in VBAK/VBAP, LIKP/LIPS, VBRK; VBUK e VBUP sono presenti ma non riempite alla creazione di un ordine. ID 2025 non verificato. Perché conta: Un report che legge VBUK-GBSTK potrebbe non misurare più quello che dichiara.\n- **CR** — Cloudification Repository / API Release State, VBAK e VBUK; sorgente DDLS I_SALESDOCUMENT · stato: VBAK: C1 NOT_TO_BE_RELEASED -> I_SALESDOCUMENT; VBUK: C1 NOT_RELEASED, nessun successore · successore: I_SALESDOCUMENT (OverallSDProcessStatus) · letto il 2026-12-12. Dice: VBAK notToBeReleased C con successore CDS; VBUK non nel dataset e senza successore: gli stati sono in VBAK/VBAP. Perché conta: Spiega i finding e dove si legge oggi lo stato.\n- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con objectClassifications_SAP.json: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto."
+      },
+      {
+        "title": "Rilievi ATC",
+        "text": "| Check | Messaggio | Prio | N. | Quick fix | Soluzione progettata |\n|---|---|---|---|---|---|\n| Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | 1 | no | FROM vbak (r.14) → I_SALESDOCUMENT; solo se l'uso fosse confermato. |\n| Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended | 2 | 1 | no | INNER JOIN vbuk (r.15): nessun successore; lo stato si legge da I_SALESDOCUMENT (OverallSDProcessStatus). |\n\n| Oggetto | Riga | Check | Messaggio | Prio | Quick fix | Soluzione |\n|---|---|---|---|---|---|---|\n| PROG ZNOVA_OB_STATUS_REPAIR | 14 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | no | vbak → I_SALESDOCUMENT. |\n| PROG ZNOVA_OB_STATUS_REPAIR | 15 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended | 2 | no | JOIN vbuk eliminato: GBSTK → OverallSDProcessStatus di I_SALESDOCUMENT. |\n\n2 finding Clean Core, 4 di altri check (SLIN, WRITE in LOOP con quick fix, testo non traducibile). Output originale: docs/program/research/atc-<package>.json. Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core); la coincidenza dei finding con ABAP_CLEAN_CORE_DEVELOPMENT non è verificata. I finding non Clean Core (SLIN, ordinamento, buffer) non contano nel livello."
+      },
+      {
+        "title": "Ragionamento",
+        "text": "Fatti: (1) 2 finding Clean Core (VBAK e VBUK, entrambi C); (2) il segnale di non uso è debole: la data 2003, il nome e il package; il sorgente non dichiara dismissione; (3) la semantica potrebbe essere cambiata: VBUK in S/4HANA non è riempita alla creazione dell'ordine (fonte: SAP Learning e community, citate dal ricercatore), quindi il report potrebbe non misurare più ciò che dichiara — ipotesi, comportamento reale non letto. La sostituzione con I_SALESDOCUMENT è diretta (OverallSDProcessStatus verificato) ma serve solo se il report è usato. Strada ANY_TO_REMOVED, candidata alla verifica d'uso; senza ulteriori prove la scelta è debole."
+      },
+      {
+        "title": "Opzioni",
+        "text": "### Ritiro tramite il programma di decommissioning (ANY_TO_REMOVED)  (RETIRE)\n\nCandidata alla verifica nel decommissioning, con segnale di non uso debole (solo data 2003, nome e package).\n\n_Senza punteggio: candidata alla verifica nel programma di decommissioning (uso verificato, quarantena, ripristino)._\n\nPro:\n- nessun codice da adeguare\n- riduce la superficie da mantenere\n\nContro:\n- richiede la verifica d'uso prima di togliere\n- il ripristino va previsto\n\n### Adeguare on-stack a livello A solo se l'uso fosse confermato (ON_STACK_LEVEL_A)  (ON_STACK, livello A)\n\nSe l'uso fosse confermato: SELECT su I_SALESDOCUMENT con OverallSDProcessStatus al posto del JOIN VBAK/VBUK; nuova UI.\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 5 | Cosa dice SAP: VBAK → I_SALESDOCUMENT; VBUK-GBSTK → OverallSDProcessStatus, elementi verificati nel sorgente della vista. |\n| Impegno | 4 | Fatto: una SELECT con JOIN in 22 righe; ipotesi: l'UI WRITE va riscritta. |\n| Rischio | 3 | Fatto: VBUK non riempita in S/4HANA (Simplification Item SD): la logica dell'elenco va rivalutata, non solo riscritta. |\n| Impatto sul business | 2 | Fatto: strumento del 2003; ipotesi: valore attuale da verificare con il supporto vendite. |\n| Dipendenze e prerequisiti | 3 | Fatto: richiede D-OBSOLETE-DECOM e (ipotesi) un package ABAP Cloud e una UI. |\n| Sostenibilità negli upgrade | 5 | Cosa dice SAP: I_SALESDOCUMENT è la vista rilasciata per il documento di vendita. |\n| Costo | 4 | Ipotesi: costo basso. |\n\nPro:\n- una sola SELECT da cambiare\n\nContro:\n- la logica potrebbe non avere più senso in S/4HANA\n\n### Side-by-side su SAP BTP  (SIDE_BY_SIDE)\n\n_Non applicabile._ ZNOVA_OB_STATUS_REPAIR: ZNOVA_OB_MIGRATION_1999: ZNOVA_OB_MATNR_CONVERT: ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Non applicabile: non si investe su un oggetto candidato al ritiro e non è stato letto un requisito di business attivo.\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 1 | Non applicabile: spostare ZNOVA_OB_EDI_EXPORT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H. |\n| Impegno | 1 | Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_OB_EDI_EXPORT senza requisito di business che lo giustifichi. |\n| Rischio | 2 | Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_OB_EDI_EXPORT. |\n| Impatto sul business | 2 | Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_OB_EDI_EXPORT. |\n| Dipendenze e prerequisiti | 1 | Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_OB_EDI_EXPORT. |\n| Sostenibilità negli upgrade | 2 | Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_OB_EDI_EXPORT. |\n| Costo | 1 | Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_OB_EDI_EXPORT. |\n\n### Ritorno allo standard  (STANDARD)\n\n_Non applicabile._ ZNOVA_OB_STATUS_REPAIR: ZNOVA_OB_MIGRATION_1999: ZNOVA_OB_MATNR_CONVERT: ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Nessuna funzione standard identificata che copra il bisogno con parità verificata.\n\n_Nessuna funzione standard identificata: non punteggiata._"
+      },
+      {
+        "title": "Alternative scartate",
+        "text": "- **Back to standard (STANDARD_FIRST)**: ZNOVA_OB_STATUS_REPAIR: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning.\n- **Livello B (B_KEEP_PRIVATE)**: ZNOVA_OB_STATUS_REPAIR: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro.\n- **Side-by-side BTP / ibrido / wrapper / Key User**: ZNOVA_OB_STATUS_REPAIR: Scartati: non si investe su un oggetto candidato al ritiro; nessuna estensione di app standard e nessuna logica di business attiva letta."
+      },
+      {
+        "title": "Decisione comune",
+        "text": "D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ANY_TO_RESEARCH."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- Dati d'uso reali: SCMON/SUSG non attivi (usage.md del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.\n- Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede. — Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis.\n- Comportamento reale di VBUK su S4H (riempita o no per gli ordini creati): non letto dai dati. — Lettura dei dati di VBUK sul sistema di test o della nota 2267306.\n- Il sorgente non dichiara dismissione: il segnale di non uso è debole. — La verifica d'uso del decommissioning è condizione.\n- ID del Simplification Item 2025 «S4TWL - SD Simplified Data Models» e testo della nota 2267306: non verificati. — Lettura del PDF SIMPL_OP2025."
+      }
+    ]
+  }
+}

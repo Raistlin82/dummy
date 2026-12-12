@@ -1,0 +1,652 @@
+{
+  "unit": "ZNOVA_MM_MATERIAL_LABELS",
+  "title": "Etichette scaffale per stampante ad aghi",
+  "functional": "Report del 2005: stampa etichette per gli scaffali a colonne fisse (80 caratteri, bordi con sy-vline) per una stampante ad aghi, con materiale e descrizione dei materiali di un magazzino (default stabilimento 1000, magazzino 0001), al massimo 100 righe. Chi lo usa, dove e con quale stampante non è noto (nessun chiamante, dati d'uso assenti, proprietario di business non letto). Impatto: è un output fisico di magazzino; il formato a colonne fisse non si riproduce con ABAP Cloud, e la colonna del materiale è di 18 caratteri mentre il numero materiale di S/4HANA 2025 è di 40 caratteri.",
+  "technical": "Oggetti: PROG ZNOVA_MM_MATERIAL_LABELS. Dati e API SAP usati: MARD, MAKT. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili.",
+  "asIs": {
+    "why": "Oggi l'unità è al livello C: r.15 FROM mard AS d (Reading from DDIC database tables or DDIC table views is not recommended (successor available)); r.16 INNER JOIN makt AS t ON t~matnr = d~matnr AND t~spras = @sy-langu (Reading from DDIC database tables or DDIC table views is not recommended). Il livello è quello del rilievo peggiore.",
+    "findings": [
+      "r.15: FROM mard AS d — Reading from DDIC database tables or DDIC table views is not recommended (successor available) (livello C)",
+      "r.16: INNER JOIN makt AS t ON t~matnr = d~matnr AND t~spras = @sy-langu — Reading from DDIC database tables or DDIC table views is not recommended (livello C)"
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, a livello A, con I_PRODUCTSTORAGELOCATIONBASIC e I_PRODUCTTEXT (destinazione da confermare: strada di stampa delle etichette (form, Adobe Forms, stampante ad aghi)).",
+    "how": "Sullo stack: JOIN fra I_PRODUCTSTORAGELOCATIONBASIC e I_PRODUCTTEXT con ORDER BY esplicito al posto di MARD e MAKT. Output: la stampa a colonne fisse su stampante ad aghi (WRITE) non è ABAP Cloud; per il livello A serve una soluzione di output (form o Adobe Forms, o abap2UI5 per la sola anteprima) da confermare con chi stampa: la stampante e la strada di stampa non sono state lette. Il numero materiale di 40 caratteri non entra nelle 18 colonne: da trattare nel nuovo layout.",
+    "when": "Dopo le decisioni comuni da cui dipende (Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso.",
+    "priority": "media",
+    "prerequisites": [
+      "Package ABAP Cloud di destinazione con language version «ABAP for Cloud Development»",
+      "Strada di stampa delle etichette (form, Adobe Forms, stampante ad aghi): Chiedere a chi stampa le etichette se il processo resta su stampante ad aghi; se sì, il livello A richiede un output diverso o il livello B; verificare le opzioni di stampa con Basis.",
+      "Elemento di lingua di I_PRODUCTTEXT: Lettura degli elementi della vista in ADT.",
+      "Uso reale del report: SCMON/SUSG con Basis e intervista al magazzino."
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "name": "Sullo stack, livello A",
+      "applicable": true,
+      "summary": "Leggere I_PRODUCTSTORAGELOCATIONBASIC e I_PRODUCTTEXT in una classe del package ABAP Cloud di destinazione e sostituire la lista a colonne fisse con una soluzione di output approvata con chi stampa.",
+      "pros": [
+        "Successori rilasciati con campi verificati",
+        "Libera dalla stampante ad aghi se il processo lo consente"
+      ],
+      "cons": [
+        "La soluzione di output non è definita",
+        "Dipende dalla decisione comune sui report classici"
+      ],
+      "effort": "medio",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Cosa dice SAP: le due viste hanno C1=RELEASED, ma l'output a colonne fisse non è ABAP Cloud e la soluzione di stampa non è letta: A da confermare."
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Stima dell'analisi: lettura semplice ma output da riprogettare; impegno medio."
+        },
+        "RISK": {
+          "score": 3,
+          "source": "Stima dell'analisi: strada di stampa e stampante non lette; rischio medio."
+        },
+        "BUSINESS": {
+          "score": 3,
+          "source": "Output fisico di magazzino: un'interruzione si vede subito sugli scaffali (ipotesi)."
+        },
+        "DEPENDENCIES": {
+          "score": 2,
+          "source": "Dipendenze: decisione sui report classici, package ABAP Cloud e soluzione di stampa con chi la usa."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Cosa dice SAP: viste rilasciate stabili; la parte di output dipende dalla tecnologia scelta."
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: costo medio per il nuovo output."
+        }
+      }
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "B",
+      "name": "Sullo stack, livello B",
+      "applicable": true,
+      "effort": "basso",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 2,
+          "source": "Cosa dice SAP: il livello B è ammesso on-premise per le API classiche (guida DSAG, nota 3578329 citata, testo non letto), ma nessuna API classica che sostituisca la lettura è stata letta: senza un wrapper la lettura resta livello C."
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Ipotesi: serve costruire un wrapper di API classica, meno lavoro della riscrittura completa."
+        },
+        "RISK": {
+          "score": 3,
+          "source": "Ipotesi: il wrapper dipende da un API classica non letta."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Ipotesi: nessun cambio per chi usa il programma."
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "Ipotesi: il wrapper è un oggetto in più da mantenere."
+        },
+        "SUSTAINABILITY": {
+          "score": 2,
+          "source": "Ipotesi: le API classiche non hanno la stabilità dei contratti rilasciati (la guida DSAG indica A come preferito)."
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: costo del wrapper e della sua manutenzione."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "name": "Side-by-side su SAP BTP",
+      "applicable": false,
+      "why": "ZNOVA_MM_MATERIAL_LABELS legge MARD e MAKT, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Ipotesi: il livello A sarebbe misurato su BTP, ma nessun servizio rilasciato né destinazione è stato letto."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: nuovo progetto su SAP BTP con replica o API dei dati locali."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: consistenza e latenza dei dati locali S/4."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: cambia il canale di accesso per gli utenti."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Ipotesi: richiede subaccount BTP, destinazione e servizi rilasciati inesistenti in questa simulazione."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: disaccoppiato dagli upgrade S/4 se usa API rilasciate."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: licenze e operatività BTP in più."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "name": "Ritorno allo standard",
+      "applicable": false,
+      "why": "Nessuna funzione SAP standard verificata che copra il bisogno di ZNOVA_MM_MATERIAL_LABELS con parità approvata; nessuna app per le etichette scaffale è stata trovata o confermata; il ritorno allo standard non è punteggiato senza una funzione verificata. Nessuna funzione standard identificata."
+    },
+    {
+      "kind": "RETIRE",
+      "name": "Ritiro",
+      "applicable": false,
+      "why": "Nessun segnale di non uso per ZNOVA_MM_MATERIAL_LABELS: l'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job), i chiamanti dinamici non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Livello A sullo stack: TABL MARD → I_PRODUCTSTORAGELOCATIONBASIC; TABL MAKT → I_PRODUCTTEXT. Destinazione da confermare: Strada di stampa delle etichette (form, Adobe Forms, stampante ad aghi). Il livello B resta il ripiego ammesso on-premise."
+  },
+  "firstVsSecond": "Il livello A batte il livello B perché elimina la dipendenza da MARD, MAKT con viste rilasciate (C1=RELEASED) e dà contratti stabili negli upgrade; il livello B lascia le letture non rilasciate o richiede un wrapper. Il totale e la posizione sono calcolati dai punteggi.",
+  "reversal": "La classifica cambierebbe se la verifica di «Strada di stampa delle etichette (form, Adobe Forms, stampante ad aghi)» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",
+  "reasoning": "I fatti: due rilievi Clean Core sulla SELECT con JOIN MARD-MAKT (livello C; per MARD il successore è disponibile, per MAKT API_STATE non ne dichiara uno). Le fonti: I_PRODUCTSTORAGELOCATIONBASIC e I_PRODUCTTEXT sono rilasciate (C1) e i campi usati (chiave e descrizione) sono verificati, salvo l'elemento di lingua. Il livello raggiungibile è A solo se anche l'output a colonne fisse per stampante ad aghi trova una soluzione ABAP Cloud: WRITE e schermata di selezione non sono rilasciati (guida DSAG) e la strada di stampa (form, Adobe Forms, stampante) non è stata letta: per questo la destinazione resta «da confermare» e il rischio è medio. La parte dati è sullo stack e a basso rischio; la parte output dipende dalla decisione comune sui report classici e da chi stampa le etichette. Il ritorno allo standard non è punteggiato: nessuna app per le etichette scaffale è stata trovata.",
+  "sap": [
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+      "says": "Il controllo «Usage of APIs» usa la classificazione degli oggetti SAP: nessun finding = livello A, info = API classica (B), warning = C, error = D. Fonte: blog SAP del 26/08/2025 sulla governance Clean Core con ATC; il testo della nota non è stato letto (me.sap.com non accessibile).",
+      "why": "È la regola con cui i rilievi ATC di questa unità sono stati tradotti in livello di partenza; lo stato della nota sul sistema non è stato letto.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MARD",
+      "says": "MARD: C1=NOT_TO_BE_RELEASED con successore I_PRODUCTSTORAGELOCATIONBASIC (solo chiave, nessuna quantità). I_MATERIALSTOCK: C1=RELEASED (released A nel dato del ricercatore).",
+      "why": "Le quantità LABST e INSME non stanno in I_PRODUCTSTORAGELOCATIONBASIC: il successore per le quantità è I_MATERIALSTOCK.",
+      "releaseState": "NOT_TO_BE_RELEASED",
+      "successor": "I_MATERIALSTOCK (quantità); I_PRODUCTSTORAGELOCATIONBASIC (solo chiave)",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Stato di rilascio sul sistema S4H, TABL MAKT",
+      "says": "MAKT: C0, C1 e C3 NOT_RELEASED senza successore dichiarato (non presente nel dataset del ricercatore); I_PRODUCTTEXT: C1=RELEASED con ProductDescription.",
+      "why": "La descrizione materiale si legge da I_PRODUCTTEXT; il successore non è dichiarato da API_STATE ma il campo è verificato.",
+      "releaseState": "NOT_RELEASED",
+      "successor": "I_PRODUCTTEXT (candidato, campo verificato)",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Field Length Extension MATNR 18 → 40 caratteri (SAP Help 2025.002, help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html)",
+      "says": "«the field length of the MATNR field on the database has been extended from 18 to 40 characters» (Simplification List 2025, snippet). ID e nota del Simplification Item 2025 non verificati (PDF SIMPL_OP2025 non leggibile).",
+      "why": "I campi di 18 caratteri dell'unità troncano i numeri materiale lunghi: non è un rilievo ATC ma un rischio funzionale da trattare nello stesso intervento.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori (RAP) e application job. Il livello B comprende tecnologie classiche come IDoc o ALV Grid.",
+      "why": "La lista WRITE o la schermata di selezione dell'unità non sono rilasciate per ABAP Cloud: l'obiettivo A richiede una nuova interfaccia o un job.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+      "says": "Interfacce UI5 scritte solo in ABAP, senza OData né RAP; licenza MIT; progetto community senza supporto SAP; installazione con abapGit; il ramo per S/4HANA 2025 candidato è main; compatibilità esplicita con SAP_BASIS 816 non trovata.",
+      "why": "Alternativa per la nuova interfaccia di un report piccolo e interno. Sul sistema S4H il frontend Z2UI5 risulta presente ma il ramo non è determinato e abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 abapGit fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis».",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Soluzione di output per le etichette a colonne fisse (Colloquio con chi stampa e verifica delle opzioni di stampa con Basis)",
+    "Elemento Language di I_PRODUCTTEXT (Elementi della vista in ADT)",
+    "Uso reale (SCMON/SUSG con Basis)"
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "Report ZNOVA_MM_MATERIAL_LABELS (28 righe lette), NO STANDARD PAGE HEADING LINE-SIZE 80. PARAMETERS P_WERKS e P_LGORT; `SELECT d~matnr, t~maktx FROM mard AS d INNER JOIN makt AS t ON t~matnr = d~matnr AND t~spras = @sy-langu WHERE d~werks = @p_werks AND d~lgort = @p_lgort INTO TABLE @DATA(lt_labels) UP TO 100 ROWS` (r.14-20, rilievi ATC a r.15 e r.16); LOOP con WRITE a colonne fisse (materiale 2(18), descrizione 22(40), bordi a 1, 21 e 63).\n\nTabelle lette: MARD (MATNR, WERKS, LGORT), MAKT (MATNR, MAKTX, SPRAS); nessuna scritta. Chiamate SAP: nessuna. Interfaccia: PARAMETERS e WRITE a colonne fisse. Chiamanti: nessun chiamante statico (where-used 12/12/2026). Osservazioni: la SELECT UP TO 100 ROWS senza ORDER BY rende la scelta delle prime 100 righe non deterministica (rilievo non Clean Core); il materiale è stampato su 18 colonne.",
+      "lines": 28,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL MARD",
+        "kind": "TABL",
+        "how": "JOIN per stabilimento e magazzino (r.15)",
+        "releaseState": "NOT_TO_BE_RELEASED (C1)",
+        "successor": "I_PRODUCTSTORAGELOCATIONBASIC (solo chiave)",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026; mappa dei campi sulla vista letta",
+        "note": "Il codice usa solo la chiave di MARD: il successore per la sola chiave è sufficiente."
+      },
+      {
+        "object": "TABL MAKT",
+        "kind": "TABL",
+        "how": "JOIN per descrizione nella lingua di accesso (r.16)",
+        "releaseState": "NOT_RELEASED (C0, C1, C3), nessun successore dichiarato",
+        "successor": "I_PRODUCTTEXT (candidato, campo verificato)",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026; nel dataset del ricercatore MAKT non è presente",
+        "note": "ProductDescription verificato; Language da confermare."
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL MARD",
+        "to": "I_PRODUCTSTORAGELOCATIONBASIC",
+        "toKind": "vista CDS rilasciata",
+        "releaseState": "C1 RELEASED",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026",
+        "note": "Solo chiave: Product, Plant, StorageLocation verificati."
+      },
+      {
+        "from": "TABL MAKT",
+        "to": "I_PRODUCTTEXT",
+        "toKind": "vista CDS rilasciata (candidata)",
+        "releaseState": "C1 RELEASED",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026",
+        "note": "ProductDescription verificato (sul campo maktx)."
+      }
+    ],
+    "technique": [
+      "Sullo stack: JOIN fra I_PRODUCTSTORAGELOCATIONBASIC e I_PRODUCTTEXT con ORDER BY esplicito al posto di MARD e MAKT.",
+      "Output: la stampa a colonne fisse su stampante ad aghi (WRITE) non è ABAP Cloud; per il livello A serve una soluzione di output (form o Adobe Forms, o abap2UI5 per la sola anteprima) da confermare con chi stampa: la stampante e la strada di stampa non sono state lette.",
+      "Il numero materiale di 40 caratteri non entra nelle 18 colonne: da trattare nel nuovo layout."
+    ],
+    "fieldMap": [
+      {
+        "from": "MARD-MATNR",
+        "to": "I_PRODUCTSTORAGELOCATIONBASIC.Product",
+        "type": "DDIC oggi: MATNR (CHAR 40 in S/4HANA 2025)",
+        "note": "verificato; la stampa lo taglia di 18 colonne"
+      },
+      {
+        "from": "MARD-WERKS",
+        "to": "I_PRODUCTSTORAGELOCATIONBASIC.Plant",
+        "type": "DDIC oggi: WERKS_D (CHAR 4)",
+        "note": "verificato"
+      },
+      {
+        "from": "MARD-LGORT",
+        "to": "I_PRODUCTSTORAGELOCATIONBASIC.StorageLocation",
+        "type": "DDIC oggi: LGORT_D (CHAR 4)",
+        "note": "verificato"
+      },
+      {
+        "from": "MAKT-MATNR",
+        "to": "I_PRODUCTTEXT.Product",
+        "type": "DDIC oggi: MATNR",
+        "note": "chiave del JOIN; ipotesi per conoscenza del modello"
+      },
+      {
+        "from": "MAKT-MAKTX",
+        "to": "I_PRODUCTTEXT.ProductDescription",
+        "type": "DDIC oggi: MAKTX (CHAR 40)",
+        "note": "verificato (sul campo maktx)"
+      },
+      {
+        "from": "MAKT-SPRAS",
+        "to": "I_PRODUCTTEXT.Language",
+        "type": "DDIC oggi: SPRAS (LANG 1)",
+        "note": "ipotesi: elemento di lingua da confermare nella vista"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "FROM I_PRODUCTSTORAGELOCATIONBASIC AS d WHERE d~Plant = @p_werks AND d~StorageLocation = @p_lgort, con d~Product al posto di d~matnr."
+      },
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "INNER JOIN I_PRODUCTTEXT AS t ON t~Product = d~Product AND t~Language = @sy-langu (sy-langu va sostituito dal metodo rilasciato per la lingua dell'utente, da verificare), con ORDER BY d~Product prima di UP TO 100 ROWS; elemento Language da confermare."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_MM_MATERIAL_LABELS",
+        "line": "15",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "level": "C",
+        "quickFix": "no",
+        "code": "FROM mard AS d",
+        "solution": "FROM I_PRODUCTSTORAGELOCATIONBASIC AS d WHERE d~Plant = @p_werks AND d~StorageLocation = @p_lgort, con d~Product al posto di d~matnr."
+      },
+      {
+        "object": "PROG ZNOVA_MM_MATERIAL_LABELS",
+        "line": "16",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "level": "C",
+        "quickFix": "no",
+        "code": "INNER JOIN makt AS t ON t~matnr = d~matnr AND t~spras = @sy-langu",
+        "solution": "INNER JOIN I_PRODUCTTEXT AS t ON t~Product = d~Product AND t~Language = @sy-langu (sy-langu va sostituito dal metodo rilasciato per la lingua dell'utente, da verificare), con ORDER BY d~Product prima di UP TO 100 ROWS; elemento Language da confermare."
+      }
+    ],
+    "sap": [
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "says": "Il controllo «Usage of APIs» usa la classificazione degli oggetti SAP: nessun finding = livello A, info = API classica (B), warning = C, error = D. Fonte: blog SAP del 26/08/2025 sulla governance Clean Core con ATC; il testo della nota non è stato letto (me.sap.com non accessibile).",
+        "why": "È la regola con cui i rilievi ATC di questa unità sono stati tradotti in livello di partenza; lo stato della nota sul sistema non è stato letto.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MARD",
+        "says": "MARD: C1=NOT_TO_BE_RELEASED con successore I_PRODUCTSTORAGELOCATIONBASIC (solo chiave, nessuna quantità). I_MATERIALSTOCK: C1=RELEASED (released A nel dato del ricercatore).",
+        "why": "Le quantità LABST e INSME non stanno in I_PRODUCTSTORAGELOCATIONBASIC: il successore per le quantità è I_MATERIALSTOCK.",
+        "releaseState": "NOT_TO_BE_RELEASED",
+        "successor": "I_MATERIALSTOCK (quantità); I_PRODUCTSTORAGELOCATIONBASIC (solo chiave)",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Stato di rilascio sul sistema S4H, TABL MAKT",
+        "says": "MAKT: C0, C1 e C3 NOT_RELEASED senza successore dichiarato (non presente nel dataset del ricercatore); I_PRODUCTTEXT: C1=RELEASED con ProductDescription.",
+        "why": "La descrizione materiale si legge da I_PRODUCTTEXT; il successore non è dichiarato da API_STATE ma il campo è verificato.",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_PRODUCTTEXT (candidato, campo verificato)",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "Field Length Extension MATNR 18 → 40 caratteri (SAP Help 2025.002, help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html)",
+        "says": "«the field length of the MATNR field on the database has been extended from 18 to 40 characters» (Simplification List 2025, snippet). ID e nota del Simplification Item 2025 non verificati (PDF SIMPL_OP2025 non leggibile).",
+        "why": "I campi di 18 caratteri dell'unità troncano i numeri materiale lunghi: non è un rilievo ATC ma un rischio funzionale da trattare nello stesso intervento.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori (RAP) e application job. Il livello B comprende tecnologie classiche come IDoc o ALV Grid.",
+        "why": "La lista WRITE o la schermata di selezione dell'unità non sono rilasciate per ABAP Cloud: l'obiettivo A richiede una nuova interfaccia o un job.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+        "says": "Interfacce UI5 scritte solo in ABAP, senza OData né RAP; licenza MIT; progetto community senza supporto SAP; installazione con abapGit; il ramo per S/4HANA 2025 candidato è main; compatibilità esplicita con SAP_BASIS 816 non trovata.",
+        "why": "Alternativa per la nuova interfaccia di un report piccolo e interno. Sul sistema S4H il frontend Z2UI5 risulta presente ma il ramo non è determinato e abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 abapGit fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis».",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Cosa dice SAP: le due viste hanno C1=RELEASED, ma l'output a colonne fisse non è ABAP Cloud e la soluzione di stampa non è letta: A da confermare."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Stima dell'analisi: lettura semplice ma output da riprogettare; impegno medio."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Stima dell'analisi: strada di stampa e stampante non lette; rischio medio."
+          },
+          "BUSINESS": {
+            "score": 3,
+            "source": "Output fisico di magazzino: un'interruzione si vede subito sugli scaffali (ipotesi)."
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "Dipendenze: decisione sui report classici, package ABAP Cloud e soluzione di stampa con chi la usa."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Cosa dice SAP: viste rilasciate stabili; la parte di output dipende dalla tecnologia scelta."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: costo medio per il nuovo output."
+          }
+        },
+        "why": "Leggere I_PRODUCTSTORAGELOCATIONBASIC e I_PRODUCTTEXT in una classe del package ABAP Cloud di destinazione e sostituire la lista a colonne fisse con una soluzione di output approvata con chi stampa."
+      },
+      {
+        "option": "Sullo stack, livello B",
+        "kind": "ON_STACK",
+        "level": "B",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 2,
+            "source": "Cosa dice SAP: il livello B è ammesso on-premise per le API classiche (guida DSAG, nota 3578329 citata, testo non letto), ma nessuna API classica che sostituisca la lettura è stata letta: senza un wrapper la lettura resta livello C."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Ipotesi: serve costruire un wrapper di API classica, meno lavoro della riscrittura completa."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Ipotesi: il wrapper dipende da un API classica non letta."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Ipotesi: nessun cambio per chi usa il programma."
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "Ipotesi: il wrapper è un oggetto in più da mantenere."
+          },
+          "SUSTAINABILITY": {
+            "score": 2,
+            "source": "Ipotesi: le API classiche non hanno la stabilità dei contratti rilasciati (la guida DSAG indica A come preferito)."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: costo del wrapper e della sua manutenzione."
+          }
+        }
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Ipotesi: il livello A sarebbe misurato su BTP, ma nessun servizio rilasciato né destinazione è stato letto."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: nuovo progetto su SAP BTP con replica o API dei dati locali."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: consistenza e latenza dei dati locali S/4."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Ipotesi: cambia il canale di accesso per gli utenti."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Ipotesi: richiede subaccount BTP, destinazione e servizi rilasciati inesistenti in questa simulazione."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: disaccoppiato dagli upgrade S/4 se usa API rilasciate."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: licenze e operatività BTP in più."
+          }
+        },
+        "why": "ZNOVA_MM_MATERIAL_LABELS legge MARD e MAKT, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Nessuna funzione SAP standard verificata che copra il bisogno di ZNOVA_MM_MATERIAL_LABELS con parità approvata; nessuna app per le etichette scaffale è stata trovata o confermata; il ritorno allo standard non è punteggiato senza una funzione verificata."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "ZNOVA_MM_MATERIAL_LABELS è un report di stampa su MARD e MAKT, non un campo, una UI o un form di un'app standard: nessun punto di estensione Key User letto."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "ZNOVA_MM_MATERIAL_LABELS legge MARD e MAKT, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      },
+      {
+        "option": "Soluzione ibrida",
+        "why": "ZNOVA_MM_MATERIAL_LABELS non ha una parte da tenere on-stack e una da portare su BTP: un report di etichette sullo stesso dato locale."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Non serve un wrapper per ZNOVA_MM_MATERIAL_LABELS: I_PRODUCTSTORAGELOCATIONBASIC e I_PRODUCTTEXT sono rilasciate e coprono i campi usati."
+      },
+      {
+        "option": "Livello B",
+        "why": "Livello B per ZNOVA_MM_MATERIAL_LABELS: ripiego ammesso on-premise (WRITE e PARAMETERS restano), non primario perché A è raggiungibile se la soluzione di output è confermata."
+      },
+      {
+        "option": "Interfaccia per il livello A",
+        "why": "abap2UI5: il frontend Z2UI5 è presente sul sistema S4H ma il ramo (main o cloud) e la compatibilità con SAP_BASIS 816 non sono verificati; abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis»; progetto community MIT senza supporto SAP. Per un'app di business a uso diffuso la strada è RAP con Fiori elements. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso per ZNOVA_MM_MATERIAL_LABELS: l'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job), i chiamanti dinamici non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro."
+      }
+    ],
+    "decision": "Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version (le unità che aspettano solo queste decisioni vanno in wave dopo di esse)",
+    "gaps": [
+      {
+        "what": "Strada di stampa delle etichette (form, Adobe Forms, stampante ad aghi)",
+        "handling": "Chiedere a chi stampa le etichette se il processo resta su stampante ad aghi; se sì, il livello A richiede un output diverso o il livello B; verificare le opzioni di stampa con Basis."
+      },
+      {
+        "what": "Elemento di lingua di I_PRODUCTTEXT",
+        "handling": "Lettura degli elementi della vista in ADT."
+      },
+      {
+        "what": "Uso reale del report",
+        "handling": "SCMON/SUSG con Basis e intervista al magazzino."
+      }
+    ],
+    "verified": [
+      "Sorgente del report letto per intero",
+      "Stato di rilascio di MARD, MAKT e dei due successori sul sistema S4H",
+      "Chiave e descrizione nei sorgenti delle viste",
+      "Due rilievi ATC Clean Core con riga"
+    ],
+    "notVerified": [
+      {
+        "what": "Soluzione di output per le etichette a colonne fisse",
+        "how": "Colloquio con chi stampa e verifica delle opzioni di stampa con Basis"
+      },
+      {
+        "what": "Elemento Language di I_PRODUCTTEXT",
+        "how": "Elementi della vista in ADT"
+      },
+      {
+        "what": "Uso reale",
+        "how": "SCMON/SUSG con Basis"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "CR",
+        "title": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MARD",
+        "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MARD",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "CR",
+        "title": "Stato di rilascio sul sistema S4H, TABL MAKT",
+        "ref": "Stato di rilascio sul sistema S4H, TABL MAKT",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "SIMPLIFICATION_ITEM",
+        "title": "Field Length Extension MATNR 18 → 40 caratteri (SAP Help 2025.002, help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html)",
+        "ref": "Field Length Extension MATNR 18 → 40 caratteri (SAP Help 2025.002, help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+        "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Codice e where-used",
+        "text": "Report ZNOVA_MM_MATERIAL_LABELS (28 righe lette), NO STANDARD PAGE HEADING LINE-SIZE 80. PARAMETERS P_WERKS e P_LGORT; `SELECT d~matnr, t~maktx FROM mard AS d INNER JOIN makt AS t ON t~matnr = d~matnr AND t~spras = @sy-langu WHERE d~werks = @p_werks AND d~lgort = @p_lgort INTO TABLE @DATA(lt_labels) UP TO 100 ROWS` (r.14-20, rilievi ATC a r.15 e r.16); LOOP con WRITE a colonne fisse (materiale 2(18), descrizione 22(40), bordi a 1, 21 e 63).\n\nTabelle lette: MARD (MATNR, WERKS, LGORT), MAKT (MATNR, MAKTX, SPRAS); nessuna scritta. Chiamate SAP: nessuna. Interfaccia: PARAMETERS e WRITE a colonne fisse. Chiamanti: nessun chiamante statico (where-used 12/12/2026). Osservazioni: la SELECT UP TO 100 ROWS senza ORDER BY rende la scelta delle prime 100 righe non deterministica (rilievo non Clean Core); il materiale è stampato su 18 colonne."
+      },
+      {
+        "title": "Ragionamento",
+        "text": "I fatti: due rilievi Clean Core sulla SELECT con JOIN MARD-MAKT (livello C; per MARD il successore è disponibile, per MAKT API_STATE non ne dichiara uno). Le fonti: I_PRODUCTSTORAGELOCATIONBASIC e I_PRODUCTTEXT sono rilasciate (C1) e i campi usati (chiave e descrizione) sono verificati, salvo l'elemento di lingua. Il livello raggiungibile è A solo se anche l'output a colonne fisse per stampante ad aghi trova una soluzione ABAP Cloud: WRITE e schermata di selezione non sono rilasciati (guida DSAG) e la strada di stampa (form, Adobe Forms, stampante) non è stata letta: per questo la destinazione resta «da confermare» e il rischio è medio. La parte dati è sullo stack e a basso rischio; la parte output dipende dalla decisione comune sui report classici e da chi stampa le etichette. Il ritorno allo standard non è punteggiato: nessuna app per le etichette scaffale è stata trovata."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- Strada di stampa etichette (form/Adobe, stampante): non verificata.\n- Uso reale: non verificato (dati d'uso assenti).\n- Elemento di lingua di I_PRODUCTTEXT: da confermare.\n- MAKT senza successore dichiarato da API_STATE."
+      }
+    ]
+  }
+}

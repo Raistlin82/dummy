@@ -1,0 +1,566 @@
+{
+  "unit": "ZNOVA_OB_EDI_EXPORT",
+  "title": "Catalogo prezzi EDI per il portale del gruppo d'acquisto (spento dal 2019)",
+  "functional": "Preparava il catalogo prezzi in formato EDI per il portale del gruppo d'acquisto (dal 2006) e ne registrava gli invii. Il commento nel codice dice che il portale è stato spento il 31 gennaio 2019 e che il report non va più schedulato.",
+  "technical": "Un report, un gruppo di funzioni con due moduli, una classe di conversione, un'interfaccia e una tabella di log. Legge condizioni prezzo (A004, KONP, KONV) e scrive il file sul PC con una funzione classica.",
+  "asIs": {
+    "why": "Legge tabelle prezzi SAP non rilasciate e usa una funzione di download classica; ma il segnale più forte è che il portale a cui serviva non esiste più.",
+    "findings": [
+      "Quattro rilievi: letture di tabelle prezzi non rilasciate (livello C) e funzione di download classica (livello B).",
+      "Segnale di non uso dichiarato dal codice: portale spento il 31/01/2019.",
+      "Il report non gira in background perché scrive sul PC locale."
+    ]
+  },
+  "toBe": {
+    "where": "Ritiro: nessun livello obiettivo.",
+    "how": "Il programma di verifica dell'uso controlla l'utilizzo, conserva eventualmente il log, mette in quarantena e può ripristinare.",
+    "when": "Con il programma di ritiro, non in wave automatica.",
+    "priority": "media",
+    "prerequisites": [
+      "Decisione sul trattamento degli oggetti obsoleti",
+      "Dati d'uso del sistema produttivo",
+      "Decisione su cosa fare del contenuto della tabella di log"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "RETIRE",
+      "applicable": true,
+      "summary": "Candidata alla verifica nel programma di decommissioning: segnale di non uso dichiarato dal sorgente (portale spento il 31/01/2019). Non è una prova: i dati d'uso non sono stati letti.",
+      "why": "Candidata alla verifica nel programma di decommissioning: segnale di non uso dichiarato dal sorgente (portale spento il 31/01/2019). Non è una prova: i dati d'uso non sono stati letti.",
+      "pros": [
+        "nessun codice da adeguare",
+        "riduce la superficie da mantenere"
+      ],
+      "cons": [
+        "richiede la verifica d'uso prima di togliere",
+        "il ripristino va previsto"
+      ],
+      "effort": "basso",
+      "risk": "basso"
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "applicable": true,
+      "summary": "Se l'uso fosse confermato: KONV/KONP/A004 con le viste CDS rilasciate (mappa da completare), file consegnato con un altro canale al posto di GUI_DOWNLOAD, nuova UI al posto dei WRITE e dei PARAMETERS.",
+      "pros": [
+        "livello A possibile se servisse"
+      ],
+      "cons": [
+        "sproporzionato rispetto al segnale di non uso",
+        "canale del file non esaminato"
+      ],
+      "effort": "medio",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Cosa dice SAP: KONV/KONP hanno successori rilasciati (viste PricingElement, I_SLSPRCGCONDITIONRECORD); A004 e GUI_DOWNLOAD senza successore rilasciato verificato: ipotesi che A sia raggiungibile."
+        },
+        "EFFORT": {
+          "score": 2,
+          "source": "Fatto: cinque oggetti, 4 finding Clean Core, mappa A004/KONP non completata; ipotesi: serve un canale per il file."
+        },
+        "RISK": {
+          "score": 3,
+          "source": "Ipotesi: il portale è spento per il sorgente, quindi poco rischio funzionale, ma il formato di 80 caratteri e il contenuto del log non sono validati."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Fatto: il portale è dichiarato spento dal 2019; investire sarebbe sproporzionato (segnale di non uso)."
+        },
+        "DEPENDENCIES": {
+          "score": 2,
+          "source": "Fatto: richiede la decisione D-OBSOLETE-DECOM e un package ABAP Cloud (D-ABAP-CLOUD-TARGET non elenca questa unità: ipotesi)."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Cosa dice SAP: le viste successore sono rilasciate; ipotesi sul canale del file."
+        },
+        "COST": {
+          "score": 2,
+          "source": "Ipotesi: costo medio per un oggetto dichiarato non usato."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "ZNOVA_OB_EDI_EXPORT: Non applicabile: non si investe su un oggetto candidato al ritiro e non è stato letto un requisito di business attivo.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 1,
+          "source": "Non applicabile: spostare ZNOVA_OB_EDI_EXPORT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_OB_EDI_EXPORT senza requisito di business che lo giustifichi."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_OB_EDI_EXPORT."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_OB_EDI_EXPORT."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_OB_EDI_EXPORT."
+        },
+        "SUSTAINABILITY": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_OB_EDI_EXPORT."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_OB_EDI_EXPORT."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "ZNOVA_OB_EDI_EXPORT: Nessuna funzione standard identificata che copra il bisogno con parità verificata."
+    }
+  ],
+  "recommendation": {
+    "kind": "RETIRE",
+    "why": "Il codice stesso dice che il portale è spento dal 2019: investire per portarlo a livello A non avrebbe senso; il ritiro va confermato con i dati d'uso."
+  },
+  "firstVsSecond": "Il ritiro è raccomandato (senza punteggio) perché il segnale di non uso è dichiarato dal sorgente; l'adeguamento a livello A costerebbe lavoro su cinque oggetti per un portale spento.",
+  "reversal": "Cambierebbe se la verifica d'uso mostrasse esecuzioni recenti o se qualcuno confermasse che il portale è ancora attivo: allora si adegua a livello A con le viste prezzi rilasciate.",
+  "sap": [
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Simplified Data Model in Pricing and Condition Technique (KONV → PRCD_ELEMENTS), pre-check CL_S4_CHECKS_PRICING, nota 2188735: community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/simplification-item-simplified-data-model-in-pricing-and-condition-technique/ba-p/13204475",
+      "says": "I dati di pricing sono in PRCD_ELEMENTS; KONV e PRCD_ELEMENTS sono C notToBeReleased (dataset); SAP Learning: KONV resta come struttura di comunicazione. ID 2025 non verificato.",
+      "why": "Le letture e gli UPDATE su KONV non sono il modo rilasciato di accedere alle condizioni del documento."
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API Release State, KONV, KONP, A004, GUI_DOWNLOAD",
+      "says": "API_STATE sul sistema S4H e dataset (quinta tornata): KONV e KONP notToBeReleased C con successore CDS; A004 non nel dataset; GUI_DOWNLOAD B.",
+      "why": "Spiegano i finding; il successore funzionale per le condizioni del documento sono le viste PricingElement."
+    },
+    {
+      "type": "NOTE",
+      "ref": "SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+      "says": "Il check «Usage of APIs» classifica con la classificazione degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile).",
+      "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto."
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach: marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/ (nota 3578329 citata, testo non letto)",
+      "says": "Livello A = rilasciato / ABAP Cloud; livello B = API classiche (per esempio IDoc o ALV Grid); livello C = oggetti interni SAP; livello D = nessuna API.",
+      "why": "Definisce i quattro livelli e dice che il livello B è ammesso on-premise come ripiego."
+    }
+  ],
+  "reasoning": "Fatti: (1) il sorgente dichiara «2019-01-31 portal switched off (do not schedule)»: segnale di non uso dichiarato, non prova; (2) GUI_DOWNLOAD richiede il PC locale e il default C:\\temp\\catalogue.txt: lo strumento non è eseguibile in background; (3) il report legge KONV (ZPOR) solo per stampare un conteggio: nessun dato entra nel catalogo; (4) 4 finding Clean Core (C su A004, KONP, KONV; B su GUI_DOWNLOAD); (5) nessun chiamante fuori dall'unità; l'assenza di chiamanti statici è normale in questo perimetro e non conta come segnale. La matrice sul livello non porta a una strada di adeguamento: portare cinque oggetti al livello A (viste PricingElement, I_SLSPRCGCONDITIONRECORD, altro canale per il file) avrebbe senso solo se il portale fosse ancora in uso, e il sorgente dice di no. Strada: ritiro, candidata alla verifica nel programma di decommissioning, che controlla l'uso e il contenuto di ZNOVA_OBEDILOG prima di togliere. L'adeguamento resta la strada alternativa se la verifica mostrasse uso.",
+  "unverified": [
+    "Uso reale del report: dati d'uso non letti.",
+    "Contenuto della tabella di log.",
+    "Se il portale è davvero spento: dichiarato solo dal commento del sorgente."
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS"
+  ],
+  "solution": {
+    "code": {
+      "text": "**Struttura**\n- PROG ZNOVA_OB_EDI_EXPORT (37 righe): PARAMETERS P_KSCHL (PR00) e P_FILE; chiama Z_NOVA_OB_EDI_BUILD (r.19), SELECT knumv, kposn, kbetr FROM konv WHERE kschl = 'ZPOR' UP TO 100 ROWS (r.26-30), WRITE del conteggio (r.31-32), Z_NOVA_OB_EDI_SEND (r.35).\n- FUGR ZNOVA_OB_EDI (88 righe): Z_NOVA_OB_EDI_BUILD (SELECT p~matnr, k~kbetr FROM a004 AS p INNER JOIN konp AS k ON k~knumh = p~knumh WHERE kschl e datbi >= sy-datum UP TO 5000 ROWS; per ogni riga ZIF_NOVA_OB_EDI_FORMAT->MAP_PRICE) e Z_NOVA_OB_EDI_SEND (GUI_DOWNLOAD filetype ASC, INSERT znova_obedilog con sent_on, sent_by, records, rc).\n- CLAS ZCL_NOVA_OB_EDI_MAPPER (20 righe): MAP_PRICE costruisce il record: 'P' + matnr di 18 caratteri + prezzo a 15 (WRITE … NO-GROUPING).\n- INTF ZIF_NOVA_OB_EDI_FORMAT (10 righe): record di 80 caratteri, metodo MAP_PRICE.\n- TABL ZNOVA_OBEDILOG: chiave MANDT, SENT_ON (DATS), SENT_BY (CHAR 12); campi RECORDS e RC (INT4); classe di consegna A.\n\n**Tabelle lette**: KONV, A004, KONP. **Scritte**: ZNOVA_OBEDILOG. **Chiamate**: GUI_DOWNLOAD. **Dynpro/Native SQL/batch input**: nessuno.\n\n**Where-used** (statico): PROG → Z_NOVA_OB_EDI_BUILD e Z_NOVA_OB_EDI_SEND; FUGR → CLAS, INTF, TABL; nessun chiamante fuori dai package ZNOVA*. **Cloni**: nessun indizio di copia da oggetti SAP.",
+      "lines": 168,
+      "callers": [
+        "PROG ZNOVA_OB_EDI_EXPORT → Z_NOVA_OB_EDI_BUILD / Z_NOVA_OB_EDI_SEND (interno)",
+        "nessun chiamante esterno statico"
+      ]
+    },
+    "uses": [
+      {
+        "object": "FUNC GUI_DOWNLOAD",
+        "kind": "FUNC",
+        "how": "scrittura del file sul PC (Z_NOVA_OB_EDI_SEND, r.14 dell'include U02)",
+        "releaseState": "C0, C1 = NOT_RELEASED; dataset: B classicAPI",
+        "successor": "",
+        "source": "Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset SAP/abap-atc-cr-cv-s4hc",
+        "note": "ATC: Usage of classic API (B, prio 3); nessun conflitto"
+      },
+      {
+        "object": "TABL A004",
+        "kind": "TABL",
+        "how": "SELECT … JOIN KONP (BUILD, r.16)",
+        "releaseState": "C0, C1, C3 = NOT_RELEASED",
+        "successor": "",
+        "source": "Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: non trovata",
+        "note": "nessun successore letto"
+      },
+      {
+        "object": "TABL KONP",
+        "kind": "TABL",
+        "how": "JOIN con A004 (BUILD, r.17)",
+        "releaseState": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED",
+        "successor": "I_SLSPRCGCONDITIONRECORD",
+        "source": "Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: KONP → I_SLSPRCGCONDITIONRECORD",
+        "note": "nessun conflitto"
+      },
+      {
+        "object": "TABL KONV",
+        "kind": "TABL",
+        "how": "SELECT … WHERE kschl = ZPOR UP TO 100 ROWS (PROG r.27)",
+        "releaseState": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED; dataset: C notToBeReleased",
+        "successor": "I_SLSPRCGCONDITIONRECORD (condition record); per le condizioni del documento le viste PricingElement",
+        "source": "Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset",
+        "note": "nessun conflitto"
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL KONV",
+        "to": "I_SALESDOCUMENTPRICINGELEMENT / I_SALESDOCITEMPRICINGELEMENT / I_SALESORDERITEMPRICINGELEMENT",
+        "toKind": "Viste CDS rilasciate (basate su I_PricingElement)",
+        "releaseState": "C1 RELEASED (A nel dataset)",
+        "source": "Sorgenti DDLS lette sul sistema S4H, 12/12/2026",
+        "note": "API_STATE indica come successore I_SLSPRCGCONDITIONRECORD, che è il condition record e non il valore del documento"
+      },
+      {
+        "from": "TABL KONP / A004",
+        "to": "I_SLSPRCGCONDITIONRECORD",
+        "toKind": "Vista CDS rilasciata",
+        "releaseState": "C1 RELEASED",
+        "source": "Stato di rilascio sul sistema; 151 righe della vista lette",
+        "note": "mappa campo per campo non completata (oggetto candidato al ritiro); A004 senza successore in API_STATE"
+      },
+      {
+        "from": "FUNC GUI_DOWNLOAD",
+        "to": "nessuna API rilasciata verificata (download sul client non esiste in ABAP Cloud)",
+        "toKind": "gap",
+        "releaseState": "B classicAPI",
+        "source": "dataset",
+        "note": "per il livello A servirebbe un'altra consegna del file (per esempio servizio), non esaminata"
+      }
+    ],
+    "technique": [
+      "Strada: ritiro. Se l'uso fosse confermato: KONV (ZPOR) → viste PricingElement; A004/KONP → I_SLSPRCGCONDITIONRECORD (mappa da completare); GUI_DOWNLOAD (B) → consegna del file con altro canale (non esaminato)."
+    ],
+    "fieldMap": [
+      {
+        "from": "KONV-KNUMV",
+        "to": "I_SALESDOCITEMPRICINGELEMENT.PricingDocument",
+        "note": "verificato; su I_SALESDOCUMENTPRICINGELEMENT chiave SalesDocument"
+      },
+      {
+        "from": "KONV-KPOSN",
+        "to": "I_SALESDOCITEMPRICINGELEMENT.PricingDocumentItem",
+        "note": "verificato"
+      },
+      {
+        "from": "KONV-KBETR",
+        "to": "I_SALESDOCITEMPRICINGELEMENT.ConditionRateValue",
+        "note": "verificato (ConditionRateAmount per i tassi in importo)"
+      },
+      {
+        "from": "KONV-KSCHL",
+        "to": "I_SALESDOCITEMPRICINGELEMENT.ConditionType",
+        "note": "verificato"
+      },
+      {
+        "from": "KONP-KNUMH, KONP-KBETR; A004-MATNR/KSCHL/DATBI/KNUMH",
+        "to": "I_SLSPRCGCONDITIONRECORD (elementi non mappati)",
+        "note": "gap: mappa non completata, A004 senza successore (C1 NOT_RELEASED)"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 2,
+        "quickFix": "no",
+        "solution": "KONV (PROG r.27) e KONP (FUGR r.17): vista rilasciata; solo se l'uso fosse confermato."
+      },
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "A004 (FUGR r.16): nessun successore letto."
+      },
+      {
+        "check": "Usage of APIs",
+        "message": "Usage of classic API",
+        "priority": 3,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "GUI_DOWNLOAD (FUGR r.14): API classica (B); nessun sostituto rilasciato verificato."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_OB_EDI_EXPORT",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "27",
+        "quickFix": "no",
+        "solution": "FROM konv → viste PricingElement (solo se l'uso fosse confermato; il risultato è comunque solo un conteggio)."
+      },
+      {
+        "object": "FUGR ZNOVA_OB_EDI",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended",
+        "priority": 2,
+        "line": "16",
+        "quickFix": "no",
+        "solution": "FROM a004: nessun successore letto."
+      },
+      {
+        "object": "FUGR ZNOVA_OB_EDI",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "17",
+        "quickFix": "no",
+        "solution": "JOIN konp → I_SLSPRCGCONDITIONRECORD."
+      },
+      {
+        "object": "FUGR ZNOVA_OB_EDI",
+        "check": "Usage of APIs",
+        "message": "Usage of classic API",
+        "priority": 3,
+        "line": "14",
+        "quickFix": "no",
+        "solution": "CALL FUNCTION GUI_DOWNLOAD (include U02): API classica B."
+      }
+    ],
+    "sap": [
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "Simplified Data Model in Pricing and Condition Technique (KONV → PRCD_ELEMENTS), pre-check CL_S4_CHECKS_PRICING, nota 2188735: community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/simplification-item-simplified-data-model-in-pricing-and-condition-technique/ba-p/13204475",
+        "says": "I dati di pricing sono in PRCD_ELEMENTS; KONV e PRCD_ELEMENTS sono C notToBeReleased (dataset); SAP Learning: KONV resta come struttura di comunicazione. ID 2025 non verificato.",
+        "why": "Le letture e gli UPDATE su KONV non sono il modo rilasciato di accedere alle condizioni del documento.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API Release State, KONV, KONP, A004, GUI_DOWNLOAD",
+        "releaseState": "KONV, KONP: C1 NOT_TO_BE_RELEASED -> I_SLSPRCGCONDITIONRECORD; A004: NOT_RELEASED senza successore; GUI_DOWNLOAD: B classicAPI",
+        "successor": "I_SLSPRCGCONDITIONRECORD",
+        "says": "API_STATE sul sistema S4H e dataset (quinta tornata): KONV e KONP notToBeReleased C con successore CDS; A004 non nel dataset; GUI_DOWNLOAD B.",
+        "why": "Spiegano i finding; il successore funzionale per le condizioni del documento sono le viste PricingElement.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+        "says": "Il check «Usage of APIs» classifica con la classificazione degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile).",
+        "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach: marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/ (nota 3578329 citata, testo non letto)",
+        "says": "Livello A = rilasciato / ABAP Cloud; livello B = API classiche (per esempio IDoc o ALV Grid); livello C = oggetti interni SAP; livello D = nessuna API.",
+        "why": "Definisce i quattro livelli e dice che il livello B è ammesso on-premise come ripiego.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Ritiro tramite il programma di decommissioning (ritiro)",
+        "kind": "RETIRE",
+        "applicable": true,
+        "why": "Candidata alla verifica nel programma di decommissioning: segnale di non uso dichiarato dal sorgente (portale spento il 31/01/2019). Non è una prova: i dati d'uso non sono stati letti."
+      },
+      {
+        "option": "Adeguare on-stack a livello A solo se l'uso fosse confermato (livello A sullo stack)",
+        "kind": "ON_STACK",
+        "level": "A",
+        "applicable": true,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Cosa dice SAP: KONV/KONP hanno successori rilasciati (viste PricingElement, I_SLSPRCGCONDITIONRECORD); A004 e GUI_DOWNLOAD senza successore rilasciato verificato: ipotesi che A sia raggiungibile."
+          },
+          "EFFORT": {
+            "score": 2,
+            "source": "Fatto: cinque oggetti, 4 finding Clean Core, mappa A004/KONP non completata; ipotesi: serve un canale per il file."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Ipotesi: il portale è spento per il sorgente, quindi poco rischio funzionale, ma il formato di 80 caratteri e il contenuto del log non sono validati."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Fatto: il portale è dichiarato spento dal 2019; investire sarebbe sproporzionato (segnale di non uso)."
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "Fatto: richiede la decisione D-OBSOLETE-DECOM e un package ABAP Cloud (D-ABAP-CLOUD-TARGET non elenca questa unità: ipotesi)."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Cosa dice SAP: le viste successore sono rilasciate; ipotesi sul canale del file."
+          },
+          "COST": {
+            "score": 2,
+            "source": "Ipotesi: costo medio per un oggetto dichiarato non usato."
+          }
+        },
+        "why": "Se l'uso fosse confermato: KONV/KONP/A004 con le viste CDS rilasciate (mappa da completare), file consegnato con un altro canale al posto di GUI_DOWNLOAD, nuova UI al posto dei WRITE e dei PARAMETERS."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "applicable": false,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 1,
+            "source": "Non applicabile: spostare ZNOVA_OB_EDI_EXPORT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_OB_EDI_EXPORT senza requisito di business che lo giustifichi."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_OB_EDI_EXPORT."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_OB_EDI_EXPORT."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_OB_EDI_EXPORT."
+          },
+          "SUSTAINABILITY": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_OB_EDI_EXPORT."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_OB_EDI_EXPORT."
+          }
+        },
+        "why": "ZNOVA_OB_EDI_EXPORT: Non applicabile: non si investe su un oggetto candidato al ritiro e non è stato letto un requisito di business attivo."
+      },
+      {
+        "option": "Ritorno allo standard",
+        "kind": "STANDARD",
+        "applicable": false,
+        "why": "ZNOVA_OB_EDI_EXPORT: Nessuna funzione standard identificata che copra il bisogno con parità verificata."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Back to standard (ritorno allo standard)",
+        "why": "ZNOVA_OB_EDI_EXPORT: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning."
+      },
+      {
+        "option": "Livello B (livello B)",
+        "why": "ZNOVA_OB_EDI_EXPORT: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro."
+      },
+      {
+        "option": "Side-by-side BTP / ibrido / wrapper / Key User",
+        "why": "ZNOVA_OB_EDI_EXPORT: Scartati: non si investe su un oggetto candidato al ritiro; nessuna estensione di app standard e nessuna logica di business attiva letta."
+      }
+    ],
+    "decision": "D-OBSOLETE-DECOM — Trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum",
+    "gaps": [
+      {
+        "what": "Dati d'uso reali: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso.",
+        "handling": "Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino."
+      },
+      {
+        "what": "Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede.",
+        "handling": "Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis."
+      },
+      {
+        "what": "Mappa A004/KONP → I_SLSPRCGCONDITIONRECORD non completata (oggetto candidato al ritiro); A004 senza successore in API_STATE.",
+        "handling": "Da fare solo se la verifica d'uso mostra uso."
+      },
+      {
+        "what": "Contenuto di ZNOVA_OBEDILOG (dati da conservare?): non letto.",
+        "handling": "Lettura dei dati della tabella prima del ritiro (decommissioning)."
+      },
+      {
+        "what": "ID dei Simplification Item 2025 (KONV) e testo delle note 2188735/2267306: non verificati.",
+        "handling": "Lettura del PDF SIMPL_OP2025 o delle note con credenziali SAP."
+      }
+    ],
+    "verified": [
+      "Sorgenti letti per intero.",
+      "ATC Z_CLEAN_CORE su PROG, FUGR, CLAS, INTF, TABL.",
+      "API_STATE di GUI_DOWNLOAD, A004, KONP, KONV letto sul sistema.",
+      "Where-used statico.",
+      "Campi KONV verificati nelle viste PricingElement lette."
+    ],
+    "notVerified": [
+      {
+        "what": "Uso reale",
+        "how": "SCMON/SUSG da Basis; verifica nel decommissioning."
+      },
+      {
+        "what": "Se il portale è davvero spento",
+        "how": "Conferma del proprietario del gruppo d'acquisto."
+      }
+    ],
+    "sources": [
+      {
+        "kind": "SIMPLIFICATION_ITEM",
+        "title": "KONV → PRCD_ELEMENTS",
+        "ref": "community.sap.com … ba-p/13204475; nota 2188735",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "CR",
+        "title": "KONV/KONP",
+        "ref": "Cloudification Repository, stato di rilascio",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Analisi funzionale",
+        "text": "- **Processo di business**: Produzione del catalogo prezzi in formato EDI per il portale del gruppo d'acquisto (prima versione 2006-05-02): il report chiama Z_NOVA_OB_EDI_BUILD (legge le condizioni prezzo A004+KONP per il tipo condizione scelto, default PR00, fino a 5000 righe, e le trasforma in record da 80 caratteri con ZCL_NOVA_OB_EDI_MAPPER) e Z_NOVA_OB_EDI_SEND (scrive il file con GUI_DOWNLOAD, default C:\\temp\\catalogue.txt, e registra l'esito in ZNOVA_OBEDILOG). Legge anche fino a 100 righe KONV di tipo ZPOR e ne stampa solo il conteggio: nessuna riga entra nel catalogo.\n- **Chi la usa**: Segnale di non uso dichiarato dal sorgente: «2019-01-31 portal switched off (do not schedule)». Utenti e owner di business: non letti.\n- **Quando**: Era un'esecuzione manuale (GUI_DOWNLOAD richiede il PC locale: non gira in background); oggi, secondo il commento, non va schedulato.\n- **Impatti**: Se confermato non usato, il ritiro toglie 5 oggetti (report, gruppo di funzioni con 2 moduli, classe, interfaccia, tabella di log); ZNOVA_OBEDILOG contiene un log storico delle esecuzioni (contenuto non letto: dati da conservare?)."
+      },
+      {
+        "title": "Codice e where-used",
+        "text": "**Struttura**\n- PROG ZNOVA_OB_EDI_EXPORT (37 righe): PARAMETERS P_KSCHL (PR00) e P_FILE; chiama Z_NOVA_OB_EDI_BUILD (r.19), SELECT knumv, kposn, kbetr FROM konv WHERE kschl = 'ZPOR' UP TO 100 ROWS (r.26-30), WRITE del conteggio (r.31-32), Z_NOVA_OB_EDI_SEND (r.35).\n- FUGR ZNOVA_OB_EDI (88 righe): Z_NOVA_OB_EDI_BUILD (SELECT p~matnr, k~kbetr FROM a004 AS p INNER JOIN konp AS k ON k~knumh = p~knumh WHERE kschl e datbi >= sy-datum UP TO 5000 ROWS; per ogni riga ZIF_NOVA_OB_EDI_FORMAT->MAP_PRICE) e Z_NOVA_OB_EDI_SEND (GUI_DOWNLOAD filetype ASC, INSERT znova_obedilog con sent_on, sent_by, records, rc).\n- CLAS ZCL_NOVA_OB_EDI_MAPPER (20 righe): MAP_PRICE costruisce il record: 'P' + matnr a 18 caratteri + prezzo a 15 (WRITE … NO-GROUPING).\n- INTF ZIF_NOVA_OB_EDI_FORMAT (10 righe): record di 80 caratteri, metodo MAP_PRICE.\n- TABL ZNOVA_OBEDILOG: chiave MANDT, SENT_ON (DATS), SENT_BY (CHAR 12); campi RECORDS e RC (INT4); classe di consegna A.\n\n**Tabelle lette**: KONV, A004, KONP. **Scritte**: ZNOVA_OBEDILOG. **Chiamate**: GUI_DOWNLOAD. **Dynpro/Native SQL/batch input**: nessuno.\n\n**Where-used** (statico): PROG → Z_NOVA_OB_EDI_BUILD e Z_NOVA_OB_EDI_SEND; FUGR → CLAS, INTF, TABL; nessun chiamante fuori dai package ZNOVA*. **Cloni**: nessun indizio di copia da oggetti SAP.\n\n- **Righe lette**: 168\n- **Chiamanti**: PROG ZNOVA_OB_EDI_EXPORT → Z_NOVA_OB_EDI_BUILD / Z_NOVA_OB_EDI_SEND (interno); nessun chiamante esterno statico\n\n**Oggetti SAP usati** (stato di rilascio letto sul sistema S4H):\n\n| Oggetto | Uso | Stato | Successore | Fonte |\n|---|---|---|---|---|\n| FUNC GUI_DOWNLOAD | scrittura del file sul PC (Z_NOVA_OB_EDI_SEND, r.14 dell'include U02) | C0, C1 = NOT_RELEASED; dataset: B classicAPI | — | Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset SAP/abap-atc-cr-cv-s4hc — ATC: Usage of classic API (B, prio 3); nessun conflitto |\n| TABL A004 | SELECT … JOIN KONP (BUILD, r.16) | C0, C1, C3 = NOT_RELEASED | — | Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: non trovata — nessun successore letto |\n| TABL KONP | JOIN con A004 (BUILD, r.17) | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED | I_SLSPRCGCONDITIONRECORD | Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset: KONP → I_SLSPRCGCONDITIONRECORD — nessun conflitto |\n| TABL KONV | SELECT … WHERE kschl = ZPOR UP TO 100 ROWS (PROG r.27) | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED; dataset: C notToBeReleased | I_SLSPRCGCONDITIONRECORD (condition record); per le condizioni del documento le viste PricingElement | Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset — nessun conflitto |\n\n**Mappa campo per campo**:\n\n| Da | A | Nota |\n|---|---|---|\n| KONV-KNUMV | I_SALESDOCITEMPRICINGELEMENT.PricingDocument | verificato; su I_SALESDOCUMENTPRICINGELEMENT chiave SalesDocument |\n| KONV-KPOSN | I_SALESDOCITEMPRICINGELEMENT.PricingDocumentItem | verificato |\n| KONV-KBETR | I_SALESDOCITEMPRICINGELEMENT.ConditionRateValue | verificato (ConditionRateAmount per i tassi in importo) |\n| KONV-KSCHL | I_SALESDOCITEMPRICINGELEMENT.ConditionType | verificato |\n| KONP-KNUMH, KONP-KBETR; A004-MATNR/KSCHL/DATBI/KNUMH | I_SLSPRCGCONDITIONRECORD (elementi non mappati) | gap: mappa non completata, A004 senza successore (C1 NOT_RELEASED) |"
+      },
+      {
+        "title": "Cosa dice SAP",
+        "text": "- **SIMPLIFICATION_ITEM** — Simplified Data Model in Pricing and Condition Technique (KONV → PRCD_ELEMENTS), pre-check CL_S4_CHECKS_PRICING, nota 2188735: community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/simplification-item-simplified-data-model-in-pricing-and-condition-technique/ba-p/13204475 · letto il 2026-12-12. Dice: I dati di pricing sono in PRCD_ELEMENTS; KONV e PRCD_ELEMENTS sono C notToBeReleased (dataset); SAP Learning: KONV resta come struttura di comunicazione. ID 2025 non verificato. Perché conta: Le letture e gli UPDATE su KONV non sono il modo rilasciato di accedere alle condizioni del documento.\n- **CR** — Cloudification Repository / API Release State, KONV, KONP, A004, GUI_DOWNLOAD · stato: KONV, KONP: C1 NOT_TO_BE_RELEASED -> I_SLSPRCGCONDITIONRECORD; A004: NOT_RELEASED senza successore; GUI_DOWNLOAD: B classicAPI · successore: I_SLSPRCGCONDITIONRECORD · letto il 2026-12-12. Dice: API_STATE sul sistema S4H e dataset (quinta tornata): KONV e KONP notToBeReleased C con successore CDS; A004 non nel dataset; GUI_DOWNLOAD B. Perché conta: Spiegano i finding; il successore funzionale per le condizioni del documento sono le viste PricingElement.\n- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con objectClassifications_SAP.json: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.\n- **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach: marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/ (nota 3578329 citata, testo non letto) · letto il 2026-12-12. Dice: Livello A = rilasciato / ABAP Cloud; livello B = API classiche (per esempio IDoc o ALV Grid); livello C = oggetti interni SAP; livello D = nessuna API. Perché conta: Definisce i quattro livelli e dice che il livello B è ammesso on-premise come ripiego."
+      },
+      {
+        "title": "Rilievi ATC",
+        "text": "| Check | Messaggio | Prio | N. | Quick fix | Soluzione progettata |\n|---|---|---|---|---|---|\n| Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | 2 | no | KONV (PROG r.27) e KONP (FUGR r.17): vista rilasciata; solo se l'uso fosse confermato. |\n| Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended | 2 | 1 | no | A004 (FUGR r.16): nessun successore letto. |\n| Usage of APIs | Usage of classic API | 3 | 1 | no | GUI_DOWNLOAD (FUGR r.14): API classica (B); nessun sostituto rilasciato verificato. |\n\n| Oggetto | Riga | Check | Messaggio | Prio | Quick fix | Soluzione |\n|---|---|---|---|---|---|---|\n| PROG ZNOVA_OB_EDI_EXPORT | 27 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | no | FROM konv → viste PricingElement (solo se l'uso fosse confermato; il risultato è comunque solo un conteggio). |\n| FUGR ZNOVA_OB_EDI | 16 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended | 2 | no | FROM a004: nessun successore letto. |\n| FUGR ZNOVA_OB_EDI | 17 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | no | JOIN konp → I_SLSPRCGCONDITIONRECORD. |\n| FUGR ZNOVA_OB_EDI | 14 | Usage of APIs | Usage of classic API | 3 | no | CALL FUNCTION GUI_DOWNLOAD (include U02): API classica B. |\n\n4 finding Clean Core (PROG 1, FUGR 3), 11 di altri check non conteggiati (SLIN, ORDER BY su cluster/pool A004 e KONV con quick fix, buffer, CURRENCY nella WRITE del mapper, testi). CLAS, INTF e TABL: 0 finding Clean Core (A). Output originale: docs/program/research/atc-<package>.json. Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core); la coincidenza dei finding con ABAP_CLEAN_CORE_DEVELOPMENT non è verificata. I finding non Clean Core (SLIN, ordinamento, buffer) non contano nel livello."
+      },
+      {
+        "title": "Ragionamento",
+        "text": "Fatti: (1) il sorgente dichiara «2019-01-31 portal switched off (do not schedule)»: segnale di non uso dichiarato, non prova; (2) GUI_DOWNLOAD richiede il PC locale e il default C:\\temp\\catalogue.txt: lo strumento non è eseguibile in background; (3) il report legge KONV (ZPOR) solo per stampare un conteggio: nessun dato entra nel catalogo; (4) 4 finding Clean Core (C su A004, KONP, KONV; B su GUI_DOWNLOAD); (5) nessun chiamante fuori dall'unità; l'assenza di chiamanti statici è normale in questo perimetro e non conta come segnale. La matrice sul livello non porta a una strada di adeguamento: portare 5 oggetti al livello A (viste PricingElement, I_SLSPRCGCONDITIONRECORD, altro canale per il file) avrebbe senso solo se il portale fosse ancora in uso, e il sorgente dice di no. Strada: ANY_TO_REMOVED, candidata alla verifica nel programma di decommissioning, che controlla l'uso e il contenuto di ZNOVA_OBEDILOG prima di togliere. L'adeguamento resta la strada alternativa se la verifica mostrasse uso."
+      },
+      {
+        "title": "Opzioni",
+        "text": "### Ritiro tramite il programma di decommissioning (ANY_TO_REMOVED)  (RETIRE)\n\nCandidata alla verifica nel programma di decommissioning: segnale di non uso dichiarato dal sorgente (portale spento il 31/01/2019). Non è una prova: i dati d'uso non sono stati letti.\n\n_Senza punteggio: candidata alla verifica nel programma di decommissioning (uso verificato, quarantena, ripristino)._\n\nPro:\n- nessun codice da adeguare\n- riduce la superficie da mantenere\n\nContro:\n- richiede la verifica d'uso prima di togliere\n- il ripristino va previsto\n\n### Adeguare on-stack a livello A solo se l'uso fosse confermato (ON_STACK_LEVEL_A)  (ON_STACK, livello A)\n\nSe l'uso fosse confermato: KONV/KONP/A004 con le viste CDS rilasciate (mappa da completare), file consegnato con un altro canale al posto di GUI_DOWNLOAD, nuova UI al posto dei WRITE e dei PARAMETERS.\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 4 | Cosa dice SAP: KONV/KONP hanno successori rilasciati (viste PricingElement, I_SLSPRCGCONDITIONRECORD); A004 e GUI_DOWNLOAD senza successore rilasciato verificato: ipotesi che A sia raggiungibile. |\n| Impegno | 2 | Fatto: 5 oggetti, 4 finding Clean Core, mappa A004/KONP non completata; ipotesi: serve un canale per il file. |\n| Rischio | 3 | Ipotesi: il portale è spento per il sorgente, quindi poco rischio funzionale, ma il formato a 80 caratteri e il contenuto del log non sono validati. |\n| Impatto sul business | 2 | Fatto: il portale è dichiarato spento dal 2019; investire sarebbe sproporzionato (segnale di non uso). |\n| Dipendenze e prerequisiti | 2 | Fatto: richiede la decisione D-OBSOLETE-DECOM e un package ABAP Cloud (D-ABAP-CLOUD-TARGET non elenca questa unità: ipotesi). |\n| Sostenibilità negli upgrade | 4 | Cosa dice SAP: le viste successore sono rilasciate; ipotesi sul canale del file. |\n| Costo | 2 | Ipotesi: costo medio per un oggetto dichiarato non usato. |\n\nPro:\n- livello A possibile se servisse\n\nContro:\n- sproporzionato rispetto al segnale di non uso\n- canale del file non esaminato\n\n### Side-by-side su SAP BTP  (SIDE_BY_SIDE)\n\n_Non applicabile._ ZNOVA_OB_EDI_EXPORT: Non applicabile: non si investe su un oggetto candidato al ritiro e non è stato letto un requisito di business attivo.\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 1 | Non applicabile: spostare ZNOVA_OB_EDI_EXPORT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H. |\n| Impegno | 1 | Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_OB_EDI_EXPORT senza requisito di business che lo giustifichi. |\n| Rischio | 2 | Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_OB_EDI_EXPORT. |\n| Impatto sul business | 2 | Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_OB_EDI_EXPORT. |\n| Dipendenze e prerequisiti | 1 | Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_OB_EDI_EXPORT. |\n| Sostenibilità negli upgrade | 2 | Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_OB_EDI_EXPORT. |\n| Costo | 1 | Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_OB_EDI_EXPORT. |\n\n### Ritorno allo standard  (STANDARD)\n\n_Non applicabile._ ZNOVA_OB_EDI_EXPORT: Nessuna funzione standard identificata che copra il bisogno con parità verificata.\n\n_Nessuna funzione standard identificata: non punteggiata._"
+      },
+      {
+        "title": "Alternative scartate",
+        "text": "- **Back to standard (STANDARD_FIRST)**: ZNOVA_OB_EDI_EXPORT: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning.\n- **Livello B (B_KEEP_PRIVATE)**: ZNOVA_OB_EDI_EXPORT: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro.\n- **Side-by-side BTP / ibrido / wrapper / Key User**: ZNOVA_OB_EDI_EXPORT: Scartati: non si investe su un oggetto candidato al ritiro; nessuna estensione di app standard e nessuna logica di business attiva letta."
+      },
+      {
+        "title": "Decisione comune",
+        "text": "D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ANY_TO_RESEARCH."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- Dati d'uso reali: SCMON/SUSG non attivi (usage.md del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.\n- Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede. — Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis.\n- Mappa A004/KONP → I_SLSPRCGCONDITIONRECORD non completata (oggetto candidato al ritiro); A004 senza successore in API_STATE. — Da fare solo se la verifica d'uso mostra uso.\n- Contenuto di ZNOVA_OBEDILOG (dati da conservare?): non letto. — Lettura dei dati della tabella prima del ritiro (decommissioning).\n- ID dei Simplification Item 2025 (KONV) e testo delle note 2188735/2267306: non verificati. — Lettura del PDF SIMPL_OP2025 o delle note con credenziali SAP."
+      }
+    ]
+  }
+}

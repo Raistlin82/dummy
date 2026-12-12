@@ -1,0 +1,440 @@
+{
+  "unit": "ZCL_NOVA_OB_OLD_PRICING",
+  "title": "Vecchio calcolo del sovrapprezzo di trasporto (sostituito nel 2017)",
+  "functional": "Calcolava il sovrapprezzo di trasporto di un ordine sommando le condizioni di tipo ZFRA e ZFRB. Il commento dice che dal 2017 è sostituita da un'altra classe.",
+  "technical": "Una classe di 19 righe con un solo metodo che legge la tabella delle condizioni (KONV). Nessun chiamante noto.",
+  "asIs": {
+    "why": "Legge una tabella prezzi SAP non rilasciata, per cui il controllo di qualità la classifica a livello C; ma è dichiarata sostituita da anni.",
+    "findings": [
+      "Un rilievo: lettura della tabella condizioni KONV non rilasciata (livello C), con successore disponibile.",
+      "La classe sostitutiva non ha un metodo equivalente: la copertura non è verificata."
+    ]
+  },
+  "toBe": {
+    "where": "Ritiro: nessun livello obiettivo.",
+    "how": "Verifica d'uso e di copertura della classe sostitutiva, poi quarantena e ritiro.",
+    "when": "Con il programma di ritiro.",
+    "priority": "bassa",
+    "prerequisites": [
+      "Decisione sul trattamento degli oggetti obsoleti",
+      "Dati d'uso",
+      "Conferma che la classe sostitutiva copra ZFRA e ZFRB"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "RETIRE",
+      "applicable": true,
+      "summary": "Candidata alla verifica nel decommissioning: segnale di non uso dichiarato dal sorgente (sostituita nel 2017). Prima del ritiro va confermato che ZCL_NOVA_SD_PRICING copra ZFRA/ZFRB.",
+      "why": "Candidata alla verifica nel decommissioning: segnale di non uso dichiarato dal sorgente (sostituita nel 2017). Prima del ritiro va confermato che ZCL_NOVA_SD_PRICING copra ZFRA/ZFRB.",
+      "pros": [
+        "nessun codice da adeguare",
+        "riduce la superficie da mantenere"
+      ],
+      "cons": [
+        "richiede la verifica d'uso prima di togliere",
+        "il ripristino va previsto"
+      ],
+      "effort": "basso",
+      "risk": "basso"
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "applicable": true,
+      "summary": "Se l'uso fosse confermato: SELECT SUM(ConditionAmount) sulla vista PricingElement rilasciata per ConditionType ZFRA/ZFRB.",
+      "pros": [
+        "un solo SELECT da cambiare"
+      ],
+      "cons": [
+        "mantiene codice dichiarato sostituito"
+      ],
+      "effort": "basso",
+      "risk": "basso",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Cosa dice SAP: le viste PricingElement sono C1 RELEASED con i campi PricingDocument, ConditionType, ConditionAmount verificati nel sorgente."
+        },
+        "EFFORT": {
+          "score": 5,
+          "source": "Fatto: un solo SELECT (r.13) in una classe di 19 righe; ipotesi: poche ore."
+        },
+        "RISK": {
+          "score": 4,
+          "source": "Ipotesi: la semantica di KWERT per documento deve coincidere con ConditionAmount (non verificata sul dato)."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Fatto: il commento dice che è sostituita dal 2017; ipotesi: nessun beneficio per il business."
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "Fatto: richiede decisione D-OBSOLETE-DECOM e un package ABAP Cloud (ipotesi)."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Cosa dice SAP: la vista successore è rilasciata."
+        },
+        "COST": {
+          "score": 4,
+          "source": "Ipotesi: costo basso ma inutile se la classe è davvero sostituita."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Non applicabile: non si investe su un oggetto candidato al ritiro e non è stato letto un requisito di business attivo.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 1,
+          "source": "Non applicabile: spostare ZNOVA_OB_EDI_EXPORT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_OB_EDI_EXPORT senza requisito di business che lo giustifichi."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_OB_EDI_EXPORT."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_OB_EDI_EXPORT."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_OB_EDI_EXPORT."
+        },
+        "SUSTAINABILITY": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_OB_EDI_EXPORT."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_OB_EDI_EXPORT."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Nessuna funzione standard identificata che copra il bisogno con parità verificata."
+    }
+  ],
+  "recommendation": {
+    "kind": "RETIRE",
+    "why": "Il codice dichiara di essere stato sostituito nel 2017: il ritiro costa meno di adeguarla."
+  },
+  "firstVsSecond": "Il ritiro è raccomandato (senza punteggio) perché la classe è dichiarata sostituita; l'adeguamento è una sola lettura da cambiare ma manterrebbe in vita codice inutile.",
+  "reversal": "Cambierebbe se i dati d'uso mostrassero chiamate recenti o se la classe sostitutiva non coprisse ZFRA e ZFRB: allora si adegua con la vista rilasciata.",
+  "sap": [
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Simplified Data Model in Pricing and Condition Technique (KONV → PRCD_ELEMENTS), pre-check CL_S4_CHECKS_PRICING, nota 2188735: community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/simplification-item-simplified-data-model-in-pricing-and-condition-technique/ba-p/13204475",
+      "says": "I dati di pricing sono in PRCD_ELEMENTS; KONV e PRCD_ELEMENTS sono C notToBeReleased (dataset); SAP Learning: KONV resta come struttura di comunicazione. ID 2025 non verificato.",
+      "why": "Le letture e gli UPDATE su KONV non sono il modo rilasciato di accedere alle condizioni del documento."
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API Release State, KONV",
+      "says": "KONV notToBeReleased C; il successore del valore per documento sono le viste PricingElement (basate su I_PricingElement, C1 RELEASED).",
+      "why": "È l'unico oggetto SAP usato dalla classe."
+    },
+    {
+      "type": "NOTE",
+      "ref": "SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+      "says": "Il check «Usage of APIs» classifica con la classificazione degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile).",
+      "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto."
+    }
+  ],
+  "reasoning": "Fatti: (1) il commento del sorgente dichiara «replaced in 2017 by ZCL_NOVA_SD_PRICING»: segnale di non uso dichiarato, non prova; (2) un solo finding Clean Core (KONV, C); (3) nessun chiamante statico (normale nel perimetro, non è un segnale); (4) la sostituta dichiarata legge le condizioni in modo più ampio (nessun filtro ZFRA/ZFRB) e non è dimostrato che copra il sovrapprezzo di trasporto. Per questo il ritiro va confermato dal programma di decommissioning e la copertura funzionale di ZCL_NOVA_SD_PRICING va verificata prima di ritirare. Strada ritiro; l'adeguamento a livello A sarebbe una singola SELECT sulla vista PricingElement se l'uso fosse confermato.",
+  "unverified": [
+    "Uso reale: dati d'uso non letti.",
+    "Se la classe sostitutiva copra davvero il sovrapprezzo di trasporto."
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS"
+  ],
+  "solution": {
+    "code": {
+      "text": "**Struttura**: CLAS ZCL_NOVA_OB_OLD_PRICING (19 righe), un solo metodo GET_FREIGHT (IV_KNUMV TYPE KNUMV → KWERT): SELECT SUM( kwert ) FROM konv WHERE knumv = @iv_knumv AND kschl IN ('ZFRA', 'ZFRB') INTO @rv_value (r.13-16).\n\n**Tabelle lette**: KONV. **Scritte**: nessuna. **Chiamate**: nessuna. **Where-used**: nessun chiamante statico. **Cloni**: nessun indizio.\n\n**Confronto con la sostituta dichiarata** (ZCL_NOVA_SD_PRICING, ZNOVA_SD, letto): GET_CONDITIONS legge da VBAK+KONV tutte le condizioni dell'ordine con KINAK = spazio (campi KPOSN, KSCHL, KWERT) e GET_NET_VALUE somma tutti i KWERT; non c'è un metodo del solo sovrapprezzo ZFRA/ZFRB. Il sovrapprezzo si potrebbe ottenere filtrando KSCHL sul risultato di GET_CONDITIONS, ma non è dimostrato che sia equivalente (KINAK, NETWR): la copertura funzionale non è verificata.",
+      "lines": 19,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL KONV",
+        "kind": "TABL",
+        "how": "SELECT SUM( kwert ) per KNUMV e KSCHL ZFRA/ZFRB (r.13)",
+        "releaseState": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED; dataset: C notToBeReleased",
+        "successor": "I_SLSPRCGCONDITIONRECORD (condition record); per i valori di documento le viste PricingElement",
+        "source": "Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset",
+        "note": "nessun conflitto"
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL KONV (SUM(KWERT) per KSCHL ZFRA/ZFRB)",
+        "to": "I_SALESDOCITEMPRICINGELEMENT (ConditionAmount, ConditionType)",
+        "toKind": "Vista CDS rilasciata",
+        "releaseState": "C1 RELEASED (A nel dataset)",
+        "source": "Sorgenti DDLS lette sul sistema S4H, 12/12/2026",
+        "note": "solo se l'uso fosse confermato; oppure ZCL_NOVA_SD_PRICING (altra unità) filtrando KSCHL"
+      }
+    ],
+    "technique": [
+      "Strada: ritiro. Se l'uso fosse confermato: SELECT SUM(ConditionAmount) su I_SALESDOCITEMPRICINGELEMENT con ConditionType IN (ZFRA, ZFRB) per documento di pricing (KNUMV → PricingDocument)."
+    ],
+    "fieldMap": [
+      {
+        "from": "KONV-KNUMV",
+        "to": "I_SALESDOCITEMPRICINGELEMENT.PricingDocument",
+        "note": "verificato"
+      },
+      {
+        "from": "KONV-KSCHL",
+        "to": "I_SALESDOCITEMPRICINGELEMENT.ConditionType",
+        "note": "verificato"
+      },
+      {
+        "from": "KONV-KWERT",
+        "to": "I_SALESDOCITEMPRICINGELEMENT.ConditionAmount",
+        "note": "verificato"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "SELECT … FROM konv (r.13) → viste PricingElement; solo se l'uso fosse confermato."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "CLAS ZCL_NOVA_OB_OLD_PRICING",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "13",
+        "quickFix": "no",
+        "solution": "SUM( kwert ) FROM konv → SUM(ConditionAmount) su I_SALESDOCITEMPRICINGELEMENT per ConditionType ZFRA/ZFRB."
+      }
+    ],
+    "sap": [
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "Simplified Data Model in Pricing and Condition Technique (KONV → PRCD_ELEMENTS), pre-check CL_S4_CHECKS_PRICING, nota 2188735: community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/simplification-item-simplified-data-model-in-pricing-and-condition-technique/ba-p/13204475",
+        "says": "I dati di pricing sono in PRCD_ELEMENTS; KONV e PRCD_ELEMENTS sono C notToBeReleased (dataset); SAP Learning: KONV resta come struttura di comunicazione. ID 2025 non verificato.",
+        "why": "Le letture e gli UPDATE su KONV non sono il modo rilasciato di accedere alle condizioni del documento.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API Release State, KONV",
+        "releaseState": "C1 NOT_TO_BE_RELEASED -> I_SLSPRCGCONDITIONRECORD",
+        "successor": "I_SLSPRCGCONDITIONRECORD; viste PricingElement per il documento",
+        "says": "KONV notToBeReleased C; il successore del valore per documento sono le viste PricingElement (basate su I_PricingElement, C1 RELEASED).",
+        "why": "È l'unico oggetto SAP usato dalla classe.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+        "says": "Il check «Usage of APIs» classifica con la classificazione degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile).",
+        "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Ritiro tramite il programma di decommissioning (ritiro)",
+        "kind": "RETIRE",
+        "applicable": true,
+        "why": "Candidata alla verifica nel decommissioning: segnale di non uso dichiarato dal sorgente (sostituita nel 2017). Prima del ritiro va confermato che ZCL_NOVA_SD_PRICING copra ZFRA/ZFRB."
+      },
+      {
+        "option": "Adeguare on-stack a livello A solo se l'uso fosse confermato (livello A sullo stack)",
+        "kind": "ON_STACK",
+        "level": "A",
+        "applicable": true,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Cosa dice SAP: le viste PricingElement sono C1 RELEASED con i campi PricingDocument, ConditionType, ConditionAmount verificati nel sorgente."
+          },
+          "EFFORT": {
+            "score": 5,
+            "source": "Fatto: un solo SELECT (r.13) in una classe di 19 righe; ipotesi: poche ore."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Ipotesi: la semantica di KWERT per documento deve coincidere con ConditionAmount (non verificata sul dato)."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Fatto: il commento dice che è sostituita dal 2017; ipotesi: nessun beneficio per il business."
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "Fatto: richiede decisione D-OBSOLETE-DECOM e un package ABAP Cloud (ipotesi)."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Cosa dice SAP: la vista successore è rilasciata."
+          },
+          "COST": {
+            "score": 4,
+            "source": "Ipotesi: costo basso ma inutile se la classe è davvero sostituita."
+          }
+        },
+        "why": "Se l'uso fosse confermato: SELECT SUM(ConditionAmount) sulla vista PricingElement rilasciata per ConditionType ZFRA/ZFRB."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "applicable": false,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 1,
+            "source": "Non applicabile: spostare ZNOVA_OB_EDI_EXPORT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_OB_EDI_EXPORT senza requisito di business che lo giustifichi."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_OB_EDI_EXPORT."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_OB_EDI_EXPORT."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_OB_EDI_EXPORT."
+          },
+          "SUSTAINABILITY": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_OB_EDI_EXPORT."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_OB_EDI_EXPORT."
+          }
+        },
+        "why": "ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Non applicabile: non si investe su un oggetto candidato al ritiro e non è stato letto un requisito di business attivo."
+      },
+      {
+        "option": "Ritorno allo standard",
+        "kind": "STANDARD",
+        "applicable": false,
+        "why": "ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Nessuna funzione standard identificata che copra il bisogno con parità verificata."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Back to standard (ritorno allo standard)",
+        "why": "ZCL_NOVA_OB_OLD_PRICING: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning."
+      },
+      {
+        "option": "Livello B (livello B)",
+        "why": "ZCL_NOVA_OB_OLD_PRICING: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro."
+      },
+      {
+        "option": "Side-by-side BTP / ibrido / wrapper / Key User",
+        "why": "ZCL_NOVA_OB_OLD_PRICING: Scartati: non si investe su un oggetto candidato al ritiro; nessuna estensione di app standard e nessuna logica di business attiva letta."
+      }
+    ],
+    "decision": "D-OBSOLETE-DECOM — Trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum",
+    "gaps": [
+      {
+        "what": "Dati d'uso reali: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso.",
+        "handling": "Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino."
+      },
+      {
+        "what": "Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede.",
+        "handling": "Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis."
+      },
+      {
+        "what": "Copertura funzionale di ZCL_NOVA_SD_PRICING sulle condizioni ZFRA/ZFRB: non verificata (la sostituta non ha un metodo del solo sovrapprezzo).",
+        "handling": "Confronto funzionale con il proprietario delle condizioni di trasporto prima del ritiro."
+      },
+      {
+        "what": "ID del Simplification Item 2025 per KONV e testo della nota 2188735: non verificati.",
+        "handling": "Lettura del PDF SIMPL_OP2025 o della nota."
+      }
+    ],
+    "verified": [
+      "Sorgente letto per intero.",
+      "ATC Z_CLEAN_CORE: 1 finding Clean Core.",
+      "API_STATE di KONV letto sul sistema.",
+      "Sorgente di ZCL_NOVA_SD_PRICING letto per il confronto."
+    ],
+    "notVerified": [
+      {
+        "what": "Uso reale",
+        "how": "SCMON/SUSG da Basis."
+      },
+      {
+        "what": "Equivalenza con ZCL_NOVA_SD_PRICING",
+        "how": "Prova funzionale su ordini con condizioni ZFRA/ZFRB."
+      }
+    ],
+    "sources": [
+      {
+        "kind": "SIMPLIFICATION_ITEM",
+        "title": "KONV → PRCD_ELEMENTS",
+        "ref": "community.sap.com … ba-p/13204475; nota 2188735",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Analisi funzionale",
+        "text": "- **Processo di business**: Calcola il sovrapprezzo di trasporto di un ordine: GET_FREIGHT somma KWERT delle condizioni di tipo ZFRA e ZFRB del documento di pricing (KNUMV) letto da KONV. Il commento dice «replaced in 2017 by ZCL_NOVA_SD_PRICING».\n- **Chi la usa**: Nessun chiamante statico; utenti e owner di business non letti.\n- **Quando**: Non letto; il commento indica che dal 2017 è sostituita.\n- **Impatti**: Se ritirata nessun impatto noto; non è verificato che la sostituta copra le condizioni ZFRA/ZFRB."
+      },
+      {
+        "title": "Codice e where-used",
+        "text": "**Struttura**: CLAS ZCL_NOVA_OB_OLD_PRICING (19 righe), un solo metodo GET_FREIGHT (IV_KNUMV TYPE KNUMV → KWERT): SELECT SUM( kwert ) FROM konv WHERE knumv = @iv_knumv AND kschl IN ('ZFRA', 'ZFRB') INTO @rv_value (r.13-16).\n\n**Tabelle lette**: KONV. **Scritte**: nessuna. **Chiamate**: nessuna. **Where-used**: nessun chiamante statico. **Cloni**: nessun indizio.\n\n**Confronto con la sostituta dichiarata** (ZCL_NOVA_SD_PRICING, ZNOVA_SD, letto): GET_CONDITIONS legge da VBAK+KONV tutte le condizioni dell'ordine con KINAK = spazio (campi KPOSN, KSCHL, KWERT) e GET_NET_VALUE somma tutti i KWERT; non c'è un metodo del solo sovrapprezzo ZFRA/ZFRB. Il sovrapprezzo si potrebbe ottenere filtrando KSCHL sul risultato di GET_CONDITIONS, ma non è dimostrato che sia equivalente (KINAK, NETWR): la copertura funzionale non è verificata.\n\n- **Righe lette**: 19\n- **Chiamanti**: nessuno statico\n\n**Oggetti SAP usati** (stato di rilascio letto sul sistema S4H):\n\n| Oggetto | Uso | Stato | Successore | Fonte |\n|---|---|---|---|---|\n| TABL KONV | SELECT SUM( kwert ) per KNUMV e KSCHL ZFRA/ZFRB (r.13) | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED; dataset: C notToBeReleased | I_SLSPRCGCONDITIONRECORD (condition record); per i valori di documento le viste PricingElement | Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset — nessun conflitto |\n\n**Mappa campo per campo**:\n\n| Da | A | Nota |\n|---|---|---|\n| KONV-KNUMV | I_SALESDOCITEMPRICINGELEMENT.PricingDocument | verificato |\n| KONV-KSCHL | I_SALESDOCITEMPRICINGELEMENT.ConditionType | verificato |\n| KONV-KWERT | I_SALESDOCITEMPRICINGELEMENT.ConditionAmount | verificato |"
+      },
+      {
+        "title": "Cosa dice SAP",
+        "text": "- **SIMPLIFICATION_ITEM** — Simplified Data Model in Pricing and Condition Technique (KONV → PRCD_ELEMENTS), pre-check CL_S4_CHECKS_PRICING, nota 2188735: community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/simplification-item-simplified-data-model-in-pricing-and-condition-technique/ba-p/13204475 · letto il 2026-12-12. Dice: I dati di pricing sono in PRCD_ELEMENTS; KONV e PRCD_ELEMENTS sono C notToBeReleased (dataset); SAP Learning: KONV resta come struttura di comunicazione. ID 2025 non verificato. Perché conta: Le letture e gli UPDATE su KONV non sono il modo rilasciato di accedere alle condizioni del documento.\n- **CR** — Cloudification Repository / API Release State, KONV · stato: C1 NOT_TO_BE_RELEASED -> I_SLSPRCGCONDITIONRECORD · successore: I_SLSPRCGCONDITIONRECORD; viste PricingElement per il documento · letto il 2026-12-12. Dice: KONV notToBeReleased C; il successore del valore per documento sono le viste PricingElement (basate su I_PricingElement, C1 RELEASED). Perché conta: È l'unico oggetto SAP usato dalla classe.\n- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con objectClassifications_SAP.json: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto."
+      },
+      {
+        "title": "Rilievi ATC",
+        "text": "| Check | Messaggio | Prio | N. | Quick fix | Soluzione progettata |\n|---|---|---|---|---|---|\n| Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | 1 | no | SELECT … FROM konv (r.13) → viste PricingElement; solo se l'uso fosse confermato. |\n\n| Oggetto | Riga | Check | Messaggio | Prio | Quick fix | Soluzione |\n|---|---|---|---|---|---|---|\n| CLAS ZCL_NOVA_OB_OLD_PRICING | 13 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | no | SUM( kwert ) FROM konv → SUM(ConditionAmount) su I_SALESDOCITEMPRICINGELEMENT per ConditionType ZFRA/ZFRB. |\n\n1 finding Clean Core, 1 di altro check (SLIN fusi orari). Output originale: docs/program/research/atc-<package>.json. Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core); la coincidenza dei finding con ABAP_CLEAN_CORE_DEVELOPMENT non è verificata. I finding non Clean Core (SLIN, ordinamento, buffer) non contano nel livello."
+      },
+      {
+        "title": "Ragionamento",
+        "text": "Fatti: (1) il commento del sorgente dichiara «replaced in 2017 by ZCL_NOVA_SD_PRICING»: segnale di non uso dichiarato, non prova; (2) un solo finding Clean Core (KONV, C); (3) nessun chiamante statico (normale nel perimetro, non è un segnale); (4) la sostituta dichiarata legge le condizioni in modo più ampio (nessun filtro ZFRA/ZFRB) e non è dimostrato che copra il sovrapprezzo di trasporto. Per questo il ritiro va confermato dal programma di decommissioning e la copertura funzionale di ZCL_NOVA_SD_PRICING va verificata prima di ritirare. Strada ANY_TO_REMOVED; l'adeguamento a livello A sarebbe una singola SELECT sulla vista PricingElement se l'uso fosse confermato."
+      },
+      {
+        "title": "Opzioni",
+        "text": "### Ritiro tramite il programma di decommissioning (ANY_TO_REMOVED)  (RETIRE)\n\nCandidata alla verifica nel decommissioning: segnale di non uso dichiarato dal sorgente (sostituita nel 2017). Prima del ritiro va confermato che ZCL_NOVA_SD_PRICING copra ZFRA/ZFRB.\n\n_Senza punteggio: candidata alla verifica nel programma di decommissioning (uso verificato, quarantena, ripristino)._\n\nPro:\n- nessun codice da adeguare\n- riduce la superficie da mantenere\n\nContro:\n- richiede la verifica d'uso prima di togliere\n- il ripristino va previsto\n\n### Adeguare on-stack a livello A solo se l'uso fosse confermato (ON_STACK_LEVEL_A)  (ON_STACK, livello A)\n\nSe l'uso fosse confermato: SELECT SUM(ConditionAmount) sulla vista PricingElement rilasciata per ConditionType ZFRA/ZFRB.\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 5 | Cosa dice SAP: le viste PricingElement sono C1 RELEASED con i campi PricingDocument, ConditionType, ConditionAmount verificati nel sorgente. |\n| Impegno | 5 | Fatto: un solo SELECT (r.13) in una classe di 19 righe; ipotesi: poche ore. |\n| Rischio | 4 | Ipotesi: la semantica di KWERT per documento deve coincidere con ConditionAmount (non verificata sul dato). |\n| Impatto sul business | 2 | Fatto: il commento dice che è sostituita dal 2017; ipotesi: nessun beneficio per il business. |\n| Dipendenze e prerequisiti | 3 | Fatto: richiede decisione D-OBSOLETE-DECOM e un package ABAP Cloud (ipotesi). |\n| Sostenibilità negli upgrade | 5 | Cosa dice SAP: la vista successore è rilasciata. |\n| Costo | 4 | Ipotesi: costo basso ma inutile se la classe è davvero sostituita. |\n\nPro:\n- un solo SELECT da cambiare\n\nContro:\n- mantiene codice dichiarato sostituito\n\n### Side-by-side su SAP BTP  (SIDE_BY_SIDE)\n\n_Non applicabile._ ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Non applicabile: non si investe su un oggetto candidato al ritiro e non è stato letto un requisito di business attivo.\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 1 | Non applicabile: spostare ZNOVA_OB_EDI_EXPORT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H. |\n| Impegno | 1 | Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_OB_EDI_EXPORT senza requisito di business che lo giustifichi. |\n| Rischio | 2 | Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_OB_EDI_EXPORT. |\n| Impatto sul business | 2 | Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_OB_EDI_EXPORT. |\n| Dipendenze e prerequisiti | 1 | Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_OB_EDI_EXPORT. |\n| Sostenibilità negli upgrade | 2 | Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_OB_EDI_EXPORT. |\n| Costo | 1 | Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_OB_EDI_EXPORT. |\n\n### Ritorno allo standard  (STANDARD)\n\n_Non applicabile._ ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Nessuna funzione standard identificata che copra il bisogno con parità verificata.\n\n_Nessuna funzione standard identificata: non punteggiata._"
+      },
+      {
+        "title": "Alternative scartate",
+        "text": "- **Back to standard (STANDARD_FIRST)**: ZCL_NOVA_OB_OLD_PRICING: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning.\n- **Livello B (B_KEEP_PRIVATE)**: ZCL_NOVA_OB_OLD_PRICING: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro.\n- **Side-by-side BTP / ibrido / wrapper / Key User**: ZCL_NOVA_OB_OLD_PRICING: Scartati: non si investe su un oggetto candidato al ritiro; nessuna estensione di app standard e nessuna logica di business attiva letta."
+      },
+      {
+        "title": "Decisione comune",
+        "text": "D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ANY_TO_RESEARCH."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- Dati d'uso reali: SCMON/SUSG non attivi (usage.md del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.\n- Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede. — Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis.\n- Copertura funzionale di ZCL_NOVA_SD_PRICING sulle condizioni ZFRA/ZFRB: non verificata (la sostituta non ha un metodo del solo sovrapprezzo). — Confronto funzionale con il proprietario delle condizioni di trasporto prima del ritiro.\n- ID del Simplification Item 2025 per KONV e testo della nota 2188735: non verificati. — Lettura del PDF SIMPL_OP2025 o della nota."
+      }
+    ]
+  }
+}

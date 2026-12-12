@@ -1,0 +1,454 @@
+{
+  "unit": "ZCL_NOVA_SD_CUSTOMER",
+  "title": "Anagrafica cliente e verifica dei blocchi",
+  "functional": "Classe di servizio per i dati cliente: restituisce codice, nome, città e paese di un cliente (metodo get) e dice se il cliente ha un blocco ordini o un blocco di registrazione (is_blocked).\n\nChi la usa: nessun chiamante statico (where-used); i consumer non sono verificati. Quando: non letto (SCMON/SUSG non attivi). Impatti: è un servizio di lettura usato probabilmente da report e classi dello stesso package (ipotesi: nessun chiamante letto); i tipi pubblici ty_customer usano gli elementi di dati KUNNR, NAME1_GP, ORT01_GP, LAND1_GP, il cui stato di rilascio non è stato letto.",
+  "technical": "Oggetti: CLAS ZCL_NOVA_SD_CUSTOMER. Letta: KNA1 — get: kunnr, name1, ort01, land1; is_blocked: aufsd, sperr (vero se uno dei due è valorizzato). Nessuna scrittura. Nessuna dipendenza da altri oggetti Z. Nessun chiamante statico (whereused.md).",
+  "asIs": {
+    "why": "La classe legge la tabella clienti KNA1, non rilasciata; per l'ATC è livello C.",
+    "findings": [
+      "Reading from DDIC database tables or DDIC table views is not recommended (successor available) (riga 25: FROM kna1)",
+      "Reading from DDIC database tables or DDIC table views is not recommended (successor available) (riga 32: FROM kna1)"
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack",
+    "how": "Le due SELECT su KNA1 diventano SELECT su I_Customer.",
+    "when": "In wave dopo D-ABAP-CLOUD-TARGET",
+    "priority": "bassa",
+    "prerequisites": [
+      "Package ABAP Cloud di destinazione (D-ABAP-CLOUD-TARGET)"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "applicable": true,
+      "summary": "Due SELECT su I_Customer, interfaccia invariata.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "I_Customer C1=RELEASED; tutti i campi letti trovati nel DDLS (fieldmaps.md)"
+        },
+        "EFFORT": {
+          "score": 5,
+          "source": "due letture con quick fix ATC applicabile (hasQuickfix vero su entrambe)"
+        },
+        "RISK": {
+          "score": 4,
+          "source": "estimate: rischio basso; modello Business Partner (nota 2265093, testo non letto) può cambiare il significato dei blocchi: ipotesi"
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "nessun chiamante statico; chiamanti dinamici non visibili"
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "D-ABAP-CLOUD-TARGET (decisions.json, OPEN): package di destinazione e language version non ancora scelti"
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "vista con contratto rilasciato; kna1 mappata nella vista (DDLS)"
+        },
+        "COST": {
+          "score": 4,
+          "source": "ipotesi: impegno minimo"
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "level": "A",
+      "name": "BTP",
+      "applicable": false,
+      "summary": "Non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack).",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "ipotesi: il codice nuovo nascerebbe su BTP con API rilasciate, ma la lettura dei dati cliente di ZCL_NOVA_SD_CUSTOMER resterebbe appoggiato a dati locali S/4"
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "ipotesi: richiede un progetto BTP, una destinazione verso S4H e servizi rilasciati che in questa simulazione non esistono (estimate, riga side-by-side)"
+        },
+        "RISK": {
+          "score": 2,
+          "source": "ipotesi: latenza e consistenza fra due sistemi per un accesso che oggi è locale"
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "ipotesi: nessun requisito indipendente (utenti non SAP, ciclo di rilascio autonomo) letto per ZCL_NOVA_SD_CUSTOMER"
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "ipotesi: destinazione verso S4H, sottoscrizione BTP e API rilasciate da verificare (non lette)"
+        },
+        "SUSTAINABILITY": {
+          "score": 3,
+          "source": "ipotesi: dipende dal ciclo di rilascio delle API usate"
+        },
+        "COST": {
+          "score": 1,
+          "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Nessuna funzione standard identificata per l'anagrafica cliente in ZCL_NOVA_SD_CUSTOMER: il ricercatore non ha confermato nessuna app (ricerca fino alla settima tornata); senza funzione verificata la strada non si punteggia."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZCL_NOVA_SD_CUSTOMER (dati d'uso SCMON/SUSG non attivi; l'assenza di chiamanti statici non è un segnale); candidata alla verifica nel programma di decommissioning solo con prove d'uso nullo. Nessun punteggio."
+    }
+  ],
+  "firstVsSecond": "«Sullo stack, livello A: viste e API rilasciate» precede «Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)»: Due SELECT su I_Customer, interfaccia invariata. Ha punteggio migliore su livello clean core raggiunto, impegno, rischio, impatto sul business, dipendenze e prerequisiti, sostenibilità negli upgrade, costo; i punteggi senza fonte letta sono ipotesi da confermare.",
+  "reversal": "La classifica cambierebbe se la verifica di «Testo della nota 2265093 (modello Business Partner) e suo effetto sul significato dei blocchi AUFSD e SPERR» desse esito negativo, o se la decisione comune (D-ABAP-CLOUD-TARGET) fosse presa in modo diverso.",
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Sullo stack, livello A: viste e API rilasciate: Due SELECT su I_Customer, interfaccia invariata."
+  },
+  "sap": [
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
+      "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+      "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza."
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "says": "Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job.",
+      "why": "Dà la scala dei livelli usata per le opzioni A e B dell'unità."
+    },
+    {
+      "type": "CR",
+      "ref": "API Release State del sistema S4H, TABL KNA1",
+      "says": "API_STATE sistema S4H (C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_CUSTOMER; C3=NOT_RELEASED), 12/12/2026; I_CUSTOMER C1=RELEASED. quick fix ATC su entrambe le letture",
+      "why": "Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_CUSTOMER: decide il livello di partenza e la sostituzione."
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository, KNA1 → I_CUSTOMER; nota 2265093 (Business Partner)",
+      "says": "Il modello cliente/fornitore passa all'approccio Business Partner; testo della nota 2265093 non letto.",
+      "why": "Giustifica la lettura da I_Customer invece che da KNA1."
+    }
+  ],
+  "reasoning": "Fatti: la classe legge solo KNA1, in due punti, con quick fix ATC su entrambi (priorità 2, C). Nessuna scrittura, nessuna chiamata SAP. Livello di partenza C.\n\nDalle fonti: I_Customer è RELEASED (API_STATE C1) e il suo DDLS letto contiene tutti i campi usati (Customer, OrganizationBPName1, CityName, Country, OrderIsBlockedForCustomer, PostingIsBlocked), mappati su kna1.* nel sorgente della vista.\n\nConclusione: A raggiungibile sullo stack con due SELECT; nessun dubbio sui campi; il resto (package di destinazione) è nella decisione comune D-ABAP-CLOUD-TARGET. Estimate: impegno e rischio bassi.",
+  "unverified": [
+    "Testo della nota 2265093 (modello Business Partner) e suo effetto sul significato dei blocchi AUFSD e SPERR",
+    "Stato di rilascio degli elementi di dati KUNNR, NAME1_GP, ORT01_GP, LAND1_GP nei tipi pubblici",
+    "Chiamanti dinamici/esterni: non verificati.",
+    "Release esatta del Cloudification Repository (dataset senza release dichiarata).",
+    "Nota 2265093 e note 3627152/3578329: testo non letto."
+  ],
+  "sources": [
+    "ATC",
+    "CR",
+    "SOURCE",
+    "RELATIONS",
+    "ESTIMATE",
+    "RESEARCH"
+  ],
+  "solution": {
+    "code": {
+      "text": "- CLAS ZCL_NOVA_SD_CUSTOMER (38 righe lette): tipo ty_customer (KUNNR, NAME1, ORT01, LAND1) e due metodi, get e is_blocked.\n- Tabelle SAP: Letta: KNA1 — get: kunnr, name1, ort01, land1; is_blocked: aufsd, sperr (vero se uno dei due è valorizzato). Nessuna scrittura.\n- Chiamate: Nessuna chiamata a funzioni o classi SAP.\n- Dipendenze: Nessuna dipendenza da altri oggetti Z.\n- Chiamanti: Nessun chiamante statico (whereused.md).",
+      "lines": 38,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL KNA1",
+        "kind": "TABL",
+        "how": "SELECT SINGLE (kunnr, name1, ort01, land1) e SELECT SINGLE (aufsd, sperr)",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_Customer",
+        "source": "Stato di rilascio letto sul sistema S4H e Cloudification Repository, 12/12/2026",
+        "note": "quick fix ATC su entrambe le letture"
+      }
+    ],
+    "replacements": [
+      {
+        "from": "SELECT SINGLE kunnr, name1, ort01, land1 FROM kna1",
+        "to": "SELECT SINGLE Customer, OrganizationBPName1, CityName, Country FROM I_Customer",
+        "toKind": "CDS view rilasciata",
+        "releaseState": "RELEASED (C1)",
+        "source": "Cloudification Repository / DDLS I_Customer, 12/12/2026",
+        "note": ""
+      },
+      {
+        "from": "SELECT SINGLE aufsd, sperr FROM kna1",
+        "to": "SELECT SINGLE OrderIsBlockedForCustomer, PostingIsBlocked FROM I_Customer",
+        "toKind": "CDS view rilasciata",
+        "releaseState": "RELEASED (C1)",
+        "source": "Cloudification Repository / DDLS I_Customer, 12/12/2026",
+        "note": ""
+      }
+    ],
+    "technique": [
+      "Sullo stack, livello A: due SELECT su I_Customer con il quick fix ATC (applicabile a entrambe le letture), con alias dei campi sui nomi attuali di ty_customer per non cambiare l'interfaccia."
+    ],
+    "fieldMap": [
+      {
+        "from": "KNA1-KUNNR",
+        "to": "I_Customer.Customer",
+        "note": "verificato"
+      },
+      {
+        "from": "KNA1-NAME1",
+        "to": "I_Customer.OrganizationBPName1",
+        "note": "verificato (kna1.name1)"
+      },
+      {
+        "from": "KNA1-ORT01",
+        "to": "I_Customer.CityName",
+        "note": "verificato (kna1.ort01)"
+      },
+      {
+        "from": "KNA1-LAND1",
+        "to": "I_Customer.Country",
+        "note": "verificato (kna1.land1)"
+      },
+      {
+        "from": "KNA1-AUFSD",
+        "to": "I_Customer.OrderIsBlockedForCustomer",
+        "note": "verificato (kna1.aufsd)"
+      },
+      {
+        "from": "KNA1-SPERR",
+        "to": "I_Customer.PostingIsBlocked",
+        "note": "verificato (kna1.sperr)"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 2,
+        "quickFix": "sì (entrambe)",
+        "solution": "SELECT su I_Customer; quick fix ATC applicabile a entrambe le letture"
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "CLAS ZCL_NOVA_SD_CUSTOMER",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "25",
+        "quickFix": "applicabile",
+        "solution": "I_Customer (Customer, OrganizationBPName1, CityName, Country)"
+      },
+      {
+        "object": "CLAS ZCL_NOVA_SD_CUSTOMER",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "32",
+        "quickFix": "applicabile",
+        "solution": "I_Customer (OrderIsBlockedForCustomer, PostingIsBlocked)"
+      }
+    ],
+    "sap": [
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
+        "releaseState": "",
+        "successor": "",
+        "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+        "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "releaseState": "",
+        "successor": "",
+        "says": "Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job.",
+        "why": "Dà la scala dei livelli usata per le opzioni A e B dell'unità.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "API Release State del sistema S4H, TABL KNA1",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_Customer",
+        "says": "API_STATE sistema S4H (C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_CUSTOMER; C3=NOT_RELEASED), 12/12/2026; I_CUSTOMER C1=RELEASED. quick fix ATC su entrambe le letture",
+        "why": "Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_CUSTOMER: decide il livello di partenza e la sostituzione.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository, KNA1 → I_CUSTOMER; nota 2265093 (Business Partner)",
+        "releaseState": "KNA1 NOT_RELEASED; I_CUSTOMER RELEASED",
+        "successor": "I_Customer",
+        "says": "Il modello cliente/fornitore passa all'approccio Business Partner; testo della nota 2265093 non letto.",
+        "why": "Giustifica la lettura da I_Customer invece che da KNA1.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A: viste e API rilasciate",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "I_Customer C1=RELEASED; tutti i campi letti trovati nel DDLS (fieldmaps.md)"
+          },
+          "EFFORT": {
+            "score": 5,
+            "source": "due letture con quick fix ATC applicabile (hasQuickfix vero su entrambe)"
+          },
+          "RISK": {
+            "score": 4,
+            "source": "estimate: rischio basso; modello Business Partner (nota 2265093, testo non letto) può cambiare il significato dei blocchi: ipotesi"
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "nessun chiamante statico; chiamanti dinamici non visibili"
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "D-ABAP-CLOUD-TARGET (decisions.json, OPEN): package di destinazione e language version non ancora scelti"
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "vista con contratto rilasciato; kna1 mappata nella vista (DDLS)"
+          },
+          "COST": {
+            "score": 4,
+            "source": "ipotesi: impegno minimo"
+          }
+        },
+        "why": "Due SELECT su I_Customer, interfaccia invariata."
+      },
+      {
+        "option": "Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "ipotesi: il codice nuovo nascerebbe su BTP con API rilasciate, ma la lettura dei dati cliente di ZCL_NOVA_SD_CUSTOMER resterebbe appoggiato a dati locali S/4"
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "ipotesi: richiede un progetto BTP, una destinazione verso S4H e servizi rilasciati che in questa simulazione non esistono (estimate, riga side-by-side)"
+          },
+          "RISK": {
+            "score": 2,
+            "source": "ipotesi: latenza e consistenza fra due sistemi per un accesso che oggi è locale"
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "ipotesi: nessun requisito indipendente (utenti non SAP, ciclo di rilascio autonomo) letto per ZCL_NOVA_SD_CUSTOMER"
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "ipotesi: destinazione verso S4H, sottoscrizione BTP e API rilasciate da verificare (non lette)"
+          },
+          "SUSTAINABILITY": {
+            "score": 3,
+            "source": "ipotesi: dipende dal ciclo di rilascio delle API usate"
+          },
+          "COST": {
+            "score": 1,
+            "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
+          }
+        },
+        "why": "Non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack)."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard (STANDARD_FIRST)",
+        "why": "Nessuna funzione standard SAP verificata che copra la lettura dell'anagrafica cliente e dei blocchi: il ricercatore non ha confermato nessuna app per l'anagrafica cliente in ZCL_NOVA_SD_CUSTOMER (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZCL_NOVA_SD_CUSTOMER va al decommissioning."
+      },
+      {
+        "option": "Key User extensibility (KEY_USER_LEVEL_A)",
+        "why": "Non applicabile a ZCL_NOVA_SD_CUSTOMER: non è un'estensione di campo, UI o form di un'app standard ma logica dati; nessun punto di estensione Key User letto."
+      },
+      {
+        "option": "Ibrido (HYBRID)",
+        "why": "Nessuna divisione di responsabilità fra una parte transazionale sullo stack e una side-by-side: ZCL_NOVA_SD_CUSTOMER è una sola logica sui dati locali (KNA1)."
+      },
+      {
+        "option": "Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL)",
+        "why": "Non serve: per KNA1 esiste un successore rilasciato (I_Customer), quindi nessun wrapper intorno a un'API non rilasciata."
+      },
+      {
+        "option": "Livello B (B_KEEP_PRIVATE)",
+        "why": "Non raggiungibile con la lettura diretta di KNA1: l'ATC la classifica C (priorità 2) e non esiste un'API classica che la sostituisca; B non è un ripiego per questa unità, e A è raggiungibile con I_Customer."
+      },
+      {
+        "option": "Ritiro (ANY_TO_REMOVED)",
+        "why": "Nessun segnale di non uso letto per ZCL_NOVA_SD_CUSTOMER: l'assenza di chiamanti statici è normale per questo perimetro (il driver del pilota esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (usage.md). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio."
+      }
+    ],
+    "decision": "D-ABAP-CLOUD-TARGET: l'unità entra in wave dopo la scelta del package ABAP Cloud di destinazione e della language version.",
+    "gaps": [
+      {
+        "what": "Testo della nota 2265093 (modello Business Partner) e suo effetto sul significato dei blocchi AUFSD e SPERR",
+        "handling": "Leggere la nota e provare il risultato su un cliente bloccato prima di chiudere il livello A"
+      },
+      {
+        "what": "Stato di rilascio degli elementi di dati KUNNR, NAME1_GP, ORT01_GP, LAND1_GP nei tipi pubblici",
+        "handling": "Leggere l'API Release State di ciascun elemento; sostituire con i tipi di I_Customer se non rilasciati"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Stato di rilascio degli oggetti usati",
+        "ref": "API Release State del sistema S4H e Cloudification Repository (dataset SAP/abap-atc-cr-cv-s4hc)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3627152",
+        "ref": "Nota SAP 3627152 e blog SAP Community ba-p/14186130",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "DSAG ABAP Guide, Clean Core",
+        "ref": "marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/",
+        "date": "2026-12-12"
+      }
+    ],
+    "verified": [
+      "Sorgente letto dalla copia locale (38 righe)",
+      "ATC Z_CLEAN_CORE del 12/12/2026 sull'oggetto",
+      "Stato di rilascio degli oggetti usati (API Release State del sistema S4H)",
+      "Where-used statico: nessun chiamante",
+      "Campi delle viste candidate letti nei DDLS (dove indicato verificato)"
+    ],
+    "notVerified": [
+      {
+        "what": "Testo della nota 2265093 (modello Business Partner) e suo effetto sul significato dei blocchi AUFSD e SPERR",
+        "how": "Leggere la nota e provare il risultato su un cliente bloccato prima di chiudere il livello A"
+      },
+      {
+        "what": "Stato di rilascio degli elementi di dati KUNNR, NAME1_GP, ORT01_GP, LAND1_GP nei tipi pubblici",
+        "how": "Leggere l'API Release State di ciascun elemento; sostituire con i tipi di I_Customer se non rilasciati"
+      },
+      {
+        "what": "Chiamanti dinamici/esterni: non verificati.",
+        "how": "SCMON/SUSG attivi per un periodo, oppure log di esecuzione dei job e delle chiamate"
+      },
+      {
+        "what": "Release esatta del Cloudification Repository (dataset senza release dichiarata).",
+        "how": "Confronto con il Cloudification Repository della release S4CORE 109 / SAP_BASIS 816 e stato della nota 3627152 con SNOTE"
+      },
+      {
+        "what": "Nota 2265093 e note 3627152/3578329: testo non letto.",
+        "how": "Lettura della nota su me.sap.com (non accessibile al ricercatore)"
+      }
+    ]
+  }
+}

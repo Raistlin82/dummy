@@ -1,0 +1,598 @@
+{
+  "unit": "ZNOVA_SD_RFC",
+  "title": "Prezzo d'ordine esposto con funzione per l'e-shop",
+  "functional": "Funzione Z_NOVA_SD_GET_ORDER_PRICE: dato un numero d'ordine restituisce valore netto, valuta e l'elenco delle condizioni di prezzo (tipo e importo per posizione). Il commento del sorgente la dichiara remote-enabled e «called by the e-shop middleware»; l'attributo RFC non è stato verificato sul sistema.\n\nChi la usa: il middleware dell'e-shop secondo il commento (consumer esterno non verificato: SM59, SMGW e log RFC non letti). Quando: a ogni richiesta di prezzo del negozio online (frequenza non letta). Impatti: un cambio di firma o di tecnologia tocca un sistema terzo; per questo la sostituzione richiede l'accordo con il consumer (D-RFC-INTERFACES). Differenza da notare: l'RFC restituisce tutte le condizioni del documento, mentre ZCL_NOVA_SD_PRICING filtra KINAK = spazio.",
+  "technical": "Oggetti: FUGR ZNOVA_SD_RFC, TABL ZNOVA_S_COND. Letta: VBAK (SELECT SINGLE netwr, waerk, knumv) e KONV (SELECT … ENDSELECT su KNUMV: kposn, kschl, kwert, senza filtro KINAK e senza ORDER BY). Nessuna scrittura. ZNOVA_S_COND (stesso package). Nessun'altra dipendenza. Nessun chiamante statico (whereused.md); il consumer dichiarato (middleware e-shop) è fuori dal sistema e non visibile al where-used. ZNOVA_S_COND è usata solo da questa funzione.",
+  "asIs": {
+    "why": "La funzione per l'e-shop legge due tabelle standard non rilasciate (VBAK, KONV); il codice interno è livello C, la struttura è A.",
+    "findings": [
+      "Reading from DDIC database tables or DDIC table views is not recommended (successor available) (riga 18: FROM vbak)",
+      "Reading from DDIC database tables or DDIC table views is not recommended (successor available) (riga 26: FROM konv)"
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack",
+    "how": "Letture da viste rilasciate; poi, d'accordo con l'e-shop, un servizio rilasciato al posto della RFC.",
+    "when": "In wave dopo D-RFC-INTERFACES e D-ABAP-CLOUD-TARGET",
+    "priority": "media",
+    "prerequisites": [
+      "Elenco dei consumer della RFC (Basis)",
+      "Accordo con il proprietario dell'e-shop",
+      "Package ABAP Cloud di destinazione (D-ABAP-CLOUD-TARGET)"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "name": "RFC invariata",
+      "applicable": true,
+      "summary": "Solo i due SELECT diventano letture di viste; il consumer non cambia.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "viste C1=RELEASED per i campi letti; la presenza di una funzione RFC in un package ABAP Cloud non è stata verificata (ipotesi)"
+        },
+        "EFFORT": {
+          "score": 4,
+          "source": "due SELECT da sostituire in 31 righe di funzione; un quick fix ATC disponibile"
+        },
+        "RISK": {
+          "score": 4,
+          "source": "firma e risultato invariati: il consumer non vede differenze (ipotesi da provare con un test sull'ordine reale)"
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "nessuna modifica lato e-shop"
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "D-ABAP-CLOUD-TARGET (decisions.json, OPEN): package di destinazione e language version non ancora scelti"
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "viste con contratto pubblico (DDLS)"
+        },
+        "COST": {
+          "score": 4,
+          "source": "ipotesi: impegno contenuto"
+        }
+      }
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "applicable": true,
+      "summary": "Letture da viste rilasciate nella funzione, poi servizio rilasciato concordato.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "viste rilasciate (C1) per tutte le letture; resta da classificare l'interfaccia RFC (nota 3690029 non letta)"
+        },
+        "EFFORT": {
+          "score": 2,
+          "source": "estimate: impegno alto; due passi (viste, poi servizio) e un accordo con il consumer"
+        },
+        "RISK": {
+          "score": 2,
+          "source": "estimate: rischio alto: consumer esterno non verificato (SM59/SMGW non letti)"
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "impatto sull'e-shop se la firma cambia; frequenza d'uso non letta"
+        },
+        "DEPENDENCIES": {
+          "score": 2,
+          "source": "D-RFC-INTERFACES e D-ABAP-CLOUD-TARGET entrambe OPEN; consumer da elencare"
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "viste con contratto pubblico (DDLS letti); la RFC resta un punto da governare"
+        },
+        "COST": {
+          "score": 2,
+          "source": "ipotesi: costo alto per coordinamento con il proprietario dell'e-shop"
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "level": "A",
+      "name": "BTP",
+      "applicable": false,
+      "summary": "Non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack).",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "ipotesi: il codice nuovo nascerebbe su BTP con API rilasciate, ma la funzione Z_NOVA_SD_GET_ORDER_PRICE (facciata CAP su CF appoggiata comunque a servizi S/4 rilasciati, API_SALES_ORDER_SRV non verificata) resterebbe appoggiato a dati locali S/4"
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "ipotesi: richiede un progetto BTP, una destinazione verso S4H e servizi rilasciati che in questa simulazione non esistono (estimate, riga side-by-side)"
+        },
+        "RISK": {
+          "score": 2,
+          "source": "ipotesi: latenza e consistenza fra due sistemi per un accesso che oggi è locale"
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "ipotesi: nessun requisito indipendente (utenti non SAP, ciclo di rilascio autonomo) letto per ZNOVA_SD_RFC"
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "ipotesi: destinazione verso S4H, sottoscrizione BTP e API rilasciate da verificare (non lette)"
+        },
+        "SUSTAINABILITY": {
+          "score": 3,
+          "source": "ipotesi: dipende dal ciclo di rilascio delle API usate"
+        },
+        "COST": {
+          "score": 1,
+          "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Nessuna funzione standard identificata per Z_NOVA_SD_GET_ORDER_PRICE: il ricercatore non ha confermato nessuna app (ricerca fino alla settima tornata); senza funzione verificata la strada non si punteggia."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZNOVA_SD_RFC (dati d'uso SCMON/SUSG non attivi; l'assenza di chiamanti statici non è un segnale); candidata alla verifica nel programma di decommissioning solo con prove d'uso nullo. Nessun punteggio."
+    }
+  ],
+  "firstVsSecond": "«Sullo stack, livello A: letture rilasciate e firma RFC invariata» precede «Sullo stack, livello A: servizio rilasciato al posto della RFC, con accordo del consumer»: Solo i due SELECT diventano letture di viste; il consumer non cambia. Ha punteggio migliore su impegno, rischio, impatto sul business, dipendenze e prerequisiti, costo; i punteggi senza fonte letta sono ipotesi da confermare.",
+  "reversal": "La classifica cambierebbe se la verifica di «Chi chiama davvero Z_NOVA_SD_GET_ORDER_PRICE (middleware e-shop) e con che frequenza» desse esito negativo, o se la decisione comune (D-RFC-INTERFACES, D-ABAP-CLOUD-TARGET) fosse presa in modo diverso.",
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Sullo stack, livello A: letture rilasciate e firma RFC invariata: Solo i due SELECT diventano letture di viste; il consumer non cambia."
+  },
+  "sap": [
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
+      "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+      "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza."
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "says": "Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job.",
+      "why": "Dà la scala dei livelli usata per le opzioni A e B dell'unità."
+    },
+    {
+      "type": "CR",
+      "ref": "API Release State del sistema S4H, TABL VBAK",
+      "says": "API_STATE sistema S4H (C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT), 12/12/2026. TotalNetAmount, TransactionCurrency verificati nel DDLS",
+      "why": "Stato di rilascio di un oggetto usato da ZNOVA_SD_RFC: decide il livello di partenza e la sostituzione."
+    },
+    {
+      "type": "CR",
+      "ref": "API Release State del sistema S4H, TABL KONV",
+      "says": "API_STATE sistema S4H (C1=NOT_TO_BE_RELEASED->I_SLSPRCGCONDITIONRECORD); dataset: C notToBeReleased, 12/12/2026. il successore indicato da API_STATE è un condition record, non il pricing del documento",
+      "why": "Stato di rilascio di un oggetto usato da ZNOVA_SD_RFC: decide il livello di partenza e la sostituzione."
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3690029 (asse integrazione, citata dalla skill del passo)",
+      "says": "Testo non letto né verificato dal ricercatore.",
+      "why": "L'interfaccia RFC verso un sistema terzo è un asse separato dal livello di estensibilità: non è stata classificata."
+    },
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Simplified Data Model in Pricing and Condition Technique (KONV → PRCD_ELEMENTS), nota 2188735, community.sap.com …/ba-p/13204475",
+      "says": "KONV sostituita nel modello dati semplificato; ID 2025 non verificato (PDF SIMPL_OP2025 non letto).",
+      "why": "Spiega la lettura di KONV classificata C."
+    }
+  ],
+  "reasoning": "Fatti: la funzione RFC legge VBAK e KONV (ATC C, priorità 2, quick fix solo sulla prima); la struttura ZNOVA_S_COND è A. Livello di partenza dell'unità C.\n\nDalle fonti: I_SalesDocument e le viste PricingElement sono rilasciate e coprono tutti i campi letti (fieldmaps.md, DDLS). Il livello del codice interno è quindi A con sole letture rilasciate. Resta aperto il confine: la funzione è esposta via RFC a un middleware terzo e il ricercatore non ha trovato un servizio rilasciato equivalente (API_SALES_ORDER_SRV non nel dataset).\n\nConclusione: A raggiungibile, ma «to_confirm» e con impegno e rischio alti per l'impatto sull'e-shop e per la dipendenza da D-RFC-INTERFACES. Se l'accordo con il consumer non arriva, la funzione resta con letture rilasciate e l'interfaccia RFC classificata sull'asse integrazione.",
+  "unverified": [
+    "Chi chiama davvero Z_NOVA_SD_GET_ORDER_PRICE (middleware e-shop) e con che frequenza",
+    "Attributo remote-enabled della funzione e classificazione dell'interfaccia (nota 3690029)",
+    "Se una funzione RFC può stare in un package con language version ABAP for Cloud Development",
+    "API_SALES_ORDER_SRV (o altro servizio rilasciato) per il prezzo d'ordine",
+    "Consumer reale della funzione e dell'interfaccia ZNOVA_S_COND: non verificato.",
+    "Release esatta del Cloudification Repository (dataset senza release dichiarata).",
+    "Nota 3690029 e note 3627152/3578329: testo non letto."
+  ],
+  "sources": [
+    "ATC",
+    "CR",
+    "SOURCE",
+    "RELATIONS",
+    "ESTIMATE",
+    "RESEARCH"
+  ],
+  "solution": {
+    "code": {
+      "text": "- FUGR ZNOVA_SD_RFC: gruppo con la sola funzione Z_NOVA_SD_GET_ORDER_PRICE (include LZNOVA_SD_RFCU01, 31 righe di funzione) e gli include di sistema TOP e UXX.\n- Interfaccia: IV_VBELN (VBELN_VA); EV_NETWR (NETWR_AK), EV_WAERK (WAERK); tabella ET_CONDITIONS con struttura ZNOVA_S_COND (opzionale).\n- TABL ZNOVA_S_COND (struttura, 11 righe): KPOSN, KSCHL (elemento KSCHA), KWERT (con riferimento valuta WAERK), WAERK; categoria di estensione NOT_EXTENSIBLE.\n- Tabelle SAP: Letta: VBAK (SELECT SINGLE netwr, waerk, knumv) e KONV (SELECT … ENDSELECT su KNUMV: kposn, kschl, kwert, senza filtro KINAK e senza ORDER BY). Nessuna scrittura.\n- Chiamate: Nessuna chiamata a funzioni o classi SAP.\n- Dipendenze: ZNOVA_S_COND (stesso package). Nessun'altra dipendenza.\n- Chiamanti: Nessun chiamante statico (whereused.md); il consumer dichiarato (middleware e-shop) è fuori dal sistema e non visibile al where-used. ZNOVA_S_COND è usata solo da questa funzione.",
+      "lines": 42,
+      "callers": [
+        "middleware e-shop (dichiarato dal commento del sorgente)"
+      ]
+    },
+    "uses": [
+      {
+        "object": "TABL VBAK",
+        "kind": "TABL",
+        "how": "SELECT SINGLE (valore netto, valuta, KNUMV)",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_SalesDocument",
+        "source": "Stato di rilascio letto sul sistema S4H e Cloudification Repository, 12/12/2026",
+        "note": "TotalNetAmount, TransactionCurrency verificati nel DDLS"
+      },
+      {
+        "object": "TABL KONV",
+        "kind": "TABL",
+        "how": "SELECT … ENDSELECT su KNUMV (kposn, kschl, kwert)",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_SalesDocItemPricingElement / I_SalesDocumentPricingElement",
+        "source": "Stato di rilascio letto sul sistema S4H e Cloudification Repository, 12/12/2026",
+        "note": "il successore indicato da API_STATE è un condition record, non il pricing del documento"
+      }
+    ],
+    "replacements": [
+      {
+        "from": "SELECT SINGLE netwr waerk knumv FROM vbak",
+        "to": "SELECT SINGLE FROM I_SalesDocument (TotalNetAmount, TransactionCurrency) WHERE SalesDocument = iv_vbeln",
+        "toKind": "CDS view rilasciata",
+        "releaseState": "RELEASED (C1)",
+        "source": "Cloudification Repository / DDLS, 12/12/2026",
+        "note": ""
+      },
+      {
+        "from": "SELECT kposn kschl kwert FROM konv WHERE knumv",
+        "to": "SELECT FROM I_SalesDocItemPricingElement e I_SalesDocumentPricingElement (SalesDocumentItem, ConditionType, ConditionAmount)",
+        "toKind": "CDS view rilasciata",
+        "releaseState": "RELEASED (C1)",
+        "source": "Cloudification Repository / DDLS, 12/12/2026",
+        "note": "senza filtro su ConditionInactiveReason per conservare il risultato di oggi (tutte le condizioni)"
+      },
+      {
+        "from": "Funzione RFC Z_NOVA_SD_GET_ORDER_PRICE verso il middleware e-shop",
+        "to": "servizio rilasciato (RAP OData o API rilasciata) concordato con il consumer",
+        "toKind": "servizio da progettare (API_SALES_ORDER_SRV non trovata nel dataset, non verificata)",
+        "releaseState": "da verificare",
+        "source": "decisione comune sulle interfacce RFC verso terzi",
+        "note": "solo dopo l'accordo con il proprietario dell'e-shop"
+      }
+    ],
+    "technique": [
+      "Passo 1, sullo stack: letture da viste rilasciate dentro la funzione, firma RFC invariata (il consumer non cambia).",
+      "Passo 2, dopo l'accordo con il consumer: sostituzione della funzione con un servizio rilasciato; la RFC si ritira quando il log delle chiamate è a zero.",
+      "Il livello A dell'unità dipende da come l'interfaccia RFC è trattata nell'asse integrazione (nota 3690029, testo non letto)."
+    ],
+    "fieldMap": [
+      {
+        "from": "VBAK-NETWR",
+        "to": "I_SalesDocument.TotalNetAmount",
+        "note": "verificato nel DDLS; tipo NETWR_AK da confermare"
+      },
+      {
+        "from": "VBAK-WAERK",
+        "to": "I_SalesDocument.TransactionCurrency",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-KNUMV",
+        "to": "— non esposto",
+        "note": "sparisce con le viste PricingElement"
+      },
+      {
+        "from": "KONV-KPOSN",
+        "to": "…SalesDocumentItem",
+        "note": "verificato"
+      },
+      {
+        "from": "KONV-KSCHL",
+        "to": "…ConditionType",
+        "note": "verificato"
+      },
+      {
+        "from": "KONV-KWERT",
+        "to": "…ConditionAmount (valuta: ConditionCurrency)",
+        "note": "verificato il nome; ZNOVA_S_COND-WAERK oggi riempita dalla valuta della testata"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 2,
+        "quickFix": "sì sulla lettura di VBAK, no su quella di KONV",
+        "solution": "SELECT su I_SalesDocument e sulle viste PricingElement; quick fix ATC applicabile sulla sola lettura di VBAK"
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "FUGR ZNOVA_SD_RFC",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "18",
+        "quickFix": "applicabile",
+        "solution": "I_SalesDocument (quick fix ATC applicabile)"
+      },
+      {
+        "object": "FUGR ZNOVA_SD_RFC",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "26",
+        "quickFix": "non disponibile",
+        "solution": "viste PricingElement rilasciate"
+      }
+    ],
+    "sap": [
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
+        "releaseState": "",
+        "successor": "",
+        "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+        "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "releaseState": "",
+        "successor": "",
+        "says": "Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job.",
+        "why": "Dà la scala dei livelli usata per le opzioni A e B dell'unità.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "API Release State del sistema S4H, TABL VBAK",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_SalesDocument",
+        "says": "API_STATE sistema S4H (C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT), 12/12/2026. TotalNetAmount, TransactionCurrency verificati nel DDLS",
+        "why": "Stato di rilascio di un oggetto usato da ZNOVA_SD_RFC: decide il livello di partenza e la sostituzione.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "API Release State del sistema S4H, TABL KONV",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_SalesDocItemPricingElement / I_SalesDocumentPricingElement",
+        "says": "API_STATE sistema S4H (C1=NOT_TO_BE_RELEASED->I_SLSPRCGCONDITIONRECORD); dataset: C notToBeReleased, 12/12/2026. il successore indicato da API_STATE è un condition record, non il pricing del documento",
+        "why": "Stato di rilascio di un oggetto usato da ZNOVA_SD_RFC: decide il livello di partenza e la sostituzione.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3690029 (asse integrazione, citata dalla skill del passo)",
+        "releaseState": "",
+        "successor": "",
+        "says": "Testo non letto né verificato dal ricercatore.",
+        "why": "L'interfaccia RFC verso un sistema terzo è un asse separato dal livello di estensibilità: non è stata classificata.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "Simplified Data Model in Pricing and Condition Technique (KONV → PRCD_ELEMENTS), nota 2188735, community.sap.com …/ba-p/13204475",
+        "releaseState": "KONV C notToBeReleased (dataset)",
+        "successor": "viste PricingElement rilasciate",
+        "says": "KONV sostituita nel modello dati semplificato; ID 2025 non verificato (PDF SIMPL_OP2025 non letto).",
+        "why": "Spiega la lettura di KONV classificata C.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A: letture rilasciate e firma RFC invariata",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "viste C1=RELEASED per i campi letti; la presenza di una funzione RFC in un package ABAP Cloud non è stata verificata (ipotesi)"
+          },
+          "EFFORT": {
+            "score": 4,
+            "source": "due SELECT da sostituire in 31 righe di funzione; un quick fix ATC disponibile"
+          },
+          "RISK": {
+            "score": 4,
+            "source": "firma e risultato invariati: il consumer non vede differenze (ipotesi da provare con un test sull'ordine reale)"
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "nessuna modifica lato e-shop"
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "D-ABAP-CLOUD-TARGET (decisions.json, OPEN): package di destinazione e language version non ancora scelti"
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "viste con contratto pubblico (DDLS)"
+          },
+          "COST": {
+            "score": 4,
+            "source": "ipotesi: impegno contenuto"
+          }
+        },
+        "why": "Solo i due SELECT diventano letture di viste; il consumer non cambia."
+      },
+      {
+        "option": "Sullo stack, livello A: servizio rilasciato al posto della RFC, con accordo del consumer",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "viste rilasciate (C1) per tutte le letture; resta da classificare l'interfaccia RFC (nota 3690029 non letta)"
+          },
+          "EFFORT": {
+            "score": 2,
+            "source": "estimate: impegno alto; due passi (viste, poi servizio) e un accordo con il consumer"
+          },
+          "RISK": {
+            "score": 2,
+            "source": "estimate: rischio alto: consumer esterno non verificato (SM59/SMGW non letti)"
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "impatto sull'e-shop se la firma cambia; frequenza d'uso non letta"
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "D-RFC-INTERFACES e D-ABAP-CLOUD-TARGET entrambe OPEN; consumer da elencare"
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "viste con contratto pubblico (DDLS letti); la RFC resta un punto da governare"
+          },
+          "COST": {
+            "score": 2,
+            "source": "ipotesi: costo alto per coordinamento con il proprietario dell'e-shop"
+          }
+        },
+        "why": "Letture da viste rilasciate nella funzione, poi servizio rilasciato concordato."
+      },
+      {
+        "option": "Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "ipotesi: il codice nuovo nascerebbe su BTP con API rilasciate, ma la funzione Z_NOVA_SD_GET_ORDER_PRICE (facciata CAP su CF appoggiata comunque a servizi S/4 rilasciati, API_SALES_ORDER_SRV non verificata) resterebbe appoggiato a dati locali S/4"
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "ipotesi: richiede un progetto BTP, una destinazione verso S4H e servizi rilasciati che in questa simulazione non esistono (estimate, riga side-by-side)"
+          },
+          "RISK": {
+            "score": 2,
+            "source": "ipotesi: latenza e consistenza fra due sistemi per un accesso che oggi è locale"
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "ipotesi: nessun requisito indipendente (utenti non SAP, ciclo di rilascio autonomo) letto per ZNOVA_SD_RFC"
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "ipotesi: destinazione verso S4H, sottoscrizione BTP e API rilasciate da verificare (non lette)"
+          },
+          "SUSTAINABILITY": {
+            "score": 3,
+            "source": "ipotesi: dipende dal ciclo di rilascio delle API usate"
+          },
+          "COST": {
+            "score": 1,
+            "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
+          }
+        },
+        "why": "Non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack)."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard (STANDARD_FIRST)",
+        "why": "Nessuna funzione standard SAP verificata che copra l'esposizione del prezzo d'ordine all'e-shop: il ricercatore non ha confermato nessuna app per Z_NOVA_SD_GET_ORDER_PRICE (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZNOVA_SD_RFC va al decommissioning."
+      },
+      {
+        "option": "Key User extensibility (KEY_USER_LEVEL_A)",
+        "why": "Non applicabile a ZNOVA_SD_RFC: non è un'estensione di campo, UI o form ma un'interfaccia di integrazione verso un sistema terzo."
+      },
+      {
+        "option": "Ibrido (HYBRID)",
+        "why": "Nessuna divisione di responsabilità fra una parte transazionale sullo stack e una side-by-side: ZNOVA_SD_RFC è una sola logica sui dati locali (VBAK e KONV)."
+      },
+      {
+        "option": "Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL)",
+        "why": "Non serve: per VBAK e KONV esiste un successore rilasciato (I_SalesDocument e le viste PricingElement), quindi nessun wrapper intorno a un'API non rilasciata."
+      },
+      {
+        "option": "Livello B (B_KEEP_PRIVATE)",
+        "why": "Ripiego ammesso on-premise: la funzione RFC con letture rilasciate può restare dove si trova e classificarsi sull'asse integrazione (opzione KEEP_RFC di D-RFC-INTERFACES); non è la prima strada perché A è raggiungibile con le viste, ma è la strada che resta se manca l'accordo con il consumer."
+      },
+      {
+        "option": "Ritiro (ANY_TO_REMOVED)",
+        "why": "Nessun segnale di non uso letto per ZNOVA_SD_RFC: l'assenza di chiamanti statici è normale per questo perimetro (il driver del pilota esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (usage.md). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio."
+      }
+    ],
+    "decision": "D-RFC-INTERFACES (interfacce RFC verso terzi: elencare i consumer, poi accordo) e D-ABAP-CLOUD-TARGET: l'unità entra in wave dopo l'accordo con i consumer.",
+    "gaps": [
+      {
+        "what": "Chi chiama davvero Z_NOVA_SD_GET_ORDER_PRICE (middleware e-shop) e con che frequenza",
+        "handling": "Basis: SM59, SMGW e log RFC (non letti); fino ad allora nessun cambio di firma"
+      },
+      {
+        "what": "Attributo remote-enabled della funzione e classificazione dell'interfaccia (nota 3690029)",
+        "handling": "Leggere gli attributi della funzione in ADT e la nota; decidere in D-RFC-INTERFACES"
+      },
+      {
+        "what": "Se una funzione RFC può stare in un package con language version ABAP for Cloud Development",
+        "handling": "Verifica in ADT sul package di destinazione; altrimenti la funzione resta fuori dal package cloud e il servizio rilasciato la sostituisce"
+      },
+      {
+        "what": "API_SALES_ORDER_SRV (o altro servizio rilasciato) per il prezzo d'ordine",
+        "handling": "Non trovata nel dataset: cercare nell'API Business Hub (api.sap.com) e verificare sul sistema"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Stato di rilascio degli oggetti usati",
+        "ref": "API Release State del sistema S4H e Cloudification Repository (dataset SAP/abap-atc-cr-cv-s4hc)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3627152",
+        "ref": "Nota SAP 3627152 e blog SAP Community ba-p/14186130",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "DSAG ABAP Guide, Clean Core",
+        "ref": "marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/",
+        "date": "2026-12-12"
+      }
+    ],
+    "verified": [
+      "Sorgente letto dalla copia locale (42 righe)",
+      "ATC Z_CLEAN_CORE del 12/12/2026 sull'oggetto",
+      "Stato di rilascio degli oggetti usati (API Release State del sistema S4H)",
+      "Where-used statico: nessun chiamante",
+      "Campi delle viste candidate letti nei DDLS (dove indicato verificato)"
+    ],
+    "notVerified": [
+      {
+        "what": "Chi chiama davvero Z_NOVA_SD_GET_ORDER_PRICE (middleware e-shop) e con che frequenza",
+        "how": "Basis: SM59, SMGW e log RFC (non letti); fino ad allora nessun cambio di firma"
+      },
+      {
+        "what": "Attributo remote-enabled della funzione e classificazione dell'interfaccia (nota 3690029)",
+        "how": "Leggere gli attributi della funzione in ADT e la nota; decidere in D-RFC-INTERFACES"
+      },
+      {
+        "what": "Se una funzione RFC può stare in un package con language version ABAP for Cloud Development",
+        "how": "Verifica in ADT sul package di destinazione; altrimenti la funzione resta fuori dal package cloud e il servizio rilasciato la sostituisce"
+      },
+      {
+        "what": "API_SALES_ORDER_SRV (o altro servizio rilasciato) per il prezzo d'ordine",
+        "how": "Non trovata nel dataset: cercare nell'API Business Hub (api.sap.com) e verificare sul sistema"
+      },
+      {
+        "what": "Consumer reale della funzione e dell'interfaccia ZNOVA_S_COND: non verificato.",
+        "how": "SCMON/SUSG attivi per un periodo, oppure log di esecuzione dei job e delle chiamate"
+      },
+      {
+        "what": "Release esatta del Cloudification Repository (dataset senza release dichiarata).",
+        "how": "Confronto con il Cloudification Repository della release S4CORE 109 / SAP_BASIS 816 e stato della nota 3627152 con SNOTE"
+      },
+      {
+        "what": "Nota 3690029 e note 3627152/3578329: testo non letto.",
+        "how": "Lettura della nota su me.sap.com (non accessibile al ricercatore)"
+      }
+    ]
+  }
+}

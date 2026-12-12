@@ -1,0 +1,462 @@
+{
+  "unit": "ZNOVA_OB_KONV_FIX_2014",
+  "title": "Correzione una tantum della condizione di trasporto (marzo 2014)",
+  "functional": "Correggeva una volta sola, nel 2014, la condizione di trasporto di alcuni documenti dopo un caricamento prezzi errato (ticket 2014-0311). Il codice stesso dice che è un intervento una tantum.",
+  "technical": "Un report di 21 righe che aggiorna direttamente la tabella delle condizioni KONV con un UPDATE. Nessun chiamante noto.",
+  "asIs": {
+    "why": "Scrive direttamente in una tabella SAP, cosa non ammessa nel codice moderno: per questo il controllo di qualità lo classifica al livello più basso.",
+    "findings": [
+      "Un rilievo di priorità massima: UPDATE diretto sulla tabella condizioni KONV.",
+      "Non si è trovato un modo rilasciato per scrivere questo dato.",
+      "Intervento dichiarato una tantum del 2014."
+    ]
+  },
+  "toBe": {
+    "where": "Ritiro: nessun livello obiettivo.",
+    "how": "Verifica d'uso, quarantena e ritiro del report; nessuna riscrittura.",
+    "when": "Con il programma di ritiro.",
+    "priority": "media",
+    "prerequisites": [
+      "Decisione sul trattamento degli oggetti obsoleti",
+      "Dati d'uso",
+      "Decisione sulle scritture dirette sui dati SAP"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "RETIRE",
+      "applicable": true,
+      "summary": "Candidata alla verifica nel decommissioning: correttivo una tantum del 2014 dichiarato dal sorgente. Non è una prova: i dati d'uso non sono stati letti.",
+      "why": "Candidata alla verifica nel decommissioning: correttivo una tantum del 2014 dichiarato dal sorgente. Non è una prova: i dati d'uso non sono stati letti.",
+      "pros": [
+        "nessun codice da adeguare",
+        "riduce la superficie da mantenere"
+      ],
+      "cons": [
+        "richiede la verifica d'uso prima di togliere",
+        "il ripristino va previsto"
+      ],
+      "effort": "basso",
+      "risk": "basso"
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "applicable": true,
+      "summary": "Solo se l'uso fosse confermato: scrittura rilasciata (EML) su un business object rilasciato; campi e azioni modificabili non letti.",
+      "pros": [
+        "livello A solo se esistesse la scrittura rilasciata"
+      ],
+      "cons": [
+        "successore di scrittura non verificato",
+        "sproporzionato rispetto a un one-off"
+      ],
+      "effort": "alto",
+      "risk": "alto",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 2,
+          "source": "Ipotesi: nessun successore di scrittura per KONV-KBETR letto; I_SALESORDERTP è released A ma i campi modificabili non sono noti (sesta tornata): A non dimostrato."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: serve leggere la BDEF e riprogettare l'UPDATE come azione sul documento ordine; impegno alto."
+        },
+        "RISK": {
+          "score": 1,
+          "source": "Fatto: scrittura su dati di pricing di documenti; ipotesi: rischio alto di effetti collaterali sui documenti."
+        },
+        "BUSINESS": {
+          "score": 1,
+          "source": "Fatto: correttivo dichiarato una tantum nel 2014; nessun beneficio di business letto."
+        },
+        "DEPENDENCIES": {
+          "score": 2,
+          "source": "Fatto: dipende dalla decisione D-WRITE-API (scritture dirette) e da D-OBSOLETE-DECOM."
+        },
+        "SUSTAINABILITY": {
+          "score": 3,
+          "source": "Ipotesi: un business object rilasciato è stabile negli upgrade; non verificato per questo campo."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: costo alto per un correttivo dichiarato una tantum."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Non applicabile: non si investe su un oggetto candidato al ritiro e non è stato letto un requisito di business attivo.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 1,
+          "source": "Non applicabile: spostare ZNOVA_OB_EDI_EXPORT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_OB_EDI_EXPORT senza requisito di business che lo giustifichi."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_OB_EDI_EXPORT."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_OB_EDI_EXPORT."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_OB_EDI_EXPORT."
+        },
+        "SUSTAINABILITY": {
+          "score": 2,
+          "source": "Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_OB_EDI_EXPORT."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_OB_EDI_EXPORT."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Nessuna funzione standard identificata che copra il bisogno con parità verificata."
+    }
+  ],
+  "recommendation": {
+    "kind": "RETIRE",
+    "why": "È un correttivo dichiarato una tantum e non esiste un modo rilasciato verificato per scrivere il dato: il ritiro è l'unica strada ragionevole."
+  },
+  "firstVsSecond": "Il ritiro è raccomandato (senza punteggio): riscrivere con una scrittura rilasciata costerebbe moltissimo, con esito non verificato, per un intervento dichiarato una tantum.",
+  "reversal": "Cambierebbe se i dati d'uso mostrassero esecuzioni ricorrenti e se la lettura della BDEF mostrasse un'azione rilasciata per modificare la condizione.",
+  "sap": [
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Simplified Data Model in Pricing and Condition Technique (KONV → PRCD_ELEMENTS), pre-check CL_S4_CHECKS_PRICING, nota 2188735: community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/simplification-item-simplified-data-model-in-pricing-and-condition-technique/ba-p/13204475",
+      "says": "I dati di pricing sono in PRCD_ELEMENTS; KONV e PRCD_ELEMENTS sono C notToBeReleased (dataset); SAP Learning: KONV resta come struttura di comunicazione. ID 2025 non verificato.",
+      "why": "Le letture e gli UPDATE su KONV non sono il modo rilasciato di accedere alle condizioni del documento."
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API Release State, KONV; ricerca sui successori di scrittura",
+      "says": "I successori letti per KONV sono di sola lettura; il ricercatore non ha trovato un successore di scrittura per i dati di pricing del documento.",
+      "why": "Il livello D (UPDATE su tabella SAP) non ha una strada di adeguamento verificata."
+    },
+    {
+      "type": "API_HUB",
+      "ref": "I_SALESORDERTP (BDEF, SD-SLS-API), dataset on_premise, sesta tornata",
+      "says": "Business object rilasciato; campi e azioni modificabili non letti (la BDEF non è esposta dallo strumento).",
+      "why": "Sarebbe il candidato per una scrittura rilasciata, ma non è provato che permetta di cambiare il valore di una condizione."
+    },
+    {
+      "type": "NOTE",
+      "ref": "SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+      "says": "Il check «Usage of APIs» classifica con la classificazione degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile).",
+      "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto."
+    }
+  ],
+  "reasoning": "Fatti: (1) il commento dichiara «One-off» per la correzione dopo il caricamento prezzi errato di marzo 2014 (ticket 2014-0311): segnale di non uso dichiarato, non prova; (2) l'ATC dà D (prio 1) per UPDATE su KONV (r.16), la sintassi non ha errori; (3) nessun successore di scrittura per KONV-KBETR è stato letto; (4) nessun chiamante statico (normale nel perimetro, non è un segnale). Con un livello D senza strada di adeguamento verificata, e un correttivo dichiarato una tantum, la matrice dà il ritiro come strada primaria: ritiro, candidata alla verifica nel programma di decommissioning (decisioni D-OBSOLETE-DECOM e D-WRITE-API: la seconda raccomanda il ritiro per i correttivi una tantum). Il livello A con scrittura rilasciata resta un'alternativa solo se l'uso fosse confermato.",
+  "unverified": [
+    "Uso reale: dati d'uso non letti.",
+    "Esistenza di un successore di scrittura per il valore della condizione.",
+    "Effetto reale dell'UPDATE su un sistema S/4HANA."
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS"
+  ],
+  "solution": {
+    "code": {
+      "text": "**Struttura** (PROG ZNOVA_OB_KONV_FIX_2014, 21 righe): PARAMETERS P_KNUMV (obbligatorio), P_KSCHL (ZFRA), P_KBETR, P_UPD (casella, default spazio); se P_UPD è attivo: UPDATE konv SET kbetr = p_kbetr WHERE knumv = p_knumv AND kschl = p_kschl (r.16-18), WRITE di SY-DBCNT, COMMIT WORK (r.19-20).\n\n**Tabelle scritte**: KONV (campo KBETR). **Lette**: nessuna. **Chiamate**: nessuna. **Interfaccia**: schermata di selezione e WRITE. **Controllo di sintassi** (syntax-ZNOVA_OB_KONV_FIX_2014.txt): nessun errore. **Where-used**: nessun chiamante statico. **Cloni**: nessun indizio.",
+      "lines": 21,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL KONV",
+        "kind": "TABL",
+        "how": "UPDATE konv SET kbetr (r.16)",
+        "releaseState": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED; dataset: C notToBeReleased",
+        "successor": "I_SLSPRCGCONDITIONRECORD (condition record, non il valore del documento)",
+        "source": "Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset",
+        "note": "nessun conflitto; nessun successore di scrittura letto"
+      }
+    ],
+    "replacements": [
+      {
+        "from": "UPDATE KONV-KBETR",
+        "to": "nessun successore di scrittura verificato (I_SALESORDERTP released A, campi e azioni modificabili non letti)",
+        "toKind": "gap",
+        "releaseState": "successori letti di sola lettura",
+        "source": "Ricerca del ricercatore, quarta e sesta tornata, 12/12/2026",
+        "note": "decisione comune sulle scritture dirette"
+      }
+    ],
+    "technique": [
+      "Strada: ritiro (correttivo una tantum del 2014). Se l'uso fosse confermato: scrittura rilasciata (EML sul business object rilasciato) dopo la lettura della BDEF e dei campi modificabili: non verificato, impegno e rischio alti."
+    ],
+    "fieldMap": [
+      {
+        "from": "KONV-KNUMV",
+        "to": "I_SALESDOCITEMPRICINGELEMENT.PricingDocument",
+        "note": "verificato (lettura)"
+      },
+      {
+        "from": "KONV-KSCHL",
+        "to": "I_SALESDOCITEMPRICINGELEMENT.ConditionType",
+        "note": "verificato (lettura)"
+      },
+      {
+        "from": "KONV-KBETR",
+        "to": "I_SALESDOCITEMPRICINGELEMENT.ConditionRateValue",
+        "note": "verificato in lettura; UPDATE KONV SET KBETR: nessun successore di scrittura letto (gap)"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Updating DDIC database tables or DDIC table views is not allowed",
+        "priority": 1,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "UPDATE konv (r.16) vietato in ABAP Cloud; nessun successore di scrittura verificato: strada ritiro."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_OB_KONV_FIX_2014",
+        "check": "Usage of APIs",
+        "message": "Updating DDIC database tables or DDIC table views is not allowed",
+        "priority": 1,
+        "line": "16",
+        "quickFix": "no",
+        "solution": "Ritiro del correttivo; se servisse ancora, EML sul business object rilasciato dopo lettura della BDEF."
+      }
+    ],
+    "sap": [
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "Simplified Data Model in Pricing and Condition Technique (KONV → PRCD_ELEMENTS), pre-check CL_S4_CHECKS_PRICING, nota 2188735: community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/simplification-item-simplified-data-model-in-pricing-and-condition-technique/ba-p/13204475",
+        "says": "I dati di pricing sono in PRCD_ELEMENTS; KONV e PRCD_ELEMENTS sono C notToBeReleased (dataset); SAP Learning: KONV resta come struttura di comunicazione. ID 2025 non verificato.",
+        "why": "Le letture e gli UPDATE su KONV non sono il modo rilasciato di accedere alle condizioni del documento.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API Release State, KONV; ricerca sui successori di scrittura",
+        "releaseState": "C1 NOT_TO_BE_RELEASED -> I_SLSPRCGCONDITIONRECORD",
+        "successor": "I_SLSPRCGCONDITIONRECORD (sola lettura)",
+        "says": "I successori letti per KONV sono di sola lettura; il ricercatore non ha trovato un successore di scrittura per i dati di pricing del documento.",
+        "why": "Il livello D (UPDATE su tabella SAP) non ha una strada di adeguamento verificata.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "I_SALESORDERTP (BDEF, SD-SLS-API), dataset on_premise, sesta tornata",
+        "releaseState": "A released",
+        "successor": "",
+        "says": "Business object rilasciato; campi e azioni modificabili non letti (la BDEF non è esposta dallo strumento).",
+        "why": "Sarebbe il candidato per una scrittura rilasciata, ma non è provato che permetta di cambiare il valore di una condizione.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+        "says": "Il check «Usage of APIs» classifica con la classificazione degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile).",
+        "why": "È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Ritiro tramite il programma di decommissioning (ritiro)",
+        "kind": "RETIRE",
+        "applicable": true,
+        "why": "Candidata alla verifica nel decommissioning: correttivo una tantum del 2014 dichiarato dal sorgente. Non è una prova: i dati d'uso non sono stati letti."
+      },
+      {
+        "option": "Adeguare on-stack a livello A solo se l'uso fosse confermato (livello A sullo stack)",
+        "kind": "ON_STACK",
+        "level": "A",
+        "applicable": true,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 2,
+            "source": "Ipotesi: nessun successore di scrittura per KONV-KBETR letto; I_SALESORDERTP è released A ma i campi modificabili non sono noti (sesta tornata): A non dimostrato."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: serve leggere la BDEF e riprogettare l'UPDATE come azione sul documento ordine; impegno alto."
+          },
+          "RISK": {
+            "score": 1,
+            "source": "Fatto: scrittura su dati di pricing di documenti; ipotesi: rischio alto di effetti collaterali sui documenti."
+          },
+          "BUSINESS": {
+            "score": 1,
+            "source": "Fatto: correttivo dichiarato una tantum nel 2014; nessun beneficio di business letto."
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "Fatto: dipende dalla decisione D-WRITE-API (scritture dirette) e da D-OBSOLETE-DECOM."
+          },
+          "SUSTAINABILITY": {
+            "score": 3,
+            "source": "Ipotesi: un business object rilasciato è stabile negli upgrade; non verificato per questo campo."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: costo alto per un correttivo dichiarato una tantum."
+          }
+        },
+        "why": "Solo se l'uso fosse confermato: scrittura rilasciata (EML) su un business object rilasciato; campi e azioni modificabili non letti."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "applicable": false,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 1,
+            "source": "Non applicabile: spostare ZNOVA_OB_EDI_EXPORT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_OB_EDI_EXPORT senza requisito di business che lo giustifichi."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_OB_EDI_EXPORT."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_OB_EDI_EXPORT."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_OB_EDI_EXPORT."
+          },
+          "SUSTAINABILITY": {
+            "score": 2,
+            "source": "Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_OB_EDI_EXPORT."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_OB_EDI_EXPORT."
+          }
+        },
+        "why": "ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Non applicabile: non si investe su un oggetto candidato al ritiro e non è stato letto un requisito di business attivo."
+      },
+      {
+        "option": "Ritorno allo standard",
+        "kind": "STANDARD",
+        "applicable": false,
+        "why": "ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Nessuna funzione standard identificata che copra il bisogno con parità verificata."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Back to standard (ritorno allo standard)",
+        "why": "ZNOVA_OB_KONV_FIX_2014: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning."
+      },
+      {
+        "option": "Livello B (livello B)",
+        "why": "ZNOVA_OB_KONV_FIX_2014: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro."
+      },
+      {
+        "option": "Side-by-side BTP / ibrido / wrapper / Key User",
+        "why": "ZNOVA_OB_KONV_FIX_2014: Scartati: non si investe su un oggetto candidato al ritiro; nessuna estensione di app standard e nessuna logica di business attiva letta."
+      }
+    ],
+    "decision": "D-OBSOLETE-DECOM — Trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum; D-WRITE-API — Strategia per le scritture dirette sui dati SAP",
+    "gaps": [
+      {
+        "what": "Dati d'uso reali: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso.",
+        "handling": "Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino."
+      },
+      {
+        "what": "Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede.",
+        "handling": "Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis."
+      },
+      {
+        "what": "Successore di scrittura per KONV-KBETR: non letto (I_SALESORDERTP released A ma BDEF non esposta dallo strumento).",
+        "handling": "Lettura della BDEF in ADT, solo se la verifica d'uso mostra uso."
+      },
+      {
+        "what": "Comportamento a runtime dell'UPDATE su KONV in S/4HANA 2025: non letto; l'effetto «nessun effetto sui dati» è un'ipotesi dell'analista.",
+        "handling": "Prova in un sistema di test o lettura della nota 2188735 e della Simplification List 2025."
+      },
+      {
+        "what": "ID del Simplification Item 2025 per KONV: non verificato.",
+        "handling": "Lettura del PDF SIMPL_OP2025."
+      }
+    ],
+    "verified": [
+      "Sorgente letto per intero.",
+      "ATC Z_CLEAN_CORE: 1 finding Clean Core (prio 1).",
+      "Controllo di sintassi: nessun errore.",
+      "API_STATE di KONV letto sul sistema."
+    ],
+    "notVerified": [
+      {
+        "what": "Uso reale",
+        "how": "SCMON/SUSG da Basis."
+      },
+      {
+        "what": "Successore di scrittura",
+        "how": "Lettura della BDEF del business object ordine in ADT."
+      }
+    ],
+    "sources": [
+      {
+        "kind": "SIMPLIFICATION_ITEM",
+        "title": "KONV → PRCD_ELEMENTS",
+        "ref": "community.sap.com … ba-p/13204475; nota 2188735",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Analisi funzionale",
+        "text": "- **Processo di business**: Correzione una tantum della condizione di trasporto (default ZFRA) dopo il caricamento prezzi errato di marzo 2014 (ticket 2014-0311, dal commento del sorgente): UPDATE diretto di KONV-KBETR per documento di pricing (KNUMV) e tipo condizione, con casella P_UPD che per default non aggiorna.\n- **Chi la usa**: Segnale di non uso dichiarato dal sorgente: «One-off». Utenti e owner di business non letti.\n- **Quando**: Una sola volta nel 2014, secondo il commento; nessuna evidenza di esecuzioni successive (dati d'uso non letti).\n- **Impatti**: Scrive direttamente su una tabella SAP (D): se rieseguito su un sistema S/4HANA l'effetto sui dati di pricing non è letto. Ipotesi dell'analista, da verificare (non è un'affermazione del ricercatore): in S/4HANA KONV è una struttura di comunicazione e i dati di pricing sono in PRCD_ELEMENTS, quindi l'UPDATE potrebbe non avere più l'effetto atteso."
+      },
+      {
+        "title": "Codice e where-used",
+        "text": "**Struttura** (PROG ZNOVA_OB_KONV_FIX_2014, 21 righe): PARAMETERS P_KNUMV (obbligatorio), P_KSCHL (ZFRA), P_KBETR, P_UPD (casella, default spazio); se P_UPD è attivo: UPDATE konv SET kbetr = p_kbetr WHERE knumv = p_knumv AND kschl = p_kschl (r.16-18), WRITE di SY-DBCNT, COMMIT WORK (r.19-20).\n\n**Tabelle scritte**: KONV (campo KBETR). **Lette**: nessuna. **Chiamate**: nessuna. **Interfaccia**: schermata di selezione e WRITE. **Controllo di sintassi** (syntax-ZNOVA_OB_KONV_FIX_2014.txt): nessun errore. **Where-used**: nessun chiamante statico. **Cloni**: nessun indizio.\n\n- **Righe lette**: 21\n- **Chiamanti**: nessuno statico\n\n**Oggetti SAP usati** (stato di rilascio letto sul sistema S4H):\n\n| Oggetto | Uso | Stato | Successore | Fonte |\n|---|---|---|---|---|\n| TABL KONV | UPDATE konv SET kbetr (r.16) | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED; dataset: C notToBeReleased | I_SLSPRCGCONDITIONRECORD (condition record, non il valore del documento) | Stato di rilascio letto sul sistema S4H, 12/12/2026; dataset — nessun conflitto; nessun successore di scrittura letto |\n\n**Mappa campo per campo**:\n\n| Da | A | Nota |\n|---|---|---|\n| KONV-KNUMV | I_SALESDOCITEMPRICINGELEMENT.PricingDocument | verificato (lettura) |\n| KONV-KSCHL | I_SALESDOCITEMPRICINGELEMENT.ConditionType | verificato (lettura) |\n| KONV-KBETR | I_SALESDOCITEMPRICINGELEMENT.ConditionRateValue | verificato in lettura; UPDATE KONV SET KBETR: nessun successore di scrittura letto (gap) |"
+      },
+      {
+        "title": "Cosa dice SAP",
+        "text": "- **SIMPLIFICATION_ITEM** — Simplified Data Model in Pricing and Condition Technique (KONV → PRCD_ELEMENTS), pre-check CL_S4_CHECKS_PRICING, nota 2188735: community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/simplification-item-simplified-data-model-in-pricing-and-condition-technique/ba-p/13204475 · letto il 2026-12-12. Dice: I dati di pricing sono in PRCD_ELEMENTS; KONV e PRCD_ELEMENTS sono C notToBeReleased (dataset); SAP Learning: KONV resta come struttura di comunicazione. ID 2025 non verificato. Perché conta: Le letture e gli UPDATE su KONV non sono il modo rilasciato di accedere alle condizioni del documento.\n- **CR** — Cloudification Repository / API Release State, KONV; ricerca sui successori di scrittura · stato: C1 NOT_TO_BE_RELEASED -> I_SLSPRCGCONDITIONRECORD · successore: I_SLSPRCGCONDITIONRECORD (sola lettura) · letto il 2026-12-12. Dice: I successori letti per KONV sono di sola lettura; il ricercatore non ha trovato un successore di scrittura per i dati di pricing del documento. Perché conta: Il livello D (UPDATE su tabella SAP) non ha una strada di adeguamento verificata.\n- **API_HUB** — I_SALESORDERTP (BDEF, SD-SLS-API), dataset on_premise, sesta tornata · stato: A released · letto il 2026-12-12. Dice: Business object rilasciato; campi e azioni modificabili non letti (la BDEF non è esposta dallo strumento). Perché conta: Sarebbe il candidato per una scrittura rilasciata, ma non è provato che permetta di cambiare il valore di una condizione.\n- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con objectClassifications_SAP.json: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto."
+      },
+      {
+        "title": "Rilievi ATC",
+        "text": "| Check | Messaggio | Prio | N. | Quick fix | Soluzione progettata |\n|---|---|---|---|---|---|\n| Usage of APIs | Updating DDIC database tables or DDIC table views is not allowed | 1 | 1 | no | UPDATE konv (r.16) vietato in ABAP Cloud; nessun successore di scrittura verificato: strada ritiro. |\n\n| Oggetto | Riga | Check | Messaggio | Prio | Quick fix | Soluzione |\n|---|---|---|---|---|---|---|\n| PROG ZNOVA_OB_KONV_FIX_2014 | 16 | Usage of APIs | Updating DDIC database tables or DDIC table views is not allowed | 1 | no | Ritiro del correttivo; se servisse ancora, EML sul business object rilasciato dopo lettura della BDEF. |\n\n1 finding Clean Core (priorità 1 = D), 2 di altri check (SLIN fusi orari, testo non traducibile). Controllo di sintassi: nessun errore. Output originale: docs/program/research/atc-<package>.json. Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core); la coincidenza dei finding con ABAP_CLEAN_CORE_DEVELOPMENT non è verificata. I finding non Clean Core (SLIN, ordinamento, buffer) non contano nel livello."
+      },
+      {
+        "title": "Ragionamento",
+        "text": "Fatti: (1) il commento dichiara «One-off» per la correzione dopo il caricamento prezzi errato di marzo 2014 (ticket 2014-0311): segnale di non uso dichiarato, non prova; (2) l'ATC dà D (prio 1) per UPDATE su KONV (r.16), la sintassi non ha errori; (3) nessun successore di scrittura per KONV-KBETR è stato letto; (4) nessun chiamante statico (normale nel perimetro, non è un segnale). Con un livello D senza strada di adeguamento verificata, e un correttivo dichiarato una tantum, la matrice dà il ritiro come strada primaria: ANY_TO_REMOVED, candidata alla verifica nel programma di decommissioning (decisioni D-OBSOLETE-DECOM e D-WRITE-API: la seconda raccomanda il ritiro per i correttivi una tantum). Il livello A con scrittura rilasciata resta un'alternativa solo se l'uso fosse confermato."
+      },
+      {
+        "title": "Opzioni",
+        "text": "### Ritiro tramite il programma di decommissioning (ANY_TO_REMOVED)  (RETIRE)\n\nCandidata alla verifica nel decommissioning: correttivo una tantum del 2014 dichiarato dal sorgente. Non è una prova: i dati d'uso non sono stati letti.\n\n_Senza punteggio: candidata alla verifica nel programma di decommissioning (uso verificato, quarantena, ripristino)._\n\nPro:\n- nessun codice da adeguare\n- riduce la superficie da mantenere\n\nContro:\n- richiede la verifica d'uso prima di togliere\n- il ripristino va previsto\n\n### Adeguare on-stack a livello A solo se l'uso fosse confermato (ON_STACK_LEVEL_A)  (ON_STACK, livello A)\n\nSolo se l'uso fosse confermato: scrittura rilasciata (EML) su un business object rilasciato; campi e azioni modificabili non letti.\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 2 | Ipotesi: nessun successore di scrittura per KONV-KBETR letto; I_SALESORDERTP è released A ma i campi modificabili non sono noti (sesta tornata): A non dimostrato. |\n| Impegno | 1 | Ipotesi: serve leggere la BDEF e riprogettare l'UPDATE come azione sul documento ordine; impegno alto. |\n| Rischio | 1 | Fatto: scrittura su dati di pricing di documenti; ipotesi: rischio alto di effetti collaterali sui documenti. |\n| Impatto sul business | 1 | Fatto: correttivo dichiarato una tantum nel 2014; nessun beneficio di business letto. |\n| Dipendenze e prerequisiti | 2 | Fatto: dipende dalla decisione D-WRITE-API (scritture dirette) e da D-OBSOLETE-DECOM. |\n| Sostenibilità negli upgrade | 3 | Ipotesi: un business object rilasciato è stabile negli upgrade; non verificato per questo campo. |\n| Costo | 1 | Ipotesi: costo alto per un correttivo dichiarato una tantum. |\n\nPro:\n- livello A solo se esistesse la scrittura rilasciata\n\nContro:\n- successore di scrittura non verificato\n- sproporzionato rispetto a un one-off\n\n### Side-by-side su SAP BTP  (SIDE_BY_SIDE)\n\n_Non applicabile._ ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Non applicabile: non si investe su un oggetto candidato al ritiro e non è stato letto un requisito di business attivo.\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 1 | Non applicabile: spostare ZNOVA_OB_EDI_EXPORT su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H. |\n| Impegno | 1 | Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_OB_EDI_EXPORT senza requisito di business che lo giustifichi. |\n| Rischio | 2 | Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_OB_EDI_EXPORT. |\n| Impatto sul business | 2 | Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_OB_EDI_EXPORT. |\n| Dipendenze e prerequisiti | 1 | Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_OB_EDI_EXPORT. |\n| Sostenibilità negli upgrade | 2 | Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_OB_EDI_EXPORT. |\n| Costo | 1 | Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_OB_EDI_EXPORT. |\n\n### Ritorno allo standard  (STANDARD)\n\n_Non applicabile._ ZNOVA_OB_KONV_FIX_2014: ZCL_NOVA_OB_OLD_PRICING: ZNOVA_OB_EDI_EXPORT: Nessuna funzione standard identificata che copra il bisogno con parità verificata.\n\n_Nessuna funzione standard identificata: non punteggiata._"
+      },
+      {
+        "title": "Alternative scartate",
+        "text": "- **Back to standard (STANDARD_FIRST)**: ZNOVA_OB_KONV_FIX_2014: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning.\n- **Livello B (B_KEEP_PRIVATE)**: ZNOVA_OB_KONV_FIX_2014: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro.\n- **Side-by-side BTP / ibrido / wrapper / Key User**: ZNOVA_OB_KONV_FIX_2014: Scartati: non si investe su un oggetto candidato al ritiro; nessuna estensione di app standard e nessuna logica di business attiva letta."
+      },
+      {
+        "title": "Decisione comune",
+        "text": "D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ANY_TO_RESEARCH. D-WRITE-API (strategia per le scritture dirette sui dati SAP) elenca l'unità: la sua raccomandazione è il ritiro dei correttivi una tantum."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- Dati d'uso reali: SCMON/SUSG non attivi (usage.md del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.\n- Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede. — Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis.\n- Successore di scrittura per KONV-KBETR: non letto (I_SALESORDERTP released A ma BDEF non esposta dallo strumento). — Lettura della BDEF in ADT, solo se la verifica d'uso mostra uso.\n- Comportamento a runtime dell'UPDATE su KONV in S/4HANA 2025: non letto; l'effetto «nessun effetto sui dati» è un'ipotesi dell'analista. — Prova in un sistema di test o lettura della nota 2188735 e della Simplification List 2025.\n- ID del Simplification Item 2025 per KONV: non verificato. — Lettura del PDF SIMPL_OP2025."
+      }
+    ]
+  }
+}

@@ -1,0 +1,411 @@
+{
+  "unit": "ZCL_NOVA_SD_DOC_FLOW",
+  "title": "Documenti successivi di un ordine (flusso documenti)",
+  "functional": "Restituisce i documenti successivi di un ordine di vendita (numero, posizione e categoria del documento, dal flusso documenti VBFA) e dice se l'ordine ha almeno una fattura (categoria M). Il commento del metodo parla di consegne (J) e fatture (M), ma la SELECT non filtra la categoria: get_successors restituisce tutti i successori, solo has_invoice cerca la categoria M.\n\nChi la usa: nessun chiamante statico (where-used); consumer non verificati. Quando: non letto (SCMON/SUSG non attivi). Impatti: nessuno oltre ai chiamanti non visibili; il tipo pubblico ty_successor usa VBELN, POSNR e un campo di un carattere per la categoria.",
+  "technical": "Oggetti: CLAS ZCL_NOVA_SD_DOC_FLOW. Letta: VBFA (vbeln, posnn, vbtyp_n WHERE vbelv = iv_vbeln). Nessuna scrittura. Nessuna dipendenza da altri oggetti Z. Nessun chiamante statico (whereused.md).",
+  "asIs": {
+    "why": "La classe legge il flusso documenti VBFA, tabella non rilasciata; per l'ATC è livello C.",
+    "findings": [
+      "Reading from DDIC database tables or DDIC table views is not recommended (successor available) (riga 28: FROM vbfa)"
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack",
+    "how": "La SELECT su VBFA diventa una SELECT su I_SDDocumentProcessFlow.",
+    "when": "In wave dopo D-ABAP-CLOUD-TARGET",
+    "priority": "bassa",
+    "prerequisites": [
+      "Package ABAP Cloud di destinazione (D-ABAP-CLOUD-TARGET)"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "applicable": true,
+      "summary": "Una SELECT su I_SDDocumentProcessFlow con quick fix ATC.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "I_SDDocumentProcessFlow C1=RELEASED; campi verificati nel DDLS (release-states.md, fieldmaps.md)"
+        },
+        "EFFORT": {
+          "score": 5,
+          "source": "una sola lettura, quick fix ATC applicabile (hasQuickfix vero)"
+        },
+        "RISK": {
+          "score": 4,
+          "source": "estimate: rischio basso; differenza fra flusso diretto e multilivello da provare su un ordine reale (ipotesi)"
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "nessun chiamante statico; chiamanti dinamici non visibili"
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "D-ABAP-CLOUD-TARGET (decisions.json, OPEN): package di destinazione e language version non ancora scelti"
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "vista con contratto rilasciato (API_STATE C1)"
+        },
+        "COST": {
+          "score": 4,
+          "source": "ipotesi: impegno minimo"
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "level": "A",
+      "name": "BTP",
+      "applicable": false,
+      "summary": "Non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack).",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "ipotesi: il codice nuovo nascerebbe su BTP con API rilasciate, ma la lettura del flusso documenti di ZCL_NOVA_SD_DOC_FLOW resterebbe appoggiato a dati locali S/4"
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "ipotesi: richiede un progetto BTP, una destinazione verso S4H e servizi rilasciati che in questa simulazione non esistono (estimate, riga side-by-side)"
+        },
+        "RISK": {
+          "score": 2,
+          "source": "ipotesi: latenza e consistenza fra due sistemi per un accesso che oggi è locale"
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "ipotesi: nessun requisito indipendente (utenti non SAP, ciclo di rilascio autonomo) letto per ZCL_NOVA_SD_DOC_FLOW"
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "ipotesi: destinazione verso S4H, sottoscrizione BTP e API rilasciate da verificare (non lette)"
+        },
+        "SUSTAINABILITY": {
+          "score": 3,
+          "source": "ipotesi: dipende dal ciclo di rilascio delle API usate"
+        },
+        "COST": {
+          "score": 1,
+          "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Nessuna funzione standard identificata per il flusso documenti di ZCL_NOVA_SD_DOC_FLOW: il ricercatore non ha confermato nessuna app (ricerca fino alla settima tornata); senza funzione verificata la strada non si punteggia."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZCL_NOVA_SD_DOC_FLOW (dati d'uso SCMON/SUSG non attivi; l'assenza di chiamanti statici non è un segnale); candidata alla verifica nel programma di decommissioning solo con prove d'uso nullo. Nessun punteggio."
+    }
+  ],
+  "firstVsSecond": "«Sullo stack, livello A: viste e API rilasciate» precede «Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)»: Una SELECT su I_SDDocumentProcessFlow con quick fix ATC. Ha punteggio migliore su livello clean core raggiunto, impegno, rischio, impatto sul business, dipendenze e prerequisiti, sostenibilità negli upgrade, costo; i punteggi senza fonte letta sono ipotesi da confermare.",
+  "reversal": "La classifica cambierebbe se la verifica di «Scelta fra I_SDDocumentProcessFlow (documenti diretti) e I_SDDocumentMultiLevelProcFlow (tutti i livelli) per ottenere lo stesso risultato della SELECT su VBFA con VBELV = ordine» desse esito negativo, o se la decisione comune (D-ABAP-CLOUD-TARGET) fosse presa in modo diverso.",
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Sullo stack, livello A: viste e API rilasciate: Una SELECT su I_SDDocumentProcessFlow con quick fix ATC."
+  },
+  "sap": [
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
+      "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+      "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza."
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "says": "Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job.",
+      "why": "Dà la scala dei livelli usata per le opzioni A e B dell'unità."
+    },
+    {
+      "type": "CR",
+      "ref": "API Release State del sistema S4H, TABL VBFA",
+      "says": "API_STATE sistema S4H (C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SDDOCUMENTMULTILEVELPROCFLOW; C3=NOT_RELEASED), 12/12/2026; DDLS letti. quick fix ATC disponibile",
+      "why": "Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_DOC_FLOW: decide il livello di partenza e la sostituzione."
+    }
+  ],
+  "reasoning": "Fatti: unica lettura di VBFA, ATC C (priorità 2) con quick fix; nessuna scrittura. Livello di partenza C.\n\nDalle fonti: API_STATE indica I_SDDocumentMultiLevelProcFlow come successore e I_SDDocumentProcessFlow è RELEASED (C1); i DDLS letti espongono PrecedingDocument, SubsequentDocument, SubsequentDocumentItem, SubsequentDocumentCategory. I_SDDocumentMultiLevelProcFlow è definita direttamente su vbfa (DDLS letto).\n\nConclusione: A raggiungibile con una SELECT; resta da scegliere fra vista diretta e multilivello (differenza: livelli del flusso). Estimate: impegno e rischio bassi.",
+  "unverified": [
+    "Scelta fra I_SDDocumentProcessFlow (documenti diretti) e I_SDDocumentMultiLevelProcFlow (tutti i livelli) per ottenere lo stesso risultato della SELECT su VBFA con VBELV = ordine",
+    "Tipo di SubsequentDocumentCategory rispetto a ty_successor-doctype (un carattere)",
+    "Chiamanti dinamici/esterni: non verificati.",
+    "Release esatta del Cloudification Repository (dataset senza release dichiarata).",
+    "Nessun Simplification Item letto per VBFA; stato della nota 3627152: non letto."
+  ],
+  "sources": [
+    "ATC",
+    "CR",
+    "SOURCE",
+    "RELATIONS",
+    "ESTIMATE",
+    "RESEARCH"
+  ],
+  "solution": {
+    "code": {
+      "text": "- CLAS ZCL_NOVA_SD_DOC_FLOW (45 righe lette): tipi ty_successor (VBELN, POSNN, doctype) e due metodi, get_successors e has_invoice.\n- Tabelle SAP: Letta: VBFA (vbeln, posnn, vbtyp_n WHERE vbelv = iv_vbeln). Nessuna scrittura.\n- Chiamate: has_invoice richiama get_successors e cerca doctype = 'M'.\n- Dipendenze: Nessuna dipendenza da altri oggetti Z.\n- Chiamanti: Nessun chiamante statico (whereused.md).",
+      "lines": 45,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL VBFA",
+        "kind": "TABL",
+        "how": "SELECT (vbeln, posnn, vbtyp_n) WHERE vbelv = ordine",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_SDDocumentMultiLevelProcFlow (indicato da API_STATE); I_SDDocumentProcessFlow (C1=RELEASED, documenti direttamente collegati)",
+        "source": "Stato di rilascio letto sul sistema S4H e Cloudification Repository, 12/12/2026",
+        "note": "quick fix ATC disponibile"
+      }
+    ],
+    "replacements": [
+      {
+        "from": "SELECT vbeln, posnn, vbtyp_n FROM vbfa WHERE vbelv = iv_vbeln",
+        "to": "SELECT SubsequentDocument, SubsequentDocumentItem, SubsequentDocumentCategory FROM I_SDDocumentProcessFlow WHERE PrecedingDocument = iv_vbeln",
+        "toKind": "CDS view rilasciata",
+        "releaseState": "RELEASED (C1)",
+        "source": "Cloudification Repository / DDLS, 12/12/2026",
+        "note": "I_SDDocumentProcessFlow legge solo i documenti direttamente collegati (commento del DDLS); I_SDDocumentMultiLevelProcFlow è la vista diretta su VBFA con il livello ProcessFlowLevel: la scelta tra le due va confermata sul risultato di un ordine reale"
+      }
+    ],
+    "technique": [
+      "Sullo stack, livello A: SELECT su I_SDDocumentProcessFlow (o sulla vista multilivello indicata da API_STATE) con il quick fix ATC; il filtro sul predecessore resta PrecedingDocument = ordine."
+    ],
+    "fieldMap": [
+      {
+        "from": "VBFA-VBELV",
+        "to": "I_SDDocumentProcessFlow.PrecedingDocument",
+        "note": "verificato"
+      },
+      {
+        "from": "VBFA-VBELN",
+        "to": "…SubsequentDocument",
+        "note": "verificato"
+      },
+      {
+        "from": "VBFA-POSNN",
+        "to": "…SubsequentDocumentItem",
+        "note": "verificato"
+      },
+      {
+        "from": "VBFA-VBTYP_N",
+        "to": "…SubsequentDocumentCategory",
+        "note": "verificato il nome; tipo (CHAR 1) da confermare per ty_successor-doctype"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "sì",
+        "solution": "SELECT su I_SDDocumentProcessFlow; quick fix ATC applicabile"
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "CLAS ZCL_NOVA_SD_DOC_FLOW",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "28",
+        "quickFix": "applicabile",
+        "solution": "I_SDDocumentProcessFlow / I_SDDocumentMultiLevelProcFlow"
+      }
+    ],
+    "sap": [
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
+        "releaseState": "",
+        "successor": "",
+        "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+        "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "releaseState": "",
+        "successor": "",
+        "says": "Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job.",
+        "why": "Dà la scala dei livelli usata per le opzioni A e B dell'unità.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "API Release State del sistema S4H, TABL VBFA",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_SDDocumentMultiLevelProcFlow (indicato da API_STATE); I_SDDocumentProcessFlow (C1=RELEASED, documenti direttamente collegati)",
+        "says": "API_STATE sistema S4H (C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SDDOCUMENTMULTILEVELPROCFLOW; C3=NOT_RELEASED), 12/12/2026; DDLS letti. quick fix ATC disponibile",
+        "why": "Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_DOC_FLOW: decide il livello di partenza e la sostituzione.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A: viste e API rilasciate",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "I_SDDocumentProcessFlow C1=RELEASED; campi verificati nel DDLS (release-states.md, fieldmaps.md)"
+          },
+          "EFFORT": {
+            "score": 5,
+            "source": "una sola lettura, quick fix ATC applicabile (hasQuickfix vero)"
+          },
+          "RISK": {
+            "score": 4,
+            "source": "estimate: rischio basso; differenza fra flusso diretto e multilivello da provare su un ordine reale (ipotesi)"
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "nessun chiamante statico; chiamanti dinamici non visibili"
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "D-ABAP-CLOUD-TARGET (decisions.json, OPEN): package di destinazione e language version non ancora scelti"
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "vista con contratto rilasciato (API_STATE C1)"
+          },
+          "COST": {
+            "score": 4,
+            "source": "ipotesi: impegno minimo"
+          }
+        },
+        "why": "Una SELECT su I_SDDocumentProcessFlow con quick fix ATC."
+      },
+      {
+        "option": "Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "ipotesi: il codice nuovo nascerebbe su BTP con API rilasciate, ma la lettura del flusso documenti di ZCL_NOVA_SD_DOC_FLOW resterebbe appoggiato a dati locali S/4"
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "ipotesi: richiede un progetto BTP, una destinazione verso S4H e servizi rilasciati che in questa simulazione non esistono (estimate, riga side-by-side)"
+          },
+          "RISK": {
+            "score": 2,
+            "source": "ipotesi: latenza e consistenza fra due sistemi per un accesso che oggi è locale"
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "ipotesi: nessun requisito indipendente (utenti non SAP, ciclo di rilascio autonomo) letto per ZCL_NOVA_SD_DOC_FLOW"
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "ipotesi: destinazione verso S4H, sottoscrizione BTP e API rilasciate da verificare (non lette)"
+          },
+          "SUSTAINABILITY": {
+            "score": 3,
+            "source": "ipotesi: dipende dal ciclo di rilascio delle API usate"
+          },
+          "COST": {
+            "score": 1,
+            "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
+          }
+        },
+        "why": "Non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack)."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard (STANDARD_FIRST)",
+        "why": "Nessuna funzione standard SAP verificata che copra la lettura dei documenti successivi di un ordine: il ricercatore non ha confermato nessuna app per il flusso documenti di ZCL_NOVA_SD_DOC_FLOW (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZCL_NOVA_SD_DOC_FLOW va al decommissioning."
+      },
+      {
+        "option": "Key User extensibility (KEY_USER_LEVEL_A)",
+        "why": "Non applicabile a ZCL_NOVA_SD_DOC_FLOW: non è un'estensione di campo, UI o form di un'app standard ma logica dati; nessun punto di estensione Key User letto."
+      },
+      {
+        "option": "Ibrido (HYBRID)",
+        "why": "Nessuna divisione di responsabilità fra una parte transazionale sullo stack e una side-by-side: ZCL_NOVA_SD_DOC_FLOW è una sola logica sui dati locali (VBFA)."
+      },
+      {
+        "option": "Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL)",
+        "why": "Non serve: per VBFA esiste un successore rilasciato (I_SDDocumentProcessFlow), quindi nessun wrapper intorno a un'API non rilasciata."
+      },
+      {
+        "option": "Livello B (B_KEEP_PRIVATE)",
+        "why": "Non raggiungibile con la lettura diretta di VBFA: l'ATC la classifica C (priorità 2) e non esiste un'API classica che la sostituisca; B non è un ripiego per questa unità, e A è raggiungibile con I_SDDocumentProcessFlow."
+      },
+      {
+        "option": "Ritiro (ANY_TO_REMOVED)",
+        "why": "Nessun segnale di non uso letto per ZCL_NOVA_SD_DOC_FLOW: l'assenza di chiamanti statici è normale per questo perimetro (il driver del pilota esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (usage.md). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio."
+      }
+    ],
+    "decision": "D-ABAP-CLOUD-TARGET: l'unità entra in wave dopo la scelta del package ABAP Cloud di destinazione e della language version.",
+    "gaps": [
+      {
+        "what": "Scelta fra I_SDDocumentProcessFlow (documenti diretti) e I_SDDocumentMultiLevelProcFlow (tutti i livelli) per ottenere lo stesso risultato della SELECT su VBFA con VBELV = ordine",
+        "handling": "Confrontare il risultato delle due viste con la SELECT attuale su un ordine reale prima della riscrittura"
+      },
+      {
+        "what": "Tipo di SubsequentDocumentCategory rispetto a ty_successor-doctype (un carattere)",
+        "handling": "Leggere il DDLS in ADT e adeguare il tipo"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Stato di rilascio degli oggetti usati",
+        "ref": "API Release State del sistema S4H e Cloudification Repository (dataset SAP/abap-atc-cr-cv-s4hc)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3627152",
+        "ref": "Nota SAP 3627152 e blog SAP Community ba-p/14186130",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "DSAG ABAP Guide, Clean Core",
+        "ref": "marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/",
+        "date": "2026-12-12"
+      }
+    ],
+    "verified": [
+      "Sorgente letto dalla copia locale (45 righe)",
+      "ATC Z_CLEAN_CORE del 12/12/2026 sull'oggetto",
+      "Stato di rilascio degli oggetti usati (API Release State del sistema S4H)",
+      "Where-used statico: nessun chiamante",
+      "Campi delle viste candidate letti nei DDLS (dove indicato verificato)"
+    ],
+    "notVerified": [
+      {
+        "what": "Scelta fra I_SDDocumentProcessFlow (documenti diretti) e I_SDDocumentMultiLevelProcFlow (tutti i livelli) per ottenere lo stesso risultato della SELECT su VBFA con VBELV = ordine",
+        "how": "Confrontare il risultato delle due viste con la SELECT attuale su un ordine reale prima della riscrittura"
+      },
+      {
+        "what": "Tipo di SubsequentDocumentCategory rispetto a ty_successor-doctype (un carattere)",
+        "how": "Leggere il DDLS in ADT e adeguare il tipo"
+      },
+      {
+        "what": "Chiamanti dinamici/esterni: non verificati.",
+        "how": "SCMON/SUSG attivi per un periodo, oppure log di esecuzione dei job e delle chiamate"
+      },
+      {
+        "what": "Release esatta del Cloudification Repository (dataset senza release dichiarata).",
+        "how": "Confronto con il Cloudification Repository della release S4CORE 109 / SAP_BASIS 816 e stato della nota 3627152 con SNOTE"
+      },
+      {
+        "what": "Nessun Simplification Item letto per VBFA; stato della nota 3627152: non letto.",
+        "how": "Confronto con il Cloudification Repository della release S4CORE 109 / SAP_BASIS 816 e stato della nota 3627152 con SNOTE"
+      }
+    ]
+  }
+}

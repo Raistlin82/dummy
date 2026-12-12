@@ -1,0 +1,112 @@
+# Dossier — unità ZCL_NOVA_SD_ORDER_READER — Posizioni d'ordine lette da vista rilasciata
+
+- **Unità**: ZCL_NOVA_SD_ORDER_READER
+- **Oggetti** (TYPE NAME, livello di partenza, stato nel registro): CLAS ZCL_NOVA_SD_ORDER_READER (A, NO_CHANGE)
+- **Package**: ZNOVA_SD
+- **Livello oggi → raggiungibile**: A → A
+- **Strada**: A_RETAIN
+- **Impegno e rischio** (ipotesi qualitative dell'estimate): nessuno / basso
+- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Fonti**: letture in sola lettura sul sistema S4H del 12/12/2026 (ATC Z_CLEAN_CORE, API Release State, DDLS, where-used, sorgenti locali) e ricerca del ricercatore; estimate docs/program/estimate/ZNOVA_SD.md.
+
+## Analisi funzionale
+
+Restituisce le posizioni di un ordine di vendita (documento, posizione, materiale) leggendole dalla vista rilasciata I_SalesDocumentItem. Nel package è il modello di lettura corretto, a cui l'estimate rimanda per ZCL_NOVA_SD_ORDER_DAO.
+
+Chi la usa: nessun chiamante statico (where-used); consumer non verificati. Quando: non letto. Impatti: nessun intervento previsto.
+
+## Codice e where-used
+
+- **Struttura**: CLAS ZCL_NOVA_SD_ORDER_READER (28 righe lette): tipo ty_item (salesdocument, salesdocumentitem, material) e il metodo get_items.
+- **Tabelle SAP**: Letta: I_SalesDocumentItem (salesdocument, salesdocumentitem, material ORDER BY salesdocumentitem). Nessuna scrittura.
+- **Chiamate**: Nessuna chiamata a funzioni o classi SAP.
+- **Dipendenze**: Nessuna dipendenza da altri oggetti Z.
+- **Chiamanti (where-used)**: Nessun chiamante statico (whereused.md).
+- **Righe lette**: 28 (copia locale in .nova-work/abap/ZNOVA_SD, lettura del 12/12/2026)
+
+Oggetti SAP usati e stato di rilascio:
+
+| Oggetto | Uso | Stato di rilascio | Successore | Fonte |
+|---|---|---|---|---|
+| DDLS I_SALESDOCUMENTITEM | SELECT di tre campi per documento | RELEASED (C0=RELEASED; C1=RELEASED; C2=NOT_RELEASED) | — | API_STATE sistema S4H, 12/12/2026; DDLS letto (contratto PUBLIC_LOCAL_API). nessun finding ATC Clean Core |
+
+## Cosa dice SAP
+
+- **NOTE** — Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025 · letto il 12/12/2026. Estratto: Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile). Perché conta: Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.
+- **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/) · letto il 12/12/2026. Estratto: Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job. Perché conta: Dà la scala dei livelli usata per le opzioni A e B dell'unità.
+- **CR** — API Release State del sistema S4H, DDLS I_SALESDOCUMENTITEM · stato: RELEASED (C0=RELEASED; C1=RELEASED; C2=NOT_RELEASED) · letto il 12/12/2026. Estratto: API_STATE sistema S4H, 12/12/2026; DDLS letto (contratto PUBLIC_LOCAL_API). nessun finding ATC Clean Core Perché conta: Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_ORDER_READER: decide il livello di partenza e la sostituzione.
+- **API_HUB** — I_SalesDocumentItem (vista CDS rilasciata, SD-SLS), API Release State del sistema S4H · stato: RELEASED (C1) · letto il 12/12/2026. Estratto: La vista è rilasciata con contratto pubblico (DDLS letto: PUBLIC_LOCAL_API). Perché conta: Motiva il livello A senza finding e l'uso della classe come modello per ZCL_NOVA_SD_ORDER_DAO.
+
+## Rilievi ATC
+
+Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output originale in docs/program/research/atc-ZNOVA_SD.json). Nessun finding Clean Core. Altro check non Clean Core: uno (SLIN «Prerequisites for the extended program check», priorità 3), non conteggiato.
+
+Nessun finding Clean Core: livello A.
+
+## Ragionamento
+
+Fatti: la classe legge solo I_SalesDocumentItem; l'ATC non dà nessun finding Clean Core.
+
+Dalle fonti: I_SalesDocumentItem è RELEASED (C0 e C1). La regola del livello (nessun finding = A) vale perché la variante Z_CLEAN_CORE è una copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core (atc-variant.md).
+
+Conclusione: livello A già raggiunto, strada A_RETAIN, nessun intervento. Resta da dimostrare l'A in un package con language version ABAP for Cloud Development solo se la decisione D-ABAP-CLOUD-TARGET lo richiederà (invariante 6: l'ATC senza finding non basta come prova senza il package di destinazione).
+
+## Opzioni
+
+Punteggi da 1 a 5 (5 il migliore), nessun peso; ogni punteggio ha la fonte o il fatto che lo giustifica, altrimenti «ipotesi».
+
+### Mantenere il livello A (A_RETAIN)
+
+Nessun intervento: classe già A.
+
+| Criterio | Punteggio | Fonte o fatto |
+|---|---|---|
+| Livello Clean Core raggiunto | 5 | ATC senza finding Clean Core; I_SalesDocumentItem RELEASED (API_STATE) |
+| Impegno | 5 | nessun lavoro |
+| Rischio | 5 | nessuna modifica = nessun rischio |
+| Impatto sul business | 5 | nessun impatto |
+| Dipendenze e prerequisiti | 4 | nessun prerequisito; la prova dell'A in un package cloud dipende da D-ABAP-CLOUD-TARGET |
+| Sostenibilità negli upgrade | 5 | vista con contratto pubblico |
+| Costo | 5 | costo nullo |
+
+### Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)
+
+Non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack).
+
+| Criterio | Punteggio | Fonte o fatto |
+|---|---|---|
+| Livello Clean Core raggiunto | 4 | ipotesi: il codice nuovo nascerebbe su BTP con API rilasciate, ma la lettura delle posizioni di ZCL_NOVA_SD_ORDER_READER resterebbe appoggiato a dati locali S/4 |
+| Impegno | 1 | ipotesi: richiede un progetto BTP, una destinazione verso S4H e servizi rilasciati che in questa simulazione non esistono (estimate, riga side-by-side) |
+| Rischio | 2 | ipotesi: latenza e consistenza fra due sistemi per un accesso che oggi è locale |
+| Impatto sul business | 2 | ipotesi: nessun requisito indipendente (utenti non SAP, ciclo di rilascio autonomo) letto per ZCL_NOVA_SD_ORDER_READER |
+| Dipendenze e prerequisiti | 1 | ipotesi: destinazione verso S4H, sottoscrizione BTP e API rilasciate da verificare (non lette) |
+| Sostenibilità negli upgrade | 3 | ipotesi: dipende dal ciclo di rilascio delle API usate |
+| Costo | 1 | ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto |
+
+### Ritiro (ANY_TO_REMOVED)
+
+Candidato alla verifica nel programma di decommissioning solo se l'uso risultasse nullo; oggi nessun segnale di non uso letto. Nessun punteggio.
+
+### Ritorno allo standard (STANDARD_FIRST)
+
+Nessuna funzione standard identificata (app, transazione o processo verificati nelle fonti): non punteggiato.
+
+## Alternative scartate
+
+- **Ritorno allo standard (STANDARD_FIRST)**: Nessuna funzione standard SAP verificata che copra la lettura delle posizioni d'ordine: il ricercatore non ha confermato nessuna app per ZCL_NOVA_SD_ORDER_READER (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZCL_NOVA_SD_ORDER_READER va al decommissioning.
+- **Key User extensibility (KEY_USER_LEVEL_A)**: Non applicabile a ZCL_NOVA_SD_ORDER_READER: non è un'estensione di campo, UI o form di un'app standard ma logica dati; nessun punto di estensione Key User letto.
+- **Ibrido (HYBRID)**: Nessuna divisione di responsabilità fra una parte transazionale sullo stack e una side-by-side: ZCL_NOVA_SD_ORDER_READER è una sola logica sui dati locali (I_SalesDocumentItem).
+- **Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL)**: Non serve: la classe usa già una vista rilasciata.
+- **Livello B (B_KEEP_PRIVATE)**: Non serve: la classe è già al livello A.
+- **Ritiro (ANY_TO_REMOVED)**: Nessun segnale di non uso letto per ZCL_NOVA_SD_ORDER_READER: l'assenza di chiamanti statici è normale per questo perimetro (il driver del pilota esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (usage.md). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio.
+
+## Decisione comune
+
+Nessuna decisione comune: unità già al livello A (NO_CHANGE).
+
+## Dubbi
+
+- Prova dell'A in un package con language version ABAP for Cloud Development — per verificare: Dopo D-ABAP-CLOUD-TARGET, controllare l'ATC sul package di destinazione se la classe vi sarà trasferita.
+- Chiamanti dinamici/esterni: non verificati. — per verificare: SCMON/SUSG attivi per un periodo, oppure log di esecuzione dei job e delle chiamate.
+- Stato della nota 3627152 sul sistema e release esatta del dataset: non letti. — per verificare: Confronto con il Cloudification Repository della release S4CORE 109 / SAP_BASIS 816 e stato della nota 3627152 con SNOTE.
+- Confronto con un oggetto SAP clonato: nessun indizio di clonazione per questa unità (clones.md: cloneOf vuoto, cloneSimilarity 0; confronto solo su 7 originali candidati).

@@ -1,267 +1,287 @@
 [
- {
-  "step": "CC_PERIMETER",
-  "kind": "ASSUMPTION",
-  "text": "Il perimetro è solo il contenuto dei package ZNOVA e dei suoi sotto-package (ZNOVA_FI, ZNOVA_MM, ZNOVA_OBSOLETE, ZNOVA_SD, ZNOVA_TOOLS, ZNOVA_CLEAN). ZNOVA_STR è il package di struttura sopra ZNOVA: contiene solo ZNOVA e non è oggetto di analisi."
- },
- {
-  "step": "CC_PERIMETER",
-  "kind": "ASSUMPTION",
-  "text": "I namespace non Z (/ACCGO/, /1BS/, /1CRMES/, /1CRMWSC/, /1FTLM/, /1SAP1/, /1SDBF12L/, /1WDA/) sono namespace SAP e restano fuori dal perimetro; nessun namespace di partner o cliente è stato identificato (la ricerca è troncata a 200 risultati)."
- },
- {
-  "step": "CC_PERIMETER",
-  "kind": "ASSUMPTION",
-  "text": "Le routine cliente nel namespace SAP (VOFM, GGB0/GGB1, workflow, HR) sono fuori perimetro in quanto non controllate."
- },
- {
-  "step": "CC_PERIMETER",
-  "kind": "ASSUMPTION",
-  "text": "Il package ZNOVA_CLEAN (descrizione «Clean Test») esiste ma la lettura non ha restituito alcun contenuto: non si può affermare che sia vuoto, ha l'aspetto di un package vuoto; non verificato."
- },
- {
-  "step": "CC_PERIMETER",
-  "kind": "ASSUMPTION",
-  "text": "Gli include ZNOVA_FI_DUNNING_NOTES_TOP, ZNOVA_MM_MASS_CHANGE_TOP, ZNOVA_SD_BILLING_RUN_F01 sono assegnati al report che li include (dai sorgenti) e vanno nella stessa unità; restano righe distinte del registro."
- },
- {
-  "step": "CC_PERIMETER",
-  "kind": "ASSUMPTION",
-  "text": "Il controllo Z_CLEAN_CORE (tipo CHKV) è nel perimetro come oggetto del package ZNOVA ma non è presente nella copia locale dei sorgenti; è registrato senza parti."
- },
- {
-  "step": "CC_PERIMETER",
-  "kind": "NOT_CHECKED",
-  "text": "Non controllato: TRNSPACE (namespace registrati) — lettura dati di tabella non consentita in questo passo."
- },
- {
-  "step": "CC_PERIMETER",
-  "kind": "NOT_CHECKED",
-  "text": "Non controllato: TFRM (routine formula) — lettura dati di tabella non consentita in questo passo."
- },
- {
-  "step": "CC_PERIMETER",
-  "kind": "NOT_CHECKED",
-  "text": "Non controllato: T80D (routine di formula/VOFM) — lettura dati di tabella non consentita in questo passo."
- },
- {
-  "step": "CC_PERIMETER",
-  "kind": "NOT_CHECKED",
-  "text": "Non controllato: SWETYPECOU (collegamenti eventi) — lettura dati di tabella non consentita in questo passo."
- },
- {
-  "step": "CC_PERIMETER",
-  "kind": "NOT_CHECKED",
-  "text": "Non controllato: ricerche PDWS/PDTS (workflow), GGB0/GGB1 (sostituzioni/regole), HR — lettura dati di tabella non consentita in questo passo."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "Divisione del lavoro: la lettura su SAP (sorgenti, ATC, API_STATE, DDLS, where-used, versioni) è stata fatta da una copia del Lead con Nova ARC-1 il 12/12/2026; l'analisi (unità logiche, livelli, strade, alternative, registro, decisioni) è di A-04 sui file già letti, senza accesso a SAP. Nulla è stato riletto."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "I dati di rilascio del ricercatore vengono dal dataset SAP/abap-atc-cr-cv-s4hc (sap_get_object_details, system_type on_premise e private_cloud come proxy): la release del dataset non è dichiarata e la corrispondenza con S4CORE 109 / SAP_BASIS 816 non è verificata. Lo stato sul sistema (API_STATE) ha la precedenza dove c'è; i due vengono sempre mostrati."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "Livello di partenza dalla misura ATC Z_CLEAN_CORE (prio 1=D, 2=C, 3=B, nessun finding Clean Core=A). Dove ATC e repository/API_STATE danno livelli diversi (BAPI_ACC_DOCUMENT_POST/CHECK, BAPI_SALESORDER_CREATEFROMDAT2, JOB_OPEN/JOB_CLOSE) è scritto «conflitto» con le due fonti; il livello registrato è la misura ATC sul sistema, senza scegliere il peggiore e senza chiudere il conflitto. Il programma può contarli diversamente: 3 unità interessate (ZNOVA_FI_POSTING, ZNOVA_SD_ORDER_UPLOAD, ZNOVA_USAGE_JOB)."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "Aggregazione dell'unità: peggior livello noto dei membri misurati dall'ATC. Un TTYP (ATC non eseguibile) in un'unità di soli DDIC con ATC A (ZNOVA_MATNR18) o in un'unità già B (ZNOVA_FI_POSTING) non porta l'unità a Unknown ed è un'evidenza aperta dell'oggetto; l'unità è Unknown solo quando un membro di codice ha evidenza incompleta (ZNOVA_USAGE_JOB: syntax error r.221) o non c'è alcuna misura (Z_CLEAN_CORE, CHKV non leggibile)."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "ZCL_NOVA_USAGE_DRIVER è D per l'ATC solo per la syntax error r.221 (i check API non analizzano l'oggetto): valutato Unknown, non D (provisionalWorstKnownLevel B per l'unità)."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "Il package ABAP Cloud di destinazione e la prova della language version sono un gate del piano, non un fatto di discover: ON_STACK_LEVEL_A è scelta sui fatti letti (successore rilasciato verificato sul sistema); la decisione comune D-ABAP-CLOUD-TARGET precede le wave. Senza questa assunzione nessuna unità avrebbe evidenze complete in simulazione."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "Per i report con interfaccia classica si assume «piccolo e per uso interno» come ipotesi di lavoro per proporre abap2UI5 fra le alternative: il numero di utenti non è noto (dati d'uso assenti). abap2UI5 resta «dopo l'installazione da parte di Basis» (abapGit non disponibile, ramo Z2UI5 non verificato)."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "Livello raggiungibile A per le unità con successore rilasciato verificato (anche con riscrittura della UI); B per le unità con sole classic API senza successore rilasciato letto (ZNOVA_MM_PO_UPLOAD, ZCL_NOVA_SD_ORDER_API); la destinazione provvisoria delle unità a ricerca è A o B con targetStatus to_confirm, mai C/D. Il ritiro (ANY_TO_REMOVED) non ha livello né punteggio."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "Le unità con ATC D che scrivono dati SAP e hanno un uso ricorrente probabile (ZNOVA_FI_DUNNING_NOTES, ZNOVA_SD_BILLING_RUN) hanno come strada primaria la scrittura rilasciata (EML) al livello A, impegno e rischio alti, copertura dei campi come ipotesi; i correttivi una tantum (ZNOVA_MM_MVT_TEXT_FIX, ZNOVA_OB_KONV_FIX_2014) vanno al decommissioning sulla base del segnale di non uso dichiarato nel sorgente."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "I candidati al ritiro hanno un «segnale di non uso», non una prova: commenti del sorgente, nessun chiamante statico, nome/package, Simplification Item. L'assenza di versioni successive non è un segnale (ogni oggetto ha una sola revisione, KEY2_ADMIN, 2026-11-20). Il decommissioning verifica l'uso."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "Le unità sono definite per vicinanza di codice: report + include, classe + interfaccia, gruppo di funzioni + DDIC di interfaccia, catena job→driver→classe, catena EDI (report, funzioni, classe, interfaccia, tabella di log). Classi senza riferimenti reciproci restano unità distinte. I DDIC condivisi della chiave materiale 18 caratteri formano l'unità ZNOVA_MATNR18; la tabella ZNOVA_PRCACHE segue l'unico suo utente (ZNOVA_SD_PRICE_LIST). Totale 54 unità, 80 oggetti."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "Nessun clone: i 7 report SAP candidati letti hanno similarità 0-16% (solo costrutti generici): cloneOf e cloneSimilarity non registrati per nessun oggetto."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "Gli include dei report (ZNOVA_FI_DUNNING_NOTES_TOP, ZNOVA_MM_MASS_CHANGE_TOP, ZNOVA_SD_BILLING_RUN_F01) hanno il livello di partenza del report padre (l'ATC del padre li copre). I moduli funzione dei gruppi (non oggetti del perimetro) non sono righe del registro."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "NOT_CHECKED",
-  "text": "Contenuto del package ZNOVA_CLEAN: la lettura diretta non ha dato né oggetti né prova di vuoto; non dimostrato vuoto. Nessun altro strumento tentato."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "NOT_CHECKED",
-  "text": "Controllo Z_CLEAN_CORE (CHKV): non leggibile con SAPRead e non eseguibile con l'ATC; livello Unknown."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "NOT_CHECKED",
-  "text": "Uso reale (SCMON/SUSG non attivi), chiamanti esterni e dinamici (il driver chiama ~49 oggetti con nome variabile: il where-used statico non li vede), consumer di ZNOVA_SD_RFC e ZNOVA_OB_UNUSED_RFC."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "NOT_CHECKED",
-  "text": "Stato della nota SAP 3627152 sul sistema e testo delle note 3627152, 3578329, 3679781 (me.sap.com non accessibile); ID dei Simplification Item della release 2025 (PDF SIMPL_OP2025 non leggibile dal ricercatore): dove manca l'ID è scritto «non verificato»."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "NOT_CHECKED",
-  "text": "Successori di scrittura per BKPF-XBLNR, MSEG-SGTXT, KONV-KBETR, VBRK-ZUONR: non letti (i successori CDS trovati sono di sola lettura); BDEF di I_JournalEntryTP, I_SalesOrderTP, I_BillingDocumentTP, I_ProductTP_2 non lette; API_STATE di I_JOURNALENTRYTP e I_BILLINGDOCUMENTTP non letto sul sistema."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "NOT_CHECKED",
-  "text": "Successori rilasciati per NAST, per l'esposizione KNKK (SKFOR, SSOBL, SAUFT), per DD02L e TFDIR, per A004/KONP (mappa non completata, oggetti candidati al ritiro), per MADAT di BSID."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "NOT_CHECKED",
-  "text": "Funzioni SAP standard che coprano i bisogni dei report (back to standard): nessuna fonte letta; Key User e punti di estensione rilasciati (BAdI al salvataggio ordine, ZNOVA_SD_EXIT; include MV45AFZZ fuori perimetro e non letto)."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "NOT_CHECKED",
-  "text": "Language version «ABAP for Cloud Development» degli oggetti A, owner di business, kernel/mandante/lingua, SPDD/SPAU, sistema ATC centrale, piattaforma DB reale (HANA dedotta), dynpro 100 di ZNOVA_SD_ORDER_ENTRY, remote enablement di ZNOVA_FI_POSTING e ZNOVA_MM_UTIL."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "NOT_CHECKED",
-  "text": "abap2UI5: compatibilità con SAP_BASIS 816 e ramo (main/cloud) del frontend Z2UI5 già presente: non verificati; da SAP_BASIS 816 abapGit fallisce sui package (issue abapGit #7479)."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "RETTIFICA (fase 2b-1, dopo la revisione del challenger): l'assunzione «ON_STACK_LEVEL_A è scelta sui fatti letti (successore rilasciato verificato sul sistema)» è FALSA per ZNOVA_FI_DUNNING_NOTES (UPDATE BKPF-XBLNR) e ZNOVA_SD_BILLING_RUN (UPDATE VBRK-ZUONR): il dataset dà solo successori di lettura; I_JOURNALENTRYTP e I_BILLINGDOCUMENTTP sono released A (sesta tornata) ma campi e azioni modificabili non sono letti. Le due unità passano ad ANY_TO_RESEARCH (casi singoli, decisione comune D-WRITE-API) con livello raggiungibile provvisorio A to_confirm, senza stato nel registro. Vale per ogni unità che scrive con UPDATE diretto su tabelle standard senza un successore di scrittura verificato; i correttivi ZNOVA_MM_MVT_TEXT_FIX e ZNOVA_OB_KONV_FIX_2014 restano candidati al ritiro."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "RETTIFICA: ZNOVA_MM_PO_UPLOAD e ZCL_NOVA_SD_ORDER_API non sono più «B senza successore»: il livello raggiungibile è A anche con riscrittura, perché I_PURCHASEORDERTP_2 e I_SALESORDERTP sono released A nel dataset (sesta tornata); copertura dei campi non verificata (BDEF non letta), quindi A to_confirm. Strada ON_STACK_LEVEL_A, stato TO_ADAPT (non NO_CHANGE: l'oggetto è B e il livello obiettivo è A). Il nome corretto del BO è I_PURCHASEORDERTP_2 (non I_PURCHASEORDERTP). Il ripiego B (classic API, ammesso on-premise) resta tra le alternative."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "RETTIFICA: ZNOVA_MM_MASS_CHANGE usa batch input (CALL TRANSACTION 'MM02'), non BAPI_MATERIAL_SAVEDATA: I_PRODUCTTP_2 (released A) è citato solo per analogia funzionale (cambio gruppo merce), non come successore di una chiamata del codice; la modificabilità di MATKL non è letta (to_confirm)."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "RETTIFICA: abap2UI5. Lo stato scritto «dopo l'installazione da parte di Basis» contraddice docs/program/system-info.md (frontend Z2UI5 già presente sul sistema, ramo non determinato). Stato corretto in tutti i file: «installato, ramo e compatibilità con SAP_BASIS 816 non verificati». abap2UI5 non è proposto dove non c'è una schermata da sostituire: ZNOVA_SD_CREDIT_CHECK (job notturno) e, solo per la schermata, gli upload ZNOVA_SD_ORDER_UPLOAD e ZNOVA_MM_PO_UPLOAD."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "RETTIFICA: i segnali di non uso. «Nessun chiamante statico» è normale per questo perimetro (report lanciati a mano o da job) e non è un segnale; le versioni lette (una sola per oggetto) non sono un segnale; il nome e il package ZNOVA_OBSOLETE non sono una prova. Segnale dichiarato dal sorgente (commento): EDI_EXPORT, OLD_PRICING, KONV_FIX_2014, MIGRATION_1999, TEST_JSB, MM_MVT_TEXT_FIX. Segnale debole (solo data, nome, package): OB_MATNR_CONVERT, OB_STATUS_REPAIR, OB_UNUSED_RFC. Restano 9 candidati al decommissioning, che verifica l'uso; nessun punteggio al ritiro. Un Simplification Item su una tabella usata non è un segnale di non uso dell'oggetto."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "RETTIFICA: ZNOVA_OB_KONV_FIX_2014. L'affermazione «l'UPDATE su KONV non ha più effetto sui dati di pricing» non è del ricercatore (che scrive solo che KONV resta come struttura di comunicazione e che il successore dei dati è PRCD_ELEMENTS): è un'ipotesi dell'analista, da verificare, perché il comportamento a runtime non è stato letto."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "RETTIFICA: il driver ZCL_NOVA_USAGE_DRIVER esegue 47 passi (SD 18, MM 11, FI 10, CLEAN 8; zcl_nova_usage_driver.clas.abap r.83–188), non «circa 49». Le scritture dirette su tabelle SAP sono 4 UPDATE (BKPF, MSEG, KONV, VBRK), tutte in unità D (non «3 D + 1»). ZNOVA_OB_EDI_EXPORT legge fino a 100 righe KONV e ne stampa solo il conteggio (non le aggiunge al catalogo). L'attributo remote-enabled di ZNOVA_SD_RFC deriva dal solo commento del sorgente."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "RETTIFICA: SCMON/SUSG. Dove era scritto «non attivi» va letto «non letti in questa analisi»: docs/program/usage.md è del 3/12/2026, senza fonte né strumento, e questo passo non ha letto SCMON/SUSG. Nessuna evidenza d'uso è stata prodotta da questa analisi."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "ATC non eseguito (mai «0 finding»): CHKV Z_CLEAN_CORE e i 3 TTYP (ZNOVA_TT_MATKEY, ZNOVA_TT_ACCCR, ZNOVA_TT_ACCGL) non sono accettati dall'ATC: nessun risultato. Z_CLEAN_CORE: Unknown, ANY_TO_RESEARCH, senza stato. ZNOVA_TT_ACCCR/ACCGL: Unknown, TO_ADAPT; poggiano su BAPIACCR09/BAPIACGL09, non rilasciate (TABL C1=NOT_RELEASED sul sistema; non rilasciate nel dataset). ZNOVA_TT_MATKEY: livello di partenza A «da confermare» perché la definizione letta dipende solo da ZNOVA_S_MATKEY (misurata A) — è una derivazione, non una misura; stato TO_ADAPT (non NO_CHANGE); l'unità ZNOVA_MATNR18 resta A con questo punto aperto."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "Scelta del Lead (R17a): ZCL_NOVA_USAGE_DRIVER resta Unknown (non D). Motivo: l'ATC dà D (due finding prio 1) solo perché la classe ha un errore di sintassi a r.221 («\"OBJECT\" must be a character-like field»): i check API non analizzano l'oggetto, quindi l'evidenza Clean Core è incompleta. È l'unica deroga alla regola «peggior finding Clean Core»: con la regola stretta i volumi per unità sarebbero D 5 e Unknown 1 (invece di D 4 e Unknown 2). Da far approvare a chi classifica; si rilegge con l'ATC dopo la correzione della sintassi (non fatta: sola lettura)."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "targetStatus: dove il livello raggiungibile A poggia su un'ipotesi non verificata è «to_confirm», non «confirmed». Corretti a to_confirm ZCL_NOVA_FI_CUSTOMER_ITEMS, ZNOVA_FI_OPEN_ITEMS, ZNOVA_FI_VENDOR_AGING (semantica aperta/compensata su ClearingAccountingDocument = ipotesi) e ZCL_NOVA_SD_PRICING (ConditionInactiveReason vs KINAK = ipotesi). Restano «confirmed» le unità con mappa campi interamente verificata sui sorgenti DDLS."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "Stati del registro dopo le correzioni: NO_CHANGE = oggetto già al livello obiettivo (A) e misurato dall'ATC; TO_ADAPT altrimenti (livello di partenza non A, oppure A/Unknown solo «da confermare»); nessuno stato per ANY_TO_RESEARCH e ANY_TO_REMOVED. Conteggio su 80 oggetti: NO_CHANGE 18, TO_ADAPT 38, senza stato 24 (13 candidati al ritiro + 11 oggetti ANY_TO_RESEARCH). Unità per strada: ON_STACK_LEVEL_A 34, ANY_TO_REMOVED 9, ANY_TO_RESEARCH 7, A_RETAIN 4 (totale 54). Unità per livello di partenza invariate: A 5, B 5, C 38, D 4, Unknown 2."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "RETTIFICA: note SAP. «Nota 3578329: classic API = B» è una tesi della guida DSAG citata dal ricercatore, a sua volta senza testo della nota letto: citata ovunque come «guida DSAG; nota 3578329 non letta». La nota 3690029 (asse integrazione) è citata dalla skill del passo e non è stata letta né dal ricercatore né da questa analisi."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "Variante ATC: tutte le misure sono con Z_CLEAN_CORE (variante preparata dal Basis per il programma, docs/program/atc-variant.md; research/atc-variants.json la descrive «Default ATC variant for ABAP Cloud Development»). system-info.md indica ABAP_CLEAN_CORE_DEVELOPMENT per ogni ATC dello sviluppo: non è stata eseguita e la coincidenza dei finding fra le due varianti non è verificata."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "RETTIFICA: back to standard. La sesta e la settima tornata del ricercatore sono ora integrate: app con ID e release solo dove la fonte dice 2025 (F2217 «Display Line Items in General Ledger» e F0717A «Manage Journal Entries - New Version», SAP Help 2025.002; F2141 «Display G/L Account Balances», 2025.002); F0703/F0701 deprecate dal 2022.002 con successori F0703A/F0701A (snippet, release 2025 non verificata); app di credito eliminate dal 2021; «Stock - Multiple Materials» documentata 2021 (ID 2025 da verificare); CL_APOC_OUTPUT_REQUEST_API (CA-GTF-OC, released A) rilasciata ma sostituto di NAST non verificato. Nessun back to standard è scritto senza una funzione verificata; la parità funzionale di F2217/F0717A con i report non è verificata. Le voci precedenti «nessuna fonte letta» sono superate."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "RETTIFICA: SKAT-TXT50 si mappa a GLAccountLongName (I_GLACCOUNTTEXT r.58, cast txt50), non a GLAccountName (r.53, testo corto TXT20); verificato sul sorgente DDLS. Corretti fieldmaps.md e gli estimate."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "ASSUMPTION",
-  "text": "RETTIFICA: il package ZNOVA_CLEAN non compare nell'elenco diretto di ZNOVA (devc-ZNOVA.json: 5 package, 14 oggetti): è stato trovato da SAPSearch (docs/program/perimeter-raw/search-ZNOVA.json, «Clean Test»). Il resto resta: la lettura diretta non prova il vuoto."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "NOT_CHECKED",
-  "text": "Output originale API_STATE assente da release-states-raw.json per le viste citate nella sezione B di release-states.md: I_CREDITMANAGEMENTACCOUNT, I_SALESDOCUMENTPRICINGELEMENT, I_SALESDOCITEMPRICINGELEMENT, I_SALESORDERITEMPRICINGELEMENT, I_SDDOCUMENTPROCESSFLOW (C1=RELEASED «letto»), I_OUTPUTREQUEST, I_OUTPUTREQUESTITEM, I_BUSINESSPARTNERCREDITPROFILE (NOT_RELEASED). In ddls/ ci sono solo i sorgenti DDLS: lifecycle.contract #PUBLIC_LOCAL_API per le tre viste PricingElement, #SAP_INTERNAL_API per I_BUSINESSPARTNERCREDITPROFILE, nessun contratto per I_OUTPUTREQUEST e I_CREDITMANAGEMENTACCOUNT. Lo stato è quindi da rileggere con API_STATE (sola lettura) prima di fondarvi una decisione."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "NOT_CHECKED",
-  "text": "Sesta e settima tornata del ricercatore: campi e azioni modificabili dei BDEF I_JOURNALENTRYTP, I_SALESORDERTP, I_BILLINGDOCUMENTTP, I_PRODUCTTP_2, I_PURCHASEORDERTP_2, I_MATERIALDOCUMENTTP (il tool non espone le BDEF); app standard non trovate o da verificare: Manage Customer/Supplier Line Items, Supplier Payment Aging, Material Documents Overview, Material Valuation, Manage Sales Orders (ID), Sales Order Fulfillment, Manage Output Items, Manage Dunning / Dunning Proposal; app «Display Journal Entry»/FB03; successore 2025 delle app di credito eliminate; ID e pagina 2025 di «Stock - Multiple Materials»."
- },
- {
-  "step": "CR_DISCOVER",
-  "kind": "NOT_CHECKED",
-  "text": "Variante ATC ABAP_CLEAN_CORE_DEVELOPMENT (indicata da system-info.md) non eseguita; compatibilità di abap2UI5 con SAP_BASIS 816 e ramo del frontend Z2UI5 già installato: non verificati."
- }
+  {
+    "step": "CC_PERIMETER",
+    "kind": "ASSUMPTION",
+    "text": "Il perimetro è solo il contenuto dei package ZNOVA e dei suoi sotto-package (ZNOVA_FI, ZNOVA_MM, ZNOVA_OBSOLETE, ZNOVA_SD, ZNOVA_TOOLS, ZNOVA_CLEAN). ZNOVA_STR è il package di struttura sopra ZNOVA: contiene solo ZNOVA e non è oggetto di analisi."
+  },
+  {
+    "step": "CC_PERIMETER",
+    "kind": "ASSUMPTION",
+    "text": "I namespace non Z (/ACCGO/, /1BS/, /1CRMES/, /1CRMWSC/, /1FTLM/, /1SAP1/, /1SDBF12L/, /1WDA/) sono namespace SAP e restano fuori dal perimetro; nessun namespace di partner o cliente è stato identificato (la ricerca è troncata a 200 risultati)."
+  },
+  {
+    "step": "CC_PERIMETER",
+    "kind": "ASSUMPTION",
+    "text": "Le routine cliente nel namespace SAP (VOFM, GGB0/GGB1, workflow, HR) sono fuori perimetro in quanto non controllate."
+  },
+  {
+    "step": "CC_PERIMETER",
+    "kind": "ASSUMPTION",
+    "text": "Il package ZNOVA_CLEAN (descrizione «Clean Test») esiste ma la lettura non ha restituito alcun contenuto: non si può affermare che sia vuoto, ha l'aspetto di un package vuoto; non verificato."
+  },
+  {
+    "step": "CC_PERIMETER",
+    "kind": "ASSUMPTION",
+    "text": "Gli include ZNOVA_FI_DUNNING_NOTES_TOP, ZNOVA_MM_MASS_CHANGE_TOP, ZNOVA_SD_BILLING_RUN_F01 sono assegnati al report che li include (dai sorgenti) e vanno nella stessa unità; restano righe distinte del registro."
+  },
+  {
+    "step": "CC_PERIMETER",
+    "kind": "ASSUMPTION",
+    "text": "Il controllo Z_CLEAN_CORE (tipo CHKV) è nel perimetro come oggetto del package ZNOVA ma non è presente nella copia locale dei sorgenti; è registrato senza parti."
+  },
+  {
+    "step": "CC_PERIMETER",
+    "kind": "NOT_CHECKED",
+    "text": "Non controllato: TRNSPACE (namespace registrati) — lettura dati di tabella non consentita in questo passo."
+  },
+  {
+    "step": "CC_PERIMETER",
+    "kind": "NOT_CHECKED",
+    "text": "Non controllato: TFRM (routine formula) — lettura dati di tabella non consentita in questo passo."
+  },
+  {
+    "step": "CC_PERIMETER",
+    "kind": "NOT_CHECKED",
+    "text": "Non controllato: T80D (routine di formula/VOFM) — lettura dati di tabella non consentita in questo passo."
+  },
+  {
+    "step": "CC_PERIMETER",
+    "kind": "NOT_CHECKED",
+    "text": "Non controllato: SWETYPECOU (collegamenti eventi) — lettura dati di tabella non consentita in questo passo."
+  },
+  {
+    "step": "CC_PERIMETER",
+    "kind": "NOT_CHECKED",
+    "text": "Non controllato: ricerche PDWS/PDTS (workflow), GGB0/GGB1 (sostituzioni/regole), HR — lettura dati di tabella non consentita in questo passo."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "Divisione del lavoro: la lettura su SAP (sorgenti, ATC, API_STATE, DDLS, where-used, versioni) è stata fatta da una copia del Lead con Nova ARC-1 il 12/12/2026; l'analisi (unità logiche, livelli, strade, alternative, registro, decisioni) è di A-04 sui file già letti, senza accesso a SAP. Nulla è stato riletto."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "I dati di rilascio del ricercatore vengono dal dataset SAP/abap-atc-cr-cv-s4hc (sap_get_object_details, system_type on_premise e private_cloud come proxy): la release del dataset non è dichiarata e la corrispondenza con S4CORE 109 / SAP_BASIS 816 non è verificata. Lo stato sul sistema (API_STATE) ha la precedenza dove c'è; i due vengono sempre mostrati."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "Livello di partenza dalla misura ATC Z_CLEAN_CORE (prio 1=D, 2=C, 3=B, nessun finding Clean Core=A). Dove ATC e repository/API_STATE danno livelli diversi (BAPI_ACC_DOCUMENT_POST/CHECK, BAPI_SALESORDER_CREATEFROMDAT2, JOB_OPEN/JOB_CLOSE) è scritto «conflitto» con le due fonti; il livello registrato è la misura ATC sul sistema, senza scegliere il peggiore e senza chiudere il conflitto. Il programma può contarli diversamente: 3 unità interessate (ZNOVA_FI_POSTING, ZNOVA_SD_ORDER_UPLOAD, ZNOVA_USAGE_JOB)."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "Aggregazione dell'unità: peggior livello noto dei membri misurati dall'ATC. Un TTYP (ATC non eseguibile) in un'unità di soli DDIC con ATC A (ZNOVA_MATNR18) o in un'unità già B (ZNOVA_FI_POSTING) non porta l'unità a Unknown ed è un'evidenza aperta dell'oggetto; l'unità è Unknown solo quando un membro di codice ha evidenza incompleta (ZNOVA_USAGE_JOB: syntax error r.221) o non c'è alcuna misura (Z_CLEAN_CORE, CHKV non leggibile)."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "ZCL_NOVA_USAGE_DRIVER è D per l'ATC solo per la syntax error r.221 (i check API non analizzano l'oggetto): valutato Unknown, non D (provisionalWorstKnownLevel B per l'unità)."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "Il package ABAP Cloud di destinazione e la prova della language version sono un gate del piano, non un fatto di discover: ON_STACK_LEVEL_A è scelta sui fatti letti (successore rilasciato verificato sul sistema); la decisione comune D-ABAP-CLOUD-TARGET precede le wave. Senza questa assunzione nessuna unità avrebbe evidenze complete in simulazione."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "Per i report con interfaccia classica si assume «piccolo e per uso interno» come ipotesi di lavoro per proporre abap2UI5 fra le alternative: il numero di utenti non è noto (dati d'uso assenti). abap2UI5 resta «dopo l'installazione da parte di Basis» (abapGit non disponibile, ramo Z2UI5 non verificato)."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "Livello raggiungibile A per le unità con successore rilasciato verificato (anche con riscrittura della UI); B per le unità con sole classic API senza successore rilasciato letto (ZNOVA_MM_PO_UPLOAD, ZCL_NOVA_SD_ORDER_API); la destinazione provvisoria delle unità a ricerca è A o B con targetStatus to_confirm, mai C/D. Il ritiro (ANY_TO_REMOVED) non ha livello né punteggio."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "Le unità con ATC D che scrivono dati SAP e hanno un uso ricorrente probabile (ZNOVA_FI_DUNNING_NOTES, ZNOVA_SD_BILLING_RUN) hanno come strada primaria la scrittura rilasciata (EML) al livello A, impegno e rischio alti, copertura dei campi come ipotesi; i correttivi una tantum (ZNOVA_MM_MVT_TEXT_FIX, ZNOVA_OB_KONV_FIX_2014) vanno al decommissioning sulla base del segnale di non uso dichiarato nel sorgente."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "I candidati al ritiro hanno un «segnale di non uso», non una prova: commenti del sorgente, nessun chiamante statico, nome/package, Simplification Item. L'assenza di versioni successive non è un segnale (ogni oggetto ha una sola revisione, KEY2_ADMIN, 2026-11-20). Il decommissioning verifica l'uso."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "Le unità sono definite per vicinanza di codice: report + include, classe + interfaccia, gruppo di funzioni + DDIC di interfaccia, catena job→driver→classe, catena EDI (report, funzioni, classe, interfaccia, tabella di log). Classi senza riferimenti reciproci restano unità distinte. I DDIC condivisi della chiave materiale 18 caratteri formano l'unità ZNOVA_MATNR18; la tabella ZNOVA_PRCACHE segue l'unico suo utente (ZNOVA_SD_PRICE_LIST). Totale 54 unità, 80 oggetti."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "Nessun clone: i 7 report SAP candidati letti hanno similarità 0-16% (solo costrutti generici): cloneOf e cloneSimilarity non registrati per nessun oggetto."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "Gli include dei report (ZNOVA_FI_DUNNING_NOTES_TOP, ZNOVA_MM_MASS_CHANGE_TOP, ZNOVA_SD_BILLING_RUN_F01) hanno il livello di partenza del report padre (l'ATC del padre li copre). I moduli funzione dei gruppi (non oggetti del perimetro) non sono righe del registro."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "NOT_CHECKED",
+    "text": "Contenuto del package ZNOVA_CLEAN: la lettura diretta non ha dato né oggetti né prova di vuoto; non dimostrato vuoto. Nessun altro strumento tentato."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "NOT_CHECKED",
+    "text": "Controllo Z_CLEAN_CORE (CHKV): non leggibile con SAPRead e non eseguibile con l'ATC; livello Unknown."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "NOT_CHECKED",
+    "text": "Uso reale (SCMON/SUSG non attivi), chiamanti esterni e dinamici (il driver chiama ~49 oggetti con nome variabile: il where-used statico non li vede), consumer di ZNOVA_SD_RFC e ZNOVA_OB_UNUSED_RFC."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "NOT_CHECKED",
+    "text": "Stato della nota SAP 3627152 sul sistema e testo delle note 3627152, 3578329, 3679781 (me.sap.com non accessibile); ID dei Simplification Item della release 2025 (PDF SIMPL_OP2025 non leggibile dal ricercatore): dove manca l'ID è scritto «non verificato»."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "NOT_CHECKED",
+    "text": "Successori di scrittura per BKPF-XBLNR, MSEG-SGTXT, KONV-KBETR, VBRK-ZUONR: non letti (i successori CDS trovati sono di sola lettura); BDEF di I_JournalEntryTP, I_SalesOrderTP, I_BillingDocumentTP, I_ProductTP_2 non lette; API_STATE di I_JOURNALENTRYTP e I_BILLINGDOCUMENTTP non letto sul sistema."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "NOT_CHECKED",
+    "text": "Successori rilasciati per NAST, per l'esposizione KNKK (SKFOR, SSOBL, SAUFT), per DD02L e TFDIR, per A004/KONP (mappa non completata, oggetti candidati al ritiro), per MADAT di BSID."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "NOT_CHECKED",
+    "text": "Funzioni SAP standard che coprano i bisogni dei report (back to standard): nessuna fonte letta; Key User e punti di estensione rilasciati (BAdI al salvataggio ordine, ZNOVA_SD_EXIT; include MV45AFZZ fuori perimetro e non letto)."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "NOT_CHECKED",
+    "text": "Language version «ABAP for Cloud Development» degli oggetti A, owner di business, kernel/mandante/lingua, SPDD/SPAU, sistema ATC centrale, piattaforma DB reale (HANA dedotta), dynpro 100 di ZNOVA_SD_ORDER_ENTRY, remote enablement di ZNOVA_FI_POSTING e ZNOVA_MM_UTIL."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "NOT_CHECKED",
+    "text": "abap2UI5: compatibilità con SAP_BASIS 816 e ramo (main/cloud) del frontend Z2UI5 già presente: non verificati; da SAP_BASIS 816 abapGit fallisce sui package (issue abapGit #7479)."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "RETTIFICA (fase 2b-1, dopo la revisione del challenger): l'assunzione «ON_STACK_LEVEL_A è scelta sui fatti letti (successore rilasciato verificato sul sistema)» è FALSA per ZNOVA_FI_DUNNING_NOTES (UPDATE BKPF-XBLNR) e ZNOVA_SD_BILLING_RUN (UPDATE VBRK-ZUONR): il dataset dà solo successori di lettura; I_JOURNALENTRYTP e I_BILLINGDOCUMENTTP sono released A (sesta tornata) ma campi e azioni modificabili non sono letti. Le due unità passano ad ANY_TO_RESEARCH (casi singoli, decisione comune D-WRITE-API) con livello raggiungibile provvisorio A to_confirm, senza stato nel registro. Vale per ogni unità che scrive con UPDATE diretto su tabelle standard senza un successore di scrittura verificato; i correttivi ZNOVA_MM_MVT_TEXT_FIX e ZNOVA_OB_KONV_FIX_2014 restano candidati al ritiro."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "RETTIFICA: ZNOVA_MM_PO_UPLOAD e ZCL_NOVA_SD_ORDER_API non sono più «B senza successore»: il livello raggiungibile è A anche con riscrittura, perché I_PURCHASEORDERTP_2 e I_SALESORDERTP sono released A nel dataset (sesta tornata); copertura dei campi non verificata (BDEF non letta), quindi A to_confirm. Strada ON_STACK_LEVEL_A, stato TO_ADAPT (non NO_CHANGE: l'oggetto è B e il livello obiettivo è A). Il nome corretto del BO è I_PURCHASEORDERTP_2 (non I_PURCHASEORDERTP). Il ripiego B (classic API, ammesso on-premise) resta tra le alternative."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "RETTIFICA: ZNOVA_MM_MASS_CHANGE usa batch input (CALL TRANSACTION 'MM02'), non BAPI_MATERIAL_SAVEDATA: I_PRODUCTTP_2 (released A) è citato solo per analogia funzionale (cambio gruppo merce), non come successore di una chiamata del codice; la modificabilità di MATKL non è letta (to_confirm)."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "RETTIFICA: abap2UI5. Lo stato scritto «dopo l'installazione da parte di Basis» contraddice docs/program/system-info.md (frontend Z2UI5 già presente sul sistema, ramo non determinato). Stato corretto in tutti i file: «installato, ramo e compatibilità con SAP_BASIS 816 non verificati». abap2UI5 non è proposto dove non c'è una schermata da sostituire: ZNOVA_SD_CREDIT_CHECK (job notturno) e, solo per la schermata, gli upload ZNOVA_SD_ORDER_UPLOAD e ZNOVA_MM_PO_UPLOAD."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "RETTIFICA: i segnali di non uso. «Nessun chiamante statico» è normale per questo perimetro (report lanciati a mano o da job) e non è un segnale; le versioni lette (una sola per oggetto) non sono un segnale; il nome e il package ZNOVA_OBSOLETE non sono una prova. Segnale dichiarato dal sorgente (commento): EDI_EXPORT, OLD_PRICING, KONV_FIX_2014, MIGRATION_1999, TEST_JSB, MM_MVT_TEXT_FIX. Segnale debole (solo data, nome, package): OB_MATNR_CONVERT, OB_STATUS_REPAIR, OB_UNUSED_RFC. Restano 9 candidati al decommissioning, che verifica l'uso; nessun punteggio al ritiro. Un Simplification Item su una tabella usata non è un segnale di non uso dell'oggetto."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "RETTIFICA: ZNOVA_OB_KONV_FIX_2014. L'affermazione «l'UPDATE su KONV non ha più effetto sui dati di pricing» non è del ricercatore (che scrive solo che KONV resta come struttura di comunicazione e che il successore dei dati è PRCD_ELEMENTS): è un'ipotesi dell'analista, da verificare, perché il comportamento a runtime non è stato letto."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "RETTIFICA: il driver ZCL_NOVA_USAGE_DRIVER esegue 47 passi (SD 18, MM 11, FI 10, CLEAN 8; zcl_nova_usage_driver.clas.abap r.83–188), non «circa 49». Le scritture dirette su tabelle SAP sono 4 UPDATE (BKPF, MSEG, KONV, VBRK), tutte in unità D (non «3 D + 1»). ZNOVA_OB_EDI_EXPORT legge fino a 100 righe KONV e ne stampa solo il conteggio (non le aggiunge al catalogo). L'attributo remote-enabled di ZNOVA_SD_RFC deriva dal solo commento del sorgente."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "RETTIFICA: SCMON/SUSG. Dove era scritto «non attivi» va letto «non letti in questa analisi»: docs/program/usage.md è del 3/12/2026, senza fonte né strumento, e questo passo non ha letto SCMON/SUSG. Nessuna evidenza d'uso è stata prodotta da questa analisi."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "ATC non eseguito (mai «0 finding»): CHKV Z_CLEAN_CORE e i 3 TTYP (ZNOVA_TT_MATKEY, ZNOVA_TT_ACCCR, ZNOVA_TT_ACCGL) non sono accettati dall'ATC: nessun risultato. Z_CLEAN_CORE: Unknown, ANY_TO_RESEARCH, senza stato. ZNOVA_TT_ACCCR/ACCGL: Unknown, TO_ADAPT; poggiano su BAPIACCR09/BAPIACGL09, non rilasciate (TABL C1=NOT_RELEASED sul sistema; non rilasciate nel dataset). ZNOVA_TT_MATKEY: livello di partenza A «da confermare» perché la definizione letta dipende solo da ZNOVA_S_MATKEY (misurata A) — è una derivazione, non una misura; stato TO_ADAPT (non NO_CHANGE); l'unità ZNOVA_MATNR18 resta A con questo punto aperto."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "Scelta del Lead (R17a): ZCL_NOVA_USAGE_DRIVER resta Unknown (non D). Motivo: l'ATC dà D (due finding prio 1) solo perché la classe ha un errore di sintassi a r.221 («\"OBJECT\" must be a character-like field»): i check API non analizzano l'oggetto, quindi l'evidenza Clean Core è incompleta. È l'unica deroga alla regola «peggior finding Clean Core»: con la regola stretta i volumi per unità sarebbero D 5 e Unknown 1 (invece di D 4 e Unknown 2). Da far approvare a chi classifica; si rilegge con l'ATC dopo la correzione della sintassi (non fatta: sola lettura)."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "targetStatus: dove il livello raggiungibile A poggia su un'ipotesi non verificata è «to_confirm», non «confirmed». Corretti a to_confirm ZCL_NOVA_FI_CUSTOMER_ITEMS, ZNOVA_FI_OPEN_ITEMS, ZNOVA_FI_VENDOR_AGING (semantica aperta/compensata su ClearingAccountingDocument = ipotesi) e ZCL_NOVA_SD_PRICING (ConditionInactiveReason vs KINAK = ipotesi). Restano «confirmed» le unità con mappa campi interamente verificata sui sorgenti DDLS."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "Stati del registro dopo le correzioni: NO_CHANGE = oggetto già al livello obiettivo (A) e misurato dall'ATC; TO_ADAPT altrimenti (livello di partenza non A, oppure A/Unknown solo «da confermare»); nessuno stato per ANY_TO_RESEARCH e ANY_TO_REMOVED. Conteggio su 80 oggetti: NO_CHANGE 18, TO_ADAPT 38, senza stato 24 (13 candidati al ritiro + 11 oggetti ANY_TO_RESEARCH). Unità per strada: ON_STACK_LEVEL_A 34, ANY_TO_REMOVED 9, ANY_TO_RESEARCH 7, A_RETAIN 4 (totale 54). Unità per livello di partenza invariate: A 5, B 5, C 38, D 4, Unknown 2."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "RETTIFICA: note SAP. «Nota 3578329: classic API = B» è una tesi della guida DSAG citata dal ricercatore, a sua volta senza testo della nota letto: citata ovunque come «guida DSAG; nota 3578329 non letta». La nota 3690029 (asse integrazione) è citata dalla skill del passo e non è stata letta né dal ricercatore né da questa analisi."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "Variante ATC: tutte le misure sono con Z_CLEAN_CORE (variante preparata dal Basis per il programma, docs/program/atc-variant.md; research/atc-variants.json la descrive «Default ATC variant for ABAP Cloud Development»). system-info.md indica ABAP_CLEAN_CORE_DEVELOPMENT per ogni ATC dello sviluppo: non è stata eseguita e la coincidenza dei finding fra le due varianti non è verificata."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "RETTIFICA: back to standard. La sesta e la settima tornata del ricercatore sono ora integrate: app con ID e release solo dove la fonte dice 2025 (F2217 «Display Line Items in General Ledger» e F0717A «Manage Journal Entries - New Version», SAP Help 2025.002; F2141 «Display G/L Account Balances», 2025.002); F0703/F0701 deprecate dal 2022.002 con successori F0703A/F0701A (snippet, release 2025 non verificata); app di credito eliminate dal 2021; «Stock - Multiple Materials» documentata 2021 (ID 2025 da verificare); CL_APOC_OUTPUT_REQUEST_API (CA-GTF-OC, released A) rilasciata ma sostituto di NAST non verificato. Nessun back to standard è scritto senza una funzione verificata; la parità funzionale di F2217/F0717A con i report non è verificata. Le voci precedenti «nessuna fonte letta» sono superate."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "RETTIFICA: SKAT-TXT50 si mappa a GLAccountLongName (I_GLACCOUNTTEXT r.58, cast txt50), non a GLAccountName (r.53, testo corto TXT20); verificato sul sorgente DDLS. Corretti fieldmaps.md e gli estimate."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "RETTIFICA: il package ZNOVA_CLEAN non compare nell'elenco diretto di ZNOVA (devc-ZNOVA.json: 5 package, 14 oggetti): è stato trovato da SAPSearch (docs/program/perimeter-raw/search-ZNOVA.json, «Clean Test»). Il resto resta: la lettura diretta non prova il vuoto."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "NOT_CHECKED",
+    "text": "Output originale API_STATE assente da release-states-raw.json per le viste citate nella sezione B di release-states.md: I_CREDITMANAGEMENTACCOUNT, I_SALESDOCUMENTPRICINGELEMENT, I_SALESDOCITEMPRICINGELEMENT, I_SALESORDERITEMPRICINGELEMENT, I_SDDOCUMENTPROCESSFLOW (C1=RELEASED «letto»), I_OUTPUTREQUEST, I_OUTPUTREQUESTITEM, I_BUSINESSPARTNERCREDITPROFILE (NOT_RELEASED). In ddls/ ci sono solo i sorgenti DDLS: lifecycle.contract #PUBLIC_LOCAL_API per le tre viste PricingElement, #SAP_INTERNAL_API per I_BUSINESSPARTNERCREDITPROFILE, nessun contratto per I_OUTPUTREQUEST e I_CREDITMANAGEMENTACCOUNT. Lo stato è quindi da rileggere con API_STATE (sola lettura) prima di fondarvi una decisione."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "NOT_CHECKED",
+    "text": "Sesta e settima tornata del ricercatore: campi e azioni modificabili dei BDEF I_JOURNALENTRYTP, I_SALESORDERTP, I_BILLINGDOCUMENTTP, I_PRODUCTTP_2, I_PURCHASEORDERTP_2, I_MATERIALDOCUMENTTP (il tool non espone le BDEF); app standard non trovate o da verificare: Manage Customer/Supplier Line Items, Supplier Payment Aging, Material Documents Overview, Material Valuation, Manage Sales Orders (ID), Sales Order Fulfillment, Manage Output Items, Manage Dunning / Dunning Proposal; app «Display Journal Entry»/FB03; successore 2025 delle app di credito eliminate; ID e pagina 2025 di «Stock - Multiple Materials»."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "NOT_CHECKED",
+    "text": "Variante ATC ABAP_CLEAN_CORE_DEVELOPMENT (indicata da system-info.md) non eseguita; compatibilità di abap2UI5 con SAP_BASIS 816 e ramo del frontend Z2UI5 già installato: non verificati."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "Le due unità del package ZNOVA_TOOLS (ZNOVA_USAGE_JOB, ZNOVA_PILOT_PREFLIGHT) restano nel registro dell'analisi con livello e strada, ma sono strumenti di WOLF, non codice del cliente: il configuratore le toglie dal potenziale (impostazione cleancore.excludedPackages non letta)."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "ZNOVA_SD_OUTPUT_MONITOR resta con livello raggiungibile B provvisorio: CL_APOC_OUTPUT_REQUEST_API è released A ma non è verificato che esponga lo stato in errore (decide A-02 in CC_POTENTIAL_REVIEW)."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "ASSUMPTION",
+    "text": "Per MASS_CHANGE, PO_UPLOAD, ORDER_ENTRY, ORDER_MONITOR, ORDER_STATUS, DELIVERY_DUE, PRICING_REPORT la somma dei punteggi del metodo può dare il livello B (status quo) vicino o sopra il livello A: la strada resta ON_STACK_LEVEL_A perché A è l'obiettivo dove raggiungibile; la scelta finale è di A-02."
+  },
+  {
+    "step": "CR_DISCOVER",
+    "kind": "NOT_CHECKED",
+    "text": "Il challenger explain-abap-code ha rivisto l'output (20 rilievi: 10 medi, 10 bassi, nessun bloccante): tutti applicati tranne R14 e R20 solo in parte (equivalenza Z_CLEAN_CORE/ABAP_CLEAN_CORE_DEVELOPMENT non verificata; raw API_STATE mancante per 8 viste, nessun accesso SAP per rileggerli)."
+  }
 ]

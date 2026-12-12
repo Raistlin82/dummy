@@ -1,0 +1,139 @@
+# Dossier — unità ZCL_NOVA_FI_CUSTOMER_ITEMS
+
+- **Unità**: ZCL_NOVA_FI_CUSTOMER_ITEMS
+- **Oggetti**: CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS; INTF ZIF_NOVA_FI_ITEMS
+- **Package**: ZNOVA_FI
+- **Livello oggi → raggiungibile**: C (classe: 2 finding «Usage of internal API», prio 2; interfaccia: A, 0 finding) → A (to_confirm: semantica aperta/compensata su ClearingAccountingDocument = ipotesi)
+- **Strada**: ON_STACK_LEVEL_A (stato del livello raggiungibile nel registro: to_confirm)
+- **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
+- **Sistema e data**: S4H (S/4HANA 2025 on-premise di sviluppo, SAP_BASIS 816, S4CORE 109), letture del 12/12/2026, sola lettura; nessuna scrittura in SAP.
+
+## Analisi funzionale
+
+La classe espone, tramite l'interfaccia ZIF_NOVA_FI_ITEMS, le partite di un cliente in una società: le partite aperte (da BSID, con open = X) e quelle compensate dall'anno precedente in poi (da BSAD, con open vuoto), con documento, esercizio, riga e importo.
+
+**Chi la usa e quando**: Non letto: nessun chiamante statico oltre la classe. Utenti, frequenza e owner di business non letti (nessun dato d'uso).
+
+**Impatti**: La classe è un servizio di lettura dietro un'interfaccia: il cambio di vista non cambia la firma, ma la distinzione aperta/compensata va confermata per non cambiare i risultati.
+
+## Codice e where-used
+
+**Struttura**: INTF ZIF_NOVA_FI_ITEMS (tipo ty_item: belnr, gjahr, buzei, dmbtr, open; metodo get_items(iv_bukrs, iv_account) → ty_items) e CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS che la implementa.
+
+**Logica** (r.9-25): partite aperte: SELECT belnr, gjahr, buzei, dmbtr, abap_true AS open FROM bsid WHERE bukrs e kunnr (r.11-15); partite compensate: lv_from = anno corrente − 1 (r.18), SELECT ... FROM bsad WHERE bukrs, kunnr e gjahr >= lv_from APPENDING (r.19-24).
+
+**Tabelle**: legge BSID e BSAD; nessuna scrittura.
+
+**Oggetti SAP usati**:
+
+| Oggetto | Uso | Stato di rilascio letto | Successore | Fonte |
+|---|---|---|---|---|
+| TABL BSID | SELECT belnr, gjahr, buzei, dmbtr WHERE bukrs, kunnr (r.11-15) | nessun contratto restituito (vista, C3=NOT_RELEASED) | I_OPERATIONALACCTGDOCITEM (da fonti del ricercatore, non da API_STATE) | API_STATE sul sistema S4H e ricerca, 12/12/2026 |
+| TABL BSAD | SELECT belnr, gjahr, buzei, dmbtr WHERE bukrs, kunnr, gjahr >= lv_from (r.19-24) | nessun contratto restituito (vista) | I_OPERATIONALACCTGDOCITEM | API_STATE sul sistema S4H e ricerca, 12/12/2026 |
+| DDLS I_OPERATIONALACCTGDOCITEM | successore candidato | C1=RELEASED | — | API_STATE sul sistema S4H, 12/12/2026 |
+
+**Chiamanti (where-used statico, SAPNavigate, 12/12/2026)**: CLAS: nessun chiamante statico; INTF ZIF_NOVA_FI_ITEMS: referenziata solo dalla classe che la implementa. Chiamanti dinamici non visibili.
+
+**Righe lette**: zcl_nova_fi_customer_items.clas.abap (26 righe) e zif_nova_fi_items.intf.abap (15 righe), per intero; include di classe di 3-4 righe, vuoti.
+
+## Cosa dice SAP
+
+- **SIMPLIFICATION_ITEM** — BSID/BSAD/BSIK/BSAK/BSIS come viste di compatibilità su BKPF/BSEG (ACDOCA); ID del Simplification Item 2025 non verificato (https://help.sap.com/docs/SUPPORT_CONTENT/abaphowto/3353523831.html ; https://community.sap.com/t5/technology-q-a/how-to-update-bsik-table-in-s-4-hana/qaq-p/12738026 ; https://community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/new-data-architecture-in-sap-fi-on-s-4hana-cloud-what-every-functional/ba-p/14129021). Release: S/4HANA (2025 non verificata; la pagina community su Cloud Public non è una fonte on-premise). Dice: Le tabelle BSID, BSAD, BSIK, BSAK, BSIS sono indici secondari / viste di compatibilità di BKPF/BSEG; il dato è in ACDOCA. Su S4H sono viste (C3=NOT_RELEASED, nessun contratto, nessun successore da API_STATE); non sono nel Cloudification Repository letto. Perché conta: Spiega perché l'ATC dà «Usage of internal API» (C) e perché il successore va cercato fra le viste CDS operative. Il PDF SIMPL_OP2025 non è stato letto: ID e nota 2025 «non verificato». (letto il 12/12/2026)
+- **API_HUB** — I_OPERATIONALACCTGDOCITEM e I_JOURNALENTRYITEM (DDLS), stato di rilascio sul sistema S4H. Release: S4CORE 109 (sistema S4H). Dice: I_OPERATIONALACCTGDOCITEM: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. I_JOURNALENTRYITEM: C0=RELEASED; C1=RELEASED; C2=NOT_RELEASED. La prima ha DueCalculationBaseDate, CashDiscount1Days, ClearingDate, ClearingAccountingDocument; la seconda non ha DueCalculationBaseDate e CashDiscount1Days (NetDueDate presente). Perché conta: Successore rilasciato per BSEG e per le viste logiche BSID, BSAD, BSIK, BSAK, BSIS. La semantica aperta/compensata su ClearingAccountingDocument è un'ipotesi (campo presente, semantica da confermare). (letto il 12/12/2026)
+- **SIMPLIFICATION_ITEM** — Universal Journal: BKPF/BSEG con ACDOCA (Simplification Item non letto). Release: non verificato. Dice: Nessun testo letto; i successori I_JOURNALENTRY e I_OPERATIONALACCTGDOCITEM vengono da API_STATE sul sistema. Perché conta: Contesto del modello dati FI su S/4HANA; da leggere nel PDF SIMPL_OP2025 (non accessibile al ricercatore). (letto il 12/12/2026)
+- **HELP** — SAP Help 2022.002: «Display Customer Balances» F0703 (deprecata, successore F0703A) e «Display Supplier Balances» F0701 (deprecata, successore F0701A) (https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/f5d3e1005efd4e86acf9a65abf428082/cf8363bb7c3248199713f56b3c9dd5f1.html?version=2022.002 ; https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/f5d3e1005efd4e86acf9a65abf428082/1d66668944e6462b9a3325cd0a861864.html?version=2022.002). Release: S/4HANA 2022.002 (snippet); release 2025 non verificata. Dice: Le app di saldo clienti e fornitori sono deprecate dal 2022.002; successori F0703A e F0701A. Perché conta: Coprono i saldi, non le partite singole né le fasce di scadenza: nessuna parità con la lista partite o con l'aging. (letto il 12/12/2026)
+- **GUIDE** — Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152 (https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130). Release: S/4HANA 2023+ on-premise (release esatta del sistema non mappata). Dice: Il check «Usage of APIs» usa objectClassifications_SAP.json; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D. Perché conta: È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto. (letto il 12/12/2026)
+
+## Rilievi ATC
+
+Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core), esecuzione del 12/12/2026 con variantSource=requested, complete=true, nessun troncamento. Output originale: docs/program/research/atc-ZNOVA_FI.json. 4 finding di altri check non Clean Core non conteggiati (SLIN e ORDER BY). INTF ZIF_NOVA_FI_ITEMS: 0 finding, livello A.
+
+| Oggetto | Check | Messaggio | Prio | Riga | Quick fix | Soluzione progettata |
+|---|---|---|---|---|---|---|
+| CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS | Usage of APIs | Usage of internal API | 2 | 12 | no | FROM bsid → I_OPERATIONALACCTGDOCITEM con ClearingAccountingDocument iniziale (ipotesi sulla semantica). |
+| CLAS ZCL_NOVA_FI_CUSTOMER_ITEMS | Usage of APIs | Usage of internal API | 2 | 20 | no | FROM bsad → I_OPERATIONALACCTGDOCITEM con ClearingAccountingDocument valorizzato e FiscalYear >= lv_from. |
+
+## Ragionamento
+
+**Fatti**: BSID e BSAD sono viste di compatibilità su BKPF/BSEG (fonti del ricercatore), senza contratto in API_STATE (VIEW C3=NOT_RELEASED); l'ATC dà «Usage of internal API» (C). Il successore rilasciato letto sul sistema è I_OPERATIONALACCTGDOCITEM (C1=RELEASED), con BUKRS, BELNR, GJAHR, BUZEI, DMBTR e KUNNR verificati nel DDLS letto. L'interfaccia è già A.
+
+**Livello raggiungibile**: A, **to_confirm**: la distinzione aperta/compensata (ClearingAccountingDocument iniziale o valorizzato) è la ragione d'essere della classe e resta un'ipotesi finché non è provata con dati. **Strada**: ON_STACK_LEVEL_A (DECISION_MATRIX riga 60: successore rilasciato letto). Nessuna UI: è una classe. Dipende solo da D-ABAP-CLOUD-TARGET.
+
+**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):
+
+| Campo di oggi | Successore | Nota |
+|---|---|---|
+| BSID/BSAD-BUKRS | I_OPERATIONALACCTGDOCITEM.CompanyCode | verificato |
+| BSID/BSAD-KUNNR | I_OPERATIONALACCTGDOCITEM.Customer | verificato |
+| BSID/BSAD-BELNR | I_OPERATIONALACCTGDOCITEM.AccountingDocument | verificato |
+| BSID/BSAD-GJAHR | I_OPERATIONALACCTGDOCITEM.FiscalYear | verificato |
+| BSID/BSAD-BUZEI | I_OPERATIONALACCTGDOCITEM.AccountingDocumentItem | verificato |
+| BSID/BSAD-DMBTR | I_OPERATIONALACCTGDOCITEM.AbsoluteAmountInCoCodeCrcy | verificato: importo assoluto, come DMBTR; con segno esiste AmountInCompanyCodeCurrency |
+| aperta (BSID) / compensata (BSAD) | ClearingAccountingDocument iniziale = aperta; valorizzato = compensata | ipotesi: campo presente, semantica da confermare |
+
+**Tecnica**: On-stack livello A: due SELECT (o una con CASE su ClearingAccountingDocument) sulla vista rilasciata I_OPERATIONALACCTGDOCITEM al posto di BSID e BSAD · L'interfaccia ZIF_NOVA_FI_ITEMS resta invariata (A, 0 finding): nessun impatto sui chiamanti · Test unitari con CL_CDS_TEST_ENVIRONMENT sulla distinzione aperta/compensata
+
+## Opzioni
+
+Punteggi da 1 a 5 (5 = il migliore) sui sette criteri del metodo, senza pesi; ogni punteggio ha la fonte o il fatto, altrimenti «ipotesi». Il totale lo calcola WOLF.
+
+### On-stack livello A: I_OPERATIONALACCTGDOCITEM (livello A)
+
+Le due SELECT passano alla vista rilasciata; l'interfaccia resta invariata.
+
+| Criterio | Punteggio | Fonte o fatto |
+|---|---|---|
+| livello Clean Core raggiunto | 5 | Cosa dice SAP: I_OPERATIONALACCTGDOCITEM C1=RELEASED letta sul sistema; campi verificati nel DDLS. |
+| impegno | 4 | Stima qualitativa dell'analisi (ipotesi): impegno basso; due SELECT e un test sulla semantica aperta/compensata. |
+| rischio | 4 | Stima qualitativa dell'analisi (ipotesi): rischio basso; il punto aperto è la semantica di ClearingAccountingDocument. |
+| impatto sul business | 4 | Fatto: la firma di ZIF_NOVA_FI_ITEMS non cambia; risultati da confrontare con le tabelle di oggi (ipotesi). |
+| dipendenze e prerequisiti | 4 | Fatto: richiede il package ABAP Cloud (D-ABAP-CLOUD-TARGET, aperta); nessun'altra dipendenza. |
+| sostenibilità negli upgrade | 5 | Cosa dice SAP: vista rilasciata C1 stabile; le tabelle BSID/BSAD sono viste di compatibilità. |
+| costo | 4 | Ipotesi: segue l'impegno basso. |
+
+### Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma) (livello A)
+
+Ricostruire la lettura delle partite cliente fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti). 
+
+| Criterio | Punteggio | Fonte o fatto |
+|---|---|---|
+| livello Clean Core raggiunto | 4 | Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi. |
+| impegno | 1 | Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire. |
+| rischio | 2 | Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire. |
+| impatto sul business | 2 | Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). |
+| dipendenze e prerequisiti | 1 | Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto. |
+| sostenibilità negli upgrade | 4 | Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP. |
+| costo | 1 | Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura. |
+
+### Ritiro (ANY_TO_REMOVED)
+
+Candidato alla verifica nel programma di decommissioning solo se l'uso risulta nullo; oggi nessun segnale di non uso letto (una sola revisione per oggetto non è un segnale; SCMON/SUSG non letti; l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico). Nessun punteggio.
+
+### Ritorno allo standard
+
+Nessuna funzione standard identificata con parità verificata: «Display Customer Balances» F0703 è deprecata dal 2022.002 (successore F0703A, release 2025 non verificata) e copre i saldi, non la lista partite; «Manage Customer Line Items» non trovata. Nessun punteggio.
+
+## Alternative scartate
+
+- **Ritorno allo standard (STANDARD_FIRST)**: F0703/F0703A coprono i saldi clienti, non una lista di partite aperte e compensate fornita come interfaccia a un chiamante; «Manage Customer Line Items» non trovata: parità non verificata. In due tempi comunque: prima si adotta lo standard, poi il codice custom va al decommissioning.
+- **Key User on-stack**: Non applicabile: ZCL_NOVA_FI_CUSTOMER_ITEMS è un servizio di lettura dati, non un'estensione di campo, UI o form.
+- **Side-by-side su SAP BTP**: Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Nessun servizio né destinazione letti.
+- **Ibrido**: Nessuna divisione fra parte transazionale e parte side-by-side in una classe di sola lettura.
+- **Wrapper**: Non serve: esiste un successore rilasciato (I_OPERATIONALACCTGDOCITEM) per BSID e BSAD, salvo il gap sulla semantica.
+- **Livello B (B_KEEP_PRIVATE)**: Non primario perché A è raggiungibile; B non dimostrato: BSID/BSAD non sono un'API classica documentata.
+- **Ritiro (ANY_TO_REMOVED)**: Nessun segnale di non uso letto; dati d'uso non disponibili.
+
+## Decisione comune
+
+Dipende solo da **D-ABAP-CLOUD-TARGET** (package ABAP Cloud e language version), aperta: entra in wave dopo di essa. Non è un caso singolo e non dipende dalla decisione sulle UI dei report (è una classe).
+
+## Dubbi
+
+- Semantica aperta/compensata su ClearingAccountingDocument: ipotesi.
+- sy-datum e simili nel package ABAP Cloud: se non ammessi, servirà un'API rilasciata per la data (non letta: ipotesi); lo dirà l'ATC sul package di destinazione.
+- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (usage.md del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.
+- Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).
+- Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.
+- Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).
+- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver del pilota ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.
+- Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library.

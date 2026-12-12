@@ -1,0 +1,651 @@
+{
+  "unit": "ZNOVA_SD_PRICING_REPORT",
+  "title": "Valori di condizione per ordine (KONV)",
+  "functional": "Report del controllo di gestione vendite: per un insieme di ordini mostra i valori delle condizioni di prezzo di un tipo scelto (di default il prezzo di listino), con importo unitario e valore per posizione, nella valuta dell'ordine.",
+  "technical": "Report ZNOVA_SD_PRICING_REPORT di sola lettura. Legge gli ordini da VBAK e, per ogni ordine in un ciclo, le condizioni da KONV tramite il numero del documento condizioni, poi stampa con WRITE. Nessun chiamante statico; il driver di test lo richiama in modo dinamico.",
+  "asIs": {
+    "why": "Il livello è C perché legge direttamente VBAK e KONV, tabelle standard non rilasciate; KONV è stata sostituita nel modello dati del pricing.",
+    "findings": [
+      "SELECT da VBAK (riga 32): successore I_SalesDocument, quick fix disponibile.",
+      "SELECT da KONV in un ciclo (riga 41): il successore funzionale sono le viste PricingElement; nessun quick fix."
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, con le viste rilasciate PricingElement e I_SalesDocument.",
+    "how": "Una SELECT con join sulle viste PricingElement e I_SalesDocument sostituisce la SELECT di testata e quella in un ciclo; la lista WRITE diventa una interfaccia nuova.",
+    "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud.",
+    "priority": "media",
+    "prerequisites": [
+      "Rilettura dello stato di rilascio delle viste PricingElement",
+      "Decisione comune sull'interfaccia dei report classici",
+      "Package ABAP Cloud di destinazione approvato"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "applicable": true,
+      "summary": "Una SELECT sulle viste PricingElement con join a I_SalesDocument al posto di VBAK e KONV e interfaccia nuova al posto di WRITE.",
+      "pros": [
+        "Tutti i campi hanno un elemento verificato nelle viste rilasciate",
+        "Sparisce la SELECT in un ciclo"
+      ],
+      "cons": [
+        "Serve una interfaccia nuova per il livello A",
+        "La vista PricingElement giusta e il suo stato di rilascio vanno riletti"
+      ],
+      "effort": "medio",
+      "risk": "basso",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Le viste PricingElement (C1 RELEASED) coprono KSCHL, KBETR, KWERT e il documento; I_SalesDocument copre VBELN, WAERK, ERDAT: ZNOVA_SD_PRICING_REPORT non avrebbe finding Clean Core, da misurare con l'ATC sul codice nuovo."
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Impegno medio (estimate): una SELECT al posto di due, di cui una in un ciclo; scelta della vista PricingElement giusta, interfaccia nuova al posto di WRITE, test sui valori di condizione."
+        },
+        "RISK": {
+          "score": 4,
+          "source": "Rischio basso (estimate): sola lettura e mappa verificata; il rischio è nella semantica di KBETR contro ConditionRateValue per i tassi in importo e nella vista scelta."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Ipotesi: il controlling ottiene gli stessi valori di condizione per ordine; l'ordinamento e il tempo di risposta migliorano senza la SELECT in un ciclo."
+        },
+        "DEPENDENCIES": {
+          "score": 2,
+          "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta); in più dipende dal rilettura dello stato di rilascio delle viste PricingElement (output non archiviato)."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Le viste le viste PricingElement e I_SALESDOCUMENT sono rilasciate (stato C1 RELEASED letto sul sistema, 12/12/2026): contratto stabile negli upgrade, a differenza delle tabelle non rilasciate che il codice legge oggi."
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: il costo segue l'impegno medio stimato; nessun dato di costo è stato letto."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "ZNOVA_SD_PRICING_REPORT: ZNOVA_SD_PRICING_REPORT legge ordini e condizioni di pricing locali di S/4 (VBAK, KONV) per il controlling interno; il pricing vive nel sistema ERP. Un'estensione su SAP BTP (ambiente ABAP o CAP su Cloud Foundry o Kyma) richiederebbe servizi rilasciati e una destinazione verso S/4 che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Ipotesi: un'app su BTP ABAP Environment sarebbe ABAP Cloud; non c'è un requisito che la imponga per ZNOVA_SD_PRICING_REPORT."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: servono progetto su BTP, destinazione verso S/4 ed esposizione dei dati con servizi rilasciati; ZNOVA_SD_PRICING_REPORT legge ordini e condizioni di pricing locali di S/4 (VBAK, KONV) per il controlling interno; il pricing vive nel sistema ERP."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: un salto di piattaforma per ZNOVA_SD_PRICING_REPORT aggiunge consistenza fra sistemi e autorizzazioni da replicare."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: ZNOVA_SD_PRICING_REPORT oggi gira dentro S/4 e un'app esterna cambia accesso e utenza per chi la usa; nessun requisito di utenti non SAP letto."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Fatto: in questa simulazione non esistono sottoscrizione BTP, destinazione né servizi rilasciati di esposizione dei dati di ZNOVA_SD_PRICING_REPORT."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: i servizi rilasciati sono stabili, ma l'integrazione aggiunge un punto da mantenere ad ogni upgrade."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: piattaforma, connettività e sviluppo separati; nessun dato di costo letto."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Per ZNOVA_SD_PRICING_REPORT non è stata confermata alcuna app standard che mostri i valori di condizione per ordine con parità verificata (il ricercatore non ha trovato «Manage Sales Orders» né una app di analisi pricing): il ritorno allo standard non si scrive, «non verificato»."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZNOVA_SD_PRICING_REPORT: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026 non cita fonte né strumento), una sola versione di setup (KEY2_ADMIN, 2026-11-20), e l'assenza di chiamanti statici è normale per un report lanciato a mano o da job. Il driver di test ZCL_NOVA_USAGE_DRIVER lo richiama dinamicamente (plan(), r.85): il where-used statico non vede quel richiamo. Candidato alla verifica del programma di decommissioning, senza punteggio."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Le viste PricingElement e I_SalesDocument coprono tutti i campi letti da ZNOVA_SD_PRICING_REPORT e portano il report al livello A sullo stack."
+  },
+  "firstVsSecond": "Il livello B perderebbe: sostituisce solo le SELECT e lascia la lista WRITE fuori da ABAP Cloud, mentre le viste PricingElement permettono già il livello A; il side-by-side su SAP BTP perderebbe perché il pricing degli ordini vive in S/4 e andrebbe riletto da lì.",
+  "reversal": "Se la rilettura dello stato di rilascio non conferma le viste PricingElement come rilasciate, o se la semantica di KBETR non coincide con ConditionRateValue, il livello A resta da confermare; se il package ABAP Cloud non viene approvato, si ripiega sul livello B.",
+  "reasoning": "KSCHL, KBETR e KWERT hanno un elemento verificato nelle viste PricingElement e KNUMV si sostituisce con l'associazione al documento: il livello A è raggiungibile sullo stack.",
+  "sap": [
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API_STATE, TABL VBAK (S4H, 12/12/2026)",
+      "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+      "successor": "I_SALESDOCUMENT",
+      "says": "VBAK non è rilasciata; il successore indicato è I_SALESDOCUMENT.",
+      "why": "Il C della lettura di VBAK; quick fix ATC segnalato. KNUMV non è esposto dalla vista.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API_STATE, TABL KONV (S4H, 12/12/2026)",
+      "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED; dataset: C notToBeReleased",
+      "successor": "I_SLSPRCGCONDITIONRECORD secondo API_STATE (condition record); funzionale: viste PricingElement",
+      "says": "KONV non è rilasciata; il successore indicato da API_STATE è il condition record, mentre per i valori di condizione dei documenti il successore funzionale sono le viste PricingElement.",
+      "why": "Spiega il C della lettura di KONV (r.41) e dice quale vista usare davvero: non quella indicata da API_STATE.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "API_HUB",
+      "ref": "DDLS I_SALESDOCUMENTPRICINGELEMENT, I_SALESDOCITEMPRICINGELEMENT, I_SALESORDERITEMPRICINGELEMENT (sorgenti letti sul sistema, 12/12/2026)",
+      "releaseState": "C1 RELEASED (letto); contratto #PUBLIC_LOCAL_API nel sorgente",
+      "successor": "",
+      "says": "Viste basate su I_PricingElement con ConditionType, ConditionRateValue, ConditionAmount, PricingDocument e posizione. L'output originale dello stato di rilascio non è tra i dati archiviati.",
+      "why": "Sono il successore funzionale di KONV per i valori di condizione del documento; lo stato va riletto prima di fondarvi la decisione.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Simplified Data Model in Pricing and Condition Technique (KONV → PRCD_ELEMENTS), blog SAP https://community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/simplification-item-simplified-data-model-in-pricing-and-condition-technique/ba-p/13204475; pre-check CL_S4_CHECKS_PRICING, nota 2188735",
+      "releaseState": "KONV e PRCD_ELEMENTS: livello C notToBeReleased (dataset)",
+      "successor": "PRCD_ELEMENTS (non rilasciata); viste PricingElement",
+      "says": "I dati di pricing passano da KONV a PRCD_ELEMENTS; secondo Learning SAP KONV resta come struttura di comunicazione.",
+      "why": "Spiega perché la lettura diretta di KONV non è la strada e che PRCD_ELEMENTS non è un successore rilasciato (livello C).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "releaseState": "n/a",
+      "successor": "Fiori app (RAP), application job",
+      "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori su RAP e application job. Livello B = tecnologie classiche (IDoc, ALV Grid), nota 3578329.",
+      "why": "Dice quale interfaccia sostituisce un report classico con WRITE, ALV o dynpro per arrivare al livello A.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 (https://github.com/abap2UI5/abap2UI5)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Build UI5 Apps Purely in ABAP, senza JavaScript, OData o RAP; licenza MIT; CI su Standard ABAP e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP.",
+      "why": "Alternativa di interfaccia per un report interno piccolo; compatibilità con SAP_BASIS 816 e ramo del frontend Z2UI5 già presente sul sistema non verificati; il livello lo misura l'ATC sul codice dell'app, il framework non lo alza.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abapGit issue 7479 (https://github.com/abapGit/abapGit/issues/7479, 16/12/2025)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+      "why": "Vincolo sull'installazione di abap2UI5 (abapGit non è disponibile su S4H: servizio ICF non attivo).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Testo non letto (me.sap.com non accessibile); blog SAP del 26/08/2025: il check «Usage of APIs» usa la classificazione degli oggetti SAP; nessun finding = A, info = classic API B, warning = C, error = D.",
+      "why": "Regola con cui l'ATC misura il livello di partenza; stato della nota sul sistema non letto.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3578329 (classic API, livello B)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Testo non letto; la guida DSAG la cita per il livello B (tecnologie classiche).",
+      "why": "Giustifica il livello B come ripiego on-premise.",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Stato di rilascio delle viste PricingElement da rileggere.",
+    "Semantica di KBETR per i tassi in importo non verificata.",
+    "Numero di utenti e uso reale non noti."
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "PROG ZNOVA_SD_PRICING_REPORT, report senza include. Legge VBAK (VBELN, KNUMV, WAERK; filtro VBELN ed ERDAT, al massimo p_max righe) e, per ogni ordine in un ciclo, KONV (KPOSN, KSCHL, KBETR, KWERT; filtro KNUMV e tipo condizione), poi stampa con WRITE i valori di condizione. Solo lettura.",
+      "lines": 63,
+      "callers": [
+        "where-used statico (SAPNavigate references, 12/12/2026): nessun riferimento esterno, nessun chiamante fuori dai package ZNOVA*",
+        "ZCL_NOVA_USAGE_DRIVER (package ZNOVA_TOOLS, metodo plan(), r.85, passo SD di tipo PROG, parametri P_MAX = 10: chiamata dinamica, generatore di uso di test, non un segnale d'uso di business)"
+      ]
+    },
+    "uses": [
+      {
+        "object": "TABL VBAK",
+        "kind": "TABL",
+        "how": "SELECT di VBELN, KNUMV, WAERK con filtro su numero ordine e data di creazione, al massimo p_max righe",
+        "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+        "successor": "I_SALESDOCUMENT, rilasciata C0 e C1 (KNUMV non esposto)",
+        "source": "API_STATE sul sistema S4H, 12/12/2026",
+        "note": "Il numero del documento condizioni KNUMV non è esposto da I_SALESDOCUMENT: il pricing si legge dall'associazione _PricingElement."
+      },
+      {
+        "object": "TABL KONV",
+        "kind": "TABL",
+        "how": "SELECT in un ciclo di KPOSN, KSCHL, KBETR, KWERT filtrata per KNUMV e tipo di condizione",
+        "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+        "successor": "viste PricingElement rilasciate C1: I_SALESDOCUMENTPRICINGELEMENT, I_SALESDOCITEMPRICINGELEMENT, I_SALESORDERITEMPRICINGELEMENT; API_STATE indica I_SLSPRCGCONDITIONRECORD (condition record, non il pricing del documento)",
+        "source": "API_STATE sul sistema S4H e sorgenti delle viste, 12/12/2026",
+        "note": "Simplification «Simplified Data Model in Pricing and Condition Technique» (KONV → PRCD_ELEMENTS); KONV resta come struttura di comunicazione."
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL VBAK + TABL KONV (SELECT di testata e SELECT in un ciclo)",
+        "to": "una SELECT sulle viste PricingElement rilasciate con join a I_SALESDOCUMENT",
+        "toKind": "Viste CDS rilasciate",
+        "releaseState": "C1 RELEASED (letto; output originale dello stato non archiviato)",
+        "source": "API_STATE sul sistema S4H e sorgenti DDLS, 12/12/2026",
+        "note": "KSCHL → ConditionType, KBETR → ConditionRateValue, KWERT → ConditionAmount verificati; KNUMV si legge via l'associazione _PricingElement."
+      },
+      {
+        "from": "TABL KONV (successore indicato da API_STATE)",
+        "to": "I_SLSPRCGCONDITIONRECORD non è il successore del pricing di documento",
+        "toKind": "avvertenza",
+        "releaseState": "C1 RELEASED ma è un condition record (come KONP e KONH)",
+        "source": "sorgente della vista, 12/12/2026",
+        "note": "Non va usata per i valori di condizione dei documenti."
+      }
+    ],
+    "technique": [
+      "Sullo stack: una SELECT su una vista PricingElement rilasciata (documento o posizione) con filtro sul tipo di condizione e join a I_SALESDOCUMENT per data e valuta; sparisce la SELECT in un ciclo.",
+      "Da confermare nel sorgente delle viste quale delle tre viste PricingElement espone insieme SalesDocument, posizione, ConditionType, ConditionRateValue e ConditionAmount.",
+      "Interfaccia: lista WRITE e schermata di selezione da sostituire per il livello A (abap2UI5 o app RAP; il controlling può avere un'app analitica)."
+    ],
+    "fieldMap": [
+      {
+        "from": "VBAK-VBELN",
+        "to": "I_SalesDocument.SalesDocument",
+        "type": "tipo non letto",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-KNUMV",
+        "to": "non esposto: il pricing si legge dall'associazione _PricingElement (chiave SalesDocument)",
+        "type": "tipo non letto",
+        "note": "verificato come assenza: PricingDocument non è in I_SalesDocument né I_SalesOrder"
+      },
+      {
+        "from": "VBAK-WAERK",
+        "to": "I_SalesDocument.TransactionCurrency",
+        "type": "valuta; tipo non letto",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-ERDAT",
+        "to": "I_SalesDocument.CreationDate",
+        "type": "data",
+        "note": "verificato (filtro s_erdat)"
+      },
+      {
+        "from": "KONV-KNUMV",
+        "to": "I_SalesDocItemPricingElement.PricingDocument (su I_SalesDocumentPricingElement la chiave è SalesDocument)",
+        "type": "tipo non letto",
+        "note": "verificato"
+      },
+      {
+        "from": "KONV-KPOSN",
+        "to": "I_SalesDocItemPricingElement.PricingDocumentItem (SalesDocumentItem nelle viste di posizione)",
+        "type": "tipo non letto",
+        "note": "verificato"
+      },
+      {
+        "from": "KONV-KSCHL",
+        "to": "ConditionType",
+        "type": "tipo non letto",
+        "note": "verificato; il parametro p_kschl è TYPE kscha"
+      },
+      {
+        "from": "KONV-KBETR",
+        "to": "ConditionRateValue (ConditionRateAmount per i tassi in importo)",
+        "type": "importo o percentuale; tipo non letto",
+        "note": "verificato"
+      },
+      {
+        "from": "KONV-KWERT",
+        "to": "ConditionAmount",
+        "type": "importo; tipo non letto",
+        "note": "verificato"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 2,
+        "quickFix": "Segnalato per VBAK (non applicato: sola lettura); nessun quick fix per KONV",
+        "solution": "SELECT su I_SALESDOCUMENT e su una vista PricingElement, unite in una sola."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_SD_PRICING_REPORT",
+        "line": "32",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "quickFix": "sì, segnalato dall'ATC (non applicato)",
+        "solution": "Sostituire la SELECT su VBAK con I_SalesDocument (SalesDocument, TransactionCurrency, CreationDate); KNUMV non si legge più: le condizioni arrivano dall'associazione _PricingElement o dal join con la vista PricingElement."
+      },
+      {
+        "object": "PROG ZNOVA_SD_PRICING_REPORT",
+        "line": "41",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "quickFix": "no",
+        "solution": "Sostituire la SELECT su KONV nel ciclo con una SELECT sulla vista PricingElement rilasciata (ConditionType = p_kschl, ConditionRateValue, ConditionAmount) con join a I_SalesDocument, senza SELECT in un ciclo; non usare I_SlsPrcgConditionRecord (condition record, non pricing del documento)."
+      }
+    ],
+    "sap": [
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API_STATE, TABL VBAK (S4H, 12/12/2026)",
+        "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+        "successor": "I_SALESDOCUMENT",
+        "says": "VBAK non è rilasciata; il successore indicato è I_SALESDOCUMENT.",
+        "why": "Il C della lettura di VBAK; quick fix ATC segnalato. KNUMV non è esposto dalla vista.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API_STATE, TABL KONV (S4H, 12/12/2026)",
+        "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED; dataset: C notToBeReleased",
+        "successor": "I_SLSPRCGCONDITIONRECORD secondo API_STATE (condition record); funzionale: viste PricingElement",
+        "says": "KONV non è rilasciata; il successore indicato da API_STATE è il condition record, mentre per i valori di condizione dei documenti il successore funzionale sono le viste PricingElement.",
+        "why": "Spiega il C della lettura di KONV (r.41) e dice quale vista usare davvero: non quella indicata da API_STATE.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "DDLS I_SALESDOCUMENTPRICINGELEMENT, I_SALESDOCITEMPRICINGELEMENT, I_SALESORDERITEMPRICINGELEMENT (sorgenti letti sul sistema, 12/12/2026)",
+        "releaseState": "C1 RELEASED (letto); contratto #PUBLIC_LOCAL_API nel sorgente",
+        "successor": "",
+        "says": "Viste basate su I_PricingElement con ConditionType, ConditionRateValue, ConditionAmount, PricingDocument e posizione. L'output originale dello stato di rilascio non è tra i dati archiviati.",
+        "why": "Sono il successore funzionale di KONV per i valori di condizione del documento; lo stato va riletto prima di fondarvi la decisione.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "Simplified Data Model in Pricing and Condition Technique (KONV → PRCD_ELEMENTS), blog SAP https://community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/simplification-item-simplified-data-model-in-pricing-and-condition-technique/ba-p/13204475; pre-check CL_S4_CHECKS_PRICING, nota 2188735",
+        "releaseState": "KONV e PRCD_ELEMENTS: livello C notToBeReleased (dataset)",
+        "successor": "PRCD_ELEMENTS (non rilasciata); viste PricingElement",
+        "says": "I dati di pricing passano da KONV a PRCD_ELEMENTS; secondo Learning SAP KONV resta come struttura di comunicazione.",
+        "why": "Spiega perché la lettura diretta di KONV non è la strada e che PRCD_ELEMENTS non è un successore rilasciato (livello C).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "releaseState": "n/a",
+        "successor": "Fiori app (RAP), application job",
+        "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori su RAP e application job. Livello B = tecnologie classiche (IDoc, ALV Grid), nota 3578329.",
+        "why": "Dice quale interfaccia sostituisce un report classico con WRITE, ALV o dynpro per arrivare al livello A.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abap2UI5 (https://github.com/abap2UI5/abap2UI5)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Build UI5 Apps Purely in ABAP, senza JavaScript, OData o RAP; licenza MIT; CI su Standard ABAP e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP.",
+        "why": "Alternativa di interfaccia per un report interno piccolo; compatibilità con SAP_BASIS 816 e ramo del frontend Z2UI5 già presente sul sistema non verificati; il livello lo misura l'ATC sul codice dell'app, il framework non lo alza.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abapGit issue 7479 (https://github.com/abapGit/abapGit/issues/7479, 16/12/2025)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+        "why": "Vincolo sull'installazione di abap2UI5 (abapGit non è disponibile su S4H: servizio ICF non attivo).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Testo non letto (me.sap.com non accessibile); blog SAP del 26/08/2025: il check «Usage of APIs» usa la classificazione degli oggetti SAP; nessun finding = A, info = classic API B, warning = C, error = D.",
+        "why": "Regola con cui l'ATC misura il livello di partenza; stato della nota sul sistema non letto.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3578329 (classic API, livello B)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Testo non letto; la guida DSAG la cita per il livello B (tecnologie classiche).",
+        "why": "Giustifica il livello B come ripiego on-premise.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A: una SELECT sulle viste PricingElement e nuova interfaccia",
+        "kind": "ON_STACK",
+        "level": "A",
+        "total": 78,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Le viste PricingElement (C1 RELEASED) coprono KSCHL, KBETR, KWERT e il documento; I_SalesDocument copre VBELN, WAERK, ERDAT: ZNOVA_SD_PRICING_REPORT non avrebbe finding Clean Core, da misurare con l'ATC sul codice nuovo."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Impegno medio (estimate): una SELECT al posto di due, di cui una in un ciclo; scelta della vista PricingElement giusta, interfaccia nuova al posto di WRITE, test sui valori di condizione."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Rischio basso (estimate): sola lettura e mappa verificata; il rischio è nella semantica di KBETR contro ConditionRateValue per i tassi in importo e nella vista scelta."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Ipotesi: il controlling ottiene gli stessi valori di condizione per ordine; l'ordinamento e il tempo di risposta migliorano senza la SELECT in un ciclo."
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta); in più dipende dal rilettura dello stato di rilascio delle viste PricingElement (output non archiviato)."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Le viste le viste PricingElement e I_SALESDOCUMENT sono rilasciate (stato C1 RELEASED letto sul sistema, 12/12/2026): contratto stabile negli upgrade, a differenza delle tabelle non rilasciate che il codice legge oggi."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: il costo segue l'impegno medio stimato; nessun dato di costo è stato letto."
+          }
+        },
+        "why": "La SELECT su VBAK e la SELECT in un ciclo su KONV diventano una SELECT sulle viste PricingElement rilasciate con join a I_SALESDOCUMENT; la lista WRITE si sostituisce con abap2UI5 o con un'app RAP per il controlling."
+      },
+      {
+        "option": "Sullo stack, livello B: viste rilasciate e interfaccia classica",
+        "kind": "ON_STACK",
+        "level": "B",
+        "total": 76,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 3,
+            "source": "Livello B ammesso on-premise (guida DSAG, nota 3578329 con testo non letto); la UI classica non è ABAP Cloud (DSAG). Il livello va misurato con l'ATC sul codice nuovo: Z_CLEAN_CORE non ha segnalato WRITE/ALV/dynpro in ZNOVA_SD_PRICING_REPORT (ipotesi che resti B)."
+          },
+          "EFFORT": {
+            "score": 4,
+            "source": "Ipotesi: cambiano solo le istruzioni SELECT di ZNOVA_SD_PRICING_REPORT (quick fix ATC dove segnalato), la UI resta."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Ipotesi: il comportamento visibile di ZNOVA_SD_PRICING_REPORT non cambia; il rischio è nei campi di stato e nella semantica dei valori letti dalle viste."
+          },
+          "BUSINESS": {
+            "score": 5,
+            "source": "Ipotesi: nessun cambio per chi usa ZNOVA_SD_PRICING_REPORT."
+          },
+          "DEPENDENCIES": {
+            "score": 4,
+            "source": "Non richiede una nuova UI né una scelta sull'interfaccia; resta comunque il package di destinazione se si vuole misurare il livello con la language version cloud."
+          },
+          "SUSTAINABILITY": {
+            "score": 3,
+            "source": "La UI classica resta fuori da ABAP Cloud (DSAG): un passaggio futuro ad A richiede ancora il rifacimento della UI di ZNOVA_SD_PRICING_REPORT."
+          },
+          "COST": {
+            "score": 4,
+            "source": "Ipotesi: segue l'impegno ridotto; nessun dato di costo letto."
+          }
+        },
+        "why": "Si sostituiscono solo le letture di VBAK e KONV con le viste rilasciate e si tiene la UI classica di ZNOVA_SD_PRICING_REPORT (ripiego ammesso on-premise). Il livello B richiede solo di sostituire le SELECT con le viste rilasciate e di tenere la lista WRITE."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "total": 52,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Ipotesi: un'app su BTP ABAP Environment sarebbe ABAP Cloud; non c'è un requisito che la imponga per ZNOVA_SD_PRICING_REPORT."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: servono progetto su BTP, destinazione verso S/4 ed esposizione dei dati con servizi rilasciati; ZNOVA_SD_PRICING_REPORT legge ordini e condizioni di pricing locali di S/4 (VBAK, KONV) per il controlling interno; il pricing vive nel sistema ERP."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: un salto di piattaforma per ZNOVA_SD_PRICING_REPORT aggiunge consistenza fra sistemi e autorizzazioni da replicare."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Ipotesi: ZNOVA_SD_PRICING_REPORT oggi gira dentro S/4 e un'app esterna cambia accesso e utenza per chi la usa; nessun requisito di utenti non SAP letto."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Fatto: in questa simulazione non esistono sottoscrizione BTP, destinazione né servizi rilasciati di esposizione dei dati di ZNOVA_SD_PRICING_REPORT."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: i servizi rilasciati sono stabili, ma l'integrazione aggiunge un punto da mantenere ad ogni upgrade."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: piattaforma, connettività e sviluppo separati; nessun dato di costo letto."
+          }
+        },
+        "why": "Estensione separata su SAP BTP (ambiente ABAP o CAP) che rilegge i dati di ZNOVA_SD_PRICING_REPORT da S/4 tramite API rilasciate."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Per ZNOVA_SD_PRICING_REPORT non è stata confermata alcuna app standard che mostri i valori di condizione per ordine con parità verificata (il ricercatore non ha trovato «Manage Sales Orders» né una app di analisi pricing): il ritorno allo standard non si scrive, «non verificato»."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "Non applicabile a ZNOVA_SD_PRICING_REPORT: non è un'estensione di campo, UI o form di un'app standard ma logica di lettura e report; nessun punto di estensione Key User letto per VBAK e KONV."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "ZNOVA_SD_PRICING_REPORT: ZNOVA_SD_PRICING_REPORT legge ordini e condizioni di pricing locali di S/4 (VBAK, KONV) per il controlling interno; il pricing vive nel sistema ERP. Un'estensione su SAP BTP (ambiente ABAP o CAP su Cloud Foundry o Kyma) richiederebbe servizi rilasciati e una destinazione verso S/4 che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      },
+      {
+        "option": "Ibrido",
+        "why": "Per ZNOVA_SD_PRICING_REPORT non c'è una divisione di responsabilità fra una parte transazionale on-stack e una parte su SAP BTP: la lettura dei valori di condizione di ZNOVA_SD_PRICING_REPORT e la lista per il controlling non si dividono in una parte on-stack e una su SAP BTP."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Non serve per ZNOVA_SD_PRICING_REPORT: VBAK e KONV hanno successori rilasciati (I_SALESDOCUMENT e le viste PricingElement), quindi non c'è API classica da isolare in un wrapper."
+      },
+      {
+        "option": "Livello B come destinazione",
+        "why": "Ripiego ammesso on-premise (A preferito, B permesso: guida DSAG, nota 3578329 con testo non letto) per ZNOVA_SD_PRICING_REPORT; non è la prima scelta perché i successori rilasciati le viste PricingElement e I_SALESDOCUMENT permettono il livello A."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZNOVA_SD_PRICING_REPORT: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026 non cita fonte né strumento), una sola versione di setup (KEY2_ADMIN, 2026-11-20), e l'assenza di chiamanti statici è normale per un report lanciato a mano o da job. Il driver di test ZCL_NOVA_USAGE_DRIVER lo richiama dinamicamente (plan(), r.85): il where-used statico non vede quel richiamo. Candidato alla verifica del programma di decommissioning, senza punteggio."
+      }
+    ],
+    "decision": "Interfaccia dei report classici e package ABAP Cloud di destinazione",
+    "gaps": [
+      {
+        "what": "ID del Simplification Item 2025 sul pricing (KONV → PRCD_ELEMENTS)",
+        "handling": "Leggere la Simplification List 2025 (PDF non leggibile dal ricercatore) o la nota 2188735 in SNOTE."
+      }
+    ],
+    "verified": [
+      "Sorgente di ZNOVA_SD_PRICING_REPORT letto per intero dalla copia locale (PROG ZNOVA_SD_PRICING_REPORT, 63 righe lette per intero dalla copia locale).",
+      "ATC con la variante Z_CLEAN_CORE eseguita il 12/12/2026, variante richiesta, esecuzione completa e senza troncamenti: i rilievi riportati sono quelli letti.",
+      "Stato di rilascio delle tabelle e dei successori letto sul sistema S4H (contratti C0, C1, C3 dove presenti) il 12/12/2026.",
+      "Elementi ConditionType, ConditionRateValue, ConditionAmount e PricingDocument trovati nei sorgenti delle viste PricingElement; assenza di PricingDocument in I_SalesDocument e I_SalesOrder.",
+      "I_SlsPrcgConditionRecord letta: è il condition record, non il pricing del documento."
+    ],
+    "notVerified": [
+      {
+        "what": "Dati d'uso reali di ZNOVA_SD_PRICING_REPORT (utenti, frequenza)",
+        "how": "Leggere gli snapshot di SUSG o SCMON quando Basis li consegna; oggi non sono attivi."
+      },
+      {
+        "what": "Chiamanti esterni e dinamici oltre al driver di test",
+        "how": "Controllo dei job (SM37) e delle autorizzazioni di esecuzione presso il responsabile del processo."
+      },
+      {
+        "what": "Stato della nota SAP 3627152 sul sistema e corrispondenza della release del dataset con S4CORE 109",
+        "how": "Leggere la nota in SNOTE sul sistema e il Cloudification Repository della release esatta."
+      },
+      {
+        "what": "Stato di rilascio delle tre viste PricingElement (output originale non archiviato)",
+        "how": "Rileggere lo stato con API_STATE sul sistema prima dell'implementazione."
+      },
+      {
+        "what": "Quale vista PricingElement espone insieme documento, posizione e condizione per la SELECT unica",
+        "how": "Leggere i sorgenti DDLS in ADT e provare la SELECT sul sistema di sviluppo."
+      },
+      {
+        "what": "Semantica di KBETR contro ConditionRateValue per i tassi in importo",
+        "how": "Confrontare i valori letti con quelli di KONV su ordini di test."
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Stato di rilascio VBAK e KONV e successori (API_STATE sul sistema S4H)",
+        "ref": "Cloudification Repository / API_STATE, VBAK e KONV",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "RESEARCH",
+        "title": "Ricerca su documentazione SAP",
+        "ref": "Simplification List, SAP Help, community, DSAG ABAP Guide (vedi riferimenti SAP della scheda)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "SOURCE",
+        "title": "Sorgente di ZNOVA_SD_PRICING_REPORT",
+        "ref": "Copia locale del sorgente letto il 12/12/2026",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "ATC",
+        "title": "ATC Z_CLEAN_CORE su ZNOVA_SD_PRICING_REPORT",
+        "ref": "Esecuzione ATC del 12/12/2026",
+        "date": "2026-12-12"
+      }
+    ]
+  }
+}

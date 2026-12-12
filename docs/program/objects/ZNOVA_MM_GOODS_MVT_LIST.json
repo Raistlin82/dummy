@@ -1,0 +1,654 @@
+{
+  "unit": "ZNOVA_MM_GOODS_MVT_LIST",
+  "title": "Lista movimenti merci di uno stabilimento",
+  "functional": "Report del 2009 per l'audit di magazzino: elenca i movimenti merci di uno stabilimento (default 1000) per tipo movimento (default 101, entrata merci) negli ultimi N giorni (default 7), unendo testata (MKPF) e righe (MSEG) del documento materiale. Chi lo usa, quanto spesso e con quanti utenti non è noto (nessun chiamante, proprietario di business non letto, dati d'uso assenti). Impatto: è una lista di sola lettura; il cambio di tabelle non cambia il contenuto atteso, ma la lista WRITE non è un'interfaccia ABAP Cloud.",
+  "technical": "Oggetti: PROG ZNOVA_MM_GOODS_MVT_LIST. Dati e API SAP usati: MKPF, MSEG. Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici non sono visibili.",
+  "asIs": {
+    "why": "Oggi l'unità è al livello C: r.19 FROM mkpf AS h (Reading from DDIC database tables or DDIC table views is not recommended (successor available)); r.20 INNER JOIN mseg AS i ON i~mblnr = h~mblnr AND i~mjahr = h~mjahr (Reading from DDIC database tables or DDIC table views is not recommended (successor available)). Il livello è quello del rilievo peggiore.",
+    "findings": [
+      "r.19: FROM mkpf AS h — Reading from DDIC database tables or DDIC table views is not recommended (successor available) (livello C)",
+      "r.20: INNER JOIN mseg AS i ON i~mblnr = h~mblnr AND i~mjahr = h~mjahr — Reading from DDIC database tables or DDIC table views is not recommended (successor available) (livello C)"
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, a livello A, con I_MATERIALDOCUMENTHEADER_2 e I_MATERIALDOCUMENTITEM_2.",
+    "how": "Sullo stack: JOIN fra I_MATERIALDOCUMENTHEADER_2 e I_MATERIALDOCUMENTITEM_2 su MaterialDocument e MaterialDocumentYear, con ORDER BY esplicito (risolve i rilievi non Clean Core sul WRITE nel LOOP). Interfaccia: PARAMETERS e WRITE non sono ABAP Cloud; l'obiettivo A richiede una nuova interfaccia secondo la decisione comune sui report classici (abap2UI5 per un report piccolo e interno, RAP con Fiori elements per le app di business); il livello lo misura l'ATC sul codice dell'app.",
+    "when": "Dopo le decisioni comuni da cui dipende (Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version) e la revisione dell'architetto; la priorità è un'ipotesi in assenza di dati d'uso.",
+    "priority": "media",
+    "prerequisites": [
+      "Package ABAP Cloud di destinazione con language version «ABAP for Cloud Development»",
+      "Funzione SAP standard per la lista dei documenti materiale: Cercare l'app nella Fiori Apps Reference Library per la 2025 e confrontare i filtri (stabilimento, tipo movimento, periodo) prima di proporre il ritorno allo standard.",
+      "Interfaccia di arrivo (abap2UI5 o RAP con Fiori elements): Decisione comune sui report classici, dopo il numero di utenti e la criticità dall'uso reale e il ramo di abap2UI5 sul sistema."
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "name": "Sullo stack, livello A",
+      "applicable": true,
+      "summary": "Leggere I_MATERIALDOCUMENTHEADER_2 e I_MATERIALDOCUMENTITEM_2 in una classe del package ABAP Cloud di destinazione e sostituire WRITE e schermata di selezione con la nuova interfaccia scelta dalla decisione sui report classici.",
+      "pros": [
+        "Successori rilasciati con tutti i campi verificati",
+        "Sola lettura: rischio basso"
+      ],
+      "cons": [
+        "Serve una nuova interfaccia",
+        "Dipende dalla decisione comune sui report classici"
+      ],
+      "effort": "medio",
+      "risk": "basso",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Cosa dice SAP: I_MATERIALDOCUMENTHEADER_2 e I_MATERIALDOCUMENTITEM_2 hanno C1=RELEASED sul sistema S4H e i campi usati sono verificati."
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Stima dell'analisi: JOIN semplice ma interfaccia da riscrivere; impegno medio."
+        },
+        "RISK": {
+          "score": 4,
+          "source": "Stima dell'analisi: report di sola lettura; rischio basso."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Lista di audit di sola lettura: nessun dato modificato (ipotesi sull'uso)."
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "Dipendenze: decisione comune sui report classici e package ABAP Cloud di destinazione, entrambe aperte."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Cosa dice SAP: viste rilasciate, contratti stabili negli upgrade (C1=RELEASED)."
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: costo medio per la nuova interfaccia."
+        }
+      }
+    },
+    {
+      "kind": "ON_STACK",
+      "level": "B",
+      "name": "Sullo stack, livello B",
+      "applicable": true,
+      "summary": "Livello B: nessuna API classica letta per i documenti materiale; resterebbe la lettura di MKPF e MSEG (livello C) o un wrapper classico, con la lista WRITE invariata.",
+      "pros": [
+        "Nessuna nuova interfaccia"
+      ],
+      "cons": [
+        "Le letture di MKPF e MSEG restano livello C senza wrapper",
+        "Peggiora la sostenibilità negli upgrade"
+      ],
+      "effort": "basso",
+      "risk": "medio",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 2,
+          "source": "Cosa dice SAP: il livello B è ammesso on-premise per le API classiche (guida DSAG, nota 3578329 citata, testo non letto), ma nessuna API classica che sostituisca la lettura è stata letta: senza un wrapper la lettura resta livello C."
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Ipotesi: serve costruire un wrapper di API classica, meno lavoro della riscrittura completa."
+        },
+        "RISK": {
+          "score": 3,
+          "source": "Ipotesi: il wrapper dipende da un API classica non letta."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Ipotesi: nessun cambio per chi usa il programma."
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "Ipotesi: il wrapper è un oggetto in più da mantenere."
+        },
+        "SUSTAINABILITY": {
+          "score": 2,
+          "source": "Ipotesi: le API classiche non hanno la stabilità dei contratti rilasciati (la guida DSAG indica A come preferito)."
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: costo del wrapper e della sua manutenzione."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "name": "Side-by-side su SAP BTP",
+      "applicable": false,
+      "why": "ZNOVA_MM_GOODS_MVT_LIST legge MKPF e MSEG, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Ipotesi: il livello A sarebbe misurato su BTP, ma nessun servizio rilasciato né destinazione è stato letto."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: nuovo progetto su SAP BTP con replica o API dei dati locali."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: consistenza e latenza dei dati locali S/4."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: cambia il canale di accesso per gli utenti."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Ipotesi: richiede subaccount BTP, destinazione e servizi rilasciati inesistenti in questa simulazione."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: disaccoppiato dagli upgrade S/4 se usa API rilasciate."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: licenze e operatività BTP in più."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "name": "Ritorno allo standard",
+      "applicable": false,
+      "why": "Nessuna funzione SAP standard verificata che copra il bisogno di ZNOVA_MM_GOODS_MVT_LIST con parità approvata; nessuna app per la lista dei documenti materiale è stata trovata o confermata (la «Material Documents Overview» non è stata trovata dal ricercatore); il ritorno allo standard non è punteggiato senza una funzione verificata. Nessuna funzione standard identificata."
+    },
+    {
+      "kind": "RETIRE",
+      "name": "Ritiro",
+      "applicable": false,
+      "why": "Nessun segnale di non uso per ZNOVA_MM_GOODS_MVT_LIST: l'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job), i chiamanti dinamici non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Livello A sullo stack: TABL MKPF → I_MATERIALDOCUMENTHEADER_2; TABL MSEG → I_MATERIALDOCUMENTITEM_2. Il livello B resta il ripiego ammesso on-premise."
+  },
+  "firstVsSecond": "Il livello A batte il livello B perché elimina la dipendenza da MKPF, MSEG con viste rilasciate (C1=RELEASED) e dà contratti stabili negli upgrade; il livello B lascia le letture non rilasciate o richiede un wrapper. Il totale e la posizione sono calcolati dai punteggi.",
+  "reversal": "La classifica cambierebbe se la verifica di «Funzione SAP standard per la lista dei documenti materiale» desse esito negativo: il livello raggiungibile scenderebbe a B (ripiego ammesso on-premise), oppure se la decisione comune sul package ABAP Cloud non fosse approvata.",
+  "reasoning": "I fatti: due rilievi Clean Core, la lettura di MKPF e MSEG (livello C, successori disponibili senza quick fix). Le fonti: i due successori I_MATERIALDOCUMENTHEADER_2 e I_MATERIALDOCUMENTITEM_2 hanno C1 = RELEASED sul sistema, coincidono con il dato del ricercatore (C notToBeReleased) e tutti i campi usati sono verificati nel sorgente delle viste. Il livello raggiungibile è A (destinazione confermata per i dati). Resta la lista WRITE con la schermata di selezione, non rilasciate per ABAP Cloud (guida DSAG): la UI dell'obiettivo A dipende dalla decisione comune sui report classici. Per un report piccolo e interno la scelta naturale è abap2UI5 (stato: framework presente sul sistema, ramo e compatibilità con SAP_BASIS 816 non verificati, installazione «dopo l'installazione da parte di Basis»); per un uso diffuso, RAP con Fiori elements: utenti e criticità non sono verificati. Nessuna app standard verificata per i documenti materiale, quindi nessun back to standard punteggiato. Il rischio è basso: lettura sola e campi corrispondenti verificati.",
+  "sap": [
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+      "says": "Il controllo «Usage of APIs» usa la classificazione degli oggetti SAP: nessun finding = livello A, info = API classica (B), warning = C, error = D. Fonte: blog SAP del 26/08/2025 sulla governance Clean Core con ATC; il testo della nota non è stato letto (me.sap.com non accessibile).",
+      "why": "È la regola con cui i rilievi ATC di questa unità sono stati tradotti in livello di partenza; lo stato della nota sul sistema non è stato letto.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MKPF e TABL MSEG",
+      "says": "MKPF: C1=NOT_TO_BE_RELEASED con successore I_MATERIALDOCUMENTHEADER_2; MSEG: C1=NOT_TO_BE_RELEASED con successore I_MATERIALDOCUMENTITEM_2; entrambe le viste CDS hanno C1=RELEASED.",
+      "why": "Sono i due successori che sostituiscono la lettura diretta e coincidono con il dato del ricercatore (C notToBeReleased).",
+      "releaseState": "NOT_TO_BE_RELEASED",
+      "successor": "I_MATERIALDOCUMENTHEADER_2, I_MATERIALDOCUMENTITEM_2",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Documenti materiale: MKPF/MSEG → MATDOC (community.sap.com, «New MM tables in SAP S/4HANA», ba-p/13974217)",
+      "says": "MKPF e MSEG sono sostituite dal modello MATDOC; successori CDS I_MATERIALDOCUMENTHEADER_2 e I_MATERIALDOCUMENTITEM_2 (C notToBeReleased nel dataset). ID del Simplification Item 2025 non verificato; la fonte è un blog di membri della community, non SAP.",
+      "why": "Conferma che la lettura di MKPF/MSEG passa alle viste rilasciate; volumi e semantica vanno confermati sul modello MATDOC.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori (RAP) e application job. Il livello B comprende tecnologie classiche come IDoc o ALV Grid.",
+      "why": "La lista WRITE o la schermata di selezione dell'unità non sono rilasciate per ABAP Cloud: l'obiettivo A richiede una nuova interfaccia o un job.",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+      "says": "Interfacce UI5 scritte solo in ABAP, senza OData né RAP; licenza MIT; progetto community senza supporto SAP; installazione con abapGit; il ramo per S/4HANA 2025 candidato è main; compatibilità esplicita con SAP_BASIS 816 non trovata.",
+      "why": "Alternativa per la nuova interfaccia di un report piccolo e interno. Sul sistema S4H il frontend Z2UI5 risulta presente ma il ramo non è determinato e abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 abapGit fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis».",
+      "releaseState": "",
+      "successor": "",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Utenti e criticità del report (SCMON/SUSG con Basis e intervista ai responsabili del magazzino)",
+    "Compatibilità di abap2UI5 con SAP_BASIS 816 (Ramo del frontend Z2UI5 presente sul sistema, a cura di Basis)",
+    "App standard per i documenti materiale (Fiori Apps Reference Library per la 2025)"
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "Report ZNOVA_MM_GOODS_MVT_LIST (29 righe lette). Schermata di selezione: P_WERKS, P_BWART, P_DAYS. START-OF-SELECTION: calcolo della data iniziale e `SELECT h~mblnr, h~mjahr, h~budat, i~zeile, i~matnr, i~menge, i~meins FROM mkpf AS h INNER JOIN mseg AS i ON i~mblnr = h~mblnr AND i~mjahr = h~mjahr WHERE h~budat >= @gv_from AND i~werks = @p_werks AND i~bwart = @p_bwart INTO TABLE @DATA(lt_mvt)` (r.18-24, rilievi ATC a r.19 e r.20), poi LOOP con WRITE.\n\nTabelle lette: MKPF, MSEG; nessuna scritta. Chiamate SAP: nessuna. Interfaccia: PARAMETERS e WRITE (non rilasciate per ABAP Cloud). Chiamanti: nessun chiamante statico (where-used 12/12/2026): si lancia a mano o da job, non visibile. Clonazione: confronto con RM07DOCS (7382 righe) con 11% di righe uguali, solo costrutti generici: nessun clone.",
+      "lines": 29,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL MKPF",
+        "kind": "TABL",
+        "how": "Testata del documento materiale in JOIN (r.19)",
+        "releaseState": "NOT_TO_BE_RELEASED (C1)",
+        "successor": "I_MATERIALDOCUMENTHEADER_2",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026; dato del ricercatore: C notToBeReleased",
+        "note": ""
+      },
+      {
+        "object": "TABL MSEG",
+        "kind": "TABL",
+        "how": "Righe del documento materiale in JOIN con filtro su stabilimento e tipo movimento (r.20)",
+        "releaseState": "NOT_TO_BE_RELEASED (C1)",
+        "successor": "I_MATERIALDOCUMENTITEM_2",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026; dato del ricercatore: C notToBeReleased",
+        "note": ""
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL MKPF",
+        "to": "I_MATERIALDOCUMENTHEADER_2",
+        "toKind": "vista CDS rilasciata",
+        "releaseState": "C1 RELEASED",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026",
+        "note": "MaterialDocument, MaterialDocumentYear, PostingDate verificati."
+      },
+      {
+        "from": "TABL MSEG",
+        "to": "I_MATERIALDOCUMENTITEM_2",
+        "toKind": "vista CDS rilasciata",
+        "releaseState": "C1 RELEASED",
+        "source": "Stato di rilascio sul sistema S4H, 12/12/2026",
+        "note": "MaterialDocumentItem, Material, QuantityInBaseUnit, MaterialBaseUnit, Plant, GoodsMovementType verificati."
+      }
+    ],
+    "technique": [
+      "Sullo stack: JOIN fra I_MATERIALDOCUMENTHEADER_2 e I_MATERIALDOCUMENTITEM_2 su MaterialDocument e MaterialDocumentYear, con ORDER BY esplicito (risolve i rilievi non Clean Core sul WRITE nel LOOP).",
+      "Interfaccia: PARAMETERS e WRITE non sono ABAP Cloud; l'obiettivo A richiede una nuova interfaccia secondo la decisione comune sui report classici (abap2UI5 per un report piccolo e interno, RAP con Fiori elements per le app di business); il livello lo misura l'ATC sul codice dell'app."
+    ],
+    "fieldMap": [
+      {
+        "from": "MKPF-MBLNR",
+        "to": "I_MATERIALDOCUMENTHEADER_2.MaterialDocument",
+        "type": "DDIC oggi: MBLNR (CHAR 10)",
+        "note": "verificato"
+      },
+      {
+        "from": "MKPF-MJAHR",
+        "to": "I_MATERIALDOCUMENTHEADER_2.MaterialDocumentYear",
+        "type": "DDIC oggi: MJAHR (NUMC 4)",
+        "note": "verificato"
+      },
+      {
+        "from": "MKPF-BUDAT",
+        "to": "I_MATERIALDOCUMENTHEADER_2.PostingDate",
+        "type": "DDIC oggi: BUDAT (DATS)",
+        "note": "verificato"
+      },
+      {
+        "from": "MSEG-MBLNR",
+        "to": "I_MATERIALDOCUMENTITEM_2.MaterialDocument",
+        "type": "DDIC oggi: MBLNR",
+        "note": "chiave del JOIN; verificato"
+      },
+      {
+        "from": "MSEG-MJAHR",
+        "to": "I_MATERIALDOCUMENTITEM_2.MaterialDocumentYear",
+        "type": "DDIC oggi: MJAHR",
+        "note": "chiave del JOIN; verificato"
+      },
+      {
+        "from": "MSEG-ZEILE",
+        "to": "I_MATERIALDOCUMENTITEM_2.MaterialDocumentItem",
+        "type": "DDIC oggi: MBLPO (NUMC 4)",
+        "note": "verificato"
+      },
+      {
+        "from": "MSEG-MATNR",
+        "to": "I_MATERIALDOCUMENTITEM_2.Material",
+        "type": "DDIC oggi: MATNR (CHAR 40 in S/4HANA 2025)",
+        "note": "verificato; la lista WRITE non fissa la larghezza"
+      },
+      {
+        "from": "MSEG-MENGE",
+        "to": "I_MATERIALDOCUMENTITEM_2.QuantityInBaseUnit",
+        "type": "DDIC oggi: MENGE_D (QUAN 13,3)",
+        "note": "verificato; alternativa QuantityInEntryUnit"
+      },
+      {
+        "from": "MSEG-MEINS",
+        "to": "I_MATERIALDOCUMENTITEM_2.MaterialBaseUnit",
+        "type": "DDIC oggi: MEINS (UNIT 3)",
+        "note": "verificato; alternativa EntryUnit"
+      },
+      {
+        "from": "MSEG-WERKS",
+        "to": "I_MATERIALDOCUMENTITEM_2.Plant",
+        "type": "DDIC oggi: WERKS_D (CHAR 4)",
+        "note": "verificato"
+      },
+      {
+        "from": "MSEG-BWART",
+        "to": "I_MATERIALDOCUMENTITEM_2.GoodsMovementType",
+        "type": "DDIC oggi: BWART (CHAR 3)",
+        "note": "verificato"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 2,
+        "quickFix": "no",
+        "solution": "FROM I_MATERIALDOCUMENTHEADER_2 AS h; campi h~MaterialDocument, h~MaterialDocumentYear, h~PostingDate. · INNER JOIN I_MATERIALDOCUMENTITEM_2 AS i ON i~MaterialDocument = h~MaterialDocument AND i~MaterialDocumentYear = h~MaterialDocumentYear, con i~Plant, i~GoodsMovementType, i~Material, i~QuantityInBaseUnit, i~MaterialBaseUnit."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_MM_GOODS_MVT_LIST",
+        "line": "19",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "level": "C",
+        "quickFix": "no",
+        "code": "FROM mkpf AS h",
+        "solution": "FROM I_MATERIALDOCUMENTHEADER_2 AS h; campi h~MaterialDocument, h~MaterialDocumentYear, h~PostingDate."
+      },
+      {
+        "object": "PROG ZNOVA_MM_GOODS_MVT_LIST",
+        "line": "20",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "level": "C",
+        "quickFix": "no",
+        "code": "INNER JOIN mseg AS i ON i~mblnr = h~mblnr AND i~mjahr = h~mjahr",
+        "solution": "INNER JOIN I_MATERIALDOCUMENTITEM_2 AS i ON i~MaterialDocument = h~MaterialDocument AND i~MaterialDocumentYear = h~MaterialDocumentYear, con i~Plant, i~GoodsMovementType, i~Material, i~QuantityInBaseUnit, i~MaterialBaseUnit."
+      }
+    ],
+    "sap": [
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "says": "Il controllo «Usage of APIs» usa la classificazione degli oggetti SAP: nessun finding = livello A, info = API classica (B), warning = C, error = D. Fonte: blog SAP del 26/08/2025 sulla governance Clean Core con ATC; il testo della nota non è stato letto (me.sap.com non accessibile).",
+        "why": "È la regola con cui i rilievi ATC di questa unità sono stati tradotti in livello di partenza; lo stato della nota sul sistema non è stato letto.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MKPF e TABL MSEG",
+        "says": "MKPF: C1=NOT_TO_BE_RELEASED con successore I_MATERIALDOCUMENTHEADER_2; MSEG: C1=NOT_TO_BE_RELEASED con successore I_MATERIALDOCUMENTITEM_2; entrambe le viste CDS hanno C1=RELEASED.",
+        "why": "Sono i due successori che sostituiscono la lettura diretta e coincidono con il dato del ricercatore (C notToBeReleased).",
+        "releaseState": "NOT_TO_BE_RELEASED",
+        "successor": "I_MATERIALDOCUMENTHEADER_2, I_MATERIALDOCUMENTITEM_2",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "Documenti materiale: MKPF/MSEG → MATDOC (community.sap.com, «New MM tables in SAP S/4HANA», ba-p/13974217)",
+        "says": "MKPF e MSEG sono sostituite dal modello MATDOC; successori CDS I_MATERIALDOCUMENTHEADER_2 e I_MATERIALDOCUMENTITEM_2 (C notToBeReleased nel dataset). ID del Simplification Item 2025 non verificato; la fonte è un blog di membri della community, non SAP.",
+        "why": "Conferma che la lettura di MKPF/MSEG passa alle viste rilasciate; volumi e semantica vanno confermati sul modello MATDOC.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori (RAP) e application job. Il livello B comprende tecnologie classiche come IDoc o ALV Grid.",
+        "why": "La lista WRITE o la schermata di selezione dell'unità non sono rilasciate per ABAP Cloud: l'obiettivo A richiede una nuova interfaccia o un job.",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+        "says": "Interfacce UI5 scritte solo in ABAP, senza OData né RAP; licenza MIT; progetto community senza supporto SAP; installazione con abapGit; il ramo per S/4HANA 2025 candidato è main; compatibilità esplicita con SAP_BASIS 816 non trovata.",
+        "why": "Alternativa per la nuova interfaccia di un report piccolo e interno. Sul sistema S4H il frontend Z2UI5 risulta presente ma il ramo non è determinato e abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 abapGit fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis».",
+        "releaseState": "",
+        "successor": "",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Cosa dice SAP: I_MATERIALDOCUMENTHEADER_2 e I_MATERIALDOCUMENTITEM_2 hanno C1=RELEASED sul sistema S4H e i campi usati sono verificati."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Stima dell'analisi: JOIN semplice ma interfaccia da riscrivere; impegno medio."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Stima dell'analisi: report di sola lettura; rischio basso."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Lista di audit di sola lettura: nessun dato modificato (ipotesi sull'uso)."
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "Dipendenze: decisione comune sui report classici e package ABAP Cloud di destinazione, entrambe aperte."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Cosa dice SAP: viste rilasciate, contratti stabili negli upgrade (C1=RELEASED)."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: costo medio per la nuova interfaccia."
+          }
+        },
+        "why": "Leggere I_MATERIALDOCUMENTHEADER_2 e I_MATERIALDOCUMENTITEM_2 in una classe del package ABAP Cloud di destinazione e sostituire WRITE e schermata di selezione con la nuova interfaccia scelta dalla decisione sui report classici."
+      },
+      {
+        "option": "Sullo stack, livello B",
+        "kind": "ON_STACK",
+        "level": "B",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 2,
+            "source": "Cosa dice SAP: il livello B è ammesso on-premise per le API classiche (guida DSAG, nota 3578329 citata, testo non letto), ma nessuna API classica che sostituisca la lettura è stata letta: senza un wrapper la lettura resta livello C."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Ipotesi: serve costruire un wrapper di API classica, meno lavoro della riscrittura completa."
+          },
+          "RISK": {
+            "score": 3,
+            "source": "Ipotesi: il wrapper dipende da un API classica non letta."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Ipotesi: nessun cambio per chi usa il programma."
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "Ipotesi: il wrapper è un oggetto in più da mantenere."
+          },
+          "SUSTAINABILITY": {
+            "score": 2,
+            "source": "Ipotesi: le API classiche non hanno la stabilità dei contratti rilasciati (la guida DSAG indica A come preferito)."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: costo del wrapper e della sua manutenzione."
+          }
+        },
+        "why": "Livello B: nessuna API classica letta per i documenti materiale; resterebbe la lettura di MKPF e MSEG (livello C) o un wrapper classico, con la lista WRITE invariata."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Ipotesi: il livello A sarebbe misurato su BTP, ma nessun servizio rilasciato né destinazione è stato letto."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: nuovo progetto su SAP BTP con replica o API dei dati locali."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: consistenza e latenza dei dati locali S/4."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Ipotesi: cambia il canale di accesso per gli utenti."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Ipotesi: richiede subaccount BTP, destinazione e servizi rilasciati inesistenti in questa simulazione."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: disaccoppiato dagli upgrade S/4 se usa API rilasciate."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: licenze e operatività BTP in più."
+          }
+        },
+        "why": "ZNOVA_MM_GOODS_MVT_LIST legge MKPF e MSEG, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Nessuna funzione SAP standard verificata che copra il bisogno di ZNOVA_MM_GOODS_MVT_LIST con parità approvata; nessuna app per la lista dei documenti materiale è stata trovata o confermata (la «Material Documents Overview» non è stata trovata dal ricercatore); il ritorno allo standard non è punteggiato senza una funzione verificata."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "ZNOVA_MM_GOODS_MVT_LIST è un report di lettura di MKPF e MSEG, non un campo, una UI o un form di un'app standard: nessun punto di estensione Key User letto."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "ZNOVA_MM_GOODS_MVT_LIST legge MKPF e MSEG, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      },
+      {
+        "option": "Soluzione ibrida",
+        "why": "ZNOVA_MM_GOODS_MVT_LIST non ha una parte da tenere on-stack e una da portare su BTP: una lista di sola lettura sugli stessi dati locali."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Non serve un wrapper per ZNOVA_MM_GOODS_MVT_LIST: i successori I_MATERIALDOCUMENTHEADER_2 e I_MATERIALDOCUMENTITEM_2 sono rilasciati e coprono i campi usati."
+      },
+      {
+        "option": "Livello B",
+        "why": "Livello B per ZNOVA_MM_GOODS_MVT_LIST: ripiego ammesso on-premise (WRITE e PARAMETERS restano), non primario perché A è raggiungibile."
+      },
+      {
+        "option": "Interfaccia per il livello A",
+        "why": "abap2UI5: il frontend Z2UI5 è presente sul sistema S4H ma il ramo (main o cloud) e la compatibilità con SAP_BASIS 816 non sono verificati; abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis»; progetto community MIT senza supporto SAP. Per un'app di business a uso diffuso la strada è RAP con Fiori elements. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso per ZNOVA_MM_GOODS_MVT_LIST: l'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job), i chiamanti dinamici non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro."
+      }
+    ],
+    "decision": "Strada dei report classici (WRITE, ALV, dynpro, upload); Package ABAP Cloud di destinazione e language version (le unità che aspettano solo queste decisioni vanno in wave dopo di esse)",
+    "gaps": [
+      {
+        "what": "Funzione SAP standard per la lista dei documenti materiale",
+        "handling": "Cercare l'app nella Fiori Apps Reference Library per la 2025 e confrontare i filtri (stabilimento, tipo movimento, periodo) prima di proporre il ritorno allo standard."
+      },
+      {
+        "what": "Interfaccia di arrivo (abap2UI5 o RAP con Fiori elements)",
+        "handling": "Decisione comune sui report classici, dopo il numero di utenti e la criticità dall'uso reale e il ramo di abap2UI5 sul sistema."
+      }
+    ],
+    "verified": [
+      "Sorgente del report letto per intero",
+      "Stato di rilascio di MKPF, MSEG e dei due successori sul sistema S4H",
+      "Tutti i campi usati nel sorgente delle viste",
+      "Due rilievi ATC Clean Core con riga",
+      "Confronto con RM07DOCS: nessuna copia"
+    ],
+    "notVerified": [
+      {
+        "what": "Utenti e criticità del report",
+        "how": "SCMON/SUSG con Basis e intervista ai responsabili del magazzino"
+      },
+      {
+        "what": "Compatibilità di abap2UI5 con SAP_BASIS 816",
+        "how": "Ramo del frontend Z2UI5 presente sul sistema, a cura di Basis"
+      },
+      {
+        "what": "App standard per i documenti materiale",
+        "how": "Fiori Apps Reference Library per la 2025"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei controlli ATC Clean Core)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "CR",
+        "title": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MKPF e TABL MSEG",
+        "ref": "Cloudification Repository e stato di rilascio sul sistema S4H, TABL MKPF e TABL MSEG",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "SIMPLIFICATION_ITEM",
+        "title": "Documenti materiale: MKPF/MSEG → MATDOC (community.sap.com, «New MM tables in SAP S/4HANA», ba-p/13974217)",
+        "ref": "Documenti materiale: MKPF/MSEG → MATDOC (community.sap.com, «New MM tables in SAP S/4HANA», ba-p/13974217)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+        "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5)",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Codice e where-used",
+        "text": "Report ZNOVA_MM_GOODS_MVT_LIST (29 righe lette). Schermata di selezione: P_WERKS, P_BWART, P_DAYS. START-OF-SELECTION: calcolo della data iniziale e `SELECT h~mblnr, h~mjahr, h~budat, i~zeile, i~matnr, i~menge, i~meins FROM mkpf AS h INNER JOIN mseg AS i ON i~mblnr = h~mblnr AND i~mjahr = h~mjahr WHERE h~budat >= @gv_from AND i~werks = @p_werks AND i~bwart = @p_bwart INTO TABLE @DATA(lt_mvt)` (r.18-24, rilievi ATC a r.19 e r.20), poi LOOP con WRITE.\n\nTabelle lette: MKPF, MSEG; nessuna scritta. Chiamate SAP: nessuna. Interfaccia: PARAMETERS e WRITE (non rilasciate per ABAP Cloud). Chiamanti: nessun chiamante statico (where-used 12/12/2026): si lancia a mano o da job, non visibile. Clonazione: confronto con RM07DOCS (7382 righe) con 11% di righe uguali, solo costrutti generici: nessun clone."
+      },
+      {
+        "title": "Ragionamento",
+        "text": "I fatti: due rilievi Clean Core, la lettura di MKPF e MSEG (livello C, successori disponibili senza quick fix). Le fonti: i due successori I_MATERIALDOCUMENTHEADER_2 e I_MATERIALDOCUMENTITEM_2 hanno C1 = RELEASED sul sistema, coincidono con il dato del ricercatore (C notToBeReleased) e tutti i campi usati sono verificati nel sorgente delle viste. Il livello raggiungibile è A (destinazione confermata per i dati). Resta la lista WRITE con la schermata di selezione, non rilasciate per ABAP Cloud (guida DSAG): la UI dell'obiettivo A dipende dalla decisione comune sui report classici. Per un report piccolo e interno la scelta naturale è abap2UI5 (stato: framework presente sul sistema, ramo e compatibilità con SAP_BASIS 816 non verificati, installazione «dopo l'installazione da parte di Basis»); per un uso diffuso, RAP con Fiori elements: utenti e criticità non sono verificati. Nessuna app standard verificata per i documenti materiale, quindi nessun back to standard punteggiato. Il rischio è basso: lettura sola e campi corrispondenti verificati."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- Funzione SAP standard per la lista documenti materiale: non verificata.\n- Utenti, frequenza e criticità del report: dati d'uso assenti.\n- Ramo e compatibilità di abap2UI5 con SAP_BASIS 816: non verificati.\n- ID del Simplification Item MKPF/MSEG → MATDOC per la 2025: non verificato (fonte community)."
+      }
+    ]
+  }
+}

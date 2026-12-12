@@ -1,0 +1,700 @@
+{
+  "unit": "ZNOVA_SD_ORDER_MONITOR",
+  "title": "Ordini acquisiti per cliente (lista ALV)",
+  "functional": "Lista ALV delle vendite: per un periodo e un'organizzazione commerciale mostra, per ogni cliente, il numero di ordini e il valore netto, con il nome del cliente. Sostituisce una vecchia lista del 2014.",
+  "technical": "Report ZNOVA_SD_ORDER_MONITOR di sola lettura. Legge tutta l'anagrafica clienti da KNA1 e gli ordini da VBAK, somma per cliente in una tabella interna e la mostra con CL_SALV_TABLE. Il nome cliente si cerca con una ricerca binaria su una tabella non ordinata. Nessun chiamante statico; il driver di test lo richiama in modo dinamico.",
+  "asIs": {
+    "why": "Il livello è C perché legge direttamente KNA1 e VBAK, tabelle standard non rilasciate con successore, e usa l'ALV classico, un'API classica di livello B.",
+    "findings": [
+      "SELECT * da KNA1 (riga 26) e SELECT da VBAK (riga 30): successori rilasciati I_Customer e I_SalesDocument, quick fix disponibile.",
+      "CL_SALV_TABLE (riga 52) e CX_SALV_MSG (riga 56): API classica senza successore, livello B."
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack, con le viste rilasciate I_SalesDocument e I_Customer e una interfaccia nuova.",
+    "how": "Una SELECT aggregata con join sostituisce le due SELECT e il ciclo; l'ALV diventa abap2UI5 o app RAP con Fiori elements.",
+    "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud.",
+    "priority": "media",
+    "prerequisites": [
+      "Decisione comune sull'interfaccia dei report classici",
+      "Package ABAP Cloud di destinazione approvato"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "applicable": true,
+      "summary": "Una SELECT aggregata su I_SalesDocument con join a I_Customer e una interfaccia nuova al posto dell'ALV.",
+      "pros": [
+        "Mappa dei campi interamente verificata",
+        "Il join elimina la ricerca binaria su tabella non ordinata"
+      ],
+      "cons": [
+        "Serve una interfaccia nuova per il livello A",
+        "I totali per valuta cambiano rispetto a oggi"
+      ],
+      "effort": "medio",
+      "risk": "basso",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "I_SalesDocument e I_Customer sono rilasciate (C0 e C1) e coprono tutti i campi letti; con una interfaccia non classica al posto di CL_SALV_TABLE (API classica B) ZNOVA_SD_ORDER_MONITOR non avrebbe finding Clean Core, da misurare con l'ATC."
+        },
+        "EFFORT": {
+          "score": 3,
+          "source": "Impegno medio (estimate): una SELECT aggregata al posto di due SELECT e del ciclo, interfaccia nuova al posto di CL_SALV_TABLE, test sui totali per cliente e valuta."
+        },
+        "RISK": {
+          "score": 4,
+          "source": "Rischio basso (estimate): sola lettura e mappa verificata; il raggruppamento per valuta cambia i totali di oggi, che sommavano valute diverse (ipotesi da concordare con chi usa la lista)."
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "Ipotesi: la lista per cliente continua a esistere con totali più corretti; chi la usa cambia strumento, e il numero di utenti non è noto."
+        },
+        "DEPENDENCIES": {
+          "score": 2,
+          "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta)."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Le viste I_SALESDOCUMENT e I_CUSTOMER sono rilasciate (stato C1 RELEASED letto sul sistema, 12/12/2026): contratto stabile negli upgrade, a differenza delle tabelle non rilasciate che il codice legge oggi."
+        },
+        "COST": {
+          "score": 3,
+          "source": "Ipotesi: il costo segue l'impegno medio stimato; nessun dato di costo è stato letto."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "ZNOVA_SD_ORDER_MONITOR: ZNOVA_SD_ORDER_MONITOR aggrega ordini e clienti locali di S/4 (VBAK, KNA1) per una lista interna; la ricerca SAP non ha trovato una fonte che raccomandi il side-by-side su BTP per un ALV. Un'estensione su SAP BTP (ambiente ABAP o CAP su Cloud Foundry o Kyma) richiederebbe servizi rilasciati e una destinazione verso S/4 che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Ipotesi: un'app su BTP ABAP Environment sarebbe ABAP Cloud; non c'è un requisito che la imponga per ZNOVA_SD_ORDER_MONITOR."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: servono progetto su BTP, destinazione verso S/4 ed esposizione dei dati con servizi rilasciati; ZNOVA_SD_ORDER_MONITOR aggrega ordini e clienti locali di S/4 (VBAK, KNA1) per una lista interna; la ricerca SAP non ha trovato una fonte che raccomandi il side-by-side su BTP per un ALV."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: un salto di piattaforma per ZNOVA_SD_ORDER_MONITOR aggiunge consistenza fra sistemi e autorizzazioni da replicare."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: ZNOVA_SD_ORDER_MONITOR oggi gira dentro S/4 e un'app esterna cambia accesso e utenza per chi la usa; nessun requisito di utenti non SAP letto."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Fatto: in questa simulazione non esistono sottoscrizione BTP, destinazione né servizi rilasciati di esposizione dei dati di ZNOVA_SD_ORDER_MONITOR."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: i servizi rilasciati sono stabili, ma l'integrazione aggiunge un punto da mantenere ad ogni upgrade."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: piattaforma, connettività e sviluppo separati; nessun dato di costo letto."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Per ZNOVA_SD_ORDER_MONITOR il ricercatore non ha trovato l'ID dell'app standard «Manage Sales Orders» né un'app che dia il totale ordini per cliente in un periodo con parità verificata: il ritorno allo standard non si scrive, «non verificato». Va confrontato con la Fiori Apps Reference Library prima di escluderlo."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZNOVA_SD_ORDER_MONITOR: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026 non cita fonte né strumento), una sola versione di setup (KEY2_ADMIN, 2026-11-20), e l'assenza di chiamanti statici è normale per un report lanciato a mano o da job. Il driver di test ZCL_NOVA_USAGE_DRIVER lo richiama dinamicamente (plan(), r.93): il where-used statico non vede quel richiamo. Candidato alla verifica del programma di decommissioning, senza punteggio."
+    }
+  ],
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Le due viste rilasciate coprono tutti i campi letti da ZNOVA_SD_ORDER_MONITOR e una interfaccia nuova toglie anche l'ALV classico: porta il report al livello A sullo stack."
+  },
+  "firstVsSecond": "Il livello B perderebbe: sostituisce solo le SELECT e tiene CL_SALV_TABLE, API classica fuori da ABAP Cloud, mentre le viste rilasciate permettono già il livello A; il side-by-side su SAP BTP non ha una fonte SAP che lo raccomandi per un ALV interno.",
+  "reversal": "Se il report ha pochi utenti e la nuova interfaccia non viene finanziata, il livello B (tenere CL_SALV_TABLE con le viste rilasciate) è il ripiego; se il package ABAP Cloud non viene approvato, la scelta cade su B.",
+  "reasoning": "VBAK e KNA1 hanno viste rilasciate con campi verificati e l'ALV si sostituisce con una interfaccia nuova: il livello A è raggiungibile sullo stack.",
+  "sap": [
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API_STATE, TABL KNA1 (S4H, 12/12/2026)",
+      "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+      "successor": "I_CUSTOMER",
+      "says": "KNA1 non è rilasciata; il successore indicato è I_CUSTOMER (dataset: livello C, notToBeReleased).",
+      "why": "Il C della lettura di KNA1 in ZNOVA_SD_ORDER_MONITOR viene da qui; quick fix ATC segnalato.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API_STATE, TABL VBAK (S4H, 12/12/2026)",
+      "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+      "successor": "I_SALESDOCUMENT",
+      "says": "VBAK non è rilasciata; il successore indicato è I_SALESDOCUMENT.",
+      "why": "Il C della lettura di VBAK; quick fix ATC segnalato.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "API_HUB",
+      "ref": "DDLS I_SALESDOCUMENT e I_CUSTOMER (sorgente letto sul sistema S4H, 12/12/2026)",
+      "releaseState": "I_SALESDOCUMENT e I_CUSTOMER: C0 RELEASED; C1 RELEASED; C2 NOT_RELEASED",
+      "successor": "",
+      "says": "I_SalesDocument contiene SalesDocument, CreationDate, SalesOrganization, SoldToParty, TotalNetAmount, TransactionCurrency; I_Customer contiene Customer, OrganizationBPName1, DeletionIndicator, CityName, Country.",
+      "why": "Coprono tutti i campi letti da KNA1 e VBAK (mappa verificata).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository / API_STATE, TABL CL_SALV_TABLE / CX_SALV_MSG (S4H, 12/12/2026)",
+      "releaseState": "C1 NOT_RELEASED; C4 NOT_RELEASED (sistema); dataset: livello B classicAPI",
+      "successor": "nessuno",
+      "says": "CL_SALV_TABLE e CX_SALV_MSG sono API classiche (livello B): non sono rilasciate per ABAP Cloud e non hanno successore.",
+      "why": "L'ALV classico di ZNOVA_SD_ORDER_MONITOR resta al livello B; per A serve una interfaccia nuova.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "Business Partner approach (customer/vendor integration), nota 2265093 (testo non letto)",
+      "releaseState": "n/a",
+      "successor": "Business Partner",
+      "says": "Il cliente KNA1 è integrato nel modello Business Partner; il ricercatore ha indicato la nota 2265093.",
+      "why": "I_Customer è la vista rilasciata di lettura del cliente; ID del Simplification Item 2025 non verificato.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "releaseState": "n/a",
+      "successor": "Fiori app (RAP), application job",
+      "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori su RAP e application job. Livello B = tecnologie classiche (IDoc, ALV Grid), nota 3578329.",
+      "why": "Dice quale interfaccia sostituisce un report classico con WRITE, ALV o dynpro per arrivare al livello A.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 (https://github.com/abap2UI5/abap2UI5)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Build UI5 Apps Purely in ABAP, senza JavaScript, OData o RAP; licenza MIT; CI su Standard ABAP e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP.",
+      "why": "Alternativa di interfaccia per un report interno piccolo; compatibilità con SAP_BASIS 816 e ramo del frontend Z2UI5 già presente sul sistema non verificati; il livello lo misura l'ATC sul codice dell'app, il framework non lo alza.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abapGit issue 7479 (https://github.com/abapGit/abapGit/issues/7479, 16/12/2025)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+      "why": "Vincolo sull'installazione di abap2UI5 (abapGit non è disponibile su S4H: servizio ICF non attivo).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Testo non letto (me.sap.com non accessibile); blog SAP del 26/08/2025: il check «Usage of APIs» usa la classificazione degli oggetti SAP; nessun finding = A, info = classic API B, warning = C, error = D.",
+      "why": "Regola con cui l'ATC misura il livello di partenza; stato della nota sul sistema non letto.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3578329 (classic API, livello B)",
+      "releaseState": "n/a",
+      "successor": "",
+      "says": "Testo non letto; la guida DSAG la cita per il livello B (tecnologie classiche).",
+      "why": "Giustifica il livello B come ripiego on-premise.",
+      "date": "2026-12-12"
+    }
+  ],
+  "unverified": [
+    "Numero di utenti e criticità non noti.",
+    "Semantica attesa dei totali con più valute non verificata."
+  ],
+  "sources": [
+    "INVENTORY",
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
+  ],
+  "solution": {
+    "code": {
+      "text": "PROG ZNOVA_SD_ORDER_MONITOR, report ALV senza include. Legge KNA1 con SELECT * (campi usati KUNNR, NAME1, LOEVM) e VBAK (KUNNR, NETWR, WAERK con filtro ERDAT e VKORG), somma per cliente numero ordini e valore netto e li mostra con CL_SALV_TABLE. Solo lettura; la ricerca del nome cliente usa READ BINARY SEARCH su una tabella non ordinata.",
+      "lines": 57,
+      "callers": [
+        "where-used statico (SAPNavigate references, 12/12/2026): nessun riferimento esterno, nessun chiamante fuori dai package ZNOVA*",
+        "ZCL_NOVA_USAGE_DRIVER (package ZNOVA_TOOLS, metodo plan(), r.93, passo SD di tipo PROG, parametri P_VKORG: chiamata dinamica, generatore di uso di test, non un segnale d'uso di business)"
+      ]
+    },
+    "uses": [
+      {
+        "object": "TABL KNA1",
+        "kind": "TABL",
+        "how": "SELECT * dei clienti non cancellati (LOEVM vuoto); usati KUNNR, NAME1, LOEVM",
+        "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+        "successor": "I_CUSTOMER, rilasciata C0 e C1",
+        "source": "API_STATE sul sistema S4H, 12/12/2026",
+        "note": "Nota SAP 2265093 (approccio Business Partner) indicata dal ricercatore, testo non letto."
+      },
+      {
+        "object": "TABL VBAK",
+        "kind": "TABL",
+        "how": "SELECT di KUNNR, NETWR, WAERK filtrata per data di creazione e organizzazione commerciale",
+        "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+        "successor": "I_SALESDOCUMENT, rilasciata C0 e C1",
+        "source": "API_STATE sul sistema S4H, 12/12/2026",
+        "note": ""
+      },
+      {
+        "object": "CLAS CL_SALV_TABLE",
+        "kind": "CLAS",
+        "how": "factory, get_functions( )->set_all, display per la lista ALV",
+        "releaseState": "API classica (C1 e C4 NOT_RELEASED sul sistema; dataset: livello B classicAPI)",
+        "successor": "nessun successore rilasciato per l'ALV classico: nuova interfaccia (app Fiori su RAP o abap2UI5)",
+        "source": "API_STATE sul sistema S4H e Cloudification Repository, 12/12/2026",
+        "note": "Ammessa al livello B, non in ABAP Cloud."
+      },
+      {
+        "object": "CLAS CX_SALV_MSG",
+        "kind": "CLAS",
+        "how": "eccezione catturata dalla factory ALV",
+        "releaseState": "API classica (C1 e C4 NOT_RELEASED; dataset: livello B)",
+        "successor": "nessuno",
+        "source": "API_STATE sul sistema S4H e Cloudification Repository, 12/12/2026",
+        "note": ""
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL KNA1 + TABL VBAK (due SELECT e ciclo di aggregazione)",
+        "to": "una SELECT aggregata su I_SALESDOCUMENT con join a I_CUSTOMER",
+        "toKind": "Viste CDS rilasciate",
+        "releaseState": "C0 e C1 RELEASED entrambe",
+        "source": "API_STATE sul sistema S4H e sorgenti delle viste, 12/12/2026",
+        "note": "Il nome del cliente (OrganizationBPName1) arriva dal join: sparisce la ricerca BINARY SEARCH."
+      },
+      {
+        "from": "CLAS CL_SALV_TABLE",
+        "to": "interfaccia nuova: app RAP con Fiori elements su vista analitica, o abap2UI5",
+        "toKind": "UI nuova",
+        "releaseState": "successore non applicabile (API classica B)",
+        "source": "DSAG ABAP Guide, 12/12/2026",
+        "note": "Per un monitor interno piccolo abap2UI5; per un'app di business a uso diffuso RAP con Fiori elements."
+      }
+    ],
+    "technique": [
+      "Sullo stack: SELECT aggregata (conteggio e somma di TotalNetAmount per cliente e valuta) su I_SALESDOCUMENT con join a I_CUSTOMER; filtri CreationDate e SalesOrganization.",
+      "Interfaccia: ALV classico (API classica B) sostituito per il livello A da abap2UI5 o da un'app RAP con Fiori elements."
+    ],
+    "fieldMap": [
+      {
+        "from": "KNA1-KUNNR",
+        "to": "I_Customer.Customer",
+        "type": "tipo non letto",
+        "note": "verificato"
+      },
+      {
+        "from": "KNA1-NAME1",
+        "to": "I_Customer.OrganizationBPName1",
+        "type": "tipo non letto",
+        "note": "verificato"
+      },
+      {
+        "from": "KNA1-LOEVM",
+        "to": "I_Customer.DeletionIndicator",
+        "type": "tipo non letto",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-KUNNR",
+        "to": "I_SalesDocument.SoldToParty",
+        "type": "tipo non letto",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-NETWR",
+        "to": "I_SalesDocument.TotalNetAmount",
+        "type": "importo; tipo non letto",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-WAERK",
+        "to": "I_SalesDocument.TransactionCurrency",
+        "type": "valuta; tipo non letto",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-ERDAT",
+        "to": "I_SalesDocument.CreationDate",
+        "type": "data",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-VKORG",
+        "to": "I_SalesDocument.SalesOrganization",
+        "type": "tipo non letto",
+        "note": "verificato"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 2,
+        "quickFix": "Segnalato dall'ATC per entrambe le letture (non applicato: sola lettura)",
+        "solution": "SELECT su I_CUSTOMER e su I_SALESDOCUMENT (unite in una sola con join)."
+      },
+      {
+        "check": "Usage of APIs",
+        "message": "Usage of classic API",
+        "priority": 3,
+        "count": 2,
+        "quickFix": "Nessun quick fix",
+        "solution": "ALV classico (CL_SALV_TABLE e CX_SALV_MSG) sostituito da una interfaccia nuova per il livello A; resta ammesso al livello B."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_SD_ORDER_MONITOR",
+        "line": "26",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "quickFix": "sì, segnalato dall'ATC (non applicato)",
+        "solution": "Sostituire SELECT * FROM kna1 WHERE loevm = space con Customer, OrganizationBPName1 FROM I_Customer WHERE DeletionIndicator = space, oppure (soluzione scelta) con un join a I_Customer nella SELECT degli ordini."
+      },
+      {
+        "object": "PROG ZNOVA_SD_ORDER_MONITOR",
+        "line": "30",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "quickFix": "sì, segnalato dall'ATC (non applicato)",
+        "solution": "SELECT SoldToParty, COUNT( * ), SUM( TotalNetAmount ), TransactionCurrency FROM I_SalesDocument LEFT OUTER JOIN I_Customer WHERE CreationDate IN s_erdat AND SalesOrganization = p_vkorg GROUP BY SoldToParty, TransactionCurrency: elimina il ciclo di aggregazione e la READ BINARY SEARCH."
+      },
+      {
+        "object": "PROG ZNOVA_SD_ORDER_MONITOR",
+        "line": "52",
+        "check": "Usage of APIs",
+        "message": "Usage of classic API",
+        "priority": 3,
+        "quickFix": "no",
+        "solution": "cl_salv_table=>factory non è ammessa in ABAP Cloud: per il livello A si sostituisce con abap2UI5 (tabella in app interna) o con un'app RAP con Fiori elements su vista analitica; per il livello B si può tenere."
+      },
+      {
+        "object": "PROG ZNOVA_SD_ORDER_MONITOR",
+        "line": "56",
+        "check": "Usage of APIs",
+        "message": "Usage of classic API",
+        "priority": 3,
+        "quickFix": "no",
+        "solution": "CATCH cx_salv_msg cade insieme a cl_salv_table: la gestione errori della nuova interfaccia non usa la classe di eccezioni dell'ALV."
+      }
+    ],
+    "sap": [
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API_STATE, TABL KNA1 (S4H, 12/12/2026)",
+        "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+        "successor": "I_CUSTOMER",
+        "says": "KNA1 non è rilasciata; il successore indicato è I_CUSTOMER (dataset: livello C, notToBeReleased).",
+        "why": "Il C della lettura di KNA1 in ZNOVA_SD_ORDER_MONITOR viene da qui; quick fix ATC segnalato.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API_STATE, TABL VBAK (S4H, 12/12/2026)",
+        "releaseState": "NOT_RELEASED (C0, C3); C1 NOT_TO_BE_RELEASED",
+        "successor": "I_SALESDOCUMENT",
+        "says": "VBAK non è rilasciata; il successore indicato è I_SALESDOCUMENT.",
+        "why": "Il C della lettura di VBAK; quick fix ATC segnalato.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "DDLS I_SALESDOCUMENT e I_CUSTOMER (sorgente letto sul sistema S4H, 12/12/2026)",
+        "releaseState": "I_SALESDOCUMENT e I_CUSTOMER: C0 RELEASED; C1 RELEASED; C2 NOT_RELEASED",
+        "successor": "",
+        "says": "I_SalesDocument contiene SalesDocument, CreationDate, SalesOrganization, SoldToParty, TotalNetAmount, TransactionCurrency; I_Customer contiene Customer, OrganizationBPName1, DeletionIndicator, CityName, Country.",
+        "why": "Coprono tutti i campi letti da KNA1 e VBAK (mappa verificata).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository / API_STATE, TABL CL_SALV_TABLE / CX_SALV_MSG (S4H, 12/12/2026)",
+        "releaseState": "C1 NOT_RELEASED; C4 NOT_RELEASED (sistema); dataset: livello B classicAPI",
+        "successor": "nessuno",
+        "says": "CL_SALV_TABLE e CX_SALV_MSG sono API classiche (livello B): non sono rilasciate per ABAP Cloud e non hanno successore.",
+        "why": "L'ALV classico di ZNOVA_SD_ORDER_MONITOR resta al livello B; per A serve una interfaccia nuova.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "Business Partner approach (customer/vendor integration), nota 2265093 (testo non letto)",
+        "releaseState": "n/a",
+        "successor": "Business Partner",
+        "says": "Il cliente KNA1 è integrato nel modello Business Partner; il ricercatore ha indicato la nota 2265093.",
+        "why": "I_Customer è la vista rilasciata di lettura del cliente; ID del Simplification Item 2025 non verificato.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "releaseState": "n/a",
+        "successor": "Fiori app (RAP), application job",
+        "says": "I report non fanno più parte di ABAP Cloud; successori: app Fiori su RAP e application job. Livello B = tecnologie classiche (IDoc, ALV Grid), nota 3578329.",
+        "why": "Dice quale interfaccia sostituisce un report classico con WRITE, ALV o dynpro per arrivare al livello A.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abap2UI5 (https://github.com/abap2UI5/abap2UI5)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Build UI5 Apps Purely in ABAP, senza JavaScript, OData o RAP; licenza MIT; CI su Standard ABAP e ABAP Cloud; per S/4HANA 2025 candidato il ramo main; progetto community senza supporto SAP.",
+        "why": "Alternativa di interfaccia per un report interno piccolo; compatibilità con SAP_BASIS 816 e ramo del frontend Z2UI5 già presente sul sistema non verificati; il livello lo misura l'ATC sul codice dell'app, il framework non lo alza.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abapGit issue 7479 (https://github.com/abapGit/abapGit/issues/7479, 16/12/2025)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+        "why": "Vincolo sull'installazione di abap2UI5 (abapGit non è disponibile su S4H: servizio ICF non attivo).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Testo non letto (me.sap.com non accessibile); blog SAP del 26/08/2025: il check «Usage of APIs» usa la classificazione degli oggetti SAP; nessun finding = A, info = classic API B, warning = C, error = D.",
+        "why": "Regola con cui l'ATC misura il livello di partenza; stato della nota sul sistema non letto.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3578329 (classic API, livello B)",
+        "releaseState": "n/a",
+        "successor": "",
+        "says": "Testo non letto; la guida DSAG la cita per il livello B (tecnologie classiche).",
+        "why": "Giustifica il livello B come ripiego on-premise.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A: SELECT aggregata su viste rilasciate e nuova interfaccia al posto dell'ALV",
+        "kind": "ON_STACK",
+        "level": "A",
+        "total": 78,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "I_SalesDocument e I_Customer sono rilasciate (C0 e C1) e coprono tutti i campi letti; con una interfaccia non classica al posto di CL_SALV_TABLE (API classica B) ZNOVA_SD_ORDER_MONITOR non avrebbe finding Clean Core, da misurare con l'ATC."
+          },
+          "EFFORT": {
+            "score": 3,
+            "source": "Impegno medio (estimate): una SELECT aggregata al posto di due SELECT e del ciclo, interfaccia nuova al posto di CL_SALV_TABLE, test sui totali per cliente e valuta."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Rischio basso (estimate): sola lettura e mappa verificata; il raggruppamento per valuta cambia i totali di oggi, che sommavano valute diverse (ipotesi da concordare con chi usa la lista)."
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "Ipotesi: la lista per cliente continua a esistere con totali più corretti; chi la usa cambia strumento, e il numero di utenti non è noto."
+          },
+          "DEPENDENCIES": {
+            "score": 2,
+            "source": "Dipende dalla decisione comune sul package ABAP Cloud di destinazione e sulla language version (aperta) e dalla decisione comune sulla interfaccia dei report classici (aperta)."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Le viste I_SALESDOCUMENT e I_CUSTOMER sono rilasciate (stato C1 RELEASED letto sul sistema, 12/12/2026): contratto stabile negli upgrade, a differenza delle tabelle non rilasciate che il codice legge oggi."
+          },
+          "COST": {
+            "score": 3,
+            "source": "Ipotesi: il costo segue l'impegno medio stimato; nessun dato di costo è stato letto."
+          }
+        },
+        "why": "Le due SELECT diventano una SELECT aggregata su I_SALESDOCUMENT con join a I_CUSTOMER; l'ALV classico si sostituisce con abap2UI5 o con un'app RAP con Fiori elements."
+      },
+      {
+        "option": "Sullo stack, livello B: viste rilasciate e interfaccia classica",
+        "kind": "ON_STACK",
+        "level": "B",
+        "total": 76,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 3,
+            "source": "Livello B ammesso on-premise (guida DSAG, nota 3578329 con testo non letto); la UI classica non è ABAP Cloud (DSAG). Il livello va misurato con l'ATC sul codice nuovo: Z_CLEAN_CORE non ha segnalato WRITE/ALV/dynpro in ZNOVA_SD_ORDER_MONITOR (ipotesi che resti B)."
+          },
+          "EFFORT": {
+            "score": 4,
+            "source": "Ipotesi: cambiano solo le istruzioni SELECT di ZNOVA_SD_ORDER_MONITOR (quick fix ATC dove segnalato), la UI resta."
+          },
+          "RISK": {
+            "score": 4,
+            "source": "Ipotesi: il comportamento visibile di ZNOVA_SD_ORDER_MONITOR non cambia; il rischio è nei campi di stato e nella semantica dei valori letti dalle viste."
+          },
+          "BUSINESS": {
+            "score": 5,
+            "source": "Ipotesi: nessun cambio per chi usa ZNOVA_SD_ORDER_MONITOR."
+          },
+          "DEPENDENCIES": {
+            "score": 4,
+            "source": "Non richiede una nuova UI né una scelta sull'interfaccia; resta comunque il package di destinazione se si vuole misurare il livello con la language version cloud."
+          },
+          "SUSTAINABILITY": {
+            "score": 3,
+            "source": "La UI classica resta fuori da ABAP Cloud (DSAG): un passaggio futuro ad A richiede ancora il rifacimento della UI di ZNOVA_SD_ORDER_MONITOR."
+          },
+          "COST": {
+            "score": 4,
+            "source": "Ipotesi: segue l'impegno ridotto; nessun dato di costo letto."
+          }
+        },
+        "why": "Si sostituiscono solo le letture di VBAK e KNA1 con le viste rilasciate e si tiene la UI classica di ZNOVA_SD_ORDER_MONITOR (ripiego ammesso on-premise). Il livello B richiede solo di sostituire le due SELECT e tenere CL_SALV_TABLE, già classificata API classica B."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "total": 52,
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Ipotesi: un'app su BTP ABAP Environment sarebbe ABAP Cloud; non c'è un requisito che la imponga per ZNOVA_SD_ORDER_MONITOR."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: servono progetto su BTP, destinazione verso S/4 ed esposizione dei dati con servizi rilasciati; ZNOVA_SD_ORDER_MONITOR aggrega ordini e clienti locali di S/4 (VBAK, KNA1) per una lista interna; la ricerca SAP non ha trovato una fonte che raccomandi il side-by-side su BTP per un ALV."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: un salto di piattaforma per ZNOVA_SD_ORDER_MONITOR aggiunge consistenza fra sistemi e autorizzazioni da replicare."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Ipotesi: ZNOVA_SD_ORDER_MONITOR oggi gira dentro S/4 e un'app esterna cambia accesso e utenza per chi la usa; nessun requisito di utenti non SAP letto."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Fatto: in questa simulazione non esistono sottoscrizione BTP, destinazione né servizi rilasciati di esposizione dei dati di ZNOVA_SD_ORDER_MONITOR."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: i servizi rilasciati sono stabili, ma l'integrazione aggiunge un punto da mantenere ad ogni upgrade."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: piattaforma, connettività e sviluppo separati; nessun dato di costo letto."
+          }
+        },
+        "why": "Estensione separata su SAP BTP (ambiente ABAP o CAP) che rilegge i dati di ZNOVA_SD_ORDER_MONITOR da S/4 tramite API rilasciate."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Per ZNOVA_SD_ORDER_MONITOR il ricercatore non ha trovato l'ID dell'app standard «Manage Sales Orders» né un'app che dia il totale ordini per cliente in un periodo con parità verificata: il ritorno allo standard non si scrive, «non verificato». Va confrontato con la Fiori Apps Reference Library prima di escluderlo."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "Non applicabile a ZNOVA_SD_ORDER_MONITOR: non è un'estensione di campo, UI o form di un'app standard ma logica di lettura e report ALV; nessun punto di estensione Key User letto per VBAK e KNA1."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "ZNOVA_SD_ORDER_MONITOR: ZNOVA_SD_ORDER_MONITOR aggrega ordini e clienti locali di S/4 (VBAK, KNA1) per una lista interna; la ricerca SAP non ha trovato una fonte che raccomandi il side-by-side su BTP per un ALV. Un'estensione su SAP BTP (ambiente ABAP o CAP su Cloud Foundry o Kyma) richiederebbe servizi rilasciati e una destinazione verso S/4 che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto."
+      },
+      {
+        "option": "Ibrido",
+        "why": "Per ZNOVA_SD_ORDER_MONITOR non c'è una divisione di responsabilità fra una parte transazionale on-stack e una parte su SAP BTP: l'aggregazione di VBAK per cliente e la lista ALV di ZNOVA_SD_ORDER_MONITOR non si dividono in una parte on-stack e una su SAP BTP."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Non serve per ZNOVA_SD_ORDER_MONITOR: VBAK e KNA1 hanno i successori rilasciati I_SALESDOCUMENT e I_CUSTOMER; CL_SALV_TABLE è una API classica senza successore ma si sostituisce con una nuova interfaccia, non con un wrapper."
+      },
+      {
+        "option": "Livello B come destinazione",
+        "why": "Ripiego ammesso on-premise (A preferito, B permesso: guida DSAG, nota 3578329 con testo non letto) per ZNOVA_SD_ORDER_MONITOR; non è la prima scelta perché i successori rilasciati I_SALESDOCUMENT e I_CUSTOMER permettono il livello A."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZNOVA_SD_ORDER_MONITOR: SCMON/SUSG non attivi (la nota sull'uso del 3/12/2026 non cita fonte né strumento), una sola versione di setup (KEY2_ADMIN, 2026-11-20), e l'assenza di chiamanti statici è normale per un report lanciato a mano o da job. Il driver di test ZCL_NOVA_USAGE_DRIVER lo richiama dinamicamente (plan(), r.93): il where-used statico non vede quel richiamo. Candidato alla verifica del programma di decommissioning, senza punteggio."
+      }
+    ],
+    "decision": "Interfaccia dei report classici e package ABAP Cloud di destinazione",
+    "gaps": [
+      {
+        "what": "Nessun successore rilasciato per CL_SALV_TABLE e CX_SALV_MSG",
+        "handling": "Si sostituisce l'ALV con una interfaccia nuova (abap2UI5 o app RAP con Fiori elements); resta ammesso al livello B come ripiego."
+      }
+    ],
+    "verified": [
+      "Sorgente di ZNOVA_SD_ORDER_MONITOR letto per intero dalla copia locale (PROG ZNOVA_SD_ORDER_MONITOR, 57 righe lette per intero dalla copia locale).",
+      "ATC con la variante Z_CLEAN_CORE eseguita il 12/12/2026, variante richiesta, esecuzione completa e senza troncamenti: i rilievi riportati sono quelli letti.",
+      "Stato di rilascio delle tabelle e dei successori letto sul sistema S4H (contratti C0, C1, C3 dove presenti) il 12/12/2026.",
+      "Elementi di I_SalesDocument e I_Customer trovati nei sorgenti delle viste (SoldToParty, TotalNetAmount, TransactionCurrency, CreationDate, SalesOrganization, Customer, OrganizationBPName1, DeletionIndicator).",
+      "CL_SALV_TABLE e CX_SALV_MSG classificate API classiche B dall'ATC e non rilasciate secondo il sistema (C1 e C4 NOT_RELEASED)."
+    ],
+    "notVerified": [
+      {
+        "what": "Dati d'uso reali di ZNOVA_SD_ORDER_MONITOR (utenti, frequenza)",
+        "how": "Leggere gli snapshot di SUSG o SCMON quando Basis li consegna; oggi non sono attivi."
+      },
+      {
+        "what": "Chiamanti esterni e dinamici oltre al driver di test",
+        "how": "Controllo dei job (SM37) e delle autorizzazioni di esecuzione presso il responsabile del processo."
+      },
+      {
+        "what": "Stato della nota SAP 3627152 sul sistema e corrispondenza della release del dataset con S4CORE 109",
+        "how": "Leggere la nota in SNOTE sul sistema e il Cloudification Repository della release esatta."
+      },
+      {
+        "what": "Numero di utenti e criticità del monitor (scelta fra abap2UI5 e app Fiori elements)",
+        "how": "Leggere i dati d'uso di Basis e chiedere al proprietario del report."
+      },
+      {
+        "what": "Semantica attesa dei totali con più valute",
+        "how": "Chiedere a chi usa la lista se i totali per cliente devono essere separati per valuta."
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Stato di rilascio VBAK e KNA1 e successori (API_STATE sul sistema S4H)",
+        "ref": "Cloudification Repository / API_STATE, VBAK e KNA1",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "RESEARCH",
+        "title": "Ricerca su documentazione SAP",
+        "ref": "Simplification List, SAP Help, community, DSAG ABAP Guide (vedi riferimenti SAP della scheda)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "SOURCE",
+        "title": "Sorgente di ZNOVA_SD_ORDER_MONITOR",
+        "ref": "Copia locale del sorgente letto il 12/12/2026",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "ATC",
+        "title": "ATC Z_CLEAN_CORE su ZNOVA_SD_ORDER_MONITOR",
+        "ref": "Esecuzione ATC del 12/12/2026",
+        "date": "2026-12-12"
+      }
+    ]
+  }
+}

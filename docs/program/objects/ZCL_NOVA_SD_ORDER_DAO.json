@@ -1,0 +1,513 @@
+{
+  "unit": "ZCL_NOVA_SD_ORDER_DAO",
+  "title": "Accesso ai dati di testata e posizioni d'ordine",
+  "functional": "Classe di accesso ai dati (DAO) dell'ordine di vendita: get_header restituisce la testata (tutta la riga VBAK) e get_items le posizioni (tutte le righe VBAP, ordinate per chiave).\n\nChi la usa: nessun chiamante statico (where-used); consumer non verificati. Quando: non letto (SCMON/SUSG non attivi). Impatti: l'interfaccia pubblica restituisce strutture VBAK e VBAP intere, cioè tipi di tabelle non rilasciate: un cambio di vista obbliga a ridefinire i tipi di ritorno e quindi ogni chiamante (non visibile).",
+  "technical": "Oggetti: CLAS ZCL_NOVA_SD_ORDER_DAO. Letta: VBAK (SELECT SINGLE *) e VBAP (SELECT *, ORDER BY PRIMARY KEY). Nessuna scrittura. Nessuna dipendenza da altri oggetti Z. Modello da seguire nello stesso package: ZCL_NOVA_SD_ORDER_READER (livello A). Nessun chiamante statico (whereused.md).",
+  "asIs": {
+    "why": "La classe legge testata e posizioni d'ordine direttamente da VBAK e VBAP, non rilasciate, e le espone con i loro tipi.",
+    "findings": [
+      "Reading from DDIC database tables or DDIC table views is not recommended (successor available) (riga 19: SELECT SINGLE * FROM vbak)",
+      "Reading from DDIC database tables or DDIC table views is not recommended (successor available) (riga 25: SELECT * FROM vbap)"
+    ]
+  },
+  "toBe": {
+    "where": "Sullo stack",
+    "how": "Le SELECT passano alle viste rilasciate con campi espliciti; i tipi di ritorno diventano tipi propri.",
+    "when": "In wave dopo D-ABAP-CLOUD-TARGET",
+    "priority": "bassa",
+    "prerequisites": [
+      "Package ABAP Cloud di destinazione (D-ABAP-CLOUD-TARGET)",
+      "Elenco dei campi richiesti dai chiamanti"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "level": "A",
+      "applicable": true,
+      "summary": "Viste rilasciate con campi espliciti e tipi propri, sul modello di ZCL_NOVA_SD_ORDER_READER.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "I_SalesDocument e I_SalesDocumentItem C1=RELEASED; ZCL_NOVA_SD_ORDER_READER è già A con lo stesso schema (ATC senza finding)"
+        },
+        "EFFORT": {
+          "score": 4,
+          "source": "due SELECT con quick fix ATC, più la ridefinizione dei tipi di ritorno (estimate: impegno basso)"
+        },
+        "RISK": {
+          "score": 3,
+          "source": "i chiamanti (non visibili) dipendono da VBAK/VBAP interi: chiamanti dinamici non verificati"
+        },
+        "BUSINESS": {
+          "score": 4,
+          "source": "nessun chiamante statico"
+        },
+        "DEPENDENCIES": {
+          "score": 3,
+          "source": "D-ABAP-CLOUD-TARGET (decisions.json, OPEN): package di destinazione e language version non ancora scelti"
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "viste con contratto rilasciato"
+        },
+        "COST": {
+          "score": 4,
+          "source": "ipotesi: impegno basso"
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "level": "A",
+      "name": "BTP",
+      "applicable": false,
+      "summary": "Non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack).",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "ipotesi: il codice nuovo nascerebbe su BTP con API rilasciate, ma l'accesso ai dati d'ordine di ZCL_NOVA_SD_ORDER_DAO resterebbe appoggiato a dati locali S/4"
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "ipotesi: richiede un progetto BTP, una destinazione verso S4H e servizi rilasciati che in questa simulazione non esistono (estimate, riga side-by-side)"
+        },
+        "RISK": {
+          "score": 2,
+          "source": "ipotesi: latenza e consistenza fra due sistemi per un accesso che oggi è locale"
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "ipotesi: nessun requisito indipendente (utenti non SAP, ciclo di rilascio autonomo) letto per ZCL_NOVA_SD_ORDER_DAO"
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "ipotesi: destinazione verso S4H, sottoscrizione BTP e API rilasciate da verificare (non lette)"
+        },
+        "SUSTAINABILITY": {
+          "score": 3,
+          "source": "ipotesi: dipende dal ciclo di rilascio delle API usate"
+        },
+        "COST": {
+          "score": 1,
+          "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Nessuna funzione standard identificata per il DAO d'ordine ZCL_NOVA_SD_ORDER_DAO: il ricercatore non ha confermato nessuna app (ricerca fino alla settima tornata); senza funzione verificata la strada non si punteggia."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZCL_NOVA_SD_ORDER_DAO (dati d'uso SCMON/SUSG non attivi; l'assenza di chiamanti statici non è un segnale); candidata alla verifica nel programma di decommissioning solo con prove d'uso nullo. Nessun punteggio."
+    }
+  ],
+  "firstVsSecond": "«Sullo stack, livello A: viste e API rilasciate» precede «Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)»: Viste rilasciate con campi espliciti e tipi propri, sul modello di ZCL_NOVA_SD_ORDER_READER. Ha punteggio migliore su livello clean core raggiunto, impegno, rischio, impatto sul business, dipendenze e prerequisiti, sostenibilità negli upgrade, costo; i punteggi senza fonte letta sono ipotesi da confermare.",
+  "reversal": "La classifica cambierebbe se la verifica di «Campi di VBAK e VBAP effettivamente usati dai chiamanti (la classe restituisce SELECT *)» desse esito negativo, o se la decisione comune (D-ABAP-CLOUD-TARGET) fosse presa in modo diverso.",
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "Sullo stack, livello A: viste e API rilasciate: Viste rilasciate con campi espliciti e tipi propri, sul modello di ZCL_NOVA_SD_ORDER_READER."
+  },
+  "sap": [
+    {
+      "type": "NOTE",
+      "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
+      "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+      "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza."
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+      "says": "Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job.",
+      "why": "Dà la scala dei livelli usata per le opzioni A e B dell'unità."
+    },
+    {
+      "type": "CR",
+      "ref": "API Release State del sistema S4H, TABL VBAK",
+      "says": "API_STATE sistema S4H (C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT; C3=NOT_RELEASED), 12/12/2026. quick fix ATC; il tipo di ritorno VBAK non è rilasciato",
+      "why": "Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_ORDER_DAO: decide il livello di partenza e la sostituzione."
+    },
+    {
+      "type": "CR",
+      "ref": "API Release State del sistema S4H, TABL VBAP",
+      "says": "API_STATE sistema S4H (C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENTITEM), 12/12/2026. quick fix ATC; il tipo VBAP non è rilasciato",
+      "why": "Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_ORDER_DAO: decide il livello di partenza e la sostituzione."
+    },
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository, VBAK → I_SALESDOCUMENT, VBAP → I_SALESDOCUMENTITEM",
+      "says": "API_STATE indica le due viste come successori; i DDLS letti espongono i campi usati dal codice (fieldmaps.md).",
+      "why": "Giustifica la sostituzione delle due SELECT."
+    }
+  ],
+  "reasoning": "Fatti: due SELECT * su VBAK e VBAP con quick fix ATC (priorità 2, C); i metodi restituiscono i tipi VBAK e VBAP, non rilasciati e non segnalati dall'ATC. Livello di partenza C.\n\nDalle fonti: I_SalesDocument e I_SalesDocumentItem sono RELEASED e coprono i campi chiave; ZCL_NOVA_SD_ORDER_READER (livello A, nessun finding) già legge I_SalesDocumentItem con lo stesso schema.\n\nConclusione: A raggiungibile; la difficoltà è l'interfaccia (SELECT * e tipi di tabella), non l'accesso. Senza chiamanti statici il cambio di tipo non rompe nulla di visibile, ma i chiamanti dinamici non sono verificati. Estimate: impegno e rischio bassi.",
+  "unverified": [
+    "Campi di VBAK e VBAP effettivamente usati dai chiamanti (la classe restituisce SELECT *)",
+    "Consolidamento delle posizioni con ZCL_NOVA_SD_ORDER_READER (stessa vista, 3 campi)",
+    "Chiamanti dinamici/esterni: non verificati.",
+    "Release esatta del Cloudification Repository (dataset senza release dichiarata); stato della nota 3627152: non letto."
+  ],
+  "sources": [
+    "ATC",
+    "CR",
+    "SOURCE",
+    "RELATIONS",
+    "ESTIMATE",
+    "RESEARCH"
+  ],
+  "solution": {
+    "code": {
+      "text": "- CLAS ZCL_NOVA_SD_ORDER_DAO (31 righe lette): tipo ty_items (tabella di VBAP) e due metodi, get_header (RETURNING vbak) e get_items (RETURNING ty_items).\n- Tabelle SAP: Letta: VBAK (SELECT SINGLE *) e VBAP (SELECT *, ORDER BY PRIMARY KEY). Nessuna scrittura.\n- Chiamate: Nessuna chiamata a funzioni o classi SAP.\n- Dipendenze: Nessuna dipendenza da altri oggetti Z. Modello da seguire nello stesso package: ZCL_NOVA_SD_ORDER_READER (livello A).\n- Chiamanti: Nessun chiamante statico (whereused.md).",
+      "lines": 31,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL VBAK",
+        "kind": "TABL",
+        "how": "SELECT SINGLE * (testata) e tipo di ritorno di get_header",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_SalesDocument / I_SalesOrder",
+        "source": "Stato di rilascio letto sul sistema S4H e Cloudification Repository, 12/12/2026",
+        "note": "quick fix ATC; il tipo di ritorno VBAK non è rilasciato"
+      },
+      {
+        "object": "TABL VBAP",
+        "kind": "TABL",
+        "how": "SELECT * ORDER BY PRIMARY KEY e tipo ty_items",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_SalesDocumentItem / I_SalesOrderItem",
+        "source": "Stato di rilascio letto sul sistema S4H e Cloudification Repository, 12/12/2026",
+        "note": "quick fix ATC; il tipo VBAP non è rilasciato"
+      }
+    ],
+    "replacements": [
+      {
+        "from": "SELECT SINGLE * FROM vbak WHERE vbeln = iv_vbeln",
+        "to": "SELECT SINGLE (elenco esplicito di campi) FROM I_SalesDocument WHERE SalesDocument = iv_vbeln, in una struttura propria",
+        "toKind": "CDS view rilasciata + tipo del cliente",
+        "releaseState": "RELEASED (C1)",
+        "source": "Cloudification Repository / DDLS, 12/12/2026",
+        "note": "SELECT * non è riproducibile: i campi richiesti dipendono dai chiamanti, non noti"
+      },
+      {
+        "from": "SELECT * FROM vbap WHERE vbeln = iv_vbeln ORDER BY PRIMARY KEY",
+        "to": "SELECT (elenco esplicito di campi) FROM I_SalesDocumentItem WHERE SalesDocument = iv_vbeln ORDER BY SalesDocument, SalesDocumentItem, in una tabella propria",
+        "toKind": "CDS view rilasciata + tipo del cliente",
+        "releaseState": "RELEASED (C1)",
+        "source": "Cloudification Repository / DDLS, 12/12/2026",
+        "note": "ZCL_NOVA_SD_ORDER_READER usa già questo schema per I_SalesDocumentItem"
+      },
+      {
+        "from": "RETURNING vbak / ty_items di vbap",
+        "to": "tipi propri del cliente con i soli campi necessari",
+        "toKind": "tipo del cliente",
+        "releaseState": "—",
+        "source": "estimate, unità ZCL_NOVA_SD_ORDER_DAO",
+        "note": "cambia l'interfaccia pubblica"
+      }
+    ],
+    "technique": [
+      "Sullo stack, livello A: SELECT con elenco esplicito di campi su I_SalesDocument e I_SalesDocumentItem (quick fix ATC su entrambe), seguendo ZCL_NOVA_SD_ORDER_READER.",
+      "I tipi di ritorno VBAK e VBAP vanno sostituiti da tipi propri: è l'unico cambio di interfaccia; nessun chiamante statico lo subisce."
+    ],
+    "fieldMap": [
+      {
+        "from": "VBAK-VBELN",
+        "to": "I_SalesDocument.SalesDocument",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-ERDAT",
+        "to": "…CreationDate",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-VKORG",
+        "to": "…SalesOrganization",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-KUNNR",
+        "to": "…SoldToParty",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-NETWR",
+        "to": "…TotalNetAmount",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAK-WAERK",
+        "to": "…TransactionCurrency",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAP-POSNR",
+        "to": "I_SalesDocumentItem.SalesDocumentItem",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAP-MATNR",
+        "to": "…Material",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAP-KWMENG / VRKME",
+        "to": "…OrderQuantity / OrderQuantityUnit",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAP-WERKS",
+        "to": "…Plant",
+        "note": "verificato"
+      },
+      {
+        "from": "VBAP-ABGRU",
+        "to": "…SalesDocumentRjcnReason",
+        "note": "verificato"
+      },
+      {
+        "from": "Altri campi di VBAK e VBAP (SELECT *)",
+        "to": "campi da fissare con i chiamanti",
+        "note": "gap: i campi richiesti non sono noti"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "count": 2,
+        "quickFix": "sì (entrambe)",
+        "solution": "SELECT con campi espliciti su I_SalesDocument e I_SalesDocumentItem; quick fix ATC applicabile"
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "CLAS ZCL_NOVA_SD_ORDER_DAO",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "19",
+        "quickFix": "applicabile",
+        "solution": "I_SalesDocument con campi espliciti"
+      },
+      {
+        "object": "CLAS ZCL_NOVA_SD_ORDER_DAO",
+        "check": "Usage of APIs",
+        "message": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+        "priority": 2,
+        "line": "25",
+        "quickFix": "applicabile",
+        "solution": "I_SalesDocumentItem con campi espliciti"
+      }
+    ],
+    "sap": [
+      {
+        "type": "NOTE",
+        "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
+        "releaseState": "",
+        "successor": "",
+        "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+        "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/)",
+        "releaseState": "",
+        "successor": "",
+        "says": "Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job.",
+        "why": "Dà la scala dei livelli usata per le opzioni A e B dell'unità.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "API Release State del sistema S4H, TABL VBAK",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_SalesDocument / I_SalesOrder",
+        "says": "API_STATE sistema S4H (C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT; C3=NOT_RELEASED), 12/12/2026. quick fix ATC; il tipo di ritorno VBAK non è rilasciato",
+        "why": "Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_ORDER_DAO: decide il livello di partenza e la sostituzione.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "API Release State del sistema S4H, TABL VBAP",
+        "releaseState": "NOT_RELEASED",
+        "successor": "I_SalesDocumentItem / I_SalesOrderItem",
+        "says": "API_STATE sistema S4H (C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENTITEM), 12/12/2026. quick fix ATC; il tipo VBAP non è rilasciato",
+        "why": "Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_ORDER_DAO: decide il livello di partenza e la sostituzione.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository, VBAK → I_SALESDOCUMENT, VBAP → I_SALESDOCUMENTITEM",
+        "releaseState": "VBAK e VBAP NOT_RELEASED; I_SALESDOCUMENT e I_SALESDOCUMENTITEM RELEASED (C1)",
+        "successor": "I_SalesDocument, I_SalesDocumentItem",
+        "says": "API_STATE indica le due viste come successori; i DDLS letti espongono i campi usati dal codice (fieldmaps.md).",
+        "why": "Giustifica la sostituzione delle due SELECT.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Sullo stack, livello A: viste e API rilasciate",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "I_SalesDocument e I_SalesDocumentItem C1=RELEASED; ZCL_NOVA_SD_ORDER_READER è già A con lo stesso schema (ATC senza finding)"
+          },
+          "EFFORT": {
+            "score": 4,
+            "source": "due SELECT con quick fix ATC, più la ridefinizione dei tipi di ritorno (estimate: impegno basso)"
+          },
+          "RISK": {
+            "score": 3,
+            "source": "i chiamanti (non visibili) dipendono da VBAK/VBAP interi: chiamanti dinamici non verificati"
+          },
+          "BUSINESS": {
+            "score": 4,
+            "source": "nessun chiamante statico"
+          },
+          "DEPENDENCIES": {
+            "score": 3,
+            "source": "D-ABAP-CLOUD-TARGET (decisions.json, OPEN): package di destinazione e language version non ancora scelti"
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "viste con contratto rilasciato"
+          },
+          "COST": {
+            "score": 4,
+            "source": "ipotesi: impegno basso"
+          }
+        },
+        "why": "Viste rilasciate con campi espliciti e tipi propri, sul modello di ZCL_NOVA_SD_ORDER_READER."
+      },
+      {
+        "option": "Side-by-side su SAP BTP (ABAP environment o CAP su Cloud Foundry/Kyma)",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "ipotesi: il codice nuovo nascerebbe su BTP con API rilasciate, ma l'accesso ai dati d'ordine di ZCL_NOVA_SD_ORDER_DAO resterebbe appoggiato a dati locali S/4"
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "ipotesi: richiede un progetto BTP, una destinazione verso S4H e servizi rilasciati che in questa simulazione non esistono (estimate, riga side-by-side)"
+          },
+          "RISK": {
+            "score": 2,
+            "source": "ipotesi: latenza e consistenza fra due sistemi per un accesso che oggi è locale"
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "ipotesi: nessun requisito indipendente (utenti non SAP, ciclo di rilascio autonomo) letto per ZCL_NOVA_SD_ORDER_DAO"
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "ipotesi: destinazione verso S4H, sottoscrizione BTP e API rilasciate da verificare (non lette)"
+          },
+          "SUSTAINABILITY": {
+            "score": 3,
+            "source": "ipotesi: dipende dal ciclo di rilascio delle API usate"
+          },
+          "COST": {
+            "score": 1,
+            "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
+          }
+        },
+        "why": "Non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack)."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard (STANDARD_FIRST)",
+        "why": "Nessuna funzione standard SAP verificata che copra l'accesso ai dati di testata e posizioni d'ordine: il ricercatore non ha confermato nessuna app per il DAO d'ordine ZCL_NOVA_SD_ORDER_DAO (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZCL_NOVA_SD_ORDER_DAO va al decommissioning."
+      },
+      {
+        "option": "Key User extensibility (KEY_USER_LEVEL_A)",
+        "why": "Non applicabile a ZCL_NOVA_SD_ORDER_DAO: non è un'estensione di campo, UI o form di un'app standard ma logica dati; nessun punto di estensione Key User letto."
+      },
+      {
+        "option": "Ibrido (HYBRID)",
+        "why": "Nessuna divisione di responsabilità fra una parte transazionale sullo stack e una side-by-side: ZCL_NOVA_SD_ORDER_DAO è una sola logica sui dati locali (VBAK e VBAP)."
+      },
+      {
+        "option": "Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL)",
+        "why": "Non serve: per VBAK e VBAP esiste un successore rilasciato (I_SalesDocument e I_SalesDocumentItem), quindi nessun wrapper intorno a un'API non rilasciata."
+      },
+      {
+        "option": "Livello B (B_KEEP_PRIVATE)",
+        "why": "Non raggiungibile con la lettura diretta di VBAK e VBAP: l'ATC la classifica C (priorità 2) e non esiste un'API classica che la sostituisca; B non è un ripiego per questa unità, e A è raggiungibile con I_SalesDocument e I_SalesDocumentItem."
+      },
+      {
+        "option": "Ritiro (ANY_TO_REMOVED)",
+        "why": "Nessun segnale di non uso letto per ZCL_NOVA_SD_ORDER_DAO: l'assenza di chiamanti statici è normale per questo perimetro (il driver del pilota esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (usage.md). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio."
+      }
+    ],
+    "decision": "D-ABAP-CLOUD-TARGET: l'unità entra in wave dopo la scelta del package ABAP Cloud di destinazione e della language version.",
+    "gaps": [
+      {
+        "what": "Campi di VBAK e VBAP effettivamente usati dai chiamanti (la classe restituisce SELECT *)",
+        "handling": "Censire i chiamanti dinamici (SCMON/SUSG, non attivi) e fissare con loro i campi dei nuovi tipi prima della riscrittura"
+      },
+      {
+        "what": "Consolidamento delle posizioni con ZCL_NOVA_SD_ORDER_READER (stessa vista, 3 campi)",
+        "handling": "Valutare dopo il censimento dei chiamanti: READER espone solo SalesDocument, SalesDocumentItem e Material"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Stato di rilascio degli oggetti usati",
+        "ref": "API Release State del sistema S4H e Cloudification Repository (dataset SAP/abap-atc-cr-cv-s4hc)",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "NOTE",
+        "title": "Nota SAP 3627152",
+        "ref": "Nota SAP 3627152 e blog SAP Community ba-p/14186130",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "DSAG ABAP Guide, Clean Core",
+        "ref": "marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/",
+        "date": "2026-12-12"
+      }
+    ],
+    "verified": [
+      "Sorgente letto dalla copia locale (31 righe)",
+      "ATC Z_CLEAN_CORE del 12/12/2026 sull'oggetto",
+      "Stato di rilascio degli oggetti usati (API Release State del sistema S4H)",
+      "Where-used statico: nessun chiamante",
+      "Campi delle viste candidate letti nei DDLS (dove indicato verificato)"
+    ],
+    "notVerified": [
+      {
+        "what": "Campi di VBAK e VBAP effettivamente usati dai chiamanti (la classe restituisce SELECT *)",
+        "how": "Censire i chiamanti dinamici (SCMON/SUSG, non attivi) e fissare con loro i campi dei nuovi tipi prima della riscrittura"
+      },
+      {
+        "what": "Consolidamento delle posizioni con ZCL_NOVA_SD_ORDER_READER (stessa vista, 3 campi)",
+        "how": "Valutare dopo il censimento dei chiamanti: READER espone solo SalesDocument, SalesDocumentItem e Material"
+      },
+      {
+        "what": "Chiamanti dinamici/esterni: non verificati.",
+        "how": "SCMON/SUSG attivi per un periodo, oppure log di esecuzione dei job e delle chiamate"
+      },
+      {
+        "what": "Release esatta del Cloudification Repository (dataset senza release dichiarata); stato della nota 3627152: non letto.",
+        "how": "Confronto con il Cloudification Repository della release S4CORE 109 / SAP_BASIS 816 e stato della nota 3627152 con SNOTE"
+      }
+    ]
+  }
+}
