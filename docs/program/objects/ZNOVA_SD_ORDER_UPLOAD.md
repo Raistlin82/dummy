@@ -166,7 +166,7 @@ Per ZNOVA_SD_ORDER_UPLOAD il ricercatore non ha confermato alcuna app o funzione
 
 **D-WRITE-API** (scrittura con EML su business object rilasciato o API classica), **D-CLASSIC-REPORT-UI** (qui solo per la schermata di upload; GUI_UPLOAD da riprogettare) e **D-ABAP-CLOUD-TARGET**. L'unità aspetta queste scelte comuni: entra nelle wave dopo di esse, non è un caso singolo.
 
-Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Lunghezza del numero materiale e chiave a 30 caratteri»; va in una wave dopo di esse.
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Come si sostituiscono le scritture dirette sui dati SAP», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Lunghezza del numero materiale e della chiave documento»; va in una wave dopo di esse.
 
 ## Dubbi
 

@@ -16,7 +16,7 @@
   "toBe": {
     "where": "Sullo stack, con la vista rilasciata I_Product e una nuova uscita del file.",
     "how": "La SELECT passa a I_Product; la lista WRITE diventa una uscita nuova; il formato a record fissi si rivede per il materiale di quaranta caratteri.",
-    "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud e dopo l'accordo con i destinatari del file. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Lunghezza del numero materiale e chiave a 30 caratteri» e va in una wave dopo di esse.",
+    "when": "Wave dopo le decisioni comuni sull'interfaccia dei report e sul package ABAP Cloud e dopo l'accordo con i destinatari del file. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Lunghezza del numero materiale e della chiave documento» e va in una wave dopo di esse.",
     "priority": "media",
     "prerequisites": [
       "Accordo con i destinatari del file sul formato",
@@ -118,11 +118,11 @@
   ],
   "recommendation": {
     "kind": "ON_STACK",
-    "why": "I_Product copre i campi letti da MARA e la cache è già a livello A: ZNOVA_SD_PRICE_LIST arriva al livello A sullo stack una volta rivista l'uscita e concordato il formato. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Lunghezza del numero materiale e chiave a 30 caratteri» e va in una wave dopo di esse."
+    "why": "I_Product copre i campi letti da MARA e la cache è già a livello A: ZNOVA_SD_PRICE_LIST arriva al livello A sullo stack una volta rivista l'uscita e concordato il formato. Attende le decisioni comuni «Dove si riscrive il codice che arriva al livello A», «Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)», «Lunghezza del numero materiale e della chiave documento» e va in una wave dopo di esse."
   },
   "firstVsSecond": "Il livello B perderebbe: sostituisce solo la SELECT e lascia la lista WRITE fuori da ABAP Cloud, mentre I_Product permette già il livello A; il side-by-side su SAP BTP aggiungerebbe una piattaforma per un file prodotto da una cache locale.",
   "reversal": "Se chi importa il file non può accettare un formato diverso o se non è chiaro chi lo usa, il livello B è il ripiego; se risulta che nessuno importa più il file (verificato dal decommissioning), il report e la tabella vanno ritirati.",
-  "reasoning": "MARA ha una vista rilasciata con campi verificati e la cache è già a livello A, quindi il livello A è raggiungibile sullo stack; restano da concordare formato e destinatari. Revisione dopo il confronto con l'architetto (12/12/2026): confermato il livello A sullo stack: la mappa di MARA su I_Product è verificata e ZNOVA_PRCACHE è già a livello A. Fatto letto sul sistema: il dominio MATNR è CHAR 40 con exit MATN1; il campo MATNR18 della cache tronca i numeri più lunghi e il record a formato fisso va concordato con i destinatari («Lunghezza del numero materiale e chiave a 30 caratteri»); allargare la chiave della cache converte la tabella sul database.",
+  "reasoning": "MARA ha una vista rilasciata con campi verificati e la cache è già a livello A, quindi il livello A è raggiungibile sullo stack; restano da concordare formato e destinatari. Revisione dopo il confronto con l'architetto (12/12/2026): confermato il livello A sullo stack: la mappa di MARA su I_Product è verificata e ZNOVA_PRCACHE è già a livello A. Fatto letto sul sistema: il dominio MATNR è CHAR 40 con exit MATN1; il campo MATNR18 della cache tronca i numeri più lunghi e il record a formato fisso va concordato con i destinatari («Lunghezza del numero materiale e della chiave documento»); allargare la chiave della cache converte la tabella sul database.",
   "sap": [
     {
       "type": "CR",

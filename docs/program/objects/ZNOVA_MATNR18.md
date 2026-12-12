@@ -160,7 +160,7 @@ Contro:
 
 Nessuna decisione comune di refactoring: l'unità è mantenimento a livello A. Il tema MATNR 40 caratteri tocca altre unità (ZNOVA_SD_PRICE_LIST, ZNOVA_MM_UTIL, ZCL_NOVA_MM_MATERIAL, ZNOVA_OB_UNUSED_RFC) ma non è in decisions.json: è un punto da portare all'architetto A-02 (CC_POTENTIAL_REVIEW).
 
-Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Lunghezza del numero materiale e chiave a 30 caratteri»; va in una wave dopo di esse.
+Collegamento alle decisioni comuni: questa unità attende «Dove si riscrive il codice che arriva al livello A», «Lunghezza del numero materiale e della chiave documento»; va in una wave dopo di esse.
 
 ## Dubbi
 

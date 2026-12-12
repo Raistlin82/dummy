@@ -408,8 +408,8 @@
   },
   {
     "id": "D-MATNR-40",
-    "title": "Lunghezza del numero materiale e chiave a 30 caratteri",
-    "question": "In S/4HANA 2025 il numero materiale può avere 40 caratteri. Il tipo del cliente a 18 caratteri e la chiave documento a 30 (4 di stabilimento più 18 di materiale) non reggono 40 caratteri. Quale lunghezza e quale formato di chiave si adottano, e quale accordo serve con chi consuma la chiave (il vecchio sistema di magazzino)?",
+    "title": "Lunghezza del numero materiale e della chiave documento",
+    "question": "In S/4HANA 2025 il numero materiale può essere di 40 caratteri. Il tipo del cliente da 18 caratteri e la chiave documento da 30 caratteri (4 di stabilimento più 18 di materiale) non reggono i 40 caratteri. Quale lunghezza e quale formato di chiave si adottano, e quale accordo serve con chi consuma la chiave (il vecchio sistema di magazzino)?",
     "units": [
       "ZNOVA_MATNR18",
       "ZNOVA_SD_PRICE_LIST",
@@ -425,18 +425,18 @@
     "options": [
       {
         "id": "WIDEN_TO_40",
-        "label": "Allargare i tipi del cliente a 40 caratteri, con conversione della tabella di cache (impatto sul database)."
+        "label": "Allargare i tipi del cliente fino a 40 caratteri, con conversione della tabella di cache (impatto sul database)."
       },
       {
         "id": "KEEP_18_WITH_GUARD",
-        "label": "Restare a 18 caratteri solo se la lunghezza in uso è al massimo 18, con un controllo che rifiuta i numeri più lunghi invece di troncarli."
+        "label": "Restare sui 18 caratteri solo se la lunghezza in uso è al massimo 18, con un controllo che rifiuta i numeri più lunghi invece di troncarli."
       },
       {
         "id": "WMS_KEY_NEW_FORMAT",
         "label": "Nuovo formato della chiave per il magazzino, concordato con il suo proprietario."
       }
     ],
-    "recommendation": "Leggere prima la lunghezza del materiale in uso. Poi allargare a 40 i tipi interni e concordare con il proprietario del magazzino il nuovo formato della chiave; restare a 18 solo come ripiego temporaneo. La scelta non cambia il livello Clean Core delle unità.",
+    "recommendation": "Leggere prima la lunghezza del materiale in uso. Poi allargare i tipi interni alla lunghezza di 40 caratteri e concordare con il proprietario del magazzino il nuovo formato della chiave; restare sui 18 caratteri solo come ripiego temporaneo. La scelta non cambia il livello Clean Core delle unità.",
     "decider": "Proprietario dei dati anagrafici di Acquisti e Magazzino, proprietario del vecchio magazzino, Basis e architetto Clean Core",
     "waveRule": "ZNOVA_MATNR18 e le unità che usano i tipi a 18 (ZNOVA_MM_UTIL, ZCL_NOVA_MM_MATERIAL, ZNOVA_SD_PRICE_LIST, ZNOVA_MM_MATERIAL_LABELS, upload) entrano in wave dopo questa decisione; ZNOVA_OB_* restano al decommissioning.",
     "internal": {

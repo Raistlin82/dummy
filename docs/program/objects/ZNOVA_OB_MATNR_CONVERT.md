@@ -139,7 +139,7 @@ _Nessuna funzione standard identificata: non punteggiata._
 
 D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ricerca.
 
-Collegamento alle decisioni comuni: questa unità attende «Ritiro del codice obsoleto e dei correttivi una tantum», «Lunghezza del numero materiale e chiave a 30 caratteri»; passa dal programma di decommissioning.
+Collegamento alle decisioni comuni: questa unità attende «Ritiro del codice obsoleto e dei correttivi una tantum», «Lunghezza del numero materiale e della chiave documento»; passa dal programma di decommissioning.
 
 ## Dubbi
 

@@ -3,7 +3,7 @@
  "release": "S/4HANA 2025 (SAP_BASIS 816, S4CORE 109)",
  "units": 54,
  "confidence": "media",
- "summary": "Analisi Clean Core del perimetro ZNOVA: 54 unità logiche e 80 oggetti; 42 unità possono arrivare al livello A (o B per ZNOVA_USAGE_JOB) con wave automatiche, 2 sono casi singoli e 10 sono candidate al ritiro. L'impegno è di 96,65–196,55 giorni persona (43.492,5–88.447,5 EUR a 450 EUR/pd), confidenza media; restano aperte 8 decisioni comuni e la verifica di abap2UI5 da parte di Basis.",
+ "summary": "Analisi Clean Core del perimetro ZNOVA: 54 unità logiche e 80 oggetti; 39 unità possono arrivare al livello A e 3 al livello B (ZNOVA_USAGE_JOB, ZNOVA_MM_MASS_CHANGE, ZNOVA_MM_PO_UPLOAD; per le ultime due il livello A resta l'alternativa) con wave automatiche, 2 sono casi singoli e 10 sono candidate al ritiro. L'impegno è di 96,65–196,55 giorni persona (43.492,5–88.447,5 EUR a 450 EUR/pd), confidenza media; restano aperte 8 decisioni comuni e la verifica di abap2UI5 da parte di Basis.",
  "objects": [
   {
    "type": "CLAS",
@@ -586,15 +586,15 @@
    "name": "ZNOVA_MM_MASS_CHANGE",
    "package": "ZNOVA_MM",
    "levelNow": "B",
-   "levelReachable": "A",
+   "levelReachable": "B",
    "unit": "ZNOVA_MM_MASS_CHANGE",
    "effortLowPd": 3,
    "effortHighPd": 5.5,
    "review": "CONFIRMED",
-   "route": "ON_STACK_LEVEL_A",
-   "evidence": "Revisione A-02: CONFIRMED — Il batch input MM02 cambia MARA-MATKL: la BDEF R_ProductTP (base di I_ProductTP_2, C1 RELEASED) non ha ProductGroup fra i readonly (review/BDEF-R_PRODUCTTP.txt r.70-80) e l'update è esposto: scrittura rilasciata al livello A, nessun campo manca. Rischio alto dichiarato (dato anagrafico, validazioni validateAll al salvataggio).",
-   "firstOption": "Sullo stack, livello A",
-   "firstOptionCode": "ON_STACK_A",
+   "route": "MECHANICAL_REMEDIATION",
+   "evidence": "Revisione A-02: CONFIRMED — Il batch input MM02 cambia MARA-MATKL: la BDEF R_ProductTP (base di I_ProductTP_2, C1 RELEASED) non ha ProductGroup fra i readonly (review/BDEF-R_PRODUCTTP.txt r.70-80) e l'update è esposto: scrittura rilasciata al livello A, nessun campo manca. Rischio alto dichiarato (dato anagrafico, validazioni validateAll al salvataggio). Potenziale allineato alla graduatoria delle opzioni (livello B primo per i punteggi del metodo; il livello A resta raggiungibile ed è registrato come alternativa).",
+   "firstOption": "Sullo stack, livello B",
+   "firstOptionCode": "ON_STACK_B",
    "decision": "Package ABAP Cloud di destinazione e language version; Strategia per le scritture dirette sui dati SAP; Strada dei report classici (WRITE, ALV, dynpro, upload)"
   },
   {
@@ -602,15 +602,15 @@
    "name": "ZNOVA_MM_MASS_CHANGE_TOP",
    "package": "ZNOVA_MM",
    "levelNow": "B",
-   "levelReachable": "A",
+   "levelReachable": "B",
    "unit": "ZNOVA_MM_MASS_CHANGE",
    "effortLowPd": 0,
    "effortHighPd": 0,
    "review": "CONFIRMED",
-   "route": "ON_STACK_LEVEL_A",
-   "evidence": "Revisione A-02: CONFIRMED — Il batch input MM02 cambia MARA-MATKL: la BDEF R_ProductTP (base di I_ProductTP_2, C1 RELEASED) non ha ProductGroup fra i readonly (review/BDEF-R_PRODUCTTP.txt r.70-80) e l'update è esposto: scrittura rilasciata al livello A, nessun campo manca. Rischio alto dichiarato (dato anagrafico, validazioni validateAll al salvataggio).",
-   "firstOption": "Sullo stack, livello A",
-   "firstOptionCode": "ON_STACK_A",
+   "route": "MECHANICAL_REMEDIATION",
+   "evidence": "Revisione A-02: CONFIRMED — Il batch input MM02 cambia MARA-MATKL: la BDEF R_ProductTP (base di I_ProductTP_2, C1 RELEASED) non ha ProductGroup fra i readonly (review/BDEF-R_PRODUCTTP.txt r.70-80) e l'update è esposto: scrittura rilasciata al livello A, nessun campo manca. Rischio alto dichiarato (dato anagrafico, validazioni validateAll al salvataggio). Potenziale allineato alla graduatoria delle opzioni (livello B primo per i punteggi del metodo; il livello A resta raggiungibile ed è registrato come alternativa).",
+   "firstOption": "Sullo stack, livello B",
+   "firstOptionCode": "ON_STACK_B",
    "decision": "Package ABAP Cloud di destinazione e language version; Strategia per le scritture dirette sui dati SAP; Strada dei report classici (WRITE, ALV, dynpro, upload)"
   },
   {
@@ -650,15 +650,15 @@
    "name": "ZNOVA_MM_PO_UPLOAD",
    "package": "ZNOVA_MM",
    "levelNow": "B",
-   "levelReachable": "A",
+   "levelReachable": "B",
    "unit": "ZNOVA_MM_PO_UPLOAD",
    "effortLowPd": 3.75,
    "effortHighPd": 7.5,
    "review": "TO_CONFIRM",
-   "route": "ON_STACK_LEVEL_A",
-   "evidence": "Revisione A-02: TO_CONFIRM — BAPI_PO_CHANGE → I_PurchaseOrderTP_2 (C1 RELEASED): ScheduleLineDeliveryDate (eindt) è modificabile, chiavi PurchaseOrder/PurchaseOrderItem/ScheduleLine, mapping sulle stesse strutture BAPIMEPOSCHEDULE/X (review/BDEF-R_PURCHASEORDERTP.txt r.625-672). Da verificare: Vuoto reale: TESTRUN senza parametro nel BO (simulazione = MODIFY senza COMMIT + ROLLBACK ENTITIES, da provare a runtime); GUI_UPLOAD senza successore (file da abap2UI5). Impegno 0,25-0,5 pd.",
-   "firstOption": "Sullo stack, livello A",
-   "firstOptionCode": "ON_STACK_A",
+   "route": "MECHANICAL_REMEDIATION",
+   "evidence": "Revisione A-02: TO_CONFIRM — BAPI_PO_CHANGE → I_PurchaseOrderTP_2 (C1 RELEASED): ScheduleLineDeliveryDate (eindt) è modificabile, chiavi PurchaseOrder/PurchaseOrderItem/ScheduleLine, mapping sulle stesse strutture BAPIMEPOSCHEDULE/X (review/BDEF-R_PURCHASEORDERTP.txt r.625-672). Da verificare: Vuoto reale: TESTRUN senza parametro nel BO (simulazione = MODIFY senza COMMIT + ROLLBACK ENTITIES, da provare a runtime); GUI_UPLOAD senza successore (file da abap2UI5). Impegno 0,25-0,5 pd. Potenziale allineato alla graduatoria delle opzioni (livello B primo per i punteggi del metodo; il livello A resta raggiungibile ed è registrato come alternativa).",
+   "firstOption": "Sullo stack, livello B",
+   "firstOptionCode": "ON_STACK_B",
    "decision": "Package ABAP Cloud di destinazione e language version; Strategia per le scritture dirette sui dati SAP; Strada dei report classici (WRITE, ALV, dynpro, upload); Lunghezza del numero materiale (MATNR 40) e chiave ZNOVA_DOC_KEY a 30 caratteri"
   },
   {
@@ -1286,7 +1286,7 @@
    "decision": "Trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum; Interfacce RFC verso terzi; Lunghezza del numero materiale (MATNR 40) e chiave ZNOVA_DOC_KEY a 30 caratteri"
   }
  ],
- "roadmap": "Ordine proposto dei programmi che seguono (impegno in giorni persona, 450 EUR/pd; il tempo di calendario per wave non è impostato, quindi resta in giorni persona e in round di wave):\n0) Decisioni comuni da prendere prima delle wave (tutte aperte): D-ABAP-CLOUD-TARGET (package ABAP Cloud di destinazione e language version, 42 unità), D-WRITE-API (9 unità), D-CLASSIC-REPORT-UI (22 unità), D-KNKK-CREDIT (2), D-RFC-INTERFACES (2), D-NOVA-TOOLS (3), D-MATNR-40 (9), D-OBSOLETE-DECOM (10).\n1) Attività preliminare per Basis, una tantum per sistema: verifica e configurazione di abap2UI5 (versione/ramo, compatibilità con SAP_BASIS 816, import da CTS, servizio ICF, autorizzazioni, trasporto): 2–5 pd per sistema, ipotesi, fuori dai totali.\n2) Refactoring Clean Core dalle wave automatiche («Apri il refactoring da questa analisi», stesso perimetro): 42 unità, 63 oggetti, 91,4–186,05 pd (A_RETAIN 4 unità 1,8–5,7 pd; ON_STACK_LEVEL_A 37 unità 88,6–177,85 pd; MECHANICAL_REMEDIATION 1 unità 1–2,5 pd); 63 oggetti stanno in 1 wave (limite 150 oggetti), 1 round; le dipendenze dalle decisioni aperte possono dividerle.\n3) Casi singoli (ANY_TO_RESEARCH): ZNOVA_SD_BILLING_RUN e Z_CLEAN_CORE, 3 oggetti, 5,25–10,5 pd, una persona che decide o ricerca prima del piano.\n4) Decommissioning dei 10 candidati al ritiro («Crea decommissioning»): 14 oggetti, refactoring 0 pd; la verifica d'uso (SCMON/SUSG non letti) e il ritiro appartengono al programma di decommissioning.\nTotale refactoring: 96,65–196,55 pd (43.492,5–88.447,5 EUR), confidenza complessiva media (unità: 10 alta, 30 media, 14 bassa).",
+ "roadmap": "Ordine proposto dei programmi che seguono (impegno in giorni persona, 450 EUR/pd; il tempo di calendario per wave non è impostato, quindi resta in giorni persona e in round di wave):\n0) Decisioni comuni da prendere prima delle wave (tutte aperte): D-ABAP-CLOUD-TARGET (package ABAP Cloud di destinazione e language version, 42 unità), D-WRITE-API (9 unità), D-CLASSIC-REPORT-UI (22 unità), D-KNKK-CREDIT (2), D-RFC-INTERFACES (2), D-NOVA-TOOLS (3), D-MATNR-40 (9), D-OBSOLETE-DECOM (10).\n1) Attività preliminare per Basis, una tantum per sistema: verifica e configurazione di abap2UI5 (versione/ramo, compatibilità con SAP_BASIS 816, import da CTS, servizio ICF, autorizzazioni, trasporto): 2–5 pd per sistema, ipotesi, fuori dai totali.\n2) Refactoring Clean Core dalle wave automatiche («Apri il refactoring da questa analisi», stesso perimetro): 42 unità, 63 oggetti, 91,4–186,05 pd (A_RETAIN 4 unità 1,8–5,7 pd; ON_STACK_LEVEL_A 35 unità 81,85–164,85 pd; MECHANICAL_REMEDIATION 3 unità 7,75–15,5 pd); 63 oggetti stanno in 1 wave (limite 150 oggetti), 1 round; le dipendenze dalle decisioni aperte possono dividerle.\n3) Casi singoli (ANY_TO_RESEARCH): ZNOVA_SD_BILLING_RUN e Z_CLEAN_CORE, 3 oggetti, 5,25–10,5 pd, una persona che decide o ricerca prima del piano.\n4) Decommissioning dei 10 candidati al ritiro («Crea decommissioning»): 14 oggetti, refactoring 0 pd; la verifica d'uso (SCMON/SUSG non letti) e il ritiro appartengono al programma di decommissioning.\nTotale refactoring: 96,65–196,55 pd (43.492,5–88.447,5 EUR), confidenza complessiva media (unità: 10 alta, 30 media, 14 bassa).",
  "assumptions": [
   {
    "step": "CC_PERIMETER",
