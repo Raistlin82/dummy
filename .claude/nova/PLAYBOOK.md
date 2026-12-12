@@ -32,7 +32,7 @@ Existing development: ZNOVA*
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 3/13 steps closed. Next: CC_ATC_EXTRACT · Finding ATC del perimetro estratti da WOLF (action, delegated to A-10). Run: node .claude/nova/install.mjs next
+Playbook: 4/13 steps closed. Next: CR_DISCOVER · Discover su tutto il perimetro (action, skill sap-erp-clean-core-refactor, challenge required, delegated to A-04). Run: node .claude/nova/install.mjs next
 
 ## A · Fondamenta
 
@@ -41,7 +41,7 @@ Playbook: 3/13 steps closed. Next: CC_ATC_EXTRACT · Finding ATC del perimetro e
 ## B · Analisi e disegno
 
 - [x] **CC_PERIMETER** · Perimetro del programma · _action_ · `setup-abap-mirror` · delegated to A-04 — done 2026-12-12 in 17 min
-- [ ] **CC_ATC_EXTRACT** · Finding ATC del perimetro estratti da WOLF · _action_ · NOVA toolkit · delegated to A-10
+- [x] **CC_ATC_EXTRACT** · Finding ATC del perimetro estratti da WOLF · _action_ · NOVA toolkit · delegated to A-10 — done 2026-12-12 in 20 min: 0 of 80 objects checked with the variant Z_CLEAN_CORE: 0 findings, 22 objects without an outcome; 54 already checked by this analysis before a stop
 - [ ] **CR_DISCOVER** · Discover su tutto il perimetro · _action_ · `sap-erp-clean-core-refactor` · delegated to A-04 · challenge required
 - [ ] **CR_ESTIMATE** · Stima di tutto il perimetro · _action_ · `sap-erp-clean-core-refactor` · delegated to A-13
 - [ ] **CC_POTENTIAL_REVIEW** · Revisione dell'architetto del livello raggiungibile · _action_ · `sap-erp-clean-core-refactor` · delegated to A-02
