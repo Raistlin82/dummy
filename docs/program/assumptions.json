@@ -373,5 +373,35 @@
     "step": "CC_POTENTIAL_REVIEW",
     "kind": "ASSUMPTION",
     "text": "Correzioni finali dopo l'aggiornamento delle schede: confidenza per unità ripresa dal campo confidence delle schede (alta 10, media 30, bassa 14), non ricalcolata da A-02; impegni e totali riletti dalle 54 schede (96,65–196,55 pd); evidence del registro riscritta per tutti gli 80 oggetti in coerenza con route e targetStatus dopo la revisione (testo «to_confirm … ipotesi» rimosso dove l'unità è confermata)."
+  },
+  {
+    "step": "CC_OBJECT_CARDS",
+    "kind": "ASSUMPTION",
+    "text": "Il configuratore non è raggiungibile da questo ambiente: i rilievi ATC dell'analisi (docs/program/atc-findings.json) sono derivati dai dati ATC già letti sul sistema con la variante Z_CLEAN_CORE, e contano solo i rilievi Clean Core (89). Il sapObject di ogni rilievo è ricavato dal codice letto."
+  },
+  {
+    "step": "CC_OBJECT_CARDS",
+    "kind": "ASSUMPTION",
+    "text": "Le soluzioni dei gruppi di rilievi ATC (atc-solutions.json) usano gli stati di rilascio e i successori già letti nelle schede; i punti non letti (per esempio i campi modificabili di I_BillingDocumentTP) restano indicati come non verificati nelle schede."
+  },
+  {
+    "step": "CC_OBJECT_CARDS",
+    "kind": "ASSUMPTION",
+    "text": "Le schede delle 54 unità erano già complete dai passi precedenti: in questo passo sono state controllate (testo senza gergo e senza numeri scritti a mano, punteggi con evidenza, rilievi ATC uno per uno) e non sono state riscritte. Il controllo automatico delle schede non è eseguibile da questo agente: i controlli sono stati rifatti a mano con le stesse regole."
+  },
+  {
+    "step": "CC_OBJECT_CARDS",
+    "kind": "ASSUMPTION",
+    "text": "I nomi funzionali delle aree (areas.json) sono dedotti dal contenuto dei package: ZNOVA contiene il registro delle esecuzioni e i tipi condivisi, ZNOVA_CLEAN il controllo di qualità Clean Core."
+  },
+  {
+    "step": "CC_OBJECT_CARDS",
+    "kind": "ASSUMPTION",
+    "text": "Le decisioni comuni sono state riscritte per il cliente (domanda, opzioni, raccomandazione, chi decide) senza cambiare id, unità e stato; le note tecniche e le evidenze sono nel campo «internal»."
+  },
+  {
+    "step": "CC_OBJECT_CARDS",
+    "kind": "NOT_CHECKED",
+    "text": "Non è stato possibile eseguire program-docs.mjs client --check né il commit: l'agente non ha accesso alla shell per questi comandi. Va eseguito dal Lead."
   }
 ]

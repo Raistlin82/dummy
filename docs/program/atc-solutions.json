@@ -1,0 +1,690 @@
+{
+ "groups": [
+  {
+   "id": "UPDATE_STANDARD_TABLE",
+   "title": "Scrittura diretta su tabelle standard SAP",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "Updating DDIC database tables",
+    "sapObjects": [
+     "TABL BKPF",
+     "TABL MSEG",
+     "TABL VBRK",
+     "TABL KONV"
+    ]
+   },
+   "pattern": "L'UPDATE sulla tabella SAP si toglie: la modifica passa dall'oggetto business rilasciato con EML (MODIFY ENTITIES e COMMIT ENTITIES), con gestione di failed e reported. Dove il campo non è modificabile dall'oggetto rilasciato, il valore va impostato alla creazione del documento con un punto di estensione rilasciato; il caso è riportato come non verificato nella scheda.",
+   "quickfix": "Nessun quick fix SAP: è una riscrittura.",
+   "successor": "I_JournalEntryTP (BKPF), I_MaterialDocumentTP (MSEG), I_SalesOrderItemPrcgElmntTP (KONV); per VBRK nessun successore di scrittura verificato",
+   "effortPd": [
+    1,
+    3
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, BKPF, MSEG, VBRK, KONV",
+     "says": "Le tabelle non sono rilasciate e la scrittura diretta non è ammessa.",
+     "why": "Il livello D si supera solo con una scrittura rilasciata."
+    },
+    {
+     "type": "CR",
+     "ref": "API Hub: I_JournalEntryTP, I_MaterialDocumentTP, I_SalesOrderTP",
+     "says": "Business object rilasciati con operazioni di modifica.",
+     "why": "Sono i successori in scrittura per i livelli A."
+    }
+   ]
+  },
+  {
+   "id": "SALES_DOC_READ",
+   "title": "Lettura di testate, posizioni e stati dei documenti di vendita",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "Reading from DDIC database tables",
+    "sapObjects": [
+     "TABL VBAK",
+     "TABL VBAP",
+     "TABL VBUK",
+     "TABL VBUP"
+    ]
+   },
+   "pattern": "La SELECT su VBAK, VBAP, VBUK o VBUP diventa una SELECT sulla vista rilasciata del documento di vendita; gli stati di testata e di posizione si leggono dalle viste del documento (OverallSDProcessStatus, OverallDeliveryStatus, SDProcessStatus) e i join tra tabelle diventano associazioni o join tra viste.",
+   "quickfix": "Il quick fix SAP sostituisce la tabella con la vista dove il successore è indicato; i campi non coperti si controllano a mano.",
+   "successor": "I_SalesDocument, I_SalesDocumentItem (anche I_SalesOrder, I_SalesOrderItem)",
+   "effortPd": [
+    0.25,
+    0.75
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, VBAK e VBAP",
+     "says": "VBAK e VBAP non sono rilasciate; successori I_SalesDocument e I_SalesDocumentItem rilasciati.",
+     "why": "Le viste hanno contratto stabile."
+    },
+    {
+     "type": "CR",
+     "ref": "Simplification Item «SD Simplified Data Models»",
+     "says": "VBUK e VBUP non esistono più come tabelle di stato: gli stati sono nei documenti.",
+     "why": "Spiega perché per VBUK e VBUP non c'è un successore con lo stesso nome."
+    }
+   ]
+  },
+  {
+   "id": "SD_PRICING_READ",
+   "title": "Lettura delle condizioni di prezzo del documento (KONV, KONP, A004)",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "Reading from DDIC database tables",
+    "sapObjects": [
+     "TABL KONV",
+     "TABL KONP",
+     "TABL A004"
+    ]
+   },
+   "pattern": "La lettura di KONV passa alle viste PricingElement rilasciate del documento, con la mappa dei campi (KNUMV, KPOSN, KSCHL, KBETR, KWERT) verso le proprietà delle viste; per i record di condizione (KONP, A004) si usa la vista dei condition record. Le due viste non sono intercambiabili: la prima è il prezzo del documento, la seconda il listino.",
+   "quickfix": "Nessun quick fix SAP: il successore indicato dall'ATC non è quello del prezzo del documento.",
+   "successor": "I_SalesDocumentPricingElement, I_SalesDocItemPricingElement, I_SalesOrderItemPricingElement; I_SlsPrcgConditionRecord per i record di condizione",
+   "effortPd": [
+    0.5,
+    1.5
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, KONV",
+     "says": "KONV non è rilasciata; le viste PricingElement sono rilasciate (C1).",
+     "why": "Danno i valori di prezzo del documento."
+    },
+    {
+     "type": "CR",
+     "ref": "API Hub: I_SlsPrcgConditionRecord",
+     "says": "Vista rilasciata dei record di condizione.",
+     "why": "Sostituisce KONP e le tabelle A* per il listino."
+    }
+   ]
+  },
+  {
+   "id": "CUSTOMER_READ",
+   "title": "Lettura dei dati cliente (KNA1)",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "Reading from DDIC database tables",
+    "sapObjects": [
+     "TABL KNA1"
+    ]
+   },
+   "pattern": "La SELECT su KNA1 diventa una SELECT su I_Customer con i campi mappati (per esempio OrderIsBlockedForCustomer al posto di AUFSD).",
+   "quickfix": "Il quick fix SAP propone la vista dove il successore è indicato.",
+   "successor": "I_Customer",
+   "effortPd": [
+    0.25,
+    0.5
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, KNA1",
+     "says": "KNA1 non è rilasciata; I_Customer è rilasciata (C1).",
+     "why": "Il cliente si legge dalla vista con contratto stabile."
+    }
+   ]
+  },
+  {
+   "id": "CREDIT_READ",
+   "title": "Lettura di limite e esposizione di credito (KNKK)",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "Reading from DDIC database tables",
+    "sapObjects": [
+     "TABL KNKK"
+    ]
+   },
+   "pattern": "Il limite di credito si legge da I_CreditManagementAccount; l'esposizione per categoria si somma da I_CreditExposureItem. I campi senza equivalente restano da confermare sul sistema.",
+   "quickfix": "Nessun quick fix SAP.",
+   "successor": "I_CreditManagementAccount, I_CreditExposureItem",
+   "effortPd": [
+    0.5,
+    1
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, KNKK",
+     "says": "KNKK non è rilasciata.",
+     "why": "Il Credit Management di S/4HANA usa le viste nuove."
+    }
+   ]
+  },
+  {
+   "id": "FI_ITEMS_READ",
+   "title": "Lettura delle partite contabili (BSID, BSAD, BSIS, BSIK, BSAK)",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "Usage of internal API",
+    "sapObjects": [
+     "TABL BSID",
+     "TABL BSAD",
+     "TABL BSIS",
+     "TABL BSIK",
+     "TABL BSAK"
+    ]
+   },
+   "pattern": "Le viste di partite aperte e chiuse si sostituiscono con una SELECT su I_OperationalAcctgDocItem filtrata per tipo di conto (FinancialAccountType) e per partita aperta o compensata (ClearingJournalEntry); gli importi usano AbsoluteAmountInCoCodeCrcy con DebitCreditCode.",
+   "quickfix": "Nessun quick fix SAP: le viste non hanno un successore indicato dall'ATC.",
+   "successor": "I_OperationalAcctgDocItem (o I_JournalEntryItem)",
+   "effortPd": [
+    0.25,
+    0.75
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, BSID, BSAD, BSIS, BSIK, BSAK",
+     "says": "Le viste sono API interne, non rilasciate.",
+     "why": "Il successore rilasciato è la vista delle partite contabili."
+    }
+   ]
+  },
+  {
+   "id": "FI_DOCUMENT_READ",
+   "title": "Lettura di testata e righe del documento contabile (BKPF, BSEG)",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "Reading from DDIC database tables",
+    "sapObjects": [
+     "TABL BKPF",
+     "TABL BSEG"
+    ]
+   },
+   "pattern": "La SELECT su BKPF diventa una SELECT su I_JournalEntry e quella su BSEG su I_OperationalAcctgDocItem; con la mappa dei campi la SELECT * diventa un elenco di campi.",
+   "quickfix": "Il quick fix SAP sostituisce BKPF e BSEG con la vista indicata dall'ATC.",
+   "successor": "I_JournalEntry, I_OperationalAcctgDocItem",
+   "effortPd": [
+    0.25,
+    0.75
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, BKPF e BSEG",
+     "says": "Le tabelle non sono rilasciate; I_JournalEntry è rilasciata (C1).",
+     "why": "Lettura rilasciata dei documenti contabili."
+    }
+   ]
+  },
+  {
+   "id": "GL_MASTER_READ",
+   "title": "Lettura dei conti di contabilità generale (SKAT, SKB1)",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "Reading from DDIC database tables",
+    "sapObjects": [
+     "TABL SKAT",
+     "TABL SKB1"
+    ]
+   },
+   "pattern": "La SELECT su SKAT diventa una SELECT su I_GLAccountText e quella su SKB1 su I_GLAccountInCompanyCode, con lingua e piano dei conti come filtri.",
+   "quickfix": "Il quick fix SAP propone la vista dove il successore è indicato.",
+   "successor": "I_GLAccountText, I_GLAccountInCompanyCode",
+   "effortPd": [
+    0.25,
+    0.5
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, SKAT e SKB1",
+     "says": "Le tabelle non sono rilasciate; le due viste sono rilasciate (C1).",
+     "why": "Anagrafica conti con contratto stabile."
+    }
+   ]
+  },
+  {
+   "id": "MATERIAL_MASTER_READ",
+   "title": "Lettura di materiali, testi, scorte e valorizzazione (MARA, MAKT, MARD, MBEW)",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "Reading from DDIC database tables",
+    "sapObjects": [
+     "TABL MARA",
+     "TABL MAKT",
+     "TABL MARD",
+     "TABL MBEW"
+    ]
+   },
+   "pattern": "MARA passa a I_Product, MAKT a I_ProductText; le quantità di MARD si leggono da I_MaterialStock_2 (con il tipo di scorta) e MARD resta solo come chiave con I_ProductStorageLocationBasic. La valorizzazione di MBEW passa da I_MaterialStock_2 e I_InventoryPriceByKeyDate.",
+   "quickfix": "Il quick fix SAP propone I_Product per MARA; per MARD e MBEW la mappa dei campi è a mano.",
+   "successor": "I_Product, I_ProductText, I_MaterialStock_2, I_ProductStorageLocationBasic, I_InventoryPriceByKeyDate",
+   "effortPd": [
+    0.25,
+    1
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, MARA, MARD, MBEW, MAKT",
+     "says": "Le tabelle non sono rilasciate.",
+     "why": "Servono le viste di prodotto e di scorta."
+    },
+    {
+     "type": "CR",
+     "ref": "API Hub: I_MaterialStock_2",
+     "says": "Vista rilasciata delle quantità di scorta.",
+     "why": "Per MARD e MBEW non c'è una vista uno-a-uno."
+    }
+   ]
+  },
+  {
+   "id": "MATERIAL_DOCUMENT_READ",
+   "title": "Lettura dei documenti di movimento merci (MKPF, MSEG)",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "Reading from DDIC database tables",
+    "sapObjects": [
+     "TABL MKPF",
+     "TABL MSEG"
+    ]
+   },
+   "pattern": "MKPF e MSEG diventano I_MaterialDocumentHeader_2 e I_MaterialDocumentItem_2, con la mappa dei campi.",
+   "quickfix": "Nessun quick fix SAP.",
+   "successor": "I_MaterialDocumentHeader_2, I_MaterialDocumentItem_2",
+   "effortPd": [
+    0.25,
+    0.75
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, MKPF e MSEG",
+     "says": "Le tabelle sono segnate come da non rilasciare; le viste _2 sono rilasciate (C1).",
+     "why": "Lettura rilasciata dei movimenti."
+    }
+   ]
+  },
+  {
+   "id": "PURCHASE_ORDER_READ",
+   "title": "Lettura degli ordini d'acquisto (EKKO)",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "Reading from DDIC database tables",
+    "sapObjects": [
+     "TABL EKKO"
+    ]
+   },
+   "pattern": "La SELECT su EKKO diventa una SELECT sulla vista rilasciata dell'ordine d'acquisto.",
+   "quickfix": "Nessun quick fix SAP.",
+   "successor": "I_PurchaseOrderAPI01",
+   "effortPd": [
+    0.25,
+    0.5
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, EKKO",
+     "says": "EKKO è da non rilasciare; I_PurchaseOrderAPI01 è rilasciata (C1).",
+     "why": "È la vista di lettura dell'ordine."
+    }
+   ]
+  },
+  {
+   "id": "BILLING_READ",
+   "title": "Lettura dei documenti di fatturazione (VBRK)",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "Reading from DDIC database tables",
+    "sapObjects": [
+     "TABL VBRK"
+    ]
+   },
+   "pattern": "La SELECT su VBRK diventa una SELECT su I_BillingDocument.",
+   "quickfix": "Nessun quick fix SAP.",
+   "successor": "I_BillingDocument",
+   "effortPd": [
+    0.25,
+    0.5
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, VBRK",
+     "says": "VBRK non è rilasciata; I_BillingDocument è rilasciata (C1).",
+     "why": "Lettura rilasciata delle fatture."
+    }
+   ]
+  },
+  {
+   "id": "SD_FLOW_READ",
+   "title": "Lettura del flusso documenti (VBFA)",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "Reading from DDIC database tables",
+    "sapObjects": [
+     "TABL VBFA"
+    ]
+   },
+   "pattern": "La SELECT su VBFA diventa una SELECT su I_SDDocumentProcessFlow (documenti collegati direttamente); per più livelli esiste la vista multilivello.",
+   "quickfix": "Nessun quick fix SAP.",
+   "successor": "I_SDDocumentProcessFlow, I_SDDocumentMultiLevelProcFlow",
+   "effortPd": [
+    0.25,
+    0.5
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, VBFA",
+     "says": "VBFA non è rilasciata; I_SDDocumentProcessFlow è rilasciata (C1).",
+     "why": "Flusso documenti con contratto stabile."
+    }
+   ]
+  },
+  {
+   "id": "OUTPUT_STATUS_READ",
+   "title": "Lettura dello stato degli output (NAST)",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "Reading from DDIC database tables",
+    "sapObjects": [
+     "TABL NAST"
+    ]
+   },
+   "pattern": "La lettura di NAST passa alla classe rilasciata delle richieste di output, per documento; non esiste un elenco per stato e data, quindi i documenti si enumerano prima dalle viste di vendita e fatturazione.",
+   "quickfix": "Nessun quick fix SAP.",
+   "successor": "CL_APOC_OUTPUT_REQUEST_API",
+   "effortPd": [
+    1,
+    2.5
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, NAST",
+     "says": "NAST non è rilasciata.",
+     "why": "L'output management nuovo non usa NAST."
+    }
+   ]
+  },
+  {
+   "id": "REPOSITORY_TABLES",
+   "title": "Lettura di tabelle di repository (DD02L, TFDIR, TADIR)",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "Reading from DDIC database tables",
+    "sapObjects": [
+     "TABL DD02L",
+     "TABL TFDIR",
+     "TABL TADIR"
+    ]
+   },
+   "pattern": "Per l'esistenza di tabelle e funzioni si usa la classe delle descrizioni di tipo rilasciata (o XCO); l'elenco degli oggetti del repository passa a I_CustAbapObjDirectoryEntry.",
+   "quickfix": "Nessun quick fix SAP.",
+   "successor": "CL_ABAP_TYPEDESCR, XCO_CP_ABAP_REPOSITORY, I_CustAbapObjDirectoryEntry",
+   "effortPd": [
+    0.25,
+    1
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, TADIR",
+     "says": "TADIR è da non rilasciare; successore I_CustAbapObjDirectoryEntry.",
+     "why": "Vista rilasciata del repository."
+    }
+   ]
+  },
+  {
+   "id": "CLASSIC_API_ACCOUNTING",
+   "title": "BAPI di registrazione contabile",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "classic API",
+    "sapObjects": [
+     "FUNC BAPI_ACC_DOCUMENT_CHECK",
+     "FUNC BAPI_ACC_DOCUMENT_POST"
+    ]
+   },
+   "pattern": "Le BAPI restano ammesse al livello B. Per il livello A la registrazione passa a MODIFY ENTITIES OF I_JournalEntryTP con l'azione di registrazione (e la funzione di validazione al posto del controllo) seguita da COMMIT ENTITIES; i tipi dei parametri BAPI si sostituiscono con i tipi derivati dall'oggetto business.",
+   "quickfix": "Nessun quick fix SAP.",
+   "successor": "I_JournalEntryTP (EML)",
+   "effortPd": [
+    1,
+    3
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, BAPI_ACC_DOCUMENT_POST",
+     "says": "API classica non rilasciata per ABAP Cloud; successore I_JournalEntryTP.",
+     "why": "Chiarisce il passaggio da B ad A."
+    }
+   ]
+  },
+  {
+   "id": "CLASSIC_API_SALES",
+   "title": "BAPI e funzioni classiche sugli ordini di vendita",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "classic API",
+    "sapObjects": [
+     "FUNC BAPI_SALESORDER_CREATEFROMDAT2",
+     "FUNC BAPI_SALESORDER_CHANGE",
+     "FUNC READ_TEXT"
+    ]
+   },
+   "pattern": "La creazione e la modifica passano a MODIFY ENTITIES OF I_SalesOrderTP con COMMIT ENTITIES; i testi si leggono con READ ENTITIES e l'entità I_SalesOrderTextTP.",
+   "quickfix": "Nessun quick fix SAP.",
+   "successor": "I_SalesOrderTP, I_SalesOrderTextTP (EML)",
+   "effortPd": [
+    1,
+    3
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, BAPI_SALESORDER_CREATEFROMDAT2",
+     "says": "La BAPI ha successore I_SalesOrderTP.",
+     "why": "Business object rilasciato per creare ordini."
+    }
+   ]
+  },
+  {
+   "id": "CLASSIC_API_PURCHASING",
+   "title": "BAPI sugli ordini d'acquisto",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "classic API",
+    "sapObjects": [
+     "FUNC BAPI_PO_CHANGE"
+    ]
+   },
+   "pattern": "La modifica passa a MODIFY ENTITIES OF I_PurchaseOrderTP_2 con COMMIT ENTITIES; la BAPI resta al livello B finché non si riscrive.",
+   "quickfix": "Nessun quick fix SAP.",
+   "successor": "I_PurchaseOrderTP_2 (EML)",
+   "effortPd": [
+    1,
+    3
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, I_PurchaseOrderTP_2",
+     "says": "Business object rilasciato del modulo acquisti.",
+     "why": "Successore della BAPI."
+    }
+   ]
+  },
+  {
+   "id": "CLASSIC_API_UTILITIES",
+   "title": "Funzioni di utilità classiche (conversione materiale, job, file)",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "classic API",
+    "sapObjects": [
+     "FUNC CONVERSION_EXIT_MATN1_INPUT",
+     "FUNC JOB_OPEN",
+     "FUNC JOB_CLOSE",
+     "FUNC GUI_UPLOAD",
+     "FUNC GUI_DOWNLOAD"
+    ]
+   },
+   "pattern": "JOB_OPEN e JOB_CLOSE passano alla classe rilasciata dei job applicativi; la conversione dei numeri materiale si sostituisce con la conversione sul tipo di dato; GUI_UPLOAD e GUI_DOWNLOAD non hanno successore: il file passa dall'interfaccia nuova o da una cartella applicativa.",
+   "quickfix": "Nessun quick fix SAP.",
+   "successor": "CL_APJ_RT_API (job); nessun successore per GUI_UPLOAD e GUI_DOWNLOAD",
+   "effortPd": [
+    0.5,
+    2
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, JOB_OPEN e JOB_CLOSE",
+     "says": "Non rilasciate; successore CL_APJ_RT_API.",
+     "why": "Job in background per ABAP Cloud."
+    }
+   ]
+  },
+  {
+   "id": "CLASSIC_UI_ALV",
+   "title": "Visualizzazione con ALV classico",
+   "match": {
+    "check": "Usage of APIs",
+    "message": "classic API",
+    "sapObjects": [
+     "CLAS CL_SALV_TABLE",
+     "CLAS CX_SALV_MSG"
+    ]
+   },
+   "pattern": "L'ALV classico non è rilasciato per ABAP Cloud: l'interfaccia si rifà con un'app Fiori su RAP o con abap2UI5, e il codice di lettura resta in una classe separata.",
+   "quickfix": "Nessun quick fix SAP.",
+   "successor": "Nuova interfaccia (RAP con Fiori elements, o abap2UI5)",
+   "effortPd": [
+    1,
+    3
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, CL_SALV_TABLE",
+     "says": "API classica, nessun successore rilasciato.",
+     "why": "Il livello A chiede un'interfaccia nuova."
+    }
+   ]
+  },
+  {
+   "id": "NATIVE_SQL",
+   "title": "Native SQL (EXEC SQL)",
+   "match": {
+    "check": "Critical Statements",
+    "message": "Native SQL"
+   },
+   "pattern": "L'EXEC SQL si sostituisce con Open SQL sulle viste rilasciate (SELECT con GROUP BY e COUNT al posto del cursore e del conteggio in ABAP).",
+   "quickfix": "Nessun quick fix SAP.",
+   "successor": "Open SQL su I_JournalEntry, I_Customer, I_MaterialStock_2",
+   "effortPd": [
+    0.5,
+    1.5
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "SAP Help, ABAP Cloud, istruzioni non ammesse",
+     "says": "Native SQL non è ammesso in ABAP Cloud.",
+     "why": "Spiega perché va riscritto."
+    }
+   ]
+  },
+  {
+   "id": "BATCH_INPUT",
+   "title": "Batch input con CALL TRANSACTION",
+   "match": {
+    "check": "Critical Statements",
+    "message": "Call Transaction"
+   },
+   "pattern": "Il batch input sulla transazione MM02 si sostituisce con MODIFY ENTITIES OF I_ProductTP_2 sul campo modificato (gruppo merci); la gestione dei messaggi diventa failed e reported.",
+   "quickfix": "Nessun quick fix SAP.",
+   "successor": "I_ProductTP_2 (EML)",
+   "effortPd": [
+    1,
+    2.5
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, I_ProductTP_2",
+     "says": "Business object rilasciato dei prodotti.",
+     "why": "Sostituisce il batch input."
+    }
+   ]
+  },
+  {
+   "id": "DB_HINT",
+   "title": "Hint di database",
+   "match": {
+    "check": "Critical Statements",
+    "message": "Database Hint"
+   },
+   "pattern": "L'hint Oracle si toglie: la SELECT aggregata su I_SalesDocument si lascia all'ottimizzatore.",
+   "quickfix": "Nessun quick fix SAP.",
+   "successor": "SELECT aggregata su I_SalesDocument senza hint",
+   "effortPd": [
+    0.25,
+    0.5
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "SAP Help, ABAP Cloud, istruzioni non ammesse",
+     "says": "Gli hint dipendenti dal database non sono ammessi.",
+     "why": "Spiega perché va tolto."
+    }
+   ]
+  },
+  {
+   "id": "SUBMIT_PROGRAM",
+   "title": "Avvio di un altro programma con SUBMIT",
+   "match": {
+    "check": "Critical Statements",
+    "message": "Call Executable Program"
+   },
+   "pattern": "Il SUBMIT si sostituisce con una classe richiamata direttamente o con un job applicativo.",
+   "quickfix": "Nessun quick fix SAP.",
+   "successor": "CL_APJ_RT_API o chiamata diretta della classe",
+   "effortPd": [
+    0.5,
+    1
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "SAP Help, ABAP Cloud, istruzioni non ammesse",
+     "says": "SUBMIT di un programma eseguibile non è ammesso.",
+     "why": "Il programma va trasformato in classe."
+    }
+   ]
+  },
+  {
+   "id": "SYNTAX_ERROR_BLOCKS_CHECK",
+   "title": "Errore di sintassi che impedisce i controlli",
+   "match": {
+    "message": "syntax errors"
+   },
+   "pattern": "Si corregge l'errore di sintassi attivo della classe e si rifà il controllo: finché c'è, i controlli sulle API non analizzano l'oggetto e il livello resta non verificato.",
+   "quickfix": "Nessun quick fix SAP.",
+   "successor": "Nessuno: serve la correzione del sorgente",
+   "effortPd": [
+    0.25,
+    0.5
+   ],
+   "references": [
+    {
+     "type": "CR",
+     "ref": "Cloudification Repository, controlli API",
+     "says": "I controlli non analizzano un oggetto con errori di sintassi.",
+     "why": "Il livello vero si conosce solo dopo la correzione."
+    }
+   ]
+  }
+ ]
+}

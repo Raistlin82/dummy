@@ -1,8 +1,8 @@
 [
   {
     "id": "D-ABAP-CLOUD-TARGET",
-    "title": "Package ABAP Cloud di destinazione e language version",
-    "question": "In quale package e software component si riscrive il codice che arriva al livello A on-stack, e con quale ABAP language version «ABAP for Cloud Development»? Senza un package di destinazione approvato l'ATC senza finding non basta come prova del livello A (invariante 6).",
+    "title": "Dove si riscrive il codice che arriva al livello A",
+    "question": "In quale package e software component si riscrive il codice che arriva al livello A sullo stack, e con quale versione del linguaggio («ABAP per lo sviluppo cloud»)? Senza un package di destinazione approvato, il controllo di qualità senza rilievi non basta a dimostrare il livello A.",
     "units": [
       "ZNOVA_FI_POSTING",
       "ZCL_NOVA_FI_CREDIT_EXPOSURE",
@@ -50,45 +50,47 @@
     "options": [
       {
         "id": "NEW_CLOUD_PACKAGE",
-        "label": "Nuovo package (e software component) dedicato con language version cloud development, un trasporto per wave"
+        "label": "Un nuovo package, con il suo software component, dedicato al codice cloud, con un trasporto per ogni wave."
       },
       {
         "id": "EXISTING_PACKAGES",
-        "label": "Stessi package ZNOVA* con language version cambiata oggetto per oggetto"
+        "label": "I package ZNOVA attuali, cambiando la versione del linguaggio oggetto per oggetto."
       },
       {
         "id": "NONE",
-        "label": "Non rifattorizzare on-stack: tenere B dove ammesso on-premise"
+        "label": "Non riscrivere sullo stack: restare al livello B dove è ammesso."
       }
     ],
-    "recommendation": "Nuovo package dedicato con language version cloud development prima della prima wave; trasporti con CTS (gCTS disattivata, abapGit non disponibile su S4H; da SAP_BASIS 816 abapGit fallisce sui package per il controllo KORRFLAG, issue abapGit #7479).",
-    "decider": "Basis, architetto A-02 e Lead",
+    "recommendation": "Un nuovo package dedicato al codice cloud, creato prima della prima wave. I trasporti passano dal sistema di trasporto standard, perché gli strumenti alternativi non sono utilizzabili su questo sistema. È la prima decisione da prendere: tutte le wave la aspettano.",
+    "decider": "Basis, architetto Clean Core e responsabile del programma",
     "status": "OPEN",
-    "evidence": [
-      "docs/program/system-info.md",
-      "docs/program/research/researcher-CR_DISCOVER.md (abapGit #7479)"
-    ],
     "waveRule": "Le unità elencate entrano in wave dopo questa decisione.",
-    "unitsAddedByReview": [
-      "ZCL_NOVA_LOGGER",
-      "ZNOVA_MATNR18",
-      "ZCL_NOVA_FI_JOURNAL_READER",
-      "ZCL_NOVA_SD_ORDER_READER",
-      "ZNOVA_SD_OUTPUT_MONITOR",
-      "ZNOVA_PILOT_PREFLIGHT"
-    ],
-    "reviewUpdate": {
-      "step": "CC_POTENTIAL_REVIEW (A-02)",
-      "text": "Nessun fatto nuovo sul package; aggiunte le unità che arrivano al livello A dopo la revisione (le quattro A_RETAIN, ZNOVA_SD_OUTPUT_MONITOR rialzata ad A, ZNOVA_PILOT_PREFLIGHT non più caso singolo). ZNOVA_USAGE_JOB resta fuori (livello B). La raccomandazione resta NEW_CLOUD_PACKAGE; è la prima decisione da prendere: tutte le wave la aspettano.",
+    "internal": {
       "evidence": [
-        "docs/program/potential-review.md"
+        "docs/program/system-info.md",
+        "docs/program/research/researcher-CR_DISCOVER.md (abapGit #7479)"
+      ],
+      "reviewUpdate": {
+        "step": "CC_POTENTIAL_REVIEW (A-02)",
+        "text": "Nessun fatto nuovo sul package; aggiunte le unità che arrivano al livello A dopo la revisione (le quattro A_RETAIN, ZNOVA_SD_OUTPUT_MONITOR rialzata ad A, ZNOVA_PILOT_PREFLIGHT non più caso singolo). ZNOVA_USAGE_JOB resta fuori (livello B). La raccomandazione resta NEW_CLOUD_PACKAGE; è la prima decisione da prendere: tutte le wave la aspettano.",
+        "evidence": [
+          "docs/program/potential-review.md"
+        ]
+      },
+      "unitsAddedByReview": [
+        "ZCL_NOVA_LOGGER",
+        "ZNOVA_MATNR18",
+        "ZCL_NOVA_FI_JOURNAL_READER",
+        "ZCL_NOVA_SD_ORDER_READER",
+        "ZNOVA_SD_OUTPUT_MONITOR",
+        "ZNOVA_PILOT_PREFLIGHT"
       ]
     }
   },
   {
     "id": "D-WRITE-API",
-    "title": "Strategia per le scritture dirette sui dati SAP",
-    "question": "Come si sostituiscono le scritture dirette su tabelle standard (UPDATE su BKPF-XBLNR, MSEG-SGTXT, KONV-KBETR, VBRK-ZUONR), il batch input (MM02) e le scritture con BAPI (BAPI_ACC_DOCUMENT_POST, BAPI_SALESORDER_CREATEFROMDAT2, BAPI_SALESORDER_CHANGE, BAPI_PO_CHANGE)? I successori letti per BKPF, MSEG, KONV, VBRK sono di sola lettura: nessun successore di scrittura verificato per gli UPDATE diretti. I business object rilasciati (I_JOURNALENTRYTP, I_MATERIALDOCUMENTTP, I_BILLINGDOCUMENTTP, I_SALESORDERTP, I_PRODUCTTP_2, I_PURCHASEORDERTP_2) sono released A nel dataset (sesta tornata), ma campi e azioni modificabili non sono letti (la BDEF non è esposta dal tool).",
+    "title": "Come si sostituiscono le scritture dirette sui dati SAP",
+    "question": "Alcune unità scrivono direttamente nelle tabelle SAP (riferimento del documento contabile, testo del movimento merci, importi di prezzo, assegnazione della fattura), usano la registrazione guidata da schermata (materiale) o le funzioni di scrittura classiche (registrazione contabile, ordini di vendita, ordini d'acquisto). Si adotta la scrittura rilasciata sugli oggetti business SAP, accettando che le prove di simulazione e i controlli dinamici si verifichino durante la wave?",
     "units": [
       "ZNOVA_FI_POSTING",
       "ZNOVA_FI_DUNNING_NOTES",
@@ -103,47 +105,25 @@
     "options": [
       {
         "id": "RELEASED_WRITE_A",
-        "label": "Scrittura rilasciata (EML sul business object rilasciato), livello A, impegno e rischio alti, dopo la lettura delle BDEF"
+        "label": "Scrittura rilasciata sull'oggetto business SAP (livello A): impegno e rischio alti, campi e azioni già letti sul sistema."
       },
       {
         "id": "CLASSIC_API_B",
-        "label": "API classica documentata (BAPI), livello B, solo dove le fonti la danno B senza conflitto"
+        "label": "Funzione classica documentata (livello B), solo dove le fonti la ammettono senza conflitto."
       },
       {
         "id": "RETIRE_ONE_OFF",
-        "label": "Ritiro dei correttivi una tantum (decommissioning)"
+        "label": "Ritiro dei correttivi una tantum, tramite il programma di decommissioning."
       },
       {
         "id": "STANDARD_FUNCTION",
-        "label": "Funzione standard SAP che copra il bisogno (da verificare)"
+        "label": "Funzione standard SAP che copra il bisogno, da verificare."
       }
     ],
-    "recommendation": "RELEASED_WRITE_A per ZNOVA_FI_POSTING, ZNOVA_FI_DUNNING_NOTES, ZNOVA_SD_ORDER_UPLOAD, ZCL_NOVA_SD_ORDER_API, ZNOVA_MM_PO_UPLOAD, ZNOVA_MM_MASS_CHANGE, con rischio alto dichiarato e prove a runtime nella wave (simulazione, feature control di istanza, regole OB32 per XBLNR); RETIRE_ONE_OFF per ZNOVA_MM_MVT_TEXT_FIX e ZNOVA_OB_KONV_FIX_2014; ZNOVA_SD_BILLING_RUN resta caso singolo (campo readonly). CLASSIC_API_B solo come ripiego se una prova a runtime fallisce. (Raccomandazione precedente, sostituita: «ANY_TO_RESEARCH finché non c'è un'API di scrittura verificata» per DUNNING_NOTES e BILLING_RUN.)",
-    "decider": "Architetto A-02 con i responsabili funzionali FI, SD e MM",
+    "recommendation": "Scrittura rilasciata (livello A) per registrazione contabile, caricamento ordini di vendita, ordini d'acquisto, modifica materiali e note di sollecito, con il rischio alto dichiarato e le prove durante la wave. Ritiro tramite decommissioning per i due correttivi una tantum su movimenti merci e prezzi. L'unità di fatturazione resta un caso singolo: il campo da scrivere è di sola lettura nell'oggetto SAP. La funzione classica resta solo come ripiego se una prova fallisce.",
+    "decider": "Architetto Clean Core con i responsabili funzionali di Finanza, Vendite e Acquisti",
     "status": "OPEN",
-    "evidence": [
-      "docs/program/research/fieldmaps.md",
-      "docs/program/research/researcher-CR_DISCOVER.md (quarta e sesta tornata)"
-    ],
     "waveRule": "Le unità che scrivono dati SAP entrano in wave dopo questa decisione.",
-    "readingStatus": "CLOSED — campi e azioni delle BDEF letti sul sistema (docs/program/research/review/summary.md sezione A)",
-    "questionUpdated": "Si adotta la scrittura rilasciata (EML) per le unità in cui la BDEF copre i campi, accettando che il test run delle BAPI diventi MODIFY senza COMMIT + ROLLBACK ENTITIES (o Validate per I_JournalEntryTP) e che i controlli dinamici si provino a runtime nella wave?",
-    "reviewUpdate": {
-      "step": "CC_POTENTIAL_REVIEW (A-02)",
-      "facts": [
-        "ZNOVA_FI_POSTING → I_JournalEntryTP Post/Validate: copertura completa dei campi usati tranne OBJ_TYPE/OBJ_KEY/OBJ_SYS, ACC_PRINCIPLE (nessun parametro).",
-        "ZNOVA_FI_DUNNING_NOTES → I_JournalEntryTP Change, DocumentReferenceID : xblnr1 (DDLS-D_JOURNALENTRYCHANGEPARAMETER r.8).",
-        "ZNOVA_SD_ORDER_UPLOAD e ZCL_NOVA_SD_ORDER_API → I_SalesOrderTP: campi coperti, PurchaseOrderByCustomer modificabile, testi con I_SalesOrderTextTP (C1); nessun test run.",
-        "ZNOVA_MM_PO_UPLOAD → I_PurchaseOrderTP_2: ScheduleLineDeliveryDate modificabile; nessun test run.",
-        "ZNOVA_MM_MASS_CHANGE → I_ProductTP_2: ProductGroup modificabile.",
-        "ZNOVA_SD_BILLING_RUN: VBRK-ZUONR = AssignmentReference field(readonly) in R_BillingDocumentTP r.99-109: nessuna scrittura rilasciata (resta caso singolo, fuori da questa decisione).",
-        "ZNOVA_MM_MVT_TEXT_FIX: MaterialDocumentItemText non readonly (bozza), Edit su documento registrato non verificato; ZNOVA_OB_KONV_FIX_2014: ConditionRateAmount modificabile solo per condizioni d'ordine. Entrambi al ritiro."
-      ],
-      "evidence": [
-        "docs/program/research/review/summary.md (A1-A6, B1, B3-B9)",
-        "docs/program/potential-review.json"
-      ]
-    },
     "unitsInWaveAfterDecision": [
       "ZNOVA_FI_POSTING",
       "ZNOVA_FI_DUNNING_NOTES",
@@ -151,12 +131,36 @@
       "ZCL_NOVA_SD_ORDER_API",
       "ZNOVA_MM_PO_UPLOAD",
       "ZNOVA_MM_MASS_CHANGE"
-    ]
+    ],
+    "internal": {
+      "evidence": [
+        "docs/program/research/fieldmaps.md",
+        "docs/program/research/researcher-CR_DISCOVER.md (quarta e sesta tornata)"
+      ],
+      "reviewUpdate": {
+        "step": "CC_POTENTIAL_REVIEW (A-02)",
+        "facts": [
+          "ZNOVA_FI_POSTING → I_JournalEntryTP Post/Validate: copertura completa dei campi usati tranne OBJ_TYPE/OBJ_KEY/OBJ_SYS, ACC_PRINCIPLE (nessun parametro).",
+          "ZNOVA_FI_DUNNING_NOTES → I_JournalEntryTP Change, DocumentReferenceID : xblnr1 (DDLS-D_JOURNALENTRYCHANGEPARAMETER r.8).",
+          "ZNOVA_SD_ORDER_UPLOAD e ZCL_NOVA_SD_ORDER_API → I_SalesOrderTP: campi coperti, PurchaseOrderByCustomer modificabile, testi con I_SalesOrderTextTP (C1); nessun test run.",
+          "ZNOVA_MM_PO_UPLOAD → I_PurchaseOrderTP_2: ScheduleLineDeliveryDate modificabile; nessun test run.",
+          "ZNOVA_MM_MASS_CHANGE → I_ProductTP_2: ProductGroup modificabile.",
+          "ZNOVA_SD_BILLING_RUN: VBRK-ZUONR = AssignmentReference field(readonly) in R_BillingDocumentTP r.99-109: nessuna scrittura rilasciata (resta caso singolo, fuori da questa decisione).",
+          "ZNOVA_MM_MVT_TEXT_FIX: MaterialDocumentItemText non readonly (bozza), Edit su documento registrato non verificato; ZNOVA_OB_KONV_FIX_2014: ConditionRateAmount modificabile solo per condizioni d'ordine. Entrambi al ritiro."
+        ],
+        "evidence": [
+          "docs/program/research/review/summary.md (A1-A6, B1, B3-B9)",
+          "docs/program/potential-review.json"
+        ]
+      },
+      "readingStatus": "CLOSED — campi e azioni delle BDEF letti sul sistema (docs/program/research/review/summary.md sezione A)",
+      "questionUpdated": "Si adotta la scrittura rilasciata (EML) per le unità in cui la BDEF copre i campi, accettando che il test run delle BAPI diventi MODIFY senza COMMIT + ROLLBACK ENTITIES (o Validate per I_JournalEntryTP) e che i controlli dinamici si provino a runtime nella wave?"
+    }
   },
   {
     "id": "D-CLASSIC-REPORT-UI",
-    "title": "Strada dei report classici (WRITE, ALV, dynpro, upload)",
-    "question": "Per i report con lista WRITE, ALV classico (CL_SALV_TABLE, classic API B), dynpro o GUI_UPLOAD, qual è l'interfaccia di arrivo? I dati si portano comunque a viste rilasciate; la UI classica non è ABAP Cloud (fonte del ricercatore: DSAG, successori Fiori app RAP e application job). Nota: ZNOVA_SD_CREDIT_CHECK è un job notturno (nessuna schermata: successore indicato dal ricercatore, application job); ZNOVA_SD_ORDER_UPLOAD e ZNOVA_MM_PO_UPLOAD sono upload di file da PC (abap2UI5 solo per la schermata; GUI_UPLOAD da riprogettare).",
+    "title": "Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)",
+    "question": "Per i report con lista, ALV classico, schermate o caricamento di file dal PC, quale interfaccia di arrivo si sceglie? I dati si portano comunque alle viste rilasciate di SAP, ma l'interfaccia classica non è ammessa nel codice cloud. Il numero di utenti dei report non è stato verificato.",
     "units": [
       "ZNOVA_FI_DOC_REPORT",
       "ZNOVA_FI_DUNNING_NOTES",
@@ -184,93 +188,97 @@
     "options": [
       {
         "id": "ABAP2UI5",
-        "label": "abap2UI5 per report piccoli, interni e con pochi utenti: stato «installato, ramo e compatibilità con SAP_BASIS 816 non verificati» (system-info.md: frontend Z2UI5 già presente sul sistema, ramo main/cloud non determinato; abapGit non disponibile su S4H, e da SAP_BASIS 816 fallisce sui package, issue abapGit #7479; progetto community senza supporto SAP)"
+        "label": "abap2UI5 per i report piccoli, interni e con pochi utenti. Il framework è già presente sul sistema, ma ramo e compatibilità con la release non sono verificati ed è un progetto di comunità, senza supporto SAP."
       },
       {
         "id": "RAP_FIORI",
-        "label": "RAP con Fiori elements (app di business a uso diffuso)"
+        "label": "Applicazione con RAP e Fiori elements, per i report a uso diffuso."
       },
       {
         "id": "STANDARD_APP",
-        "label": "App standard SAP che copra il bisogno, solo dove verificata: F2217 «Display Line Items in General Ledger» e F0717A «Manage Journal Entries - New Version» (SAP Help 2025.002) per ZNOVA_FI_DOC_REPORT e, per le partite di un conto GL, ZNOVA_FI_OPEN_ITEMS; F0703A/F0701A (saldi clienti/fornitori, F0703/F0701 deprecate dal 2022.002) non coprono partite e fasce di scadenza; per gli altri report nessuna app trovata o confermata (parità sempre non verificata)"
+        "label": "App standard SAP che copra il bisogno, solo dove la parità è verificata (per esempio le app delle voci di contabilità generale e dei giornali contabili); per gli altri report nessuna app confermata."
       },
       {
         "id": "KEEP_B",
-        "label": "Tenere la UI classica a livello B con letture da viste rilasciate (ammesso on-premise)"
+        "label": "Tenere l'interfaccia classica al livello B, con le letture dalle viste rilasciate."
       },
       {
         "id": "RETIRE",
-        "label": "Ritiro dove l'uso risulta nullo (decommissioning)"
+        "label": "Ritiro dove l'uso risulta nullo."
       }
     ],
-    "recommendation": "Primo passo comune: sostituire le letture con le viste rilasciate (quick fix ATC dove c'è). Per l'interfaccia: abap2UI5 per i report piccoli e interni (framework già presente, ramo e compatibilità con SAP_BASIS 816 da verificare prima dell'uso), RAP con Fiori elements per le app di business; app standard solo dove la parità è verificata; B come ripiego. Numero di utenti: non verificato (nessun dato d'uso).",
-    "decider": "Architetto A-02, Basis (installazione) e proprietari dei report",
+    "recommendation": "Prima di tutto, sostituire le letture con le viste rilasciate. Per l'interfaccia: abap2UI5 per i report piccoli e interni, dopo aver verificato ramo e compatibilità; Fiori elements per le applicazioni di business; app standard solo dove la parità è verificata; livello B come ripiego. Il controllo notturno del credito non ha schermate e diventa un job applicativo.",
+    "decider": "Architetto Clean Core, Basis (installazione) e proprietari dei report",
     "status": "OPEN",
-    "evidence": [
-      "docs/program/research/researcher-CR_DISCOVER.md (abap2UI5, report ALV, settima tornata)",
-      "docs/program/system-info.md"
-    ],
     "waveRule": "Le unità elencate entrano in wave dopo questa decisione.",
-    "reviewUpdate": {
-      "step": "CC_POTENTIAL_REVIEW (A-02)",
-      "text": "Raccomandazione invariata. ZNOVA_SD_OUTPUT_MONITOR passa al livello A con interfaccia nuova (abap2UI5) e lettura per documento con CL_APOC_OUTPUT_REQUEST_API; ZNOVA_SD_CREDIT_CHECK diventa application job (CL_APJ_RT_API C1, IF_APJ_RT_RUN raccomandata da SAP Help BTP, job catalog e template) con log CL_BALI_LOG (C1), nessuna schermata; ZNOVA_PILOT_PREFLIGHT aggiunta (lista WRITE → abap2UI5); ZNOVA_MM_MATERIAL_LABELS: la stampa a colonne fisse non ha un'uscita rilasciata letta (punto aperto dell'unità).",
+    "internal": {
       "evidence": [
-        "docs/program/research/review/API_STATE-CLAS-CL_APJ_RT_API.json",
-        "docs/program/research/review/API_STATE-CLAS-CL_BALI_LOG.json",
-        "docs/program/research/researcher-CC_POTENTIAL_REVIEW.md"
-      ]
+        "docs/program/research/researcher-CR_DISCOVER.md (abap2UI5, report ALV, settima tornata)",
+        "docs/program/system-info.md"
+      ],
+      "reviewUpdate": {
+        "step": "CC_POTENTIAL_REVIEW (A-02)",
+        "text": "Raccomandazione invariata. ZNOVA_SD_OUTPUT_MONITOR passa al livello A con interfaccia nuova (abap2UI5) e lettura per documento con CL_APOC_OUTPUT_REQUEST_API; ZNOVA_SD_CREDIT_CHECK diventa application job (CL_APJ_RT_API C1, IF_APJ_RT_RUN raccomandata da SAP Help BTP, job catalog e template) con log CL_BALI_LOG (C1), nessuna schermata; ZNOVA_PILOT_PREFLIGHT aggiunta (lista WRITE → abap2UI5); ZNOVA_MM_MATERIAL_LABELS: la stampa a colonne fisse non ha un'uscita rilasciata letta (punto aperto dell'unità).",
+        "evidence": [
+          "docs/program/research/review/API_STATE-CLAS-CL_APJ_RT_API.json",
+          "docs/program/research/review/API_STATE-CLAS-CL_BALI_LOG.json",
+          "docs/program/research/researcher-CC_POTENTIAL_REVIEW.md"
+        ]
+      }
     }
   },
   {
     "id": "D-KNKK-CREDIT",
-    "title": "Fonte del dato di credito",
-    "question": "Il credito dei clienti si legge da KNKK (credit management classico) o da SAP Credit Management (UKM)? Le viste rilasciate lette (I_CREDITMANAGEMENTACCOUNT, _BP, _SEGMENT, _SEGMENTTXT, released A, FIN-FSCM-CR) espongono il limite ma non l'esposizione (SKFOR, SSOBL, SAUFT); I_CREDITMANAGEMENTEXPOSURE e I_CREDITEXPOSURE non sono state trovate. Le app «Display Credit Exposure», «Display Credit Master Data» e «Manage Documented Credit Decisions» sono eliminate dal launchpad da S/4HANA 2021 (SAP Help 2021.000, snippet): il successore 2025 è da verificare.",
+    "title": "Da dove si legge il dato di credito dei clienti",
+    "question": "Il credito dei clienti si legge dalla tabella classica del credit management o dal credito gestito da SAP Credit Management? Le viste rilasciate espongono il limite di credito e l'esposizione per categoria; le categorie e la corrispondenza tra cliente e partner commerciale vanno fissate dal responsabile del credito.",
     "units": [
       "ZCL_NOVA_FI_CREDIT_EXPOSURE",
       "ZNOVA_SD_CREDIT_CHECK"
     ],
     "options": [
       {
+        "id": "UKM_RELEASED_VIEWS",
+        "label": "SAP Credit Management con le viste rilasciate: limite dal conto di credito e somma dell'esposizione per categoria (livello A)."
+      },
+      {
         "id": "UKM",
-        "label": "SAP Credit Management: I_CREDITMANAGEMENTACCOUNT più viste di esposizione da leggere"
+        "label": "SAP Credit Management con altre viste di esposizione, ancora da leggere."
       },
       {
         "id": "KNKK_EXCEPTION",
-        "label": "Mantenere KNKK come eccezione tempificata (wrapper C)"
-      },
-      {
-        "id": "UKM_RELEASED_VIEWS",
-        "label": "SAP Credit Management con viste rilasciate: I_CreditManagementAccount (limite) + I_CreditExposureItem (somma di ExposureAmount per categoria), livello A"
+        "label": "Tenere la tabella classica come eccezione a tempo, dietro un wrapper di livello C."
       }
     ],
-    "recommendation": "UKM_RELEASED_VIEWS (livello A). KNKK_EXCEPTION sconsigliata: wrapper C e, in S/4HANA, KNKK non è la fonte della gestione del credito (assunzione, nota non letta). Il responsabile del credito fissa le categorie per SKFOR/SSOBL/SAUFT e la mappatura cliente/area → BP/segmento; poi le due unità entrano in wave.",
-    "decider": "Responsabile credito/Finance e architetto A-02",
+    "recommendation": "Viste rilasciate di SAP Credit Management (livello A). L'eccezione sulla tabella classica è sconsigliata: resta al livello C e non è la fonte del credito in S/4HANA. Il responsabile del credito fissa le categorie e la corrispondenza cliente-partner; poi le due unità entrano in wave.",
+    "decider": "Responsabile del credito (Finanza) e architetto Clean Core",
     "status": "OPEN",
-    "evidence": [
-      "docs/program/research/fieldmaps.md (KNKK)",
-      "docs/program/research/researcher-CR_DISCOVER.md (note 2270544 e collegate, sesta e settima tornata)"
-    ],
     "waveRule": "Le due unità entrano in wave dopo questa decisione.",
-    "readingStatus": "CLOSED per le viste: limite e esposizione hanno viste rilasciate",
-    "questionUpdated": "Si legge il credito da SAP Credit Management (I_CreditManagementAccount per il limite, I_CreditExposureItem per l'esposizione) e quali categorie di esposizione (UKMCOMM_TYPES) corrispondono a SKFOR, SSOBL e SAUFT? Con quale mappatura cliente → business partner e area di controllo crediti → segmento?",
-    "reviewUpdate": {
-      "step": "CC_POTENTIAL_REVIEW (A-02)",
-      "facts": [
-        "I_CreditManagementAccount legge UKMBP_CMS_SGM (SAP Credit Management) sul sistema (review/DDLS-I_CREDITMANAGEMENTACCOUNT.txt).",
-        "I_CreditExposureItem C1 RELEASED: BusinessPartner, CreditSegment, CreditExposureCategory (r.38), ExposureAmount (r.41), Currency (review/DDLS-I_CREDITEXPOSUREITEM.txt; API_STATE).",
-        "I_CreditExposureCategory (legge ukmcomm_types), I_CREDITEXPOSURETOTAL, I_CREDITMANAGEMENTITEM, I_BUSINESSPARTNERCREDITPROFILE, CL_UKM_CREDITEXPOSURE_QUERY/_VE: NOT_RELEASED.",
-        "Ricercatore: categorie UKM non mappano 1:1 SKFOR/SSOBL/SAUFT (SAP Help ERP 6.0 EHP8); nota 2332030 non letta."
-      ],
+    "internal": {
       "evidence": [
-        "docs/program/research/review/summary.md B10",
-        "docs/program/research/researcher-CC_POTENTIAL_REVIEW.md"
-      ]
+        "docs/program/research/fieldmaps.md (KNKK)",
+        "docs/program/research/researcher-CR_DISCOVER.md (note 2270544 e collegate, sesta e settima tornata)"
+      ],
+      "reviewUpdate": {
+        "step": "CC_POTENTIAL_REVIEW (A-02)",
+        "facts": [
+          "I_CreditManagementAccount legge UKMBP_CMS_SGM (SAP Credit Management) sul sistema (review/DDLS-I_CREDITMANAGEMENTACCOUNT.txt).",
+          "I_CreditExposureItem C1 RELEASED: BusinessPartner, CreditSegment, CreditExposureCategory (r.38), ExposureAmount (r.41), Currency (review/DDLS-I_CREDITEXPOSUREITEM.txt; API_STATE).",
+          "I_CreditExposureCategory (legge ukmcomm_types), I_CREDITEXPOSURETOTAL, I_CREDITMANAGEMENTITEM, I_BUSINESSPARTNERCREDITPROFILE, CL_UKM_CREDITEXPOSURE_QUERY/_VE: NOT_RELEASED.",
+          "Ricercatore: categorie UKM non mappano 1:1 SKFOR/SSOBL/SAUFT (SAP Help ERP 6.0 EHP8); nota 2332030 non letta."
+        ],
+        "evidence": [
+          "docs/program/research/review/summary.md B10",
+          "docs/program/research/researcher-CC_POTENTIAL_REVIEW.md"
+        ]
+      },
+      "readingStatus": "CLOSED per le viste: limite e esposizione hanno viste rilasciate",
+      "questionUpdated": "Si legge il credito da SAP Credit Management (I_CreditManagementAccount per il limite, I_CreditExposureItem per l'esposizione) e quali categorie di esposizione (UKMCOMM_TYPES) corrispondono a SKFOR, SSOBL e SAUFT? Con quale mappatura cliente → business partner e area di controllo crediti → segmento?"
     }
   },
   {
     "id": "D-OBSOLETE-DECOM",
-    "title": "Trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum",
-    "question": "Le unità del package ZNOVA_OBSOLETE e il correttivo ZNOVA_MM_MVT_TEXT_FIX vanno al programma di decommissioning? Oggi c'è solo un «segnale di non uso», non una prova. Dichiarato dal sorgente (commento): ZNOVA_OB_EDI_EXPORT (portale spento 2019), ZCL_NOVA_OB_OLD_PRICING (sostituita 2017), ZNOVA_OB_KONV_FIX_2014 (one-off 2014), ZNOVA_OB_MIGRATION_1999 (migrazione dati 1999), ZNOVA_OB_TEST_JSB (prova, do not transport), ZNOVA_MM_MVT_TEXT_FIX (correzione una tantum 2011). Debole (solo data, nome e package): ZNOVA_OB_MATNR_CONVERT, ZNOVA_OB_STATUS_REPAIR, ZNOVA_OB_UNUSED_RFC (RFC: consumer esterni invisibili). L'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job) e non è un segnale; le versioni lette (una sola per oggetto) non sono un segnale. SCMON/SUSG non letti in questa analisi.",
+    "title": "Ritiro del codice obsoleto e dei correttivi una tantum",
+    "question": "Le unità del package del codice obsoleto, il correttivo sui testi dei movimenti merci e l'uscita di personalizzazione delle vendite vanno al programma di decommissioning? Oggi c'è solo un segnale di non uso, non una prova: i sorgenti dichiarano che alcune sono un portale spento nel 2019, una sostituzione del 2017, correttivi del 2014, 2011 e una migrazione del 1999; per tre unità il segnale è debole (solo data, nome e package). I dati d'uso del sistema non sono stati letti.",
     "units": [
       "ZNOVA_MM_MVT_TEXT_FIX",
       "ZNOVA_OB_EDI_EXPORT",
@@ -286,35 +294,37 @@
     "options": [
       {
         "id": "DECOMMISSION",
-        "label": "Ritiro tramite decommissioning: verifica uso, quarantena, ripristino"
+        "label": "Ritiro tramite il programma di decommissioning: verifica dell'uso, quarantena e ripristino."
       },
       {
         "id": "KEEP_AND_ADAPT",
-        "label": "Tenere e adeguare (solo se l'uso è confermato)"
+        "label": "Tenere e adeguare, solo se l'uso viene confermato."
       }
     ],
-    "recommendation": "Avviare il decommissioning (verifica d'uso, quarantena, ripristino) per i candidati; per i tre con segnale debole la verifica d'uso è condizione, e in assenza di prove si può trattarli come ANY_TO_RESEARCH. Nessuna modifica prima. Nessun punteggio al ritiro. (CC_POTENTIAL_REVIEW) Stessa strada per ZNOVA_SD_EXIT, aggiunta ai candidati con segnale forte.",
+    "recommendation": "Avviare il decommissioning per tutti i candidati; per i tre con segnale debole la verifica d'uso è una condizione. Nessuna modifica prima della verifica, e nessun punteggio al ritiro.",
     "decider": "Basis e proprietari funzionali",
     "status": "OPEN",
-    "evidence": [
-      "docs/program/usage.md (non letta come evidenza di questa analisi)",
-      "docs/program/research/whereused.md",
-      "docs/program/research/versions.json",
-      "sorgenti in .nova-work/abap/ZNOVA_OBSOLETE (commenti di intestazione)"
-    ],
     "waveRule": "Le unità vanno al programma di decommissioning, non nelle wave automatiche.",
-    "reviewUpdate": {
-      "step": "CC_POTENTIAL_REVIEW (A-02)",
-      "text": "Aggiunta ZNOVA_SD_EXIT: USEREXIT_SAVE_DOCUMENT_PREPARE di MV45AFZZ è vuoto, l'include non contiene Z_NOVA_/ZNOVA (review/INCL-MV45AFZZ.txt r.260-263), where-used di Z_NOVA_SD_CHECK_ORDER = 0 (review/WHEREUSED-Z_NOVA_SD_CHECK_ORDER.txt); unico richiamo dinamico dal driver di test del pilota (zcl_nova_usage_driver.clas.abap r.102). Segnale di non uso forte, non prova: il decommissioning verifica l'uso (chiamate da enhancement o RFC non viste). Se l'uso fosse confermato: livello A con un punto di estensione rilasciato al salvataggio dell'ordine (da verificare) e I_Customer.OrderIsBlockedForCustomer.",
+    "internal": {
       "evidence": [
-        "docs/program/potential-review.md"
-      ]
+        "docs/program/usage.md (non letta come evidenza di questa analisi)",
+        "docs/program/research/whereused.md",
+        "docs/program/research/versions.json",
+        "sorgenti in .nova-work/abap/ZNOVA_OBSOLETE (commenti di intestazione)"
+      ],
+      "reviewUpdate": {
+        "step": "CC_POTENTIAL_REVIEW (A-02)",
+        "text": "Aggiunta ZNOVA_SD_EXIT: USEREXIT_SAVE_DOCUMENT_PREPARE di MV45AFZZ è vuoto, l'include non contiene Z_NOVA_/ZNOVA (review/INCL-MV45AFZZ.txt r.260-263), where-used di Z_NOVA_SD_CHECK_ORDER = 0 (review/WHEREUSED-Z_NOVA_SD_CHECK_ORDER.txt); unico richiamo dinamico dal driver di test del pilota (zcl_nova_usage_driver.clas.abap r.102). Segnale di non uso forte, non prova: il decommissioning verifica l'uso (chiamate da enhancement o RFC non viste). Se l'uso fosse confermato: livello A con un punto di estensione rilasciato al salvataggio dell'ordine (da verificare) e I_Customer.OrderIsBlockedForCustomer.",
+        "evidence": [
+          "docs/program/potential-review.md"
+        ]
+      }
     }
   },
   {
     "id": "D-RFC-INTERFACES",
-    "title": "Interfacce RFC verso terzi",
-    "question": "Chi chiama ZNOVA_SD_RFC (middleware e-shop, secondo il commento) e ZNOVA_OB_UNUSED_RFC (destinazione ACME_WMS_OLD)? Come si sostituisce o si ritira l'interfaccia (asse integrazione; SAP Note 3690029 citata dalla skill del passo, testo non letto né verificato dal ricercatore)?",
+    "title": "Interfacce RFC usate da sistemi esterni",
+    "question": "Chi chiama la funzione di prezzo d'ordine per l'e-shop e la funzione RFC obsoleta verso il vecchio sistema di magazzino? Come si sostituisce o si ritira l'interfaccia, senza interrompere chi la usa?",
     "units": [
       "ZNOVA_SD_RFC",
       "ZNOVA_OB_UNUSED_RFC"
@@ -322,38 +332,40 @@
     "options": [
       {
         "id": "RELEASED_SERVICE",
-        "label": "Servizio rilasciato (RAP OData o API rilasciata) con accordo del consumer"
+        "label": "Servizio rilasciato (OData con RAP o API rilasciata), concordato con chi lo usa."
       },
       {
         "id": "KEEP_RFC",
-        "label": "Tenere l'RFC classificata sull'asse integrazione"
+        "label": "Tenere la RFC, valutata come interfaccia a parte."
       },
       {
         "id": "RETIRE",
-        "label": "Ritirare (consumer assente)"
+        "label": "Ritirare l'interfaccia se nessuno la usa."
       }
     ],
-    "recommendation": "Elencare prima i consumer (Basis: SM59/SMGW/log RFC, non letti); poi accordo con loro. Per ZNOVA_OB_UNUSED_RFC il ritiro passa dal decommissioning. (CC_POTENTIAL_REVIEW) Separare nel piano di ZNOVA_SD_RFC le letture rilasciate (wave dopo D-ABAP-CLOUD-TARGET) dalla sostituzione dell'interfaccia (dopo l'accordo con il consumer).",
-    "decider": "Basis, proprietario dell'e-shop e architetto A-02",
+    "recommendation": "Prima elencare chi usa le RFC (Basis). Poi, per la funzione di prezzo, separare le letture rilasciate, che partono in wave dopo la decisione sul package, dalla sostituzione dell'interfaccia, che parte dopo l'accordo con chi la usa. La RFC obsoleta passa dal decommissioning.",
+    "decider": "Basis, proprietario dell'e-shop e architetto Clean Core",
     "status": "OPEN",
-    "evidence": [
-      "docs/program/research/sap-tables-used.md",
-      "sorgenti ZNOVA_SD_RFC e ZNOVA_OB_UNUSED_RFC"
-    ],
     "waveRule": "Le unità entrano in wave dopo l'accordo con i consumer.",
-    "reviewUpdate": {
-      "step": "CC_POTENTIAL_REVIEW (A-02)",
-      "text": "Nessun fatto nuovo sui consumer. Per ZNOVA_SD_RFC l'estensione arriva ad A con le sole letture rilasciate (I_SalesDocument, viste PricingElement con chiave SalesDocument); la sostituzione dell'RFC con un servizio è asse integrazione (nota 3690029 non letta) e pesa 5-11 pd solo se il consumer accetta. Da verificare anche: remote enablement di ZNOVA_FI_POSTING (accantonamenti dal foglio di budget) e di ZNOVA_MM_UTIL, oggi non elencati qui perché non verificato.",
-      "relatedUnitsToCheck": [
-        "ZNOVA_FI_POSTING",
-        "ZNOVA_MM_UTIL"
-      ]
+    "internal": {
+      "evidence": [
+        "docs/program/research/sap-tables-used.md",
+        "sorgenti ZNOVA_SD_RFC e ZNOVA_OB_UNUSED_RFC"
+      ],
+      "reviewUpdate": {
+        "step": "CC_POTENTIAL_REVIEW (A-02)",
+        "text": "Nessun fatto nuovo sui consumer. Per ZNOVA_SD_RFC l'estensione arriva ad A con le sole letture rilasciate (I_SalesDocument, viste PricingElement con chiave SalesDocument); la sostituzione dell'RFC con un servizio è asse integrazione (nota 3690029 non letta) e pesa 5-11 pd solo se il consumer accetta. Da verificare anche: remote enablement di ZNOVA_FI_POSTING (accantonamenti dal foglio di budget) e di ZNOVA_MM_UTIL, oggi non elencati qui perché non verificato.",
+        "relatedUnitsToCheck": [
+          "ZNOVA_FI_POSTING",
+          "ZNOVA_MM_UTIL"
+        ]
+      }
     }
   },
   {
     "id": "D-NOVA-TOOLS",
-    "title": "Strumenti del pilota Nova e controllo ATC",
-    "question": "Gli strumenti ZNOVA_USAGE_JOB/ZNOVA_USAGE_DRIVER/ZCL_NOVA_USAGE_DRIVER, ZNOVA_PILOT_PREFLIGHT e il controllo ATC Z_CLEAN_CORE (CHKV) sono parte del refactoring o restano come strumenti? La classe del driver ha un syntax error (r.221).",
+    "title": "Strumenti di misura Nova e controllo di qualità",
+    "question": "Gli strumenti di misura dell'uso, il programma di verifica preliminare e il controllo di qualità Clean Core sono parte del refactoring o restano come strumenti? La classe del driver ha un errore di sintassi.",
     "units": [
       "Z_CLEAN_CORE",
       "ZNOVA_USAGE_JOB",
@@ -362,40 +374,42 @@
     "options": [
       {
         "id": "KEEP_OUT_OF_WAVES",
-        "label": "Tenerli fuori dalle wave di refactoring finché dura il pilota"
+        "label": "Tenerli fuori dalle wave finché dura la fase di prova."
       },
       {
         "id": "FIX_AND_B",
-        "label": "Correggere la sintassi e tenerli a livello B"
+        "label": "Correggere la sintassi e tenerli al livello B."
       },
       {
         "id": "RETIRE_AT_END",
-        "label": "Ritirarli a fine pilota"
+        "label": "Ritirarli alla fine della fase di prova."
       }
     ],
-    "recommendation": "KEEP_OUT_OF_WAVES finché dura il pilota (invariata); a fine pilota FIX_AND_B per ZNOVA_USAGE_JOB (correzione meccanica, B è il massimo per uno strumento che esegue SUBMIT di report classici) e riscrittura A di ZNOVA_PILOT_PREFLIGHT solo se resta in uso; Z_CLEAN_CORE: verifica del Basis.",
+    "recommendation": "Tenerli fuori dalle wave finché dura la fase di prova. Alla fine: correzione meccanica e livello B per lo strumento di misura dell'uso, riscrittura al livello A del programma di verifica preliminare solo se resta in uso; per il controllo di qualità decide il Basis.",
     "decider": "Team Nova e Basis",
     "status": "OPEN",
-    "evidence": [
-      "docs/program/research/syntax-ZCL_NOVA_USAGE_DRIVER.txt",
-      "docs/program/atc-variant.md"
-    ],
     "waveRule": "Le unità non entrano in wave automatiche.",
-    "reviewUpdate": {
-      "step": "CC_POTENTIAL_REVIEW (A-02)",
-      "facts": [
-        "SYNTAX di ZNOVA_USAGE_JOB: nessun errore (review/SYNTAX-ZNOVA_USAGE_JOB.txt); il SLIN p1 r.65 non è bloccante.",
-        "PRDDAYS = TBTCO-PRDDAYS → BTCPDAY → NUMC 3 (review/DTEL-BTCPDAY.txt, FUNC-JOB_CLOSE.txt).",
-        "CL_APJ_RT_API C1 RELEASED ma SCHEDULE_JOB richiede un job template (SAJC/SAJT): non schedula un SUBMIT (review/CLAS-CL_APJ_RT_API-lines440-500.txt).",
-        "I_CustABAPObjDirectoryEntry C1 RELEASED (solo package cliente); I_ABAPObjectDirectoryEntry NOT_RELEASED; XCO_CP_ABAP_REPOSITORY released A (ricercatore)."
+    "internal": {
+      "evidence": [
+        "docs/program/research/syntax-ZCL_NOVA_USAGE_DRIVER.txt",
+        "docs/program/atc-variant.md"
       ],
-      "outcome": "ZNOVA_USAGE_JOB: livello B, strada MECHANICAL_REMEDIATION (r.221 e P_DAYS); ZNOVA_PILOT_PREFLIGHT: livello A da confermare, ON_STACK_LEVEL_A; Z_CLEAN_CORE: caso singolo (CHKV non leggibile)."
+      "reviewUpdate": {
+        "step": "CC_POTENTIAL_REVIEW (A-02)",
+        "facts": [
+          "SYNTAX di ZNOVA_USAGE_JOB: nessun errore (review/SYNTAX-ZNOVA_USAGE_JOB.txt); il SLIN p1 r.65 non è bloccante.",
+          "PRDDAYS = TBTCO-PRDDAYS → BTCPDAY → NUMC 3 (review/DTEL-BTCPDAY.txt, FUNC-JOB_CLOSE.txt).",
+          "CL_APJ_RT_API C1 RELEASED ma SCHEDULE_JOB richiede un job template (SAJC/SAJT): non schedula un SUBMIT (review/CLAS-CL_APJ_RT_API-lines440-500.txt).",
+          "I_CustABAPObjDirectoryEntry C1 RELEASED (solo package cliente); I_ABAPObjectDirectoryEntry NOT_RELEASED; XCO_CP_ABAP_REPOSITORY released A (ricercatore)."
+        ],
+        "outcome": "ZNOVA_USAGE_JOB: livello B, strada MECHANICAL_REMEDIATION (r.221 e P_DAYS); ZNOVA_PILOT_PREFLIGHT: livello A da confermare, ON_STACK_LEVEL_A; Z_CLEAN_CORE: caso singolo (CHKV non leggibile)."
+      }
     }
   },
   {
     "id": "D-MATNR-40",
-    "title": "Lunghezza del numero materiale (MATNR 40) e chiave ZNOVA_DOC_KEY a 30 caratteri",
-    "question": "In S/4HANA 2025 MATNR ha 40 caratteri (Simplification List 2025, snippet letto dal ricercatore; attivazione della Field Length Extension da verificare). Il tipo ZNOVA_MATNR18 e la chiave ZNOVA_DOC_KEY (plant 4 + materiale 18 = 30 caratteri, ZCL_NOVA_MM_MATERIAL.BUILD_WMS_KEY) non reggono 40 caratteri (44 oltre i 30 del dominio). Quale lunghezza e quale formato di chiave si adottano, e che accordo serve con chi consuma la chiave (WMS)?",
+    "title": "Lunghezza del numero materiale e chiave a 30 caratteri",
+    "question": "In S/4HANA 2025 il numero materiale può avere 40 caratteri. Il tipo del cliente a 18 caratteri e la chiave documento a 30 (4 di stabilimento più 18 di materiale) non reggono 40 caratteri. Quale lunghezza e quale formato di chiave si adottano, e quale accordo serve con chi consuma la chiave (il vecchio sistema di magazzino)?",
     "units": [
       "ZNOVA_MATNR18",
       "ZNOVA_SD_PRICE_LIST",
@@ -407,30 +421,32 @@
       "ZNOVA_MM_PO_UPLOAD",
       "ZNOVA_OB_MATNR_CONVERT"
     ],
-    "note": "Fatto dai sorgenti letti (dossier di ZNOVA_MATNR18); estensione MATNR 40 attiva sul sistema: non verificata. Emersa dopo la revisione del challenger, da portare ad A-02 in CC_POTENTIAL_REVIEW.",
     "status": "OPEN",
-    "readingStatus": "CLOSED per la lunghezza sul sistema: DOMA MATNR = CHAR 40, conversion exit MATN1; MARA-MATNR TYPE matnr (review/DOMA-MATNR.txt, DTEL-MATNR.txt, TABL-MARA-grepMATNR.txt r.15)",
-    "questionUpdated": "Il dominio MATNR è a 40 caratteri sul sistema. Si allargano i tipi propri a 18 caratteri (ZNOVA_MATNR18, ZNOVA_PRCACHE-MATNR18, parametri di Z_NOVA_MM_MATNR_INPUT, campi dei file di ZNOVA_SD_ORDER_UPLOAD e ZNOVA_MM_PO_UPLOAD, record del listino) e con quale formato si cambia la chiave WMS ZNOVA_DOC_KEY (30 caratteri; con 40 servono 44)?",
     "options": [
       {
         "id": "WIDEN_TO_40",
-        "label": "Allargare i tipi propri al tipo dell'elemento I_Product-Product (40); ZNOVA_PRCACHE con conversione della tabella (impatto DDIC sul database: ddic_database_handoff)"
+        "label": "Allargare i tipi del cliente a 40 caratteri, con conversione della tabella di cache (impatto sul database)."
       },
       {
         "id": "KEEP_18_WITH_GUARD",
-        "label": "Tenere 18 caratteri solo se la lunghezza in uso (OMSL) è ≤ 18, con un controllo che rifiuta numeri più lunghi invece di troncarli"
+        "label": "Restare a 18 caratteri solo se la lunghezza in uso è al massimo 18, con un controllo che rifiuta i numeri più lunghi invece di troncarli."
       },
       {
         "id": "WMS_KEY_NEW_FORMAT",
-        "label": "Nuovo formato della chiave WMS concordato con il proprietario del vecchio WMS (44 caratteri o chiave sostitutiva)"
+        "label": "Nuovo formato della chiave per il magazzino, concordato con il suo proprietario."
       }
     ],
-    "recommendation": "Leggere prima la lunghezza in uso (OMSL, Basis/MM). Raccomandato WIDEN_TO_40 per i tipi interni (costo 1-2 pd, dentro la stima di ZNOVA_MATNR18) e WMS_KEY_NEW_FORMAT con accordo del proprietario WMS; KEEP_18_WITH_GUARD solo come ripiego temporaneo. Non cambia il livello Clean Core delle unità.",
-    "decider": "Proprietario dati anagrafici MM, proprietario del vecchio WMS, Basis e architetto A-02",
+    "recommendation": "Leggere prima la lunghezza del materiale in uso. Poi allargare a 40 i tipi interni e concordare con il proprietario del magazzino il nuovo formato della chiave; restare a 18 solo come ripiego temporaneo. La scelta non cambia il livello Clean Core delle unità.",
+    "decider": "Proprietario dei dati anagrafici di Acquisti e Magazzino, proprietario del vecchio magazzino, Basis e architetto Clean Core",
     "waveRule": "ZNOVA_MATNR18 e le unità che usano i tipi a 18 (ZNOVA_MM_UTIL, ZCL_NOVA_MM_MATERIAL, ZNOVA_SD_PRICE_LIST, ZNOVA_MM_MATERIAL_LABELS, upload) entrano in wave dopo questa decisione; ZNOVA_OB_* restano al decommissioning.",
-    "reviewUpdate": {
-      "step": "CC_POTENTIAL_REVIEW (A-02)",
-      "text": "Domanda cambiata: l'estensione a 40 non è da verificare, è attiva."
+    "internal": {
+      "reviewUpdate": {
+        "step": "CC_POTENTIAL_REVIEW (A-02)",
+        "text": "Domanda cambiata: l'estensione a 40 non è da verificare, è attiva."
+      },
+      "readingStatus": "CLOSED per la lunghezza sul sistema: DOMA MATNR = CHAR 40, conversion exit MATN1; MARA-MATNR TYPE matnr (review/DOMA-MATNR.txt, DTEL-MATNR.txt, TABL-MARA-grepMATNR.txt r.15)",
+      "questionUpdated": "Il dominio MATNR è a 40 caratteri sul sistema. Si allargano i tipi propri a 18 caratteri (ZNOVA_MATNR18, ZNOVA_PRCACHE-MATNR18, parametri di Z_NOVA_MM_MATNR_INPUT, campi dei file di ZNOVA_SD_ORDER_UPLOAD e ZNOVA_MM_PO_UPLOAD, record del listino) e con quale formato si cambia la chiave WMS ZNOVA_DOC_KEY (30 caratteri; con 40 servono 44)?",
+      "note": "Fatto dai sorgenti letti (dossier di ZNOVA_MATNR18); estensione MATNR 40 attiva sul sistema: non verificata. Emersa dopo la revisione del challenger, da portare ad A-02 in CC_POTENTIAL_REVIEW."
     }
   }
 ]
