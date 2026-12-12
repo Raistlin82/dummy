@@ -81,6 +81,8 @@ Nota viste di database BSID, BSAD, BSIS, BSIK, BSAK (tabelle logiche): letti com
 
 ## B. Successori candidati (viste CDS) — stato letto sul sistema
 
+Nota (correzione fase 2b-1): per I_CREDITMANAGEMENTACCOUNT, I_SALESDOCUMENTPRICINGELEMENT, I_SALESDOCITEMPRICINGELEMENT, I_SALESORDERITEMPRICINGELEMENT, I_SDDOCUMENTPROCESSFLOW, I_OUTPUTREQUEST, I_OUTPUTREQUESTITEM e I_BUSINESSPARTNERCREDITPROFILE l'output originale dell'API_STATE NON è in release-states-raw.json: in docs/program/research/ddls/ ci sono solo i sorgenti DDLS (lifecycle.contract: #PUBLIC_LOCAL_API per le tre viste PricingElement, #SAP_INTERNAL_API per I_BUSINESSPARTNERCREDITPROFILE, nessun contratto per I_OUTPUTREQUEST e I_CREDITMANAGEMENTACCOUNT). Lo stato di queste righe va riletto con API_STATE prima di fondarvi una decisione.
+
 | Vista | Stato contratti | Usata come successore di |
 |---|---|---|
 | I_JOURNALENTRY | C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED | BKPF |

@@ -39,7 +39,7 @@ In I_JOURNALENTRYITEM mancano DueCalculationBaseDate e CashDiscount1Days (NetDue
 |---|---|---|
 | SKB1-BUKRS / SAKNR / XOPVW | CompanyCode / GLAccount / IsOpenItemManaged | verificato |
 | SKAT-SPRAS / KTOPL / SAKNR | Language / ChartOfAccounts / GLAccount | verificato |
-| SKAT-TXT50 | (elemento tipizzato fis_txt50_skat; nome da leggere nel sorgente: GLAccountName) | verificato il tipo, nome ipotesi |
+| SKAT-TXT50 | GLAccountLongName (cast txt50 as fis_txt50_skat, I_GLACCOUNTTEXT r.58); NON GLAccountName, che è il testo corto TXT20 (cast txt20, r.53) | verificato (ddls/I_GLACCOUNTTEXT.asddls r.53 e r.58) |
 
 ## MARA → I_PRODUCT; MAKT → I_PRODUCTTEXT
 | Campo | Elemento | Stato |

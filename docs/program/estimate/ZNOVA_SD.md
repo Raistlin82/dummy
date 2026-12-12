@@ -7,7 +7,7 @@ _Analisi Clean Core in simulazione (sola lettura) sul sistema S4H, fase discover
 - **Sistema**: S4H, S/4HANA 2025 on-premise di sviluppo (SAP_BASIS 816, S4CORE 109), lettura in sola lettura con Nova ARC-1 (utente tecnico KEY2_DEV) il 12/12/2026. SID indicato dalla configurazione, non confermato dal sistema; kernel, mandante e lingua non letti (docs/program/system-info.md).
 - **Landscape e release**: on-premise (rilevato dalla verifica del sistema). Per i livelli vale la release dell'analisi; i dati di rilascio del ricercatore sono del dataset SAP/abap-atc-cr-cv-s4hc (system_type on_premise e private_cloud come proxy), **release del dataset non dichiarata**: la corrispondenza con S4CORE 109 / SAP_BASIS 816 non è verificata.
 - **Capacità ARC-1**: RAP/CDS sì, AMDP sì, HANA dedotta dai componenti (verifica diretta non riuscita), UI5/Fiori BSP sì, trasporti (CTS) sì ma in questa analisi nessuna chiamata di trasporto; abapGit no (servizio ICF non attivo), gCTS disattivata, repository UI5 e FLP disattivati; ricerca testuale nel sorgente non supportata (SADT_REST 020).
-- **Variante ATC**: Z_CLEAN_CORE (cliente, copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con Usage of APIs, Allowed enhancement technologies, modifiche con «Only Business Modifications» nota 3679781, Critical statements; nota 3627152); 73 esecuzioni (un oggetto per volta) con variantSource=requested, complete=true, nessun troncamento. Predefinita di sistema ZABAP_CLOUD_DEVELOPMENT; variante prevista per lo sviluppo ABAP_CLEAN_CORE_DEVELOPMENT; readiness S4HANA_READINESS_2025 presente (registrazione remota: azione di una persona, non eseguita). Stato della nota 3627152 sul sistema: non letto.
+- **Variante ATC**: Z_CLEAN_CORE (cliente, copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con Usage of APIs, Allowed enhancement technologies, modifiche con «Only Business Modifications» nota 3679781, Critical statements; nota 3627152); 73 esecuzioni (un oggetto per volta) con variantSource=requested, complete=true, nessun troncamento. Predefinita di sistema ZABAP_CLOUD_DEVELOPMENT; variante indicata da system-info.md per lo sviluppo ABAP_CLEAN_CORE_DEVELOPMENT (non eseguita: Z_CLEAN_CORE è la variante preparata dal Basis per il programma, docs/program/atc-variant.md; la coincidenza dei finding fra le due varianti non è verificata); readiness S4HANA_READINESS_2025 presente (registrazione remota: azione di una persona, non eseguita). Stato della nota 3627152 sul sistema: non letto.
 - **Package e trasporto**: simulazione in sola lettura: nessun package di destinazione, nessuna richiesta di trasporto. Layer: sviluppi locali (vuoto), SAP→CL5, ZS4H; rotte oltre il layer SAP non lette. SPDD/SPAU, sistema di controllo ATC centrale e note SAP collegate: non letti.
 - **Owner**: autore di tutte le versioni lette KEY2_ADMIN (2026-11-20, «NOVA - Setup package», una sola revisione per oggetto: non è un segnale di non uso); owner di business: non letto.
 - **Regole di livello**: A/B/C/D dall'ATC Z_CLEAN_CORE (prio 1=D, 2=C, 3=B, nessun finding Clean Core=A); Unknown è un'evidenza che manca, mai un D; l'unità prende il peggior livello noto dei suoi membri (Unknown se un membro di codice ha evidenza incompleta). Livello raggiungibile: A o B, mai C/D; il ritiro è una strada (ANY_TO_REMOVED), senza livello e senza punteggio.
@@ -16,14 +16,14 @@ _Analisi Clean Core in simulazione (sola lettura) sul sistema S4H, fase discover
 
 - Unità logiche definite (main nel package ZNOVA_SD): **19** (oggetti membri: 23, di cui alcuni di altri package come indicato).
 - Per livello di partenza delle unità: A 1, B 2, C 15, D 1, Unknown 0.
-- Per strada: ON_STACK_LEVEL_A 15, ANY_TO_RESEARCH 2, B_KEEP_PRIVATE 1, A_RETAIN 1.
+- Per strada: ON_STACK_LEVEL_A 15, ANY_TO_RESEARCH 3 (ZNOVA_SD_BILLING_RUN, ZNOVA_SD_OUTPUT_MONITOR, ZNOVA_SD_EXIT), A_RETAIN 1.
 - L'unità ZNOVA_SD_PRICE_LIST include TABL ZNOVA_PRCACHE del package ZNOVA.
 
 ## Unità logiche
 
 | Unità | Oggetti | Livello oggi → raggiungibile | Strada | Stato registro | Decisioni comuni |
 |---|---|---|---|---|---|
-| ZNOVA_SD_BILLING_RUN | 2 | D → A (to_confirm) | ON_STACK_LEVEL_A | TO_ADAPT | D-WRITE-API, D-CLASSIC-REPORT-UI, D-ABAP-CLOUD-TARGET |
+| ZNOVA_SD_BILLING_RUN | 2 | D → A (to_confirm, provvisorio) | ANY_TO_RESEARCH | — (nessuno stato) | D-WRITE-API, D-CLASSIC-REPORT-UI, D-ABAP-CLOUD-TARGET |
 | ZNOVA_SD_CREDIT_CHECK | 1 | C → A (to_confirm) | ON_STACK_LEVEL_A | TO_ADAPT | D-KNKK-CREDIT, D-CLASSIC-REPORT-UI, D-ABAP-CLOUD-TARGET |
 | ZNOVA_SD_DELIVERY_DUE | 1 | C → A | ON_STACK_LEVEL_A | TO_ADAPT | D-CLASSIC-REPORT-UI, D-ABAP-CLOUD-TARGET |
 | ZNOVA_SD_ORDER_ENTRY | 1 | C → A | ON_STACK_LEVEL_A | TO_ADAPT | D-CLASSIC-REPORT-UI, D-ABAP-CLOUD-TARGET |
@@ -33,12 +33,12 @@ _Analisi Clean Core in simulazione (sola lettura) sul sistema S4H, fase discover
 | ZNOVA_SD_OUTPUT_MONITOR | 1 | C → B (to_confirm) | ANY_TO_RESEARCH | — (nessuno stato) | D-CLASSIC-REPORT-UI |
 | ZNOVA_SD_PRICE_LIST | 2 | C → A (to_confirm) | ON_STACK_LEVEL_A | TO_ADAPT | D-CLASSIC-REPORT-UI, D-ABAP-CLOUD-TARGET |
 | ZNOVA_SD_PRICING_REPORT | 1 | C → A | ON_STACK_LEVEL_A | TO_ADAPT | D-CLASSIC-REPORT-UI, D-ABAP-CLOUD-TARGET |
-| ZCL_NOVA_SD_PRICING | 2 | C → A | ON_STACK_LEVEL_A | TO_ADAPT | D-ABAP-CLOUD-TARGET |
+| ZCL_NOVA_SD_PRICING | 2 | C → A (to_confirm) | ON_STACK_LEVEL_A | TO_ADAPT | D-ABAP-CLOUD-TARGET |
 | ZNOVA_SD_RFC | 2 | C → A (to_confirm) | ON_STACK_LEVEL_A | TO_ADAPT | D-RFC-INTERFACES, D-ABAP-CLOUD-TARGET |
 | ZNOVA_SD_EXIT | 1 | C → A (to_confirm) | ANY_TO_RESEARCH | — (nessuno stato) | — |
 | ZCL_NOVA_SD_CUSTOMER | 1 | C → A | ON_STACK_LEVEL_A | TO_ADAPT | D-ABAP-CLOUD-TARGET |
 | ZCL_NOVA_SD_DOC_FLOW | 1 | C → A | ON_STACK_LEVEL_A | TO_ADAPT | D-ABAP-CLOUD-TARGET |
-| ZCL_NOVA_SD_ORDER_API | 1 | B → B (to_confirm) | B_KEEP_PRIVATE | NO_CHANGE | — |
+| ZCL_NOVA_SD_ORDER_API | 1 | B → A (to_confirm) | ON_STACK_LEVEL_A | TO_ADAPT | D-WRITE-API, D-ABAP-CLOUD-TARGET |
 | ZCL_NOVA_SD_ORDER_DAO | 1 | C → A | ON_STACK_LEVEL_A | TO_ADAPT | D-ABAP-CLOUD-TARGET |
 | ZCL_NOVA_SD_ORDER_READER | 1 | A → A | A_RETAIN | NO_CHANGE | — |
 | ZCL_NOVA_SD_TOP_CUSTOMERS | 1 | C → A | ON_STACK_LEVEL_A | TO_ADAPT | D-ABAP-CLOUD-TARGET |
@@ -49,8 +49,8 @@ Livello di partenza dall'ATC Z_CLEAN_CORE (regola: Unknown = evidenza mancante, 
 
 | Tipo | Oggetto | Unità | Partenza | Raggiungibile | Note |
 |---|---|---|---|---|---|
-| PROG | ZNOVA_SD_BILLING_RUN | ZNOVA_SD_BILLING_RUN | D | A | 2 finding Clean Core |
-| PROG | ZNOVA_SD_BILLING_RUN_F01 | ZNOVA_SD_BILLING_RUN | D | A | include: livello del report padre (PROG ZNOVA_SD_BILLING_RUN), coperto dall'ATC del padre |
+| PROG | ZNOVA_SD_BILLING_RUN | ZNOVA_SD_BILLING_RUN | D | A (provvisorio) | 2 finding Clean Core · ANY_TO_RESEARCH, nessuno stato |
+| PROG | ZNOVA_SD_BILLING_RUN_F01 | ZNOVA_SD_BILLING_RUN | D | A (provvisorio) | include: livello del report padre (PROG ZNOVA_SD_BILLING_RUN), coperto dall'ATC del padre |
 | PROG | ZNOVA_SD_CREDIT_CHECK | ZNOVA_SD_CREDIT_CHECK | C | A | 1 finding Clean Core |
 | PROG | ZNOVA_SD_DELIVERY_DUE | ZNOVA_SD_DELIVERY_DUE | C | A | 2 finding Clean Core |
 | PROG | ZNOVA_SD_ORDER_ENTRY | ZNOVA_SD_ORDER_ENTRY | C | A | 1 finding Clean Core |
@@ -61,14 +61,14 @@ Livello di partenza dall'ATC Z_CLEAN_CORE (regola: Unknown = evidenza mancante, 
 | PROG | ZNOVA_SD_PRICE_LIST | ZNOVA_SD_PRICE_LIST | C | A | 1 finding Clean Core |
 | TABL | ZNOVA_PRCACHE | ZNOVA_SD_PRICE_LIST | A | A |  |
 | PROG | ZNOVA_SD_PRICING_REPORT | ZNOVA_SD_PRICING_REPORT | C | A | 2 finding Clean Core |
-| CLAS | ZCL_NOVA_SD_PRICING | ZCL_NOVA_SD_PRICING | C | A | 2 finding Clean Core |
+| CLAS | ZCL_NOVA_SD_PRICING | ZCL_NOVA_SD_PRICING | C | A (to_confirm) | 2 finding Clean Core |
 | INTF | ZIF_NOVA_SD_PRICING | ZCL_NOVA_SD_PRICING | A | A |  |
 | FUGR | ZNOVA_SD_RFC | ZNOVA_SD_RFC | C | A | 2 finding Clean Core |
 | TABL | ZNOVA_S_COND | ZNOVA_SD_RFC | A | A |  |
 | FUGR | ZNOVA_SD_EXIT | ZNOVA_SD_EXIT | C | A | 1 finding Clean Core |
 | CLAS | ZCL_NOVA_SD_CUSTOMER | ZCL_NOVA_SD_CUSTOMER | C | A | 2 finding Clean Core |
 | CLAS | ZCL_NOVA_SD_DOC_FLOW | ZCL_NOVA_SD_DOC_FLOW | C | A | 1 finding Clean Core |
-| CLAS | ZCL_NOVA_SD_ORDER_API | ZCL_NOVA_SD_ORDER_API | B | B | 2 finding Clean Core |
+| CLAS | ZCL_NOVA_SD_ORDER_API | ZCL_NOVA_SD_ORDER_API | B | A (to_confirm) | 2 finding Clean Core |
 | CLAS | ZCL_NOVA_SD_ORDER_DAO | ZCL_NOVA_SD_ORDER_DAO | C | A | 2 finding Clean Core |
 | CLAS | ZCL_NOVA_SD_ORDER_READER | ZCL_NOVA_SD_ORDER_READER | A | A |  |
 | CLAS | ZCL_NOVA_SD_TOP_CUSTOMERS | ZCL_NOVA_SD_TOP_CUSTOMERS | C | A | 2 finding Clean Core |
@@ -96,7 +96,7 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 **Oggetti**: PROG ZNOVA_SD_BILLING_RUN; PROG ZNOVA_SD_BILLING_RUN_F01
 
-**Livello di partenza → raggiungibile**: D → A (to_confirm) · **Strada**: ON_STACK_LEVEL_A · **Impegno** (ipotesi, qualitativo): alto · **Rischio**: alto
+**Livello di partenza → raggiungibile**: D → A (to_confirm, provvisorio) · **Strada**: ANY_TO_RESEARCH · **Impegno** (ipotesi, qualitativo): alto · **Rischio**: alto
 
 **Che cosa fa** (dal sorgente letto): Report (2008, fallback 2015): assegna il numero di assegnazione (ZUONR = organizzazione commerciale + numero fattura) alle fatture del giorno senza riferimento; con p_upd scrive con UPDATE diretto su VBRK (fatture già contabilizzate). Include F01 con le FORM.
 
@@ -113,28 +113,31 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | C | sì | 6 | `SELECT * FROM vbrk INTO TABLE gt_vbrk` |
 | Usage of APIs | Updating DDIC database tables or DDIC table views is not allowed | 1 | D | no | 22 | `UPDATE vbrk SET zuonr = lv_zuonr` |
 
-**Strada della DECISION_MATRIX e giustificazione**: D per l'ATC (prio 1, UPDATE VBRK nell'include F01 r.22; il finding è riportato sul report); sintassi senza errori. Dato scritto SAP: strada primaria la scrittura rilasciata (I_BillingDocumentTP, released A, SD-BIL); la modifica di ZUONR non è nei servizi letti (API_BILLING_DOCUMENT_SRV: lettura, storno, PDF, pro forma): gap, copertura = ipotesi. Lettura: VBRK→I_BILLINGDOCUMENT (AssignmentReference verificato).
+**Strada della DECISION_MATRIX e giustificazione**: D per l'ATC (prio 1, UPDATE VBRK nell'include F01 r.22; il finding è riportato sul report); sintassi senza errori. Dato scritto SAP con UPDATE diretto su una tabella standard (fatture già contabilizzate): non esiste un successore di scrittura verificato. Il BO I_BillingDocumentTP è released A (SD-BIL, sesta tornata) ma i campi modificabili non sono letti; la modifica di ZUONR non è nei servizi letti (API_BILLING_DOCUMENT_SRV: lettura, storno, PDF, pro forma): copertura = ipotesi non verificata. Nessuna riga della matrice ha evidenze complete: ANY_TO_RESEARCH, destinazione provvisoria A da confermare (stessa trattazione di ZNOVA_SD_EXIT e ZNOVA_SD_OUTPUT_MONITOR). Lettura: VBRK→I_BILLINGDOCUMENT (AssignmentReference verificato).
 
 **Alternative valide e perché non sono la prima**:
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). Nessuna app standard confermata dal ricercatore per l'assegnazione del numero sulle fatture. In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Side-by-side su BTP ABAP Environment o CAP su Cloud Foundry/Kyma richiederebbe servizi rilasciati e una connessione di destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
-| Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Non serve: esiste un successore rilasciato (vedi mappa campi) per tutti i touchpoint, salvo i gap dichiarati. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); non primario perché A è raggiungibile.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
-| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «dopo l'installazione da parte di Basis» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
+| Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Non valutabile: nessun successore di scrittura verificato per VBRK-ZUONR (VBRK→I_BILLINGDOCUMENT è di lettura). |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); B non disponibile: l'UPDATE diretto non è ammesso a nessun livello e nessuna API classica di scrittura è stata letta.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «installato, ramo e compatibilità con SAP_BASIS 816 non verificati» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
 
 **Mappa campo per campo**: vedi la sezione «Mappa campo per campo» di questo file per VBRK.
 
 **Gap (nessun dato inventato)**:
 - Successore di scrittura per VBRK-ZUONR: non trovato.
+- Rettifica: l'assunzione precedente «successore rilasciato verificato sul sistema» era falsa per questa unità: il dataset dà solo successori di lettura; I_BillingDocumentTP è released A ma la copertura di ZUONR non è letta.
 - Come si imposta l'assegnazione nel processo standard di fatturazione (es. a monte della contabilizzazione): non verificato.
 
 **Decisioni comuni** (docs/program/decisions.json): D-WRITE-API — strategia per le scritture sui dati SAP; D-CLASSIC-REPORT-UI — strada dei report classici (WRITE/ALV/dynpro/upload); D-ABAP-CLOUD-TARGET — package ABAP Cloud di destinazione e language version. Un'unità che aspetta solo queste decisioni va in wave dopo di esse.
+
+**Caso singolo**: il programma non sa portarla avanti nemmeno dopo le decisioni comuni: manca un'API di scrittura verificata per ZUONR su fatture contabilizzate e il sorgente scrive con UPDATE diretto (ATC D); serve la lettura della BDEF di I_BillingDocumentTP o un'altra API di scrittura.
 
 ### ZNOVA_SD_CREDIT_CHECK
 
@@ -156,20 +159,20 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 |---|---|---|---|---|---|---|
 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended | 2 | C | no | 16 | `FROM knkk` |
 
-**Strada della DECISION_MATRIX e giustificazione**: KNKK NOT_RELEASED (Simplification credit management, note 2270544 e collegate, ID 2025 non verificato). I_CREDITMANAGEMENTACCOUNT (C1=RELEASED) espone il limite ma non l'esposizione: gap. A da confermare; dipende dalla fonte dati del credito (D-KNKK-CREDIT).
+**Strada della DECISION_MATRIX e giustificazione**: KNKK NOT_RELEASED (Simplification credit management, note 2270544 e collegate, ID 2025 non verificato). I_CREDITMANAGEMENTACCOUNT (C1=RELEASED) espone il limite ma non l'esposizione: gap. Sesta tornata: I_CREDITMANAGEMENTACCOUNT, _BP, _SEGMENT e _SEGMENTTXT released A (FIN-FSCM-CR); I_CREDITMANAGEMENTEXPOSURE e I_CREDITEXPOSURE non trovate. A da confermare; dipende dalla fonte dati del credito (D-KNKK-CREDIT).
 
 **Alternative valide e perché non sono la prima**:
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). Le app «Display Credit Exposure», «Display Credit Master Data» e «Manage Documented Credit Decisions» sono eliminate dal launchpad da S/4HANA 2021 (SAP Help 2021.000, snippet); il successore 2025 è da verificare. In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Side-by-side su BTP ABAP Environment o CAP su Cloud Foundry/Kyma richiederebbe servizi rilasciati e una connessione di destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Non serve: esiste un successore rilasciato (vedi mappa campi) per tutti i touchpoint, salvo i gap dichiarati. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); non primario perché A è raggiungibile.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
-| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «dopo l'installazione da parte di Basis» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); non primario perché A è raggiungibile.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| UI per il livello A (D-CLASSIC-REPORT-UI) | Non applicabile: è un job notturno senza schermata da sostituire; per i job il successore indicato dal ricercatore (DSAG) è l'application job. abap2UI5 non serve. |
 
 **Mappa campo per campo**: vedi la sezione «Mappa campo per campo» di questo file per KNKK.
 
@@ -207,14 +210,14 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Side-by-side su BTP ABAP Environment o CAP su Cloud Foundry/Kyma richiederebbe servizi rilasciati e una connessione di destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Non serve: esiste un successore rilasciato (vedi mappa campi) per tutti i touchpoint, salvo i gap dichiarati. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); non primario perché A è raggiungibile.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
-| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «dopo l'installazione da parte di Basis» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); non primario perché A è raggiungibile.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «installato, ramo e compatibilità con SAP_BASIS 816 non verificati» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
 
 **Mappa campo per campo**: vedi la sezione «Mappa campo per campo» di questo file per VBAP, VBUP.
 
@@ -249,14 +252,14 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). «Manage Sales Orders» (ID) non trovata dal ricercatore. In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Side-by-side su BTP ABAP Environment o CAP su Cloud Foundry/Kyma richiederebbe servizi rilasciati e una connessione di destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Non serve: esiste un successore rilasciato (vedi mappa campi) per tutti i touchpoint, salvo i gap dichiarati. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); non primario perché A è raggiungibile.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
-| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «dopo l'installazione da parte di Basis» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); non primario perché A è raggiungibile.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «installato, ramo e compatibilità con SAP_BASIS 816 non verificati» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
 
 **Mappa campo per campo**: vedi la sezione «Mappa campo per campo» di questo file per VBAK.
 
@@ -298,14 +301,14 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). «Manage Sales Orders» (ID) e «Sales Order Fulfillment» non trovate dal ricercatore. In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Side-by-side su BTP ABAP Environment o CAP su Cloud Foundry/Kyma richiederebbe servizi rilasciati e una connessione di destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Non serve: esiste un successore rilasciato (vedi mappa campi) per tutti i touchpoint, salvo i gap dichiarati. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); non primario perché A è raggiungibile.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
-| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «dopo l'installazione da parte di Basis» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); non primario perché A è raggiungibile.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «installato, ramo e compatibilità con SAP_BASIS 816 non verificati» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
 
 **Mappa campo per campo**: vedi la sezione «Mappa campo per campo» di questo file per KNA1, VBAK.
 
@@ -344,14 +347,14 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). «Manage Sales Orders» (ID) e «Sales Order Fulfillment» non trovate dal ricercatore. In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Side-by-side su BTP ABAP Environment o CAP su Cloud Foundry/Kyma richiederebbe servizi rilasciati e una connessione di destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Non serve: esiste un successore rilasciato (vedi mappa campi) per tutti i touchpoint, salvo i gap dichiarati. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); non primario perché A è raggiungibile.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
-| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «dopo l'installazione da parte di Basis» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); non primario perché A è raggiungibile.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «installato, ramo e compatibilità con SAP_BASIS 816 non verificati» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
 
 **Mappa campo per campo**: vedi la sezione «Mappa campo per campo» di questo file per VBAK, VBUK, VBUP.
 
@@ -396,14 +399,14 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Side-by-side su BTP ABAP Environment o CAP su Cloud Foundry/Kyma richiederebbe servizi rilasciati e una connessione di destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Non serve: esiste un successore rilasciato (vedi mappa campi) per tutti i touchpoint, salvo i gap dichiarati. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); non primario perché A è raggiungibile. Ripiego B: la BAPI è B per l'ATC ma C/notToBeReleased per le altre fonti (conflitto): il B non è dimostrato. |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
-| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «dopo l'installazione da parte di Basis» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); non primario perché A è raggiungibile. Ripiego B: la BAPI è B per l'ATC ma C/notToBeReleased per le altre fonti (conflitto): il B non è dimostrato. |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 solo per la schermata di selezione/upload (stato: «installato, ramo e compatibilità con SAP_BASIS 816 non verificati»); la lettura del file da PC locale (GUI_UPLOAD) va riprogettata: non verificato. Il livello lo misura l'ATC sul codice dell'app. RAP + Fiori elements per le app di business. |
 
 **Gap (nessun dato inventato)**:
 - BDEF di I_SALESORDERTP non letta: copertura dei campi BAPISDHD1/BAPISDITM/BAPIPARNR/BAPISCHDL = ipotesi.
@@ -432,20 +435,20 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 |---|---|---|---|---|---|---|
 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended | 2 | C | no | 19 | `FROM nast` |
 
-**Strada della DECISION_MATRIX e giustificazione**: NAST: NOT_RELEASED senza successore (C0/C1/C3); I_OUTPUTREQUEST/I_OUTPUTREQUESTITEM (Output Management) sono NOT_RELEASED (C0/C1/C2). Simplification «S4TWL - OUTPUT MANAGEMENT» nota 2470711 (lista 1709, 2025 da verificare). Senza un successore rilasciato né una classic API documentata per leggere lo stato dell'output l'A non è dimostrabile; il B (con wrapper) è la destinazione provvisoria, da confermare. Nessuna riga della matrice ha evidenze complete: ANY_TO_RESEARCH.
+**Strada della DECISION_MATRIX e giustificazione**: NAST: NOT_RELEASED senza successore (C0/C1/C3); I_OUTPUTREQUEST/I_OUTPUTREQUESTITEM (Output Management) sono NOT_RELEASED (C0/C1/C2) (stato letto; output originale non in release-states-raw.json). Sesta tornata del ricercatore: I_OutputRequest e API_OUTPUT_REQUEST_SRV non trovati; la classe CL_APOC_OUTPUT_REQUEST_API (CA-GTF-OC, SAP_ABA) è released A ma non è verificato che sostituisca NAST per la lettura dello stato dell'output. Simplification «S4TWL - OUTPUT MANAGEMENT» nota 2470711 (lista 1709, 2025 da verificare). Senza un successore rilasciato né una classic API documentata per leggere lo stato dell'output l'A non è dimostrabile; il B (con wrapper) è la destinazione provvisoria, da confermare. Nessuna riga della matrice ha evidenze complete: ANY_TO_RESEARCH.
 
 **Alternative valide e perché non sono la prima**:
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). «Manage Output Items» non trovata dal ricercatore: nessun back to standard. In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Side-by-side su BTP ABAP Environment o CAP su Cloud Foundry/Kyma richiederebbe servizi rilasciati e una connessione di destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Possibile solo con un'API classica documentata e isolata (A consumer + B wrapper) o con un'eccezione tempificata (A consumer + C wrapper, WRAPPER_INTERNAL): per questo touchpoint non verificata. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); destinazione provvisoria di questa unità (B, to_confirm): per A manca un successore rilasciato di NAST.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
-| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «dopo l'installazione da parte di Basis» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); destinazione provvisoria di questa unità (B, to_confirm): per A manca un successore rilasciato di NAST.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «installato, ramo e compatibilità con SAP_BASIS 816 non verificati» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
 
 **Mappa campo per campo**: vedi la sezione «Mappa campo per campo» di questo file per NAST.
 
@@ -483,14 +486,14 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Side-by-side su BTP ABAP Environment o CAP su Cloud Foundry/Kyma richiederebbe servizi rilasciati e una connessione di destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Non serve: esiste un successore rilasciato (vedi mappa campi) per tutti i touchpoint, salvo i gap dichiarati. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); non primario perché A è raggiungibile.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
-| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «dopo l'installazione da parte di Basis» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); non primario perché A è raggiungibile.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «installato, ramo e compatibilità con SAP_BASIS 816 non verificati» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
 
 **Mappa campo per campo**: vedi la sezione «Mappa campo per campo» di questo file per MARA.
 
@@ -528,14 +531,14 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Side-by-side su BTP ABAP Environment o CAP su Cloud Foundry/Kyma richiederebbe servizi rilasciati e una connessione di destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Non serve: esiste un successore rilasciato (vedi mappa campi) per tutti i touchpoint, salvo i gap dichiarati. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); non primario perché A è raggiungibile.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
-| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «dopo l'installazione da parte di Basis» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); non primario perché A è raggiungibile.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| UI per il livello A (D-CLASSIC-REPORT-UI) (abap2UI5 / RAP + Fiori elements) | abap2UI5 (interfaccia scritta in ABAP, senza OData né progetto frontend; per un report classico piccolo e interno con pochi utenti). Stato: «installato, ramo e compatibilità con SAP_BASIS 816 non verificati» — abapGit non è disponibile su S4H (servizio ICF non attivo), il frontend Z2UI5 è già presente sul sistema ma il ramo (main/cloud) non è determinato; da SAP_BASIS 816 un controllo sui package fa fallire pull e creazione package di abapGit (issue abapGit #7479); progetto community MIT senza supporto SAP; compatibilità esplicita con 816 non verificata. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati). |
 
 **Mappa campo per campo**: vedi la sezione «Mappa campo per campo» di questo file per VBAK, KONV.
 
@@ -548,7 +551,7 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 **Oggetti**: CLAS ZCL_NOVA_SD_PRICING; INTF ZIF_NOVA_SD_PRICING
 
-**Livello di partenza → raggiungibile**: C → A · **Strada**: ON_STACK_LEVEL_A · **Impegno** (ipotesi, qualitativo): basso · **Rischio**: basso
+**Livello di partenza → raggiungibile**: C → A (to_confirm) · **Strada**: ON_STACK_LEVEL_A · **Impegno** (ipotesi, qualitativo): basso · **Rischio**: basso
 
 **Che cosa fa** (dal sorgente letto): Condizioni di un ordine (join VBAK/KONV via KNUMV, KINAK vuoto) e valore netto come somma dei KWERT; interfaccia ZIF_NOVA_SD_PRICING. Sostituisce (2017) ZCL_NOVA_OB_OLD_PRICING.
 
@@ -572,18 +575,18 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Side-by-side su BTP ABAP Environment o CAP su Cloud Foundry/Kyma richiederebbe servizi rilasciati e una connessione di destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Non serve: esiste un successore rilasciato (vedi mappa campi) per tutti i touchpoint, salvo i gap dichiarati. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); non primario perché A è raggiungibile.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); non primario perché A è raggiungibile.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
 
 **Mappa campo per campo**: vedi la sezione «Mappa campo per campo» di questo file per VBAK, KONV.
 
 **Gap (nessun dato inventato)**:
-- Semantica di ConditionInactiveReason vs KINAK: ipotesi.
+- Semantica di ConditionInactiveReason vs KINAK: ipotesi (livello A da confermare).
 
 **Decisioni comuni** (docs/program/decisions.json): D-ABAP-CLOUD-TARGET — package ABAP Cloud di destinazione e language version. Un'unità che aspetta solo queste decisioni va in wave dopo di esse.
 
@@ -593,7 +596,7 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 **Livello di partenza → raggiungibile**: C → A (to_confirm) · **Strada**: ON_STACK_LEVEL_A · **Impegno** (ipotesi, qualitativo): alto · **Rischio**: alto
 
-**Che cosa fa** (dal sorgente letto): Funzione remote-enabled Z_NOVA_SD_GET_ORDER_PRICE (commento: chiamata dal middleware dell'e-shop): valore netto, valuta e condizioni di un ordine (VBAK + KONV), struttura ZNOVA_S_COND.
+**Che cosa fa** (dal sorgente letto): Funzione Z_NOVA_SD_GET_ORDER_PRICE, dichiarata remote-enabled dal commento del sorgente («called by the e-shop middleware»; l'attributo RFC non è stato verificato): valore netto, valuta e condizioni di un ordine (VBAK + KONV), struttura ZNOVA_S_COND.
 
 **Touchpoint SAP e stato di rilascio** (fonte: SAPRead API_STATE sul sistema, release-states.md; dato proxy del ricercatore):
 
@@ -609,25 +612,25 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | C | sì | 18 | `FROM vbak` |
 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | C | no | 26 | `FROM konv` |
 
-**Strada della DECISION_MATRIX e giustificazione**: Lettura: VBAK/KONV → I_SALESDOCUMENT + viste PricingElement (campi verificati). Il confine esposto è un RFC verso un sistema terzo: l'asse integrazione (SAP Note 3690029) è separato dal livello di estensibilità e non è stato classificato; sostituire l'RFC con un servizio rilasciato richiede l'accordo con il consumer (D-RFC-INTERFACES). A resta da confermare per l'impatto sull'e-shop.
+**Strada della DECISION_MATRIX e giustificazione**: Lettura: VBAK/KONV → I_SALESDOCUMENT + viste PricingElement (campi verificati). Il confine esposto è un RFC verso un sistema terzo: l'asse integrazione (SAP Note 3690029: citata dalla skill del passo, testo non letto né verificato dal ricercatore) è separato dal livello di estensibilità e non è stato classificato; sostituire l'RFC con un servizio rilasciato richiede l'accordo con il consumer (D-RFC-INTERFACES). A resta da confermare per l'impatto sull'e-shop.
 
 **Alternative valide e perché non sono la prima**:
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata come prima strada: il consumer (middleware e-shop) è esterno ma l'accordo non è verificato; una facciata side-by-side su BTP (CAP su CF) resterebbe comunque appoggiata a servizi S/4 rilasciati (API_SALES_ORDER_SRV non verificata). Da riconsiderare nella decisione D-RFC-INTERFACES. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Non serve: esiste un successore rilasciato (vedi mappa campi) per tutti i touchpoint, salvo i gap dichiarati. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); non primario perché A è raggiungibile.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); non primario perché A è raggiungibile.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
 
 **Mappa campo per campo**: vedi la sezione «Mappa campo per campo» di questo file per VBAK, KONV.
 
 **Gap (nessun dato inventato)**:
 - Chi chiama davvero la funzione (e-shop middleware): non verificato (SMGW/log RFC non letti).
-- Classificazione dell'interfaccia RFC (Note 3690029): non fatta.
+- Classificazione dell'interfaccia RFC (Note 3690029, non letta): non fatta.
 - API_SALES_ORDER_SRV: non trovata nel dataset, non verificata sul sistema.
 
 **Decisioni comuni** (docs/program/decisions.json): D-RFC-INTERFACES — interfacce RFC verso terzi; D-ABAP-CLOUD-TARGET — package ABAP Cloud di destinazione e language version. Un'unità che aspetta solo queste decisioni va in wave dopo di esse.
@@ -658,20 +661,20 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non verificato: logica personalizzata Key User sul salvataggio dell'ordine non letta. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Side-by-side su BTP ABAP Environment o CAP su Cloud Foundry/Kyma richiederebbe servizi rilasciati e una connessione di destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Possibile solo con un'API classica documentata e isolata (A consumer + B wrapper) o con un'eccezione tempificata (A consumer + C wrapper, WRAPPER_INTERNAL): per questo touchpoint non verificata. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); non primario perché A è raggiungibile.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); non primario perché A è raggiungibile.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
 
 **Mappa campo per campo**: vedi la sezione «Mappa campo per campo» di questo file per KNA1.
 
 **Gap (nessun dato inventato)**:
 - Include MV45AFZZ e come chiama la funzione: non letto (fuori perimetro).
-- BAdI/estensione rilasciata per il controllo al salvataggio dell'ordine: non verificata.
-- Key User (logica personalizzata): non verificato.
+- BAdI/estensione rilasciata per il controllo al salvataggio dell'ordine: BADI_SD_SALES e BADI_SD_SALES_DOC non trovati nel dataset e nessun BAdI SD pertinente (sesta tornata); I_SALESDOCUMENT e I_SALESDOCUMENTITEM sono released A (SD-SLS); un punto di estensione rilasciato non è verificato.
+- Key User (logica personalizzata): non verificato (il ricercatore non ha trovato oggetti di Key User extensibility; non è prova di assenza).
 
 **Caso singolo**: Il programma non sa portarla avanti: il touchpoint (user exit MV45AFZZ) è fuori perimetro e un punto di estensione rilasciato per il controllo al salvataggio non è verificato.
 
@@ -702,13 +705,13 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Side-by-side su BTP ABAP Environment o CAP su Cloud Foundry/Kyma richiederebbe servizi rilasciati e una connessione di destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Non serve: esiste un successore rilasciato (vedi mappa campi) per tutti i touchpoint, salvo i gap dichiarati. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); non primario perché A è raggiungibile.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); non primario perché A è raggiungibile.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
 
 **Mappa campo per campo**: vedi la sezione «Mappa campo per campo» di questo file per KNA1.
 
@@ -743,13 +746,13 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Side-by-side su BTP ABAP Environment o CAP su Cloud Foundry/Kyma richiederebbe servizi rilasciati e una connessione di destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Non serve: esiste un successore rilasciato (vedi mappa campi) per tutti i touchpoint, salvo i gap dichiarati. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); non primario perché A è raggiungibile.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); non primario perché A è raggiungibile.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
 
 **Mappa campo per campo**: vedi la sezione «Mappa campo per campo» di questo file per VBFA.
 
@@ -762,7 +765,7 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 **Oggetti**: CLAS ZCL_NOVA_SD_ORDER_API
 
-**Livello di partenza → raggiungibile**: B → B (to_confirm) · **Strada**: B_KEEP_PRIVATE · **Impegno** (ipotesi, qualitativo): basso (B) / medio (A) · **Rischio**: basso
+**Livello di partenza → raggiungibile**: B → A (to_confirm) · **Strada**: ON_STACK_LEVEL_A · **Impegno** (ipotesi, qualitativo): medio · **Rischio**: medio
 
 **Che cosa fa** (dal sorgente letto): Imposta il numero ordine del cliente (BSTKD) su un ordine con BAPI_SALESORDER_CHANGE (simulazione di default) e legge la nota di testata (READ_TEXT, VBBK/0001).
 
@@ -785,22 +788,24 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 | Usage of APIs | Usage of transactional-consistent classic API | 3 | B | no | 48 | `CALL FUNCTION 'READ_TEXT'` |
 | Usage of APIs | Usage of classic API | 3 | B | no | 27 | `CALL FUNCTION 'BAPI_SALESORDER_CHANGE'` |
 
-**Strada della DECISION_MATRIX e giustificazione**: BAPI_SALESORDER_CHANGE (B, classicAPI) e READ_TEXT (B, transactional-consistent): classic API, nessun successore letto. B_KEEP_PRIVATE (on-premise ammette B) è la prima riga con evidenza completa. L'A via EML su I_SalesOrderTP (update) e lettura testi con vista rilasciata non è verificato: to_confirm.
+**Strada della DECISION_MATRIX e giustificazione**: BAPI_SALESORDER_CHANGE (B, classicAPI) e READ_TEXT (B, transactional-consistent): classic API. Il livello raggiungibile è A anche con riscrittura: il BO I_SALESORDERTP è released A (SD-SLS-API, dataset del ricercatore, sesta tornata) e può sostituire BAPI_SALESORDER_CHANGE (modifica di BSTKD) con EML; per READ_TEXT nessun successore è stato letto e la lettura dei testi con una vista rilasciata non è verificata; copertura dei campi non verificata (BDEF non letta) → to_confirm. B (classic API, ammesso on-premise) resta il ripiego.
 
 **Alternative valide e perché non sono la prima**:
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Side-by-side su BTP ABAP Environment o CAP su Cloud Foundry/Kyma richiederebbe servizi rilasciati e una connessione di destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Non serve: il codice è già al livello B con classic API documentate. |
-| Livello B (B_KEEP_PRIVATE) | SCELTA: on-premise permette B e non c'è successore rilasciato verificato per A. |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| Livello B (B_KEEP_PRIVATE) | Ripiego: on-premise permette B (classic API); non primario perché esiste un business object rilasciato (I_SALESORDERTP) per l'A, con copertura dei campi e dei testi da verificare. |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
 
 **Gap (nessun dato inventato)**:
-- Update di PurchaseOrderByCustomer via I_SALESORDERTP e lettura testi con vista rilasciata: BDEF/DDLS non lette.
+- Update di PurchaseOrderByCustomer via I_SALESORDERTP e lettura testi con vista rilasciata: BDEF/DDLS non lette (copertura = ipotesi).
+
+**Decisioni comuni** (docs/program/decisions.json): D-WRITE-API — strategia per le scritture sui dati SAP; D-ABAP-CLOUD-TARGET — package ABAP Cloud di destinazione e language version. Un'unità che aspetta solo queste decisioni va in wave dopo di esse.
 
 ### ZCL_NOVA_SD_ORDER_DAO
 
@@ -830,13 +835,13 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Side-by-side su BTP ABAP Environment o CAP su Cloud Foundry/Kyma richiederebbe servizi rilasciati e una connessione di destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Non serve: esiste un successore rilasciato (vedi mappa campi) per tutti i touchpoint, salvo i gap dichiarati. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); non primario perché A è raggiungibile.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); non primario perché A è raggiungibile.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
 
 **Mappa campo per campo**: vedi la sezione «Mappa campo per campo» di questo file per VBAK, VBAP.
 
@@ -869,7 +874,7 @@ nessun finding Clean Core.
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Mantenere (già A) (A_RETAIN) | Scelta: nessun intervento. |
 | Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto; dati d'uso non disponibili. Nessun punteggio. |
 | Side-by-side BTP / ibrido / wrapper / Key User (SIDE_BY_SIDE) | Non applicabili: oggetto già al livello obiettivo o di configurazione. |
@@ -904,13 +909,13 @@ nessun finding Clean Core.
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Scartata: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Side-by-side su BTP ABAP Environment o CAP su Cloud Foundry/Kyma richiederebbe servizi rilasciati e una connessione di destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo) letto. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Non serve: esiste un successore rilasciato (vedi mappa campi) per tutti i touchpoint, salvo i gap dichiarati. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); non primario perché A è raggiungibile.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); non primario perché A è raggiungibile.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
 
 **Mappa campo per campo**: vedi la sezione «Mappa campo per campo» di questo file per VBAK.
 
@@ -1004,16 +1009,16 @@ API_STATE indica come successore di KONV I_SLSPRCGCONDITIONRECORD, che è il con
 | KKBER (area controllo crediti) | CreditSegment (mappatura area→segmento da configurazione, non letta) | ipotesi |
 | KLIMK | CustomerCreditLimitAmount | verificato (credit_limit as) |
 | SKFOR, SSOBL, SAUFT (esposizione: crediti, impegni speciali, valore ordini) | nessun elemento di esposizione nella vista | gap (esposizione in altre viste UKM, non lette) |
-I_BUSINESSPARTNERCREDITPROFILE: C0/C1/C2=NOT_RELEASED.
+I_BUSINESSPARTNERCREDITPROFILE: C0/C1/C2=NOT_RELEASED (stato letto; output originale non in release-states-raw.json). Sesta tornata del ricercatore: I_CREDITMANAGEMENTACCOUNT, I_CREDITMANAGEMENTBP, I_CREDITMANAGEMENTSEGMENT, I_CREDITMANAGEMENTSEGMENTTXT released A (FIN-FSCM-CR); I_CREDITMANAGEMENTEXPOSURE e I_CREDITEXPOSURE non trovate.
 
 ### NAST → nessun successore rilasciato letto
-API_STATE NAST: C1=NOT_RELEASED, nessun successore. I_OUTPUTREQUEST / I_OUTPUTREQUESTITEM (Output Management, APOC) esistono ma C0/C1/C2=NOT_RELEASED. Mappa non possibile: gap.
+API_STATE NAST: C1=NOT_RELEASED, nessun successore. I_OUTPUTREQUEST / I_OUTPUTREQUESTITEM (Output Management, APOC) esistono ma C0/C1/C2=NOT_RELEASED (stato letto; output originale non in release-states-raw.json: il sorgente DDLS in ddls/ non riporta un contratto per I_OUTPUTREQUEST e riporta #SAP_INTERNAL_API per I_BUSINESSPARTNERCREDITPROFILE). Sesta tornata del ricercatore: I_OutputRequest e API_OUTPUT_REQUEST_SRV non trovati; CL_APOC_OUTPUT_REQUEST_API (CA-GTF-OC, SAP_ABA) released A ma sostituto di NAST non verificato. Mappa non possibile: gap.
 
 ## Evidenze mancanti (package ZNOVA_SD)
 
-- Dati d'uso reali (SCMON/SUSG non attivi): nessun candidato al ritiro è provato; vale «segnale di non uso».
+- Dati d'uso reali (SCMON/SUSG non letti in questa analisi; docs/program/usage.md del 3/12/2026 li dice non attivi, senza fonte né strumento): nessun candidato al ritiro è provato; vale «segnale di non uso».
 - Stato della nota SAP 3627152 sul sistema e testo delle note 3627152, 3578329, 3679781: non letti.
 - Confronto con il Cloudification Repository della release esatta: dataset con release non dichiarata (proxy private_cloud/on_premise).
 - Prova della language version «ABAP for Cloud Development» e del package ABAP Cloud di destinazione: non disponibili in simulazione (gate di piano).
-- Funzioni SAP standard che coprano i bisogni («back to standard»): non verificate.
+- Funzioni SAP standard che coprano i bisogni («back to standard»): verificate solo in parte dal ricercatore (sesta e settima tornata: app F2217, F0717A, F2141, F0703A, F0701A; le altre non trovate o da verificare, vedi le singole unità); nessun back to standard senza conferma nella Fiori Apps Reference Library.
 - Owner di business: non letto. Chiamanti esterni e dinamici: non visibili al where-used statico.

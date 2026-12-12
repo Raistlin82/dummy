@@ -7,7 +7,7 @@ _Analisi Clean Core in simulazione (sola lettura) sul sistema S4H, fase discover
 - **Sistema**: S4H, S/4HANA 2025 on-premise di sviluppo (SAP_BASIS 816, S4CORE 109), lettura in sola lettura con Nova ARC-1 (utente tecnico KEY2_DEV) il 12/12/2026. SID indicato dalla configurazione, non confermato dal sistema; kernel, mandante e lingua non letti (docs/program/system-info.md).
 - **Landscape e release**: on-premise (rilevato dalla verifica del sistema). Per i livelli vale la release dell'analisi; i dati di rilascio del ricercatore sono del dataset SAP/abap-atc-cr-cv-s4hc (system_type on_premise e private_cloud come proxy), **release del dataset non dichiarata**: la corrispondenza con S4CORE 109 / SAP_BASIS 816 non è verificata.
 - **Capacità ARC-1**: RAP/CDS sì, AMDP sì, HANA dedotta dai componenti (verifica diretta non riuscita), UI5/Fiori BSP sì, trasporti (CTS) sì ma in questa analisi nessuna chiamata di trasporto; abapGit no (servizio ICF non attivo), gCTS disattivata, repository UI5 e FLP disattivati; ricerca testuale nel sorgente non supportata (SADT_REST 020).
-- **Variante ATC**: Z_CLEAN_CORE (cliente, copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con Usage of APIs, Allowed enhancement technologies, modifiche con «Only Business Modifications» nota 3679781, Critical statements; nota 3627152); 73 esecuzioni (un oggetto per volta) con variantSource=requested, complete=true, nessun troncamento. Predefinita di sistema ZABAP_CLOUD_DEVELOPMENT; variante prevista per lo sviluppo ABAP_CLEAN_CORE_DEVELOPMENT; readiness S4HANA_READINESS_2025 presente (registrazione remota: azione di una persona, non eseguita). Stato della nota 3627152 sul sistema: non letto.
+- **Variante ATC**: Z_CLEAN_CORE (cliente, copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con Usage of APIs, Allowed enhancement technologies, modifiche con «Only Business Modifications» nota 3679781, Critical statements; nota 3627152); 73 esecuzioni (un oggetto per volta) con variantSource=requested, complete=true, nessun troncamento. Predefinita di sistema ZABAP_CLOUD_DEVELOPMENT; variante indicata da system-info.md per lo sviluppo ABAP_CLEAN_CORE_DEVELOPMENT (non eseguita: Z_CLEAN_CORE è la variante preparata dal Basis per il programma, docs/program/atc-variant.md; la coincidenza dei finding fra le due varianti non è verificata); readiness S4HANA_READINESS_2025 presente (registrazione remota: azione di una persona, non eseguita). Stato della nota 3627152 sul sistema: non letto.
 - **Package e trasporto**: simulazione in sola lettura: nessun package di destinazione, nessuna richiesta di trasporto. Layer: sviluppi locali (vuoto), SAP→CL5, ZS4H; rotte oltre il layer SAP non lette. SPDD/SPAU, sistema di controllo ATC centrale e note SAP collegate: non letti.
 - **Owner**: autore di tutte le versioni lette KEY2_ADMIN (2026-11-20, «NOVA - Setup package», una sola revisione per oggetto: non è un segnale di non uso); owner di business: non letto.
 - **Regole di livello**: A/B/C/D dall'ATC Z_CLEAN_CORE (prio 1=D, 2=C, 3=B, nessun finding Clean Core=A); Unknown è un'evidenza che manca, mai un D; l'unità prende il peggior livello noto dei suoi membri (Unknown se un membro di codice ha evidenza incompleta). Livello raggiungibile: A o B, mai C/D; il ritiro è una strada (ANY_TO_REMOVED), senza livello e senza punteggio.
@@ -53,7 +53,7 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 **Livello di partenza → raggiungibile**: Unknown (provisionalWorstKnownLevel B) → B (to_confirm) · **Strada**: ANY_TO_RESEARCH · **Impegno** (ipotesi, qualitativo): basso · **Rischio**: basso
 
-**Che cosa fa** (dal sorgente letto): Strumento del pilota Nova WOLF: ZNOVA_USAGE_JOB pianifica ZNOVA_USAGE_DRIVER come job periodici (JOB_OPEN/SUBMIT/JOB_CLOSE, uno per scenario SD/MM/FI/CLEAN) e il driver, tramite ZCL_NOVA_USAGE_DRIVER, esegue dinamicamente (SUBMIT, CALL FUNCTION, CREATE OBJECT con nome variabile) circa 49 passi su oggetti ZNOVA* per generare uso in SCMON/SUSG. Non è un'applicazione di business.
+**Che cosa fa** (dal sorgente letto): Strumento del pilota Nova WOLF: ZNOVA_USAGE_JOB pianifica ZNOVA_USAGE_DRIVER come job periodici (JOB_OPEN/SUBMIT/JOB_CLOSE, uno per scenario SD/MM/FI/CLEAN) e il driver, tramite ZCL_NOVA_USAGE_DRIVER, esegue dinamicamente (SUBMIT, CALL FUNCTION, CREATE OBJECT con nome variabile) 47 passi (SD 18, MM 11, FI 10, CLEAN 8; piano in zcl_nova_usage_driver.clas.abap r.83–188) su oggetti ZNOVA* per generare uso in SCMON/SUSG. Non è un'applicazione di business.
 
 > **conflitto: ATC = B («Usage of classic API (successor available)», prio 3) su JOB_OPEN (r.45) e JOB_CLOSE (r.65) / API_STATE sistema C1=NOT_TO_BE_RELEASED → CL_APJ_RT_API; il dataset (on_premise) dà C → CL_APJ_RT_API (A). Nessun livello scelto.**
 
@@ -61,8 +61,8 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 | Oggetto | API_STATE S4H | Dato dataset (proxy) | Esito |
 |---|---|---|---|
-| FUNC JOB_OPEN | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->CL_APJ_RT_API | - | conflitto: ATC=B (classic API, successor available) / API_STATE sistema C1=NOT_TO_BE_RELEASED -> CL_APJ_RT_API |
-| FUNC JOB_CLOSE | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->CL_APJ_RT_API | - | conflitto: ATC=B (classic API, successor available) / API_STATE sistema C1=NOT_TO_BE_RELEASED -> CL_APJ_RT_API |
+| FUNC JOB_OPEN | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->CL_APJ_RT_API | C → CL_APJ_RT_API (A) | conflitto: ATC=B (classic API, successor available) / API_STATE sistema C1=NOT_TO_BE_RELEASED -> CL_APJ_RT_API |
+| FUNC JOB_CLOSE | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->CL_APJ_RT_API | C → CL_APJ_RT_API (A) | conflitto: ATC=B (classic API, successor available) / API_STATE sistema C1=NOT_TO_BE_RELEASED -> CL_APJ_RT_API |
 | FUNC LIST_FREE_MEMORY | C0=NOT_RELEASED; C1=NOT_RELEASED | - | coerente / nessun conflitto rilevato |
 | CLAS CL_ABAP_CLASSDESCR | C1=RELEASED; C4=NOT_RELEASED | A released | coerente / nessun conflitto rilevato |
 | CLAS CL_ABAP_OBJECTDESCR | C1=RELEASED; C4=NOT_RELEASED | - | coerente / nessun conflitto rilevato |
@@ -77,28 +77,30 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 | API Release: Usage of APIs Assigned to API Catalogs | The active version of the object has syntax errors | 1 | D | no | 0 |  |
 | Check usage of deprecated and decommissioned objects and view elements | The active version of the object has syntax errors | 1 | D | no | 0 |  |
 
-**Strada della DECISION_MATRIX e giustificazione**: La classe ha un syntax error (r.221, «"OBJECT" must be a character-like field»): i check API non analizzano l'oggetto, il D dell'ATC (due finding prio 1) è dovuto alla syntax error, non a una prova di no-API: evidenza Clean Core incompleta, livello Unknown (non D); provisionalWorstKnownLevel B (JOB_OPEN/JOB_CLOSE e SUBMIT). I richiami dinamici (SUBMIT (var), CALL FUNCTION var) non sono ABAP Cloud: per questo il raggiungibile è B, non A. Nessuna riga della matrice con evidenze complete → ANY_TO_RESEARCH; dopo la correzione della sintassi (non fatta: sola lettura) si rilegge con l'ATC. Il driver richiama oggetti che sul sistema non esistono (ZCL_NOVA_CC*: nessun oggetto): lo scenario CLEAN non può girare.
+**Strada della DECISION_MATRIX e giustificazione**: La classe ha un syntax error (r.221, «"OBJECT" must be a character-like field»): i check API non analizzano l'oggetto, il D dell'ATC (due finding prio 1) è dovuto alla syntax error, non a una prova di no-API: evidenza Clean Core incompleta, livello Unknown (non D); provisionalWorstKnownLevel B (JOB_OPEN/JOB_CLOSE e SUBMIT). I richiami dinamici del driver (SUBMIT (var), CALL FUNCTION var, CREATE OBJECT con nome variabile) non sono ABAP Cloud: per questo il raggiungibile provvisorio è B, non A. JOB_OPEN/JOB_CLOSE hanno però un successore rilasciato (CL_APJ_RT_API, A, dataset) e la riscrittura con application job e passi statici **non è stata esaminata**: il B è un ripiego provvisorio, non una conclusione (to_confirm). Nessuna riga della matrice con evidenze complete → ANY_TO_RESEARCH; dopo la correzione della sintassi (non fatta: sola lettura) si rilegge con l'ATC. Il driver richiama oggetti che sul sistema non esistono (ZCL_NOVA_CC*: nessun oggetto): lo scenario CLEAN non può girare.
 
 **Alternative valide e perché non sono la prima**:
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Non applicabile: strumento tecnico del sistema, nessun requisito di business. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Possibile solo con un'API classica documentata e isolata (A consumer + B wrapper) o con un'eccezione tempificata (A consumer + C wrapper, WRAPPER_INTERNAL): per questo touchpoint non verificata. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); destinazione provvisoria di questa unità (B, to_confirm): A non è raggiungibile finché restano SUBMIT e CALL FUNCTION dinamici.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); destinazione provvisoria di questa unità (B, to_confirm): A non è raggiungibile finché restano SUBMIT e CALL FUNCTION dinamici.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
 
 **Gap (nessun dato inventato)**:
 - Syntax error r.221 di ZCL_NOVA_USAGE_DRIVER: ATC non conclusivo sull'oggetto.
-- SAPRead SYNTAX non eseguito su ZNOVA_USAGE_JOB (B); finding SLIN prio 1 r.65 (P_DAYS incompatibile con PRDDAYS di JOB_CLOSE).
+- SAPRead SYNTAX non eseguito su ZNOVA_USAGE_JOB (B); finding SLIN prio 1 r.65 (P_DAYS incompatibile con PRDDAYS di JOB_CLOSE): non provato se sia bloccante.
+- PROG ZNOVA_USAGE_DRIVER è A per l'ATC ma è un report classico (PARAMETERS/lista): language version non letta, A solo come misura ATC.
+- Classificazione di ZCL_NOVA_USAGE_DRIVER: Unknown per scelta del Lead (evidenza incompleta per la syntax error r.221; con la regola stretta «peggior finding» sarebbe D e l'unità D): vedi assumptions.json.
 - Conflitto ATC (B) vs repository (C) su JOB_OPEN/JOB_CLOSE: non risolto.
 
 **Decisioni comuni** (docs/program/decisions.json): D-NOVA-TOOLS — strumenti del pilota Nova e controllo ATC. Un'unità che aspetta solo queste decisioni va in wave dopo di esse.
 
-**Caso singolo**: Il programma non sa portarla avanti finché la classe ha il syntax error (evidenza incompleta) e finché non si decide se lo strumento del pilota resta (B) o si ritira a fine pilota.
+**Caso singolo**: motivo tecnico: il programma non sa portarla avanti finché la classe ha il syntax error r.221 (evidenza incompleta, nessuna riga della matrice con evidenze complete). Separatamente, la scelta se lo strumento del pilota resta o si ritira a fine pilota è la decisione comune D-NOVA-TOOLS: da sola darebbe «in wave dopo la decisione», non un caso singolo.
 
 ### ZNOVA_PILOT_PREFLIGHT
 
@@ -131,13 +133,13 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
 | Key User on-stack (KEY_USER_LEVEL_A) | Non applicabile: non è un'estensione di campo, UI o form di un'app standard ma logica dati/report/interfaccia; nessun punto di estensione Key User letto. |
 | Side-by-side su BTP (SIDE_BY_SIDE_BTP_ABAP / CF / KYMA) | Non applicabile: strumento tecnico del sistema, nessun requisito di business. |
 | Ibrido (HYBRID) | Scartato: non c'è una divisione di responsabilità fra parte transazionale on-stack e parte side-by-side. |
 | Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL) | Possibile solo con un'API classica documentata e isolata (A consumer + B wrapper) o con un'eccezione tempificata (A consumer + C wrapper, WRAPPER_INTERNAL): per questo touchpoint non verificata. |
-| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; nota 3578329: classic API = B); non primario perché A è raggiungibile.  |
-| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver chiama ~49 oggetti in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
+| Livello B (B_KEEP_PRIVATE) | Ripiego ammesso on-premise (A preferito, B permesso; guida DSAG citata dal ricercatore: classic API = B; testo della nota 3578329 non letto); non primario perché A è raggiungibile.  |
+| Ritiro (ANY_TO_REMOVED) | Nessun segnale di non uso letto (l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico: il where-used non lo vede); dati d'uso non disponibili. Nessun punteggio. |
 
 **Mappa campo per campo**: vedi la sezione «Mappa campo per campo» di questo file per DD02L, TADIR.
 
@@ -147,7 +149,7 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 **Decisioni comuni** (docs/program/decisions.json): D-NOVA-TOOLS — strumenti del pilota Nova e controllo ATC. Un'unità che aspetta solo queste decisioni va in wave dopo di esse.
 
-**Caso singolo**: Il programma non sa portarla avanti: mancano successori rilasciati verificati per DD02L e TFDIR; è uno strumento del pilota, non un'app di business.
+**Caso singolo**: motivo tecnico: mancano successori rilasciati verificati per DD02L e TFDIR (DD02L e TFDIR non nel dataset: non è prova di assenza); è uno strumento del pilota, non un'app di business. L'attesa della decisione D-NOVA-TOOLS (resta o si ritira) è separata e da sola darebbe «in wave dopo la decisione».
 
 ## Mappa campo per campo (tabella → successore rilasciato)
 
@@ -157,9 +159,9 @@ Nessuna vista candidata per questo package (nessuna tabella SAP usata).
 
 ## Evidenze mancanti (package ZNOVA_TOOLS)
 
-- Dati d'uso reali (SCMON/SUSG non attivi): nessun candidato al ritiro è provato; vale «segnale di non uso».
+- Dati d'uso reali (SCMON/SUSG non letti in questa analisi; docs/program/usage.md del 3/12/2026 li dice non attivi, senza fonte né strumento): nessun candidato al ritiro è provato; vale «segnale di non uso».
 - Stato della nota SAP 3627152 sul sistema e testo delle note 3627152, 3578329, 3679781: non letti.
 - Confronto con il Cloudification Repository della release esatta: dataset con release non dichiarata (proxy private_cloud/on_premise).
 - Prova della language version «ABAP for Cloud Development» e del package ABAP Cloud di destinazione: non disponibili in simulazione (gate di piano).
-- Funzioni SAP standard che coprano i bisogni («back to standard»): non verificate.
+- Funzioni SAP standard che coprano i bisogni («back to standard»): verificate solo in parte dal ricercatore (sesta e settima tornata: app F2217, F0717A, F2141, F0703A, F0701A; le altre non trovate o da verificare, vedi le singole unità); nessun back to standard senza conferma nella Fiori Apps Reference Library.
 - Owner di business: non letto. Chiamanti esterni e dinamici: non visibili al where-used statico.

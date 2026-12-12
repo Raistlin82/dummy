@@ -7,7 +7,7 @@ _Analisi Clean Core in simulazione (sola lettura) sul sistema S4H, fase discover
 - **Sistema**: S4H, S/4HANA 2025 on-premise di sviluppo (SAP_BASIS 816, S4CORE 109), lettura in sola lettura con Nova ARC-1 (utente tecnico KEY2_DEV) il 12/12/2026. SID indicato dalla configurazione, non confermato dal sistema; kernel, mandante e lingua non letti (docs/program/system-info.md).
 - **Landscape e release**: on-premise (rilevato dalla verifica del sistema). Per i livelli vale la release dell'analisi; i dati di rilascio del ricercatore sono del dataset SAP/abap-atc-cr-cv-s4hc (system_type on_premise e private_cloud come proxy), **release del dataset non dichiarata**: la corrispondenza con S4CORE 109 / SAP_BASIS 816 non è verificata.
 - **Capacità ARC-1**: RAP/CDS sì, AMDP sì, HANA dedotta dai componenti (verifica diretta non riuscita), UI5/Fiori BSP sì, trasporti (CTS) sì ma in questa analisi nessuna chiamata di trasporto; abapGit no (servizio ICF non attivo), gCTS disattivata, repository UI5 e FLP disattivati; ricerca testuale nel sorgente non supportata (SADT_REST 020).
-- **Variante ATC**: Z_CLEAN_CORE (cliente, copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con Usage of APIs, Allowed enhancement technologies, modifiche con «Only Business Modifications» nota 3679781, Critical statements; nota 3627152); 73 esecuzioni (un oggetto per volta) con variantSource=requested, complete=true, nessun troncamento. Predefinita di sistema ZABAP_CLOUD_DEVELOPMENT; variante prevista per lo sviluppo ABAP_CLEAN_CORE_DEVELOPMENT; readiness S4HANA_READINESS_2025 presente (registrazione remota: azione di una persona, non eseguita). Stato della nota 3627152 sul sistema: non letto.
+- **Variante ATC**: Z_CLEAN_CORE (cliente, copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con Usage of APIs, Allowed enhancement technologies, modifiche con «Only Business Modifications» nota 3679781, Critical statements; nota 3627152); 73 esecuzioni (un oggetto per volta) con variantSource=requested, complete=true, nessun troncamento. Predefinita di sistema ZABAP_CLOUD_DEVELOPMENT; variante indicata da system-info.md per lo sviluppo ABAP_CLEAN_CORE_DEVELOPMENT (non eseguita: Z_CLEAN_CORE è la variante preparata dal Basis per il programma, docs/program/atc-variant.md; la coincidenza dei finding fra le due varianti non è verificata); readiness S4HANA_READINESS_2025 presente (registrazione remota: azione di una persona, non eseguita). Stato della nota 3627152 sul sistema: non letto.
 - **Package e trasporto**: simulazione in sola lettura: nessun package di destinazione, nessuna richiesta di trasporto. Layer: sviluppi locali (vuoto), SAP→CL5, ZS4H; rotte oltre il layer SAP non lette. SPDD/SPAU, sistema di controllo ATC centrale e note SAP collegate: non letti.
 - **Owner**: autore di tutte le versioni lette KEY2_ADMIN (2026-11-20, «NOVA - Setup package», una sola revisione per oggetto: non è un segnale di non uso); owner di business: non letto.
 - **Regole di livello**: A/B/C/D dall'ATC Z_CLEAN_CORE (prio 1=D, 2=C, 3=B, nessun finding Clean Core=A); Unknown è un'evidenza che manca, mai un D; l'unità prende il peggior livello noto dei suoi membri (Unknown se un membro di codice ha evidenza incompleta). Livello raggiungibile: A o B, mai C/D; il ritiro è una strada (ANY_TO_REMOVED), senza livello e senza punteggio.
@@ -24,7 +24,7 @@ _Analisi Clean Core in simulazione (sola lettura) sul sistema S4H, fase discover
 |---|---|---|---|---|---|
 | ZNOVA_OB_EDI_EXPORT | 5 | C → ritiro | ANY_TO_REMOVED | — (nessuno stato) | D-OBSOLETE-DECOM |
 | ZCL_NOVA_OB_OLD_PRICING | 1 | C → ritiro | ANY_TO_REMOVED | — (nessuno stato) | D-OBSOLETE-DECOM |
-| ZNOVA_OB_KONV_FIX_2014 | 1 | D → ritiro | ANY_TO_REMOVED | — (nessuno stato) | D-OBSOLETE-DECOM |
+| ZNOVA_OB_KONV_FIX_2014 | 1 | D → ritiro | ANY_TO_REMOVED | — (nessuno stato) | D-OBSOLETE-DECOM, D-WRITE-API |
 | ZNOVA_OB_MATNR_CONVERT | 1 | C → ritiro | ANY_TO_REMOVED | — (nessuno stato) | D-OBSOLETE-DECOM |
 | ZNOVA_OB_MIGRATION_1999 | 1 | C → ritiro | ANY_TO_REMOVED | — (nessuno stato) | D-OBSOLETE-DECOM |
 | ZNOVA_OB_STATUS_REPAIR | 1 | C → ritiro | ANY_TO_REMOVED | — (nessuno stato) | D-OBSOLETE-DECOM |
@@ -72,7 +72,7 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 **Livello di partenza → raggiungibile**: C → — (ritiro) · **Strada**: ANY_TO_REMOVED · **Impegno** (ipotesi, qualitativo): basso · **Rischio**: basso
 
-**Che cosa fa** (dal sorgente letto): Catalogo prezzi EDI per il portale del gruppo d'acquisto (2006): il report chiama Z_NOVA_OB_EDI_BUILD (A004+KONP → record con ZCL_NOVA_OB_EDI_MAPPER) e Z_NOVA_OB_EDI_SEND (GUI_DOWNLOAD + log in ZNOVA_OBEDILOG); aggiunge righe sovrapprezzo da KONV. Commento nel sorgente: «2019-01-31 portal switched off (do not schedule)».
+**Che cosa fa** (dal sorgente letto): Catalogo prezzi EDI per il portale del gruppo d'acquisto (2006): il report chiama Z_NOVA_OB_EDI_BUILD (A004+KONP → record con ZCL_NOVA_OB_EDI_MAPPER) e Z_NOVA_OB_EDI_SEND (GUI_DOWNLOAD + log in ZNOVA_OBEDILOG); legge fino a 100 righe KONV (tipo ZPOR) e ne stampa solo il conteggio (nessuna riga entra nel catalogo). Commento nel sorgente: «2019-01-31 portal switched off (do not schedule)».
 
 **Touchpoint SAP e stato di rilascio** (fonte: SAPRead API_STATE sul sistema, release-states.md; dato proxy del ricercatore):
 
@@ -92,15 +92,15 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | C | no | 17 | `INNER JOIN konp AS k ON k~knumh = p~knumh` |
 | Usage of APIs | Usage of classic API | 3 | B | no | 14 | `CALL FUNCTION 'GUI_DOWNLOAD'` |
 
-**Strada della DECISION_MATRIX e giustificazione**: Segnali di non uso (non prova): il sorgente dichiara il portale spento dal 2019; package ZNOVA_OBSOLETE; nessun chiamante fuori dal gruppo (where-used statico); GUI_DOWNLOAD richiede il PC locale, non è eseguibile in background. L'unità si ritira intera (report, funzioni, classe, interfaccia, tabella di log). Lettura A004/KONP: mappa non completata (gap) perché candidata al ritiro. Dati d'uso non disponibili: candidato al decommissioning, che verifica l'uso.
+**Strada della DECISION_MATRIX e giustificazione**: Segnale di non uso (non prova) dichiarato dal sorgente: «2019-01-31 portal switched off (do not schedule)». Altri fatti: GUI_DOWNLOAD richiede il PC locale (non eseguibile in background); il package ZNOVA_OBSOLETE è un nome dato da chi ha preparato il perimetro, non una prova. L'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job) e non conta come segnale. L'unità si ritirerebbe intera (report, funzioni, classe, interfaccia, tabella di log). Lettura A004/KONP: mappa non completata (gap) perché candidata al ritiro. Dati d'uso non letti: candidato al decommissioning, che verifica l'uso.
 
 **Alternative valide e perché non sono la prima**:
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
-| Ritiro (candidato al decommissioning, nessun punteggio) (ANY_TO_REMOVED) | SCELTA come strada: segnali di non uso (sotto). Non è una prova: senza dati d'uso (SCMON/SUSG non attivi) il decommissioning verifica l'uso, mette in quarantena e sa ripristinare. |
-| Adeguamento on-stack a livello A (ON_STACK_LEVEL_A) | Valida se l'uso fosse confermato: successori in «Mappa campo per campo» (dove letti). Scartata ora perché il segnale di non uso è più forte dell'utilità attesa. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Ritiro (candidato al decommissioning, nessun punteggio) (ANY_TO_REMOVED) | SCELTA come strada: segnali di non uso (sotto). Non è una prova: senza dati d'uso (SCMON/SUSG non letti in questa analisi) il decommissioning verifica l'uso, mette in quarantena e sa ripristinare. |
+| Adeguamento on-stack a livello A (ON_STACK_LEVEL_A) | Valida se l'uso fosse confermato: successori in «Mappa campo per campo» (dove letti). Non scelta ora: il candidato va prima al decommissioning, che verifica l'uso; il ritiro è una scelta provvisoria e dipende dall'esito della verifica. |
 | Livello B (B_KEEP_PRIVATE) | Non applicabile come stato finale: il codice è C/D (o A di prova). |
 | Side-by-side BTP / ibrido / wrapper / Key User (SIDE_BY_SIDE) | Scartati: non si investe su un oggetto candidato al ritiro. |
 
@@ -133,15 +133,15 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 |---|---|---|---|---|---|---|
 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | C | no | 13 | `SELECT SUM( kwert ) FROM konv` |
 
-**Strada della DECISION_MATRIX e giustificazione**: Segnali di non uso: sostituita nel 2017 secondo il commento da ZCL_NOVA_SD_PRICING (che copre le condizioni dell'ordine), nessun chiamante statico. Non verificato che ZCL_NOVA_SD_PRICING copra le condizioni ZFRA/ZFRB: va confermato prima del ritiro.
+**Strada della DECISION_MATRIX e giustificazione**: Segnale di non uso (non prova) dichiarato dal sorgente: «replaced in 2017 by ZCL_NOVA_SD_PRICING». L'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job) e non conta come segnale. Non verificato che ZCL_NOVA_SD_PRICING copra le condizioni ZFRA/ZFRB: va confermato prima del ritiro. Candidato al decommissioning, che verifica l'uso.
 
 **Alternative valide e perché non sono la prima**:
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
-| Ritiro (candidato al decommissioning, nessun punteggio) (ANY_TO_REMOVED) | SCELTA come strada: segnali di non uso (sotto). Non è una prova: senza dati d'uso (SCMON/SUSG non attivi) il decommissioning verifica l'uso, mette in quarantena e sa ripristinare. |
-| Adeguamento on-stack a livello A (ON_STACK_LEVEL_A) | Valida se l'uso fosse confermato: successori in «Mappa campo per campo» (dove letti). Scartata ora perché il segnale di non uso è più forte dell'utilità attesa. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Ritiro (candidato al decommissioning, nessun punteggio) (ANY_TO_REMOVED) | SCELTA come strada: segnali di non uso (sotto). Non è una prova: senza dati d'uso (SCMON/SUSG non letti in questa analisi) il decommissioning verifica l'uso, mette in quarantena e sa ripristinare. |
+| Adeguamento on-stack a livello A (ON_STACK_LEVEL_A) | Valida se l'uso fosse confermato: successori in «Mappa campo per campo» (dove letti). Non scelta ora: il candidato va prima al decommissioning, che verifica l'uso; il ritiro è una scelta provvisoria e dipende dall'esito della verifica. |
 | Livello B (B_KEEP_PRIVATE) | Non applicabile come stato finale: il codice è C/D (o A di prova). |
 | Side-by-side BTP / ibrido / wrapper / Key User (SIDE_BY_SIDE) | Scartati: non si investe su un oggetto candidato al ritiro. |
 
@@ -173,15 +173,15 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 |---|---|---|---|---|---|---|
 | Usage of APIs | Updating DDIC database tables or DDIC table views is not allowed | 1 | D | no | 16 | `UPDATE konv SET kbetr = p_kbetr` |
 
-**Strada della DECISION_MATRIX e giustificazione**: D per l'ATC (prio 1, UPDATE KONV r.16); sintassi senza errori. Segnali di non uso: «One-off» da ticket 2014, nessun chiamante statico. In S/4HANA KONV è struttura di comunicazione (Simplification pricing): l'UPDATE non produce più effetto sui dati di pricing (fonte del ricercatore: successore PRCD_ELEMENTS); nessun successore di scrittura letto (gap). Candidato al decommissioning.
+**Strada della DECISION_MATRIX e giustificazione**: Segnale di non uso (non prova) dichiarato dal sorgente: «One-off» (correzione dopo il caricamento prezzi errato di marzo 2014, ticket 2014-0311). L'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job) e non conta come segnale. Ipotesi dell'analista, da verificare (non è un'affermazione del ricercatore): in S/4HANA KONV è una struttura di comunicazione (il ricercatore cita solo che «resta come struttura di comunicazione» e che i dati di pricing sono in PRCD_ELEMENTS) e l'UPDATE potrebbe non avere più l'effetto atteso; il comportamento a runtime non è stato letto. Nessun successore di scrittura per KONV-KBETR letto (gap). L'ATC dà D (prio 1, UPDATE r.16: vietato); sintassi senza errori. Candidato al decommissioning, che verifica l'uso.
 
 **Alternative valide e perché non sono la prima**:
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
-| Ritiro (candidato al decommissioning, nessun punteggio) (ANY_TO_REMOVED) | SCELTA come strada: segnali di non uso (sotto). Non è una prova: senza dati d'uso (SCMON/SUSG non attivi) il decommissioning verifica l'uso, mette in quarantena e sa ripristinare. |
-| Adeguamento on-stack a livello A (ON_STACK_LEVEL_A) | Valida se l'uso fosse confermato: successori in «Mappa campo per campo» (dove letti). Scartata ora perché il segnale di non uso è più forte dell'utilità attesa. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Ritiro (candidato al decommissioning, nessun punteggio) (ANY_TO_REMOVED) | SCELTA come strada: segnali di non uso (sotto). Non è una prova: senza dati d'uso (SCMON/SUSG non letti in questa analisi) il decommissioning verifica l'uso, mette in quarantena e sa ripristinare. |
+| Adeguamento on-stack a livello A (ON_STACK_LEVEL_A) | Valida se l'uso fosse confermato: successori in «Mappa campo per campo» (dove letti). Non scelta ora: il candidato va prima al decommissioning, che verifica l'uso; il ritiro è una scelta provvisoria e dipende dall'esito della verifica. |
 | Livello B (B_KEEP_PRIVATE) | Non applicabile come stato finale: il codice è C/D (o A di prova). |
 | Side-by-side BTP / ibrido / wrapper / Key User (SIDE_BY_SIDE) | Scartati: non si investe su un oggetto candidato al ritiro. |
 
@@ -213,15 +213,15 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 |---|---|---|---|---|---|---|
 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | C | sì | 16 | `SELECT matnr, bismt FROM mara` |
 
-**Strada della DECISION_MATRIX e giustificazione**: Segnali di non uso: scritto per il catalogo 2002 (commento), nessun chiamante statico; usa MATNR a 18 caratteri (CHAR 18) che in S/4HANA 2025 sono 40. Candidato al decommissioning.
+**Strada della DECISION_MATRIX e giustificazione**: Segnale di non uso **debole**: solo la data nell'intestazione (2002-03-01, «marketing», catalogo 2002), il nome e il package; il sorgente non dichiara alcuna dismissione. L'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job) e non conta come segnale. Fatto tecnico, non segnale di non uso: usa MATNR a 18 caratteri (CHAR 18) mentre in S/4HANA 2025 sono 40. Candidato al decommissioning, che verifica l'uso; senza ulteriori prove la scelta è debole.
 
 **Alternative valide e perché non sono la prima**:
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
-| Ritiro (candidato al decommissioning, nessun punteggio) (ANY_TO_REMOVED) | SCELTA come strada: segnali di non uso (sotto). Non è una prova: senza dati d'uso (SCMON/SUSG non attivi) il decommissioning verifica l'uso, mette in quarantena e sa ripristinare. |
-| Adeguamento on-stack a livello A (ON_STACK_LEVEL_A) | Valida se l'uso fosse confermato: successori in «Mappa campo per campo» (dove letti). Scartata ora perché il segnale di non uso è più forte dell'utilità attesa. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Ritiro (candidato al decommissioning, nessun punteggio) (ANY_TO_REMOVED) | SCELTA come strada: segnali di non uso (sotto). Non è una prova: senza dati d'uso (SCMON/SUSG non letti in questa analisi) il decommissioning verifica l'uso, mette in quarantena e sa ripristinare. |
+| Adeguamento on-stack a livello A (ON_STACK_LEVEL_A) | Valida se l'uso fosse confermato: successori in «Mappa campo per campo» (dove letti). Non scelta ora: il candidato va prima al decommissioning, che verifica l'uso; il ritiro è una scelta provvisoria e dipende dall'esito della verifica. |
 | Livello B (B_KEEP_PRIVATE) | Non applicabile come stato finale: il codice è C/D (o A di prova). |
 | Side-by-side BTP / ibrido / wrapper / Key User (SIDE_BY_SIDE) | Scartati: non si investe su un oggetto candidato al ritiro. |
 
@@ -253,15 +253,15 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 | Critical Statements | Use of Native SQL | 2 | C | no | 20 | `EXEC SQL.` |
 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | C | sì | 29 | `SELECT SINGLE name1 FROM kna1 INTO gv_name1` |
 
-**Strada della DECISION_MATRIX e giustificazione**: Segnali di non uso: migrazione dati una tantum del 1999 (commento), nessun chiamante statico, Native SQL. Candidato al decommissioning.
+**Strada della DECISION_MATRIX e giustificazione**: Segnale di non uso (non prova) dichiarato dal sorgente: «data migration R/3 4.5B» del 1999-10-04 (mappatura dei numeri cliente dall'AS/400 con Native SQL). Il sorgente non dice che sia stato dismesso: la mappatura potrebbe servire ancora. L'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job) e non conta come segnale. Candidato al decommissioning, che verifica l'uso.
 
 **Alternative valide e perché non sono la prima**:
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
-| Ritiro (candidato al decommissioning, nessun punteggio) (ANY_TO_REMOVED) | SCELTA come strada: segnali di non uso (sotto). Non è una prova: senza dati d'uso (SCMON/SUSG non attivi) il decommissioning verifica l'uso, mette in quarantena e sa ripristinare. |
-| Adeguamento on-stack a livello A (ON_STACK_LEVEL_A) | Valida se l'uso fosse confermato: successori in «Mappa campo per campo» (dove letti). Scartata ora perché il segnale di non uso è più forte dell'utilità attesa. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Ritiro (candidato al decommissioning, nessun punteggio) (ANY_TO_REMOVED) | SCELTA come strada: segnali di non uso (sotto). Non è una prova: senza dati d'uso (SCMON/SUSG non letti in questa analisi) il decommissioning verifica l'uso, mette in quarantena e sa ripristinare. |
+| Adeguamento on-stack a livello A (ON_STACK_LEVEL_A) | Valida se l'uso fosse confermato: successori in «Mappa campo per campo» (dove letti). Non scelta ora: il candidato va prima al decommissioning, che verifica l'uso; il ritiro è una scelta provvisoria e dipende dall'esito della verifica. |
 | Livello B (B_KEEP_PRIVATE) | Non applicabile come stato finale: il codice è C/D (o A di prova). |
 | Side-by-side BTP / ibrido / wrapper / Key User (SIDE_BY_SIDE) | Scartati: non si investe su un oggetto candidato al ritiro. |
 
@@ -294,15 +294,15 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | C | no | 14 | `FROM vbak AS k` |
 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended | 2 | C | no | 15 | `INNER JOIN vbuk AS s ON s~vbeln = k~vbeln` |
 
-**Strada della DECISION_MATRIX e giustificazione**: Segnali di non uso: 2003, nessun chiamante statico; in S/4HANA VBUK non viene più riempita alla creazione dell'ordine (fonti del ricercatore: Learning/community, VBUK presente ma non riempita), quindi il report non misura più ciò che dichiara. Candidato al decommissioning.
+**Strada della DECISION_MATRIX e giustificazione**: Segnale di non uso **debole**: solo la data (2003-07-15, «support tool»), il nome e il package; il sorgente non dichiara alcuna dismissione. L'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job) e non conta come segnale. Fatto tecnico, non segnale di non uso: in S/4HANA VBUK non viene più riempita alla creazione dell'ordine (Learning/community citati dal ricercatore: VBUK presente ma non riempita), quindi il report potrebbe non misurare più ciò che dichiara; il comportamento reale non è stato letto. Candidato al decommissioning, che verifica l'uso; senza ulteriori prove la scelta è debole.
 
 **Alternative valide e perché non sono la prima**:
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
-| Ritiro (candidato al decommissioning, nessun punteggio) (ANY_TO_REMOVED) | SCELTA come strada: segnali di non uso (sotto). Non è una prova: senza dati d'uso (SCMON/SUSG non attivi) il decommissioning verifica l'uso, mette in quarantena e sa ripristinare. |
-| Adeguamento on-stack a livello A (ON_STACK_LEVEL_A) | Valida se l'uso fosse confermato: successori in «Mappa campo per campo» (dove letti). Scartata ora perché il segnale di non uso è più forte dell'utilità attesa. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Ritiro (candidato al decommissioning, nessun punteggio) (ANY_TO_REMOVED) | SCELTA come strada: segnali di non uso (sotto). Non è una prova: senza dati d'uso (SCMON/SUSG non letti in questa analisi) il decommissioning verifica l'uso, mette in quarantena e sa ripristinare. |
+| Adeguamento on-stack a livello A (ON_STACK_LEVEL_A) | Valida se l'uso fosse confermato: successori in «Mappa campo per campo» (dove letti). Non scelta ora: il candidato va prima al decommissioning, che verifica l'uso; il ritiro è una scelta provvisoria e dipende dall'esito della verifica. |
 | Livello B (B_KEEP_PRIVATE) | Non applicabile come stato finale: il codice è C/D (o A di prova). |
 | Side-by-side BTP / ibrido / wrapper / Key User (SIDE_BY_SIDE) | Scartati: non si investe su un oggetto candidato al ritiro. |
 
@@ -326,15 +326,15 @@ Letti dal ricercatore il 12/12/2026 (researcher-CR_DISCOVER.md). Il PDF della li
 
 nessun finding Clean Core.
 
-**Strada della DECISION_MATRIX e giustificazione**: Segnali di non uso: il commento dice che è di prova e da non trasportare, nessun chiamante statico, nessun finding Clean Core (A). Candidato al decommissioning.
+**Strada della DECISION_MATRIX e giustificazione**: Segnale di non uso (non prova) dichiarato dal sorgente: «test program - do not transport»; nessun finding Clean Core (A). L'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job) e non conta come segnale. Candidato al decommissioning, che verifica l'uso.
 
 **Alternative valide e perché non sono la prima**:
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
-| Ritiro (candidato al decommissioning, nessun punteggio) (ANY_TO_REMOVED) | SCELTA come strada: segnali di non uso (sotto). Non è una prova: senza dati d'uso (SCMON/SUSG non attivi) il decommissioning verifica l'uso, mette in quarantena e sa ripristinare. |
-| Adeguamento on-stack a livello A (ON_STACK_LEVEL_A) | Valida se l'uso fosse confermato: successori in «Mappa campo per campo» (dove letti). Scartata ora perché il segnale di non uso è più forte dell'utilità attesa. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Ritiro (candidato al decommissioning, nessun punteggio) (ANY_TO_REMOVED) | SCELTA come strada: segnali di non uso (sotto). Non è una prova: senza dati d'uso (SCMON/SUSG non letti in questa analisi) il decommissioning verifica l'uso, mette in quarantena e sa ripristinare. |
+| Adeguamento on-stack a livello A (ON_STACK_LEVEL_A) | Valida se l'uso fosse confermato: successori in «Mappa campo per campo» (dove letti). Non scelta ora: il candidato va prima al decommissioning, che verifica l'uso; il ritiro è una scelta provvisoria e dipende dall'esito della verifica. |
 | Livello B (B_KEEP_PRIVATE) | Non applicabile come stato finale: il codice è C/D (o A di prova). |
 | Side-by-side BTP / ibrido / wrapper / Key User (SIDE_BY_SIDE) | Scartati: non si investe su un oggetto candidato al ritiro. |
 
@@ -363,15 +363,15 @@ nessun finding Clean Core.
 |---|---|---|---|---|---|---|
 | Usage of APIs | Reading from DDIC database tables or DDIC table views is not recommended (successor available) | 2 | C | no | 15 | `SELECT SUM( labst ) FROM mard` |
 
-**Strada della DECISION_MATRIX e giustificazione**: Segnali di non uso: nome «unused», nessun chiamante statico, destinazione RFC del vecchio WMS. Se è chiamata da un sistema esterno il where-used statico non lo vede: la verifica passa dal decommissioning (consumatori RFC: non verificati, D-RFC-INTERFACES).
+**Strada della DECISION_MATRIX e giustificazione**: Segnale di non uso **debole**: il nome («unused») e il package; il sorgente dice «Stock for the old WMS interface (RFC destination ACME_WMS_OLD)», non che sia dismessa. È una funzione RFC: i chiamanti esterni sono invisibili al where-used statico (D-RFC-INTERFACES). Candidato al decommissioning, che verifica l'uso e i consumer; senza ulteriori prove la scelta è debole.
 
 **Alternative valide e perché non sono la prima**:
 
 | Alternativa | Esito |
 |---|---|
-| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard letta che copra il bisogno con parità approvata (il «back to standard» si fa solo con la funzione SAP che copre il bisogno: ricerca da chiedere al ricercatore, vedi QUESTIONS). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
-| Ritiro (candidato al decommissioning, nessun punteggio) (ANY_TO_REMOVED) | SCELTA come strada: segnali di non uso (sotto). Non è una prova: senza dati d'uso (SCMON/SUSG non attivi) il decommissioning verifica l'uso, mette in quarantena e sa ripristinare. |
-| Adeguamento on-stack a livello A (ON_STACK_LEVEL_A) | Valida se l'uso fosse confermato: successori in «Mappa campo per campo» (dove letti). Scartata ora perché il segnale di non uso è più forte dell'utilità attesa. |
+| Back to standard (STANDARD_FIRST) | Non selezionata: nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (il «back to standard» senza una funzione verificata non si scrive: «non verificato»; fonte: ricerca del ricercatore fino alla settima tornata). In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning. |
+| Ritiro (candidato al decommissioning, nessun punteggio) (ANY_TO_REMOVED) | SCELTA come strada: segnali di non uso (sotto). Non è una prova: senza dati d'uso (SCMON/SUSG non letti in questa analisi) il decommissioning verifica l'uso, mette in quarantena e sa ripristinare. |
+| Adeguamento on-stack a livello A (ON_STACK_LEVEL_A) | Valida se l'uso fosse confermato: successori in «Mappa campo per campo» (dove letti). Non scelta ora: il candidato va prima al decommissioning, che verifica l'uso; il ritiro è una scelta provvisoria e dipende dall'esito della verifica. |
 | Livello B (B_KEEP_PRIVATE) | Non applicabile come stato finale: il codice è C/D (o A di prova). |
 | Side-by-side BTP / ibrido / wrapper / Key User (SIDE_BY_SIDE) | Scartati: non si investe su un oggetto candidato al ritiro. |
 
@@ -459,9 +459,9 @@ Campi usati: KONP-KNUMH, KONP-KBETR, A004-MATNR/KSCHL/DATBI/KNUMH. La vista I_SL
 
 ## Evidenze mancanti (package ZNOVA_OBSOLETE)
 
-- Dati d'uso reali (SCMON/SUSG non attivi): nessun candidato al ritiro è provato; vale «segnale di non uso».
+- Dati d'uso reali (SCMON/SUSG non letti in questa analisi; docs/program/usage.md del 3/12/2026 li dice non attivi, senza fonte né strumento): nessun candidato al ritiro è provato; vale «segnale di non uso».
 - Stato della nota SAP 3627152 sul sistema e testo delle note 3627152, 3578329, 3679781: non letti.
 - Confronto con il Cloudification Repository della release esatta: dataset con release non dichiarata (proxy private_cloud/on_premise).
 - Prova della language version «ABAP for Cloud Development» e del package ABAP Cloud di destinazione: non disponibili in simulazione (gate di piano).
-- Funzioni SAP standard che coprano i bisogni («back to standard»): non verificate.
+- Funzioni SAP standard che coprano i bisogni («back to standard»): non verificate (nessuna app standard confermata dal ricercatore per questo package); nessun back to standard senza conferma nella Fiori Apps Reference Library.
 - Owner di business: non letto. Chiamanti esterni e dinamici: non visibili al where-used statico.
