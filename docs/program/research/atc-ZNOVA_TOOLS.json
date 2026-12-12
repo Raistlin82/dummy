@@ -1,0 +1,322 @@
+{
+ "CLAS ZCL_NOVA_USAGE_DRIVER": {
+  "findings": [
+   {
+    "priority": 1,
+    "checkTitle": "API Release: Usage of APIs Assigned to API Catalogs",
+    "messageTitle": "The active version of the object has syntax errors",
+    "uri": "/sap/bc/adt/oo/classes/zcl_nova_usage_driver",
+    "line": 0,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C5A429E,151,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 1,
+    "checkTitle": "Check usage of deprecated and decommissioned objects and view elements",
+    "messageTitle": "The active version of the object has syntax errors",
+    "uri": "/sap/bc/adt/oo/classes/zcl_nova_usage_driver",
+    "line": 0,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C5A629E,151,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 1,
+    "checkTitle": "Prerequisites for the extended program check (SLIN)",
+    "messageTitle": "Syntax check error message: \"OBJECT\" must be a character-like field (data type C, N, D, or T). Internal message code: MESSAGE G@E Extended program check cannot be executed in this case.",
+    "uri": "/sap/bc/adt/oo/classes/zcl_nova_usage_driver/source/main#start=221,0",
+    "line": 221,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C5AA29E,151,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "SAP HANA Cloud readiness check for AMDP Methods",
+    "messageTitle": "Check is not possible due to ABAP syntax error in the class: \"\"OBJECT\" must be a character-like field (data type C, N, D, or T).\"",
+    "uri": "/sap/bc/adt/oo/classes/zcl_nova_usage_driver/source/main#start=221,0",
+    "line": 221,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C5A829E,151,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 1,
+    "checkTitle": "Prerequisites for the test",
+    "messageTitle": "Syntax error in ZCL_NOVA_USAGE_DRIVER=========CP.",
+    "uri": "/sap/bc/adt/oo/classes/zcl_nova_usage_driver",
+    "line": 0,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C5A029E,151,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 1,
+    "checkTitle": "Low Performance Operations on Internal Tables",
+    "messageTitle": "Syntax error in ZCL_NOVA_USAGE_DRIVER=========CP.",
+    "uri": "/sap/bc/adt/oo/classes/zcl_nova_usage_driver",
+    "line": 0,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C5A229E,151,",
+    "hasQuickfix": false
+   }
+  ],
+  "worklistId": "F7EE628672E41FD1BDC9A00375BBC88C",
+  "variant": "Z_CLEAN_CORE",
+  "variantSource": "requested",
+  "maximumVerdicts": 100,
+  "expectedFindingCount": null,
+  "findingStatistics": null,
+  "findingCount": 6,
+  "processedObjectCount": 1,
+  "objectSetIsComplete": true,
+  "truncated": false,
+  "complete": true,
+  "completionEvidence": "asyncRunCompleted",
+  "incompleteReasons": [],
+  "runStatusCode": 201,
+  "runStatus": "Completed",
+  "runInfos": [],
+  "resultDisplayId": "F7EE628672E41FD1BDC9A011294CC88E",
+  "worklist": {
+   "id": "F7EE628672E41FD1BDC9A00375BBC88C",
+   "usedObjectSet": "99999999999999999999999999999999"
+  },
+  "infos": []
+ },
+ "PROG ZNOVA_PILOT_PREFLIGHT": {
+  "findings": [
+   {
+    "priority": 3,
+    "checkTitle": "Prerequisites for the extended program check (SLIN)",
+    "messageTitle": "Inconsistency in the SAP configuration for the time zones in system S4H. Therefore the result cache of SLIN cannot be used Performance problems may occur when releasing transports and running mass tests Check the DB table TTZCU and read SAP Note 481835",
+    "uri": "/sap/bc/adt/programs/programs/znova_pilot_preflight/source/main#start=1,0",
+    "line": 1,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C6C229E,152,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Search problematic statements for result of SELECT/OPEN CURSOR without ORDER BY",
+    "messageTitle": "SELECT SINGLE is possibly not unique",
+    "uri": "/sap/bc/adt/programs/programs/znova_pilot_preflight/source/main#start=47,0",
+    "line": 47,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C6B429E,152,XXX",
+    "hasQuickfix": true
+   },
+   {
+    "priority": 2,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Reading from DDIC database tables or DDIC table views is not recommended",
+    "uri": "/sap/bc/adt/programs/programs/znova_pilot_preflight/source/main#start=48,0",
+    "line": 48,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C6BC29E,152,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 2,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Reading from DDIC database tables or DDIC table views is not recommended",
+    "uri": "/sap/bc/adt/programs/programs/znova_pilot_preflight/source/main#start=59,0",
+    "line": 59,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C6BA29E,152,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 2,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+    "uri": "/sap/bc/adt/programs/programs/znova_pilot_preflight/source/main#start=68,0",
+    "line": 68,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C6C029E,152,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Extended Program Check (SLIN)",
+    "messageTitle": "Strings without text elements are not translated: 'Missing SAP objects:'",
+    "uri": "/sap/bc/adt/programs/programs/znova_pilot_preflight/source/main#start=82,0",
+    "line": 82,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C6C429E,152,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 2,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Reading from DDIC database tables or DDIC table views is not recommended (successor available)",
+    "uri": "/sap/bc/adt/programs/programs/znova_pilot_preflight/source/main#start=86,0",
+    "line": 86,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C6BE29E,152,XX",
+    "hasQuickfix": true
+   },
+   {
+    "priority": 2,
+    "checkTitle": "SELECT statements that bypass the table buffer",
+    "messageTitle": "Access to table TADIR bypasses table buffer:  GROUP BY",
+    "uri": "/sap/bc/adt/programs/programs/znova_pilot_preflight/source/main#start=86,0",
+    "line": 86,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C6B629E,152,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 2,
+    "checkTitle": "SELECT statements that bypass the table buffer",
+    "messageTitle": "Access to single record buffered table TADIR cannot use buffer",
+    "uri": "/sap/bc/adt/programs/programs/znova_pilot_preflight/source/main#start=86,0",
+    "line": 86,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EBF94C6B829E,152,",
+    "hasQuickfix": false
+   }
+  ],
+  "worklistId": "F7EE628672E41FD1BDC9A05BC7F30895",
+  "variant": "Z_CLEAN_CORE",
+  "variantSource": "requested",
+  "maximumVerdicts": 100,
+  "expectedFindingCount": null,
+  "findingStatistics": null,
+  "findingCount": 9,
+  "processedObjectCount": 1,
+  "objectSetIsComplete": true,
+  "truncated": false,
+  "complete": true,
+  "completionEvidence": "asyncRunCompleted",
+  "incompleteReasons": [],
+  "runStatusCode": 201,
+  "runStatus": "Completed",
+  "runInfos": [],
+  "resultDisplayId": "F7EE628672E41FD1BDC9A07CADA54898",
+  "worklist": {
+   "id": "F7EE628672E41FD1BDC9A05BC7F30895",
+   "usedObjectSet": "99999999999999999999999999999999"
+  },
+  "infos": []
+ },
+ "PROG ZNOVA_USAGE_DRIVER": {
+  "findings": [
+   {
+    "priority": 3,
+    "checkTitle": "Prerequisites for the extended program check (SLIN)",
+    "messageTitle": "Inconsistency in the SAP configuration for the time zones in system S4H. Therefore the result cache of SLIN cannot be used Performance problems may occur when releasing transports and running mass tests Check the DB table TTZCU and read SAP Note 481835",
+    "uri": "/sap/bc/adt/programs/programs/znova_usage_driver/source/main#start=1,0",
+    "line": 1,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EC19439CE29E,153,",
+    "hasQuickfix": false
+   }
+  ],
+  "worklistId": "F7EE628672E41FD1BDC9A0C73804489F",
+  "variant": "Z_CLEAN_CORE",
+  "variantSource": "requested",
+  "maximumVerdicts": 100,
+  "expectedFindingCount": null,
+  "findingStatistics": null,
+  "findingCount": 1,
+  "processedObjectCount": 1,
+  "objectSetIsComplete": true,
+  "truncated": false,
+  "complete": true,
+  "completionEvidence": "asyncRunCompleted",
+  "incompleteReasons": [],
+  "runStatusCode": 201,
+  "runStatus": "Completed",
+  "runInfos": [],
+  "resultDisplayId": "F7EE628672E41FD1BDC9A0EC837D48A2",
+  "worklist": {
+   "id": "F7EE628672E41FD1BDC9A0C73804489F",
+   "usedObjectSet": "99999999999999999999999999999999"
+  },
+  "infos": []
+ },
+ "PROG ZNOVA_USAGE_JOB": {
+  "findings": [
+   {
+    "priority": 3,
+    "checkTitle": "Prerequisites for the extended program check (SLIN)",
+    "messageTitle": "Inconsistency in the SAP configuration for the time zones in system S4H. Therefore the result cache of SLIN cannot be used Performance problems may occur when releasing transports and running mass tests Check the DB table TTZCU and read SAP Note 481835",
+    "uri": "/sap/bc/adt/programs/programs/znova_usage_job/source/main#start=1,0",
+    "line": 1,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EC19439D429E,154,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Usage of classic API (successor available)",
+    "uri": "/sap/bc/adt/programs/programs/znova_usage_job/source/main#start=45,0",
+    "line": 45,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EC19439D229E,154,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Extended Program Check (SLIN)",
+    "messageTitle": "Strings without text elements are not translated: 'JOB_OPEN failed'",
+    "uri": "/sap/bc/adt/programs/programs/znova_usage_job/source/main#start=53,0",
+    "line": 53,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EC19439D829E,154,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Critical Statements",
+    "messageTitle": "Call Executable Program ZNOVA_USAGE_DRIVER",
+    "uri": "/sap/bc/adt/programs/programs/znova_usage_job/source/main#start=57,0",
+    "line": 57,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EC19439DE29E,154,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Usage of APIs",
+    "messageTitle": "Usage of classic API (successor available)",
+    "uri": "/sap/bc/adt/programs/programs/znova_usage_job/source/main#start=65,0",
+    "line": 65,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EC19439D029E,154,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 1,
+    "checkTitle": "Extended Program Check (SLIN)",
+    "messageTitle": "In PERFORM or CALL FUNCTION \"JOB_CLOSE\", the actual parameter \"P_DAYS\" is incompatible with the formal parameter \"PRDDAYS\". Internal message code: MESSAGE GUQ Caution: SLIN respects catches of the runtime error by CX_SY_DYN_CALL_ILLEGAL_TYPE.",
+    "uri": "/sap/bc/adt/programs/programs/znova_usage_job/source/main#start=65,0",
+    "line": 65,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EC19439D629E,154,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Extended Program Check (SLIN)",
+    "messageTitle": "Strings without text elements are not translated: 'JOB_CLOSE failed'",
+    "uri": "/sap/bc/adt/programs/programs/znova_usage_job/source/main#start=74,0",
+    "line": 74,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EC19439DC29E,154,",
+    "hasQuickfix": false
+   },
+   {
+    "priority": 3,
+    "checkTitle": "Extended Program Check (SLIN)",
+    "messageTitle": "Strings without text elements are not translated: 'scheduled, every'",
+    "uri": "/sap/bc/adt/programs/programs/znova_usage_job/source/main#start=76,0",
+    "line": 76,
+    "quickfixInfo": "atc:BB04ED11E0071FE1BA80EC19439DA29E,154,",
+    "hasQuickfix": false
+   }
+  ],
+  "worklistId": "F7EE628672E41FD1BDC9A1372FAF08AF",
+  "variant": "Z_CLEAN_CORE",
+  "variantSource": "requested",
+  "maximumVerdicts": 100,
+  "expectedFindingCount": null,
+  "findingStatistics": null,
+  "findingCount": 8,
+  "processedObjectCount": 1,
+  "objectSetIsComplete": true,
+  "truncated": false,
+  "complete": true,
+  "completionEvidence": "asyncRunCompleted",
+  "incompleteReasons": [],
+  "runStatusCode": 201,
+  "runStatus": "Completed",
+  "runInfos": [],
+  "resultDisplayId": "F7EE628672E41FD1BDC9A1581FAB08B2",
+  "worklist": {
+   "id": "F7EE628672E41FD1BDC9A1372FAF08AF",
+   "usedObjectSet": "99999999999999999999999999999999"
+  },
+  "infos": []
+ }
+}
