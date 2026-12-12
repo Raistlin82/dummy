@@ -32,12 +32,12 @@ Existing development: ZNOVA*
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 0/13 steps closed. Next: SOURCES_CHECK · Fonti SAP raggiungibili (gate, skill mcp-sap-docs). Run: node .claude/nova/install.mjs next
+Playbook: 2/13 steps closed. Next: CC_PERIMETER · Perimetro del programma (action, skill setup-abap-mirror, delegated to A-04). Run: node .claude/nova/install.mjs next
 
 ## A · Fondamenta
 
-- [ ] **SOURCES_CHECK** · Fonti SAP raggiungibili · _gate_ · `mcp-sap-docs`
-- [ ] **CC_SYSTEM_READY** · Sistema del programma pronto · _gate_ · `bootstrap-system-context`
+- [x] **SOURCES_CHECK** · Fonti SAP raggiungibili · _gate_ · `mcp-sap-docs` — done 2026-12-12 in 1 min: sap-docs test search answered 3 results via nova-researcher 2026-12-12; nova-arc-1 SAPRead SYSTEM answered; ATC variant ABAP_CLEAN_CORE_DEVELOPMENT present
+- [x] **CC_SYSTEM_READY** · Sistema del programma pronto · _gate_ · `bootstrap-system-context` — done 2026-12-12 in 1 min: docs/program/system-info.md written from docs/program/system-context.json (SAP_READ 5/5: SAP_BASIS 816, 90 components, 223 ATC variants, ABAP_CLEAN_CORE_DEVELOPMENT present); abap2UI5 found read-only; no inherited analysis
 ## B · Analisi e disegno
 
 - [ ] **CC_PERIMETER** · Perimetro del programma · _action_ · `setup-abap-mirror` · delegated to A-04
