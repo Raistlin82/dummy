@@ -1,0 +1,71 @@
+@AbapCatalog.sqlViewName: 'IINVPRKEYDATE'
+@VDM.viewType: #COMPOSITE
+@Analytics: { dataCategory: #CUBE }
+@AccessControl.authorizationCheck: #CHECK
+@EndUserText.label: 'Inventory Price By KeyDate'
+@ObjectModel.usageType.sizeCategory: #XXL
+@ObjectModel.usageType.serviceQuality: #C
+@ObjectModel.usageType.dataClass: #MIXED
+@ObjectModel: { modelingPattern: #ANALYTICAL_CUBE,
+                supportedCapabilities: [#ANALYTICAL_PROVIDER,
+                                        #SQL_DATA_SOURCE,
+                                        #CDS_MODELING_DATA_SOURCE ] }
+@ClientHandling.algorithm: #SESSION_VARIABLE
+@AbapCatalog.compiler.compareFilter: true
+@Metadata.allowExtensions:true
+@Metadata.ignorePropagatedAnnotations:true
+@ObjectModel.representativeKey: 'CostEstimate'
+
+define view I_InventoryPriceByKeyDate
+  with parameters
+    P_CalendarDate : calendardate
+
+
+
+  as select from P_InventoryPriceByKeydate(P_CalendarDate : $parameters.P_CalendarDate) as it
+  association [0..1] to I_CurrencyRole as _CurrencyRole on $projection.CurrencyRole = _CurrencyRole.CurrencyRole
+  association [0..1] to I_Ledger       as _Ledger       on $projection.Ledger = _Ledger.Ledger
+
+{
+
+  key   CostEstimate,
+        @Analytics.internalName: #LOCAL
+        @ObjectModel.foreignKey.association: '_CurrencyRole'
+  key   CurrencyRole,
+        @ObjectModel.foreignKey.association: '_Ledger'
+        Ledger,
+        FiscalPeriod,
+        FiscalYear,
+        Material,
+        ValuationArea,
+        InventoryValuationType,
+        SalesOrder,
+        SalesOrderItem,
+        Supplier,
+        WBSElementInternalID,
+        CompanyCode,
+        BaseUnit,
+        InventorySpecialStockType,
+        MaterialPriceControl,
+        @Semantics.quantity.unitOfMeasure: 'BaseUnit'
+        MaterialPriceUnitQty,
+        Currency,
+        @Semantics.amount.currencyCode:'Currency'
+        InventoryPrice,
+        @Semantics.amount.currencyCode:'Currency'
+        StandardPrice,
+        @Semantics.amount.currencyCode:'Currency'
+        ActualPrice,        
+        LedgerName,
+        CurrencyRoleName,
+        LegalCurrencyRole,
+        LegalCurrencyRoleName,
+        AccountingValuationView,
+        AcctgValnVwSubviewCombinedName,
+        @Semantics.booleanIndicator: true
+        LedgerValnCrcyRoleIsUsedInLogs,
+
+        @ObjectModel.association.boundFields.dataMatchesSourceAndTargetTypes: true
+        _Ledger,
+        _CurrencyRole
+}

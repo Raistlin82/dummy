@@ -1,0 +1,26 @@
+4 match(es) for /MATNR/i:
+    12:   key mandt : mandt not null
+    13:     with foreign key [0..*,1] t000
+    14:       where mandt = mara.mandt;
+>   15:   key matnr : matnr not null
+    16:     with value help mat1
+>   17:       where matnr = mara.matnr;
+    18:   include emara
+    19:     extend /cwm/tolgr :
+    20:       remove foreign key
+--
+   211:     extend pmata :
+   212:       with foreign key mara
+   213:         where mandt = sy.mandt
+>  214:           and matnr = mara.pmata
+   215:     @AbapCatalog.foreignKey.label : 'Product Hierarchy'
+   216:     @AbapCatalog.foreignKey.keyType : #NON_KEY
+   217:     @AbapCatalog.foreignKey.screenCheck : true
+--
+   254:     extend satnr :
+   255:       with foreign key mara
+   256:         where mandt = sy.mandt
+>  257:           and matnr = mara.satnr
+   258:     @AbapCatalog.foreignKey.label : 'Division'
+   259:     @AbapCatalog.foreignKey.keyType : #NON_KEY
+   260:     @AbapCatalog.foreignKey.screenCheck : true

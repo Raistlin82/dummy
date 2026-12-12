@@ -1,0 +1,25 @@
+@AbapCatalog.sqlViewName: 'IOUTREQITEMSTAT'
+@AbapCatalog.compiler.compareFilter: true
+@VDM.viewType: #BASIC
+@ClientHandling.type: #INHERITED
+@ClientHandling.algorithm: #SESSION_VARIABLE
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@ObjectModel: {
+   usageType.serviceQuality: #A,
+   usageType.sizeCategory: #M,
+   usageType.dataClass: #META,
+   representativeKey: 'OutputRequestItemStatus'
+}
+@EndUserText.label: 'Status of Output Request Item'
+
+define view I_OutputRequestItemStatus
+  as select from dd07l
+  association [0..*] to I_OutputRequestItemStatusText as _Text on $projection.OutputRequestItemStatus = _Text.OutputRequestItemStatus
+{
+      @ObjectModel.text.association: '_Text'
+  key dd07l.domvalue_l as OutputRequestItemStatus,
+      _Text
+}
+where
+      dd07l.domname  = 'APOC_OR_OUTPUT_STATUS'
+  and dd07l.as4local = 'A';

@@ -1,0 +1,31 @@
+[CL_MATDOC_BIL_HEADER_2 section=main]
+10 match(es) for /features|edit|SGTXT|ItemText|posted/i:
+    11: 
+    12:     TYPES: BEGIN OF item,
+    13:              BEGIN OF fc_result,
+>   14:                structure TYPE STRUCTURE FOR INSTANCE FEATURES RESULT r_materialdocumenttp\\MaterialDocumentItem,
+>   15:                table     TYPE TABLE FOR INSTANCE FEATURES RESULT     r_materialdocumenttp\\MaterialDocumentItem,
+    16:              END OF fc_result,
+    17:              BEGIN OF fc_request,
+>   18:                structure TYPE STRUCTURE FOR INSTANCE FEATURES REQUEST r_materialdocumenttp\\MaterialDocumentItem,
+    19:              END OF fc_request,
+    20:              BEGIN OF fc_keys,
+>   21:                table      TYPE TABLE FOR INSTANCE FEATURES KEY r_materialdocumenttp\\materialdocumentitem,
+>   22:                structure  TYPE STRUCTURE FOR INSTANCE FEATURES KEY r_materialdocumenttp\\materialdocumentitem,
+    23:              END OF fc_keys,
+    24:            END OF item.
+    25: 
+    26:     TYPES: BEGIN OF header,
+    27:              BEGIN OF fc_result,
+>   28:                structure TYPE STRUCTURE FOR INSTANCE FEATURES RESULT r_materialdocumenttp\\MaterialDocumentHeader,
+>   29:                table     TYPE TABLE FOR INSTANCE FEATURES RESULT     r_materialdocumenttp\\MaterialDocumentHeader,
+    30:              END OF fc_result,
+    31:              BEGIN OF fc_request,
+>   32:                structure TYPE STRUCTURE FOR INSTANCE FEATURES REQUEST r_materialdocumenttp\\MaterialDocumentHeader,
+    33:              END OF fc_request,
+    34:              BEGIN OF fc_keys,
+>   35:                table      TYPE TABLE FOR INSTANCE FEATURES KEY r_materialdocumenttp\\MaterialDocumentHeader,
+>   36:                structure  TYPE STRUCTURE FOR INSTANCE FEATURES KEY r_materialdocumenttp\\MaterialDocumentHeader,
+    37:              END OF fc_keys,
+    38:            END OF header.
+    39: ENDCLASS.

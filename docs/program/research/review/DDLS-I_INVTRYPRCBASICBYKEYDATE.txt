@@ -1,0 +1,24 @@
+@AbapCatalog.sqlViewName: 'IINVENPRCBYDATE'
+@VDM.viewType: #COMPOSITE
+@AccessControl.authorizationCheck: #CHECK
+@ObjectModel.usageType.sizeCategory: #XXL
+@ObjectModel.usageType.serviceQuality: #C
+@ObjectModel.usageType.dataClass: #MIXED
+@ClientHandling.algorithm: #SESSION_VARIABLE
+@AbapCatalog.compiler.compareFilter: true
+@EndUserText.label: 'Basic view to display inventory Price at a specific date.'
+//Basic view to display inventory Price at a specific date in local currency.
+define view I_InvtryPrcBasicByKeyDate
+
+  with parameters
+    P_CalendarDate : calendardate
+
+  as select from P_InvPricesMaxFis(P_CalendarDate : $parameters.P_CalendarDate) as it
+
+{
+  key  CostEstimate,
+       ValuationArea,
+       MaterialPriceUnitQty,
+       Currency,
+       InventoryPrice
+}

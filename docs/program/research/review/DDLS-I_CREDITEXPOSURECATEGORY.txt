@@ -1,0 +1,29 @@
+@EndUserText.label: 'Credit Exposure Category'
+//@Analytics: { dataCategory: #DIMENSION, dataExtraction.enabled: true }
+@Analytics.internalName:#LOCAL
+@AbapCatalog.sqlViewName: 'ICRDEXPCATEGORY'
+@AbapCatalog.preserveKey:true
+@AbapCatalog.compiler.compareFilter:true
+@VDM.viewType: #BASIC
+//@VDM.private: false
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@ClientHandling.algorithm: #SESSION_VARIABLE
+@Metadata.ignorePropagatedAnnotations:true
+@ObjectModel.representativeKey: 'CreditExposureCategory'
+@ObjectModel.usageType.serviceQuality: #D
+@ObjectModel.usageType.sizeCategory: #S
+@ObjectModel.usageType.dataClass: #CUSTOMIZING
+@ObjectModel.supportedCapabilities: [#SQL_DATA_SOURCE,
+                                     #CDS_MODELING_DATA_SOURCE,
+                                     #CDS_MODELING_ASSOCIATION_TARGET ]
+define view I_CreditExposureCategory
+  as select from ukmcomm_types
+  association [0..*] to I_CreditExposureCategoryText as _Text on $projection.CreditExposureCategory = _Text.CreditExposureCategory
+{
+      @ObjectModel.text.association: '_Text'
+  key comm_typ        as CreditExposureCategory,
+      x_ignore_date   as DueDateIsIgnoredInCreditCheck,
+      //      x_use_aging,
+      statistical_val as CrdtExpsrCatIsLmtCalcRlvt,
+      _Text
+};

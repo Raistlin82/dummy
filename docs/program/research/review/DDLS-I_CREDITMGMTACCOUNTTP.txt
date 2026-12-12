@@ -1,0 +1,51 @@
+@EndUserText.label: 'Credit Management Account - TP'
+@AccessControl.authorizationCheck: #MANDATORY
+
+@VDM: {
+  lifecycle.contract.type: #PUBLIC_LOCAL_API,
+  viewType: #TRANSACTIONAL
+}
+
+@Metadata.ignorePropagatedAnnotations: true
+
+@ObjectModel: { usageType:         { dataClass: #MASTER,
+                                     sizeCategory: #L,
+                                     serviceQuality: #A },
+                modelingPattern: #TRANSACTIONAL_INTERFACE,
+                supportedCapabilities: [#TRANSACTIONAL_PROVIDER]
+               }
+@Consumption.dbHints: [ 'USE_HEX_PLAN' ]
+define view entity I_CreditMgmtAccountTP
+  as projection on R_CreditMgmtAccountTP as CreditManagementAccount
+{
+  key BusinessPartner,
+  key CreditSegment,
+      BusinessPartnerIsCritical,
+      CreditAccountIsBlocked,
+      CreditAccountBlockReason,
+      CreditAccountResubmissionDate,
+
+      @Semantics: { amount: { currencyCode: 'CreditSegmentCurrency' } }
+      CreditLimitAmount,
+      CreditLimitValidityEndDate,
+      CreditLimitLastChangeDate,
+
+      @Semantics: { amount: { currencyCode: 'CreditSegmentCurrency' } }
+      CreditLimitCalculatedAmount,
+      CreditLimitIsZero,
+
+      @Semantics: { amount: { currencyCode: 'CreditSegmentCurrency' } }
+      CreditLimitRequestedAmount,
+      CrdtLmtIsReqdFrmAutomCalc,
+      CreditLimitReqdValidityEndDate,
+      CreditLimitRequestDate,
+      CreditSegmentCurrency,
+
+      // BO Composition
+      _CrdtMBusinessPartnerTP : redirected to parent I_CrdtMBusinessPartnerTP,
+      _CrdtMAcctCrdtInsuranceTP : redirected to composition child I_CrdtMAcctCrdtInsuranceTP,
+      _CrdtMAcctCollateralTP    : redirected to composition child I_CrdtMAcctCollateralTP,
+
+      // Exposed Associations
+      _BusinessPartner
+}

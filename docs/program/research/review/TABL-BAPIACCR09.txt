@@ -1,0 +1,22 @@
+@EndUserText.label : 'Währungspositionen'
+@AbapCatalog.enhancement.category : #EXTENSIBLE_CHARACTER_NUMERIC
+define structure bapiaccr09 {
+
+  itemno_acc      : posnr_acc;
+  curr_type       : curtp;
+  currency        : waers;
+  currency_iso    : waers_iso;
+  amt_doccur      : bapidoccur;
+  exch_rate       : kursf;
+  exch_rate_v     : acpi_ukursm;
+  amt_base        : bapiamtbase;
+  disc_base       : acpi_skfbt;
+  disc_amt        : acpi_acskt;
+  tax_amt         : bapitaxamt;
+  amt_doccur_long : bapidoccur_31;
+  amt_base_long   : bapiamtbase_31;
+  disc_base_long  : acpi_skfbt_31;
+  disc_amt_long   : acpi_acskt_31;
+  tax_amt_long    : bapitaxamt_31;
+
+}

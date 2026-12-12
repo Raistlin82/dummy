@@ -1,0 +1,106 @@
+interface;
+extensible;
+
+with privileged mode;
+
+define behavior for I_SalesOrderTP alias SalesOrder
+use etag
+{
+  use create;
+  use update;
+
+  field ( readonly ) SalesOrder;
+  use association _Item           { create; }
+  use association _Partner        { create; }
+  use association _Text           { create; }
+  use association _PricingElement { create; }
+}
+
+define behavior for I_SalesOrderPartnerTP alias SalesOrderPartner
+{
+  use update;
+  use delete;
+
+  field ( suppress ) SalesOrganization, DistributionChannel, OrganizationDivision, SalesOrderType;
+
+  use association _SalesOrder;
+}
+
+define behavior for I_SalesOrderTextTP alias SalesOrderText
+{
+  use update;
+  use delete;
+
+  field ( suppress ) SalesOrganization, DistributionChannel, OrganizationDivision, SalesOrderType;
+
+  use association _SalesOrder;
+}
+
+define behavior for I_SalesOrderPricingElementTP alias SalesOrderPricingElement
+{
+  use update;
+  use delete;
+
+  field ( suppress ) SalesOrganization, DistributionChannel, OrganizationDivision, SalesOrderType;
+
+  use association _SalesOrder;
+}
+
+define behavior for I_SalesOrderItemTP alias SalesOrderItem
+{
+  use update;
+  use delete;
+
+  field ( suppress ) SalesOrganization, DistributionChannel, OrganizationDivision, SalesOrderType;
+  field ( readonly ) SalesOrderItem;
+
+  use association _SalesOrder;
+  use association _ItemPartner        { create; }
+  use association _ItemText           { create; }
+  use association _ItemPricingElement { create; }
+  use association _ScheduleLine       { create; }
+}
+
+define behavior for I_SalesOrderItemPartnerTP alias SalesOrderItemPartner
+{
+  use update;
+  use delete;
+
+  field ( suppress ) SalesOrganization, DistributionChannel, OrganizationDivision, SalesOrderType;
+
+  use association _SalesOrder;
+  use association _Item;
+}
+
+define behavior for I_SalesOrderItemTextTP alias SalesOrderItemText
+{
+  use update;
+  use delete;
+
+  field ( suppress ) SalesOrganization, DistributionChannel, OrganizationDivision, SalesOrderType;
+
+  use association _SalesOrder;
+  use association _Item;
+}
+
+define behavior for I_SalesOrderItemPrcgElmntTP alias SalesOrderItemPricingElement
+{
+  use update;
+  use delete;
+
+  field ( suppress ) SalesOrganization, DistributionChannel, OrganizationDivision, SalesOrderType;
+
+  use association _SalesOrder;
+  use association _Item;
+}
+
+define behavior for I_SalesOrderScheduleLineTP alias SalesOrderScheduleLine
+{
+  use update;
+  use delete;
+
+  field ( suppress ) SalesOrganization, DistributionChannel, OrganizationDivision, SalesOrderType;
+
+  use association _SalesOrder;
+  use association _Item;
+}

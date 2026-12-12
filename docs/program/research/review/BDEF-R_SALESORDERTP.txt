@@ -1,0 +1,528 @@
+unmanaged implementation in class cl_sd_behv_salesorder unique;
+strict ( 2 );
+extensible;
+
+with privileged mode disabling NoCheckWhenPrivileged;
+
+define authorization context NoCheckWhenPrivileged
+{
+  'B_BUP_DCPD';
+  'PRCG_ACC';
+  'V_LIKP_VST';
+  'V_VBAK_AAT';
+  'V_VBAK_CCD';
+  'V_VBAK_VKO';
+  'WFD_ASSGMT';
+}
+define own authorization context
+{
+  //DPP
+  'B_BUPA_GRP';
+  'B_BUP_DCPD';
+  'B_BUP_PCPT';
+  'F_BKPF_BEK';
+  'F_LFA1_BEK';
+
+  //Primary
+  'V_VBAK_AAT';
+  'V_VBAK_CCD';
+  'V_VBAK_VKO';
+
+  // Secondary
+  'PRCG_ACC';
+  'V_LIKP_VST';
+  'WFD_ASSGMT';
+}
+define authorization context NoCheckWhenReadingOrModifying
+for disable ( modify, read )
+{
+  '/S4PPM/PR1';
+  '/S4PPM/PRJ';
+  '/SCMB/LOCB';
+  'B_BUPA_PGM';
+  'B_BUPA_RLT';
+  'C_AENR_BGR';
+  'C_AENR_ERW';
+  'C_AFKO_ACT';
+  'C_AFKO_ATY';
+  'C_AFKO_AWA';
+  'C_AFKO_AWK';
+  'C_AFKO_DIS';
+  'C_AFVG_APL';
+  'C_AFVG_TYP';
+  'C_CABN';
+  'C_CREC_WRK';
+  'C_DRAD_OBJ';
+  'C_DRAW_TCS';
+  'C_FVER_WRK';
+  'C_KAPA_ABG';
+  'C_KLAH_BKL';
+  'C_KLAH_BKP';
+  'C_LOVC_DSG';
+  'C_MLST_BGR';
+  'C_PPBD';
+  'C_PROJ_KOK';
+  'C_PROJ_PRC';
+  'C_PROJ_TCD';
+  'C_PROJ_VNR';
+  'C_PRPS_ART';
+  'C_PRPS_KOK';
+  'C_PRPS_KST';
+  'C_PRPS_PRC';
+  'C_PRPS_VNR';
+  'C_PSTX_ART';
+  'C_STUE_BER';
+  'C_STUE_NOH';
+  'C_STUE_WRK';
+  'C_TCLA_BKA';
+  'CPE_DOCDAT';
+  'CPE_SETTIN';
+  'CRM_CO_SE';
+  'CRM_CON_SE';
+  'CRM_ORD_OP';
+  'CRM_ORD_PC';
+  'CRM_ORD_PR';
+  'CRM_SEO';
+  'CRM_TXT_ID';
+  'CRMS4_SLSO';
+  'F_BKPF_BUK';
+  'F_FAGL_SEG';
+  'F_FICA_FTR';
+  'F_FICB_FKR';
+  'F_FICB_FPS';
+  'F_KNA1_APP';
+  'F_KNKA_KKB';
+  'F_RR_CONTR';
+  'F_RRRAI';
+  'G_800_GRP';
+  'G_800S_GSE';
+  'G_803J_GJB';
+  'I_AUART';
+  'I_BEGRP';
+  'I_INGRP';
+  'I_IWERK';
+  'I_KOSTL';
+  'I_QMEL';
+  'I_SWERK';
+  'I_TCODE';
+  'I_VORG_MEL';
+  'I_VORG_ORD';
+  'K_ACDOCP_P';
+  'K_KEKO';
+  'K_ORDER';
+  'K_PCA';
+  'K_PCAP_SET';
+  'K_PKSA';
+  'K_REPO_OPA';
+  'K_TP_VALU';
+  'K_VRGNG';
+  'M_BANF_BSA';
+  'M_BANF_EKG';
+  'M_BANF_EKO';
+  'M_BANF_WRK';
+  'M_BEST_BSA';
+  'M_BEST_EKG';
+  'M_BEST_EKO';
+  'M_BEST_WRK';
+  'M_INFO_MCB';
+  'M_IS_KENNZ';
+  'M_MATE_MAN';
+  'M_MATE_MAR';
+  'M_MATE_MAT';
+  'M_MATE_NEU';
+  'M_MATE_STA';
+  'M_MATE_WGR';
+  'M_MSEG_WMB';
+  'M_MTDI_ORG';
+  'T_ADMIN';
+  'T_FUBRULE';
+  'T_TOR_EXE';
+  'T_TOR_PUR';
+  'V_KNA1_VKO';
+  'V_KOND_VEA';
+  'V_KONH_VKO';
+  'V_KONH_VKS';
+  'V_VBRK_FKA';
+}
+
+define behavior for R_SalesOrderTP alias SalesOrder
+
+late numbering
+lock master
+etag master LastChangeDateTime
+authorization master ( global )
+extensible
+{
+
+  create;
+  static factory action CreateWithReference deep parameter D_SalesDocCreateWithRefDocP [1];
+  action ( features : instance ) CreateItemWithReference deep parameter D_SalesDocItemCrteWithRefItemP;
+  update ( features : instance );
+
+  action ( features : instance ) ProposeItems;
+  action ( features : instance ) SetBillingBlock parameter D_SalesDocSetBillingBlockP;
+  action ( features : instance ) RemoveBillingBlock;
+  action ( features : instance ) SetDeliveryBlock parameter D_SalesDocSetDeliveryBlockP;
+  action ( features : instance ) RemoveDeliveryBlock;
+  action ( features : instance ) SetRejectionReasonToAllItems deep parameter D_SalesOrdSetRejectionReasonP;
+  action ( features : instance ) UpdatePrices parameter D_SalesDocUpdatePricesP;
+  action ( features : instance ) ActivateIncompletenessInfo;
+  action ( features : instance, lock : none ) WithdrawFromApproval;
+  action ( features : instance ) DetermineOutputItems;
+  save(finalize) action ( features : instance, lock : none ) RepeatCreditCheck;
+  save(finalize) action ( features : instance, lock : none ) RemoveCreditBlock;
+  save(finalize) action ( features : instance, lock : none ) ConfirmCreditBlock deep parameter D_SlsDocConfirmCreditBlockP;
+
+  action ( features : instance ) ChkAvailyWithSvngOfIntmdResult deep parameter D_SlsDocCheckAvailabilityP deep result [0..1] D_SlsDocCheckAvailabilityR;
+  action ( features : instance ) UpdateFrmChgdAvailyCheckResult;
+
+  action ( features : instance ) StartVariantConfiguration deep parameter D_SlsDocStartVarConfigurationP;
+  action ( features : instance ) ProcVarConfigurationChanges;
+
+  function GetVariantConfigurationAppKeys deep parameter D_SlsDocGetVarConfignAppKeysP result [0..*] D_SlsDocGetVarConfignAppKeysR;
+  //Events
+  // Head events
+  event Created parameter D_SalesOrderCreated;
+  event Changed parameter D_SalesOrderChanged;
+  event Deleted parameter D_SalesOrderDeleted;
+  event ApprovalStsChanged parameter D_SalesOrderApprovalStsChanged;
+  event OvrlBlgBlkStsChgd parameter D_SalesOrderOvrlBlgBlkStsChgd;
+  event OvrlDlvConfStsChgd parameter D_SalesOrderOvrlDlvConfStsChgd;
+  event OvrlDelivStsChgd parameter D_SalesOrderOvrlDelivStsChgd;
+  event OvrlDlvBlkStsChgd parameter D_SalesOrderOvrlDlvBlkStsChgd;
+  event OvrlRjcnStsChgd parameter D_SalesOrderOvrlRjcnStsChgd;
+  event OvrlSDProcStsChgd parameter D_SalesOrderOvrlSDProcStsChgd;
+  event TotCrdtChkStsChgd parameter D_SalesOrderTotCrdtChkStsChgd;
+
+  // Item events
+  event ItemCreated parameter D_SalesOrderItemCreated;
+  event ItemChanged parameter D_SalesOrderItemChanged;
+  event ItemDeleted parameter D_SalesOrderItemDeleted;
+  event ItmBillgBlkStsChgd parameter D_SalesOrderItmBillgBlkStsChgd;
+  event ItmDelivBlkStsChgd parameter D_SalesOrderItmDelivBlkStsChgd;
+  event ItmDlvConfStsChgd parameter D_SalesOrderItmDlvConfStsChgd;
+  event ItmDelivStsChgd parameter D_SalesOrderItmDelivStsChgd;
+  event ItmGenIncplStsChgd parameter D_SalesOrderItmGenIncplStsChgd;
+  event ItmPrftCtrChanged parameter D_SalesOrderItmPrftCtrChanged;
+  event ItmRjcnStsChgd parameter D_SalesOrderItmRjcnStsChgd;
+  event ItmSDProcStsChgd parameter D_SalesOrderItemSDProcStsChgd;
+  event ItmWBSElmntChanged parameter D_SalesOrderItmWBSElmntChanged;
+
+  field ( mandatory : create ) SalesOrderType;
+  field ( readonly : update ) SalesOrder, SalesOrderType; //ER1 difference is because OP does not support Customer Projects
+
+  field ( readonly ) ReferenceDistributionChannel, BillingCompanyCode, CustomerName, SDPricingProcedure, TotalNetAmount,
+  CustomerCreditAccount, CreditControlArea, OverallSDProcessStatus, OverallDeliveryBlockStatus, TotalBlockStatus, OverallSDDocReferenceStatus,
+  OverallBillingBlockStatus, OverallDeliveryStatus, TotalCreditCheckStatus, OverallSDDocumentRejectionSts,
+  HdrGeneralIncompletionStatus, OvrlItmGeneralIncompletionSts, SalesDocApprovalStatus, ReferenceSDDocument, SalesOrderApprovalReason,
+  OverallChmlCmplncStatus, OverallDangerousGoodsStatus, OverallSafetyDataSheetStatus, OvrlTrdCmplncLegalCtrlChkSts,
+  OvrlTrdCmplncSnctndListChkSts, OverallTrdCmplncEmbargoSts, OverallOrdReltdBillgStatus, SalesOrderDownPaymentStatus, BusinessSolutionOrder, ControllingArea, CreationDate, CreationTime, LastChangeDate,
+  CreatedByUser, SalesDocumentCreationDateTime, LastChangedByUser, LastChangeDateTime, SalesOrderProcessingType, OutputRequestUUID, ReferenceSDDocumentCategory, BillingPlan, ProposedBillingDocumentType ;
+
+  field ( features : instance ) SalesOrderForEdit, SalesOrganization, DistributionChannel, OrganizationDivision, SoldToParty, SoldToPartyAddressID, TransactionCurrency, IncotermsClassification,
+  IncotermsVersion, IncotermsLocation1, IncotermsLocation2, PaymentMethod, OrderCombinationIsAllowed, CustomerPaymentTerms, DeliveryDateTypeRule, HeaderBillingBlockReason, DeliveryBlockReason,
+  AssignmentReference, AccountingDocExternalReference, SlsDocIsRlvtForProofOfDeliv, PricingDate, BillingDocumentDate, FixedValueDate, ServicesRenderedDate, ReceivingPoint, MeansOfTransportType,
+  MeansOfTransportRefMaterial, SpecialProcessingCode, PurchaseOrderByShipToParty;
+
+  association _Item abbreviation Item
+  { create ( features : instance ); }
+
+  association _Partner abbreviation Partner
+  { create ( features : instance ); }
+
+  association _Text abbreviation Text
+  { create ( features : instance ); }
+
+  association _PricingElement abbreviation PricingElement
+  { create ( features : instance ); }
+
+  association _BillingPlan abbreviation BillingPlan
+  { create ( features : instance ); }
+
+  association _ShipToParty abbreviation ShipToParty;
+
+  association _OutputRequest abbreviation OutputRequest;
+}
+
+define behavior for R_SalesOrderTextTP alias SalesOrderText
+late numbering
+( lock, etag, authorization ) dependent by _SalesOrder
+{
+  field ( readonly ) SalesOrder;
+
+  field ( features : instance ) LongTextIDForEdit, LanguageForEdit, LongText;
+  field (readonly : update) Language, LongTextID;
+
+  update ( features : instance );
+  delete ( features : instance );
+
+  association _SalesOrder abbreviation SalesOrder;
+}
+
+define behavior for R_SalesOrderPartnerTP alias SalesOrderPartner
+late numbering
+( lock, etag, authorization ) dependent by _SalesOrder
+{
+  field ( readonly ) SalesOrder, Partner, FullName, ReferenceBusinessPartner, CityName, Country, HouseNumber, PostalCode,
+  StreetName, Region, TransportZone, TaxJurisdiction, UnloadingPointName, VATRegistration, CorrespondenceLanguage, FormOfAddress, DistrictName, EmailAddress, InternationalPhoneNumber,
+  InternationalFaxNumber, InternationalMobilePhoneNumber, POBox, POBoxPostalCode, StreetPrefixName1, StreetSuffixName1, StreetPrefixName2,
+  StreetSuffixName2, AddressPersonID, AddressObjectType, SDDocPartnerAddressRefType, BPAddrDeterminationTransaction,
+  BPRefAddressIDForDocSpcfcAddr, SDDocPartnerAddrIsDocSpecific;
+
+  field ( features : instance ) PartnerFunctionForEdit, Customer, Supplier, ContactPerson, Personnel, AddressID;
+  field ( readonly : update ) PartnerFunction;
+  update ( features : instance );
+  delete ( features : instance );
+
+  action ( authorization : update, features : instance ) ChangeAddress deep parameter D_SalesDocChangePartAddrP;
+
+  association _SalesOrder abbreviation SalesOrder;
+}
+
+define behavior for R_SalesOrderShipToPartyTP alias SalesOrderShipToParty
+late numbering
+( lock, etag, authorization ) dependent by _SalesOrder
+{
+  field ( readonly ) SalesOrder, ReferenceBusinessPartner, CityName, Country, HouseNumber, PostalCode, StreetName, Region, TransportZone, TaxJurisdiction, UnloadingPointName, VATRegistration,
+  StreetPrefixName2, StreetSuffixName2, BusinessPartnerName1, BusinessPartnerName2, BusinessPartnerName3, BusinessPartnerName4, CorrespondenceLanguage,
+  FullName, DistrictName, EmailAddress, InternationalFaxNumber, FaxNumberExtension, FormOfAddress, InternationalMobilePhoneNumber,
+  POBox, POBoxPostalCode, StreetPrefixName1, StreetSuffixName1, AddressPersonID, AddressObjectType, SDDocPartnerAddrIsDocSpecific;
+
+  field ( features : instance ) Partner, AddressID;
+
+  action ( authorization : update, features : instance ) ChangeAddress deep parameter D_SalesDocChangePartAddrP;
+  update ( features : instance );
+
+  association _SalesOrder abbreviation SalesOrder;
+}
+
+define behavior for R_SalesOrderPricingElementTP alias SalesOrderPricingElement
+late numbering
+( lock, etag, authorization ) dependent by _SalesOrder
+{
+  field ( readonly ) SalesOrder, PricingProcedureStep, PricingProcedureCounter, ConditionTypeName, ConditionBaseAmount, PriceConditionDeterminationDte,
+  ConditionBaseQuantity, ConditionIsForStatistics, ConditionIsManuallyChanged, ConditionInactiveReason, ConditionCalculationType,
+  ConditionRateValueIsAmount, ConditionBaseValueIsAmount, ConditionBaseValueIsQuantity, ConditionRateValueIsRatio, ConditionRateValueIsNull, ConditionAmountIsNull,
+  ConditionQuantityIsNull, ConditionClass, ConditionOrigin, ConditionApplication;
+
+  field ( features : instance ) ConditionRateAmount, ConditionRateRatio, ConditionCurrency, ConditionQuantity, ConditionQuantityUnit, ConditionAmount, TransactionCurrency;
+
+  field ( mandatory : create ) ConditionType;
+  field ( readonly : update ) ConditionType, ConditionRateRatioUnit;
+
+  update ( features : instance );
+  delete ( features : instance );
+
+  association _SalesOrder abbreviation SalesOrder;
+}
+
+define behavior for R_SalesOrderBillingPlanTP alias SalesOrderBillingPlan
+late numbering
+( lock, etag, authorization ) dependent by _SalesOrder
+{
+  field ( readonly ) SalesOrder, BillingPlan, BillingPlanType, BillingPlanCategory, BillingPlanSearchTerm;
+
+  field ( features : instance ) BillingPlanStartDate, BillingPlanStartDateRule, BillingPlanEndDate, BillingPlanEndDateRule, ReferenceBillingPlan;
+
+  update ( features : instance );
+
+  association _SalesOrder abbreviation SalesOrder;
+  association _BillingPlanItem abbreviation BillingPlanItem
+  { create ( features : instance ); }
+}
+
+define behavior for R_SalesOrderBillingPlanItemTP alias SalesOrderBillingPlanItem
+late numbering
+( lock, etag, authorization ) dependent by _SalesOrder
+{
+  field ( readonly ) SalesOrder, BillingPlan, BillingPlanItem, BillingPlanItemForEdit, BillingPlanType,
+  BillingPlanBillingRule, BillgPlnDteCorrectionRfndType;
+
+  field ( features : instance ) BillingPlanBillingDate, BillingPlanDateDescriptionCode, BillingPlanAmount, TransactionCurrency,
+  BillingPlanServiceStartDate, BillingPlanServiceEndDate, BillingPlanAmountPercent, BillingBlockReason, BillingPlanDateCategory,
+  ProposedBillingDocumentType, AccountingExchangeRate, AdoptingBillingDateID, CustomerPaymentTerms;
+
+  update ( features : instance );
+  delete ( features : instance );
+
+  action ( authorization : update, features : instance ) SetBillingBlock parameter D_SlsDocBillgPlnSetBillgBlockP;
+  action ( authorization : update, features : instance ) RemoveBillingBlock;
+
+  ancestor association _SalesOrder abbreviation SalesOrder;
+  association _BillingPlan abbreviation BillingPlan;
+}
+
+define behavior for R_SalesOrderItemTP alias SalesOrderItem
+late numbering
+extensible
+( lock, etag, authorization ) dependent by _SalesOrder
+{
+  update ( features : instance );
+  delete ( features : instance );
+
+// Item events
+//  event ItmDlvConfStsChgd parameter D_SalesOrderItmDlvConfStsChgd;
+
+  action ( authorization : update, features : instance ) SetRejectionReason parameter D_SalesOrdItemSetRejectionRsnP;
+  action ( authorization : update, features : instance ) RemoveRejectionReason;
+  action ( authorization : update, features : instance ) SetBillingBlock parameter D_SalesDocItemSetBillingBlockP;
+  action ( authorization : update, features : instance ) RemoveBillingBlock;
+  action ( authorization : update, features : instance ) UpdatePrices parameter D_SalesDocUpdatePricesP;
+  action ( authorization : update, features : instance ) CheckAvailability deep parameter D_SlsDocItemCheckAvailabilityP;
+
+  field ( readonly : update ) SalesOrderItem;
+
+  field ( readonly ) SalesOrder, TransactionCurrency, ConfirmedDeliveryDate,
+  ConfdDelivQtyInOrderQtyUnit, OrderQuantityUnit, NetAmount, TaxAmount, SDProcessStatus, SDDocumentRejectionStatus, DeliveryBlockStatus,
+  DeliveryStatus, IncotermsVersion, BusinessArea, BillingBlockStatus, ItemGeneralIncompletionStatus, DangerousGoodsStatus,
+  ChmlCmplncStatus, SafetyDataSheetStatus, TrdCmplncEmbargoSts, TrdCmplncSnctndListChkSts, OvrlTrdCmplncLegalCtrlChkSts,
+  OrderRelatedBillingStatus, SlsOrderItemDownPaymentStatus, SDPricingProcedure, ItemCategoryGroup, SDDocumentItemUsage,
+  HigherLevelItemCategory, ProductConfiguration, ControllingArea, VarConfigurationBusObjectKey, VarConfigurationBusObjectType,
+  ReferenceSDDocument, ReferenceSDDocumentItem, ReferenceSDDocumentCategory, OriginallyRequestedMaterial, BillingPlan,FinancialChain,TransitPlant;
+
+  field ( features : instance ) SalesOrderItemCategory, SalesOrderItemText, HigherLevelItem, PurchaseOrderByCustomer, UnderlyingPurchaseOrderItem, MaterialByCustomer,
+  Product, ProductGroup, CustomerPriceGroup, MaterialPricingGroup, RequestedQuantity, RequestedQuantityUnit,  Plant, Batch, ProfitCenter,
+  ShippingPoint, ShippingType, Route, DeliveryDateQuantityIsFixed, DeliveryDateTypeRule, PartialDeliveryIsAllowed, MaxNmbrOfPartialDelivery,
+  DeliveryPriority, DeliveryGroup, IncotermsLocation1, IncotermsLocation2, IncotermsClassification, OrderCombinationIsAllowed, CustomerPaymentTerms,
+  PricingDate, BillingDocumentDate, RequestedDeliveryDate, ServicesRenderedDate, ItemBillingBlockReason, SalesDocumentRjcnReason, StorageLocation,
+  WBSElementExternalID, ReceivingPoint, InternationalArticleNumber, ItemGrossWeight, ItemNetWeight, ItemWeightUnit, ItemVolume, ItemVolumeUnit, MeansOfTransportType,
+  MeansOfTransportRefMaterial, SpecialProcessingCode, PurchaseOrderByShipToParty;
+
+  define pure key VarCnfKey { VarConfigurationBusObjectType; VarConfigurationBusObjectKey; }
+  key (VarCnfKey) function ReadByVarCnfKey result selective [1] $self;
+
+  association _SalesOrder abbreviation SalesOrder;
+
+  association _ScheduleLine abbreviation ScheduleLine
+  { create ( features : instance ); }
+  association _ItemPartner abbreviation ItemParter
+  { create ( features : instance ); }
+  association _ItemPricingElement abbreviation ItemPricingElmnt
+  { create ( features : instance ); }
+  association _ItemText abbreviation ItemText
+  { create ( features : instance ); }
+  association _ItemBillingPlan abbreviation ItemBillingPlan
+  { create ( features : instance ); }
+  association _VariantConfiguration abbreviation VarCnf
+  { create ( authorization : update, features : instance ); to dependent using own VarCnfKey; }
+}
+
+define behavior for R_SalesOrderItemTextTP alias SalesOrderItemText
+late numbering
+( lock, etag, authorization ) dependent by _SalesOrder
+{
+  field ( readonly ) SalesOrder, SalesOrderItem;
+
+  field ( features : instance ) LongTextIDForEdit, LanguageForEdit, LongText;
+  field (readonly : update) Language, LongTextID;
+  update ( features : instance );
+  delete ( features : instance );
+
+  ancestor association _SalesOrder abbreviation SalesOrder;
+  association _Item abbreviation Item;
+}
+
+define behavior for R_SalesOrderItemPartnerTP alias SalesOrderItemPartner
+late numbering
+( lock, etag, authorization ) dependent by _SalesOrder
+{
+  field ( readonly ) SalesOrder, SalesOrderItem, PartnerIsSpecificForSDDocItem, Partner, FullName,
+  CityName, Country, HouseNumber, PostalCode, StreetName, Region, TransportZone, TaxJurisdiction, UnloadingPointName, VATRegistration,
+  CorrespondenceLanguage, FormOfAddress, ReferenceBusinessPartner, POBox, POBoxPostalCode, DistrictName,
+  AddressPersonID, AddressObjectType, SDDocPartnerAddressRefType, BPAddrDeterminationTransaction, BPRefAddressIDForDocSpcfcAddr, SDDocPartnerAddrIsDocSpecific,
+  EmailAddress, InternationalPhoneNumber, InternationalMobilePhoneNumber;
+
+  field ( features : instance ) PartnerFunctionForEdit, Customer, Supplier, ContactPerson, Personnel, AddressID;
+  field ( readonly : update ) PartnerFunction;
+  action ( authorization : update, features : instance ) ChangeAddress deep parameter D_SalesDocChangePartAddrP;
+
+  update ( features : instance );
+  delete ( features : instance );
+
+  ancestor association _SalesOrder abbreviation SalesOrder;
+  association _Item abbreviation Item;
+}
+
+define behavior for R_SalesOrderScheduleLineTP alias SalesOrderScheduleLine
+late numbering
+( lock, etag, authorization ) dependent by _SalesOrder
+{
+  field ( readonly ) SalesOrder, SalesOrderItem, ScheduleLine, ScheduleLineForEdit, OrderQuantityUnit, ConfdOrderQtyByMatlAvailCheck, DeliveryDate,
+  DeliveredQtyInOrderQtyUnit, OpenConfdDelivQtyInOrdQtyUnit, ConfirmedDeliveryDate, PurchaseRequisition, PurchaseRequisitionItem, GoodsMovementType, OrderQuantitySAPUnit;
+
+  field ( features : instance ) RequestedDeliveryDate, ScheduleLineOrderQuantity, ScheduleLineCategory, DelivBlockReasonForSchedLine;
+  update ( features : instance );
+  delete ( features : instance );
+
+  action ( authorization : update, features : instance ) SetDeliveryBlock deep parameter D_SlsDocSchedLineSetDelivBlkP;
+  action ( authorization : update, features : instance ) RemoveDeliveryBlock;
+
+  ancestor association _SalesOrder abbreviation SalesOrder;
+  association _Item abbreviation Item;
+}
+
+define behavior for R_SalesOrderItemPrcgElmntTP alias SalesOrderItemPricingElement
+late numbering
+( lock, etag, authorization ) dependent by _SalesOrder
+{
+  field ( readonly ) SalesOrder, SalesOrderItem, PricingProcedureStep, PricingProcedureCounter, ConditionTypeName, ConditionBaseAmount, PriceConditionDeterminationDte,
+  ConditionBaseQuantity, ConditionIsForStatistics, ConditionIsManuallyChanged, ConditionInactiveReason, ConditionCalculationType,
+  ConditionRateValueIsAmount, ConditionRateValueIsRatio, ConditionBaseValueIsAmount, ConditionBaseValueIsQuantity, ConditionRateValueIsNull, ConditionAmountIsNull, ConditionQuantityIsNull,
+  ConditionClass, ConditionOrigin, ConditionApplication ;
+
+  field ( features : instance ) ConditionRateAmount, ConditionRateRatio, ConditionCurrency, ConditionQuantity, ConditionQuantityUnit, ConditionAmount, TransactionCurrency;
+
+  field ( mandatory : create ) ConditionType;
+  field ( readonly : update ) ConditionType, ConditionRateRatioUnit;
+
+  update ( features : instance );
+  delete ( features : instance );
+
+  ancestor association _SalesOrder abbreviation SalesOrder;
+  association _Item abbreviation Item;
+}
+
+define behavior for R_SalesOrderItemBillingPlanTP alias SalesOrderItemBillingPlan
+late numbering
+( lock, etag, authorization ) dependent by _SalesOrder
+{
+  field ( readonly ) SalesOrder, SalesOrderItem, BillingPlan, BillingPlanType, BillingPlanCategory, BillingPlanSearchTerm;
+
+  field ( features : instance ) BillingPlanStartDate, BillingPlanStartDateRule, BillingPlanEndDate, BillingPlanEndDateRule, BillingPlanIsInHeader, ReferenceBillingPlan;
+
+  update ( features : instance );
+
+  ancestor association _SalesOrder abbreviation SalesOrder;
+  association _Item abbreviation Item;
+  association _ItemBillingPlanItem abbreviation ItmBillgPlanItem
+  { create ( features : instance ); }
+}
+
+define behavior for R_SlsOrdItemBillingPlanItemTP alias SalesOrderItemBillingPlanItem
+late numbering
+( lock, etag, authorization ) dependent by _SalesOrder
+{
+  field ( readonly ) SalesOrder, SalesOrderItem, BillingPlan, BillingPlanItem, BillingPlanItemForEdit, BillingPlanType,
+  BillingPlanBillingRule, BillingPlanRelatedBillgStatus, BillgPlnDteCorrectionRfndType, BillingPlanUsageCategory;
+
+  field ( features : instance ) BillingPlanBillingDate, BillingPlanDateDescriptionCode, BillingPlanAmount, TransactionCurrency,
+  BillingPlanServiceStartDate, BillingPlanServiceEndDate, BillingPlanAmountPercent, BillingBlockReason, BillingPlanDateCategory,
+  ProposedBillingDocumentType, AccountingExchangeRate, AdoptingBillingDateID, CustomerPaymentTerms, BillingPlanItemUsage,
+  PostponementReason, BillingPlanItemDescription;
+
+
+
+  update ( features : instance );
+  delete ( features : instance );
+
+  action ( authorization : update, features : instance ) SetBillingBlock parameter D_SlsDocBillgPlnSetBillgBlockP;
+  action ( authorization : update, features : instance ) RemoveBillingBlock;
+
+  ancestor association _SalesOrder abbreviation SalesOrder;
+  ancestor association _Item abbreviation Item;
+  association _ItemBillingPlan abbreviation ItemBillingPlan;
+}
+
+foreign entity R_OutputRequestTP alias OutputRequest;
+foreign entity R_OutputRequestItemTP alias OutputRequestItem;
+foreign entity R_VariantConfigurationTP alias VariantConfiguration;

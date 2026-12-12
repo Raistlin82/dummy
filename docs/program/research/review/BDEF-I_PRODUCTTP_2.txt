@@ -1,0 +1,326 @@
+interface;
+with privileged mode;
+
+define behavior for I_ProductTP_2 alias Product
+use etag
+{
+  use create;
+  use update;
+
+  use association _ProductDescription { create; }
+  use association _ProductSales { create; }
+  use association _ProductProcurement { create; }
+  use association _ProductQualityManagement { create; }
+  use association _ProductPlant { create; }
+  use association _ProductSalesDelivery { create; }
+  use association _ProductUnitOfMeasure { create; }
+  use association _ProductValuation { create; }
+  use association _ProductStorage { create; }
+  use association _ProductEWMWarehouse { create; }
+  use association _ProductChangeMaster { create; }
+  use event Created;
+  use event Changed;
+}
+
+define behavior for I_ProductSalesTP_2 alias ProductSales
+use etag
+{
+  use update;
+
+  use association _Product;
+}
+
+define behavior for I_ProductProcurementTP_2 alias ProductProcurement
+use etag
+{
+  use update;
+
+  use association _Product;
+}
+
+define behavior for I_ProductQualityManagementTP_2 alias ProductQualityManagement
+use etag
+{
+  use update;
+
+  use association _Product;
+}
+
+define behavior for I_ProductDescriptionTP_2 alias ProductDescription
+use etag
+{
+  use update;
+  use delete;
+
+  use association _Product;
+}
+
+define behavior for I_ProductPlantTP_2 alias ProductPlant
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductPlantWorkScheduling { create; }
+  use association _ProductPlantCosting { create; }
+  use association _ProductPlantSupplyPlanning { create; }
+  use association _ProductPlantStorage { create; }
+  use association _ProductPlantStorageLocation { create; }
+  use association _ProductPlantMRP { create; }
+  use association _ProductPlantInspTypeSetting { create; }
+  use association _ProductPlantSales { create; }
+  use association _ProdPlantInternationalTrade { create; }
+  use association _ProductPlantForecast { create; }
+  use association _ProductPlantPurchaseTax { create; }
+  use association _ProductPlantProcurement { create; }
+  use association _ProductPlantQualityManagement { create; }
+  use association _ProductPlantPlanning { create; }
+}
+
+define behavior for I_ProductSalesDeliveryTP_2 alias ProductSalesDelivery
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProdSalesDeliverySalesTax { create; }
+  use association _ProdSlsDelivPointOfSale { create; }
+}
+
+define behavior for I_ProdSlsDeliverySalesTaxTP_2 alias ProductSalesDeliverySalesTax
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductSalesDelivery;
+}
+
+define behavior for I_ProductUnitOfMeasureTP_2 alias ProductUnitOfMeasure
+use etag
+{
+  use update;
+  use delete;
+
+  use association _Product;
+  use association _ProductUnitOfMeasureEAN { create; }
+  use association _ProdUoMSuplrEAN { create; }
+}
+
+define behavior for I_ProductUnitOfMeasureEANTP_2 alias ProductUnitOfMeasureEAN
+use etag
+{
+  use update;
+  use delete;
+
+  use association _Product;
+  use association _ProductUnitOfMeasure;
+}
+define behavior for I_ProductValuationTP_2 alias ProductValuation
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductValuationAccounting { create; }
+  use association _ProductValuationLedgerAccount { create; }
+  use association _ProductValuationLedgerPrices { create; }
+  use association _ProductValuationCosting { create; }
+}
+
+define behavior for I_ProdValuationAccountingTP_2 alias ProductValuationAccounting
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductValuation;
+}
+define behavior for I_ProdValnLedgerAccountTP_2 alias ProductValuationLedgerAccount
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductValuation;
+}
+define behavior for I_ProdValnLedgerPricesTP_2 alias ProductValuationLedgerPrices
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductValuation;
+}
+
+define behavior for I_ProductValuationCostingTP_2 alias ProductValuationCosting
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductValuation;
+}
+
+define behavior for I_ProdPlantWorkSchedulingTP_2 alias ProductPlantWorkScheduling
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductPlant;
+}
+
+define behavior for I_ProductPlantCostingTP_2 alias ProductPlantCosting
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductPlant;
+}
+define behavior for I_ProdPlantSupplyPlanningTP_2 alias ProductPlantSupplyPlanning
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductPlant;
+}
+define behavior for I_ProductPlantStorageTP_2 alias ProductPlantStorage
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductPlant;
+}
+define behavior for I_ProdPlantStorageLocationTP_2 alias ProductPlantStorageLocation
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductPlant;
+}
+define behavior for I_ProductPlantMRPTP_2 alias ProductPlantMRP
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductPlant;
+}
+define behavior for I_ProdPlntInspTypeSettingTP_2 alias ProdPlntInspTypeSetting
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductPlant;
+}
+define behavior for I_ProductPlantSalesTP_2 alias ProductPlantSales
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductPlant;
+}
+define behavior for I_ProdPlntIntlTradeTP_2 alias ProductPlantInternationalTrade
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductPlant;
+}
+define behavior for I_ProductPlantForecastTP_2 alias ProductPlantForecast
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductPlant;
+}
+define behavior for I_ProductPlantPurchaseTaxTP_2 alias ProductPlantPurchaseTax
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductPlant;
+}
+define behavior for I_ProductPlantProcurementTP_2 alias ProductPlantProcurement
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductPlant;
+}
+define behavior for I_ProdPlntQltyManagementTP_2 alias ProductPlantQualityManagement
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductPlant;
+}
+define behavior for I_ProductStorageTP_2 alias ProductStorage
+use etag
+{
+  use update;
+
+  use association _Product;
+}
+
+define behavior for I_ProductEWMWarehouseTP_2 alias ProductEWMWarehouse
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductEWMStorageType { create; }
+}
+define behavior for I_ProductEWMStorageTypeTP_2 alias ProductEWMStorageType
+use etag
+{
+  use update;
+  use delete;
+
+  use association _Product;
+  use association _ProductEWMWarehouse;
+}
+
+define behavior for I_ProdSlsDelivPointOfSaleTP_2 alias ProdSlsDelivPointOfSale
+use etag
+{
+  use update;
+  use association _Product;
+  use association _ProductSalesDelivery;
+}
+
+define behavior for I_ProdUoMSuplrEANTP_2 alias ProdUoMSuplrEAN
+use etag
+{
+  use update;
+  use delete;
+  use association _Product;
+  use association _ProductUnitOfMeasure;
+}
+define behavior for I_ProductChangeMasterTP_2 alias ProductChangeMaster
+use etag
+{
+  use association _Product;
+
+}
+
+define behavior for I_ProductPlantPlanningTP_2 alias ProductPlantPlanning
+use etag
+{
+  use update;
+
+  use association _Product;
+  use association _ProductPlant;
+}

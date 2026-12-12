@@ -1,0 +1,312 @@
+@EndUserText.label: 'Purchase Order Item Projection'
+@AccessControl.authorizationCheck: #CHECK
+@AccessControl.privilegedAssociations: ['_DeliveryAddress']
+@ObjectModel.modelingPattern: #TRANSACTIONAL_INTERFACE
+@ObjectModel.supportedCapabilities: [#TRANSACTIONAL_PROVIDER]
+@ObjectModel.usageType: {serviceQuality: #C, sizeCategory: #L, dataClass: #MASTER}
+@Metadata.ignorePropagatedAnnotations: true
+@VDM.lifecycle.contract.type: #PUBLIC_LOCAL_API
+@VDM.viewType: #TRANSACTIONAL
+define view entity I_PurchaseOrderItemTP_2
+  as projection on R_PurchaseOrderItemTP as _PurchaseOrderItemTP
+{
+  key PurchaseOrder,
+  key PurchaseOrderItem,
+
+      //      PurchaseOrderItemUniqueID,
+      PurchaseOrderCategory,
+      DocumentCurrency,
+      PurchasingDocumentDeletionCode,
+      MaterialGroup,
+      Material,
+      MaterialType,
+      SupplierMaterialNumber,
+      SupplierSubrange,
+      ManufacturerPartNmbr,
+      Manufacturer,
+      ManufacturerMaterial,
+      PurchaseOrderItemText,
+      ProductTypeCode,
+      CompanyCode,
+      Plant,
+      ManualDeliveryAddressID,
+      ReferenceDeliveryAddressID,
+      Customer,
+      Subcontractor,
+      SupplierIsSubcontractor,
+      CrossPlantConfigurableProduct,
+      ArticleCategory,
+      PlndOrderReplnmtElmntType,
+      ProductPurchasePointsQtyUnit,
+
+      @Semantics.quantity.unitOfMeasure: 'ProductPurchasePointsQtyUnit'
+      //  @DefaultAggregation: #NONE
+      ProductPurchasePointsQty,
+      StorageLocation,
+      PurchaseOrderQuantityUnit,
+      OrderItemQtyToBaseQtyNmrtr,
+      OrderItemQtyToBaseQtyDnmntr,
+
+      @Semantics.quantity.unitOfMeasure: 'OrderPriceUnit'
+      // @DefaultAggregation: #NONE
+      NetPriceQuantity,
+      IsCompletelyDelivered,
+      IsFinallyInvoiced,
+      GoodsReceiptIsExpected,
+      InvoiceIsExpected,
+      IsOrderAcknRqd,
+      InvoiceIsGoodsReceiptBased,
+      PurchaseContract,
+      PurchaseContractItem,
+      PurchaseRequisition,
+      PurchaseRequisitionItem,
+      RequirementTracking,
+      //      RequestForQuotation,
+      //      RequestForQuotationItem,
+      SupplierQuotation,
+      SupplierQuotationItem,
+      EvaldRcptSettlmtIsAllowed,
+      UnlimitedOverdeliveryIsAllowed,
+      OverdelivTolrtdLmtRatioInPct,
+      UnderdelivTolrtdLmtRatioInPct,
+      RequisitionerName,
+      PlannedDeliveryDurationInDays,
+      GoodsReceiptDurationInDays,
+      PartialDeliveryIsAllowed,
+      ConsumptionPosting,
+      ServicePerformer,
+      ServicePackage,
+      BaseUnit,
+      PurchaseOrderItemCategory,
+      ProfitCenter,
+      OrderPriceUnit,
+      ItemVolumeUnit,
+      ItemWeightUnit,
+      MultipleAcctAssgmtDistribution,
+      PartialInvoiceDistribution,
+      PricingDateControl,
+      IsStatisticalItem,
+      PurchasingParentItem,
+      GoodsReceiptLatestCreationDate,
+      IsReturnsItem,
+      PurchasingOrderReason,
+      IncotermsClassification,
+      IncotermsTransferLocation,
+      IncotermsLocation1,
+      IncotermsLocation2,
+      PriorSupplier,
+      InternationalArticleNumber,
+      IntrastatServiceCode,
+      CommodityCode,
+      MaterialFreightGroup,
+      DiscountInKindEligibility,
+      PurgItemIsBlockedForDelivery,
+      SupplierConfirmationControlKey,
+      PurgDocOrderAcknNumber,
+      PriceIsToBePrinted,
+      AccountAssignmentCategory,
+      PurchasingInfoRecord,
+
+      @Semantics.amount.currencyCode: 'DocumentCurrency'
+      //      @DefaultAggregation: #NONE
+      NetAmount,
+
+      @Semantics.amount.currencyCode: 'DocumentCurrency'
+      //      @DefaultAggregation: #NONE
+      GrossAmount,
+
+      @Semantics.amount.currencyCode: 'DocumentCurrency'
+      //      @DefaultAggregation: #NONE
+      EffectiveAmount,
+
+      @Semantics.amount.currencyCode: 'DocumentCurrency'
+      //      @DefaultAggregation: #NONE
+      Subtotal1Amount,
+
+      @Semantics.amount.currencyCode: 'DocumentCurrency'
+      //      @DefaultAggregation: #NONE
+      Subtotal2Amount,
+
+      @Semantics.amount.currencyCode: 'DocumentCurrency'
+      //      @DefaultAggregation: #NONE
+      Subtotal3Amount,
+
+      @Semantics.amount.currencyCode: 'DocumentCurrency'
+      //      @DefaultAggregation: #NONE
+      Subtotal4Amount,
+
+      @Semantics.amount.currencyCode: 'DocumentCurrency'
+      //      @DefaultAggregation: #NONE
+      Subtotal5Amount,
+
+      @Semantics.amount.currencyCode: 'DocumentCurrency'
+      //      @DefaultAggregation: #NONE
+      Subtotal6Amount,
+
+      @Semantics.quantity.unitOfMeasure: 'PurchaseOrderQuantityUnit'
+      //      @DefaultAggregation: #NONE
+      OrderQuantity,
+
+      @Semantics.amount.currencyCode: 'DocumentCurrency'
+      //      @DefaultAggregation: #NONE
+      NetPriceAmount,
+      @Semantics.quantity.unitOfMeasure: 'ItemVolumeUnit'
+      //      @DefaultAggregation: #NONE
+      ItemVolume,
+
+      @Semantics.quantity.unitOfMeasure: 'ItemWeightUnit'
+      //      @DefaultAggregation: #NONE
+      ItemGrossWeight,
+
+      @Semantics.quantity.unitOfMeasure: 'ItemWeightUnit'
+      //      @DefaultAggregation: #NONE
+      ItemNetWeight,
+      OrderPriceUnitToOrderUnitNmrtr,
+      OrdPriceUnitToOrderUnitDnmntr,
+      GoodsReceiptIsNonValuated,
+      IsToBeAcceptedAtOrigin,
+      TaxCode,
+      TaxJurisdiction,
+      //      TaxCodeValidFromDate,
+      TaxCountry,
+      TaxDeterminationDate,
+      ShippingInstruction,
+
+      @Semantics.amount.currencyCode: 'DocumentCurrency'
+      //      @DefaultAggregation: #NONE
+      NonDeductibleInputTaxAmount,
+      StockType,
+      ValuationType,
+      ValuationCategory,
+      ItemIsRejectedBySupplier,
+      PurgDocPriceDate,
+      PurchasingInfoRecordUpdateCode,
+
+      //      @Semantics.quantity.unitOfMeasure: 'PurchaseOrderQuantityUnit'
+      //      @DefaultAggregation: #NONE
+      //      PurgDocReleaseOrderQuantity,
+      InventorySpecialStockType,
+      DeliveryDocumentType,
+      IssuingStorageLocation,
+      AllocationTable,
+      AllocationTableItem,
+      RetailPromotion,
+      PurgConfigurableItemNumber,
+      PurgDocAggrgdSubitemCategory,
+      // PurgDocSubitemCategory,
+      PurgExternalSortNumber,
+      // PurgExternalHierarchyCategory,
+
+      Batch,
+      PurchasingItemIsFreeOfCharge,
+
+      DownPaymentType,
+      DownPaymentPercentageOfTotAmt,
+
+      @Semantics.amount.currencyCode: 'DocumentCurrency'
+      //      @DefaultAggregation: #NONE
+      DownPaymentAmount,
+      DownPaymentDueDate,
+
+      @Semantics.amount.currencyCode: 'DocumentCurrency'
+      //      @DefaultAggregation: #NONE
+      ExpectedOverallLimitAmount,
+
+      @Semantics.amount.currencyCode: 'DocumentCurrency'
+      //      @DefaultAggregation: #NONE
+      OverallLimitAmount,
+      PurContractForOverallLimit,
+
+      // fields from product compliance
+      PurgProdCmplncSupplierStatus,
+      PurgProductMarketabilityStatus,
+      PurgSafetyDataSheetStatus,
+      PurgProdCmplncDngrsGoodsStatus,
+
+      //RequirementSegment,
+      //Fund,
+      //BudgetPeriod,
+      //FundsCenter,
+      //CommitmentItemShortID,
+      //FunctionalArea,
+      //GrantID,
+      //EarmarkedFundsDocument,
+      //EarmarkedFundsDocumentItem,
+      //EarmarkedFunds,
+      // EarmarkedFundsItem,
+      //CostCenter,
+      //GLAccount,
+      //WBSElementInternalID,
+      BR_MaterialOrigin,
+      BR_MaterialUsage,
+      BR_CFOPCategory,
+      BR_NCM,
+      ConsumptionTaxCtrlCode,
+      BR_IsProducedInHouse,
+      ProductSeasonYear,
+      ProductSeason,
+      ProductCollection,
+      ProductTheme,
+      SeasonCompletenessStatus,
+      ShippingGroupRule,
+      ShippingGroupNumber,
+      ProductCharacteristic1,
+      ProductCharacteristic2,
+      ProductCharacteristic3,
+      PurgDocSubitemCategory,
+      DiversionStatus,
+      ReferenceDocumentNumber,
+      ReferenceDocumentItem,
+      PurchaseOrderReferenceType,
+      //ReferenceDocumentScheduleLine,
+      @Semantics.booleanIndicator: true
+      ItemHasValueAddedService,
+      ValAddedSrvcParentItmNumber,
+      StockSegment,
+
+      /* Composition */
+      _PurchaseOrder               : redirected to parent I_PurchaseOrderTP_2,
+      _DeliveryAddress             : redirected to composition child I_PurOrdItmDeliveryAddressTP_2,
+      _PurchaseOrderItemNote       : redirected to composition child I_PurchaseOrderItemNoteTP_2,
+      //_SubcontractingComponent     : redirected to composition child I_POSubcontractingCompTP_2,
+      _PurOrdAccountAssignment     : redirected to composition child I_PurOrdAccountAssignmentTP_2,
+      _PurOrdPricingElement        : redirected to composition child I_PurOrdPricingElementTP_2,
+      _PurchaseOrderScheduleLineTP : redirected to composition child I_PurchaseOrdScheduleLineTP_2,
+      _PurchaseOrderInvoicingPlan  : redirected to composition child I_PurOrderInvoicingPlanTP_2,
+
+      /* Associations */
+      _AllocationTable,
+      _AllocationTableItem,
+      _BR_CFOPCategory,
+      _BR_MaterialOrigin,
+      _BR_MaterialUsage,
+      _BR_NCM,
+      _CompanyCode,
+      _ConfigurableProduct,
+      _ConsumptionPosting,
+      _Customer,
+      _DocumentCurrency,
+      _IncotermsClassification,
+      _ManufacturerMaterial,
+      _Material,
+      _MaterialGroup,
+      _OrderPriceUnit,
+      _OrderQuantityUnit,
+      _Plant,
+      _PriorSupplier,
+      // _ProductType,
+      _PurchaseContract,
+      _PurchaseContractItem,
+      //      _PurchaseOrderHistory,
+      // _PurchaseOrderItemCalcFields,
+      _PurchaseRequisition,
+      _PurchaseRequisitionItem,
+      _PurchasingInfoRecord,
+      _PurgDocumentCategory,
+      _PurgDocumentItemCategory,
+      _ReferenceDeliveryAddress,
+      _RetailPromotion,
+      _ServicePerformer,
+      _StorageLocation,
+      _Subcontractor
+}

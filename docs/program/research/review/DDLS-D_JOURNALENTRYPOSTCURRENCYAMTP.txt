@@ -1,0 +1,25 @@
+@EndUserText.label: 'Journal Entry Currency Amount'
+@VDM.usage.type: [#ACTION_PARAMETER_STRUCTURE]
+
+define root abstract entity D_JournalEntryPostCurrencyAmtP
+{
+  key DummyKey                   : abap.char(1);
+      CurrencyRole               : curtp;
+      //      CurrencyISOCode            : waers_iso;
+      @Semantics.currencyCode    : true
+      Currency                   : waers;
+      ExchangeRate               : kursf;
+      IndirectQuotedExchangeRate : acpi_ukursm;
+      @Semantics                 : { amount : {currencyCode: 'Currency'} }
+      JournalEntryItemAmount     : wrbtr;
+      @Semantics                 : { amount : {currencyCode: 'Currency'} }
+      TaxAmount                  : wmwst;
+      @Semantics                 : { amount : {currencyCode: 'Currency'} }
+      TaxBaseAmount              : fwbas;
+      @Semantics                 : { amount : {currencyCode: 'Currency'} }
+      CashDiscountBaseAmount     : wskto;
+      //      JournalEntryItemAmount     : bapidoccur_31;
+      //      TaxAmount                  : bapitaxamt_31;
+      //      TaxBaseAmount              : bapiamtbase_31;
+      //      CashDiscountBaseAmount     : acpi_skfbt_31;
+}

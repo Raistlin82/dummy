@@ -1,0 +1,338 @@
+[CL_APJ_RT_API section=main]
+75 match(es) for /ty_scheduling_info|periodic_type|periodic_value|ty_start_info|ty_end_info|PERIODIC/i:
+    32: "! <br>
+    33: "! data template_name   type CL_APJ_RT_API=>TY_TEMPLATE_NAME. <br>
+    34: "! <br>
+>   35: "! data ls_start_info      type CL_APJ_RT_API=>ty_start_info. <br>
+>   36: "! data ls_scheduling_info type CL_APJ_RT_API=>ty_scheduling_info. <br>
+>   37: "! data ls_end_info        type CL_APJ_RT_API=>ty_end_info. <br>
+    38: "! <br>
+    39: "! data: lt_job_parameters type CL_APJ_RT_API=>TT_JOB_PARAMETER_VALUE. <br>
+    40: "! data: wa_job_parameters type CL_APJ_RT_API=>TY_JOB_PARAMETER_VALUE. <br>
+--
+    63: "! <br>
+    64: "! ls_start_info-timestamp = ts2. <br>
+    65: "! <br>
+>   66: "! ********** periodicity ****************************** <br>
+    67: "! <br>
+>   68: "! ls_scheduling_info-periodic_granularity = 'D'. <br>
+>   69: "! ls_scheduling_info-periodic_value       = 1. <br>
+    70: "! ls_scheduling_info-test_mode            = abap_false. <br>
+    71: "! ls_scheduling_info-timezone             = 'CET'. <br>
+    72: "! <br>
+--
+   160: "! * in the application job context 'cancel' means (as in the Fiori app): <br>
+   161: "! * 1. if the job is running, it will be cancelled <br>
+   162: "! * 2. if the job has not yet started, it will be deleted. <br>
+>  163: "! *    In case the job is periodic, the whole periodicity chain is deleted. <br>
+   164: "! <br>
+   165: "! * cl_apj_rt_api=>cancel_job( <br>
+   166: "! *         EXPORTING <br>
+--
+   188: public section.
+   189: 
+   190:   types:
+>  191:     begin of TY_PERIODICITY_INFO,
+>  192:         periodic_granularity           TYPE c LENGTH 2,
+>  193:         periodic_value                 TYPE int2,
+   194:         schedule_type_c                TYPE apj_job_schedule_type_c,
+   195:         scheduling_timezone            TYPE timezone,
+   196:         job_task_start_timestamp       TYPE timestamp,
+--
+   203:         restriction_type_code          TYPE tbtc_task_det-prdbehav,
+   204:         job_task_month_shift_direction TYPE char2,
+   205: *        default_perdiodic_granularity  TYPE c LENGTH 2,
+>  206: *        default_periodic_value         TYPE int2,
+   207: *        jce_type_c                     TYPE apj_job_catalog_entry_type_c,
+   208:         week_number                    TYPE int2,
+>  209:      end of TY_PERIODICITY_INFO .
+   210:   types TY_JOB_PARAMETER_NAME type APJ_JOB_PARAMETER_NAME .
+   211:   types TY_COUNT_DIRECTION type TBTCSTRT-WDAYCDIR .
+   212:   types TY_JOB_END_TYPE type APJ_JOB_END_TYPE_C .
+--
+   224:   types:
+   225:     TT_PARAM_INFO type standard table of ty_param_info with non-unique key step_nr name .
+   226:   types:
+>  227:     BEGIN OF ty_end_info,
+   228:           type           TYPE apj_job_end_type_c,
+   229:           timestamp      TYPE timestamp,
+   230:           max_iterations TYPE btc_counter,
+>  231:         END OF ty_end_info .
+>  232:   types TY_START_INFO type IF_APJ_RT_TYPES=>TY_START_INFO .
+>  233:   types TY_JOB_PERIODIC_GRANULARITY type IF_APJ_RT_TYPES=>TY_JOB_PERIODIC_GRANULARITY .
+   234:   types TY_MONTH_INFO type IF_APJ_RT_TYPES=>TY_MONTH_INFO .
+   235:   types TY_CATALOG_TEXT type APJ_JOB_CATALOG_ENTRY_TEXT .
+   236:   types TY_LOGSTATUS type APJ_JOB_RUN_STATUS .
+--
+   307:         on_sunday    TYPE boolean,
+   308:       END OF ty_weekday_info .
+   309:   types:
+>  310:     BEGIN OF ty_scheduling_info,
+   311:         test_mode            TYPE boolean,
+>  312:         periodic_granularity TYPE apj_job_periodic_granularity,
+>  313:         periodic_value       TYPE apj_job_periodic_value,
+   314:         timezone             TYPE timezone,
+   315:         exception            TYPE ty_job_exception,
+   316:         weekday_info         TYPE ty_weekday_info,
+   317:         month_info           TYPE ty_month_info,
+>  318:       END OF ty_scheduling_info .
+   319:   types:
+   320:     BEGIN OF ty_job_details,
+   321:         job_name  TYPE btcjob,
+--
+   355:         started_at        type TIMESTAMP,
+   356:         ended_at          type TIMESTAMP,
+   357:         has_results       type abap_bool,
+>  358:         periodic          type abap_bool,
+   359: *        start_of_series   type timestamp,
+   360: *        period_info       type ty_period_info,
+   361: *        end_condition     type ty_end_condition,
+--
+   371:          started_at        type TIMESTAMP,
+   372:          ended_at          type TIMESTAMP,
+   373:          total_nr_of_steps type i,
+>  374:          periodic          type abap_bool,
+   375:      end of TY_JOB_INFO_SHORT .
+   376:   types:
+   377:     TT_JOB_INFO_SHORT type standard table of TY_JOB_INFO_SHORT with non-unique key jobname .
+--
+   393:   types:
+   394:     TT_STEP_LIST type standard table of TY_STEP_INFO WITH NON-UNIQUE KEY stepnr .
+   395: 
+>  396:   constants PERIOD_MINUTES type TY_JOB_PERIODIC_GRANULARITY value IF_APJ_RT_TYPES=>CS_PERIODIC_GRANULARITY-MINUTES ##NO_TEXT.
+>  397:   constants PERIOD_HOURS type TY_JOB_PERIODIC_GRANULARITY value IF_APJ_RT_TYPES=>CS_PERIODIC_GRANULARITY-HOURS ##NO_TEXT.
+>  398:   constants PERIOD_DAYS type TY_JOB_PERIODIC_GRANULARITY value IF_APJ_RT_TYPES=>CS_PERIODIC_GRANULARITY-DAYS ##NO_TEXT.
+>  399:   constants PERIOD_WEEKS type TY_JOB_PERIODIC_GRANULARITY value IF_APJ_RT_TYPES=>CS_PERIODIC_GRANULARITY-WEEKS ##NO_TEXT.
+>  400:   constants PERIOD_MONTHS type TY_JOB_PERIODIC_GRANULARITY value IF_APJ_RT_TYPES=>CS_PERIODIC_GRANULARITY-MONTHS ##NO_TEXT.
+>  401:   constants PERIOD_WEEKDAY_IN_MONTH type TY_JOB_PERIODIC_GRANULARITY value IF_APJ_RT_TYPES=>CS_PERIODIC_GRANULARITY-WEEK_MONTHS ##NO_TEXT.
+   402:   constants PERIOD_END_BY_DATE type TY_JOB_END_TYPE value 'DATE' ##NO_TEXT.
+   403:   constants PERIOD_END_BY_NR_OF_EXECUTIONS type TY_JOB_END_TYPE value 'NUM' ##NO_TEXT.
+   404:   constants FROM_BEGINNING_OF_MONTH type TY_COUNT_DIRECTION value IF_APJ_RT_TYPES=>CS_MONTH_DAY_MOVE_DIR-BEGINNING ##NO_TEXT.
+--
+   421:   constants STATUS_DELETED type TY_JOB_STATUS value IF_APJ_RT_TYPES=>CS_JOB_STATUS-DELETED ##NO_TEXT.
+   422:   constants STATUS_USER_ERROR type TY_JOB_STATUS value IF_APJ_RT_TYPES=>CS_JOB_STATUS-USERERROR ##NO_TEXT.
+   423:   constants STATUS_WARNING type TY_JOB_STATUS value IF_APJ_RT_TYPES=>CS_JOB_STATUS-WARNING ##NO_TEXT.
+>  424:   constants START_IMMEDIATELY type TY_START_INFO value IF_APJ_RT_TYPES=>CS_START_IMMEDIATELY ##NO_TEXT.
+   425: 
+   426: "! Schedule an application job <br>
+   427: "! Important to know: this method does not call a commit, because the method is also used in contexts,
+--
+   447: "! @parameter IV_JOB_TEMPLATE_NAME | name of the job template to be scheduled
+   448: "! @parameter IV_JOB_TEXT | the name, under which the job is shown in the application jobs app
+   449: "! @parameter IS_START_INFO | start condition of the job (immediate or date+time)
+>  450: "! @parameter IS_END_INFO | optional: end info, if job is periodic, e.g. number of executions
+>  451: "! @parameter IS_SCHEDULING_INFO | optional: info about periodicity
+   452: "! @parameter IT_JOB_PARAMETER_VALUE | optional: table with parameter values. If empty, the values stored in the template are used
+   453: "! @parameter IT_JOB_PARAMETER_VALUE_SIMPLE | optional: alternative to the parameter IT_JOB_PARAMETER_VALUE
+   454: "! @parameter IV_USERNAME | optional: if the job shall not run under the creator user, you can specify a different user here
+--
+   462:     importing
+   463:       !IV_JOB_TEMPLATE_NAME type TY_TEMPLATE_NAME
+   464:       !IV_JOB_TEXT type TY_JOB_TEXT
+>  465:       !IS_START_INFO type TY_START_INFO
+   466:       !IV_USERNAME type TY_USERNAME default SY-UNAME
+>  467:       !IS_END_INFO type TY_END_INFO optional
+>  468:       !IS_SCHEDULING_INFO type TY_SCHEDULING_INFO optional
+   469:       !IT_JOB_PARAMETER_VALUE type TT_JOB_PARAMETER_VALUE optional
+   470:       !IT_JOB_PARAMETER_VALUE_SIMPLE type TT_JOB_PARAM_VAL_SIMPLE optional
+   471:       !IV_JOBNAME type TY_JOBNAME optional
+--
+   607: "!      started_at :        effective start of the job (UTC timestamp) <br>
+   608: "!      ended_at :          end of the job (UTC timestamp) <br>
+   609: "!      has_results :       true, if job created a result list. false otherwise. <br>
+>  610: "!      periodic :          true, if job is periodic. false otherwise. <br>
+   611:   class-methods GET_JOB_DETAILS
+   612:     importing
+   613:       !IV_JOBNAME type TY_JOBNAME
+--
+   616:       value(ER_JOB_DETAILS) type TY_JOB_INFO
+   617:     raising
+   618:       CX_APJ_RT .
+>  619: "! Read the periodicity info of a job <br>
+   620: "! <br>
+   621: "! @parameter IV_JOBNAME | technical name of the application job <br>
+>  622: "! @parameter RS_PERIODICITY_INFO | structure with periodicity info <br>
+>  623: "! If the job is non-periodic, the output is trivial. <br>
+>  624: "! In particular, the field PERIODIC_GRANULARITY is empty in this case. <br>
+>  625: "! The return parameter RS_PERIODICITY_INFO contains the following fields: <br>
+   626: "! <br>
+   627: "! periodc_granularity <br>
+   628: "!   MI - minutes <br>
+--
+   633: "!   WM - week_months i.e. period = 'monthly' + option 'certain weekday in month' <br>
+   634: "!        (e.g. 3rd Wednesday in month) <br>
+   635: "! <br>
+>  636: "! periodic_value <br>
+   637: "!   has value N, if job shall run every N minutes or hours or days etc. <br>
+   638: "! <br>
+   639: "! schedule_type_c <br>
+>  640: "!   P, if job is periodic. Empty, if it is a single-run job <br>
+   641: "! <br>
+   642: "! scheduling_timezone <br>
+   643: "!   The time zone, that was specified, at the initial job scheduling <br>
+--
+   649: "!         job_task_start_timestamp = 20240916170000 <br>
+   650: "! <br>
+   651: "! job_task_end_timestamp <br>
+>  652: "!    If the option has been chosen, that a periodic job shall not be executed any more after a certain date and time, <br>
+   653: "!    this field contains the corresponding UTC time stamp. <br>
+   654: "! <br>
+   655: "! job_task_end_max_iterations <br>
+>  656: "!    If the option has been chosen, that a periodic job shallnot be executed any more after N iterations, <br>
+   657: "!    this field contains the number N <br>
+   658: "! <br>
+   659: "! job_task_weekday_info <br>
+--
+   693: "!    and the job shall run e.g. on the 3rd Wednesday of the month, <br>
+   694: "!    then week_number contains the specified number, in this example <br>
+   695: "!    week_number = 3
+>  696:   class-methods GET_JOB_PERIODICITY_INFO
+   697:     importing
+   698:       !IV_JOBNAME type TY_JOBNAME
+   699:     returning
+>  700:       value(RS_PERIODICITY_INFO) type TY_PERIODICITY_INFO
+   701:     raising
+   702:       CX_APJ_RT .
+   703:   class-methods CLASS_CONSTRUCTOR .
+--
+   755: "!    started_at :        effective start of the job (UTC timestamp) <br>
+   756: "!    ended_at :          end of the job (UTC timestamp) <br>
+   757: "!    total_nr_of_steps : number of steps of the job <br>
+>  758: "!    periodic :          true, if job is periodic. false otherwise. <br>
+   759:   class-methods FIND_JOBS_WITH_JCE
+   760:     importing
+   761:       !IV_CATALOG_NAME type TY_CATALOG_NAME
+--
+   800: "! @parameter IV_JOB_TEXT | optional: name of the new job. If not specified, the new job will have the same name as the source job. <br>
+   801: "! @parameter IS_START_INFO | optional: start condition. Immediate start, if not specified.
+   802: "! @parameter IV_USERNAME | optional: alternative job user. Default is the user, who creates the job.
+>  803: "! @parameter IS_END_INFO | optional: end definition, if the job is periodic
+>  804: "! @parameter IS_SCHEDULING_INFO | optionsal: periodicity definition
+   805: "! @parameter EV_NEW_JOBNAME | technical name of te new job
+   806: "! @parameter EV_NEW_JOBCOUNT | jobcount of the new job
+   807:   class-methods COPY_JOB
+--
+   811:       !IV_NEW_JOBNAME type TY_JOBNAME optional
+   812:       !IV_NEW_JOBCOUNT type TY_JOBCOUNT optional
+   813:       !IV_JOB_TEXT type TY_JOB_TEXT optional
+>  814:       !IS_START_INFO type TY_START_INFO optional
+   815:       !IV_USERNAME type TY_USERNAME default SY-UNAME
+>  816:       !IS_END_INFO type TY_END_INFO optional
+>  817:       !IS_SCHEDULING_INFO type TY_SCHEDULING_INFO optional
+   818:     exporting
+   819:       !EV_NEW_JOBNAME type TY_JOBNAME
+   820:       !EV_NEW_JOBCOUNT type TY_JOBCOUNT
+--
+   831:       !IV_NEW_JOBNAME type TY_JOBNAME optional
+   832:       !IV_NEW_JOBCOUNT type TY_JOBCOUNT optional
+   833:       !IV_JOB_TEXT type TY_JOB_TEXT optional
+>  834:       !IS_START_INFO type TY_START_INFO optional
+   835:       !IV_USERNAME type TY_USERNAME optional
+>  836:       !IS_END_INFO type TY_END_INFO optional
+>  837:       !IS_SCHEDULING_INFO type TY_SCHEDULING_INFO optional
+   838:     exporting
+   839:       !EV_NEW_JOBNAME type TY_JOBNAME
+   840:       !EV_NEW_JOBCOUNT type TY_JOBCOUNT
+--
+   848:     importing
+   849:       !IV_JOB_TEMPLATE_NAME type TY_TEMPLATE_NAME
+   850:       !IV_JOB_TEXT type TY_JOB_TEXT
+>  851:       !IS_START_INFO type TY_START_INFO
+   852:       !IV_USERNAME type TY_USERNAME default SY-UNAME
+>  853:       !IS_END_INFO type TY_END_INFO optional
+>  854:       !IS_SCHEDULING_INFO type TY_SCHEDULING_INFO optional
+   855:       !IT_JOB_PARAMETER_VALUE type TT_JOB_PARAMETER_VALUE optional
+   856:       !IT_JOB_PARAMETER_VALUE_SIMPLE type TT_JOB_PARAM_VAL_SIMPLE optional
+   857:       !IV_JOBNAME type TY_JOBNAME optional
+--
+  1036:     importing
+  1037:       !IV_JOB_TEMPLATE_NAME type TY_TEMPLATE_NAME
+  1038:       !IV_JOB_TEXT type TY_JOB_TEXT
+> 1039:       !IS_START_INFO type TY_START_INFO
+  1040:       !IV_USERNAME type TY_USERNAME optional
+> 1041:       !IS_END_INFO type TY_END_INFO optional
+> 1042:       !IS_SCHEDULING_INFO type TY_SCHEDULING_INFO optional
+  1043:       !IT_JOB_PARAMETER_VALUE type TT_JOB_PARAMETER_VALUE optional
+  1044:       !IT_JOB_PARAMETER_VALUE_SIMPLE type TT_JOB_PARAM_VAL_SIMPLE optional
+  1045:       !IV_JOBNAME type TY_JOBNAME optional
+--
+  1069:       !IV_NEW_JOBNAME type TY_JOBNAME optional
+  1070:       !IV_NEW_JOBCOUNT type TY_JOBCOUNT optional
+  1071:       !IV_JOB_TEXT type TY_JOB_TEXT optional
+> 1072:       !IS_START_INFO type TY_START_INFO optional
+  1073:       !IV_USERNAME type TY_USERNAME optional
+> 1074:       !IS_END_INFO type TY_END_INFO optional
+> 1075:       !IS_SCHEDULING_INFO type TY_SCHEDULING_INFO optional
+  1076:       !IV_DO_COMMIT type ABAP_BOOL default ABAP_FALSE
+  1077:     exporting
+  1078:       !EV_NEW_JOBNAME type TY_JOBNAME
+--
+[CL_APJ_RT_API=>FIND_JOBS_WITH_JCE]
+  1344: 
+  1345:          wa_job_info_short-total_nr_of_steps = jobdata-stepcount.
+  1346: 
+> 1347:          if not jobdata-periodic is initial.
+> 1348:             wa_job_info_short-periodic = abap_true.
+  1349:          else.
+> 1350:             wa_job_info_short-periodic = abap_false.
+  1351:          endif.
+  1352: 
+  1353:          append wa_job_info_short to rt_joblist.
+--
+  1382: 
+  1383:             wa_job_info_short-total_nr_of_steps = jobdata-stepcount.
+  1384: 
+> 1385:             if not jobdata-periodic is initial.
+> 1386:                wa_job_info_short-periodic = abap_true.
+  1387:             else.
+> 1388:                wa_job_info_short-periodic = abap_false.
+  1389:             endif.
+  1390: 
+  1391:             append wa_job_info_short to rt_joblist.
+--
+[CL_APJ_RT_API=>GET_JOB_DETAILS]
+  1572: 
+  1573: 
+  1574: er_job_details-has_results     = jobdata-job_run_has_results_ind.
+> 1575: er_job_details-periodic        = jobdata-job_periodic_ind.
+  1576: 
+  1577: er_job_details-total_nr_of_steps = jobdata-jce_step_count.
+  1578: 
+--
+[CL_APJ_RT_API=>get_job_param_values]
+  1686: ENDMETHOD.
+--
+  1687: 
+  1688: 
+--
+[CL_APJ_RT_API=>GET_JOB_PERIODICITY_INFO]
+> 1689: method GET_JOB_PERIODICITY_INFO.
+  1690: 
+  1691: data: lo_job TYPE REF TO cl_apj_rt_job_controller.
+  1692: 
+--
+  1703: 
+  1704:     data(job_details) = lo_job->get_job_details( iv_job_name = iv_jobname ).
+  1705: 
+> 1706:     move-corresponding job_details to rs_periodicity_info.
+  1707: 
+  1708:     CATCH cm_apj_base INTO DATA(lx_base_exc).
+  1709:       DATA lx_rt_exc TYPE REF TO cx_apj_rt.
+--
+[CL_APJ_RT_API=>_COPY_JOB]
+  2344: * data: wa_w_step       type TY_JOB_PARAM_VAL_MULTISTEP.
+  2345: * data: wa              type TY_JOB_PARAMETER_VALUE.
+  2346: 
+> 2347: data: start_info      type TY_START_INFO.
+  2348: data: job_text        type TY_JOB_TEXT.
+  2349: 
+  2350: 
+--
+[CL_APJ_RT_API=>_SCHEDULE_JOB]
+  3097: data: full_jobcount_len type i.
+  3098: 
+  3099: * 4.9.2023   hgk  (see comments below)
+> 3100: data: is_start_info_new  type ty_start_info.
+  3101: is_start_info_new = is_start_info.
+  3102: 
+  3103: 
