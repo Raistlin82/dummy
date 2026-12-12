@@ -32,7 +32,7 @@ Existing development: ZNOVA*
 
 What the application must do: [REQUEST.md](REQUEST.md).
 
-Playbook: 12/13 steps closed. Next: CC_ASSESSMENT_CLOSE · Chiusura dell'analisi (action). Run: node .claude/nova/install.mjs next
+Playbook: 13/13 steps closed. Every step is closed.
 
 ## A · Fondamenta
 
@@ -50,7 +50,7 @@ Playbook: 12/13 steps closed. Next: CC_ASSESSMENT_CLOSE · Chiusura dell'analisi
 - [x] **CC_OBJECT_CARDS** · Schede degli oggetti per il cliente · _action_ · `sap-erp-clean-core-refactor` · delegated to A-07 — done 2026-12-12 in 11 min
 - [-] **CC_ASSESSMENT_DIAGRAMS** · Diagrammi AS-IS e TO-BE dell'analisi · _action_ · `drawio` · delegated to A-14 — skipped 2026-12-12: Skill btp-diagram-generator non installata in questo sandbox (non è nel piano, non va scaricata): cc-diagrams.py non genera le coppie AS-IS/TO-BE. Scritto solo docs/program/architecture.json.
 - [x] **CC_CLIENT_REPORT** · Rapporto dell'analisi per il cliente · _action_ · `doc-coauthoring` · delegated to A-14 · challenge required — done 2026-12-12 in 8 min · reviewed by kpi-dashboard-design
-- [ ] **CC_ASSESSMENT_CLOSE** · Chiusura dell'analisi · _action_ · NOVA toolkit
+- [x] **CC_ASSESSMENT_CLOSE** · Chiusura dell'analisi · _action_ · NOVA toolkit — done 2026-12-12 in 0 min
 
 ## Steps in full
 
