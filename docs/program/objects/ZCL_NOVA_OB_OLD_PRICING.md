@@ -44,7 +44,7 @@
 
 - **SIMPLIFICATION_ITEM** — Simplified Data Model in Pricing and Condition Technique (KONV → PRCD_ELEMENTS), pre-check CL_S4_CHECKS_PRICING, nota 2188735: community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/simplification-item-simplified-data-model-in-pricing-and-condition-technique/ba-p/13204475 · letto il 2026-12-12. Dice: I dati di pricing sono in PRCD_ELEMENTS; KONV e PRCD_ELEMENTS sono C notToBeReleased (dataset); SAP Learning: KONV resta come struttura di comunicazione. ID 2025 non verificato. Perché conta: Le letture e gli UPDATE su KONV non sono il modo rilasciato di accedere alle condizioni del documento.
 - **CR** — Cloudification Repository / API Release State, KONV · stato: C1 NOT_TO_BE_RELEASED -> I_SLSPRCGCONDITIONRECORD · successore: I_SLSPRCGCONDITIONRECORD; viste PricingElement per il documento · letto il 2026-12-12. Dice: KONV notToBeReleased C; il successore del valore per documento sono le viste PricingElement (basate su I_PricingElement, C1 RELEASED). Perché conta: È l'unico oggetto SAP usato dalla classe.
-- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con objectClassifications_SAP.json: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
+- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
 
 ## Rilievi ATC
 
@@ -61,10 +61,11 @@
 ## Ragionamento
 
 Fatti: (1) il commento del sorgente dichiara «replaced in 2017 by ZCL_NOVA_SD_PRICING»: segnale di non uso dichiarato, non prova; (2) un solo finding Clean Core (KONV, C); (3) nessun chiamante statico (normale nel perimetro, non è un segnale); (4) la sostituta dichiarata legge le condizioni in modo più ampio (nessun filtro ZFRA/ZFRB) e non è dimostrato che copra il sovrapprezzo di trasporto. Per questo il ritiro va confermato dal programma di decommissioning e la copertura funzionale di ZCL_NOVA_SD_PRICING va verificata prima di ritirare. Strada ANY_TO_REMOVED; l'adeguamento a livello A sarebbe una singola SELECT sulla vista PricingElement se l'uso fosse confermato.
+- Stima (CR_ESTIMATE): nessuna stima di refactoring, candidato al decommissioning.
 
 ## Opzioni
 
-### Ritiro tramite il programma di decommissioning (ANY_TO_REMOVED)  (RETIRE)
+### Ritiro tramite il programma di decommissioning  (RETIRE)
 
 Candidata alla verifica nel decommissioning: segnale di non uso dichiarato dal sorgente (sostituita nel 2017). Prima del ritiro va confermato che ZCL_NOVA_SD_PRICING copra ZFRA/ZFRB.
 
@@ -78,7 +79,7 @@ Contro:
 - richiede la verifica d'uso prima di togliere
 - il ripristino va previsto
 
-### Adeguare on-stack a livello A solo se l'uso fosse confermato (ON_STACK_LEVEL_A)  (ON_STACK, livello A)
+### Adeguare on-stack a livello A solo se l'uso fosse confermato (adeguamento on-stack a livello A)  (ON_STACK, livello A)
 
 Se l'uso fosse confermato: SELECT SUM(ConditionAmount) sulla vista PricingElement rilasciata per ConditionType ZFRA/ZFRB.
 
@@ -120,17 +121,22 @@ _Nessuna funzione standard identificata: non punteggiata._
 
 ## Alternative scartate
 
-- **Back to standard (STANDARD_FIRST)**: ZCL_NOVA_OB_OLD_PRICING: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning.
-- **Livello B (B_KEEP_PRIVATE)**: ZCL_NOVA_OB_OLD_PRICING: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro.
+- **Back to standard**: ZCL_NOVA_OB_OLD_PRICING: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning.
+- **Livello B**: ZCL_NOVA_OB_OLD_PRICING: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro.
 - **Side-by-side BTP / ibrido / wrapper / Key User**: ZCL_NOVA_OB_OLD_PRICING: Scartati: non si investe su un oggetto candidato al ritiro; nessuna estensione di app standard e nessuna logica di business attiva letta.
 
 ## Decisione comune
 
-D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ANY_TO_RESEARCH.
+D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ricerca.
 
 ## Dubbi
 
-- Dati d'uso reali: SCMON/SUSG non attivi (usage.md del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.
+- Dati d'uso reali: SCMON/SUSG non attivi (il rilievo d'uso del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.
 - Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede. — Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis.
 - Copertura funzionale di ZCL_NOVA_SD_PRICING sulle condizioni ZFRA/ZFRB: non verificata (la sostituta non ha un metodo del solo sovrapprezzo). — Confronto funzionale con il proprietario delle condizioni di trasporto prima del ritiro.
 - ID del Simplification Item 2025 per KONV e testo della nota 2188735: non verificati. — Lettura del PDF SIMPL_OP2025 o della nota.
+
+## Stima dell'impegno
+
+Nessuna stima di refactoring: candidato al decommissioning. Nessuna stima di refactoring: candidato al decommissioning (sostituita nel 2017, dichiarato dal sorgente; la copertura della classe sostitutiva è da confermare). La verifica d'uso e il ritiro appartengono al programma di decommissioning e non sono stimati qui.
+

@@ -4,10 +4,10 @@
 - **Oggetti**: PROG ZNOVA_SD_BILLING_RUN; PROG ZNOVA_SD_BILLING_RUN_F01
 - **Package**: ZNOVA_SD
 - **Livello oggi → raggiungibile**: D → A (provvisorio, da confermare)
-- **Strada**: ANY_TO_RESEARCH (stato nel registro: nessuno stato (strada a ricerca))
+- **Strada**: ricerca (stato nel registro: nessuno stato (strada a ricerca))
 - **Impegno / rischio** (ipotesi qualitative dell'estimate): alto / alto
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
-- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, release-states.md, fieldmaps.md, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
+- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, stato di rilascio letto sul sistema, mappe campi verificate sui DDLS, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
 
 ## Analisi funzionale
 
@@ -89,7 +89,9 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output: docs/program/research/
 
 **Livello raggiungibile.** A, provvisorio: A solo se la BDEF di I_BillingDocumentTP ammette la modifica di AssignmentReference. Il livello B non è disponibile: l'UPDATE diretto non è ammesso a nessun livello e non è stata letta alcuna API classica di scrittura. Non si scrive C o D per un dubbio.
 
-**Strada.** Nessuna riga della matrice decisionale ha le evidenze complete: ANY_TO_RESEARCH, caso singolo. Dopo la lettura della BDEF in ADT (campi e azioni) e la scelta sulle scritture dirette (D-WRITE-API) la strada diventa ON_STACK_LEVEL_A con EML; se ZUONR non è modificabile, restano il processo standard o il ritiro (da verificare con chi la usa). La UI classica (WRITE, schermata di selezione) richiede in ogni caso una UI nuova (D-CLASSIC-REPORT-UI).
+**Strada.** Nessuna riga della matrice decisionale ha le evidenze complete: ricerca, caso singolo. Dopo la lettura della BDEF in ADT (campi e azioni) e la scelta sulle scritture dirette (D-WRITE-API) la strada diventa adeguamento on-stack a livello A con EML; se ZUONR non è modificabile, restano il processo standard o il ritiro (da verificare con chi la usa). La UI classica (WRITE, schermata di selezione) richiede in ogni caso una UI nuova (D-CLASSIC-REPORT-UI).
+
+**Stima.** La stima non cambia la strada (ricerca, livello A provvisorio): dà un piano per la lettura e per l'interfaccia, mentre la scrittura resta condizionata alla BDEF di I_BillingDocumentTP; l'intervallo largo e la confidenza bassa vengono da lì.
 
 ## Opzioni
 
@@ -159,4 +161,23 @@ Nessuna funzione SAP standard verificata copre l'assegnazione di ZUONR sulle fat
 - Dati d'uso: SCMON/SUSG non attivi, nessun utente né frequenza letti; servono gli snapshot di Basis.
 - Release del dataset di rilascio (proxy private_cloud/on_premise) non dichiarata: corrispondenza con S4CORE 109 / SAP_BASIS 816 non verificata; l'API_STATE letto sul sistema è la fonte primaria.
 - Testi delle note 3627152 e 3578329 non letti (me.sap.com non accessibile); stato della 3627152 sul sistema non letto.
-- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di system-info.md non è verificata.
+- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di le informazioni di sistema non è verificata.
+
+## Stima dell'impegno
+
+- **Intervallo**: 5-10 giorni persona (somma dei passi del piano, scelta primaria: livello A, provvisorio).
+- **Confidenza**: bassa.
+- **Da cosa dipende**: Report di 21 righe più un include di 36: la lettura passa a I_BillingDocument con elementi verificati, ma la scrittura dell'UPDATE su VBRK-ZUONR non ha un'API verificata: I_BillingDocumentTP è rilasciata ma la sua BDEF non è letta e non si sa se ammette la modifica di AssignmentReference; l'intervallo è largo perché la scrittura può cadere in un caso singolo o nel processo standard.
+- **Sintesi del piano**: Si legge la BDEF di I_BillingDocumentTP e si verifica se lo standard assegna ZUONR; una classe dati ZCL_NOVA_SD_BILLRUN_DATA legge I_BillingDocument; una classe ZCL_NOVA_SD_BILLRUN_ASSIGN scrive AssignmentReference con EML, se la BDEF lo ammette; una app abap2UI5 ZCL_NOVA_SD_BILLRUN_APP sostituisce selezione e log; parallelo e dismissione.
+- Passo 1: Lettura della BDEF di I_BillingDocumentTP e verifica dell'assegnazione di ZUONR nel processo standard (0.5-1.5 giorni persona)
+- Passo 2: Lettura delle fatture da I_BillingDocument al posto di SELECT * da VBRK (1-1.5 giorni persona)
+- Passo 3: Scrittura di AssignmentReference con EML su I_BillingDocumentTP al posto dell'UPDATE su VBRK (2-4 giorni persona)
+- Passo 4: App abap2UI5 al posto di schermata di selezione e log WRITE (1-2 giorni persona)
+- Passo 5: Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_BILLING_RUN (0.5-1 giorni persona)
+- **Punti aperti**:
+  - BDEF di I_BillingDocumentTP non letta: entità, campo modificabile e azioni sono ipotesi; senza API di scrittura verificata l'unità resta un caso singolo (D-WRITE-API).
+  - Come lo standard assegna ZUONR alla creazione della fattura non verificato (configurazione del tipo di fattura, Simplification List 2025 non letta).
+  - Effetto di ZUONR della fattura sul documento contabile non verificato.
+  - Uso reale e proprietario di business del report non noti; il driver di test lo lancia, il che non indica un uso di business.
+  - I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.
+  - La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare.

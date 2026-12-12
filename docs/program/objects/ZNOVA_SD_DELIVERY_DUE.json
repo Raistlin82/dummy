@@ -1,5 +1,9 @@
 {
   "unit": "ZNOVA_SD_DELIVERY_DUE",
+  "effortLowPd": 2,
+  "effortHighPd": 4,
+  "confidence": "alta",
+  "effortWhy": "Report di 37 righe con due SELECT che diventano una, tutti i campi con elemento letto nel sorgente della vista, una classe dati con test double e una app abap2UI5 con una tabella; il confronto è su una lista semplice.",
   "title": "Posizioni d'ordine non ancora consegnate",
   "functional": "Report della pianificazione magazzino: elenca le posizioni d'ordine cliente di un plant che non sono ancora state consegnate o lo sono solo in parte, con materiale e quantità. Lo usa chi pianifica le consegne.",
   "technical": "Report ZNOVA_SD_DELIVERY_DUE, un solo programma di sola lettura. Legge le posizioni da VBAP (al massimo mille) e lo stato di consegna da VBUP con FOR ALL ENTRIES, poi stampa la lista con WRITE. Nessun chiamante statico; il driver di test lo richiama in modo dinamico.",
@@ -263,7 +267,7 @@
         "from": "VBAP-VBELN",
         "to": "I_SalesDocumentItem.SalesDocument",
         "type": "tipo non letto",
-        "note": "ipotesi per il modello VDM: l'elemento chiave non è nella mappa dei sorgenti letti, da confermare nella vista"
+        "note": "verificato: nel sorgente della vista SalesDocument è la chiave (vbap.vbeln as SalesDocument, r.238)"
       },
       {
         "from": "VBAP-POSNR",
@@ -305,7 +309,7 @@
         "from": "VBUP-VBELN",
         "to": "I_SalesDocumentItem.SalesDocument",
         "type": "tipo non letto",
-        "note": "stessa vista: il join con VBUP sparisce il nome dell'elemento chiave è ipotesi da confermare nella vista"
+        "note": "verificato: stessa vista, SalesDocument è vbap.vbeln (r.238); il join con VBUP sparisce"
       },
       {
         "from": "VBUP-POSNR",
@@ -317,7 +321,7 @@
         "from": "VBUP-LFSTA",
         "to": "I_SalesDocumentItem.DeliveryStatus",
         "type": "tipo non letto",
-        "note": "verificato; valori A e B da confermare uguali (non letti i valori della vista)"
+        "note": "verificato: DeliveryStatus è vbap.lfsta (r.724); valori A e B da confermare uguali (non letti i valori della vista)"
       }
     ],
     "atc": [
@@ -613,10 +617,6 @@
       {
         "what": "Valori di DeliveryStatus (A e B) uguali a quelli di VBUP-LFSTA",
         "how": "Leggere il dominio e il sorgente DDLS in ADT e provare la SELECT sul sistema di sviluppo con dati."
-      },
-      {
-        "what": "Nome dell'elemento chiave SalesDocument in I_SalesDocumentItem",
-        "how": "Leggere il sorgente DDLS (il nome è dedotto dal modello VDM)."
       }
     ],
     "sources": [
@@ -645,5 +645,295 @@
         "date": "2026-12-12"
       }
     ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Una classe dati ZCL_NOVA_SD_DELDUE_DATA legge I_SalesDocumentItem con una SELECT sola (stato di consegna incluso), una app abap2UI5 ZCL_NOVA_SD_DELDUE_APP sostituisce schermata di selezione e lista WRITE, poi parallelo e dismissione del report.",
+    "package": {
+      "name": "ZNOVA_SD_CLOUD (nome da decidere)",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "ui": {
+      "today": "Schermata di selezione con p_werks e lista WRITE",
+      "technology": "ABAP2UI5",
+      "why": "Report interno di sola lettura per la pianificazione del magazzino: una tabella con un parametro non giustifica un servizio RAP; WRITE e schermata di selezione non sono rilasciati per ABAP Cloud.",
+      "decision": "D-CLASSIC-REPORT-UI (aperta: abap2UI5 per i report piccoli e interni)"
+    },
+    "order": "Dopo D-ABAP-CLOUD-TARGET e D-CLASSIC-REPORT-UI. Passi 1 e 2 nello stesso trasporto del package cloud, passo 3 dopo l'accettazione.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET",
+      "D-CLASSIC-REPORT-UI"
+    ],
+    "prerequisites": [
+      "Package ZNOVA_SD_CLOUD (nome da decidere) con language version ABAP for Cloud Development approvato",
+      "Framework abap2UI5 installato in produzione dal Basis, ramo compatibile con SAP_BASIS 816 (attività preliminare una tantum per sistema, fuori dalle unità)"
+    ],
+    "steps": [
+      {
+        "title": "SELECT unica su I_SalesDocumentItem al posto di VBAP e VBUP con FOR ALL ENTRIES",
+        "objects": [
+          "PROG ZNOVA_SD_DELIVERY_DUE"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_DELDUE_DATA",
+            "what": "Classe finale nel package cloud con il metodo get_open_items, che legge le posizioni aperte con una SELECT sola, e la sua parte di test locale con CL_CDS_TEST_ENVIRONMENT sulla vista I_SalesDocumentItem."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_DELIVERY_DUE",
+            "block": "START-OF-SELECTION",
+            "lines": "13-31"
+          }
+        ],
+        "technique": "SELECT sulla vista rilasciata I_SalesDocumentItem; lo stato di consegna è l'elemento DeliveryStatus (nel sorgente della vista è vbap.lfsta), quindi la seconda SELECT e il FOR ALL ENTRIES spariscono.",
+        "before": {
+          "object": "PROG ZNOVA_SD_DELIVERY_DUE",
+          "lines": "13-31",
+          "code": "  SELECT vbeln, posnr, matnr, kwmeng, vrkme\r\n    FROM vbap\r\n    WHERE werks = @p_werks\r\n      AND abgru = @space\r\n    INTO TABLE @DATA(lt_items)\r\n    UP TO 1000 ROWS.\r\n\r\n  IF lt_items IS INITIAL.\r\n    RETURN.\r\n  ENDIF.\r\n\r\n* delivery status of the items: A not delivered, B partially\r\n  SELECT vbeln, posnr, lfsta\r\n    FROM vbup\r\n    FOR ALL ENTRIES IN @lt_items\r\n    WHERE vbeln = @lt_items-vbeln\r\n      AND posnr = @lt_items-posnr\r\n      AND lfsta IN ('A', 'B')\r\n    INTO TABLE @DATA(lt_open).\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_DELDUE_DATA",
+          "code": "CLASS zcl_nova_sd_deldue_data DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES: BEGIN OF ty_item,\n             sales_document      TYPE i_salesdocumentitem-salesdocument,\n             sales_document_item TYPE i_salesdocumentitem-salesdocumentitem,\n             material            TYPE i_salesdocumentitem-material,\n             order_quantity      TYPE i_salesdocumentitem-orderquantity,\n             order_quantity_unit TYPE i_salesdocumentitem-orderquantityunit,\n             delivery_status     TYPE i_salesdocumentitem-deliverystatus,\n           END OF ty_item,\n           tt_item TYPE STANDARD TABLE OF ty_item WITH EMPTY KEY.\n    METHODS get_open_items\n      IMPORTING iv_plant        TYPE i_salesdocumentitem-plant\n                iv_max          TYPE i DEFAULT 1000\n      RETURNING VALUE(rt_items) TYPE tt_item.\nENDCLASS.\n\nCLASS zcl_nova_sd_deldue_data IMPLEMENTATION.\n  METHOD get_open_items.\n    SELECT FROM i_salesdocumentitem\n      FIELDS salesdocument, salesdocumentitem, material, orderquantity,\n             orderquantityunit, deliverystatus\n      WHERE plant = @iv_plant\n        AND salesdocumentrjcnreason = @space\n        AND deliverystatus IN ( 'A', 'B' )\n      ORDER BY salesdocument, salesdocumentitem\n      INTO TABLE @rt_items\n      UP TO @iv_max ROWS.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "VBAP-VBELN",
+            "to": "I_SalesDocumentItem.SalesDocument",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "chiave: nel sorgente della vista è vbap.vbeln as SalesDocument (r.238), verificato"
+          },
+          {
+            "from": "VBAP-POSNR",
+            "to": "I_SalesDocumentItem.SalesDocumentItem",
+            "type": "NUMC 6 → NUMC 6",
+            "note": "verificato (vbap.posnr, r.240)"
+          },
+          {
+            "from": "VBAP-MATNR",
+            "to": "I_SalesDocumentItem.Material",
+            "type": "CHAR 18 → CHAR 40",
+            "note": "verificato (vbap.matnr as Material); in S/4HANA 2025 il materiale è lungo 40: il campo di destinazione va a 40"
+          },
+          {
+            "from": "VBAP-KWMENG",
+            "to": "I_SalesDocumentItem.OrderQuantity",
+            "type": "QUAN 15,3 → QUAN 15,3",
+            "note": "verificato (vbap.kwmeng); l'unità è OrderQuantityUnit"
+          },
+          {
+            "from": "VBAP-VRKME",
+            "to": "I_SalesDocumentItem.OrderQuantityUnit",
+            "type": "UNIT 3 → UNIT 3",
+            "note": "verificato (vbap.vrkme)"
+          },
+          {
+            "from": "VBAP-WERKS",
+            "to": "I_SalesDocumentItem.Plant",
+            "type": "CHAR 4 → CHAR 4",
+            "note": "filtro, verificato"
+          },
+          {
+            "from": "VBAP-ABGRU",
+            "to": "I_SalesDocumentItem.SalesDocumentRjcnReason",
+            "type": "CHAR 2 → CHAR 2",
+            "note": "filtro, verificato"
+          },
+          {
+            "from": "VBUP-VBELN",
+            "to": "I_SalesDocumentItem.SalesDocument",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "la stessa riga della vista: il join con VBUP non serve più"
+          },
+          {
+            "from": "VBUP-POSNR",
+            "to": "I_SalesDocumentItem.SalesDocumentItem",
+            "type": "NUMC 6 → NUMC 6",
+            "note": "la stessa riga della vista"
+          },
+          {
+            "from": "VBUP-LFSTA",
+            "to": "I_SalesDocumentItem.DeliveryStatus",
+            "type": "CHAR 1 → CHAR 1",
+            "note": "verificato (vbap.lfsta as DeliveryStatus, r.724): valori A e B come in VBUP, da confermare con dati"
+          }
+        ],
+        "authorization": "Il report di oggi non fa AUTHORITY-CHECK; la vista rilasciata ha il proprio controllo di accesso CDS (authorizationCheck #CHECK nel sorgente letto): chi non ha le autorizzazioni di vendita vedrà meno righe di oggi.",
+        "performance": "Una sola SELECT con ORDER BY sulla chiave al posto di due SELECT e del FOR ALL ENTRIES; il limite di mille righe ora si applica alle sole posizioni aperte, non a un sottoinsieme arbitrario prima del filtro di stato.",
+        "callers": [
+          {
+            "caller": "PROG ZNOVA_SD_DELIVERY_DUE",
+            "where": "START-OF-SELECTION, r.13-31",
+            "change": "Il report non chiama la classe: viene sostituito dall'app del passo 2 e poi dismesso."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "plant con posizioni non consegnate e parzialmente consegnate",
+            "input": "plant 1000 con posizioni di stato A, B e C e una posizione con motivo di rifiuto valorizzato",
+            "expected": "solo le posizioni A e B senza motivo di rifiuto, ordinate per documento e posizione",
+            "compare": "estrarre la lista del vecchio report e quella del metodo get_open_items sullo stesso sistema di test e confrontare chiave per chiave"
+          },
+          {
+            "case": "più di mille posizioni aperte",
+            "input": "plant con oltre mille posizioni aperte",
+            "expected": "il metodo restituisce le prime mille per chiave, in modo ripetibile",
+            "compare": "il vecchio report dà un sottoinsieme non ordinato: confrontare che ogni riga del nuovo risultato esista nell'insieme completo delle posizioni aperte"
+          }
+        ],
+        "check": "ATC con la variante Clean Core a zero rilievi sulla classe e sintassi in ABAP for Cloud Development; test unitari verdi con test double della vista.",
+        "effortPd": [
+          0.5,
+          1
+        ],
+        "effortWhy": "Una SELECT sostituisce due su 19 righe di codice, mappa di 10 campi letta nel sorgente della vista, un test double con due casi.",
+        "risks": [
+          "I valori di DeliveryStatus potrebbero non coincidere con LFSTA di VBUP sui dati reali: si controlla con il confronto del test."
+        ],
+        "n": 1
+      },
+      {
+        "title": "App abap2UI5 al posto della schermata di selezione e della lista WRITE",
+        "objects": [
+          "PROG ZNOVA_SD_DELIVERY_DUE"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_DELDUE_APP",
+            "what": "App abap2UI5 con il campo del plant, il pulsante di esecuzione e una tabella con le posizioni."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_DELIVERY_DUE",
+            "block": "LOOP con WRITE",
+            "lines": "33-38"
+          }
+        ],
+        "technique": "Classe che implementa z2ui5_if_app: la schermata di selezione diventa un campo, la lista WRITE una tabella legata alla tabella interna.",
+        "before": {
+          "object": "PROG ZNOVA_SD_DELIVERY_DUE",
+          "lines": "33-38",
+          "code": "  LOOP AT lt_open INTO DATA(ls_open).\r\n    READ TABLE lt_items INTO DATA(ls_item)\r\n         WITH KEY vbeln = ls_open-vbeln posnr = ls_open-posnr.\r\n    WRITE: / ls_item-vbeln, ls_item-posnr, ls_item-matnr,\r\n             ls_item-kwmeng UNIT ls_item-vrkme, ls_open-lfsta.\r\n  ENDLOOP."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_DELDUE_APP",
+          "code": "CLASS zcl_nova_sd_deldue_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_plant TYPE i_salesdocumentitem-plant VALUE '1000'.\n    DATA mt_items TYPE zcl_nova_sd_deldue_data=>tt_item.\n  PRIVATE SECTION.\n    METHODS build_view IMPORTING client TYPE REF TO z2ui5_if_client.\nENDCLASS.\n\nCLASS zcl_nova_sd_deldue_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      build_view( client ).\n      RETURN.\n    ENDIF.\n    CASE client->get( )-event.\n      WHEN 'GO'.\n        mt_items = NEW zcl_nova_sd_deldue_data( )->get_open_items( iv_plant = mv_plant ).\n        client->view_model_update( ).\n      WHEN 'BACK'.\n        client->nav_app_leave( ).\n    ENDCASE.\n  ENDMETHOD.\n\n  METHOD build_view.\n    DATA(lo_page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Posizioni d''ordine non consegnate' ).\n    lo_page->input( value = client->_bind_edit( mv_plant ) ).\n    lo_page->button( text = 'Esegui' press = client->_event( 'GO' ) ).\n    DATA(lo_table) = lo_page->table( items = client->_bind( mt_items ) ).\n    lo_table->columns( )->column( )->text( 'Ordine' )->get_parent( )->column( )->text( 'Posizione' )->get_parent( )->column( )->text( 'Materiale' )->get_parent( )->column( )->text( 'Quantità' )->get_parent( )->column( )->text( 'Stato' ).\n    lo_table->items( )->column_list_item( )->cells(\n      )->text( '{SALES_DOCUMENT}' )->text( '{SALES_DOCUMENT_ITEM}' )->text( '{MATERIAL}'\n      )->text( '{ORDER_QUANTITY} {ORDER_QUANTITY_UNIT}' )->text( '{DELIVERY_STATUS}' ).\n    client->view_display( lo_page->stringify( ) ).\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "P_WERKS",
+            "to": "ZCL_NOVA_SD_DELDUE_APP.mv_plant",
+            "type": "WERKS_D CHAR 4 → I_SalesDocumentItem.Plant CHAR 4",
+            "note": "il parametro di selezione diventa un campo della app, valore iniziale 1000 come oggi"
+          },
+          {
+            "from": "VBAP-MATNR",
+            "to": "ZCL_NOVA_SD_DELDUE_DATA=>ty_item-material",
+            "type": "CHAR 18 → CHAR 40",
+            "note": "colonna Materiale della tabella"
+          },
+          {
+            "from": "VBAP-KWMENG, VBAP-VRKME",
+            "to": "ty_item-order_quantity, ty_item-order_quantity_unit",
+            "type": "QUAN 15,3 con UNIT 3",
+            "note": "la lista WRITE usava UNIT ls_item-vrkme; la tabella mostra quantità e unità affiancate"
+          }
+        ],
+        "authorization": "Nessun controllo aggiuntivo: la visibilità dei dati è quella del controllo di accesso CDS della vista; l'accesso alla app abap2UI5 si regola con il servizio e il ruolo del Basis (non letto).",
+        "performance": "Una chiamata alla classe dati per ogni pressione del pulsante; nessun dato resta in sessione oltre la tabella legata.",
+        "ui": "Tabella UI5 con cinque colonne al posto della lista WRITE a una riga per posizione.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.99, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "esecuzione con il plant di default",
+            "input": "apertura della app e pressione di Esegui con plant 1000",
+            "expected": "la tabella mostra le stesse posizioni del vecchio report per lo stesso plant",
+            "compare": "confronto visivo e di esportazione tra lista WRITE e tabella della app sullo stesso sistema di test"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe app; prova manuale della app dal link del servizio abap2UI5.",
+        "effortPd": [
+          1,
+          2
+        ],
+        "effortWhy": "Una classe app di circa 40 righe con una view e un evento, senza logica; il margine alto copre le differenze di firma del ramo abap2UI5 installato.",
+        "risks": [
+          "La firma della libreria abap2UI5 del ramo installato può differire da quella scritta qui.",
+          "Il numero di utenti non è noto: se la lista è usata da molti, una app abap2UI5 (progetto community senza supporto SAP) può non bastare e si passa a RAP."
+        ],
+        "n": 2
+      },
+      {
+        "title": "Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_DELIVERY_DUE",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_DELIVERY_DUE",
+          "CLAS ZCL_NOVA_SD_DELDUE_APP"
+        ],
+        "change": "Sul sistema di test si lanciano insieme il vecchio report ZNOVA_SD_DELIVERY_DUE e la nuova app ZCL_NOVA_SD_DELDUE_APP con gli stessi parametri, si confrontano i risultati riga per riga, il responsabile di processo firma l'accettazione, poi il vecchio report esce dal trasporto e si segnala al programma di decommissioning.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.99, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "effortPd": [
+          0.5,
+          1
+        ],
+        "effortWhy": "Un solo confronto su una lista semplice e la firma di un responsabile; nessun codice da cambiare.",
+        "n": 3
+      }
+    ],
+    "tests": [
+      "Test unitari della classe dati con CL_CDS_TEST_ENVIRONMENT su I_SalesDocumentItem (i due casi del passo 1).",
+      "Confronto del risultato del vecchio report con la nuova app sullo stesso plant del sistema di test."
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a zero rilievi sulle classi nuove",
+      "Sintassi in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "La lista della app coincide con quella del vecchio report sul plant di prova"
+    ],
+    "risks": [
+      {
+        "what": "DeliveryStatus non coincide con LFSTA sui dati reali",
+        "mitigation": "Confronto sul sistema di test con un plant che ha posizioni nei tre stati prima della dismissione."
+      },
+      {
+        "what": "Il package ABAP Cloud non viene approvato",
+        "mitigation": "Ripiego al livello B: restano la SELECT su I_SalesDocumentItem e la lista WRITE nel report."
+      }
+    ],
+    "openPoints": [
+      "Valori di DeliveryStatus rispetto a LFSTA non letti: da confermare con dati sul sistema di test.",
+      "I tipi della mappa sono quelli DDIC delle tabelle di origine, non letti dal sistema; i nomi degli elementi sono letti nel sorgente della vista (SalesDocument incluso, che la prima analisi aveva come ipotesi).",
+      "La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare.",
+      "Utenti e frequenza d'uso non noti: decidono se abap2UI5 basta o serve RAP."
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Cloudification Repository / API_STATE, I_SALESDOCUMENTITEM, sistema S4H 12/12/2026"
+      },
+      {
+        "kind": "API_HUB",
+        "ref": "Sorgente DDLS I_SALESDOCUMENTITEM letto sul sistema S4H 12/12/2026"
+      }
+    ],
+    "effortLowPd": 2,
+    "effortHighPd": 4,
+    "effortWhy": "Report di 37 righe con due SELECT che diventano una, tutti i campi con elemento letto nel sorgente della vista, una classe dati con test double e una app abap2UI5 con una tabella; il confronto è su una lista semplice."
   }
 }

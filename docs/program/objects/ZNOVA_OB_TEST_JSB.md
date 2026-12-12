@@ -30,7 +30,7 @@ Nessun oggetto SAP usato.
 
 ## Cosa dice SAP
 
-- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con objectClassifications_SAP.json: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
+- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
 - **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach: marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/ (nota 3578329 citata, testo non letto) · letto il 2026-12-12. Dice: Livello A = rilasciato / ABAP Cloud; livello B = API classiche (per esempio IDoc o ALV Grid); livello C = oggetti interni SAP; livello D = nessuna API. Perché conta: Definisce i quattro livelli e dice che il livello B è ammesso on-premise come ripiego.
 
 ## Rilievi ATC
@@ -42,10 +42,11 @@ Nessun finding Clean Core (A). 2 di altri check non conteggiati (SLIN fusi orari
 ## Ragionamento
 
 Fatti: (1) il sorgente dichiara «test program - do not transport»: segnale di non uso dichiarato, non prova; (2) nessun finding Clean Core (A): il programma non usa oggetti SAP e non ha rilievi; (3) è un programma di prova presente sul sistema in un package ZNOVA_OBSOLETE: il commento indica che non doveva essere trasportato. Non c'è un livello da migliorare: l'unico lavoro sensato è togliere il programma, tramite il decommissioning (verifica d'uso, quarantena, ripristino).
+- Stima (CR_ESTIMATE): nessuna stima di refactoring, candidato al decommissioning.
 
 ## Opzioni
 
-### Ritiro tramite il programma di decommissioning (ANY_TO_REMOVED)  (RETIRE)
+### Ritiro tramite il programma di decommissioning  (RETIRE)
 
 Candidata alla verifica nel decommissioning: programma di prova dichiarato «do not transport» dal sorgente.
 
@@ -59,7 +60,7 @@ Contro:
 - richiede la verifica d'uso prima di togliere
 - il ripristino va previsto
 
-### Adeguare on-stack a livello A solo se l'uso fosse confermato (ON_STACK_LEVEL_A)  (ON_STACK, livello A)
+### Adeguare on-stack a livello A solo se l'uso fosse confermato (adeguamento on-stack a livello A)  (ON_STACK, livello A)
 
 Mantenerlo così com'è (già A): non serve a nulla, ma non ha rilievi; solo la lista WRITE andrebbe sostituita per un package ABAP Cloud.
 
@@ -101,16 +102,21 @@ _Nessuna funzione standard identificata: non punteggiata._
 
 ## Alternative scartate
 
-- **Back to standard (STANDARD_FIRST)**: ZNOVA_OB_TEST_JSB: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning.
-- **Livello B (B_KEEP_PRIVATE)**: ZNOVA_OB_TEST_JSB: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro.
+- **Back to standard**: ZNOVA_OB_TEST_JSB: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning.
+- **Livello B**: ZNOVA_OB_TEST_JSB: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro.
 - **Side-by-side BTP / ibrido / wrapper / Key User**: ZNOVA_OB_TEST_JSB: Scartati: non si investe su un oggetto candidato al ritiro; nessuna estensione di app standard e nessuna logica di business attiva letta.
 
 ## Decisione comune
 
-D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ANY_TO_RESEARCH.
+D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ricerca.
 
 ## Dubbi
 
-- Dati d'uso reali: SCMON/SUSG non attivi (usage.md del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.
+- Dati d'uso reali: SCMON/SUSG non attivi (il rilievo d'uso del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.
 - Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede. — Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis.
 - Perché un programma «do not transport» sia nel package ZNOVA_OBSOLETE: non letto (il package ZNOVA_OBSOLETE è un nome dato da chi ha preparato il perimetro, non una prova). — Il decommissioning verifica la storia di trasporto dell'oggetto; nessuna chiamata di trasporto in questa analisi.
+
+## Stima dell'impegno
+
+Nessuna stima di refactoring: candidato al decommissioning. Nessuna stima di refactoring: candidato al decommissioning (programma di prova dichiarato da non trasportare). La verifica d'uso e il ritiro appartengono al programma di decommissioning e non sono stimati qui.
+

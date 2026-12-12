@@ -1,4 +1,8 @@
 {
+  "effortLowPd": 2.5,
+  "effortHighPd": 4.5,
+  "confidence": "media",
+  "effortWhy": "una SELECT con JOIN di sette righe e un'app di interfaccia nuova in un framework di cui il ramo non è determinato; il peso maggiore è la schermata",
   "unit": "ZNOVA_MM_GOODS_MVT_LIST",
   "title": "Lista movimenti merci di uno stabilimento",
   "functional": "Report del 2009 per l'audit di magazzino: elenca i movimenti merci di uno stabilimento (default 1000) per tipo movimento (default 101, entrata merci) negli ultimi N giorni (default 7), unendo testata (MKPF) e righe (MSEG) del documento materiale. Chi lo usa, quanto spesso e con quanti utenti non è noto (nessun chiamante, proprietario di business non letto, dati d'uso assenti). Impatto: è una lista di sola lettura; il cambio di tabelle non cambia il contenuto atteso, ma la lista WRITE non è un'interfaccia ABAP Cloud.",
@@ -565,7 +569,7 @@
       },
       {
         "option": "Interfaccia per il livello A",
-        "why": "abap2UI5: il frontend Z2UI5 è presente sul sistema S4H ma il ramo (main o cloud) e la compatibilità con SAP_BASIS 816 non sono verificati; abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis»; progetto community MIT senza supporto SAP. Per un'app di business a uso diffuso la strada è RAP con Fiori elements. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo."
+        "why": "Per l'interfaccia di ZNOVA_MM_GOODS_MVT_LIST (la lettura di MKPF e MSEG): Per l'interfaccia di ZNOVA_MM_GOODS_MVT_LIST (la lettura di MKPF e MSEG): abap2UI5: il frontend Z2UI5 è presente sul sistema S4H ma il ramo (main o cloud) e la compatibilità con SAP_BASIS 816 non sono verificati; abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis»; progetto community MIT senza supporto SAP. Per un'app di business a uso diffuso la strada è RAP con Fiori elements. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo."
       },
       {
         "option": "Ritiro",
@@ -648,6 +652,288 @@
       {
         "title": "Dubbi",
         "text": "- Funzione SAP standard per la lista documenti materiale: non verificata.\n- Utenti, frequenza e criticità del report: dati d'uso assenti.\n- Ramo e compatibilità di abap2UI5 con SAP_BASIS 816: non verificati.\n- ID del Simplification Item MKPF/MSEG → MATDOC per la 2025: non verificato (fonte community)."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Classe di lettura sulle viste dei documenti materiale e app abap2UI5 al posto di PARAMETERS e WRITE.",
+    "package": {
+      "name": "ZNOVA_MM_CLD",
+      "languageVersion": "ABAP for Cloud Development",
+      "note": "Nome proposto; il package vero lo fissa la decisione D-ABAP-CLOUD-TARGET."
+    },
+    "ui": {
+      "today": "PARAMETERS e lista WRITE",
+      "technology": "ABAP2UI5",
+      "why": "abap2UI5 per un report piccolo e interno; decisione comune sui report classici ancora aperta.",
+      "decision": "D-CLASSIC-REPORT-UI"
+    },
+    "order": "1) classe di lettura e test; 2) app abap2UI5; 3) parallelo con il magazzino e ritiro del vecchio report; un trasporto per la classe e uno per l'app.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET",
+      "D-CLASSIC-REPORT-UI"
+    ],
+    "prerequisites": [
+      "Package ABAP Cloud ZNOVA_MM_CLD (nome da decidere)",
+      "abap2UI5 installato e configurato per la produzione da Basis (attività preliminare una volta per sistema, fuori dall'unità)",
+      "Elenco degli utenti del report"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "title": "Classe di lettura: JOIN fra I_MaterialDocumentHeader_2 e I_MaterialDocumentItem_2 con ORDER BY",
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_MM_GOODS_MVT_READER",
+            "what": "classe nel package ABAP Cloud con il metodo GET_MOVEMENTS(iv_plant, iv_movement_type, iv_from) che restituisce la tabella dei movimenti"
+          }
+        ],
+        "objects": [
+          "PROG ZNOVA_MM_GOODS_MVT_LIST"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_MM_GOODS_MVT_LIST",
+            "block": "START-OF-SELECTION",
+            "lines": "18-24"
+          }
+        ],
+        "before": {
+          "object": "PROG ZNOVA_MM_GOODS_MVT_LIST",
+          "lines": "18-24",
+          "code": "  SELECT h~mblnr, h~mjahr, h~budat, i~zeile, i~matnr, i~menge, i~meins\n    FROM mkpf AS h\n    INNER JOIN mseg AS i ON i~mblnr = h~mblnr AND i~mjahr = h~mjahr\n    WHERE h~budat >= @gv_from\n      AND i~werks = @p_werks\n      AND i~bwart = @p_bwart\n    INTO TABLE @DATA(lt_mvt)."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_GOODS_MVT_READER",
+          "code": "CLASS zcl_nova_mm_goods_mvt_reader DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES: BEGIN OF ty_movement,\n             materialdocument     TYPE c LENGTH 10,\n             materialdocumentyear TYPE n LENGTH 4,\n             postingdate          TYPE d,\n             materialdocumentitem TYPE n LENGTH 4,\n             material             TYPE c LENGTH 40,\n             quantityinbaseunit   TYPE p LENGTH 13 DECIMALS 3,\n             materialbaseunit     TYPE meins,\n           END OF ty_movement,\n           ty_movements TYPE STANDARD TABLE OF ty_movement WITH EMPTY KEY.\n    METHODS get_movements\n      IMPORTING iv_plant TYPE werks_d iv_movement_type TYPE bwart iv_from TYPE d\n      RETURNING VALUE(rt_movements) TYPE ty_movements.\nENDCLASS.\n\nCLASS zcl_nova_mm_goods_mvt_reader IMPLEMENTATION.\n  METHOD get_movements.\n    SELECT h~MaterialDocument, h~MaterialDocumentYear, h~PostingDate,\n           i~MaterialDocumentItem, i~Material, i~QuantityInBaseUnit, i~MaterialBaseUnit\n      FROM I_MaterialDocumentHeader_2 AS h\n      INNER JOIN I_MaterialDocumentItem_2 AS i\n        ON i~MaterialDocument = h~MaterialDocument\n       AND i~MaterialDocumentYear = h~MaterialDocumentYear\n      WHERE h~PostingDate >= @iv_from\n        AND i~Plant = @iv_plant\n        AND i~GoodsMovementType = @iv_movement_type\n      ORDER BY h~MaterialDocument, h~MaterialDocumentYear, i~MaterialDocumentItem\n      INTO CORRESPONDING FIELDS OF TABLE @rt_movements.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "MKPF-MBLNR",
+            "to": "I_MaterialDocumentHeader_2.MaterialDocument",
+            "type": "CHAR 10 = CHAR 10",
+            "note": "verificato"
+          },
+          {
+            "from": "MKPF-MJAHR",
+            "to": "I_MaterialDocumentHeader_2.MaterialDocumentYear",
+            "type": "NUMC 4 = NUMC 4",
+            "note": "verificato"
+          },
+          {
+            "from": "MKPF-BUDAT",
+            "to": "I_MaterialDocumentHeader_2.PostingDate",
+            "type": "DATS = DATS",
+            "note": "verificato"
+          },
+          {
+            "from": "MSEG-MBLNR",
+            "to": "I_MaterialDocumentItem_2.MaterialDocument",
+            "type": "CHAR 10 = CHAR 10",
+            "note": "chiave del JOIN; verificato"
+          },
+          {
+            "from": "MSEG-MJAHR",
+            "to": "I_MaterialDocumentItem_2.MaterialDocumentYear",
+            "type": "NUMC 4 = NUMC 4",
+            "note": "chiave del JOIN; verificato"
+          },
+          {
+            "from": "MSEG-ZEILE",
+            "to": "I_MaterialDocumentItem_2.MaterialDocumentItem",
+            "type": "NUMC 4 = NUMC 4",
+            "note": "verificato"
+          },
+          {
+            "from": "MSEG-MATNR",
+            "to": "I_MaterialDocumentItem_2.Material",
+            "type": "MATNR CHAR 40 = CHAR 40",
+            "note": "verificato; la lista di oggi non fissa la larghezza"
+          },
+          {
+            "from": "MSEG-MENGE",
+            "to": "I_MaterialDocumentItem_2.QuantityInBaseUnit",
+            "type": "QUAN 13,3 = QUAN 13,3",
+            "note": "verificato; alternativa QuantityInEntryUnit"
+          },
+          {
+            "from": "MSEG-MEINS",
+            "to": "I_MaterialDocumentItem_2.MaterialBaseUnit",
+            "type": "UNIT 3 = UNIT 3",
+            "note": "verificato; alternativa EntryUnit"
+          },
+          {
+            "from": "MSEG-WERKS",
+            "to": "I_MaterialDocumentItem_2.Plant",
+            "type": "CHAR 4 = CHAR 4",
+            "note": "filtro; verificato"
+          },
+          {
+            "from": "MSEG-BWART",
+            "to": "I_MaterialDocumentItem_2.GoodsMovementType",
+            "type": "CHAR 3 = CHAR 3",
+            "note": "filtro; verificato"
+          }
+        ],
+        "authorization": "Nessun AUTHORITY-CHECK sul report di oggi; le viste dei documenti materiale possono portare controlli di accesso: confrontare i risultati dello stesso utente con il vecchio report.",
+        "performance": "JOIN con filtri su stabilimento, tipo movimento e data; ORDER BY esplicito al posto dell'ordine non garantito di oggi.",
+        "ui": {
+          "today": "Schermata di selezione con PARAMETERS e lista con WRITE",
+          "technology": "ABAP2UI5",
+          "why": "Report interno di controllo: abap2UI5 per una schermata piccola, secondo la decisione sui report classici; RAP con Fiori elements solo se il numero di utenti lo giustifica.",
+          "decision": "D-CLASSIC-REPORT-UI"
+        },
+        "callers": [],
+        "testCases": [
+          {
+            "case": "movimenti 101 dello stabilimento 1000 negli ultimi 7 giorni",
+            "input": "test double delle due viste con tre documenti, due con BWART 101 e WERKS 1000, uno con 261",
+            "expected": "solo le due righe con 101 e stabilimento 1000, ordinate per documento e posizione",
+            "compare": "stessi parametri sul vecchio report (WRITE su spool) e sul nuovo: stesse righe, ordine diverso ammesso"
+          },
+          {
+            "case": "nessun movimento nel periodo",
+            "input": "periodo senza documenti",
+            "expected": "tabella vuota",
+            "compare": "il vecchio report non stampa righe: stesso esito"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi sulla classe di lettura e confronto riga per riga con il vecchio report",
+        "risks": [
+          "i controlli di accesso delle viste cambiano le righe visibili a un utente"
+        ],
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "una SELECT con JOIN di sette righe, undici campi in mappa, una classe nuova e un test con test double delle due viste"
+      },
+      {
+        "n": 2,
+        "title": "App abap2UI5 ZCL_NOVA_MM_GOODS_MVT_APP al posto di PARAMETERS e WRITE",
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_MM_GOODS_MVT_APP",
+            "what": "app abap2UI5 con stabilimento, tipo movimento e giorni, e la tabella dei movimenti"
+          }
+        ],
+        "objects": [
+          "PROG ZNOVA_MM_GOODS_MVT_LIST"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_MM_GOODS_MVT_LIST",
+            "block": "PARAMETERS e LOOP con WRITE",
+            "lines": "9-11, 13-16, 26-29"
+          }
+        ],
+        "before": {
+          "object": "PROG ZNOVA_MM_GOODS_MVT_LIST",
+          "lines": "26-29",
+          "code": "  LOOP AT lt_mvt INTO DATA(ls_mvt).\n    WRITE: / ls_mvt-mblnr, ls_mvt-mjahr, ls_mvt-budat, ls_mvt-zeile,\n             ls_mvt-matnr, ls_mvt-menge UNIT ls_mvt-meins, ls_mvt-meins.\n  ENDLOOP."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_GOODS_MVT_APP",
+          "code": "CLASS zcl_nova_mm_goods_mvt_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_plant TYPE werks_d VALUE '1000'.\n    DATA mv_mvt   TYPE bwart VALUE '101'.\n    DATA mv_days  TYPE i VALUE 7.\n    DATA mt_mvt   TYPE zcl_nova_mm_goods_mvt_reader=>ty_movements.\nENDCLASS.\n\nCLASS zcl_nova_mm_goods_mvt_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      DATA(page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Movimenti merce di uno stabilimento' ).\n      page->simple_form( title = 'Selezione' editable = abap_true )->content( 'form'\n        )->label( 'Stabilimento' )->input( client->_bind_edit( mv_plant )\n        )->label( 'Tipo movimento' )->input( client->_bind_edit( mv_mvt )\n        )->label( 'Ultimi giorni' )->input( client->_bind_edit( mv_days )\n        )->button( text = 'Esegui' press = client->_event( 'GO' ) ).\n      page->table( items = client->_bind( mt_mvt ) )->columns(\n        )->column( )->text( 'Documento' )->get_parent(\n        )->column( )->text( 'Anno' )->get_parent(\n        )->column( )->text( 'Data' )->get_parent(\n        )->column( )->text( 'Pos.' )->get_parent(\n        )->column( )->text( 'Materiale' )->get_parent(\n        )->column( )->text( 'Quantità' )->get_parent(\n        )->column( )->text( 'UM' )->get_parent( )->get_parent(\n        )->items( )->column_list_item( )->cells(\n        )->text( '{MATERIALDOCUMENT}' )->text( '{MATERIALDOCUMENTYEAR}' )->text( '{POSTINGDATE}'\n        )->text( '{MATERIALDOCUMENTITEM}' )->text( '{MATERIAL}' )->text( '{QUANTITYINBASEUNIT}' )->text( '{MATERIALBASEUNIT}' ).\n      client->view_display( page->stringify( ) ).\n    ENDIF.\n    IF client->get( )-event = 'GO'.\n      DATA(lv_from) = cl_abap_context_info=>get_system_date( ) - mv_days.\n      mt_mvt = NEW zcl_nova_mm_goods_mvt_reader( )->get_movements(\n                 iv_plant = mv_plant iv_movement_type = mv_mvt iv_from = lv_from ).\n      client->view_model_update( ).\n    ENDIF.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "SY-DATUM",
+            "to": "CL_ABAP_CONTEXT_INFO=>GET_SYSTEM_DATE( )",
+            "type": "DATS = DATS",
+            "note": "sy-datum non è usabile in ABAP for Cloud Development"
+          },
+          {
+            "from": "P_WERKS / P_BWART / P_DAYS",
+            "to": "MV_PLANT / MV_MVT / MV_DAYS della classe",
+            "type": "WERKS_D CHAR 4, BWART CHAR 3, I",
+            "note": "campi di selezione dell'app al posto dei PARAMETERS"
+          }
+        ],
+        "authorization": "L'app abap2UI5 gira con l'utente che la chiama: i controlli dei dati restano quelli delle viste; per limitare chi apre l'app serve un'autorizzazione di avvio da fissare con Basis.",
+        "performance": "Una lettura per pressione del tasto Esegui; il vecchio report stampava tutto senza limite di righe: serve un limite di righe nella tabella, da fissare con il magazzino.",
+        "ui": {
+          "today": "PARAMETERS e lista WRITE di righe con unità di misura",
+          "technology": "ABAP2UI5",
+          "why": "abap2UI5 per un report piccolo e interno: schermata di selezione e tabella UI5; WRITE e PARAMETERS non sono rilasciati in ABAP Cloud.",
+          "decision": "D-CLASSIC-REPORT-UI"
+        },
+        "callers": [],
+        "testCases": [
+          {
+            "case": "apertura dell'app con i valori predefiniti",
+            "input": "avvio dell'app senza input, stabilimento 1000, tipo 101, 7 giorni",
+            "expected": "la schermata mostra i tre campi con i valori predefiniti e la tabella vuota",
+            "compare": "confronto con la schermata di selezione del vecchio report"
+          },
+          {
+            "case": "pressione di Esegui",
+            "input": "stabilimento 1000 e tipo 101 con il test double del lettore",
+            "expected": "la tabella contiene i movimenti del lettore con le sette colonne",
+            "compare": "confronto delle righe con la lista WRITE del vecchio report sugli stessi parametri"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi sulla classe dell'app e apertura dell'app da un browser con dati reali",
+        "risks": [
+          "il ramo di abap2UI5 installato non coincide con i nomi dei metodi usati",
+          "il framework è software della community senza supporto SAP"
+        ],
+        "effortLowPd": 1.5,
+        "effortHighPd": 2.5,
+        "effortWhy": "una classe applicativa di circa sessanta righe con modulo di selezione, tabella e un evento, in un framework installato ma di cui il ramo non è determinato; un test del solo modello"
+      },
+      {
+        "n": 3,
+        "kind": "ORGANISATIONAL",
+        "title": "Controllo del framework, verifica con gli utenti e ritiro del vecchio report",
+        "change": "Confermare con Basis la versione di abap2UI5 e la compatibilità con SAP_BASIS 816 (attività di sistema, non di questa unità); far usare la nuova app al magazzino per un ciclo di audit in parallelo al vecchio report; poi mettere in decommissioning ZNOVA_MM_GOODS_MVT_LIST.",
+        "check": "Conferma scritta del magazzino che la nuova app copre l'audit; vecchio report non più eseguito",
+        "risks": [
+          "gli utenti perdono la stampa in spool del vecchio report"
+        ],
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "un controllo della versione di abap2UI5 sul sistema con Basis, un confronto con il magazzino per un periodo e il ritiro del vecchio report dopo il parallelo",
+        "objects": []
+      }
+    ],
+    "tests": [
+      "Test unitari del lettore con CL_CDS_TEST_ENVIRONMENT per le due viste",
+      "Prova manuale dell'app con dati reali di uno stabilimento"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a zero rilievi",
+      "Sintassi corretta in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "Stesse righe del vecchio report sui parametri di prova"
+    ],
+    "effortLowPd": 2.5,
+    "effortHighPd": 4.5,
+    "effortWhy": "una SELECT con JOIN di sette righe e un'app di interfaccia nuova in un framework di cui il ramo non è determinato; il peso maggiore è la schermata",
+    "risks": [
+      {
+        "what": "abap2UI5 non è compatibile con SAP_BASIS 816 o manca il ramo giusto",
+        "mitigation": "controllo di Basis prima del passo 2; alternativa RAP con Fiori elements, più costosa"
+      },
+      {
+        "what": "il report non è usato e la riscrittura è sprecata",
+        "mitigation": "verifica d'uso del programma di decommissioning prima del passo 2"
+      }
+    ],
+    "openPoints": [
+      "Utenti e criticità del report: dati d'uso non disponibili",
+      "Compatibilità di abap2UI5 con SAP_BASIS 816: non verificata; Metodi e nomi del framework come nel ramo main di abap2UI5: da confrontare con la versione installata sul sistema (ramo non determinato).",
+      "App standard per i documenti materiale: non verificata"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Stato di rilascio delle viste CDS citate, letto sul sistema il 12/12/2026"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
       }
     ]
   }

@@ -1,4 +1,8 @@
 {
+  "effortLowPd": 2.5,
+  "effortHighPd": 4.5,
+  "confidence": "media",
+  "effortWhy": "una SELECT con cancellazione dei duplicati di sette righe e un'app di interfaccia nuova; l'incertezza è il bisogno di giacenza e il framework",
   "unit": "ZNOVA_MM_INVENTORY_LIST",
   "title": "Elenco dei gruppi merce per tipo materiale",
   "functional": "Report del 2010 per l'inventario: per un tipo materiale (default HAWA) elenca i gruppi merce con un materiale per gruppo, escludendo i materiali con flag di cancellazione. L'intestazione parla di «gruppi merce con giacenza», ma il codice non legge alcuna giacenza: legge solo MARA. Chi lo usa non è noto (nessun chiamante, proprietario di business non letto, dati d'uso assenti). Impatto: lista di sola lettura; il materiale mostrato per ogni gruppo dipende dall'ordine di lettura, perché DELETE ADJACENT DUPLICATES lavora su una SELECT senza ORDER BY.",
@@ -476,7 +480,7 @@
       },
       {
         "option": "Interfaccia per il livello A",
-        "why": "abap2UI5: il frontend Z2UI5 è presente sul sistema S4H ma il ramo (main o cloud) e la compatibilità con SAP_BASIS 816 non sono verificati; abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis»; progetto community MIT senza supporto SAP. Per un'app di business a uso diffuso la strada è RAP con Fiori elements. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo."
+        "why": "Per l'interfaccia di ZNOVA_MM_INVENTORY_LIST (la lettura di MARA): Per l'interfaccia di ZNOVA_MM_INVENTORY_LIST (la lettura di MARA): abap2UI5: il frontend Z2UI5 è presente sul sistema S4H ma il ramo (main o cloud) e la compatibilità con SAP_BASIS 816 non sono verificati; abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis»; progetto community MIT senza supporto SAP. Per un'app di business a uso diffuso la strada è RAP con Fiori elements. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo."
       },
       {
         "option": "Ritiro",
@@ -553,6 +557,240 @@
       {
         "title": "Dubbi",
         "text": "- Uso reale: non verificato (dati d'uso assenti).\n- Differenza fra il titolo («con stock») e il codice (nessuna lettura di giacenza): da chiarire.\n- Ramo e compatibilità di abap2UI5 con SAP_BASIS 816: non verificati."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Lettura da I_Product con GROUP BY in una classe e app abap2UI5 al posto di PARAMETERS e WRITE.",
+    "package": {
+      "name": "ZNOVA_MM_CLD",
+      "languageVersion": "ABAP for Cloud Development",
+      "note": "Nome proposto; il package vero lo fissa la decisione D-ABAP-CLOUD-TARGET."
+    },
+    "ui": {
+      "today": "PARAMETERS e lista WRITE",
+      "technology": "ABAP2UI5",
+      "why": "abap2UI5 per un report interno piccolo; decisione sui report classici ancora aperta.",
+      "decision": "D-CLASSIC-REPORT-UI"
+    },
+    "order": "1) classe di lettura; 2) app; 3) conferma funzionale, parallelo e ritiro del vecchio report.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET",
+      "D-CLASSIC-REPORT-UI"
+    ],
+    "prerequisites": [
+      "Package ABAP Cloud ZNOVA_MM_CLD (nome da decidere)",
+      "abap2UI5 installato e configurato per la produzione da Basis (attività preliminare una volta per sistema, fuori dall'unità)"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "title": "Classe di lettura: un materiale per gruppo merce da I_Product con GROUP BY e ORDER BY",
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_MM_INVENTORY_READER",
+            "what": "classe nel package ABAP Cloud con GET_GROUPS(iv_product_type) che restituisce un materiale per gruppo merce"
+          }
+        ],
+        "objects": [
+          "PROG ZNOVA_MM_INVENTORY_LIST"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_MM_INVENTORY_LIST",
+            "block": "START-OF-SELECTION",
+            "lines": "20-26"
+          }
+        ],
+        "before": {
+          "object": "PROG ZNOVA_MM_INVENTORY_LIST",
+          "lines": "20-26",
+          "code": "  SELECT matkl matnr FROM mara\n    INTO TABLE gt_groups\n    WHERE mtart = p_mtart\n      AND lvorm = space.\n\n* one line per material group: the list comes sorted by group\n  DELETE ADJACENT DUPLICATES FROM gt_groups COMPARING matkl."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_INVENTORY_READER",
+          "code": "CLASS zcl_nova_mm_inventory_reader DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES: BEGIN OF ty_group,\n             matkl TYPE matkl,\n             matnr TYPE matnr,\n           END OF ty_group,\n           ty_groups TYPE STANDARD TABLE OF ty_group WITH EMPTY KEY.\n    METHODS get_groups\n      IMPORTING iv_product_type TYPE mtart\n      RETURNING VALUE(rt_groups) TYPE ty_groups.\nENDCLASS.\n\nCLASS zcl_nova_mm_inventory_reader IMPLEMENTATION.\n  METHOD get_groups.\n    \" un materiale per gruppo: il più piccolo, così il risultato è sempre lo stesso\n    SELECT ProductGroup AS matkl, MIN( Product ) AS matnr\n      FROM I_Product\n      WHERE ProductType = @iv_product_type\n        AND IsMarkedForDeletion = @space\n      GROUP BY ProductGroup\n      ORDER BY ProductGroup\n      INTO TABLE @rt_groups.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "MARA-MATKL",
+            "to": "I_Product.ProductGroup",
+            "type": "CHAR 9 = CHAR 9",
+            "note": "verificato"
+          },
+          {
+            "from": "MARA-MATNR",
+            "to": "I_Product.Product",
+            "type": "MATNR CHAR 40 = CHAR 40",
+            "note": "verificato; la struttura TY_GROUP usa MATNR"
+          },
+          {
+            "from": "MARA-MTART",
+            "to": "I_Product.ProductType",
+            "type": "CHAR 4 = CHAR 4",
+            "note": "filtro; verificato"
+          },
+          {
+            "from": "MARA-LVORM",
+            "to": "I_Product.IsMarkedForDeletion",
+            "type": "CHAR 1 = CHAR 1",
+            "note": "filtro; verificato"
+          }
+        ],
+        "authorization": "Nessun controllo oggi; I_Product è dato anagrafico di lettura.",
+        "performance": "GROUP BY sul database al posto della cancellazione dei duplicati in memoria: meno righe trasferite.",
+        "ui": {
+          "today": "PARAMETERS e lista WRITE",
+          "technology": "ABAP2UI5",
+          "why": "Report interno di inventario piccolo: abap2UI5, secondo la decisione sui report classici.",
+          "decision": "D-CLASSIC-REPORT-UI"
+        },
+        "callers": [],
+        "testCases": [
+          {
+            "case": "tipo HAWA con più materiali per gruppo",
+            "input": "test double di I_Product con tre materiali HAWA in due gruppi, uno marcato per la cancellazione",
+            "expected": "una riga per gruppo con il materiale minore non cancellato",
+            "compare": "vecchio report e nuovo sullo stesso tipo: stessi gruppi; il materiale mostrato può cambiare perché oggi dipende dall'ordine del database"
+          },
+          {
+            "case": "tipo senza materiali",
+            "input": "tipo materiale vuoto nel test double",
+            "expected": "tabella vuota",
+            "compare": "il vecchio report non stampa righe"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi sulla classe e stesso elenco di gruppi del vecchio report",
+        "risks": [
+          "il materiale mostrato per gruppo cambia rispetto a oggi, dove non è deterministico"
+        ],
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "una SELECT con DELETE ADJACENT DUPLICATES di sette righe da riscrivere in una SELECT con GROUP BY, quattro campi in mappa e un test con test double"
+      },
+      {
+        "n": 2,
+        "title": "App abap2UI5 ZCL_NOVA_MM_INVENTORY_APP al posto di PARAMETERS e WRITE",
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_MM_INVENTORY_APP",
+            "what": "app abap2UI5 con il tipo materiale e la tabella gruppo e materiale"
+          }
+        ],
+        "objects": [
+          "PROG ZNOVA_MM_INVENTORY_LIST"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_MM_INVENTORY_LIST",
+            "block": "PARAMETERS e LOOP con WRITE",
+            "lines": "9, 28-30"
+          }
+        ],
+        "before": {
+          "object": "PROG ZNOVA_MM_INVENTORY_LIST",
+          "lines": "28-30",
+          "code": "  LOOP AT gt_groups INTO DATA(gs_group).\n    WRITE: / gs_group-matkl, gs_group-matnr.\n  ENDLOOP."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_INVENTORY_APP",
+          "code": "CLASS zcl_nova_mm_inventory_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_mtart  TYPE mtart VALUE 'HAWA'.\n    DATA mt_groups TYPE zcl_nova_mm_inventory_reader=>ty_groups.\nENDCLASS.\n\nCLASS zcl_nova_mm_inventory_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      DATA(page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Gruppi merce per l'inventario' ).\n      page->simple_form( title = 'Selezione' editable = abap_true )->content( 'form'\n        )->label( 'Tipo materiale' )->input( client->_bind_edit( mv_mtart )\n        )->button( text = 'Esegui' press = client->_event( 'GO' ) ).\n      page->table( items = client->_bind( mt_groups ) )->columns(\n        )->column( )->text( 'Gruppo merce' )->get_parent(\n        )->column( )->text( 'Materiale' )->get_parent( )->get_parent(\n        )->items( )->column_list_item( )->cells(\n        )->text( '{MATKL}' )->text( '{MATNR}' ).\n      client->view_display( page->stringify( ) ).\n    ENDIF.\n    IF client->get( )-event = 'GO'.\n      mt_groups = NEW zcl_nova_mm_inventory_reader( )->get_groups( mv_mtart ).\n      client->view_model_update( ).\n    ENDIF.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "P_MTART",
+            "to": "MV_MTART della classe",
+            "type": "MTART CHAR 4",
+            "note": "campo di selezione dell'app al posto del PARAMETERS"
+          },
+          {
+            "from": "GS_GROUP-MATKL / GS_GROUP-MATNR",
+            "to": "MT_GROUPS-MATKL / MT_GROUPS-MATNR",
+            "type": "MATKL CHAR 9, MATNR CHAR 40",
+            "note": "colonne della tabella UI5 al posto della riga WRITE"
+          }
+        ],
+        "authorization": "L'app gira con l'utente che la chiama; autorizzazione di avvio da fissare con Basis.",
+        "performance": "Una lettura per pressione del tasto Esegui; il risultato è una riga per gruppo merce.",
+        "ui": {
+          "today": "PARAMETERS e lista WRITE",
+          "technology": "ABAP2UI5",
+          "why": "abap2UI5: schermata piccola per un uso interno; non servono Fiori elements.",
+          "decision": "D-CLASSIC-REPORT-UI"
+        },
+        "callers": [],
+        "testCases": [
+          {
+            "case": "apertura con HAWA",
+            "input": "avvio dell'app senza input",
+            "expected": "il campo tipo materiale mostra HAWA e la tabella è vuota",
+            "compare": "confronto con la schermata di selezione del vecchio report"
+          },
+          {
+            "case": "pressione di Esegui",
+            "input": "tipo HAWA con il test double del lettore",
+            "expected": "tabella con una riga per gruppo merce",
+            "compare": "righe confrontate con la lista WRITE del vecchio report"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi sulla classe dell'app e prova manuale dell'app",
+        "risks": [
+          "il ramo di abap2UI5 installato non coincide con i nomi dei metodi usati"
+        ],
+        "effortLowPd": 1.5,
+        "effortHighPd": 2.5,
+        "effortWhy": "una classe applicativa di circa quaranta righe con un campo e una tabella di due colonne, framework con ramo non determinato"
+      },
+      {
+        "n": 3,
+        "kind": "ORGANISATIONAL",
+        "title": "Conferma funzionale: la lista deve includere la giacenza?",
+        "change": "Chiedere ai responsabili dell'inventario se serve la giacenza dei gruppi (oggi il codice non legge giacenza); se sì, aggiungere un join con I_MaterialStock nel lettore; poi parallelo con il vecchio report e ritiro di ZNOVA_MM_INVENTORY_LIST.",
+        "check": "Risposta scritta dei responsabili dell'inventario e lista nuova accettata",
+        "risks": [
+          "la lista nuova non risponde al bisogno reale dell'inventario"
+        ],
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "un colloquio con i responsabili dell'inventario e, se serve la giacenza, la lettura di I_MaterialStock in ADT e una colonna in più",
+        "objects": []
+      }
+    ],
+    "tests": [
+      "Test unitari del lettore con CL_CDS_TEST_ENVIRONMENT per I_Product",
+      "Prova manuale dell'app con dati reali"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a zero rilievi",
+      "Sintassi corretta in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "Stessi gruppi del vecchio report sul tipo HAWA"
+    ],
+    "effortLowPd": 2.5,
+    "effortHighPd": 4.5,
+    "effortWhy": "una SELECT con cancellazione dei duplicati di sette righe e un'app di interfaccia nuova; l'incertezza è il bisogno di giacenza e il framework",
+    "risks": [
+      {
+        "what": "il bisogno reale include la giacenza e la lista di oggi non la dà",
+        "mitigation": "passo 3 prima della riscrittura"
+      }
+    ],
+    "openPoints": [
+      "Utenti e criticità del report: dati d'uso non disponibili",
+      "Compatibilità di abap2UI5 con SAP_BASIS 816: non verificata; Metodi e nomi del framework come nel ramo main di abap2UI5: da confrontare con la versione installata sul sistema (ramo non determinato).",
+      "Se la lista deve includere la giacenza: da confermare"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Stato di rilascio delle viste CDS citate, letto sul sistema il 12/12/2026"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
       }
     ]
   }

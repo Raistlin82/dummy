@@ -4,7 +4,7 @@
 - **Oggetti** (TYPE NAME, livello di partenza, stato nel registro): FUGR ZNOVA_SD_RFC (C, TO_ADAPT); TABL ZNOVA_S_COND (A, NO_CHANGE)
 - **Package**: ZNOVA_SD
 - **Livello oggi → raggiungibile**: C → A (to_confirm)
-- **Strada**: ON_STACK_LEVEL_A
+- **Strada**: adeguamento on-stack a livello A
 - **Impegno e rischio** (ipotesi qualitative dell'estimate): alto / alto
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
 - **Fonti**: letture in sola lettura sul sistema S4H del 12/12/2026 (ATC Z_CLEAN_CORE, API Release State, DDLS, where-used, sorgenti locali) e ricerca del ricercatore; estimate docs/program/estimate/ZNOVA_SD.md.
@@ -23,7 +23,7 @@ Chi la usa: il middleware dell'e-shop secondo il commento (consumer esterno non 
 - **Tabelle SAP**: Letta: VBAK (SELECT SINGLE netwr, waerk, knumv) e KONV (SELECT … ENDSELECT su KNUMV: kposn, kschl, kwert, senza filtro KINAK e senza ORDER BY). Nessuna scrittura.
 - **Chiamate**: Nessuna chiamata a funzioni o classi SAP.
 - **Dipendenze**: ZNOVA_S_COND (stesso package). Nessun'altra dipendenza.
-- **Chiamanti (where-used)**: Nessun chiamante statico (whereused.md); il consumer dichiarato (middleware e-shop) è fuori dal sistema e non visibile al where-used. ZNOVA_S_COND è usata solo da questa funzione.
+- **Chiamanti (where-used)**: Nessun chiamante statico (where-used statico); il consumer dichiarato (middleware e-shop) è fuori dal sistema e non visibile al where-used. ZNOVA_S_COND è usata solo da questa funzione.
 - **Righe lette**: 42 (copia locale in .nova-work/abap/ZNOVA_SD, lettura del 12/12/2026)
 
 Oggetti SAP usati e stato di rilascio:
@@ -35,7 +35,7 @@ Oggetti SAP usati e stato di rilascio:
 
 ## Cosa dice SAP
 
-- **NOTE** — Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025 · letto il 12/12/2026. Estratto: Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile). Perché conta: Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.
+- **NOTE** — Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025 · letto il 12/12/2026. Estratto: Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile). Perché conta: Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.
 - **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/) · letto il 12/12/2026. Estratto: Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job. Perché conta: Dà la scala dei livelli usata per le opzioni A e B dell'unità.
 - **CR** — API Release State del sistema S4H, TABL VBAK · stato: NOT_RELEASED · successore: I_SalesDocument · letto il 12/12/2026. Estratto: API_STATE sistema S4H (C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT), 12/12/2026. TotalNetAmount, TransactionCurrency verificati nel DDLS Perché conta: Stato di rilascio di un oggetto usato da ZNOVA_SD_RFC: decide il livello di partenza e la sostituzione.
 - **CR** — API Release State del sistema S4H, TABL KONV · stato: NOT_RELEASED · successore: I_SalesDocItemPricingElement / I_SalesDocumentPricingElement · letto il 12/12/2026. Estratto: API_STATE sistema S4H (C1=NOT_TO_BE_RELEASED->I_SLSPRCGCONDITIONRECORD); dataset: C notToBeReleased, 12/12/2026. il successore indicato da API_STATE è un condition record, non il pricing del documento Perché conta: Stato di rilascio di un oggetto usato da ZNOVA_SD_RFC: decide il livello di partenza e la sostituzione.
@@ -55,9 +55,13 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output originale in docs/progr
 
 Fatti: la funzione RFC legge VBAK e KONV (ATC C, priorità 2, quick fix solo sulla prima); la struttura ZNOVA_S_COND è A. Livello di partenza dell'unità C.
 
-Dalle fonti: I_SalesDocument e le viste PricingElement sono rilasciate e coprono tutti i campi letti (fieldmaps.md, DDLS). Il livello del codice interno è quindi A con sole letture rilasciate. Resta aperto il confine: la funzione è esposta via RFC a un middleware terzo e il ricercatore non ha trovato un servizio rilasciato equivalente (API_SALES_ORDER_SRV non nel dataset).
+Dalle fonti: I_SalesDocument e le viste PricingElement sono rilasciate e coprono tutti i campi letti (mappe campi verificate sui DDLS). Il livello del codice interno è quindi A con sole letture rilasciate. Resta aperto il confine: la funzione è esposta via RFC a un middleware terzo e il ricercatore non ha trovato un servizio rilasciato equivalente (API_SALES_ORDER_SRV non nel dataset).
 
 Conclusione: A raggiungibile, ma «to_confirm» e con impegno e rischio alti per l'impatto sull'e-shop e per la dipendenza da D-RFC-INTERFACES. Se l'accordo con il consumer non arriva, la funzione resta con letture rilasciate e l'interfaccia RFC classificata sull'asse integrazione.
+
+
+
+- Stima (CR_ESTIMATE): l'impegno è 6.75–14.5 giorni persona con confidenza bassa; il piano passo per passo è nella scheda (campo implementation) e nella sezione «Stima dell'impegno».
 
 ## Opzioni
 
@@ -73,7 +77,7 @@ Solo i due SELECT diventano letture di viste; il consumer non cambia.
 | Impegno | 4 | due SELECT da sostituire in 31 righe di funzione; un quick fix ATC disponibile |
 | Rischio | 4 | firma e risultato invariati: il consumer non vede differenze (ipotesi da provare con un test sull'ordine reale) |
 | Impatto sul business | 4 | nessuna modifica lato e-shop |
-| Dipendenze e prerequisiti | 3 | D-ABAP-CLOUD-TARGET (decisions.json, OPEN): package di destinazione e language version non ancora scelti |
+| Dipendenze e prerequisiti | 3 | D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti |
 | Sostenibilità negli upgrade | 4 | viste con contratto pubblico (DDLS) |
 | Costo | 4 | ipotesi: impegno contenuto |
 
@@ -105,22 +109,22 @@ Non conviene: dati transazionali locali S/4 con consistenza e volume locali (seg
 | Sostenibilità negli upgrade | 3 | ipotesi: dipende dal ciclo di rilascio delle API usate |
 | Costo | 1 | ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto |
 
-### Ritiro (ANY_TO_REMOVED)
+### Ritiro
 
 Candidato alla verifica nel programma di decommissioning solo se l'uso risultasse nullo; oggi nessun segnale di non uso letto. Nessun punteggio.
 
-### Ritorno allo standard (STANDARD_FIRST)
+### Ritorno allo standard
 
 Nessuna funzione standard identificata (app, transazione o processo verificati nelle fonti): non punteggiato.
 
 ## Alternative scartate
 
-- **Ritorno allo standard (STANDARD_FIRST)**: Nessuna funzione standard SAP verificata che copra l'esposizione del prezzo d'ordine all'e-shop: il ricercatore non ha confermato nessuna app per Z_NOVA_SD_GET_ORDER_PRICE (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZNOVA_SD_RFC va al decommissioning.
-- **Key User extensibility (KEY_USER_LEVEL_A)**: Non applicabile a ZNOVA_SD_RFC: non è un'estensione di campo, UI o form ma un'interfaccia di integrazione verso un sistema terzo.
+- **Ritorno allo standard**: Nessuna funzione standard SAP verificata che copra l'esposizione del prezzo d'ordine all'e-shop: il ricercatore non ha confermato nessuna app per Z_NOVA_SD_GET_ORDER_PRICE (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZNOVA_SD_RFC va al decommissioning.
+- **Key User extensibility**: Non applicabile a ZNOVA_SD_RFC: non è un'estensione di campo, UI o form ma un'interfaccia di integrazione verso un sistema terzo.
 - **Ibrido (HYBRID)**: Nessuna divisione di responsabilità fra una parte transazionale sullo stack e una side-by-side: ZNOVA_SD_RFC è una sola logica sui dati locali (VBAK e KONV).
-- **Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL)**: Non serve: per VBAK e KONV esiste un successore rilasciato (I_SalesDocument e le viste PricingElement), quindi nessun wrapper intorno a un'API non rilasciata.
-- **Livello B (B_KEEP_PRIVATE)**: Ripiego ammesso on-premise: la funzione RFC con letture rilasciate può restare dove si trova e classificarsi sull'asse integrazione (opzione KEEP_RFC di D-RFC-INTERFACES); non è la prima strada perché A è raggiungibile con le viste, ma è la strada che resta se manca l'accordo con il consumer.
-- **Ritiro (ANY_TO_REMOVED)**: Nessun segnale di non uso letto per ZNOVA_SD_RFC: l'assenza di chiamanti statici è normale per questo perimetro (il driver del pilota esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (usage.md). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio.
+- **Wrapper**: Non serve: per VBAK e KONV esiste un successore rilasciato (I_SalesDocument e le viste PricingElement), quindi nessun wrapper intorno a un'API non rilasciata.
+- **Livello B**: Per ZNOVA_SD_RFC (funzione Z_NOVA_SD_GET_ORDER_PRICE): ripiego ammesso on-premise: la funzione RFC con letture rilasciate può restare dove si trova e classificarsi sull'asse integrazione (opzione KEEP_RFC di D-RFC-INTERFACES); non è la prima strada perché A è raggiungibile con le viste, ma è la strada che resta se manca l'accordo con il consumer.
+- **Ritiro**: Nessun segnale di non uso letto per ZNOVA_SD_RFC: l'assenza di chiamanti statici è normale per questo perimetro (il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (rilievo d'uso del 3/12/2026). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio.
 
 ## Decisione comune
 
@@ -136,3 +140,26 @@ D-RFC-INTERFACES (interfacce RFC verso terzi: elencare i consumer, poi accordo) 
 - Release esatta del Cloudification Repository (dataset senza release dichiarata). — per verificare: Confronto con il Cloudification Repository della release S4CORE 109 / SAP_BASIS 816 e stato della nota 3627152 con SNOTE.
 - Nota 3690029 e note 3627152/3578329: testo non letto. — per verificare: Lettura della nota su me.sap.com (non accessibile al ricercatore).
 - Confronto con un oggetto SAP clonato: nessun indizio di clonazione per questa unità (clones.md: cloneOf vuoto, cloneSimilarity 0; confronto solo su 7 originali candidati).
+
+## Stima dell'impegno
+
+- Impegno: 6.75–14.5 giorni persona (somma dei passi del piano), confidenza bassa.
+- Da cosa dipende: D-RFC-INTERFACES, D-ABAP-CLOUD-TARGET. Passi 1 e 2 (letture rilasciate nella funzione, firma RFC invariata) subito dopo D-ABAP-CLOUD-TARGET; passo 3 (elenco dei consumer) in parallelo e prima del 4; passo 4 solo dopo l'accordo con il proprietario dell'e-shop (D-RFC-INTERFACES); passo 5 quando il log delle chiamate RFC è a zero.
+- Livello obiettivo: A (scelta primaria della scheda).
+- Sintesi del piano: La funzione Z_NOVA_SD_GET_ORDER_PRICE legge dalle viste rilasciate (testata da I_SalesDocument, condizioni dalle viste PricingElement) con la stessa firma RFC; poi, dopo l'accordo con il consumer, un servizio OData in sola lettura basato su viste CDS sostituisce la RFC, che si ritira a log vuoto.
+
+Passi:
+- Passo 1: Testata: SELECT SINGLE su I_SalesDocument al posto di VBAK — 0.5–1 giorni persona. una SELECT di 4 righe nella funzione, mappa di 4 campi, tre prove con SE37 e la verifica dei diritti dell'utente tecnico
+- Passo 2: Condizioni: due SELECT sulle viste PricingElement al posto del SELECT … ENDSELECT su KONV — 0.75–1.5 giorni persona. due SELECT sostituiscono un ciclo di 6 righe, mappa di 5 campi, due confronti con SE37 e la ricerca della causa se la testata non coincide
+- Passo 3 (organizzativo): Elencare i consumer della RFC e concordare con il proprietario dell'e-shop il passaggio a un servizio — 1–3 giorni persona. lettura dei log da parte di Basis e almeno un incontro con il proprietario esterno; la durata dipende dalla disponibilità del terzo
+- Passo 4: Servizio OData in sola lettura con viste CDS al posto della RFC — 4–8 giorni persona. due view entity, una service definition e una binding nuove, un DCL e il ruolo dell'utente tecnico, il confronto con la RFC e la prova con il middleware; la sintassi delle view entity non è verificata sul sistema
+- Passo 5 (organizzativo): Ritirare la funzione RFC a log vuoto e spostare ZNOVA_SD_RFC nel package cloud — 0.5–1 giorni persona. monitoraggio del log e un trasporto di disattivazione; la durata dipende dal periodo di osservazione concordato
+
+Punti aperti:
+- Impegno: i passi 1, 2 e 5 (letture rilasciate e chiusura) sono la parte certa; i passi 3 e 4 dipendono dall'accordo con il consumer ed entrano nel totale perché senza il servizio la funzione RFC non arriva al livello A
+- Consumer reale della RFC e frequenza: non letti (SM59, SMGW, log)
+- Attributo remote-enabled e classificazione dell'interfaccia (nota 3690029, testo non letto)
+- I tipi dell'interfaccia della funzione (NETWR_AK, WAERK, VBELN_VA) e il parametro TABLES con riga di intestazione: ammessi o no in ABAP for Cloud Development, da verificare in ADT
+- Servizio rilasciato equivalente (API_SALES_ORDER_SRV non trovato nel dataset): se esiste va confrontato prima di creare le view entity del passo 4
+- ZNOVA_S_COND-WAERK oggi non è riempita dal codice: decidere con il consumer se riempirla
+- Possibile unificazione con ZCL_NOVA_SD_PRICING (stesse condizioni, ma la classe filtra le inattive e la funzione no): non pianificata

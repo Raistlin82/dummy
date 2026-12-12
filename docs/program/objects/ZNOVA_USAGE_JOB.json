@@ -1,5 +1,9 @@
 {
   "unit": "ZNOVA_USAGE_JOB",
+  "effortLowPd": 1.0,
+  "effortHighPd": 2.5,
+  "confidence": "media",
+  "effortWhy": "tre passi: due correzioni di poche righe (r.221 della classe, r.14 del report) e la rilettura ATC di una classe di 285 righe mai analizzata; l'alto copre rilievi nuovi sui richiami dinamici",
   "title": "Strumento della fase di prova: job periodici che generano uso per SCMON/SUSG",
   "functional": "Strumento tecnico della fase di prova: pianifica ogni giorno i job che eseguono 47 passi di prova sui programmi di vendite, magazzino e contabilità, per far comparire uso nel monitor di SAP. Non serve a un processo di business.",
   "technical": "Due report e una classe. Il primo apre e pianifica i job con le funzioni classiche JOB_OPEN e JOB_CLOSE; il secondo chiama la classe, che esegue in modo dinamico report, funzioni e metodi con il nome in una variabile. La classe ha un errore di sintassi alla riga 221.",
@@ -676,7 +680,7 @@
       },
       {
         "title": "Cosa dice SAP",
-        "text": "- **CR** — Cloudification Repository / API Release State (sistema S4H) e dataset SAP/abap-atc-cr-cv-s4hc, JOB_OPEN e JOB_CLOSE · stato: C1 NOT_TO_BE_RELEASED -> CL_APJ_RT_API (sistema); C notToBeReleased -> CL_APJ_RT_API (dataset) · successore: CL_APJ_RT_API (A released nel dataset) · letto il 2026-12-12. Dice: Sul sistema l'ATC dà «Usage of classic API (successor available)» prio 3 (B); il dataset on_premise (release non dichiarata) li dà C con successore A: due fonti, due livelli. Perché conta: Conflitto da dichiarare: nessun livello scelto in silenzio.\n- **CR** — Cloudification Repository, CL_ABAP_CLASSDESCR e CL_ABAP_OBJECTDESCR · stato: C1 RELEASED · letto il 2026-12-12. Dice: Classi RTTI rilasciate (dataset: A). Perché conta: Il loro uso nel driver non altera il livello.\n- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con objectClassifications_SAP.json: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.\n- **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach: marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/ (nota 3578329 citata, testo non letto) · letto il 2026-12-12. Dice: Livello A = rilasciato / ABAP Cloud; livello B = API classiche (per esempio IDoc o ALV Grid); livello C = oggetti interni SAP; livello D = nessuna API. Perché conta: Definisce i quattro livelli e dice che il livello B è ammesso on-premise come ripiego.\n- **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach (stessa pagina) · letto il 2026-12-12. Dice: «reports are no longer part of ABAP Cloud»; successori: app Fiori (RAP) e application job. Perché conta: Un report con WRITE o dynpro non è ABAP Cloud: il livello A chiede un'interfaccia nuova.\n- **GUIDE** — SAP Note 3449860 (supporto delle API classiche) e variante ABAP_CLEAN_CORE_DEVELOPMENT, blog SAP 14186130 · letto il 2026-12-12. Dice: Per 2025 FPS01+ le API classiche sono supportate dalla variante ATC Clean Core (testo della nota non letto). Perché conta: Sostiene il ripiego al livello B on-premise (A preferito, B ammesso)."
+        "text": "- **CR** — Cloudification Repository / API Release State (sistema S4H) e dataset SAP/abap-atc-cr-cv-s4hc, JOB_OPEN e JOB_CLOSE · stato: C1 NOT_TO_BE_RELEASED -> CL_APJ_RT_API (sistema); C notToBeReleased -> CL_APJ_RT_API (dataset) · successore: CL_APJ_RT_API (A released nel dataset) · letto il 2026-12-12. Dice: Sul sistema l'ATC dà «Usage of classic API (successor available)» prio 3 (B); il dataset on_premise (release non dichiarata) li dà C con successore A: due fonti, due livelli. Perché conta: Conflitto da dichiarare: nessun livello scelto in silenzio.\n- **CR** — Cloudification Repository, CL_ABAP_CLASSDESCR e CL_ABAP_OBJECTDESCR · stato: C1 RELEASED · letto il 2026-12-12. Dice: Classi RTTI rilasciate (dataset: A). Perché conta: Il loro uso nel driver non altera il livello.\n- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.\n- **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach: marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/ (nota 3578329 citata, testo non letto) · letto il 2026-12-12. Dice: Livello A = rilasciato / ABAP Cloud; livello B = API classiche (per esempio IDoc o ALV Grid); livello C = oggetti interni SAP; livello D = nessuna API. Perché conta: Definisce i quattro livelli e dice che il livello B è ammesso on-premise come ripiego.\n- **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach (stessa pagina) · letto il 2026-12-12. Dice: «reports are no longer part of ABAP Cloud»; successori: app Fiori (RAP) e application job. Perché conta: Un report con WRITE o dynpro non è ABAP Cloud: il livello A chiede un'interfaccia nuova.\n- **GUIDE** — SAP Note 3449860 (supporto delle API classiche) e variante ABAP_CLEAN_CORE_DEVELOPMENT, blog SAP 14186130 · letto il 2026-12-12. Dice: Per 2025 FPS01+ le API classiche sono supportate dalla variante ATC Clean Core (testo della nota non letto). Perché conta: Sostiene il ripiego al livello B on-premise (A preferito, B ammesso)."
       },
       {
         "title": "Rilievi ATC",
@@ -684,15 +688,15 @@
       },
       {
         "title": "Ragionamento",
-        "text": "Fatti: (1) la classe ha un syntax error (r.221) e l'ATC non può analizzarla: i due finding prio 1 sono dovuti all'errore, non a una prova di assenza di API, quindi evidenza incompleta e livello Unknown, non D (regola del programma e assumptions.json); (2) il peggior livello noto dell'unità è B (JOB_OPEN, JOB_CLOSE e SUBMIT statico: prio 3 = B); (3) JOB_OPEN/JOB_CLOSE hanno API_STATE C1 NOT_TO_BE_RELEASED con successore CL_APJ_RT_API e il dataset li dà C con successore A: conflitto con l'ATC (B), dichiarato e non risolto; (4) il driver esegue dinamicamente SUBMIT, CALL FUNCTION e CREATE OBJECT su 47 oggetti classici ZNOVA*: sono il suo scopo, e non sono ABAP Cloud (ipotesi, non letta alla fonte). Ne segue: la matrice non ha una riga con evidenze complete → ANY_TO_RESEARCH; dopo la correzione della sintassi si rilegge con l'ATC. Il livello raggiungibile provvisorio è B (ripiego ammesso on-premise), da confermare; A non è escluso (CL_APJ_RT_API esiste) ma la riscrittura con passi statici non è stata esaminata ed è in contrasto con lo scopo dello strumento. Non è un candidato al ritiro dal codice letto: nessun segnale di non uso (l'assenza di chiamanti statici è normale per report lanciati a mano o da job, e il driver chiama 47 passi dinamicamente); se lo strumento si ritira a fine pilota è la decisione D-NOVA-TOOLS, non un'evidenza di questa analisi."
+        "text": "Fatti: (1) la classe ha un syntax error (r.221) e l'ATC non può analizzarla: i due finding prio 1 sono dovuti all'errore, non a una prova di assenza di API, quindi evidenza incompleta e livello Unknown, non D (regola del programma e assumptions.json); (2) il peggior livello noto dell'unità è B (JOB_OPEN, JOB_CLOSE e SUBMIT statico: prio 3 = B); (3) JOB_OPEN/JOB_CLOSE hanno API_STATE C1 NOT_TO_BE_RELEASED con successore CL_APJ_RT_API e il dataset li dà C con successore A: conflitto con l'ATC (B), dichiarato e non risolto; (4) il driver esegue dinamicamente SUBMIT, CALL FUNCTION e CREATE OBJECT su 47 oggetti classici ZNOVA*: sono il suo scopo, e non sono ABAP Cloud (ipotesi, non letta alla fonte). Ne segue: la matrice non ha una riga con evidenze complete → ricerca; dopo la correzione della sintassi si rilegge con l'ATC. Il livello raggiungibile provvisorio è B (ripiego ammesso on-premise), da confermare; A non è escluso (CL_APJ_RT_API esiste) ma la riscrittura con passi statici non è stata esaminata ed è in contrasto con lo scopo dello strumento. Non è un candidato al ritiro dal codice letto: nessun segnale di non uso (l'assenza di chiamanti statici è normale per report lanciati a mano o da job, e il driver chiama 47 passi dinamicamente); se lo strumento si ritira a fine pilota è la decisione D-NOVA-TOOLS, non un'evidenza di questa analisi."
       },
       {
         "title": "Opzioni",
-        "text": "### Livello B: correggere la sintassi e tenere le API classiche (B_KEEP_PRIVATE)  (ON_STACK, livello B)\n\nCorreggere r.221 e la dichiarazione di P_DAYS, tenere JOB_OPEN/JOB_CLOSE e i richiami dinamici; rileggere con l'ATC.\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 3 | Cosa dice SAP: classic API = B (guida DSAG, nota 3578329 non letta); l'ATC dà B (prio 3) su JOB_OPEN/JOB_CLOSE/SUBMIT; livello della classe da rileggere dopo la correzione. |\n| Impegno | 4 | Fatto: un solo statement in errore (r.221) e un parametro (r.65); ipotesi: impegno basso. |\n| Rischio | 4 | Ipotesi: modifica limitata a uno strumento di pilota; il conflitto ATC/repository su JOB_OPEN/JOB_CLOSE non cambia il comportamento a runtime. |\n| Impatto sul business | 5 | Fatto: nessun processo di business dipende dallo strumento. |\n| Dipendenze e prerequisiti | 3 | Fatto: dipende dalla decisione D-NOVA-TOOLS (resta o si ritira a fine pilota); lo scenario CLEAN richiede oggetti ZNOVA_CC_* che non esistono. |\n| Sostenibilità negli upgrade | 2 | Cosa dice SAP: JOB_OPEN/JOB_CLOSE sono C1 NOT_TO_BE_RELEASED con successore (API_STATE); ipotesi: restano a rischio negli upgrade. |\n| Costo | 4 | Ipotesi: costo basso. |\n\nPro:\n- intervento piccolo\n- lo strumento continua a fare il suo lavoro\n\nContro:\n- resta su API classiche con successore\n- il livello della classe resta da misurare\n\n### Livello A: application job (CL_APJ_RT_API) con passi statici  (ON_STACK, livello A)\n\nSostituire JOB_OPEN/JOB_CLOSE con CL_APJ_RT_API e i 47 richiami dinamici con chiamate statiche rilasciate. Non esaminato; in contrasto con lo scopo (eseguire oggetti classici ZNOVA*).\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 4 | Cosa dice SAP: CL_APJ_RT_API è A released nel dataset; ipotesi: i passi dinamici verso oggetti classici impediscono il livello A pieno. |\n| Impegno | 1 | Ipotesi: riscrittura di 285 righe di classe + due report; i 47 passi dipendono da oggetti non ABAP Cloud. |\n| Rischio | 3 | Ipotesi: lo strumento è usato solo per il pilota; rischio di perdere parità funzionale. |\n| Impatto sul business | 4 | Fatto: nessun impatto di business; ipotesi: il pilota si ferma durante la riscrittura. |\n| Dipendenze e prerequisiti | 2 | Fatto: richiede la decisione D-NOVA-TOOLS e (ipotesi) un package ABAP Cloud (D-ABAP-CLOUD-TARGET non elenca questa unità). |\n| Sostenibilità negli upgrade | 5 | Cosa dice SAP: CL_APJ_RT_API è il successore rilasciato (dataset: A). |\n| Costo | 1 | Ipotesi: costo alto per uno strumento temporaneo. |\n\nPro:\n- livello A possibile per la parte di pianificazione\n\nContro:\n- i 47 passi chiamano report e funzioni classici\n- la UI classica (selezione, WRITE) non è ABAP Cloud\n\n### Side-by-side su SAP BTP  (SIDE_BY_SIDE)\n\n_Non applicabile._ ZNOVA_USAGE_JOB: Non applicabile: lo strumento genera uso in SCMON/SUSG del sistema S4H e chiama oggetti ZNOVA* locali; un job su SAP BTP non potrebbe eseguirli.\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 1 | Non applicabile: spostare ZNOVA_USAGE_JOB su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H. |\n| Impegno | 1 | Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_USAGE_JOB senza requisito di business che lo giustifichi. |\n| Rischio | 2 | Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_USAGE_JOB. |\n| Impatto sul business | 2 | Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_USAGE_JOB. |\n| Dipendenze e prerequisiti | 1 | Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_USAGE_JOB. |\n| Sostenibilità negli upgrade | 2 | Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_USAGE_JOB. |\n| Costo | 1 | Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_USAGE_JOB. |\n\n### Ritorno allo standard  (STANDARD)\n\n_Non applicabile._ ZNOVA_USAGE_JOB: Nessuna funzione standard identificata (nessuna app o transazione SAP che esegua in sequenza 47 passi custom a scopo di generare uso).\n\n_Nessuna funzione standard identificata: non punteggiata._\n\n### Ritiro a fine pilota  (RETIRE)\n\nOpzione RETIRE_AT_END di D-NOVA-TOOLS: non punteggiata; da verificare nel programma di decommissioning se il team Nova decide così.\n\n_Senza punteggio: candidata alla verifica nel programma di decommissioning (uso verificato, quarantena, ripristino)._\n\nPro:\n- nessun codice da adeguare\n- riduce la superficie da mantenere\n\nContro:\n- richiede la verifica d'uso prima di togliere\n- il ripristino va previsto"
+        "text": "### Livello B: correggere la sintassi e tenere le API classiche  (ON_STACK, livello B)\n\nCorreggere r.221 e la dichiarazione di P_DAYS, tenere JOB_OPEN/JOB_CLOSE e i richiami dinamici; rileggere con l'ATC.\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 3 | Cosa dice SAP: classic API = B (guida DSAG, nota 3578329 non letta); l'ATC dà B (prio 3) su JOB_OPEN/JOB_CLOSE/SUBMIT; livello della classe da rileggere dopo la correzione. |\n| Impegno | 4 | Fatto: un solo statement in errore (r.221) e un parametro (r.65); ipotesi: impegno basso. |\n| Rischio | 4 | Ipotesi: modifica limitata a uno strumento di pilota; il conflitto ATC/repository su JOB_OPEN/JOB_CLOSE non cambia il comportamento a runtime. |\n| Impatto sul business | 5 | Fatto: nessun processo di business dipende dallo strumento. |\n| Dipendenze e prerequisiti | 3 | Fatto: dipende dalla decisione D-NOVA-TOOLS (resta o si ritira a fine pilota); lo scenario CLEAN richiede oggetti ZNOVA_CC_* che non esistono. |\n| Sostenibilità negli upgrade | 2 | Cosa dice SAP: JOB_OPEN/JOB_CLOSE sono C1 NOT_TO_BE_RELEASED con successore (API_STATE); ipotesi: restano a rischio negli upgrade. |\n| Costo | 4 | Ipotesi: costo basso. |\n\nPro:\n- intervento piccolo\n- lo strumento continua a fare il suo lavoro\n\nContro:\n- resta su API classiche con successore\n- il livello della classe resta da misurare\n\n### Livello A: application job (CL_APJ_RT_API) con passi statici  (ON_STACK, livello A)\n\nSostituire JOB_OPEN/JOB_CLOSE con CL_APJ_RT_API e i 47 richiami dinamici con chiamate statiche rilasciate. Non esaminato; in contrasto con lo scopo (eseguire oggetti classici ZNOVA*).\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 4 | Cosa dice SAP: CL_APJ_RT_API è A released nel dataset; ipotesi: i passi dinamici verso oggetti classici impediscono il livello A pieno. |\n| Impegno | 1 | Ipotesi: riscrittura di 285 righe di classe + due report; i 47 passi dipendono da oggetti non ABAP Cloud. |\n| Rischio | 3 | Ipotesi: lo strumento è usato solo per il pilota; rischio di perdere parità funzionale. |\n| Impatto sul business | 4 | Fatto: nessun impatto di business; ipotesi: il pilota si ferma durante la riscrittura. |\n| Dipendenze e prerequisiti | 2 | Fatto: richiede la decisione D-NOVA-TOOLS e (ipotesi) un package ABAP Cloud (D-ABAP-CLOUD-TARGET non elenca questa unità). |\n| Sostenibilità negli upgrade | 5 | Cosa dice SAP: CL_APJ_RT_API è il successore rilasciato (dataset: A). |\n| Costo | 1 | Ipotesi: costo alto per uno strumento temporaneo. |\n\nPro:\n- livello A possibile per la parte di pianificazione\n\nContro:\n- i 47 passi chiamano report e funzioni classici\n- la UI classica (selezione, WRITE) non è ABAP Cloud\n\n### Side-by-side su SAP BTP  (SIDE_BY_SIDE)\n\n_Non applicabile._ ZNOVA_USAGE_JOB: Non applicabile: lo strumento genera uso in SCMON/SUSG del sistema S4H e chiama oggetti ZNOVA* locali; un job su SAP BTP non potrebbe eseguirli.\n\n| Criterio (1-5, 5 = migliore) | Punteggio | Fonte o fatto |\n|---|---|---|\n| Livello Clean Core raggiunto | 1 | Non applicabile: spostare ZNOVA_USAGE_JOB su SAP BTP non alza nessun livello misurato dall'ATC sul codice del sistema S4H. |\n| Impegno | 1 | Non applicabile: ipotesi: servirebbe un nuovo sviluppo su SAP BTP per ZNOVA_USAGE_JOB senza requisito di business che lo giustifichi. |\n| Rischio | 2 | Non applicabile: ipotesi: nuova integrazione remota con il sistema S4H da mantenere per ZNOVA_USAGE_JOB. |\n| Impatto sul business | 2 | Non applicabile: ipotesi: nessun beneficio di business letto per ZNOVA_USAGE_JOB. |\n| Dipendenze e prerequisiti | 1 | Non applicabile: richiederebbe un account SAP BTP e un'integrazione non presenti nelle fonti di ZNOVA_USAGE_JOB. |\n| Sostenibilità negli upgrade | 2 | Non applicabile: ipotesi: il vantaggio sugli upgrade non è dimostrato per ZNOVA_USAGE_JOB. |\n| Costo | 1 | Non applicabile: ipotesi: costo di piattaforma e sviluppo senza ritorno per ZNOVA_USAGE_JOB. |\n\n### Ritorno allo standard  (STANDARD)\n\n_Non applicabile._ ZNOVA_USAGE_JOB: Nessuna funzione standard identificata (nessuna app o transazione SAP che esegua in sequenza 47 passi custom a scopo di generare uso).\n\n_Nessuna funzione standard identificata: non punteggiata._\n\n### Ritiro a fine pilota  (RETIRE)\n\nOpzione RETIRE_AT_END di D-NOVA-TOOLS: non punteggiata; da verificare nel programma di decommissioning se il team Nova decide così.\n\n_Senza punteggio: candidata alla verifica nel programma di decommissioning (uso verificato, quarantena, ripristino)._\n\nPro:\n- nessun codice da adeguare\n- riduce la superficie da mantenere\n\nContro:\n- richiede la verifica d'uso prima di togliere\n- il ripristino va previsto"
       },
       {
         "title": "Alternative scartate",
-        "text": "- **Back to standard (STANDARD_FIRST)**: ZNOVA_USAGE_JOB: Nessuna funzione SAP verificata esegue 47 passi su oggetti ZNOVA* per generare uso in SCMON/SUSG: «non verificato».\n- **Key User on-stack**: ZNOVA_USAGE_JOB: Non è un'estensione di campo, UI o form di un'app standard, ma logica di pianificazione e chiamata dinamica.\n- **Side-by-side BTP (ABAP environment, CAP, Kyma) / ibrido**: ZNOVA_USAGE_JOB: ZNOVA_USAGE_DRIVER esegue oggetti locali del sistema S4H e produce uso nel monitor locale; nessuna divisione di responsabilità fra parte transazionale e parte side-by-side.\n- **Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL)**: ZNOVA_USAGE_JOB: Possibile solo isolando JOB_OPEN/JOB_CLOSE in una classe A consumer + wrapper B; per questo touchpoint non verificato e superfluo se si resta a B.\n- **abap2UI5 per la schermata di selezione**: ZNOVA_USAGE_JOB è lanciato da una persona del team ma il lavoro vero è in background (job); una nuova UI non cambia il livello (lo misura l'ATC sul codice), e il framework è «installato, ramo e compatibilità con SAP_BASIS 816 non verificati».\n- **Ritiro (ANY_TO_REMOVED)**: ZNOVA_USAGE_JOB: Nessun segnale di non uso letto: l'assenza di chiamanti statici è normale per report lanciati a mano o da job; dati d'uso non disponibili. Non punteggiato."
+        "text": "- **Back to standard**: ZNOVA_USAGE_JOB: Nessuna funzione SAP verificata esegue 47 passi su oggetti ZNOVA* per generare uso in SCMON/SUSG: «non verificato».\n- **Key User on-stack**: ZNOVA_USAGE_JOB: Non è un'estensione di campo, UI o form di un'app standard, ma logica di pianificazione e chiamata dinamica.\n- **Side-by-side BTP (ABAP environment, CAP, Kyma) / ibrido**: ZNOVA_USAGE_JOB: ZNOVA_USAGE_DRIVER esegue oggetti locali del sistema S4H e produce uso nel monitor locale; nessuna divisione di responsabilità fra parte transazionale e parte side-by-side.\n- **Wrapper**: ZNOVA_USAGE_JOB: Possibile solo isolando JOB_OPEN/JOB_CLOSE in una classe A consumer + wrapper B; per questo touchpoint non verificato e superfluo se si resta a B.\n- **abap2UI5 per la schermata di selezione**: ZNOVA_USAGE_JOB è lanciato da una persona del team ma il lavoro vero è in background (job); una nuova UI non cambia il livello (lo misura l'ATC sul codice), e il framework è «installato, ramo e compatibilità con SAP_BASIS 816 non verificati».\n- **Ritiro**: ZNOVA_USAGE_JOB: Nessun segnale di non uso letto: l'assenza di chiamanti statici è normale per report lanciati a mano o da job; dati d'uso non disponibili. Non punteggiato."
       },
       {
         "title": "Decisione comune",
@@ -701,6 +705,198 @@
       {
         "title": "Dubbi",
         "text": "- Syntax error r.221 di ZCL_NOVA_USAGE_DRIVER: l'ATC non è conclusivo sull'oggetto; la causa (IS_STEP-OBJECT TYPE string) è un'ipotesi. — Correggere e rilanciare l'ATC (modifica a parte).\n- Conflitto B (ATC) / C (repository) su JOB_OPEN e JOB_CLOSE: non risolto. — Leggere il Cloudification Repository della release esatta e lo stato della nota 3627152 sul sistema.\n- SAPRead SYNTAX non eseguito su ZNOVA_USAGE_JOB; SLIN prio 1 r.65 (P_DAYS vs PRDDAYS): non provato se bloccante; tipo di PRDDAYS non letto. — Controllo di sintassi dell'oggetto e lettura di TBTCJOB-PRDDAYS.\n- ZNOVA_USAGE_DRIVER è A come misura ATC ma è un report classico (PARAMETERS e WRITE): language version non letta. — Leggere la language version in ADT.\n- Metodi di CL_APJ_RT_API e modalità per job periodici: non letti; nessun job template o catalogo letto. — Lettura della classe e di api.sap.com.\n- Quali parametri dei 47 passi producono scritture reali (per esempio ZNOVA_SD_BILLING_RUN senza dry run): non letto. — Lettura dei sorgenti dei programmi chiamati; fuori dal perimetro di questa unità.\n- Uso reale (SCMON/SUSG non attivi), owner, e se il package ZNOVA_TOOLS sia escluso dal potenziale (cleancore.excludedPackages): non letti. — Chiedere al Lead/architetto A-02.\n- Stato della nota 3627152 e testo delle note 3627152, 3578329, 3449860: non letti. — me.sap.com / SNOTE."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "B",
+    "summary": "Due correzioni piccole (r.221 della classe, P_DAYS del report) e la rilettura dell'ATC; JOB_OPEN, JOB_CLOSE e i richiami dinamici restano, al livello B.",
+    "package": {
+      "name": "ZNOVA_TOOLS (invariato)",
+      "languageVersion": "ABAP standard: il livello B on-stack non richiede ABAP for Cloud Development"
+    },
+    "ui": {
+      "today": "Schermate di selezione e liste WRITE.",
+      "technology": "NONE",
+      "why": "Al livello B le schermate di selezione e la WRITE restano ammesse; lo strumento serve solo al Basis e al team.",
+      "decision": "Fuori da D-CLASSIC-REPORT-UI finché lo strumento resta al livello B; il passaggio ad A sarebbe una decisione a parte."
+    },
+    "order": "Prima la correzione della classe (passo 1), poi il report (passo 2), poi l'ATC (passo 3); un solo trasporto nel package ZNOVA_TOOLS.",
+    "dependsOn": [
+      "D-NOVA-TOOLS"
+    ],
+    "prerequisites": [
+      "Decisione sugli strumenti della fase di prova (D-NOVA-TOOLS): fuori dalle wave finché dura la fase di prova"
+    ],
+    "steps": [
+      {
+        "title": "Correggere l'errore di sintassi della SUBMIT dinamica nella classe del driver",
+        "objects": [
+          "CLAS ZCL_NOVA_USAGE_DRIVER"
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "block": "ZCL_NOVA_USAGE_DRIVER->RUN_PROGRAM",
+            "lines": "214-222"
+          }
+        ],
+        "technique": "Campo di tipo carattere al posto della stringa per il nome del programma di SUBMIT",
+        "change": "IS_STEP-OBJECT è TYPE string (r.13): la SUBMIT con il nome tra parentesi vuole un campo C, N, D o T. Si copia il nome in una variabile locale TYPE progname e si lancia SUBMIT (lv_program). Il tipo progname è un'ipotesi dell'analisi, da confermare con il controllo di sintassi.",
+        "before": {
+          "object": "CLAS ZCL_NOVA_USAGE_DRIVER",
+          "include": "principale",
+          "lines": "214-222",
+          "code": "\n  METHOD run_program.\n    DATA lt_selection TYPE STANDARD TABLE OF rsparams WITH EMPTY KEY.\n\n    lt_selection = VALUE #( FOR p IN is_step-params\n                            ( selname = p-name kind = 'P' sign = 'I' option = 'EQ' low = p-value ) ).\n    TRY.\n        SUBMIT (is_step-object) WITH SELECTION-TABLE lt_selection\n               EXPORTING LIST TO MEMORY AND RETURN."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_USAGE_DRIVER",
+          "code": "    DATA lt_selection TYPE STANDARD TABLE OF rsparams WITH EMPTY KEY.\n    DATA lv_program   TYPE progname.\n\n    lt_selection = VALUE #( FOR p IN is_step-params\n                            ( selname = p-name kind = 'P' sign = 'I' option = 'EQ' low = p-value ) ).\n    lv_program = is_step-object.\n    TRY.\n        SUBMIT (lv_program) WITH SELECTION-TABLE lt_selection\n               EXPORTING LIST TO MEMORY AND RETURN."
+        },
+        "fieldMap": [
+          {
+            "from": "ZCL_NOVA_USAGE_DRIVER=>TY_STEP-OBJECT",
+            "to": "LV_PROGRAM (PROGNAME)",
+            "type": "STRING → CHAR 40",
+            "note": "i nomi dei programmi dei passi sono più corti di 40 caratteri; un nome più lungo verrebbe troncato (ipotesi: da controllare sui passi di PLAN)"
+          }
+        ],
+        "authorization": "Nessun AUTHORITY-CHECK nel codice di oggi; lo strumento lancia programmi con l'utente del job. Invariato.",
+        "performance": "Invariata: un SUBMIT per passo.",
+        "ui": "Nessuna interfaccia nel metodo.",
+        "callers": [
+          {
+            "caller": "PROG ZNOVA_USAGE_DRIVER",
+            "where": "chiamata a RUN su ZCL_NOVA_USAGE_DRIVER",
+            "change": "nessuna: la firma di RUN non cambia"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "sintassi della classe dopo la correzione",
+            "input": "controllo di sintassi di ZCL_NOVA_USAGE_DRIVER su S4H",
+            "expected": "nessun errore alla riga 221 e il controllo ATC analizza la classe",
+            "compare": "confronto con il file di sintassi di oggi, che dà errore a riga 221 colonna 24"
+          },
+          {
+            "case": "esecuzione in prova a vuoto",
+            "input": "ZNOVA_USAGE_DRIVER con P_SCEN SD e P_DRYRUN attivo su S4H",
+            "expected": "stessi passi e stessi esiti di prima per i passi di programma",
+            "compare": "tabella dei risultati di RUN prima e dopo la correzione, riga per riga"
+          }
+        ],
+        "check": "Controllo di sintassi senza errori su ZCL_NOVA_USAGE_DRIVER; ATC con Z_CLEAN_CORE che analizza la classe.",
+        "effortPd": [
+          0.25,
+          0.5
+        ],
+        "effortWhy": "una sola SUBMIT di due righe in una classe di 285 righe, con un controllo di sintassi e una prova a vuoto",
+        "risks": [
+          "progname non è il tipo giusto o un nome di passo supera 40 caratteri"
+        ],
+        "n": 1
+      },
+      {
+        "title": "Allineare il parametro dei giorni di ripetizione al tipo di JOB_CLOSE",
+        "objects": [
+          "PROG ZNOVA_USAGE_JOB"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_USAGE_JOB",
+            "block": "PARAMETERS e FORM SCHEDULE",
+            "lines": "10-17, 65-72"
+          }
+        ],
+        "technique": "Dichiarazione del parametro con il tipo del campo PRDDAYS della funzione",
+        "change": "P_DAYS è TYPE i (r.14) mentre PRDDAYS di JOB_CLOSE ha un altro tipo: il controllo SLIN dà priorità 1 alla r.65. Si dichiara P_DAYS con il tipo del componente TBTCJOB-PRDDAYS (tipo da leggere in ADT: ipotesi NUMC 3).",
+        "before": {
+          "object": "PROG ZNOVA_USAGE_JOB",
+          "include": "principale",
+          "lines": "10-17",
+          "code": "PARAMETERS: p_sd    AS CHECKBOX DEFAULT 'X',\n            p_mm    AS CHECKBOX DEFAULT 'X',\n            p_fi    AS CHECKBOX DEFAULT 'X',\n            p_clean AS CHECKBOX DEFAULT 'X',\n            p_days  TYPE i DEFAULT 1,\n            p_vkorg TYPE c LENGTH 4 DEFAULT '1010',\n            p_werks TYPE c LENGTH 4 DEFAULT '1010',\n            p_bukrs TYPE c LENGTH 4 DEFAULT '1010'."
+        },
+        "after": {
+          "object": "PROG ZNOVA_USAGE_JOB",
+          "code": "PARAMETERS: p_sd    AS CHECKBOX DEFAULT 'X',\n            p_mm    AS CHECKBOX DEFAULT 'X',\n            p_fi    AS CHECKBOX DEFAULT 'X',\n            p_clean AS CHECKBOX DEFAULT 'X',\n            p_days  TYPE tbtcjob-prddays DEFAULT 1,\n            p_vkorg TYPE c LENGTH 4 DEFAULT '1010',\n            p_werks TYPE c LENGTH 4 DEFAULT '1010',\n            p_bukrs TYPE c LENGTH 4 DEFAULT '1010'."
+        },
+        "fieldMap": [
+          {
+            "from": "ZNOVA_USAGE_JOB-P_DAYS",
+            "to": "JOB_CLOSE-PRDDAYS",
+            "type": "INT4 → tipo di TBTCJOB-PRDDAYS (ipotesi NUMC 3)",
+            "note": "valore predefinito 1 invariato; la WRITE della r.76 stampa il nuovo tipo senza cambiamenti"
+          }
+        ],
+        "authorization": "Nessun AUTHORITY-CHECK; la pianificazione dei job richiede l'autorizzazione S_BTCH_JOB dell'utente (non letta nel codice).",
+        "performance": "Invariata.",
+        "ui": "La schermata di selezione resta: il livello B ammette PARAMETERS e WRITE.",
+        "callers": [],
+        "testCases": [
+          {
+            "case": "pianificazione di un job al giorno",
+            "input": "ZNOVA_USAGE_JOB con P_SD attivo, P_DAYS 1 su S4H",
+            "expected": "job NOVA_USAGE_SD pianificato ogni giorno, messaggio scheduled, every 1 day(s)",
+            "compare": "SM37 prima e dopo: stesso nome, stesso periodo, stesso programma"
+          }
+        ],
+        "check": "SLIN senza il messaggio di priorità 1 alla r.65; ATC su ZNOVA_USAGE_JOB con i soli rilievi B di JOB_OPEN, JOB_CLOSE e SUBMIT.",
+        "effortPd": [
+          0.25,
+          0.5
+        ],
+        "effortWhy": "una dichiarazione di parametro, un controllo SLIN e una pianificazione di prova in un report di 78 righe",
+        "risks": [
+          "il tipo di PRDDAYS letto in ADT è diverso dall'ipotesi: si usa quello letto"
+        ],
+        "n": 2
+      },
+      {
+        "title": "Rilanciare l'ATC sui tre oggetti e misurare il vero livello della classe",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_USAGE_JOB",
+          "PROG ZNOVA_USAGE_DRIVER",
+          "CLAS ZCL_NOVA_USAGE_DRIVER"
+        ],
+        "change": "Dopo i due passi di codice si rilancia l'ATC con Z_CLEAN_CORE su report, driver e classe. La classe oggi è Unknown perché l'errore di sintassi blocca i controlli: i richiami dinamici (SUBMIT, CALL FUNCTION, CREATE OBJECT TYPE, CALL METHOD) non sono mai stati analizzati. I nuovi rilievi si aggiungono alla scheda e il livello B si conferma o si corregge; il passaggio ad A (CL_APJ_RT_API e passi statici) resta fuori.",
+        "effortPd": [
+          0.5,
+          1.5
+        ],
+        "effortWhy": "rilettura dei rilievi su una classe di 285 righe mai analizzata dall'ATC; l'alto copre rilievi nuovi da classificare",
+        "risks": [
+          "l'ATC trova rilievi di livello C o D sui richiami dinamici e il livello B non regge"
+        ],
+        "n": 3
+      }
+    ],
+    "tests": [
+      "Controllo di sintassi di ZCL_NOVA_USAGE_DRIVER",
+      "Pianificazione di prova di NOVA_USAGE_SD e prova a vuoto del driver"
+    ],
+    "acceptance": [
+      "Nessun errore di sintassi nel driver",
+      "SLIN senza messaggi di priorità 1",
+      "ATC con Z_CLEAN_CORE su tutti e tre gli oggetti con livello B misurato"
+    ],
+    "effortLowPd": 1.0,
+    "effortHighPd": 2.5,
+    "risks": [
+      {
+        "what": "La classe nasconde rilievi che oggi l'ATC non vede per l'errore di sintassi",
+        "mitigation": "Il passo 3 li fa emergere prima di dichiarare il livello; l'intervallo del passo ha un alto per questo"
+      }
+    ],
+    "openPoints": [
+      "Tipo di PRDDAYS di JOB_CLOSE: non letto, ipotesi NUMC 3.",
+      "Tipo giusto per il nome del programma della SUBMIT (progname): da confermare con il controllo di sintassi.",
+      "Successore A di JOB_OPEN e JOB_CLOSE (CL_APJ_RT_API): metodi non letti; passaggio ad A non stimato."
+    ],
+    "sources": [
+      {
+        "kind": "GUIDE",
+        "ref": "Cloudification Repository e stati di rilascio letti sul sistema S4H, 12/12/2026"
       }
     ]
   }

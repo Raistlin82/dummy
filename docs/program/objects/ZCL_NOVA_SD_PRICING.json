@@ -1,8 +1,12 @@
 {
   "unit": "ZCL_NOVA_SD_PRICING",
+  "effortLowPd": 1,
+  "effortHighPd": 2,
+  "confidence": "media",
+  "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 0.25–0.5, passo 3 0.25–0.5. 2 passi di codice e 1 organizzativi; confidenza media.",
   "title": "Condizioni di prezzo e valore netto di un ordine",
   "functional": "Calcola le condizioni di prezzo di un ordine di vendita (tipo di condizione e importo per posizione, solo condizioni attive) e il valore netto come somma degli importi. È la classe «viva» del pricing del package: secondo l'estimate sostituisce dal 2017 ZCL_NOVA_OB_OLD_PRICING (package ZNOVA_OBSOLETE, nessun chiamante statico); la dichiarazione è nel sorgente di quella classe, che questo dossier non ha riletto.\n\nChi la usa: nessun chiamante statico (where-used); chi la chiama dinamicamente non è verificato. Quando: non letto (nessun dato d'uso: SCMON/SUSG non attivi). Impatti: l'interfaccia ZIF_NOVA_SD_PRICING (get_conditions, get_net_value) è l'unico punto di contatto; i tipi ty_condition usano gli elementi di dati KPOSN, KSCHA, KWERT, VBELN_VA, il cui stato di rilascio non è stato letto.",
-  "technical": "Oggetti: CLAS ZCL_NOVA_SD_PRICING, INTF ZIF_NOVA_SD_PRICING. Letta: VBAK (testata) e KONV (condizioni) con JOIN su KNUMV, filtro KINAK = spazio, campi KPOSN, KSCHL, KWERT. Nessuna scrittura. ZIF_NOVA_SD_PRICING (stesso package). Nessuna dipendenza verso ZNOVA. Nessun chiamante statico (whereused.md). L'interfaccia è referenziata solo dalla classe.",
+  "technical": "Oggetti: CLAS ZCL_NOVA_SD_PRICING, INTF ZIF_NOVA_SD_PRICING. Letta: VBAK (testata) e KONV (condizioni) con JOIN su KNUMV, filtro KINAK = spazio, campi KPOSN, KSCHL, KWERT. Nessuna scrittura. ZIF_NOVA_SD_PRICING (stesso package). Nessuna dipendenza verso ZNOVA. Nessun chiamante statico (where-used statico). L'interfaccia è referenziata solo dalla classe.",
   "asIs": {
     "why": "La classe legge due tabelle standard non rilasciate (VBAK e KONV) con una JOIN; per l'ATC è livello C.",
     "findings": [
@@ -29,7 +33,7 @@
       "scores": {
         "CLEAN_CORE": {
           "score": 5,
-          "source": "le viste PricingElement e I_SalesDocument hanno C1=RELEASED (release-states.md; DDLS con contratto PUBLIC_LOCAL_API)"
+          "source": "le viste PricingElement e I_SalesDocument hanno C1=RELEASED (stato di rilascio letto sul sistema; DDLS con contratto PUBLIC_LOCAL_API)"
         },
         "EFFORT": {
           "score": 4,
@@ -45,7 +49,7 @@
         },
         "DEPENDENCIES": {
           "score": 3,
-          "source": "D-ABAP-CLOUD-TARGET (decisions.json, OPEN): package di destinazione e language version non ancora scelti"
+          "source": "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti"
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -55,7 +59,17 @@
           "score": 4,
           "source": "ipotesi: impegno basso, un solo passo di codice"
         }
-      }
+      },
+      "pros": [
+        "Le viste PricingElement e I_SalesDocument hanno C1=RELEASED (stato di rilascio letto sul sistema; DDLS con contratto PUBLIC_LOCAL_API)",
+        "Successori rilasciati con contratto pubblico (DDLS letti)"
+      ],
+      "cons": [
+        "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti",
+        "Estimate: rischio basso; semantica KINAK e condizioni di testata sono ipotesi da provare con un test"
+      ],
+      "effort": "Classe di 26 righe, due metodi, nessun quick fix ATC: sostituzione manuale (estimate: impegno basso)",
+      "risk": "Estimate: rischio basso; semantica KINAK e condizioni di testata sono ipotesi da provare con un test"
     },
     {
       "kind": "SIDE_BY_SIDE",
@@ -92,7 +106,8 @@
           "score": 1,
           "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
         }
-      }
+      },
+      "why": "Per ZCL_NOVA_SD_PRICING (legge VBAK, KONV): non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack)."
     },
     {
       "kind": "STANDARD",
@@ -115,7 +130,7 @@
     {
       "type": "NOTE",
       "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
-      "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+      "says": "Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
       "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza."
     },
     {
@@ -143,7 +158,7 @@
       "why": "Spiega perché la lettura di KONV è C e perché il successore non è la stessa tabella."
     }
   ],
-  "reasoning": "Fatti: la classe legge VBAK e KONV con una JOIN; API_STATE dà entrambe NOT_RELEASED, con successori CDS; l'ATC classifica i due accessi C (priorità 2) e non offre quick fix. Il livello di partenza dell'unità è C (l'interfaccia ZIF_NOVA_SD_PRICING non ha finding, A).\n\nDalle fonti: le viste I_SalesDocItemPricingElement e I_SalesDocumentPricingElement (DDLS letti, release-states.md) espongono ConditionType, ConditionAmount, ConditionInactiveReason e la chiave SalesDocument. Il successore che API_STATE indica per KONV (I_SLSPRCGCONDITIONRECORD) è un condition record, quindi non va usato.\n\nConclusione: A raggiungibile sullo stack con sole letture da viste rilasciate; nessuna estensione su BTP. «to_confirm» perché la semantica di ConditionInactiveReason rispetto a KINAK e la copertura delle condizioni di testata sono ipotesi non verificate sul sistema. Strada ON_STACK_LEVEL_A come da DECISION_MATRIX (estimate): la classe va adeguata, non ritirata.",
+  "reasoning": "Fatti: la classe legge VBAK e KONV con una JOIN; API_STATE dà entrambe NOT_RELEASED, con successori CDS; l'ATC classifica i due accessi C (priorità 2) e non offre quick fix. Il livello di partenza dell'unità è C (l'interfaccia ZIF_NOVA_SD_PRICING non ha finding, A).\n\nDalle fonti: le viste I_SalesDocItemPricingElement e I_SalesDocumentPricingElement (DDLS letti, stato di rilascio sul sistema) espongono ConditionType, ConditionAmount, ConditionInactiveReason e la chiave SalesDocument. Il successore che API_STATE indica per KONV (I_SLSPRCGCONDITIONRECORD) è un condition record, quindi non va usato.\n\nConclusione: A raggiungibile sullo stack con sole letture da viste rilasciate; nessuna estensione su BTP. «to_confirm» perché la semantica di ConditionInactiveReason rispetto a KINAK e la copertura delle condizioni di testata sono ipotesi non verificate sul sistema. Strada adeguamento on-stack a livello A come da DECISION_MATRIX (estimate): la classe va adeguata, non ritirata.",
   "unverified": [
     "Semantica di ConditionInactiveReason rispetto a KINAK e copertura delle condizioni di testata (KPOSN 000000) con la vista di testata",
     "Stato di rilascio degli elementi di dati KPOSN, KSCHA, KWERT, VBELN_VA usati nei tipi pubblici",
@@ -161,7 +176,7 @@
   ],
   "solution": {
     "code": {
-      "text": "- CLAS ZCL_NOVA_SD_PRICING (26 righe lette): implementa ZIF_NOVA_SD_PRICING con due metodi.\n- INTF ZIF_NOVA_SD_PRICING (17 righe lette): tipi ty_condition (KPOSN, KSCHL, KWERT) e ty_conditions, metodi get_conditions e get_net_value.\n- Tabelle SAP: Letta: VBAK (testata) e KONV (condizioni) con JOIN su KNUMV, filtro KINAK = spazio, campi KPOSN, KSCHL, KWERT. Nessuna scrittura.\n- Chiamate: Nessuna chiamata a funzioni o classi SAP; get_net_value richiama get_conditions e somma KWERT su tutte le righe (senza distinguere tipo di condizione né valuta: comportamento da conservare).\n- Dipendenze: ZIF_NOVA_SD_PRICING (stesso package). Nessuna dipendenza verso ZNOVA.\n- Chiamanti: Nessun chiamante statico (whereused.md). L'interfaccia è referenziata solo dalla classe.",
+      "text": "- CLAS ZCL_NOVA_SD_PRICING (26 righe lette): implementa ZIF_NOVA_SD_PRICING con due metodi.\n- INTF ZIF_NOVA_SD_PRICING (17 righe lette): tipi ty_condition (KPOSN, KSCHL, KWERT) e ty_conditions, metodi get_conditions e get_net_value.\n- Tabelle SAP: Letta: VBAK (testata) e KONV (condizioni) con JOIN su KNUMV, filtro KINAK = spazio, campi KPOSN, KSCHL, KWERT. Nessuna scrittura.\n- Chiamate: Nessuna chiamata a funzioni o classi SAP; get_net_value richiama get_conditions e somma KWERT su tutte le righe (senza distinguere tipo di condizione né valuta: comportamento da conservare).\n- Dipendenze: ZIF_NOVA_SD_PRICING (stesso package). Nessuna dipendenza verso ZNOVA.\n- Chiamanti: Nessun chiamante statico (where-used statico). L'interfaccia è referenziata solo dalla classe.",
       "lines": 43,
       "callers": []
     },
@@ -268,7 +283,7 @@
         "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
         "releaseState": "",
         "successor": "",
-        "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+        "says": "Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
         "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.",
         "date": "2026-12-12"
       },
@@ -317,7 +332,7 @@
         "scores": {
           "CLEAN_CORE": {
             "score": 5,
-            "source": "le viste PricingElement e I_SalesDocument hanno C1=RELEASED (release-states.md; DDLS con contratto PUBLIC_LOCAL_API)"
+            "source": "le viste PricingElement e I_SalesDocument hanno C1=RELEASED (stato di rilascio letto sul sistema; DDLS con contratto PUBLIC_LOCAL_API)"
           },
           "EFFORT": {
             "score": 4,
@@ -333,7 +348,7 @@
           },
           "DEPENDENCIES": {
             "score": 3,
-            "source": "D-ABAP-CLOUD-TARGET (decisions.json, OPEN): package di destinazione e language version non ancora scelti"
+            "source": "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti"
           },
           "SUSTAINABILITY": {
             "score": 5,
@@ -385,11 +400,11 @@
     ],
     "discarded": [
       {
-        "option": "Ritorno allo standard (STANDARD_FIRST)",
+        "option": "Ritorno allo standard",
         "why": "Nessuna funzione standard SAP verificata che copra il calcolo delle condizioni d'ordine: il ricercatore non ha confermato nessuna app per il calcolo del prezzo d'ordine (ZCL_NOVA_SD_PRICING) (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZCL_NOVA_SD_PRICING va al decommissioning."
       },
       {
-        "option": "Key User extensibility (KEY_USER_LEVEL_A)",
+        "option": "Key User extensibility",
         "why": "Non applicabile a ZCL_NOVA_SD_PRICING: non è un'estensione di campo, UI o form di un'app standard ma logica dati; nessun punto di estensione Key User letto."
       },
       {
@@ -397,16 +412,16 @@
         "why": "Nessuna divisione di responsabilità fra una parte transazionale sullo stack e una side-by-side: ZCL_NOVA_SD_PRICING è una sola logica sui dati locali (VBAK e KONV)."
       },
       {
-        "option": "Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL)",
+        "option": "Wrapper",
         "why": "Non serve: per VBAK e KONV esiste un successore rilasciato (I_SalesDocItemPricingElement e I_SalesDocumentPricingElement), quindi nessun wrapper intorno a un'API non rilasciata."
       },
       {
-        "option": "Livello B (B_KEEP_PRIVATE)",
+        "option": "Livello B",
         "why": "Non raggiungibile con la lettura diretta di VBAK e KONV: l'ATC la classifica C (priorità 2) e non esiste un'API classica che la sostituisca; B non è un ripiego per questa unità, e A è raggiungibile con I_SalesDocItemPricingElement e I_SalesDocumentPricingElement."
       },
       {
-        "option": "Ritiro (ANY_TO_REMOVED)",
-        "why": "Nessun segnale di non uso letto per ZCL_NOVA_SD_PRICING: l'assenza di chiamanti statici è normale per questo perimetro (il driver del pilota esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (usage.md). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio."
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZCL_NOVA_SD_PRICING: l'assenza di chiamanti statici è normale per questo perimetro (il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (rilievo d'uso del 3/12/2026). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio."
       }
     ],
     "decision": "D-ABAP-CLOUD-TARGET: l'unità entra in wave dopo la scelta del package ABAP Cloud di destinazione e della language version; nessun'altra decisione comune.",
@@ -469,5 +484,244 @@
         "how": "Confronto con il Cloudification Repository della release S4CORE 109 / SAP_BASIS 816 e stato della nota 3627152 con SNOTE"
       }
     ]
+  },
+  "implementation": {
+    "target": "A",
+    "package": "da decidere in D-ABAP-CLOUD-TARGET (package nuovo con ABAP for Cloud Development)",
+    "ui": {
+      "today": "nessuna interfaccia utente (oggetto richiamato da codice)",
+      "technology": "NONE",
+      "why": "l'oggetto non ha ALV, dynpro né WRITE: nessuna interfaccia da sostituire",
+      "decision": "nessuna"
+    },
+    "order": "Dopo D-ABAP-CLOUD-TARGET. Prima si cambia la classe (passo 1) e l'interfaccia (passo 2) nel package classico, con i test; poi un solo trasporto verso il package cloud (passo 3). Può viaggiare nella stessa wave di ZNOVA_SD_RFC, che legge le stesse viste.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Package ABAP Cloud di destinazione approvato (D-ABAP-CLOUD-TARGET)",
+      "Lettura in ADT dei sorgenti di I_SalesDocItemPricingElement e I_SalesDocumentPricingElement per confermare ConditionInactiveReason e i tipi degli elementi",
+      "Un ordine di vendita reale di S4H con condizioni di testata e di posizione, almeno una inattiva, per il confronto"
+    ],
+    "summary": "Il JOIN VBAK–KONV diventa due SELECT sulle viste PricingElement rilasciate (posizioni e testata); i tipi pubblici di ZIF_NOVA_SD_PRICING passano a elementi di viste rilasciate; la classe si trasferisce nel package cloud. Le firme dei metodi restano come sono.",
+    "steps": [
+      {
+        "n": 1,
+        "title": "get_conditions: due SELECT sulle viste PricingElement al posto del JOIN VBAK–KONV",
+        "objects": [
+          "CLAS ZCL_NOVA_SD_PRICING"
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_SD_PRICING",
+            "include": "zcl_nova_sd_pricing.clas.abap",
+            "block": "ZIF_NOVA_SD_PRICING~GET_CONDITIONS",
+            "lines": "11-16"
+          }
+        ],
+        "technique": "SELECT sulle viste rilasciate; il passaggio per KNUMV sparisce",
+        "change": "Il JOIN su KNUMV tra VBAK e KONV diventa una SELECT su I_SalesDocItemPricingElement (condizioni di posizione) più una su I_SalesDocumentPricingElement (condizioni di testata, che KONV teneva con KPOSN 000000); il filtro KINAK = spazio diventa ConditionInactiveReason = spazio.",
+        "before": {
+          "object": "CLAS ZCL_NOVA_SD_PRICING",
+          "include": "zcl_nova_sd_pricing.clas.abap",
+          "lines": "11-16",
+          "code": "    SELECT c~kposn, c~kschl, c~kwert\r\n      FROM vbak AS h\r\n      INNER JOIN konv AS c ON c~knumv = h~knumv\r\n      WHERE h~vbeln = @iv_vbeln\r\n        AND c~kinak = @space\r\n      INTO CORRESPONDING FIELDS OF TABLE @rt_conditions.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_PRICING",
+          "code": "SELECT SalesDocumentItem AS kposn, ConditionType AS kschl, ConditionAmount AS kwert\n  FROM I_SalesDocItemPricingElement\n  WHERE SalesDocument = @iv_vbeln\n    AND ConditionInactiveReason = @space\n  INTO CORRESPONDING FIELDS OF TABLE @rt_conditions.\n\n\" conditions of the header: KONV kept them with item 000000, the header view has no item key\nSELECT '000000' AS kposn, ConditionType AS kschl, ConditionAmount AS kwert\n  FROM I_SalesDocumentPricingElement\n  WHERE SalesDocument = @iv_vbeln\n    AND ConditionInactiveReason = @space\n  APPENDING CORRESPONDING FIELDS OF TABLE @rt_conditions."
+        },
+        "fieldMap": [
+          {
+            "from": "VBAK-VBELN",
+            "to": "I_SalesDocItemPricingElement.SalesDocument / I_SalesDocumentPricingElement.SalesDocument",
+            "type": "CHAR 10 = CHAR 10 (tipo VBELN_VA; da confermare in ADT)"
+          },
+          {
+            "from": "VBAK-KNUMV",
+            "to": "non serve: le viste legano il documento di condizione da sole",
+            "type": "CHAR 10, nessuna conversione"
+          },
+          {
+            "from": "KONV-KPOSN",
+            "to": "I_SalesDocItemPricingElement.SalesDocumentItem (posizioni); costante 000000 per la vista di testata",
+            "type": "NUMC 6 = NUMC 6 (cast su posnr_va nel sorgente della vista)"
+          },
+          {
+            "from": "KONV-KSCHL",
+            "to": "I_SalesDocItemPricingElement.ConditionType / I_SalesDocumentPricingElement.ConditionType",
+            "type": "CHAR 4 = CHAR 4 (da confermare)"
+          },
+          {
+            "from": "KONV-KWERT",
+            "to": "I_SalesDocItemPricingElement.ConditionAmount / I_SalesDocumentPricingElement.ConditionAmount",
+            "type": "CURR 15,2 = CURR 15,2; valuta in TransactionCurrency (la classe oggi non la restituisce)"
+          },
+          {
+            "from": "KONV-KINAK",
+            "to": "ConditionInactiveReason (iniziale = condizione attiva)",
+            "type": "CHAR 1 = CHAR 1; semantica da provare con il test"
+          }
+        ],
+        "authorization": "Le due viste hanno authorizationCheck #CHECK (DDLS letti): chi chiama senza diritti sui documenti di vendita riceve meno righe, mentre KONV oggi si legge senza controlli. Il controllo di accesso (DCL) delle viste non è stato letto: da leggere in ADT e da assegnare ai ruoli degli utenti che chiamano la classe.",
+        "performance": "Due SELECT per chiave del documento al posto di un JOIN; le viste sono transazionali di categoria XL e fanno un inner join interno con I_SalesDocumentBasic (DDLS letto). Misurare su un ordine con molte posizioni.",
+        "ui": "nessuna",
+        "callers": [
+          {
+            "where": "nessun chiamante statico (where-used); chiamanti dinamici non verificati (SCMON/SUSG non attivi)",
+            "change": "interfaccia invariata: nessuna modifica nei chiamanti"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "ordine con condizioni di posizione, di testata e una inattiva",
+            "input": "Un ordine reale di S4H con una condizione di testata, condizioni su due posizioni e una condizione con KINAK valorizzato",
+            "expected": "Le stesse righe kposn/kschl/kwert del metodo vecchio, senza quella inattiva, testata compresa con kposn 000000",
+            "compare": "Eseguire la copia della classe vecchia e quella nuova sullo stesso ordine e confrontare le tabelle riga per riga dopo SORT"
+          },
+          {
+            "case": "test unitario con doppi delle viste",
+            "input": "CL_CDS_TEST_ENVIRONMENT con doppi di I_SalesDocItemPricingElement e I_SalesDocumentPricingElement: due righe di posizione, una di testata, una inattiva",
+            "expected": "get_conditions restituisce tre righe e get_net_value la somma dei tre ConditionAmount attivi",
+            "compare": "Valori attesi calcolati a mano nel test, confrontati con asserzioni cl_abap_unit_assert"
+          },
+          {
+            "case": "ordine inesistente",
+            "input": "iv_vbeln = 0000000000",
+            "expected": "Tabella vuota e get_net_value uguale a zero",
+            "compare": "Stesso input sul metodo vecchio: risultato identico"
+          }
+        ],
+        "check": "Il confronto vecchio/nuovo è identico sull'ordine reale e i test unitari sono verdi",
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "un metodo di 6 righe con due SELECT, la mappa di 6 campi, tre test (due unitari con doppi e un confronto su un ordine reale) e la lettura delle viste in ADT",
+        "risks": [
+          "ConditionInactiveReason iniziale potrebbe non coincidere con KINAK = spazio per tutti i tipi di condizione",
+          "La vista di testata non ha chiave di posizione: se un ordine ha condizioni di testata duplicate la somma di get_net_value cambia"
+        ]
+      },
+      {
+        "n": 2,
+        "title": "ZIF_NOVA_SD_PRICING: tipi di ty_condition e dei parametri da elementi di viste rilasciate",
+        "objects": [
+          "INTF ZIF_NOVA_SD_PRICING"
+        ],
+        "places": [
+          {
+            "object": "INTF ZIF_NOVA_SD_PRICING",
+            "include": "zif_nova_sd_pricing.intf.abap",
+            "block": "ty_condition, get_conditions, get_net_value",
+            "lines": "3-16"
+          }
+        ],
+        "technique": "tipi tramite elementi di viste CDS rilasciate",
+        "change": "kposn, kschl, kwert e vbeln_va passano a elementi delle viste PricingElement e di I_SalesDocument, perché lo stato di rilascio degli elementi di dati KPOSN, KSCHA, KWERT, VBELN_VA non è stato letto. Se in ADT risultano rilasciati, il passo non serve.",
+        "before": {
+          "object": "INTF ZIF_NOVA_SD_PRICING",
+          "include": "zif_nova_sd_pricing.intf.abap",
+          "lines": "3-16",
+          "code": "    BEGIN OF ty_condition,\r\n      kposn TYPE kposn,\r\n      kschl TYPE kscha,\r\n      kwert TYPE kwert,\r\n    END OF ty_condition,\r\n    ty_conditions TYPE STANDARD TABLE OF ty_condition WITH EMPTY KEY.\r\n\r\n  METHODS get_conditions\r\n    IMPORTING iv_vbeln             TYPE vbeln_va\r\n    RETURNING VALUE(rt_conditions) TYPE ty_conditions.\r\n\r\n  METHODS get_net_value\r\n    IMPORTING iv_vbeln        TYPE vbeln_va\r\n    RETURNING VALUE(rv_value) TYPE kwert.\r"
+        },
+        "after": {
+          "object": "INTF ZIF_NOVA_SD_PRICING",
+          "code": "TYPES:\n  BEGIN OF ty_condition,\n    kposn TYPE i_salesdocitempricingelement-salesdocumentitem,\n    kschl TYPE i_salesdocitempricingelement-conditiontype,\n    kwert TYPE i_salesdocitempricingelement-conditionamount,\n  END OF ty_condition,\n  ty_conditions TYPE STANDARD TABLE OF ty_condition WITH EMPTY KEY.\n\nMETHODS get_conditions\n  IMPORTING iv_vbeln             TYPE i_salesdocument-salesdocument\n  RETURNING VALUE(rt_conditions) TYPE ty_conditions.\n\nMETHODS get_net_value\n  IMPORTING iv_vbeln        TYPE i_salesdocument-salesdocument\n  RETURNING VALUE(rv_value) TYPE i_salesdocitempricingelement-conditionamount."
+        },
+        "fieldMap": [
+          {
+            "from": "KPOSN (elemento di dati di ty_condition-kposn)",
+            "to": "I_SalesDocItemPricingElement.SalesDocumentItem",
+            "type": "NUMC 6 = NUMC 6"
+          },
+          {
+            "from": "KSCHA (elemento di dati di ty_condition-kschl)",
+            "to": "I_SalesDocItemPricingElement.ConditionType",
+            "type": "CHAR 4 = CHAR 4"
+          },
+          {
+            "from": "KWERT (elemento di dati di ty_condition-kwert e del ritorno di get_net_value)",
+            "to": "I_SalesDocItemPricingElement.ConditionAmount",
+            "type": "CURR 15,2 = CURR 15,2; senza il campo valuta"
+          },
+          {
+            "from": "VBELN_VA (iv_vbeln)",
+            "to": "I_SalesDocument.SalesDocument",
+            "type": "CHAR 10 = CHAR 10"
+          }
+        ],
+        "authorization": "Nessun accesso a dati: solo tipi.",
+        "performance": "Nessun effetto.",
+        "ui": "nessuna",
+        "callers": [
+          {
+            "where": "ZCL_NOVA_SD_PRICING (implementa l'interfaccia, passo 1)",
+            "change": "nessuna modifica oltre il passo 1: i nomi dei componenti non cambiano"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "compilazione dei chiamanti dell'interfaccia",
+            "input": "Attivazione di ZIF_NOVA_SD_PRICING e ZCL_NOVA_SD_PRICING nel package cloud",
+            "expected": "Nessun errore di sintassi in ABAP for Cloud Development",
+            "compare": "Prima dell'attivazione: controllo di sintassi in ADT sui due oggetti; dopo: ATC senza rilievi sulla classe e sull'interfaccia"
+          }
+        ],
+        "check": "Attivazione e ATC senza rilievi sulle due unità di codice",
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "interfaccia di 14 righe con quattro tipi da cambiare, nessuna logica; il tempo va nella verifica di sintassi e nell'eventuale lettura dello stato di rilascio degli elementi di dati",
+        "risks": [
+          "Cambiare la firma di un'interfaccia con chiamanti dinamici non visibili: i tipi sottostanti restano gli stessi, la compatibilità va comunque provata con un chiamante di prova"
+        ]
+      },
+      {
+        "n": 3,
+        "kind": "ORGANISATIONAL",
+        "title": "Spostare CLAS ZCL_NOVA_SD_PRICING nel package ABAP Cloud e provare il livello A con l'ATC",
+        "objects": [
+          "CLAS ZCL_NOVA_SD_PRICING"
+        ],
+        "change": "Assegnare CLAS ZCL_NOVA_SD_PRICING al package di destinazione scelto in D-ABAP-CLOUD-TARGET con language version «ABAP for Cloud Development», trasportarlo con CTS e lanciare l'ATC con la variante Z_CLEAN_CORE nel package nuovo. Trasportare nello stesso ordine di trasporto anche INTF ZIF_NOVA_SD_PRICING.",
+        "check": "ATC Z_CLEAN_CORE a 0 rilievi sull'oggetto nel package di destinazione",
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "trasferimento e ATC di un solo oggetto, senza modifiche al codice; il tempo dipende dalla coda dei trasporti"
+      }
+    ],
+    "tests": [
+      "Test unitari della classe con CL_CDS_TEST_ENVIRONMENT sulle due viste PricingElement",
+      "Confronto vecchio/nuovo sullo stesso ordine di S4H con condizioni di testata, di posizione e inattive"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a 0 rilievi sull'oggetto nel package di destinazione",
+      "Sintassi corretta con ABAP language version «ABAP for Cloud Development»",
+      "Test unitari verdi",
+      "Confronto vecchio/nuovo identico sui casi di test del piano"
+    ],
+    "risks": [
+      {
+        "what": "Semantica di ConditionInactiveReason rispetto a KINAK non letta sul sistema",
+        "mitigation": "Confronto su un ordine reale con una condizione inattiva prima del passo 3"
+      },
+      {
+        "what": "Nessun chiamante statico: i chiamanti dinamici non sono noti",
+        "mitigation": "Interfaccia invariata nei nomi; chiamante di prova dopo il trasporto"
+      }
+    ],
+    "openPoints": [
+      "Stato di rilascio degli elementi di dati KPOSN, KSCHA, KWERT, VBELN_VA: non letto; se rilasciati il passo 2 cade",
+      "Sintassi del codice proposto (literal 000000 nella lista della SELECT, APPENDING CORRESPONDING): da verificare in ADT, non c'è sistema in questa analisi",
+      "DCL delle viste PricingElement: non letto, effetto sui diritti di chi chiama",
+      "Tipi e lunghezze delle colonne delle viste dichiarati dai nomi dei DDLS; non letti dal dizionario del sistema"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "DDLS I_SalesDocItemPricingElement e I_SalesDocumentPricingElement letti su S4H il 12/12/2026"
+      }
+    ],
+    "effortLowPd": 1,
+    "effortHighPd": 2,
+    "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 0.25–0.5, passo 3 0.25–0.5. 2 passi di codice e 1 organizzativi; confidenza media."
   }
 }

@@ -1,194 +1,469 @@
 {
- "unit": "ZCL_NOVA_FI_JOURNAL_READER",
- "title": "Lettura delle registrazioni contabili da vista rilasciata",
- "functional": "Restituisce le prime 100 registrazioni (documento, tipo, data) di una società e di un esercizio da una vista rilasciata.",
- "technical": "Una classe con una SELECT su I_JournalEntry, vista rilasciata (C1). Nessun rilievo ATC Clean Core.",
- "asIs": {
-  "why": "Il codice legge solo una vista rilasciata: non c'è nulla da correggere.",
-  "findings": []
- },
- "unverified": [
-  "Language version dell'oggetto non letta.",
-  "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (usage.md del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
-  "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
-  "Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.",
-  "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).",
-  "Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver del pilota ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.",
-  "Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
- ],
- "sources": [
-  "SOURCE",
-  "ATC",
-  "CR",
-  "RELATIONS",
-  "RESEARCH",
-  "ESTIMATE"
- ],
- "solution": {
-  "code": {
-   "text": "**Struttura**: classe pubblica finale con il tipo ty_entry (accountingdocument, accountingdocumenttype, postingdate) e il metodo get_entries(iv_companycode, iv_fiscalyear).\n\n**Logica** (r.21-29): SELECT accountingdocument, accountingdocumenttype, postingdate FROM i_journalentry WHERE companycode e fiscalyear ORDER BY accountingdocument INTO TABLE UP TO 100 ROWS.\n\n**Tabelle**: nessuna; legge la vista rilasciata I_JOURNALENTRY. Nessuna scrittura.",
-   "lines": 30,
-   "callers": []
+  "unit": "ZCL_NOVA_FI_JOURNAL_READER",
+  "effortLowPd": 0.3,
+  "effortHighPd": 0.7,
+  "confidence": "alta",
+  "effortWhy": "classe di 30 righe già sul modello rilasciato: nessuna riscrittura, solo un test unitario, la language version e il trasporto",
+  "title": "Lettura delle registrazioni contabili da vista rilasciata",
+  "functional": "Restituisce le prime 100 registrazioni (documento, tipo, data) di una società e di un esercizio da una vista rilasciata.",
+  "technical": "Una classe con una SELECT su I_JournalEntry, vista rilasciata (C1). Nessun rilievo ATC Clean Core.",
+  "asIs": {
+    "why": "Il codice legge solo una vista rilasciata: non c'è nulla da correggere.",
+    "findings": []
   },
-  "uses": [
-   {
-    "object": "DDLS I_JOURNALENTRY",
-    "kind": "DDLS",
-    "how": "SELECT accountingdocument, accountingdocumenttype, postingdate (r.22-28)",
-    "releaseState": "C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED",
-    "successor": "",
-    "source": "API_STATE sul sistema S4H, 12/12/2026",
-    "note": ""
-   }
-  ],
-  "replacements": [],
-  "technique": [
-   "Nessun intervento (A_RETAIN): il codice è già sul modello rilasciato"
-  ],
-  "fieldMap": [],
-  "atc": [],
-  "objectFindings": [],
-  "sap": [
-   {
-    "type": "API_HUB",
-    "ref": "I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto",
-    "releaseState": "RELEASED",
-    "successor": "",
-    "says": "API_STATE: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. Il sorgente DDLS espone CompanyCode, AccountingDocument, FiscalYear, AccountingDocumentType, PostingDate, DocumentDate, TransactionCurrency, AccountingDocumentCategory, AccountingDocCreatedByUser, DocumentReferenceID.",
-    "why": "Vista rilasciata (C1) su cui si rifanno le letture di BKPF; la mappa campi è verificata sul sorgente.",
-    "date": "2026-12-12"
-   },
-   {
-    "type": "GUIDE",
-    "ref": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152",
-    "releaseState": "",
-    "successor": "",
-    "says": "Il check «Usage of APIs» usa objectClassifications_SAP.json; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D.",
-    "why": "È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto.",
-    "date": "2026-12-12"
-   }
-  ],
-  "options": [
-   {
-    "option": "Mantenere (già A)",
-    "kind": "ON_STACK",
-    "level": "A",
-    "scores": {
-     "CLEAN_CORE": {
-      "score": 5,
-      "source": "Fatto: ATC senza finding Clean Core; I_JOURNALENTRY C1=RELEASED letto sul sistema."
-     },
-     "EFFORT": {
-      "score": 5,
-      "source": "Fatto: nessun lavoro."
-     },
-     "RISK": {
-      "score": 5,
-      "source": "Fatto: nessuna modifica, nessun rischio di regressione."
-     },
-     "BUSINESS": {
-      "score": 5,
-      "source": "Fatto: nessun cambiamento per chi la usa."
-     },
-     "DEPENDENCIES": {
-      "score": 4,
-      "source": "Ipotesi: language version e package ABAP Cloud non letti (D-ABAP-CLOUD-TARGET aperta)."
-     },
-     "SUSTAINABILITY": {
-      "score": 5,
-      "source": "Cosa dice SAP: vista rilasciata C1."
-     },
-     "COST": {
-      "score": 5,
-      "source": "Fatto: costo nullo."
-     }
+  "toBe": {
+    "where": "Già sullo stack, a livello A: la classe legge solo la vista rilasciata I_JournalEntry.",
+    "how": "Nessun cambio al codice, che legge già I_JournalEntry: si aggiunge il test unitario mancante, si legge la language version e si porta la classe nel package ABAP Cloud.",
+    "when": "In wave dopo la chiusura delle decisioni comuni D-ABAP-CLOUD-TARGET, ancora aperte.",
+    "priority": "bassa",
+    "prerequisites": [
+      "Package cloud approvato (D-ABAP-CLOUD-TARGET)"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "applicable": true,
+      "summary": "Nessun cambio al codice, che legge già I_JournalEntry: si aggiunge il test unitario mancante, si legge la language version e si porta la classe nel package ABAP Cloud.",
+      "pros": [
+        "Nessun rilievo ATC: la classe è già al livello obiettivo",
+        "Intervento minimo: test unitario e spostamento nel package"
+      ],
+      "cons": [
+        "La language version dell'oggetto non è stata letta",
+        "Dipende dal package ABAP Cloud, non ancora approvato"
+      ],
+      "effort": "basso",
+      "risk": "basso",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Fatto: ATC senza finding Clean Core; I_JOURNALENTRY C1=RELEASED letto sul sistema."
+        },
+        "EFFORT": {
+          "score": 5,
+          "source": "Fatto: nessun lavoro."
+        },
+        "RISK": {
+          "score": 5,
+          "source": "Fatto: nessuna modifica, nessun rischio di regressione."
+        },
+        "BUSINESS": {
+          "score": 5,
+          "source": "Fatto: nessun cambiamento per chi la usa."
+        },
+        "DEPENDENCIES": {
+          "score": 4,
+          "source": "Ipotesi: language version e package ABAP Cloud non letti (D-ABAP-CLOUD-TARGET aperta)."
+        },
+        "SUSTAINABILITY": {
+          "score": 5,
+          "source": "Cosa dice SAP: vista rilasciata C1."
+        },
+        "COST": {
+          "score": 5,
+          "source": "Fatto: nessun costo di sviluppo sul codice della classe, che resta com'è; restano solo il test unitario e lo spostamento nel package."
+        }
+      }
     },
-    "why": "Nessun intervento."
-   }
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "Non si applica: ZCL_NOVA_FI_JOURNAL_READER è già al livello A e non ha nulla da ricostruire fuori da S/4.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack)."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Nessuna funzione standard verificata; e non serve: ZCL_NOVA_FI_JOURNAL_READER legge già I_JOURNALENTRY, quindi l'oggetto è al livello obiettivo."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZCL_NOVA_FI_JOURNAL_READER; dati d'uso non disponibili. Candidato alla verifica del programma di decommissioning, senza punteggio."
+    }
   ],
-  "discarded": [
-   {
-    "option": "Ritorno allo standard",
-    "why": "Nessuna funzione standard verificata; e non serve: l'oggetto è già al livello obiettivo."
-   },
-   {
-    "option": "Key User, side-by-side, ibrido, wrapper, livello B",
-    "why": "Non applicabili a ZCL_NOVA_FI_JOURNAL_READER: oggetto già al livello obiettivo."
-   },
-   {
-    "option": "Ritiro (ANY_TO_REMOVED)",
-    "why": "Nessun segnale di non uso letto; dati d'uso non disponibili."
-   }
+  "recommendation": {
+    "kind": "ON_STACK",
+    "why": "La classe legge solo una vista rilasciata e non ha rilievi, quindi resta sullo stack con il solo lavoro di test e di spostamento nel package."
+  },
+  "firstVsSecond": "Non c'è nulla da correggere nel codice: ogni altra strada aggiungerebbe lavoro a una classe già al livello A.",
+  "reversal": "Se la lettura della language version mostra che la classe non è compatibile con ABAP for Cloud Development, serve un intervento che oggi non è previsto.",
+  "reasoning": "La classe legge solo una vista rilasciata e non ha rilievi, quindi resta sullo stack con il solo lavoro di test e di spostamento nel package.",
+  "sap": [
+    {
+      "type": "API_HUB",
+      "ref": "I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto",
+      "releaseState": "RELEASED",
+      "successor": "",
+      "says": "API_STATE: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. Il sorgente DDLS espone CompanyCode, AccountingDocument, FiscalYear, AccountingDocumentType, PostingDate, DocumentDate, TransactionCurrency, AccountingDocumentCategory, AccountingDocCreatedByUser, DocumentReferenceID.",
+      "why": "Vista rilasciata (C1) su cui si rifanno le letture di BKPF; la mappa campi è verificata sul sorgente.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152",
+      "releaseState": "",
+      "successor": "",
+      "says": "Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D.",
+      "why": "È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto.",
+      "date": "2026-12-12"
+    }
   ],
-  "decision": "Nessuna decisione comune: già al livello A, nessun intervento.",
-  "gaps": [
-   {
-    "what": "Language version dell'oggetto non letta",
-    "handling": "Leggerla all'avvio dell'implementazione (vedi anche ZCL_NOVA_LOGGER)."
-   }
-  ],
-  "verified": [
-   "Sorgente letto per intero",
-   "ATC Z_CLEAN_CORE: 0 finding Clean Core",
-   "API_STATE di I_JOURNALENTRY (C1 RELEASED)"
-  ],
-  "notVerified": [
-   {
-    "what": "Language version ABAP for Cloud Development dell'oggetto",
-    "how": "Lettura delle proprietà in ADT"
-   }
+  "unverified": [
+    "Language version dell'oggetto non letta.",
+    "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
+    "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
+    "Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.",
+    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).",
+    "Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.",
+    "Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
   ],
   "sources": [
-   {
-    "kind": "API_HUB",
-    "title": "I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto",
-    "ref": "I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto",
-    "date": "2026-12-12"
-   },
-   {
-    "kind": "GUIDE",
-    "title": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3",
-    "ref": "https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
-    "date": "2026-12-12"
-   }
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
   ],
-  "sections": [
-   {
-    "title": "Analisi funzionale",
-    "text": "La classe restituisce le registrazioni (numero documento, tipo, data di registrazione) di una società e di un esercizio, leggendo la vista rilasciata I_JournalEntry, ordinate per documento e limitate a 100 righe. È il modello da replicare per le altre classi di lettura FI.\n\n**Chi la usa e quando**: Non letto: nessun chiamante statico. Utenti, frequenza e owner di business non letti (nessun dato d'uso).\n\n**Impatti**: Nessun intervento: non cambia nulla per chi la usa."
-   },
-   {
-    "title": "Codice e where-used",
-    "text": "**Struttura**: classe pubblica finale con il tipo ty_entry (accountingdocument, accountingdocumenttype, postingdate) e il metodo get_entries(iv_companycode, iv_fiscalyear).\n\n**Logica** (r.21-29): SELECT accountingdocument, accountingdocumenttype, postingdate FROM i_journalentry WHERE companycode e fiscalyear ORDER BY accountingdocument INTO TABLE UP TO 100 ROWS.\n\n**Tabelle**: nessuna; legge la vista rilasciata I_JOURNALENTRY. Nessuna scrittura.\n\n**Oggetti SAP usati**:\n\n| Oggetto | Uso | Stato di rilascio letto | Successore | Fonte |\n|---|---|---|---|---|\n| DDLS I_JOURNALENTRY | SELECT accountingdocument, accountingdocumenttype, postingdate (r.22-28) | C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED | — | API_STATE sul sistema S4H, 12/12/2026 |\n\n**Chiamanti (where-used statico, SAPNavigate, 12/12/2026)**: nessun chiamante statico (where-used 12/12/2026); chiamanti dinamici non visibili.\n\n**Righe lette**: zcl_nova_fi_journal_reader.clas.abap: 30 righe, per intero; include di classe vuoti."
-   },
-   {
-    "title": "Cosa dice SAP",
-    "text": "- **API_HUB** — I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto. Release: S4CORE 109 (sistema S4H). Dice: API_STATE: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. Il sorgente DDLS espone CompanyCode, AccountingDocument, FiscalYear, AccountingDocumentType, PostingDate, DocumentDate, TransactionCurrency, AccountingDocumentCategory, AccountingDocCreatedByUser, DocumentReferenceID. Perché conta: Vista rilasciata (C1) su cui si rifanno le letture di BKPF; la mappa campi è verificata sul sorgente. (letto il 12/12/2026)\n- **GUIDE** — Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152 (https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130). Release: S/4HANA 2023+ on-premise (release esatta del sistema non mappata). Dice: Il check «Usage of APIs» usa objectClassifications_SAP.json; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D. Perché conta: È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto. (letto il 12/12/2026)"
-   },
-   {
-    "title": "Rilievi ATC",
-    "text": "Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core), esecuzione del 12/12/2026 con variantSource=requested, complete=true, nessun troncamento. Output originale: docs/program/research/atc-ZNOVA_FI.json. 1 finding di altri check non Clean Core non conteggiato.\n\nNessun finding Clean Core."
-   },
-   {
-    "title": "Ragionamento",
-    "text": "**Fatti**: nessun finding Clean Core; I_JOURNALENTRY ha C1=RELEASED sul sistema. **Livello**: A oggi e raggiungibile. **Strada**: A_RETAIN, nessun intervento. Resta da provare la language version «ABAP for Cloud Development» dell'oggetto (non letta): l'ATC senza finding vale come A solo con la variante nota (Z_CLEAN_CORE, copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT).\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\nNessuna mappa: l'unità non legge tabelle non rilasciate.\n\n**Tecnica**: Nessun intervento (A_RETAIN): il codice è già sul modello rilasciato"
-   },
-   {
-    "title": "Opzioni",
-    "text": "Punteggi da 1 a 5 (5 = il migliore) sui sette criteri del metodo, senza pesi; ogni punteggio ha la fonte o il fatto, altrimenti «ipotesi». Il totale lo calcola WOLF.\n\n### Mantenere (già A) (livello A)\n\nNessun intervento.\n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 5 | Fatto: ATC senza finding Clean Core; I_JOURNALENTRY C1=RELEASED letto sul sistema. |\n| impegno | 5 | Fatto: nessun lavoro. |\n| rischio | 5 | Fatto: nessuna modifica, nessun rischio di regressione. |\n| impatto sul business | 5 | Fatto: nessun cambiamento per chi la usa. |\n| dipendenze e prerequisiti | 4 | Ipotesi: language version e package ABAP Cloud non letti (D-ABAP-CLOUD-TARGET aperta). |\n| sostenibilità negli upgrade | 5 | Cosa dice SAP: vista rilasciata C1. |\n| costo | 5 | Fatto: costo nullo. |\n\n### Ritiro (ANY_TO_REMOVED)\n\nCandidato alla verifica nel programma di decommissioning solo se l'uso risulta nullo; oggi nessun segnale di non uso letto (una sola revisione per oggetto non è un segnale; SCMON/SUSG non letti; l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico). Nessun punteggio."
-   },
-   {
-    "title": "Alternative scartate",
-    "text": "- **Ritorno allo standard**: Nessuna funzione standard verificata; e non serve: l'oggetto è già al livello obiettivo.\n- **Key User, side-by-side, ibrido, wrapper, livello B**: Non applicabili a ZCL_NOVA_FI_JOURNAL_READER: oggetto già al livello obiettivo.\n- **Ritiro (ANY_TO_REMOVED)**: Nessun segnale di non uso letto; dati d'uso non disponibili."
-   },
-   {
-    "title": "Decisione comune",
-    "text": "Nessuna decisione comune: oggetto già al livello A, A_RETAIN. Il registro lo tiene NO_CHANGE."
-   },
-   {
-    "title": "Dubbi",
-    "text": "- Language version dell'oggetto non letta.\n- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (usage.md del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.\n- Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).\n- Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.\n- Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).\n- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver del pilota ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.\n- Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
-   }
-  ]
- }
+  "solution": {
+    "code": {
+      "text": "**Struttura**: classe pubblica finale con il tipo ty_entry (accountingdocument, accountingdocumenttype, postingdate) e il metodo get_entries(iv_companycode, iv_fiscalyear).\n\n**Logica** (r.21-29): SELECT accountingdocument, accountingdocumenttype, postingdate FROM i_journalentry WHERE companycode e fiscalyear ORDER BY accountingdocument INTO TABLE UP TO 100 ROWS.\n\n**Tabelle**: nessuna; legge la vista rilasciata I_JOURNALENTRY. Nessuna scrittura.",
+      "lines": 30,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "DDLS I_JOURNALENTRY",
+        "kind": "DDLS",
+        "how": "SELECT accountingdocument, accountingdocumenttype, postingdate (r.22-28)",
+        "releaseState": "C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED",
+        "successor": "",
+        "source": "API_STATE sul sistema S4H, 12/12/2026",
+        "note": ""
+      }
+    ],
+    "replacements": [],
+    "technique": [
+      "Nessun intervento: il codice è già sul modello rilasciato"
+    ],
+    "fieldMap": [],
+    "atc": [],
+    "objectFindings": [],
+    "sap": [
+      {
+        "type": "API_HUB",
+        "ref": "I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto",
+        "releaseState": "RELEASED",
+        "successor": "",
+        "says": "API_STATE: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. Il sorgente DDLS espone CompanyCode, AccountingDocument, FiscalYear, AccountingDocumentType, PostingDate, DocumentDate, TransactionCurrency, AccountingDocumentCategory, AccountingDocCreatedByUser, DocumentReferenceID.",
+        "why": "Vista rilasciata (C1) su cui si rifanno le letture di BKPF; la mappa campi è verificata sul sorgente.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152",
+        "releaseState": "",
+        "successor": "",
+        "says": "Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D.",
+        "why": "È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "Mantenere (già A)",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Fatto: ATC senza finding Clean Core; I_JOURNALENTRY C1=RELEASED letto sul sistema."
+          },
+          "EFFORT": {
+            "score": 5,
+            "source": "Fatto: nessun lavoro."
+          },
+          "RISK": {
+            "score": 5,
+            "source": "Fatto: nessuna modifica, nessun rischio di regressione."
+          },
+          "BUSINESS": {
+            "score": 5,
+            "source": "Fatto: nessun cambiamento per chi la usa."
+          },
+          "DEPENDENCIES": {
+            "score": 4,
+            "source": "Ipotesi: language version e package ABAP Cloud non letti (D-ABAP-CLOUD-TARGET aperta)."
+          },
+          "SUSTAINABILITY": {
+            "score": 5,
+            "source": "Cosa dice SAP: vista rilasciata C1."
+          },
+          "COST": {
+            "score": 5,
+            "source": "Fatto: costo nullo."
+          }
+        },
+        "why": "Nessun intervento."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Nessuna funzione standard verificata; e non serve: ZCL_NOVA_FI_JOURNAL_READER legge già I_JOURNALENTRY, quindi l'oggetto è al livello obiettivo."
+      },
+      {
+        "option": "Key User, side-by-side, ibrido, wrapper, livello B",
+        "why": "Non applicabili a ZCL_NOVA_FI_JOURNAL_READER: oggetto già al livello obiettivo."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZCL_NOVA_FI_JOURNAL_READER; dati d'uso non disponibili."
+      }
+    ],
+    "decision": "Nessuna decisione comune: già al livello A, nessun intervento.",
+    "gaps": [
+      {
+        "what": "Language version dell'oggetto non letta",
+        "handling": "Leggerla all'avvio dell'implementazione (vedi anche ZCL_NOVA_LOGGER)."
+      }
+    ],
+    "verified": [
+      "Sorgente letto per intero",
+      "ATC Z_CLEAN_CORE: 0 finding Clean Core",
+      "API_STATE di I_JOURNALENTRY (C1 RELEASED)"
+    ],
+    "notVerified": [
+      {
+        "what": "Language version ABAP for Cloud Development dell'oggetto",
+        "how": "Lettura delle proprietà in ADT"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "API_HUB",
+        "title": "I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto",
+        "ref": "I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3",
+        "ref": "https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Analisi funzionale",
+        "text": "La classe restituisce le registrazioni (numero documento, tipo, data di registrazione) di una società e di un esercizio, leggendo la vista rilasciata I_JournalEntry, ordinate per documento e limitate a 100 righe. È il modello da replicare per le altre classi di lettura FI.\n\n**Chi la usa e quando**: Non letto: nessun chiamante statico. Utenti, frequenza e owner di business non letti (nessun dato d'uso).\n\n**Impatti**: Nessun intervento: non cambia nulla per chi la usa."
+      },
+      {
+        "title": "Codice e where-used",
+        "text": "**Struttura**: classe pubblica finale con il tipo ty_entry (accountingdocument, accountingdocumenttype, postingdate) e il metodo get_entries(iv_companycode, iv_fiscalyear).\n\n**Logica** (r.21-29): SELECT accountingdocument, accountingdocumenttype, postingdate FROM i_journalentry WHERE companycode e fiscalyear ORDER BY accountingdocument INTO TABLE UP TO 100 ROWS.\n\n**Tabelle**: nessuna; legge la vista rilasciata I_JOURNALENTRY. Nessuna scrittura.\n\n**Oggetti SAP usati**:\n\n| Oggetto | Uso | Stato di rilascio letto | Successore | Fonte |\n|---|---|---|---|---|\n| DDLS I_JOURNALENTRY | SELECT accountingdocument, accountingdocumenttype, postingdate (r.22-28) | C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED | — | API_STATE sul sistema S4H, 12/12/2026 |\n\n**Chiamanti (where-used statico, SAPNavigate, 12/12/2026)**: nessun chiamante statico (where-used 12/12/2026); chiamanti dinamici non visibili.\n\n**Righe lette**: zcl_nova_fi_journal_reader.clas.abap: 30 righe, per intero; include di classe vuoti."
+      },
+      {
+        "title": "Cosa dice SAP",
+        "text": "- **API_HUB** — I_JOURNALENTRY (DDLS), stato di rilascio sul sistema S4H e sorgente DDLS letto. Release: S4CORE 109 (sistema S4H). Dice: API_STATE: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. Il sorgente DDLS espone CompanyCode, AccountingDocument, FiscalYear, AccountingDocumentType, PostingDate, DocumentDate, TransactionCurrency, AccountingDocumentCategory, AccountingDocCreatedByUser, DocumentReferenceID. Perché conta: Vista rilasciata (C1) su cui si rifanno le letture di BKPF; la mappa campi è verificata sul sorgente. (letto il 12/12/2026)\n- **GUIDE** — Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152 (https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130). Release: S/4HANA 2023+ on-premise (release esatta del sistema non mappata). Dice: Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D. Perché conta: È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto. (letto il 12/12/2026)"
+      },
+      {
+        "title": "Rilievi ATC",
+        "text": "Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core), esecuzione del 12/12/2026 con variantSource=requested, complete=true, nessun troncamento. Output originale: docs/program/research/atc-ZNOVA_FI.json. 1 finding di altri check non Clean Core non conteggiato.\n\nNessun finding Clean Core."
+      },
+      {
+        "title": "Ragionamento",
+        "text": "**Fatti**: nessun finding Clean Core; I_JOURNALENTRY ha C1=RELEASED sul sistema. **Livello**: A oggi e raggiungibile. **Strada**: mantenimento a livello A, nessun intervento. Resta da provare la language version «ABAP for Cloud Development» dell'oggetto (non letta): l'ATC senza finding vale come A solo con la variante nota (Z_CLEAN_CORE, copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT).\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\nNessuna mappa: l'unità non legge tabelle non rilasciate.\n\n**Tecnica**: Nessun intervento: il codice è già sul modello rilasciato"
+      },
+      {
+        "title": "Opzioni",
+        "text": "Punteggi da 1 a 5 (5 = il migliore) sui sette criteri del metodo, senza pesi; ogni punteggio ha la fonte o il fatto, altrimenti «ipotesi». Il totale lo calcola WOLF.\n\n### Mantenere (già A) (livello A)\n\nNessun intervento.\n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 5 | Fatto: ATC senza finding Clean Core; I_JOURNALENTRY C1=RELEASED letto sul sistema. |\n| impegno | 5 | Fatto: nessun lavoro. |\n| rischio | 5 | Fatto: nessuna modifica, nessun rischio di regressione. |\n| impatto sul business | 5 | Fatto: nessun cambiamento per chi la usa. |\n| dipendenze e prerequisiti | 4 | Ipotesi: language version e package ABAP Cloud non letti (D-ABAP-CLOUD-TARGET aperta). |\n| sostenibilità negli upgrade | 5 | Cosa dice SAP: vista rilasciata C1. |\n| costo | 5 | Fatto: costo nullo. |\n\n### Ritiro\n\nCandidato alla verifica nel programma di decommissioning solo se l'uso risulta nullo; oggi nessun segnale di non uso letto (una sola revisione per oggetto non è un segnale; SCMON/SUSG non letti; l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico). Nessun punteggio."
+      },
+      {
+        "title": "Alternative scartate",
+        "text": "- **Ritorno allo standard**: Nessuna funzione standard verificata; e non serve: ZCL_NOVA_FI_JOURNAL_READER legge già I_JOURNALENTRY, quindi l'oggetto è al livello obiettivo.\n- **Key User, side-by-side, ibrido, wrapper, livello B**: Non applicabili a ZCL_NOVA_FI_JOURNAL_READER: oggetto già al livello obiettivo.\n- **Ritiro**: Nessun segnale di non uso letto per ZCL_NOVA_FI_JOURNAL_READER; dati d'uso non disponibili."
+      },
+      {
+        "title": "Decisione comune",
+        "text": "Nessuna decisione comune: oggetto già al livello A, mantenimento a livello A. Il registro lo tiene NO_CHANGE."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- Language version dell'oggetto non letta.\n- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.\n- Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).\n- Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.\n- Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).\n- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.\n- Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "package": {
+      "name": "ZNOVA_FI_CLOUD",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "summary": "Nessun cambio al codice, che legge già I_JournalEntry: si aggiunge il test unitario che oggi manca, si legge la language version e si porta la classe nel package cloud.",
+    "ui": {
+      "today": "nessuna: classe di servizio con un metodo pubblico",
+      "technology": "NONE",
+      "why": "nessuna schermata",
+      "decision": "nessuna decisione comune: già al livello A"
+    },
+    "order": "1) test unitario; 2) language version, package cloud e trasporto",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Package cloud approvato (D-ABAP-CLOUD-TARGET)"
+    ],
+    "steps": [
+      {
+        "title": "Aggiungere il test unitario del metodo get_entries su I_JournalEntry",
+        "objects": [
+          "CLAS ZCL_NOVA_FI_JOURNAL_READER"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_FI_JOURNAL_READER (include dei test locali)",
+            "what": "classe di test locale con CL_CDS_TEST_ENVIRONMENT"
+          }
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_FI_JOURNAL_READER",
+            "block": "ZCL_NOVA_FI_JOURNAL_READER->GET_ENTRIES",
+            "lines": "21-29"
+          }
+        ],
+        "technique": "test unitario con ambiente di test CDS; il metodo non cambia",
+        "change": "Il codice di oggi resta identico; si aggiunge nell'include dei test una classe che riempie I_JournalEntry con 120 righe di prova e verifica il limite di 100 righe e l'ordine.",
+        "before": {
+          "object": "CLAS ZCL_NOVA_FI_JOURNAL_READER",
+          "include": "main",
+          "lines": "21-29",
+          "code": "  METHOD get_entries.\n    SELECT accountingdocument, accountingdocumenttype, postingdate\n      FROM i_journalentry\n      WHERE companycode = @iv_companycode\n        AND fiscalyear  = @iv_fiscalyear\n      ORDER BY accountingdocument\n      INTO TABLE @rt_entries\n      UP TO 100 ROWS.\n  ENDMETHOD."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_FI_JOURNAL_READER",
+          "code": "CLASS ltcl_journal_reader DEFINITION FINAL FOR TESTING RISK LEVEL HARMLESS DURATION SHORT.\n  PRIVATE SECTION.\n    CLASS-DATA go_env TYPE REF TO if_cds_test_environment.\n    CLASS-METHODS class_setup.\n    CLASS-METHODS class_teardown.\n    METHODS first_100_sorted FOR TESTING.\nENDCLASS.\n\nCLASS ltcl_journal_reader IMPLEMENTATION.\n  METHOD class_setup.\n    go_env = cl_cds_test_environment=>create( i_for_entity = 'I_JOURNALENTRY' ).\n  ENDMETHOD.\n  METHOD class_teardown.\n    go_env->destroy( ).\n  ENDMETHOD.\n  METHOD first_100_sorted.\n    DATA lt_je TYPE STANDARD TABLE OF i_journalentry WITH EMPTY KEY.\n    DO 120 TIMES.\n      APPEND VALUE #( companycode = '1000' fiscalyear = '2026'\n                      accountingdocument = |{ sy-index WIDTH = 10 ALIGN = RIGHT PAD = '0' }| ) TO lt_je.\n    ENDDO.\n    go_env->insert_test_data( lt_je ).\n    DATA(lt_entries) = NEW zcl_nova_fi_journal_reader( )->get_entries( iv_companycode = '1000' iv_fiscalyear = '2026' ).\n    cl_abap_unit_assert=>assert_equals( act = lines( lt_entries ) exp = 100 ).\n    cl_abap_unit_assert=>assert_equals( act = lt_entries[ 1 ]-accountingdocument exp = '0000000001' ).\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "I_JOURNALENTRY-ACCOUNTINGDOCUMENT",
+            "to": "I_JournalEntry.AccountingDocument",
+            "type": "CHAR 10 = CHAR 10 (BELNR_D)",
+            "note": "campo già letto dalla vista rilasciata: nessuna conversione"
+          },
+          {
+            "from": "I_JOURNALENTRY-ACCOUNTINGDOCUMENTTYPE",
+            "to": "I_JournalEntry.AccountingDocumentType",
+            "type": "CHAR 2 = CHAR 2 (BLART)",
+            "note": "nessuna conversione"
+          },
+          {
+            "from": "I_JOURNALENTRY-POSTINGDATE",
+            "to": "I_JournalEntry.PostingDate",
+            "type": "DATS 8 = DATS 8 (BUDAT)",
+            "note": "nessuna conversione"
+          }
+        ],
+        "authorization": "La vista ha authorizationCheck #CHECK (DDLS letta): resta come oggi, il metodo non cambia.",
+        "performance": "UP TO 100 ROWS con ORDER BY sulla chiave: invariato.",
+        "ui": "Nessuna interfaccia utente.",
+        "callers": [
+          {
+            "caller": "nessun chiamante statico",
+            "where": "GET_ENTRIES",
+            "change": "nessuna modifica"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "più di 100 registrazioni",
+            "input": "120 righe di prova in I_JournalEntry per società 1000 ed esercizio 2026",
+            "expected": "100 righe restituite, la prima con documento 0000000001",
+            "compare": "lo stesso metodo su S4Q con una società reale: 100 righe nello stesso ordine"
+          }
+        ],
+        "check": "Test unitario verde e ATC Clean Core a 0 rilievi sulla classe con il test",
+        "effortLowPd": 0.2,
+        "effortHighPd": 0.4,
+        "effortWhy": "nessuna riga di produzione cambia: una classe di test di circa 25 righe",
+        "risks": [
+          "Il test double di I_JournalEntry richiede le chiavi complete della vista: i dati di prova vanno compilati con tutti i campi chiave"
+        ],
+        "n": 1
+      },
+      {
+        "title": "Leggere la language version, spostare nel package cloud e trasportare",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "CLAS ZCL_NOVA_FI_JOURNAL_READER"
+        ],
+        "change": "Si legge la language version attuale della classe (non letta in questa analisi); se non è ABAP for Cloud Development la classe passa nel package ZNOVA_FI_CLOUD, si esegue l'ATC con la variante Clean Core e si trasporta con la wave.",
+        "check": "Language version ABAP for Cloud Development e ATC Clean Core a 0 rilievi dopo lo spostamento",
+        "effortLowPd": 0.1,
+        "effortHighPd": 0.3,
+        "effortWhy": "una sola classe già al livello A: lettura delle proprietà, spostamento e trasporto",
+        "risks": [
+          "Il package cloud non è ancora approvato (D-ABAP-CLOUD-TARGET)"
+        ],
+        "n": 2
+      }
+    ],
+    "tests": [
+      "Test unitario di get_entries con CL_CDS_TEST_ENVIRONMENT"
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a 0 rilievi",
+      "Language version ABAP for Cloud Development",
+      "Test unitario verde"
+    ],
+    "risks": [
+      {
+        "what": "Language version non letta: la classe potrebbe non compilare in ABAP Cloud",
+        "mitigation": "Lettura nel passo 2 prima dello spostamento"
+      }
+    ],
+    "openPoints": [
+      "Language version della classe: non letta",
+      "Nomi delle classi del framework di test CDS: confermare nella versione del sistema"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "I_JOURNALENTRY rilasciata (C1=RELEASED)"
+      }
+    ],
+    "effortLowPd": 0.3,
+    "effortHighPd": 0.7
+  }
 }

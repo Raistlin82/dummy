@@ -1,5 +1,9 @@
 {
   "unit": "ZNOVA_SD_ORDER_STATUS",
+  "effortLowPd": 2.5,
+  "effortHighPd": 4.5,
+  "confidence": "media",
+  "effortWhy": "Report di 51 righe con tre SELECT (due FOR ALL ENTRIES) e un ciclo che conta le posizioni aperte: diventano una SELECT con LEFT OUTER JOIN e COUNT; una classe dati e una app abap2UI5, test double con tre casi sugli stati.",
   "title": "Ordini aperti per stato complessivo",
   "functional": "Report del customer service: mostra gli ordini recenti di un'organizzazione commerciale che non sono ancora completati, con lo stato complessivo di elaborazione e di consegna e il numero di posizioni ancora aperte.",
   "technical": "Report ZNOVA_SD_ORDER_STATUS di sola lettura. Legge VBAK per gli ordini degli ultimi giorni, poi VBUK (stati di testata) e VBUP (stati di posizione) con FOR ALL ENTRIES, conta le posizioni aperte e stampa con WRITE. Nessun chiamante statico; il driver di test lo richiama in modo dinamico.",
@@ -323,7 +327,7 @@
         "from": "VBUP-VBELN",
         "to": "I_SalesDocumentItem.SalesDocument",
         "type": "tipo non letto",
-        "note": "ipotesi sul nome dell'elemento chiave, da confermare nella vista"
+        "note": "verificato: SalesDocument è la chiave della vista di posizione (vbap.vbeln as SalesDocument, r.238)"
       },
       {
         "from": "VBUP-POSNR",
@@ -672,5 +676,313 @@
         "date": "2026-12-12"
       }
     ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Una classe dati ZCL_NOVA_SD_ORDSTA_DATA legge testata, stati complessivi e posizioni aperte con una SELECT sola su I_SalesDocument e I_SalesDocumentItem; una app abap2UI5 ZCL_NOVA_SD_ORDSTA_APP sostituisce schermata di selezione e lista WRITE; parallelo e dismissione.",
+    "package": {
+      "name": "ZNOVA_SD_CLOUD (nome da decidere)",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "ui": {
+      "today": "Schermata di selezione (organizzazione commerciale, giorni) e lista WRITE",
+      "technology": "ABAP2UI5",
+      "why": "Cruscotto interno di sola lettura per il customer service: una tabella con due parametri; WRITE e schermata di selezione non sono rilasciati per ABAP Cloud.",
+      "decision": "D-CLASSIC-REPORT-UI (aperta: abap2UI5 per i report piccoli e interni)"
+    },
+    "order": "Dopo D-ABAP-CLOUD-TARGET e D-CLASSIC-REPORT-UI; passi 1 e 2 nello stesso trasporto, passo 3 dopo l'accettazione.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET",
+      "D-CLASSIC-REPORT-UI"
+    ],
+    "prerequisites": [
+      "Package ZNOVA_SD_CLOUD (nome da decidere) con language version ABAP for Cloud Development approvato",
+      "Framework abap2UI5 installato in produzione dal Basis, ramo compatibile con SAP_BASIS 816 (attività preliminare una tantum per sistema, fuori dalle unità)"
+    ],
+    "steps": [
+      {
+        "title": "Una SELECT su I_SalesDocument con conteggio delle posizioni aperte da I_SalesDocumentItem al posto di VBAK, VBUK e VBUP",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_STATUS"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_ORDSTA_DATA",
+            "what": "Classe finale nel package cloud con il metodo get_open_orders, che restituisce gli ordini non completati con stati e numero di posizioni aperte, e la sua parte di test locale con CL_CDS_TEST_ENVIRONMENT."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_ORDER_STATUS",
+            "block": "START-OF-SELECTION",
+            "lines": "16-42"
+          }
+        ],
+        "technique": "LEFT OUTER JOIN di I_SalesDocument con I_SalesDocumentItem (posizioni con SDProcessStatus diverso da C nella condizione ON), COUNT sull'elemento di posizione e GROUP BY: spariscono le due SELECT con FOR ALL ENTRIES e il REDUCE nel ciclo.",
+        "before": {
+          "object": "PROG ZNOVA_SD_ORDER_STATUS",
+          "lines": "16-42",
+          "code": "  gv_from = sy-datum - p_days.\r\n\r\n  SELECT vbeln, erdat, kunnr\r\n    FROM vbak\r\n    WHERE vkorg = @p_vkorg\r\n      AND erdat >= @gv_from\r\n    INTO TABLE @DATA(lt_orders).\r\n\r\n  IF lt_orders IS INITIAL.\r\n    WRITE / 'No orders found'.\r\n    RETURN.\r\n  ENDIF.\r\n\r\n* overall processing and delivery status of the header\r\n  SELECT vbeln, gbstk, lfstk\r\n    FROM vbuk\r\n    FOR ALL ENTRIES IN @lt_orders\r\n    WHERE vbeln = @lt_orders-vbeln\r\n    INTO TABLE @DATA(lt_status).\r\n\r\n* item status, to count open items\r\n  SELECT vbeln, posnr, gbsta\r\n    FROM vbup\r\n    FOR ALL ENTRIES IN @lt_orders\r\n    WHERE vbeln = @lt_orders-vbeln\r\n      AND gbsta <> 'C'\r\n    INTO TABLE @DATA(lt_items).\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_ORDSTA_DATA",
+          "code": "CLASS zcl_nova_sd_ordsta_data DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES: BEGIN OF ty_order,\n             sales_document          TYPE i_salesdocument-salesdocument,\n             creation_date           TYPE i_salesdocument-creationdate,\n             sold_to_party           TYPE i_salesdocument-soldtoparty,\n             overall_process_status  TYPE i_salesdocument-overallsdprocessstatus,\n             overall_delivery_status TYPE i_salesdocument-overalldeliverystatus,\n             open_items              TYPE i,\n           END OF ty_order,\n           tt_order TYPE STANDARD TABLE OF ty_order WITH EMPTY KEY.\n    METHODS get_open_orders\n      IMPORTING iv_sales_org     TYPE i_salesdocument-salesorganization\n                iv_days          TYPE i DEFAULT 30\n      RETURNING VALUE(rt_orders) TYPE tt_order.\nENDCLASS.\n\nCLASS zcl_nova_sd_ordsta_data IMPLEMENTATION.\n  METHOD get_open_orders.\n    DATA(lv_from) = cl_abap_context_info=>get_system_date( ) - iv_days.\n    SELECT FROM i_salesdocument AS doc\n      LEFT OUTER JOIN i_salesdocumentitem AS itm\n        ON itm~salesdocument = doc~salesdocument\n       AND itm~sdprocessstatus <> 'C'\n      FIELDS doc~salesdocument, doc~creationdate, doc~soldtoparty,\n             doc~overallsdprocessstatus, doc~overalldeliverystatus,\n             COUNT( itm~salesdocumentitem ) AS open_items\n      WHERE doc~salesorganization = @iv_sales_org\n        AND doc~creationdate >= @lv_from\n        AND doc~overallsdprocessstatus <> 'C'\n      GROUP BY doc~salesdocument, doc~creationdate, doc~soldtoparty,\n               doc~overallsdprocessstatus, doc~overalldeliverystatus\n      ORDER BY doc~salesdocument\n      INTO TABLE @rt_orders.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "VBAK-VBELN",
+            "to": "I_SalesDocument.SalesDocument",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "verificato"
+          },
+          {
+            "from": "VBAK-ERDAT",
+            "to": "I_SalesDocument.CreationDate",
+            "type": "DATS 8 → DATS 8",
+            "note": "filtro e colonna, verificato"
+          },
+          {
+            "from": "VBAK-KUNNR",
+            "to": "I_SalesDocument.SoldToParty",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "verificato"
+          },
+          {
+            "from": "VBAK-VKORG",
+            "to": "I_SalesDocument.SalesOrganization",
+            "type": "CHAR 4 → CHAR 4",
+            "note": "filtro, verificato"
+          },
+          {
+            "from": "VBUK-VBELN",
+            "to": "I_SalesDocument.SalesDocument",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "testata e stati nella stessa vista: la lettura di VBUK sparisce"
+          },
+          {
+            "from": "VBUK-GBSTK",
+            "to": "I_SalesDocument.OverallSDProcessStatus",
+            "type": "CHAR 1 → CHAR 1",
+            "note": "verificato; il filtro diverso da C passa nella WHERE della SELECT"
+          },
+          {
+            "from": "VBUK-LFSTK",
+            "to": "I_SalesDocument.OverallDeliveryStatus",
+            "type": "CHAR 1 → CHAR 1",
+            "note": "verificato"
+          },
+          {
+            "from": "VBUP-VBELN",
+            "to": "I_SalesDocumentItem.SalesDocument",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "chiave della vista di posizione, letta nel sorgente (vbap.vbeln as SalesDocument)"
+          },
+          {
+            "from": "VBUP-POSNR",
+            "to": "I_SalesDocumentItem.SalesDocumentItem",
+            "type": "NUMC 6 → NUMC 6",
+            "note": "verificato; è l'elemento contato"
+          },
+          {
+            "from": "VBUP-GBSTA",
+            "to": "I_SalesDocumentItem.SDProcessStatus",
+            "type": "CHAR 1 → CHAR 1",
+            "note": "verificato (vbap.gbsta as SDProcessStatus); il filtro diverso da C entra nella condizione ON"
+          }
+        ],
+        "authorization": "Il report di oggi non fa AUTHORITY-CHECK; la vista rilasciata ha il proprio controllo di accesso CDS (authorizationCheck #CHECK nel sorgente letto): chi non ha le autorizzazioni di vendita vedrà meno righe di oggi.",
+        "performance": "Una SELECT aggregata sul database al posto di tre SELECT con due FOR ALL ENTRIES e di un ciclo con REDUCE per ordine; il carico passa all'HANA.",
+        "callers": [
+          {
+            "caller": "PROG ZNOVA_SD_ORDER_STATUS",
+            "where": "START-OF-SELECTION, r.16-42",
+            "change": "Il report non chiama la classe: viene sostituito dall'app del passo 2 e poi dismesso."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "ordine con stato aperto e due posizioni non completate",
+            "input": "un ordine con stato globale A, una posizione C e due posizioni A e B",
+            "expected": "una riga con le due posizioni aperte e gli stati complessivi dell'ordine",
+            "compare": "stesso ordine nel vecchio report: numero di posizioni aperte e stati devono coincidere"
+          },
+          {
+            "case": "ordine completato",
+            "input": "un ordine con stato globale C nell'intervallo di giorni",
+            "expected": "nessuna riga per quell'ordine",
+            "compare": "il vecchio report salta gli ordini con GBSTK uguale a C: stesso risultato"
+          },
+          {
+            "case": "ordine senza posizioni aperte",
+            "input": "un ordine con stato globale B e tutte le posizioni C",
+            "expected": "riga con zero posizioni aperte",
+            "compare": "il vecchio report stampa zero: confrontare la colonna"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe; test unitari verdi con test double delle due viste.",
+        "effortPd": [
+          1,
+          1.5
+        ],
+        "effortWhy": "Tre SELECT e un ciclo di 27 righe diventano una SELECT di 15 righe con join e COUNT, mappa di 10 campi letta nei sorgenti delle viste, un test double con tre casi sugli stati.",
+        "risks": [
+          "Se VBUK e VBUP non sono riempite sul sistema, la lettura di oggi dà risultati diversi dal nuovo: il confronto del test lo mostra.",
+          "Il filtro su stato globale diverso da C ora è nella SELECT: gli ordini senza riga in VBUK, che il report saltava, ora seguono lo stato della vista."
+        ],
+        "n": 1
+      },
+      {
+        "title": "App abap2UI5 con due parametri al posto di schermata di selezione e lista WRITE",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_STATUS"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_ORDSTA_APP",
+            "what": "App abap2UI5 con organizzazione commerciale e numero di giorni, una tabella degli ordini aperti e un messaggio quando non ce ne sono."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_ORDER_STATUS",
+            "block": "LOOP con WRITE",
+            "lines": "44-52"
+          }
+        ],
+        "technique": "Classe che implementa z2ui5_if_app: PARAMETERS p_vkorg e p_days diventano due campi, WRITE una tabella UI5, il messaggio No orders found un testo della pagina.",
+        "before": {
+          "object": "PROG ZNOVA_SD_ORDER_STATUS",
+          "lines": "44-52",
+          "code": "  LOOP AT lt_orders INTO DATA(ls_order).\r\n    READ TABLE lt_status INTO DATA(ls_status) WITH KEY vbeln = ls_order-vbeln.\r\n    IF sy-subrc <> 0 OR ls_status-gbstk = 'C'.\r\n      CONTINUE.\r\n    ENDIF.\r\n    DATA(lv_open) = REDUCE i( INIT n = 0 FOR item IN lt_items WHERE ( vbeln = ls_order-vbeln ) NEXT n = n + 1 ).\r\n    WRITE: / ls_order-vbeln, ls_order-erdat, ls_order-kunnr,\r\n             ls_status-gbstk, ls_status-lfstk, lv_open.\r\n  ENDLOOP."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_ORDSTA_APP",
+          "code": "CLASS zcl_nova_sd_ordsta_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_sales_org TYPE i_salesdocument-salesorganization VALUE '1000'.\n    DATA mv_days      TYPE i VALUE 30.\n    DATA mv_msg       TYPE string.\n    DATA mt_orders    TYPE zcl_nova_sd_ordsta_data=>tt_order.\n  PRIVATE SECTION.\n    METHODS build_view IMPORTING client TYPE REF TO z2ui5_if_client.\nENDCLASS.\n\nCLASS zcl_nova_sd_ordsta_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      build_view( client ).\n      RETURN.\n    ENDIF.\n    CASE client->get( )-event.\n      WHEN 'GO'.\n        IF mv_sales_org IS INITIAL.\n          mv_msg = 'Organizzazione commerciale obbligatoria'.\n          client->view_model_update( ).\n          RETURN.\n        ENDIF.\n        mt_orders = NEW zcl_nova_sd_ordsta_data( )->get_open_orders(\n          iv_sales_org = mv_sales_org\n          iv_days      = mv_days ).\n        CLEAR mv_msg.\n        IF mt_orders IS INITIAL.\n          mv_msg = 'Nessun ordine trovato'.\n        ENDIF.\n        client->view_model_update( ).\n      WHEN 'BACK'.\n        client->nav_app_leave( ).\n    ENDCASE.\n  ENDMETHOD.\n\n  METHOD build_view.\n    DATA(lo_page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Ordini aperti per stato' ).\n    lo_page->input( value = client->_bind_edit( mv_sales_org ) ).\n    lo_page->input( value = client->_bind_edit( mv_days ) ).\n    lo_page->button( text = 'Esegui' press = client->_event( 'GO' ) ).\n    lo_page->text( text = client->_bind( mv_msg ) ).\n    DATA(lo_table) = lo_page->table( items = client->_bind( mt_orders ) ).\n    lo_table->columns( )->column( )->text( 'Ordine' )->get_parent( )->column( )->text( 'Creato il' )->get_parent( )->column( )->text( 'Cliente' )->get_parent( )->column( )->text( 'Stato globale' )->get_parent( )->column( )->text( 'Stato consegna' )->get_parent( )->column( )->text( 'Posizioni aperte' ).\n    lo_table->items( )->column_list_item( )->cells(\n      )->text( '{SALES_DOCUMENT}' )->text( '{CREATION_DATE}' )->text( '{SOLD_TO_PARTY}'\n      )->text( '{OVERALL_PROCESS_STATUS}' )->text( '{OVERALL_DELIVERY_STATUS}' )->text( '{OPEN_ITEMS}' ).\n    client->view_display( lo_page->stringify( ) ).\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "P_VKORG",
+            "to": "ZCL_NOVA_SD_ORDSTA_APP.mv_sales_org",
+            "type": "VKORG CHAR 4 → CHAR 4",
+            "note": "campo obbligatorio oggi con default 1000: la app rifiuta il campo vuoto"
+          },
+          {
+            "from": "P_DAYS",
+            "to": "ZCL_NOVA_SD_ORDSTA_APP.mv_days",
+            "type": "INT4 → INT4",
+            "note": "default 30 come oggi"
+          },
+          {
+            "from": "LS_STATUS-GBSTK, LS_STATUS-LFSTK",
+            "to": "ty_order-overall_process_status, ty_order-overall_delivery_status",
+            "type": "CHAR 1 → CHAR 1",
+            "note": "colonne di stato della tabella"
+          }
+        ],
+        "authorization": "Nessun controllo aggiuntivo oltre a quello CDS delle viste; accesso alla app regolato dal Basis (non letto).",
+        "performance": "Una chiamata alla classe dati per ogni pressione di Esegui.",
+        "ui": "Tabella UI5 a sei colonne con due campi di selezione al posto della lista WRITE.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.87, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "esecuzione con i parametri di default",
+            "input": "organizzazione 1000 e trenta giorni",
+            "expected": "stessi ordini e stesso numero di posizioni aperte del vecchio report, con il messaggio vuoto",
+            "compare": "esportare lista WRITE e tabella della app e confrontare ordine per ordine"
+          },
+          {
+            "case": "nessun ordine nel periodo",
+            "input": "organizzazione senza ordini negli ultimi trenta giorni",
+            "expected": "tabella vuota e messaggio Nessun ordine trovato",
+            "compare": "il vecchio report stampa No orders found: stesso caso"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe app; prova manuale dei due casi.",
+        "effortPd": [
+          1,
+          2
+        ],
+        "effortWhy": "Una classe app di circa 50 righe con due campi, un evento e una tabella a sei colonne; il margine alto copre la firma della libreria del ramo installato.",
+        "risks": [
+          "La firma della libreria abap2UI5 del ramo installato può differire da quella scritta qui.",
+          "Il campo obbligatorio del vecchio report va ricreato nella app."
+        ],
+        "n": 2
+      },
+      {
+        "title": "Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_ORDER_STATUS",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_STATUS",
+          "CLAS ZCL_NOVA_SD_ORDSTA_APP"
+        ],
+        "change": "Sul sistema di test si lanciano insieme il vecchio report ZNOVA_SD_ORDER_STATUS e la nuova app ZCL_NOVA_SD_ORDSTA_APP con gli stessi parametri, si confrontano i risultati riga per riga, il responsabile di processo firma l'accettazione, poi il vecchio report esce dal trasporto e si segnala al programma di decommissioning.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.87, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "effortPd": [
+          0.5,
+          1
+        ],
+        "effortWhy": "Un confronto di ordini e posizioni aperte su un periodo di prova e la firma del customer service.",
+        "n": 3
+      }
+    ],
+    "tests": [
+      "Test unitari della classe dati con CL_CDS_TEST_ENVIRONMENT su I_SalesDocument e I_SalesDocumentItem (i tre casi del passo 1).",
+      "Confronto di ordini e posizioni aperte fra vecchio report e app su un periodo del sistema di test."
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a zero rilievi sulle classi nuove",
+      "Sintassi in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "Ordini e numero di posizioni aperte della app coincidono con il vecchio report"
+    ],
+    "risks": [
+      {
+        "what": "Gli stati delle viste differiscono da quelli di VBUK e VBUP sul sistema reale",
+        "mitigation": "Il confronto del passo di parallelo parte da un periodo con ordini in tutti gli stati."
+      },
+      {
+        "what": "Il package ABAP Cloud non viene approvato",
+        "mitigation": "Ripiego al livello B: restano le viste rilasciate e la lista WRITE nel report."
+      }
+    ],
+    "openPoints": [
+      "Valori degli stati nelle viste rispetto a VBUK e VBUP non letti: da confermare con dati del sistema di test.",
+      "Non verificato se VBUK e VBUP sono riempite sul sistema: da controllare per capire se la lettura di oggi è affidabile.",
+      "I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.",
+      "La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare.",
+      "Utenti e uso reale non noti."
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Cloudification Repository / API_STATE, I_SALESDOCUMENT e I_SALESDOCUMENTITEM, sistema S4H 12/12/2026"
+      },
+      {
+        "kind": "API_HUB",
+        "ref": "Sorgenti DDLS I_SALESDOCUMENT e I_SALESDOCUMENTITEM letti sul sistema S4H 12/12/2026"
+      },
+      {
+        "kind": "SIMPLIFICATION_ITEM",
+        "ref": "S4TWL - SD Simplified Data Models (testo non letto)"
+      }
+    ],
+    "effortLowPd": 2.5,
+    "effortHighPd": 4.5,
+    "effortWhy": "Report di 51 righe con tre SELECT (due FOR ALL ENTRIES) e un ciclo che conta le posizioni aperte: diventano una SELECT con LEFT OUTER JOIN e COUNT; una classe dati e una app abap2UI5, test double con tre casi sugli stati."
   }
 }

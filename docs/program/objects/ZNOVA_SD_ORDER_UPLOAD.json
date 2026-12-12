@@ -1,5 +1,9 @@
 {
   "unit": "ZNOVA_SD_ORDER_UPLOAD",
+  "effortLowPd": 5.5,
+  "effortHighPd": 11,
+  "confidence": "bassa",
+  "effortWhy": "Report di 92 righe con BAPI_SALESORDER_CREATEFROMDAT2, caricamento del file con GUI_UPLOAD e lista WRITE: la creazione passa a EML su I_SalesOrderTP la cui BDEF non è stata letta (campi e entità sono ipotesi), il caricamento diventa una app e la modalità di prova va rifatta con ROLLBACK ENTITIES; una classe di elaborazione, una app, test su ordini veri e un confronto con il vecchio report.",
   "title": "Creazione ordini cliente dal file CSV dell'e-shop",
   "functional": "Caricamento degli ordini dell'e-shop: legge un file CSV con cliente, materiale e quantità e crea un ordine cliente per riga. Parte in modalità test e crea ordini veri solo se l'utente disattiva il flag.",
   "technical": "Report ZNOVA_SD_ORDER_UPLOAD. Carica il file dal PC con GUI_UPLOAD, divide le righe e per ognuna chiama la BAPI di creazione ordine con testata, posizione, partner e schedulazione, poi il commit se non è in test. Nessun accesso diretto alle tabelle; i messaggi di ritorno della BAPI non sono controllati. Nessun chiamante statico; il driver di test lo richiama senza parametri.",
@@ -680,5 +684,343 @@
         "date": "2026-12-12"
       }
     ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Si legge la BDEF di I_SalesOrderTP e si decide come l'e-shop consegna il file; una classe ZCL_NOVA_SD_ORDUPL_PROC legge le righe e crea gli ordini con EML; una app abap2UI5 ZCL_NOVA_SD_ORDUPL_APP carica il file; parallelo in modalità di prova e dismissione.",
+    "package": {
+      "name": "ZNOVA_SD_CLOUD (nome da decidere)",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "ui": {
+      "today": "Schermata di selezione con p_file, tipo ordine, organizzazione, canale, settore e modalità di prova, caricamento con GUI_UPLOAD e lista WRITE",
+      "technology": "ABAP2UI5",
+      "why": "La schermata serve a scegliere un file da caricare e a vedere gli ordini creati: GUI_UPLOAD, WRITE e schermata di selezione non sono rilasciati per ABAP Cloud; abap2UI5 per la sola schermata di upload (D-CLASSIC-REPORT-UI), mentre la creazione ordini passa da EML.",
+      "decision": "D-CLASSIC-REPORT-UI (aperta: abap2UI5 per i report piccoli e interni) e D-WRITE-API (aperta)"
+    },
+    "order": "Dopo D-WRITE-API, D-ABAP-CLOUD-TARGET e D-CLASSIC-REPORT-UI e dopo la lettura della BDEF (passo 1); i passi 2 e 3 nello stesso trasporto, parallelo solo su sistema di test.",
+    "dependsOn": [
+      "D-WRITE-API",
+      "D-CLASSIC-REPORT-UI",
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Package ZNOVA_SD_CLOUD (nome da decidere) con language version ABAP for Cloud Development approvato",
+      "Framework abap2UI5 installato in produzione dal Basis, ramo compatibile con SAP_BASIS 816 (attività preliminare una tantum per sistema, fuori dalle unità)",
+      "BDEF di I_SalesOrderTP letta in ADT (entità, campi creabili, azioni)",
+      "Decisione sul modo in cui l'e-shop consegna il file"
+    ],
+    "steps": [
+      {
+        "title": "Lettura della BDEF di I_SalesOrderTP e decisione sul canale del file dell'e-shop",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_UPLOAD"
+        ],
+        "change": "In ADT si legge la BDEF di I_SalesOrderTP (nome delle entità, campi creabili di testata e posizione, association verso le posizioni, partner e schedulazioni) e si correggono i nomi del passo 2; con l'e-shop e il Basis si decide se il file arriva da un caricamento dalla app abap2UI5 o in una cartella letta da un job.",
+        "effortPd": [
+          0.5,
+          1.5
+        ],
+        "effortWhy": "Lettura di una sola BDEF e una riunione con l'e-shop; il margine alto copre campi mancanti nella BDEF e il confronto con la mappa dei campi.",
+        "n": 1
+      },
+      {
+        "title": "Creazione ordini con EML su I_SalesOrderTP al posto di BAPI_SALESORDER_CREATEFROMDAT2",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_UPLOAD"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_ORDUPL_PROC",
+            "what": "Classe finale nel package cloud che interpreta le righe del file (cliente;materiale;quantità) e crea un ordine per riga con MODIFY ENTITIES, gestisce failed e reported, simula con ROLLBACK ENTITIES e conferma con COMMIT ENTITIES, con la sua parte di test locale."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_ORDER_UPLOAD",
+            "block": "FORM create_order",
+            "lines": "58-93"
+          }
+        ],
+        "technique": "MODIFY ENTITIES OF I_SalesOrderTP con CREATE di testata e CREATE BY _Item, gestione di failed e reported, ROLLBACK ENTITIES in modalità di prova e COMMIT ENTITIES altrimenti; BAPI_TRANSACTION_COMMIT sparisce. Nomi di entità e campi da confermare con la BDEF letta nel passo 1.",
+        "before": {
+          "object": "PROG ZNOVA_SD_ORDER_UPLOAD",
+          "lines": "58-93",
+          "code": "FORM create_order USING is_line TYPE ty_line.\r\n  DATA: ls_header  TYPE bapisdhd1,\r\n        lt_items   TYPE STANDARD TABLE OF bapisditm,\r\n        lt_partner TYPE STANDARD TABLE OF bapiparnr,\r\n        lt_sched   TYPE STANDARD TABLE OF bapischdl,\r\n        lt_return  TYPE STANDARD TABLE OF bapiret2,\r\n        lv_vbeln   TYPE vbeln_va.\r\n\r\n  ls_header-doc_type   = p_auart.\r\n  ls_header-sales_org  = p_vkorg.\r\n  ls_header-distr_chan = p_vtweg.\r\n  ls_header-division   = p_spart.\r\n\r\n  APPEND VALUE #( itm_number = '000010' material = is_line-matnr ) TO lt_items.\r\n  APPEND VALUE #( itm_number = '000010' req_qty = is_line-menge ) TO lt_sched.\r\n  APPEND VALUE #( partn_role = 'AG' partn_numb = is_line-kunnr ) TO lt_partner.\r\n\r\n  CALL FUNCTION 'BAPI_SALESORDER_CREATEFROMDAT2'\r\n    EXPORTING\r\n      order_header_in    = ls_header\r\n      testrun            = p_test\r\n    IMPORTING\r\n      salesdocument      = lv_vbeln\r\n    TABLES\r\n      return             = lt_return\r\n      order_items_in     = lt_items\r\n      order_partners     = lt_partner\r\n      order_schedules_in = lt_sched.\r\n\r\n  IF p_test IS INITIAL AND lv_vbeln IS NOT INITIAL.\r\n    CALL FUNCTION 'BAPI_TRANSACTION_COMMIT'\r\n      EXPORTING\r\n        wait = abap_true.\r\n  ENDIF.\r\n  WRITE: / is_line-kunnr, is_line-matnr, lv_vbeln.\r\nENDFORM."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_ORDUPL_PROC",
+          "code": "CLASS zcl_nova_sd_ordupl_proc DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES: BEGIN OF ty_line,\n             kunnr TYPE c LENGTH 10,\n             matnr TYPE c LENGTH 40,\n             menge TYPE c LENGTH 13,\n           END OF ty_line,\n           tt_line TYPE STANDARD TABLE OF ty_line WITH EMPTY KEY,\n           BEGIN OF ty_result,\n             kunnr       TYPE c LENGTH 10,\n             matnr       TYPE c LENGTH 40,\n             sales_order TYPE i_salesordertp-salesorder,\n             message     TYPE string,\n           END OF ty_result,\n           tt_result TYPE STANDARD TABLE OF ty_result WITH EMPTY KEY.\n    METHODS parse_file IMPORTING iv_content      TYPE string\n                       RETURNING VALUE(rt_lines) TYPE tt_line.\n    METHODS create_orders\n      IMPORTING it_lines         TYPE tt_line\n                iv_order_type    TYPE i_salesordertp-salesordertype DEFAULT 'TA'\n                iv_sales_org     TYPE i_salesordertp-salesorganization DEFAULT '1000'\n                iv_dist_channel  TYPE i_salesordertp-distributionchannel DEFAULT '10'\n                iv_division      TYPE i_salesordertp-organizationdivision DEFAULT '00'\n                iv_test          TYPE abap_boolean DEFAULT abap_true\n      RETURNING VALUE(rt_result) TYPE tt_result.\nENDCLASS.\n\nCLASS zcl_nova_sd_ordupl_proc IMPLEMENTATION.\n  METHOD parse_file.\n    SPLIT iv_content AT cl_abap_char_utilities=>newline INTO TABLE DATA(lt_raw).\n    LOOP AT lt_raw INTO DATA(lv_raw).\n      CHECK lv_raw IS NOT INITIAL.\n      DATA(ls_line) = VALUE ty_line( ).\n      SPLIT lv_raw AT ';' INTO ls_line-kunnr ls_line-matnr ls_line-menge.\n      APPEND ls_line TO rt_lines.\n    ENDLOOP.\n  ENDMETHOD.\n\n  METHOD create_orders.\n    LOOP AT it_lines INTO DATA(ls_line).\n      DATA(ls_res) = VALUE ty_result( kunnr = ls_line-kunnr matnr = ls_line-matnr ).\n      MODIFY ENTITIES OF i_salesordertp\n        ENTITY salesorder\n          CREATE FIELDS ( salesordertype salesorganization distributionchannel\n                          organizationdivision soldtoparty )\n          WITH VALUE #( ( %cid                 = 'ORD'\n                          salesordertype       = iv_order_type\n                          salesorganization    = iv_sales_org\n                          distributionchannel  = iv_dist_channel\n                          organizationdivision = iv_division\n                          soldtoparty          = |{ ls_line-kunnr ALPHA = IN }| ) )\n          CREATE BY \\_item FIELDS ( product requestedquantity )\n          WITH VALUE #( ( %cid_ref = 'ORD'\n                          %target  = VALUE #( ( %cid              = 'ITM'\n                                                product           = |{ ls_line-matnr ALPHA = IN }|\n                                                requestedquantity = CONV #( ls_line-menge ) ) ) ) )\n        MAPPED   DATA(ls_mapped)\n        FAILED   DATA(ls_failed)\n        REPORTED DATA(ls_reported).\n\n      IF ls_failed IS NOT INITIAL.\n        LOOP AT ls_reported-salesorder INTO DATA(ls_rep).\n          ls_res-message = ls_rep-%msg->if_message~get_text( ).\n        ENDLOOP.\n        ROLLBACK ENTITIES.\n      ELSEIF iv_test = abap_true.\n        ls_res-message = 'Simulazione riuscita, nessun ordine creato'.\n        ROLLBACK ENTITIES.\n      ELSE.\n        COMMIT ENTITIES BEGIN\n          RESPONSE OF i_salesordertp\n          FAILED   DATA(ls_commit_failed)\n          REPORTED DATA(ls_commit_reported).\n          CONVERT KEY OF i_salesordertp\n            FROM ls_mapped-salesorder[ 1 ]-%pid\n            TO DATA(ls_key).\n        COMMIT ENTITIES END.\n        IF ls_commit_failed IS INITIAL.\n          ls_res-sales_order = ls_key-salesorder.\n        ELSE.\n          ls_res-message = 'Creazione non confermata'.\n        ENDIF.\n      ENDIF.\n      APPEND ls_res TO rt_result.\n    ENDLOOP.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "BAPISDHD1-DOC_TYPE",
+            "to": "I_SalesOrderTP.SalesOrderType (nome da confermare con la BDEF)",
+            "type": "CHAR 4 → CHAR 4",
+            "note": "ipotesi: BDEF non letta"
+          },
+          {
+            "from": "BAPISDHD1-SALES_ORG",
+            "to": "I_SalesOrderTP.SalesOrganization (nome da confermare)",
+            "type": "CHAR 4 → CHAR 4",
+            "note": "ipotesi: BDEF non letta"
+          },
+          {
+            "from": "BAPISDHD1-DISTR_CHAN",
+            "to": "I_SalesOrderTP.DistributionChannel (nome da confermare)",
+            "type": "CHAR 2 → CHAR 2",
+            "note": "ipotesi: BDEF non letta"
+          },
+          {
+            "from": "BAPISDHD1-DIVISION",
+            "to": "I_SalesOrderTP.OrganizationDivision (nome da confermare)",
+            "type": "CHAR 2 → CHAR 2",
+            "note": "ipotesi: BDEF non letta"
+          },
+          {
+            "from": "BAPISDITM-ITM_NUMBER",
+            "to": "numero posizione assegnato dal business object (era fisso 000010)",
+            "type": "NUMC 6 → NUMC 6",
+            "note": "ipotesi: il numero posizione lo propone il BO; da confermare con la BDEF"
+          },
+          {
+            "from": "BAPISDITM-MATERIAL",
+            "to": "I_SalesOrderItemTP.Product (nome da confermare)",
+            "type": "CHAR 18 → CHAR 40",
+            "note": "ipotesi: BDEF non letta; il campo del file è C 18, ora C 40 con ALPHA = IN per i materiali numerici"
+          },
+          {
+            "from": "BAPISCHDL-REQ_QTY",
+            "to": "I_SalesOrderItemTP.RequestedQuantity (nome da confermare)",
+            "type": "QUAN 13,3 → QUAN 15,3 da testo C 13",
+            "note": "ipotesi: BDEF non letta; la schedulazione BAPI diventa la quantità richiesta della posizione; la conversione da testo va provata con quantità decimali"
+          },
+          {
+            "from": "BAPIPARNR-PARTN_ROLE",
+            "to": "ruolo AG (cliente) implicito in SoldToParty",
+            "type": "CHAR 2 → implicito",
+            "note": "ipotesi: il committente è un campo di testata, non una riga partner"
+          },
+          {
+            "from": "BAPIPARNR-PARTN_NUMB",
+            "to": "I_SalesOrderTP.SoldToParty (nome da confermare)",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "ipotesi: BDEF non letta; ALPHA = IN sul numero cliente del file"
+          }
+        ],
+        "authorization": "La BAPI controlla le autorizzazioni dell'utente che lancia il report; il business object RAP applica i propri controlli di autorizzazione (non letti) con l'utente che esegue la classe: va deciso con il Basis quale utente crea gli ordini.",
+        "performance": "Un MODIFY e un COMMIT per ogni riga del file, come oggi una chiamata BAPI per riga; per file grandi si può raggruppare, ma cambia la gestione degli errori per riga.",
+        "callers": [
+          {
+            "caller": "PROG ZNOVA_SD_ORDER_UPLOAD",
+            "where": "LOOP con PERFORM create_order, r.54-56",
+            "change": "Il report non chiama la classe: lo sostituisce l'app del passo 3."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "file con ordini validi in modalità di prova",
+            "input": "file di tre righe cliente;materiale;quantità con dati esistenti sul sistema di test, test attivo",
+            "expected": "tre messaggi di simulazione riuscita e nessun ordine creato",
+            "compare": "lanciare il vecchio report con p_test attivo sullo stesso file e confrontare l'esito per riga"
+          },
+          {
+            "case": "creazione reale di un ordine",
+            "input": "file di una riga con cliente e materiale esistenti, test disattivo",
+            "expected": "numero d'ordine valorizzato; l'ordine ha tipo TA, organizzazione 1000, canale 10, settore 00, una posizione con la quantità del file",
+            "compare": "creare lo stesso ordine con il vecchio report su un secondo cliente di prova e confrontare testata, posizione e schedulazione"
+          },
+          {
+            "case": "riga con materiale inesistente",
+            "input": "riga con un materiale che non esiste sul sistema di test",
+            "expected": "messaggio di errore nel risultato, nessun ordine, la riga seguente viene comunque elaborata",
+            "compare": "il vecchio report stampa il numero ordine vuoto: confrontare riga per riga i messaggi di errore"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe; test unitari con test double EML (CL_BOTD_MOCKEMLAPI_BO_STUB) per la gestione di failed; confronto con il vecchio report sul sistema di test.",
+        "effortPd": [
+          2.5,
+          4.5
+        ],
+        "effortWhy": "Una creazione di 36 righe con BAPI e 9 campi mappati diventa una MODIFY ENTITIES profonda con failed, reported, rollback e commit; entità e campi sono ipotesi finché non si legge la BDEF; tre test con test double e prova su ordini veri.",
+        "risks": [
+          "Nomi di entità e campi della BDEF possono differire da quelli scritti: la classe non compila finché non si corregge.",
+          "La BAPI creava anche schedulazione e partner con regole proprie: il business object può richiedere campi aggiuntivi obbligatori (ad esempio organizzazione o condizioni di pagamento).",
+          "La modalità di prova con ROLLBACK ENTITIES non esegue gli stessi controlli di BAPI testrun."
+        ],
+        "n": 2
+      },
+      {
+        "title": "App abap2UI5 di caricamento file al posto di GUI_UPLOAD, schermata di selezione e lista WRITE",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_UPLOAD"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_ORDUPL_APP",
+            "what": "App abap2UI5 con selezione del file CSV, tipo ordine, organizzazione, canale, settore, casella di prova e una tabella con l'esito per riga."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_ORDER_UPLOAD",
+            "block": "PARAMETERS, GUI_UPLOAD e prima parte di START-OF-SELECTION",
+            "lines": "10-56"
+          }
+        ],
+        "technique": "Classe che implementa z2ui5_if_app: il file scelto arriva come contenuto della pagina, si decodifica e si passa a parse_file, poi a create_orders; l'esito è una tabella al posto dei WRITE.",
+        "before": {
+          "object": "PROG ZNOVA_SD_ORDER_UPLOAD",
+          "lines": "10-56",
+          "code": "PARAMETERS: p_file TYPE rlgrap-filename LOWER CASE,\r\n            p_auart TYPE auart DEFAULT 'TA',\r\n            p_vkorg TYPE vkorg DEFAULT '1000',\r\n            p_vtweg TYPE vtweg DEFAULT '10',\r\n            p_spart TYPE spart DEFAULT '00',\r\n            p_test  AS CHECKBOX DEFAULT 'X'.\r\n\r\n* one line of the e-shop file: customer;material;quantity\r\nTYPES: BEGIN OF ty_line,\r\n         kunnr TYPE c LENGTH 10,\r\n         matnr TYPE c LENGTH 18,\r\n         menge TYPE c LENGTH 13,\r\n       END OF ty_line.\r\n\r\nDATA: gt_raw   TYPE STANDARD TABLE OF string,\r\n      gt_lines TYPE STANDARD TABLE OF ty_line.\r\n\r\nSTART-OF-SELECTION.\r\n\r\n  IF p_file IS INITIAL.\r\n    WRITE / 'No file given'.\r\n    RETURN.\r\n  ENDIF.\r\n\r\n  DATA(lv_file) = CONV string( p_file ).\r\n  CALL FUNCTION 'GUI_UPLOAD'\r\n    EXPORTING\r\n      filename = lv_file\r\n      filetype = 'ASC'\r\n    TABLES\r\n      data_tab = gt_raw\r\n    EXCEPTIONS\r\n      OTHERS   = 1.\r\n  IF sy-subrc <> 0.\r\n    WRITE / 'Upload failed'.\r\n    RETURN.\r\n  ENDIF.\r\n\r\n  LOOP AT gt_raw INTO DATA(lv_raw).\r\n    DATA(ls_line) = VALUE ty_line( ).\r\n    SPLIT lv_raw AT ';' INTO ls_line-kunnr ls_line-matnr ls_line-menge.\r\n    APPEND ls_line TO gt_lines.\r\n  ENDLOOP.\r\n\r\n  LOOP AT gt_lines INTO ls_line.\r\n    PERFORM create_order USING ls_line.\r\n  ENDLOOP.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_ORDUPL_APP",
+          "code": "CLASS zcl_nova_sd_ordupl_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_file      TYPE string.\n    DATA mv_order_type TYPE i_salesordertp-salesordertype VALUE 'TA'.\n    DATA mv_sales_org TYPE i_salesordertp-salesorganization VALUE '1000'.\n    DATA mv_dist_chan TYPE i_salesordertp-distributionchannel VALUE '10'.\n    DATA mv_division  TYPE i_salesordertp-organizationdivision VALUE '00'.\n    DATA mv_test      TYPE abap_boolean VALUE abap_true.\n    DATA mt_result    TYPE zcl_nova_sd_ordupl_proc=>tt_result.\n    DATA mv_msg       TYPE string.\n  PRIVATE SECTION.\n    METHODS build_view IMPORTING client TYPE REF TO z2ui5_if_client.\nENDCLASS.\n\nCLASS zcl_nova_sd_ordupl_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      build_view( client ).\n      RETURN.\n    ENDIF.\n    CASE client->get( )-event.\n      WHEN 'UPLOAD'.\n        IF mv_file IS INITIAL.\n          mv_msg = 'Nessun file indicato'.\n          client->view_model_update( ).\n          RETURN.\n        ENDIF.\n        \" contenuto del file in base64 dalla pagina: decodifica e lettura come testo\n        TRY.\n            DATA(lv_xml) = cl_web_http_utility=>decode_x_base64( CONV string( mv_file ) ).\n            DATA(lv_text) = cl_abap_conv_codepage=>create_in( )->convert( lv_xml ).\n          CATCH cx_root.\n            mv_msg = 'Caricamento non riuscito'.\n            client->view_model_update( ).\n            RETURN.\n        ENDTRY.\n        DATA(lo_proc) = NEW zcl_nova_sd_ordupl_proc( ).\n        mt_result = lo_proc->create_orders(\n          it_lines        = lo_proc->parse_file( lv_text )\n          iv_order_type   = mv_order_type\n          iv_sales_org    = mv_sales_org\n          iv_dist_channel = mv_dist_chan\n          iv_division     = mv_division\n          iv_test         = mv_test ).\n        client->view_model_update( ).\n      WHEN 'BACK'.\n        client->nav_app_leave( ).\n    ENDCASE.\n  ENDMETHOD.\n\n  METHOD build_view.\n    DATA(lo_page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Caricamento ordini dal file e-shop' ).\n    lo_page->_z2ui5( )->file_uploader( value = client->_bind_edit( mv_file ) upload = client->_event( 'UPLOAD' ) ).\n    lo_page->input( value = client->_bind_edit( mv_order_type ) ).\n    lo_page->input( value = client->_bind_edit( mv_sales_org ) ).\n    lo_page->input( value = client->_bind_edit( mv_dist_chan ) ).\n    lo_page->input( value = client->_bind_edit( mv_division ) ).\n    lo_page->checkbox( selected = client->_bind_edit( mv_test ) text = 'Solo prova' ).\n    lo_page->text( text = client->_bind( mv_msg ) ).\n    DATA(lo_table) = lo_page->table( items = client->_bind( mt_result ) ).\n    lo_table->columns( )->column( )->text( 'Cliente' )->get_parent( )->column( )->text( 'Materiale' )->get_parent( )->column( )->text( 'Ordine' )->get_parent( )->column( )->text( 'Messaggio' ).\n    lo_table->items( )->column_list_item( )->cells(\n      )->text( '{KUNNR}' )->text( '{MATNR}' )->text( '{SALES_ORDER}' )->text( '{MESSAGE}' ).\n    client->view_display( lo_page->stringify( ) ).\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "P_FILE (RLGRAP-FILENAME)",
+            "to": "ZCL_NOVA_SD_ORDUPL_APP.mv_file (contenuto del file caricato)",
+            "type": "CHAR 128 percorso locale → STRING contenuto",
+            "note": "il percorso sul PC non esiste più: la app riceve il contenuto del file"
+          },
+          {
+            "from": "P_AUART",
+            "to": "ZCL_NOVA_SD_ORDUPL_APP.mv_order_type",
+            "type": "AUART CHAR 4 → CHAR 4",
+            "note": "default TA come oggi"
+          },
+          {
+            "from": "P_VKORG",
+            "to": "ZCL_NOVA_SD_ORDUPL_APP.mv_sales_org",
+            "type": "VKORG CHAR 4 → CHAR 4",
+            "note": "default 1000 come oggi"
+          },
+          {
+            "from": "P_VTWEG",
+            "to": "ZCL_NOVA_SD_ORDUPL_APP.mv_dist_chan",
+            "type": "VTWEG CHAR 2 → CHAR 2",
+            "note": "default 10 come oggi"
+          },
+          {
+            "from": "P_SPART",
+            "to": "ZCL_NOVA_SD_ORDUPL_APP.mv_division",
+            "type": "SPART CHAR 2 → CHAR 2",
+            "note": "default 00 come oggi"
+          },
+          {
+            "from": "P_TEST",
+            "to": "ZCL_NOVA_SD_ORDUPL_APP.mv_test",
+            "type": "CHAR 1 → ABAP_BOOLEAN",
+            "note": "default attivo come oggi"
+          },
+          {
+            "from": "TY_LINE-KUNNR, MATNR, MENGE",
+            "to": "ZCL_NOVA_SD_ORDUPL_PROC=>ty_line",
+            "type": "C 10, C 18, C 13 → C 10, C 40, C 13",
+            "note": "il materiale del file resta di 18 caratteri nei file esistenti; la struttura accetta 40"
+          }
+        ],
+        "authorization": "Caricare un file e creare ordini sono operazioni sensibili: accesso alla app limitato con ruolo dedicato deciso con il Basis e il responsabile vendite (non letto).",
+        "performance": "Il contenuto del file passa dal browser alla pagina: file molto grandi vanno limitati; la creazione resta una riga alla volta.",
+        "ui": "Selezione file, quattro campi organizzativi e una casella di prova, con una tabella dell'esito per riga al posto di WRITE.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.92, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "caricamento di un file in prova e poi reale",
+            "input": "file CSV di tre righe caricato con la casella di prova attiva e poi disattiva su dati di prova",
+            "expected": "prima tre messaggi di simulazione, poi tre numeri d'ordine",
+            "compare": "stesso file con il vecchio report in modalità di prova e reale su un altro cliente: confrontare esiti e ordini creati"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe app; prova manuale con un file valido, uno vuoto e uno con righe errate.",
+        "effortPd": [
+          1.5,
+          3
+        ],
+        "effortWhy": "Una classe app di circa 80 righe con caricamento e decodifica del file, sei campi e una tabella; il margine alto copre il controllo di caricamento della libreria e la decodifica, non letti.",
+        "risks": [
+          "Il controllo di caricamento file della libreria abap2UI5 e la decodifica del contenuto non sono verificati per il ramo installato.",
+          "L'e-shop potrebbe consegnare il file in un altro modo (cartella o servizio): il passo 1 lo decide."
+        ],
+        "n": 3
+      },
+      {
+        "title": "Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_ORDER_UPLOAD",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_ORDER_UPLOAD",
+          "CLAS ZCL_NOVA_SD_ORDUPL_APP"
+        ],
+        "change": "Sul sistema di test si caricano gli stessi file con il vecchio report ZNOVA_SD_ORDER_UPLOAD e con la nuova app ZCL_NOVA_SD_ORDUPL_APP, in prova e in modalità reale su clienti diversi, si confrontano gli ordini creati campo per campo, il responsabile vendite firma, poi il vecchio report esce dal trasporto e si segnala al programma di decommissioning.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.92, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "effortPd": [
+          1,
+          2
+        ],
+        "effortWhy": "Confronto di ordini veri creati dai due strumenti su clienti di prova, con testata, posizione e schedulazione, e la firma del responsabile vendite; il margine alto copre un secondo giro dopo le correzioni.",
+        "n": 4
+      }
+    ],
+    "tests": [
+      "Test unitari della classe di elaborazione con test double EML (CL_BOTD_MOCKEMLAPI_BO_STUB) per failed e per esito positivo.",
+      "Confronto degli ordini creati dal vecchio report e dalla nuova classe sul sistema di test, in prova e in modalità reale."
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a zero rilievi sulle classi nuove",
+      "Sintassi in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "Gli ordini creati dalla nuova app coincidono per testata, posizione e quantità con quelli del vecchio report",
+      "La modalità di prova non crea ordini"
+    ],
+    "risks": [
+      {
+        "what": "La BDEF di I_SalesOrderTP non ammette i campi usati dal report",
+        "mitigation": "Il passo 1 legge la BDEF prima di ogni codice; se mancano campi, il livello B con la BAPI resta il ripiego e il caso torna singolo."
+      },
+      {
+        "what": "Conflitto non risolto fra le fonti sul livello della BAPI (classica con successore, non da rilasciare, rilasciata C0)",
+        "mitigation": "La scelta primaria è l'EML; se la BDEF non basta, si misura la BAPI con la variante Clean Core prima di decidere."
+      }
+    ],
+    "openPoints": [
+      "BDEF di I_SalesOrderTP non letta: entità, campi, association verso posizioni e partner sono ipotesi.",
+      "Conflitto sul livello di BAPI_SALESORDER_CREATEFROMDAT2 non risolto: il livello B non è dimostrato.",
+      "Come l'e-shop consegna il file non verificato.",
+      "Simulazione con ROLLBACK ENTITIES non confrontata con il testrun della BAPI.",
+      "Firme di cl_web_http_utility, cl_abap_conv_codepage e del caricamento di file in abap2UI5 da verificare sul sistema.",
+      "Un file con materiali di 18 caratteri deve essere accettato come oggi: ALPHA = IN sul materiale è un'ipotesi da provare.",
+      "I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.",
+      "La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare."
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Cloudification Repository / API_STATE, BAPI_SALESORDER_CREATEFROMDAT2 e I_SALESORDERTP, sistema S4H 12/12/2026"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "DSAG ABAP Guide, successori di GUI_UPLOAD e liste classiche"
+      }
+    ],
+    "effortLowPd": 5.5,
+    "effortHighPd": 11,
+    "effortWhy": "Report di 92 righe con BAPI_SALESORDER_CREATEFROMDAT2, caricamento del file con GUI_UPLOAD e lista WRITE: la creazione passa a EML su I_SalesOrderTP la cui BDEF non è stata letta (campi e entità sono ipotesi), il caricamento diventa una app e la modalità di prova va rifatta con ROLLBACK ENTITIES; una classe di elaborazione, una app, test su ordini veri e un confronto con il vecchio report."
   }
 }

@@ -4,7 +4,7 @@
 - **Oggetti** (TYPE NAME, livello di partenza, stato nel registro): CLAS ZCL_NOVA_SD_ORDER_API (B, TO_ADAPT)
 - **Package**: ZNOVA_SD
 - **Livello oggi → raggiungibile**: B → A (to_confirm)
-- **Strada**: ON_STACK_LEVEL_A
+- **Strada**: adeguamento on-stack a livello A
 - **Impegno e rischio** (ipotesi qualitative dell'estimate): medio / medio
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
 - **Fonti**: letture in sola lettura sul sistema S4H del 12/12/2026 (ATC Z_CLEAN_CORE, API Release State, DDLS, where-used, sorgenti locali) e ricerca del ricercatore; estimate docs/program/estimate/ZNOVA_SD.md.
@@ -21,7 +21,7 @@ Chi la usa: nessun chiamante statico (where-used); consumer non verificati. Quan
 - **Tabelle SAP**: Nessuna SELECT diretta. Scrive l'ordine (campo PURCH_NO_C della testata) tramite la BAPI; legge i testi tramite READ_TEXT.
 - **Chiamate**: BAPI_SALESORDER_CHANGE, BAPI_TRANSACTION_COMMIT, READ_TEXT; strutture BAPISDH1, BAPISDH1X, BAPIRET2 (tabella bapiret2_t), TLINE.
 - **Dipendenze**: Nessuna dipendenza da altri oggetti Z.
-- **Chiamanti (where-used)**: Nessun chiamante statico (whereused.md).
+- **Chiamanti (where-used)**: Nessun chiamante statico (where-used statico).
 - **Righe lette**: 66 (copia locale in .nova-work/abap/ZNOVA_SD, lettura del 12/12/2026)
 
 Oggetti SAP usati e stato di rilascio:
@@ -37,7 +37,7 @@ Oggetti SAP usati e stato di rilascio:
 
 ## Cosa dice SAP
 
-- **NOTE** — Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025 · letto il 12/12/2026. Estratto: Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile). Perché conta: Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.
+- **NOTE** — Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025 · letto il 12/12/2026. Estratto: Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile). Perché conta: Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.
 - **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/) · letto il 12/12/2026. Estratto: Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job. Perché conta: Dà la scala dei livelli usata per le opzioni A e B dell'unità.
 - **CR** — API Release State del sistema S4H, FUNC BAPI_SALESORDER_CHANGE · stato: CLASSIC_API (livello B; C0=RELEASED, C1=NOT_RELEASED) · successore: BDEF I_SalesOrderTP (RELEASED A, SD-SLS-API) con EML — campi non letti · letto il 12/12/2026. Estratto: API_STATE sistema S4H (C0=RELEASED; C1=NOT_RELEASED); dataset on_premise: B classicAPI; ATC: «Usage of classic API» priorità 3; 12/12/2026. nessun conflitto fra ATC e repository Perché conta: Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_ORDER_API: decide il livello di partenza e la sostituzione.
 - **CR** — API Release State del sistema S4H, FUNC READ_TEXT · stato: CLASSIC_API (livello B; C0=NOT_RELEASED, C1=NOT_RELEASED) · successore: nessun successore letto · letto il 12/12/2026. Estratto: API_STATE sistema S4H; dataset on_premise: B; ATC: «Usage of transactional-consistent classic API» priorità 3; 12/12/2026. la lettura dei testi con una vista rilasciata non è verificata Perché conta: Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_ORDER_API: decide il livello di partenza e la sostituzione.
@@ -64,6 +64,10 @@ Fatti: la classe usa due API classiche (BAPI_SALESORDER_CHANGE e READ_TEXT, ATC 
 Dalle fonti: la BAPI ha un successore rilasciato, il BO I_SalesOrderTP, che può modificare l'ordine via EML (A, sesta tornata), ma i campi modificabili non sono stati letti. READ_TEXT non ha successore letto.
 
 Conclusione: il livello raggiungibile è A (anche con riscrittura), ma «to_confirm»: dipende dalla BDEF e da una lettura rilasciata dei testi, o da un wrapper per READ_TEXT (consumer A + wrapper B). B resta il ripiego on-premise ed è già raggiunto. Dipende dalla decisione comune D-WRITE-API sulle scritture.
+
+
+
+- Stima (CR_ESTIMATE): l'impegno è 3.75–7.5 giorni persona con confidenza bassa; il piano passo per passo è nella scheda (campo implementation) e nella sezione «Stima dell'impegno».
 
 ## Opzioni
 
@@ -111,22 +115,22 @@ Non conviene: dati transazionali locali S/4 con consistenza e volume locali (seg
 | Sostenibilità negli upgrade | 3 | ipotesi: dipende dal ciclo di rilascio delle API usate |
 | Costo | 1 | ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto |
 
-### Ritiro (ANY_TO_REMOVED)
+### Ritiro
 
 Candidato alla verifica nel programma di decommissioning solo se l'uso risultasse nullo; oggi nessun segnale di non uso letto. Nessun punteggio.
 
-### Ritorno allo standard (STANDARD_FIRST)
+### Ritorno allo standard
 
 Nessuna funzione standard identificata (app, transazione o processo verificati nelle fonti): non punteggiato.
 
 ## Alternative scartate
 
-- **Ritorno allo standard (STANDARD_FIRST)**: Nessuna funzione standard SAP verificata che copra l'impostazione del numero ordine cliente e la lettura della nota di testata: il ricercatore non ha confermato nessuna app per ZCL_NOVA_SD_ORDER_API (modifica numero ordine cliente, nota di testata) (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZCL_NOVA_SD_ORDER_API va al decommissioning.
-- **Key User extensibility (KEY_USER_LEVEL_A)**: Non applicabile a ZCL_NOVA_SD_ORDER_API: non è un'estensione di campo, UI o form di un'app standard ma logica dati; nessun punto di estensione Key User letto.
+- **Ritorno allo standard**: Nessuna funzione standard SAP verificata che copra l'impostazione del numero ordine cliente e la lettura della nota di testata: il ricercatore non ha confermato nessuna app per ZCL_NOVA_SD_ORDER_API (modifica numero ordine cliente, nota di testata) (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZCL_NOVA_SD_ORDER_API va al decommissioning.
+- **Key User extensibility**: Non applicabile a ZCL_NOVA_SD_ORDER_API: non è un'estensione di campo, UI o form di un'app standard ma logica dati; nessun punto di estensione Key User letto.
 - **Ibrido (HYBRID)**: Nessuna divisione di responsabilità fra una parte transazionale sullo stack e una side-by-side: ZCL_NOVA_SD_ORDER_API è una sola logica sui dati locali (l'ordine (BAPI_SALESORDER_CHANGE) e i testi (READ_TEXT)).
-- **Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL)**: Valutato come variante dell'opzione A: un wrapper isolato su READ_TEXT (consumer A + wrapper B) è l'unica via se la lettura rilasciata dei testi non esiste; per BAPI_SALESORDER_CHANGE esiste invece un successore (I_SalesOrderTP) e il wrapper non serve.
-- **Livello B (B_KEEP_PRIVATE)**: Già raggiunto (le due API classiche sono livello B secondo l'ATC) e ammesso on-premise come ripiego; non è la prima strada perché esiste un business object rilasciato (I_SalesOrderTP) per il livello A, con copertura dei campi e dei testi da verificare. Se la BDEF non copre il campo, B resta il risultato (B_KEEP_PRIVATE).
-- **Ritiro (ANY_TO_REMOVED)**: Nessun segnale di non uso letto per ZCL_NOVA_SD_ORDER_API: l'assenza di chiamanti statici è normale per questo perimetro (il driver del pilota esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (usage.md). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio.
+- **Wrapper**: Valutato come variante dell'opzione A: un wrapper isolato su READ_TEXT (consumer A + wrapper B) è l'unica via se la lettura rilasciata dei testi non esiste; per BAPI_SALESORDER_CHANGE esiste invece un successore (I_SalesOrderTP) e il wrapper non serve.
+- **Livello B**: Già raggiunto (le due API classiche sono livello B secondo l'ATC) e ammesso on-premise come ripiego; non è la prima strada perché esiste un business object rilasciato (I_SalesOrderTP) per il livello A, con copertura dei campi e dei testi da verificare. Se la BDEF non copre il campo, B resta il risultato.
+- **Ritiro**: Nessun segnale di non uso letto per ZCL_NOVA_SD_ORDER_API: l'assenza di chiamanti statici è normale per questo perimetro (il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (rilievo d'uso del 3/12/2026). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio.
 
 ## Decisione comune
 
@@ -141,3 +145,23 @@ D-WRITE-API (strategia per le scritture sui dati SAP) e D-ABAP-CLOUD-TARGET: l'u
 - Chiamanti dinamici/esterni: non verificati. — per verificare: SCMON/SUSG attivi per un periodo, oppure log di esecuzione dei job e delle chiamate.
 - Release esatta del Cloudification Repository (dataset senza release dichiarata); stato della nota 3627152 sul sistema: non letto. — per verificare: Confronto con il Cloudification Repository della release S4CORE 109 / SAP_BASIS 816 e stato della nota 3627152 con SNOTE.
 - Confronto con un oggetto SAP clonato: nessun indizio di clonazione per questa unità (clones.md: cloneOf vuoto, cloneSimilarity 0; confronto solo su 7 originali candidati).
+
+## Stima dell'impegno
+
+- Impegno: 3.75–7.5 giorni persona (somma dei passi del piano), confidenza bassa.
+- Da cosa dipende: D-WRITE-API, D-ABAP-CLOUD-TARGET. Dopo D-WRITE-API e D-ABAP-CLOUD-TARGET. Passo 1 (lettura della BDEF) prima di tutto; passi 2 e 3 indipendenti tra loro; passo 4 per ultimo, con un solo trasporto per la classe e il wrapper.
+- Livello obiettivo: A (scelta primaria della scheda).
+- Sintesi del piano: set_customer_reference passa dalla BAPI_SALESORDER_CHANGE all'EML MODIFY ENTITIES su I_SalesOrderTP (con ROLLBACK ENTITIES in simulazione e COMMIT ENTITIES altrimenti); get_header_note passa a un wrapper isolato su READ_TEXT chiamato dal codice cloud; la lettura della BDEF in ADT decide prima se il campo è coperto. Se la BDEF non copre il campo, la classe resta al livello B già raggiunto.
+
+Passi:
+- Passo 1 (organizzativo): Leggere la BDEF di I_SalesOrderTP e confermare campo, entità e comportamento in simulazione — 0.5–1 giorni persona. lettura di una BDEF e dei sorgenti collegati in ADT, con una prova di MODIFY ENTITIES in un report di prova su un ordine di test
+- Passo 2: set_customer_reference: MODIFY ENTITIES su I_SalesOrderTP al posto di BAPI_SALESORDER_CHANGE — 2–4 giorni persona. un metodo di 23 righe riscritto con EML, la mappa dei messaggi in BAPIRET2, test con test double dell'EML e prove su ordini reali (simulazione, modifica, blocco); i nomi dell'entità e del campo non sono verificati sulla BDEF
+- Passo 3: get_header_note: wrapper isolato su READ_TEXT chiamato dal codice cloud — 1–2 giorni persona. una interfaccia e una classe nuove di una ventina di righe, il rilascio del contratto per ABAP Cloud, il metodo consumer di 7 righe e tre prove (due su ordini reali, una con doppio)
+- Passo 4 (organizzativo): Spostare CLAS ZCL_NOVA_SD_ORDER_API nel package ABAP Cloud e provare il livello A con l'ATC — 0.25–0.5 giorni persona. trasferimento e ATC di un solo oggetto, senza modifiche al codice; il tempo dipende dalla coda dei trasporti
+
+Punti aperti:
+- BDEF di I_SalesOrderTP non letta: nomi dell'entità (salesorder) e del campo (purchaseorderbycustomer) sono ipotesi
+- Componenti dei messaggi di EML (m_severity, if_message~get_text) e sintassi del codice proposto non verificate: non c'è sistema in questa analisi
+- Lettura rilasciata dei testi d'ordine (vista o BO): non trovata, il wrapper è il ripiego
+- Nome del framework di test per l'EML: da verificare in ADT
+- Messaggi BAPIRET2: id, numero e variabili non riempiti dal codice proposto, decidere con i chiamanti se servono

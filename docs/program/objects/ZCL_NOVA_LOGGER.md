@@ -4,7 +4,7 @@
 - **Oggetti**: CLAS ZCL_NOVA_LOGGER; INTF ZIF_NOVA_LOGGER; TABL ZNOVA_RUNLOG; DTEL ZNOVA_RUN_ID; DTEL ZNOVA_RUN_STATUS; DOMA ZNOVA_RUN_STATUS
 - **Package**: ZNOVA
 - **Livello oggi → raggiungibile**: A → A
-- **Strada**: A_RETAIN (già al livello obiettivo; nessun intervento)
+- **Strada**: mantenimento a livello A (già al livello obiettivo; nessun intervento)
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
 - **Letture**: 12/12/2026, sola lettura (Nova ARC-1), fonti in docs/program/research/ e docs/program/estimate/ZNOVA.md
 
@@ -42,7 +42,7 @@
 ## Cosa dice SAP
 
 - **CR** — Cloudification Repository / API Release State, CL_SYSTEM_UUID e CX_UUID_ERROR · stato: C1 RELEASED (API_STATE sistema); A released (dataset) · letto il 2026-12-12. Dice: Classe rilasciata per il livello A; stato letto sul sistema S4H e confermato dal dataset SAP/abap-atc-cr-cv-s4hc (system_type on_premise/private_cloud come proxy, release del dataset non dichiarata). Perché conta: È l'unico oggetto SAP usato dal codice, ed è rilasciato: spiega il livello A.
-- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con objectClassifications_SAP.json: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
+- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
 - **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach: marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/ (nota 3578329 citata, testo non letto) · letto il 2026-12-12. Dice: Livello A = rilasciato / ABAP Cloud; livello B = API classiche (per esempio IDoc o ALV Grid); livello C = oggetti interni SAP; livello D = nessuna API. Perché conta: Definisce i quattro livelli e dice che il livello B è ammesso on-premise come ripiego.
 
 ## Rilievi ATC
@@ -53,11 +53,12 @@ Nessun finding Clean Core. Dei 2 finding totali (CLAS e INTF, priorità 3, check
 
 ## Ragionamento
 
-Fatti: (1) i 6 membri hanno 0 finding Clean Core con la variante Z_CLEAN_CORE (atc-ZNOVA.json), quindi livello A per la regola del programma (nessun finding = A); (2) il codice usa solo ABAP SQL su una tabella Z (MODIFY) e due oggetti SAP, CL_SYSTEM_UUID e CX_UUID_ERROR, entrambi C1=RELEASED sul sistema; (3) nessun Native SQL, nessuna chiamata dinamica, nessuna UI. Ne segue che l'unità è già al livello obiettivo e la matrice (DECISION_MATRIX) dà A_RETAIN: non c'è nulla da portare a un livello più alto e nessuna estensione su SAP BTP è necessaria. Il solo limite dell'evidenza è che A deriva dall'assenza di finding: la language version del package non è stata letta (invariante 6), quindi la conferma resta al gate del piano. Il ritiro non è un'alternativa: c'è un chiamante statico (Z_NOVA_SD_CHECK_ORDER) e non c'è alcun segnale di non uso; il back to standard non ha una funzione SAP verificata che copra la tracciatura applicativa.
+Fatti: (1) i 6 membri hanno 0 finding Clean Core con la variante Z_CLEAN_CORE (atc-ZNOVA.json), quindi livello A per la regola del programma (nessun finding = A); (2) il codice usa solo ABAP SQL su una tabella Z (MODIFY) e due oggetti SAP, CL_SYSTEM_UUID e CX_UUID_ERROR, entrambi C1=RELEASED sul sistema; (3) nessun Native SQL, nessuna chiamata dinamica, nessuna UI. Ne segue che l'unità è già al livello obiettivo e la matrice (DECISION_MATRIX) dà mantenimento a livello A: non c'è nulla da portare a un livello più alto e nessuna estensione su SAP BTP è necessaria. Il solo limite dell'evidenza è che A deriva dall'assenza di finding: la language version del package non è stata letta (invariante 6), quindi la conferma resta al gate del piano. Il ritiro non è un'alternativa: c'è un chiamante statico (Z_NOVA_SD_CHECK_ORDER) e non c'è alcun segnale di non uso; il back to standard non ha una funzione SAP verificata che copra la tracciatura applicativa.
+- Stima (CR_ESTIMATE): il piano dà da 0,5 a 1,0 giorni persona con confidenza media; non cambia il livello né la strada.
 
 ## Opzioni
 
-### Mantenere così com'è sullo stack (A_RETAIN)  (ON_STACK, livello A)
+### Mantenere così com'è sullo stack  (ON_STACK, livello A)
 
 Nessun intervento sul codice; si conferma solo la language version del package.
 
@@ -106,17 +107,35 @@ _Senza punteggio: candidata alla verifica nel programma di decommissioning (uso 
 
 ## Alternative scartate
 
-- **Back to standard (STANDARD_FIRST)**: ZCL_NOVA_LOGGER/ZNOVA_RUNLOG tracciano le esecuzioni del codice Z (Z_NOVA_SD_CHECK_ORDER); nessuna funzione SAP standard verificata copre il bisogno con parità approvata: «non verificato» (ricerca del ricercatore fino alla settima tornata).
+- **Back to standard**: ZCL_NOVA_LOGGER/ZNOVA_RUNLOG tracciano le esecuzioni del codice Z (Z_NOVA_SD_CHECK_ORDER); nessuna funzione SAP standard verificata copre il bisogno con parità approvata: «non verificato» (ricerca del ricercatore fino alla settima tornata).
 - **Side-by-side BTP / ibrido / wrapper / Key User**: ZCL_NOVA_LOGGER: Non applicabili: oggetti già A, senza UI, senza API classica da isolare e senza estensione di un'app standard; Key User non applicabile a una classe e a una tabella Z.
-- **Ritiro (ANY_TO_REMOVED)**: Nessun segnale di non uso; ZCL_NOVA_LOGGER ha un chiamante statico. Non punteggiato.
+- **Ritiro**: Nessun segnale di non uso; ZCL_NOVA_LOGGER ha un chiamante statico. Non punteggiato.
 
 ## Decisione comune
 
-Nessuna decisione comune: l'unità è già al livello A. Resta un caso fuori dalle wave (A_RETAIN); l'unico punto condiviso è la prova della language version, che dipende dal package ABAP Cloud (D-ABAP-CLOUD-TARGET) anche se questa unità non è nell'elenco di quella decisione.
+Nessuna decisione comune: l'unità è già al livello A. Resta un caso fuori dalle wave; l'unico punto condiviso è la prova della language version, che dipende dal package ABAP Cloud (D-ABAP-CLOUD-TARGET) anche se questa unità non è nell'elenco di quella decisione.
 
 ## Dubbi
 
 - Language version «ABAP for Cloud Development» dei membri non letta: il livello A deriva da «nessun finding ATC» con la variante Z_CLEAN_CORE (invariante 6). — Si prova al gate del piano leggendo la language version dell'oggetto o col package ABAP Cloud di destinazione.
-- Dati d'uso reali (SCMON/SUSG non attivi al 3/12/2026) e owner di business: non letti. — Servirebbero gli snapshot SUSG consegnati da Basis; non cambiano la strada (A_RETAIN).
+- Dati d'uso reali (SCMON/SUSG non attivi al 3/12/2026) e owner di business: non letti. — Servirebbero gli snapshot SUSG consegnati da Basis; non cambiano la strada.
 - Osservazione non ATC: il ripiego del costruttore assegna SY-UZEIT (ora, 6 caratteri) a un run id di 32 caratteri; è un tema di qualità, non di Clean Core. — Decide il team se correggere il ripiego del costruttore; non incide sul livello.
 - Chiamanti esterni e dinamici non visibili al where-used statico. — Servirebbero i log di esecuzione o SCMON.
+
+## Stima dell'impegno
+
+- Impegno: da 0,5 a 1,0 giorni persona; confidenza media.
+- Perché: solo spostamento e controllo di una classe di 49 righe senza finding ATC; nessuna riscrittura; confidenza media perché la language version del package non è provata.
+- Livello obiettivo del piano: A.
+
+Sintesi del piano:
+Nessuna riscrittura: il codice usa già solo API rilasciate. Si sposta in un package con ABAP for Cloud Development e si prova il livello A con sintassi e ATC.
+
+- Passo 1 (organizzativo): Portare classe, interfaccia, tabella e tipi nel package con ABAP for Cloud Development (0,25-0,5 giorni persona).
+- Passo 2: Controllo di sintassi e ATC nella language version cloud, senza modifica attesa (0,25-0,5 giorni persona).
+
+Dipende da: D-ABAP-CLOUD-TARGET.
+
+Punti aperti:
+- Package di destinazione e language version: D-ABAP-CLOUD-TARGET è aperta.
+- Se SY-UNAME e GET TIME STAMP sono ammessi in ABAP for Cloud Development: non letto sul sistema, lo dice il controllo di sintassi del passo 2.

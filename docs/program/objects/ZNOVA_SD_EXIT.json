@@ -1,8 +1,12 @@
 {
   "unit": "ZNOVA_SD_EXIT",
+  "effortLowPd": 3.25,
+  "effortHighPd": 6.5,
+  "confidence": "bassa",
+  "effortWhy": "Somma dei passi del piano: passo 1 0.25–0.5, passo 2 1–2, passo 3 2–4. 1 passi di codice e 2 organizzativi; confidenza bassa.",
   "title": "Controllo del blocco ordini cliente al salvataggio dell'ordine",
   "functional": "Funzione Z_NOVA_SD_CHECK_ORDER: quando si salva un ordine per un cliente con blocco ordini (KNA1-AUFSD) scrive un avviso nel registro delle esecuzioni (ZCL_NOVA_LOGGER) e, in modalità strict, solleva l'eccezione CUSTOMER_BLOCKED che impedisce il salvataggio.\n\nChi la usa: chi crea o modifica ordini di vendita attraverso lo user exit (le transazioni di ordine sono un'inferenza dal nome di MV45AFZZ: l'include non è stato letto). Quando: a ogni salvataggio d'ordine. Impatti: in modalità strict blocca il salvataggio; il punto di aggancio non è nell'unità (user exit in namespace SAP).",
-  "technical": "Oggetti: FUGR ZNOVA_SD_EXIT. Letta: KNA1 (SELECT SINGLE aufsd WHERE kunnr = is_vbak-kunnr). Nessuna scrittura su tabelle SAP; scrive il registro Nova tramite ZCL_NOVA_LOGGER (tabella ZNOVA_RUNLOG, package ZNOVA). ZCL_NOVA_LOGGER e ZIF_NOVA_LOGGER (package ZNOVA; la classe del registro è livello A nell'ATC). Nessun chiamante statico (whereused.md). Chiamante dichiarato dal commento: USEREXIT_SAVE_DOCUMENT_PREPARE in MV45AFZZ (SAP, fuori perimetro, non letto).",
+  "technical": "Oggetti: FUGR ZNOVA_SD_EXIT. Letta: KNA1 (SELECT SINGLE aufsd WHERE kunnr = is_vbak-kunnr). Nessuna scrittura su tabelle SAP; scrive il registro Nova tramite ZCL_NOVA_LOGGER (tabella ZNOVA_RUNLOG, package ZNOVA). ZCL_NOVA_LOGGER e ZIF_NOVA_LOGGER (package ZNOVA; la classe del registro è livello A nell'ATC). Nessun chiamante statico (where-used statico). Chiamante dichiarato dal commento: USEREXIT_SAVE_DOCUMENT_PREPARE in MV45AFZZ (SAP, fuori perimetro, non letto).",
   "asIs": {
     "why": "Il controllo legge una tabella standard non rilasciata (KNA1) ed è agganciato a uno user exit classico in un include SAP.",
     "findings": [
@@ -54,7 +58,17 @@
           "score": 2,
           "source": "ipotesi: costo di ricerca e di test dell'aggancio"
         }
-      }
+      },
+      "pros": [
+        "Ipotesi: se esiste un punto di estensione rilasciato il codice sarebbe tutto su oggetti rilasciati (I_Customer RELEASED, DDLS letto); il punto di estensione non è verificato",
+        "Ipotesi: punto di estensione rilasciato stabile negli upgrade"
+      ],
+      "cons": [
+        "Dipende dalla ricerca del punto di estensione (non verificato) e da D-ABAP-CLOUD-TARGET",
+        "Ipotesi: il controllo può bloccare il salvataggio (modalità strict); errore = ordini bloccati o non controllati"
+      ],
+      "effort": "Ipotesi: servono ricerca del punto di estensione, riscrittura del controllo e del log, test sul salvataggio d'ordine",
+      "risk": "Ipotesi: il controllo può bloccare il salvataggio (modalità strict); errore = ordini bloccati o non controllati"
     },
     {
       "kind": "ON_STACK",
@@ -91,7 +105,17 @@
           "score": 2,
           "source": "ipotesi: stesso costo di ricerca e di test dell'opzione A"
         }
-      }
+      },
+      "pros": [
+        "Livello B ammesso on-premise (guida DSAG, nota 3578329 non letta); BAdI non verificato",
+        "Ipotesi: i BAdI classici restano stabili ma sono API classiche"
+      ],
+      "cons": [
+        "BAdI non trovato nel dataset (sesta tornata)",
+        "Ipotesi: dipende dalla disponibilità del BAdI"
+      ],
+      "effort": "Ipotesi: stesso lavoro di ricerca e riscrittura dell'opzione A",
+      "risk": "Ipotesi: dipende dalla disponibilità del BAdI"
     },
     {
       "kind": "SIDE_BY_SIDE",
@@ -128,7 +152,8 @@
           "score": 1,
           "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
         }
-      }
+      },
+      "why": "Per ZNOVA_SD_EXIT (legge KNA1, VBAK, VBAP): non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack)."
     },
     {
       "kind": "STANDARD",
@@ -151,7 +176,7 @@
     {
       "type": "NOTE",
       "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
-      "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+      "says": "Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
       "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza."
     },
     {
@@ -191,7 +216,7 @@
       "why": "Giustifica la lettura da I_Customer per il blocco ordini."
     }
   ],
-  "reasoning": "Fatti: la funzione legge KNA1 (ATC C, quick fix sì), usa tipi VBAK/VBAP nell'interfaccia e scrive il registro Nova; è chiamata da un user exit in MV45AFZZ, include SAP che questa analisi non ha letto. Livello di partenza C.\n\nDalle fonti: la lettura ha un successore rilasciato verificato (I_Customer.OrderIsBlockedForCustomer). Il controllo al salvataggio, invece, non ha un punto di estensione rilasciato verificato: i BAdI SD cercati non sono nel dataset e le viste I_SalesDocument/I_SalesDocumentItem sono solo di lettura.\n\nConclusione: la DECISION_MATRIX non ha una riga con evidenze complete → ANY_TO_RESEARCH, destinazione provvisoria A da confermare; B (BAdI classico) resta alternativa non verificata. È un caso singolo: il programma non sa portarla avanti senza la lettura dell'aggancio e del punto di estensione rilasciato.",
+  "reasoning": "Fatti: la funzione legge KNA1 (ATC C, quick fix sì), usa tipi VBAK/VBAP nell'interfaccia e scrive il registro Nova; è chiamata da un user exit in MV45AFZZ, include SAP che questa analisi non ha letto. Livello di partenza C.\n\nDalle fonti: la lettura ha un successore rilasciato verificato (I_Customer.OrderIsBlockedForCustomer). Il controllo al salvataggio, invece, non ha un punto di estensione rilasciato verificato: i BAdI SD cercati non sono nel dataset e le viste I_SalesDocument/I_SalesDocumentItem sono solo di lettura.\n\nConclusione: la DECISION_MATRIX non ha una riga con evidenze complete → ricerca, destinazione provvisoria A da confermare; B (BAdI classico) resta alternativa non verificata. È un caso singolo: il programma non sa portarla avanti senza la lettura dell'aggancio e del punto di estensione rilasciato.",
   "unverified": [
     "Include MV45AFZZ e come chiama Z_NOVA_SD_CHECK_ORDER",
     "Punto di estensione rilasciato per il controllo al salvataggio dell'ordine (BAdI o validazione del BO)",
@@ -212,7 +237,7 @@
   "singleReason": "Il programma non sa portarla avanti nemmeno dopo le decisioni comuni: il punto di aggancio è lo user exit USEREXIT_SAVE_DOCUMENT_PREPARE nell'include MV45AFZZ (namespace SAP, fuori perimetro, non letto) e un punto di estensione rilasciato per il controllo al salvataggio dell'ordine non è verificato.",
   "solution": {
     "code": {
-      "text": "- FUGR ZNOVA_SD_EXIT: una funzione, Z_NOVA_SD_CHECK_ORDER (include LZNOVA_SD_EXITU01, 35 righe di funzione) più include di sistema TOP e UXX.\n- Interfaccia: IS_VBAK TYPE VBAK, IV_STRICT (ABAP_BOOL, default falso), tabella IT_VBAP STRUCTURE VBAP (opzionale), eccezione CUSTOMER_BLOCKED. I tipi VBAK e VBAP nell'interfaccia sono tipi di tabelle non rilasciate: l'ATC non li segnala, ma in un package ABAP Cloud sarebbero da sostituire (ipotesi, non verificata).\n- Tabelle SAP: Letta: KNA1 (SELECT SINGLE aufsd WHERE kunnr = is_vbak-kunnr). Nessuna scrittura su tabelle SAP; scrive il registro Nova tramite ZCL_NOVA_LOGGER (tabella ZNOVA_RUNLOG, package ZNOVA).\n- Chiamate: ZCL_NOVA_LOGGER (NEW), metodi log e save tramite ZIF_NOVA_LOGGER; costante zif_nova_logger=>c_status-warning.\n- Dipendenze: ZCL_NOVA_LOGGER e ZIF_NOVA_LOGGER (package ZNOVA; la classe del registro è livello A nell'ATC).\n- Chiamanti: Nessun chiamante statico (whereused.md). Chiamante dichiarato dal commento: USEREXIT_SAVE_DOCUMENT_PREPARE in MV45AFZZ (SAP, fuori perimetro, non letto).",
+      "text": "- FUGR ZNOVA_SD_EXIT: una funzione, Z_NOVA_SD_CHECK_ORDER (include LZNOVA_SD_EXITU01, 35 righe di funzione) più include di sistema TOP e UXX.\n- Interfaccia: IS_VBAK TYPE VBAK, IV_STRICT (ABAP_BOOL, default falso), tabella IT_VBAP STRUCTURE VBAP (opzionale), eccezione CUSTOMER_BLOCKED. I tipi VBAK e VBAP nell'interfaccia sono tipi di tabelle non rilasciate: l'ATC non li segnala, ma in un package ABAP Cloud sarebbero da sostituire (ipotesi, non verificata).\n- Tabelle SAP: Letta: KNA1 (SELECT SINGLE aufsd WHERE kunnr = is_vbak-kunnr). Nessuna scrittura su tabelle SAP; scrive il registro Nova tramite ZCL_NOVA_LOGGER (tabella ZNOVA_RUNLOG, package ZNOVA).\n- Chiamate: ZCL_NOVA_LOGGER (NEW), metodi log e save tramite ZIF_NOVA_LOGGER; costante zif_nova_logger=>c_status-warning.\n- Dipendenze: ZCL_NOVA_LOGGER e ZIF_NOVA_LOGGER (package ZNOVA; la classe del registro è livello A nell'ATC).\n- Chiamanti: Nessun chiamante statico (where-used statico). Chiamante dichiarato dal commento: USEREXIT_SAVE_DOCUMENT_PREPARE in MV45AFZZ (SAP, fuori perimetro, non letto).",
       "lines": 36,
       "callers": [
         "USEREXIT_SAVE_DOCUMENT_PREPARE in MV45AFZZ (dichiarato dal commento del sorgente)"
@@ -309,7 +334,7 @@
         "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
         "releaseState": "",
         "successor": "",
-        "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+        "says": "Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
         "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.",
         "date": "2026-12-12"
       },
@@ -480,28 +505,28 @@
     ],
     "discarded": [
       {
-        "option": "Ritorno allo standard (STANDARD_FIRST)",
+        "option": "Ritorno allo standard",
         "why": "Nessuna funzione standard SAP verificata che copra il controllo del blocco ordini al salvataggio: il ricercatore non ha confermato nessuna app per il blocco ordini del cliente (KNA1-AUFSD) in ZNOVA_SD_EXIT (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZNOVA_SD_EXIT va al decommissioning."
       },
       {
-        "option": "Key User extensibility (KEY_USER_LEVEL_A)",
-        "why": "Non verificato: una logica personalizzata Key User sul salvataggio dell'ordine non è stata letta; il ricercatore non ha trovato oggetti di Key User extensibility (non è prova di assenza)."
+        "option": "Key User extensibility",
+        "why": "Per ZNOVA_SD_EXIT: non verificato: una logica personalizzata Key User sul salvataggio dell'ordine non è stata letta; il ricercatore non ha trovato oggetti di Key User extensibility (non è prova di assenza)."
       },
       {
         "option": "Ibrido (HYBRID)",
         "why": "Nessuna divisione di responsabilità fra una parte transazionale sullo stack e una side-by-side: ZNOVA_SD_EXIT è una sola logica sui dati locali (KNA1)."
       },
       {
-        "option": "Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL)",
-        "why": "Possibile solo con un'API classica documentata e isolata (consumer A + wrapper B) o con un'eccezione tempificata (consumer A + wrapper C, WRAPPER_INTERNAL); per questo aggancio (MV45AFZZ) non verificata."
+        "option": "Wrapper",
+        "why": "Possibile solo con un'API classica documentata e isolata (consumer A + wrapper B) o con un'eccezione tempificata (consumer A + wrapper C, wrapper con eccezione tempificata); per questo aggancio (MV45AFZZ) non verificata."
       },
       {
-        "option": "Livello B (B_KEEP_PRIVATE)",
-        "why": "Ripiego ammesso on-premise e descritto come opzione B sopra (BAdI classico, non verificato)."
+        "option": "Livello B",
+        "why": "Per ZNOVA_SD_EXIT: ripiego ammesso on-premise e descritto come opzione B sopra (BAdI classico, non verificato)."
       },
       {
-        "option": "Ritiro (ANY_TO_REMOVED)",
-        "why": "Nessun segnale di non uso letto per ZNOVA_SD_EXIT: l'assenza di chiamanti statici è normale per questo perimetro (il driver del pilota esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (usage.md). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio."
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZNOVA_SD_EXIT: l'assenza di chiamanti statici è normale per questo perimetro (il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (rilievo d'uso del 3/12/2026). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio."
       }
     ],
     "decision": "Nessuna decisione comune: resta un caso singolo (aggancio nell'include MV45AFZZ, fuori perimetro, e punto di estensione rilasciato non verificato).",
@@ -580,5 +605,162 @@
         "how": "Lettura in ADT sul sistema S4H"
       }
     ]
+  },
+  "implementation": {
+    "target": "A",
+    "package": "da decidere in D-ABAP-CLOUD-TARGET; l'aggancio nell'include MV45AFZZ è nel codice SAP e resta fuori dal package cloud finché non si trova un punto di estensione rilasciato",
+    "ui": {
+      "today": "nessuna interfaccia utente (oggetto richiamato da codice)",
+      "technology": "NONE",
+      "why": "l'oggetto non ha ALV, dynpro né WRITE: nessuna interfaccia da sostituire",
+      "decision": "nessuna"
+    },
+    "order": "Passo 1 subito (lettura da I_Customer, non dipende dall'aggancio); passo 2 (lettura di MV45AFZZ e ricerca del punto di estensione rilasciato) prima del 3; passo 3 solo dopo l'esito del 2.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Lettura in ADT di MV45AFZZ (USEREXIT_SAVE_DOCUMENT_PREPARE) sul sistema S4H",
+      "Package ABAP Cloud di destinazione (D-ABAP-CLOUD-TARGET)"
+    ],
+    "summary": "Solo la lettura di KNA1 ha un successore verificato (I_Customer.OrderIsBlockedForCustomer) ed è pianificata nel dettaglio; il punto di aggancio (user exit in MV45AFZZ) non ha un punto di estensione rilasciato verificato: i passi 2 e 3 sono una ricerca e una stima per analogia, da rifare dopo l'esito della ricerca.",
+    "steps": [
+      {
+        "n": 1,
+        "title": "Z_NOVA_SD_CHECK_ORDER: SELECT SINGLE su I_Customer al posto di KNA1",
+        "objects": [
+          "FUGR ZNOVA_SD_EXIT"
+        ],
+        "places": [
+          {
+            "object": "FUGR ZNOVA_SD_EXIT",
+            "include": "LZNOVA_SD_EXITU01",
+            "block": "FUNCTION Z_NOVA_SD_CHECK_ORDER",
+            "lines": "15-19"
+          }
+        ],
+        "technique": "SELECT sulla vista rilasciata (quick fix ATC applicabile)",
+        "change": "La SELECT SINGLE di aufsd da KNA1 diventa una SELECT SINGLE di OrderIsBlockedForCustomer da I_Customer; la variabile lv_aufsd prende il tipo dall'elemento della vista invece che da kna1-aufsd.",
+        "before": {
+          "object": "FUGR ZNOVA_SD_EXIT",
+          "include": "LZNOVA_SD_EXITU01",
+          "lines": "15-19",
+          "code": "  DATA: lv_aufsd TYPE kna1-aufsd,\r\n        lo_log   TYPE REF TO zif_nova_logger.\r\n\r\n  SELECT SINGLE aufsd FROM kna1 INTO lv_aufsd\r\n    WHERE kunnr = is_vbak-kunnr.\r"
+        },
+        "after": {
+          "object": "FUGR ZNOVA_SD_EXIT",
+          "code": "DATA: lv_aufsd TYPE i_customer-orderisblockedforcustomer,\n      lo_log   TYPE REF TO zif_nova_logger.\n\nSELECT SINGLE OrderIsBlockedForCustomer\n  FROM I_Customer\n  WHERE Customer = @is_vbak-kunnr\n  INTO @lv_aufsd."
+        },
+        "fieldMap": [
+          {
+            "from": "KNA1-KUNNR",
+            "to": "I_Customer.Customer",
+            "type": "CHAR 10 = CHAR 10"
+          },
+          {
+            "from": "KNA1-AUFSD",
+            "to": "I_Customer.OrderIsBlockedForCustomer",
+            "type": "CHAR 2 = CHAR 2 (da confermare in ADT); verificato kna1.aufsd nel sorgente della vista"
+          }
+        ],
+        "authorization": "I_Customer ha authorizationCheck #CHECK e blocco dei dati personali (personalData.blocking #REQUIRED): un utente senza diritti sul cliente può non vedere il blocco e l'ordine passerebbe senza avviso. DCL non letto: da provare con un utente di vendita ordinario.",
+        "performance": "Una SELECT SINGLE per chiave del cliente a ogni salvataggio d'ordine, come oggi; nessun effetto atteso.",
+        "ui": "nessuna",
+        "callers": [
+          {
+            "where": "USEREXIT_SAVE_DOCUMENT_PREPARE in MV45AFZZ (SAP, fuori perimetro, dichiarato dal commento)",
+            "change": "nessuna: firma della funzione invariata in questo passo"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "cliente con blocco ordini",
+            "input": "Funzione chiamata con IS_VBAK-KUNNR di un cliente con AUFSD valorizzato e IV_STRICT = abap_false",
+            "expected": "Una riga di avviso nel registro ZNOVA_RUNLOG e nessuna eccezione",
+            "compare": "Stessa chiamata con la funzione vecchia: stessa riga di registro"
+          },
+          {
+            "case": "blocco con IV_STRICT",
+            "input": "Stesso cliente con IV_STRICT = abap_true",
+            "expected": "Eccezione CUSTOMER_BLOCKED dopo la riga di registro",
+            "compare": "Funzione vecchia: stessa eccezione"
+          },
+          {
+            "case": "cliente senza blocco",
+            "input": "Cliente con AUFSD vuoto",
+            "expected": "Ritorno immediato senza riga di registro",
+            "compare": "Funzione vecchia: nessuna riga di registro"
+          }
+        ],
+        "check": "ATC senza rilievi sulla SELECT e le tre chiamate di prova danno lo stesso risultato della funzione vecchia",
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "una SELECT e una dichiarazione in cinque righe, mappa di 2 campi e tre chiamate di prova con SE37",
+        "risks": [
+          "L'interfaccia usa ancora i tipi VBAK e VBAP: il passo 1 non la rende conforme ad ABAP Cloud da solo"
+        ]
+      },
+      {
+        "n": 2,
+        "kind": "ORGANISATIONAL",
+        "title": "Leggere MV45AFZZ e cercare un punto di estensione rilasciato per il controllo al salvataggio dell'ordine",
+        "objects": [
+          "FUGR ZNOVA_SD_EXIT"
+        ],
+        "change": "In ADT leggere l'include MV45AFZZ per capire parametri e momento della chiamata di Z_NOVA_SD_CHECK_ORDER; cercare in ADT e nell'API Business Hub un BAdI, una validazione del business object I_SalesOrderTP o un'estensione per key user sul salvataggio (BADI_SD_SALES e BADI_SD_SALES_DOC non sono nel dataset del ricercatore); decidere se la strada è A o il BAdI classico (livello B).",
+        "check": "Documento con il punto di estensione scelto, i parametri disponibili e il livello (A o B) che raggiunge",
+        "effortLowPd": 1,
+        "effortHighPd": 2,
+        "effortWhy": "lettura di un include SAP e ricerca in ADT e nell'API Business Hub, senza codice da scrivere; l'esito decide il passo 3"
+      },
+      {
+        "n": 3,
+        "kind": "ORGANISATIONAL",
+        "title": "Spostare il controllo sul punto di estensione scelto e sostituire i tipi VBAK e VBAP dell'interfaccia",
+        "objects": [
+          "FUGR ZNOVA_SD_EXIT"
+        ],
+        "change": "Riscrivere l'aggancio di Z_NOVA_SD_CHECK_ORDER sul punto di estensione individuato nel passo 2 (BAdI o validazione del business object), sostituire IS_VBAK e IT_VBAP con i soli campi usati (vbeln e kunnr della testata, numero di posizioni), e togliere la chiamata dallo user exit. Il codice non è scritto qui: l'evidenza sul punto di estensione non c'è.",
+        "check": "Salvataggio di un ordine per un cliente bloccato: avviso nel registro come oggi, eccezione con IV_STRICT; ATC a 0 rilievi",
+        "effortLowPd": 2,
+        "effortHighPd": 4,
+        "effortWhy": "ipotesi senza evidenza: per analogia con un controllo di 36 righe spostato su un punto di aggancio rilasciato, con test e confronto; da ricalcolare dopo il passo 2"
+      }
+    ],
+    "tests": [
+      "Tre chiamate di prova della funzione con SE37 (cliente bloccato, bloccato in strict, non bloccato) sulla funzione vecchia e sulla nuova",
+      "Salvataggio di un ordine per un cliente bloccato in VA01 prima e dopo il passo 3"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a 0 rilievi sull'oggetto nel package di destinazione",
+      "Sintassi corretta con ABAP language version «ABAP for Cloud Development»",
+      "Test unitari verdi",
+      "Confronto vecchio/nuovo identico sui casi di test del piano"
+    ],
+    "risks": [
+      {
+        "what": "Nessun punto di estensione rilasciato per il salvataggio ordine: il livello A potrebbe non essere raggiungibile",
+        "mitigation": "Il passo 2 lo accerta; in alternativa livello B con un BAdI classico documentato o restare con lo user exit"
+      },
+      {
+        "what": "L'utente senza diritti sul cliente non vede il blocco (blocco dei dati personali di I_Customer)",
+        "mitigation": "Prova con un utente di vendita ordinario nel passo 1"
+      }
+    ],
+    "openPoints": [
+      "Include MV45AFZZ non letto (codice SAP fuori perimetro)",
+      "Esistenza di un punto di estensione rilasciato (BAdI, validazione di I_SalesOrderTP, key user): non verificata",
+      "I passi 2 e 3 sono una stima per analogia, non un piano dal codice: ricalcolare dopo il passo 2",
+      "Frequenza d'uso: SCMON/SUSG non attivi"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "DDLS I_Customer letto su S4H il 12/12/2026; ricerca del punto di estensione senza esito nel dataset (BADI_SD_SALES, BADI_SD_SALES_DOC non trovati)"
+      }
+    ],
+    "effortLowPd": 3.25,
+    "effortHighPd": 6.5,
+    "effortWhy": "Somma dei passi del piano: passo 1 0.25–0.5, passo 2 1–2, passo 3 2–4. 1 passi di codice e 2 organizzativi; confidenza bassa."
   }
 }

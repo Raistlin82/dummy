@@ -4,10 +4,10 @@
 - **Oggetti**: PROG ZNOVA_SD_OUTPUT_MONITOR
 - **Package**: ZNOVA_SD
 - **Livello oggi → raggiungibile**: C → B (provvisorio, da confermare)
-- **Strada**: ANY_TO_RESEARCH (stato nel registro: nessuno stato (strada a ricerca))
+- **Strada**: ricerca (stato nel registro: nessuno stato (strada a ricerca))
 - **Impegno / rischio** (ipotesi qualitative dell'estimate): medio / medio
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
-- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, release-states.md, fieldmaps.md, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
+- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, stato di rilascio letto sul sistema, mappe campi verificate sui DDLS, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
 
 ## Analisi funzionale
 
@@ -84,7 +84,9 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output: docs/program/research/
 
 **Fonti.** NAST è NOT_RELEASED senza successore; I_OutputRequest e I_OutputRequestItem esistono ma non sono rilasciate; CL_APOC_OUTPUT_REQUEST_API è released A ma non è verificato che dia lo stato di errore al posto di NAST; la Simplification «S4TWL - OUTPUT MANAGEMENT» (nota 2470711, lista 1709) è da verificare per la 2025.
 
-**Livello e strada.** Senza un successore rilasciato né un'API classica documentata per leggere lo stato dell'output l'A non è dimostrabile: destinazione provvisoria B con wrapper tempificato (consumatore A, wrapper in eccezione), da confermare. Nessuna riga della matrice decisionale ha evidenze complete: ANY_TO_RESEARCH. Una verifica puntuale può portare ad A: la classe CL_APOC_OUTPUT_REQUEST_API (rilasciata) potrebbe coprire il bisogno. Il livello non scende mai a C o D per un dubbio.
+**Livello e strada.** Senza un successore rilasciato né un'API classica documentata per leggere lo stato dell'output l'A non è dimostrabile: destinazione provvisoria B con wrapper tempificato (consumatore A, wrapper in eccezione), da confermare. Nessuna riga della matrice decisionale ha evidenze complete: ricerca. Una verifica puntuale può portare ad A: la classe CL_APOC_OUTPUT_REQUEST_API (rilasciata) potrebbe coprire il bisogno. Il livello non scende mai a C o D per un dubbio.
+
+**Stima.** La stima è quella del livello B provvisorio (wrapper tempificato su NAST); il passaggio ad A dipende dalla ricerca del passo 1 e richiederebbe un nuovo piano, non incluso nell'intervallo.
 
 ## Opzioni
 
@@ -171,4 +173,21 @@ Per ZNOVA_SD_OUTPUT_MONITOR il ricercatore non ha trovato l'app standard «Manag
 - Dati d'uso: SCMON/SUSG non attivi, nessun utente né frequenza letti; servono gli snapshot di Basis.
 - Release del dataset di rilascio (proxy private_cloud/on_premise) non dichiarata: corrispondenza con S4CORE 109 / SAP_BASIS 816 non verificata; l'API_STATE letto sul sistema è la fonte primaria.
 - Testi delle note 3627152 e 3578329 non letti (me.sap.com non accessibile); stato della 3627152 sul sistema non letto.
-- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di system-info.md non è verificata.
+- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di le informazioni di sistema non è verificata.
+
+## Stima dell'impegno
+
+- **Intervallo**: 1.3-3.1 giorni persona (somma dei passi del piano, scelta primaria: livello B, provvisorio).
+- **Confidenza**: bassa.
+- **Da cosa dipende**: Report di 30 righe con una sola SELECT su NAST, senza successore rilasciato verificato: il piano al livello B isola la lettura in un wrapper tempificato e lascia la lista WRITE, che al livello B è ammessa; l'intervallo è largo perché la ricerca del successore su Output Management (CL_APOC_OUTPUT_REQUEST_API) può portare al livello A con più lavoro, non incluso.
+- **Sintesi del piano**: Si cerca il successore di NAST (CL_APOC_OUTPUT_REQUEST_API) e si verifica il modello di output in uso; la lettura di NAST si isola nel wrapper ZCL_NOVA_SD_NAST_READER; il report chiama il wrapper e resta con la lista WRITE.
+- Passo 1: Ricerca del successore di NAST e verifica del modello di output in uso (0.5-1.5 giorni persona)
+- Passo 2: Wrapper tempificato sulla lettura di NAST (0.5-1 giorni persona)
+- Passo 3: Il report chiama il wrapper al posto della SELECT su NAST (0.3-0.6 giorni persona)
+- **Punti aperti**:
+  - Successore rilasciato di NAST non verificato: CL_APOC_OUTPUT_REQUEST_API è rilasciata ma non è verificato che dia lo stato di errore; I_OutputRequest e I_OutputRequestItem non sono rilasciate.
+  - Modello di output in uso (NAST o Output Management) non noto.
+  - Equivalente di VSTAT uguale a 2 nel nuovo modello non verificato.
+  - Il piano è al livello B provvisorio: se la ricerca porta al livello A servono una vista o una classe rilasciata e una interfaccia nuova al posto di WRITE, con un nuovo piano e un nuovo impegno, non inclusi nella stima.
+  - Uso reale non noto.
+  - I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.

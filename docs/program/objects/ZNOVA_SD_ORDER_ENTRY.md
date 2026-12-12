@@ -4,10 +4,10 @@
 - **Oggetti**: PROG ZNOVA_SD_ORDER_ENTRY
 - **Package**: ZNOVA_SD
 - **Livello oggi → raggiungibile**: C → A
-- **Strada**: ON_STACK_LEVEL_A (stato nel registro: TO_ADAPT)
+- **Strada**: adeguamento on-stack a livello A (stato nel registro: TO_ADAPT)
 - **Impegno / rischio** (ipotesi qualitative dell'estimate): medio / basso
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
-- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, release-states.md, fieldmaps.md, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
+- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, stato di rilascio letto sul sistema, mappe campi verificate sui DDLS, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
 
 ## Analisi funzionale
 
@@ -162,4 +162,21 @@ Per ZNOVA_SD_ORDER_ENTRY il ricercatore non ha trovato l'ID dell'app standard «
 - Dati d'uso: SCMON/SUSG non attivi, nessun utente né frequenza letti; servono gli snapshot di Basis.
 - Release del dataset di rilascio (proxy private_cloud/on_premise) non dichiarata: corrispondenza con S4CORE 109 / SAP_BASIS 816 non verificata; l'API_STATE letto sul sistema è la fonte primaria.
 - Testi delle note 3627152 e 3578329 non letti (me.sap.com non accessibile); stato della 3627152 sul sistema non letto.
-- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di system-info.md non è verificata.
+- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di le informazioni di sistema non è verificata.
+
+## Stima dell'impegno
+
+- **Intervallo**: 1.9-3.5 giorni persona (somma dei passi del piano, scelta primaria: livello A).
+- **Confidenza**: media.
+- **Da cosa dipende**: Report di 38 righe con una SELECT SINGLE su tre campi, mappa interamente letta nel sorgente della vista; il dynpro 100 non è stato letto e la schermata va rifatta come app: il margine alto copre il layout del dynpro e la verifica di una app standard.
+- **Sintesi del piano**: Si legge il dynpro 100 e si decide fra app standard e abap2UI5; la SELECT SINGLE passa a I_SalesDocument in una classe dati ZCL_NOVA_SD_ORDHDR_DATA; la schermata diventa l'app ZCL_NOVA_SD_ORDENT_APP; parallelo e dismissione.
+- Passo 1: Lettura del dynpro 100 e verifica di una app standard di visualizzazione ordine (0.3-0.5 giorni persona)
+- Passo 2: SELECT SINGLE su I_SalesDocument in una classe dati (0.3-0.5 giorni persona)
+- Passo 3: App abap2UI5 al posto del dynpro 100 (1-2 giorni persona)
+- Passo 4: Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_ORDER_ENTRY (0.3-0.5 giorni persona)
+- **Punti aperti**:
+  - Layout e flow logic del dynpro 100 non letti.
+  - Parità di un'app standard di visualizzazione ordine con la schermata del call center non verificata.
+  - I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.
+  - La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare.
+  - Utenti e frequenza d'uso non noti.

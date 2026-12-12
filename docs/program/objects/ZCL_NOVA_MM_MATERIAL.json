@@ -1,4 +1,8 @@
 {
+  "effortLowPd": 0.75,
+  "effortHighPd": 1.5,
+  "confidence": "media",
+  "effortWhy": "una sola SELECT da sostituire in tre righe; l'incertezza è la lunghezza della chiave WMS e il tipo ZNOVA_DOC_KEY",
   "unit": "ZCL_NOVA_MM_MATERIAL",
   "title": "Chiave materiale del vecchio sistema WMS",
   "functional": "Supporto all'integrazione con il vecchio sistema di magazzino (WMS): costruisce e scompone la chiave documento di 22 posizioni (stabilimento di 4 caratteri più materiale di 18, tipo ZNOVA_DOC_KEY) e legge il tipo materiale (MARA-MTART). Chi la usa e quando non è noto (nessun chiamante statico, proprietario di business non letto, nessun dato d'uso). Impatto funzionale da notare, non misurato dall'ATC: la chiave tronca di 18 caratteri i numeri materiale di S/4HANA 2025, che sono di 40 caratteri.",
@@ -501,6 +505,152 @@
       {
         "title": "Dubbi",
         "text": "- Comportamento con material number oltre 18 caratteri: non verificato.\n- Chiamanti dinamici e uso reale: non visibili al where-used statico, dati d'uso non attivi.\n- ID del Simplification Item MATNR 40 per la 2025 e stato della nota 3627152 sul sistema: non letti."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "SELECT SINGLE da I_Product; i due metodi di chiave non toccano oggetti SAP e restano; la lunghezza della chiave WMS va confermata.",
+    "package": {
+      "name": "ZNOVA_MM_CLD",
+      "languageVersion": "ABAP for Cloud Development",
+      "note": "Nome proposto; il package vero lo fissa la decisione D-ABAP-CLOUD-TARGET."
+    },
+    "ui": {
+      "today": "Nessuna interfaccia",
+      "technology": "NONE",
+      "why": "Logica dati.",
+      "decision": "D-ABAP-CLOUD-TARGET"
+    },
+    "order": "1) SELECT da I_Product; 2) decisione sulla chiave e trasporto con ZNOVA_MATNR18.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET",
+      "ZNOVA_MATNR18"
+    ],
+    "prerequisites": [
+      "Package ABAP Cloud ZNOVA_MM_CLD (nome da decidere)",
+      "Tipi ZNOVA_DOC_KEY e ZNOVA_MATNR18 nello stesso package o rilasciati per ABAP Cloud"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "title": "Metodo GET_MATERIAL_TYPE: SELECT SINGLE da I_Product al posto di MARA",
+        "create": [],
+        "objects": [
+          "CLAS ZCL_NOVA_MM_MATERIAL"
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_MM_MATERIAL",
+            "block": "ZCL_NOVA_MM_MATERIAL->GET_MATERIAL_TYPE",
+            "lines": "35-39"
+          }
+        ],
+        "before": {
+          "object": "CLAS ZCL_NOVA_MM_MATERIAL",
+          "lines": "36-38",
+          "code": "    SELECT SINGLE mtart FROM mara\n      WHERE matnr = @iv_matnr\n      INTO @rv_mtart."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_MATERIAL",
+          "code": "METHOD get_material_type.\n  SELECT SINGLE ProductType FROM I_Product\n    WHERE Product = @iv_matnr\n    INTO @rv_mtart.\nENDMETHOD."
+        },
+        "fieldMap": [
+          {
+            "from": "MARA-MTART",
+            "to": "I_Product.ProductType",
+            "type": "CHAR 4 = CHAR 4",
+            "note": "verificato: cast mara.mtart nel sorgente della vista"
+          },
+          {
+            "from": "MARA-MATNR",
+            "to": "I_Product.Product",
+            "type": "MATNR CHAR 40 = CHAR 40",
+            "note": "verificato; la chiave WMS lo taglia a 18 caratteri"
+          }
+        ],
+        "authorization": "Nessun controllo oggi e nessuno aggiunto: lettura del tipo materiale come con MARA.",
+        "performance": "SELECT SINGLE sulla chiave: invariata; è il quick fix ATC proposto.",
+        "ui": {
+          "today": "Nessuna interfaccia: classe di servizio",
+          "technology": "NONE",
+          "why": "Solo logica dati.",
+          "decision": "D-ABAP-CLOUD-TARGET"
+        },
+        "callers": [
+          {
+            "caller": "Chiamanti dinamici di ZCL_NOVA_MM_MATERIAL",
+            "where": "nessun chiamante statico trovato",
+            "change": "nessuno: firma dei tre metodi invariata"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "materiale esistente",
+            "input": "test double di I_Product con Product 000000000000000123 e ProductType HAWA",
+            "expected": "GET_MATERIAL_TYPE restituisce HAWA",
+            "compare": "stessi materiali letti con MARA nel vecchio metodo e con I_Product nel nuovo"
+          },
+          {
+            "case": "materiale inesistente",
+            "input": "Product non presente nel test double",
+            "expected": "restituisce il valore iniziale (spazi) come oggi",
+            "compare": "confronto del valore di ritorno vecchio e nuovo su un codice inesistente"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi sul metodo GET_MATERIAL_TYPE",
+        "risks": [
+          "il tipo di dato MATNR del parametro IV_MATNR deve restare ammesso nel package ABAP Cloud"
+        ],
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "una SELECT di tre righe in un metodo, due campi in mappa e un test con test double della vista"
+      },
+      {
+        "n": 2,
+        "kind": "ORGANISATIONAL",
+        "title": "Chiave WMS di 22 posizioni e spostamento della classe nel package ABAP Cloud",
+        "change": "Confermare con chi usa il WMS se la chiave plant(4)+materiale(18) deve restare di 22 posizioni; se il materiale supera 18 caratteri, estendere ZNOVA_DOC_KEY e ZNOVA_MATNR18 nell'unità ZNOVA_MATNR18 e riadattare BUILD_WMS_KEY e SPLIT_WMS_KEY; trasportare la classe nel package ABAP Cloud.",
+        "check": "Prova di BUILD_WMS_KEY e SPLIT_WMS_KEY su un materiale di 40 caratteri e su uno di 18, con esito deciso dal team WMS",
+        "risks": [
+          "il troncamento silenzioso a 18 caratteri produce chiavi uguali per materiali diversi"
+        ],
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "una decisione con chi usa il WMS sulla lunghezza della chiave, lo spostamento della classe con i tipi ZNOVA_DOC_KEY e ZNOVA_MATNR18 e un campione con materiali di 40 caratteri",
+        "objects": []
+      }
+    ],
+    "tests": [
+      "Test unitari della classe con CL_CDS_TEST_ENVIRONMENT per I_Product",
+      "Casi con chiave di 22 posizioni e con materiale di 40 caratteri"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a zero rilievi",
+      "Sintassi corretta in ABAP for Cloud Development",
+      "Test unitari verdi"
+    ],
+    "effortLowPd": 0.75,
+    "effortHighPd": 1.5,
+    "effortWhy": "una sola SELECT da sostituire in tre righe; l'incertezza è la lunghezza della chiave WMS e il tipo ZNOVA_DOC_KEY",
+    "risks": [
+      {
+        "what": "ZNOVA_DOC_KEY e ZNOVA_MATNR18 non sono rilasciati per ABAP Cloud",
+        "mitigation": "spostarli con la classe nel package ABAP Cloud o rilasciarli con contratto C1"
+      }
+    ],
+    "openPoints": [
+      "Comportamento con numeri materiale oltre 18 caratteri: non verificato",
+      "Se MTART, MATNR e WERKS_D come tipi dei parametri sono usabili in ABAP for Cloud Development: da confermare in ADT"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Stato di rilascio delle viste CDS citate, letto sul sistema il 12/12/2026"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
       }
     ]
   }

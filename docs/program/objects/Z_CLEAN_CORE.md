@@ -4,20 +4,20 @@
 - **Oggetti**: CHKV Z_CLEAN_CORE
 - **Package**: ZNOVA
 - **Livello oggi → raggiungibile**: Unknown (evidenza mancante, non D) → A (to_confirm)
-- **Strada**: ANY_TO_RESEARCH (decisione comune D-NOVA-TOOLS)
+- **Strada**: ricerca (decisione comune D-NOVA-TOOLS)
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
 - **Letture**: 12/12/2026, sola lettura (Nova ARC-1), fonti in docs/program/research/ e docs/program/estimate/ZNOVA.md
 
 ## Analisi funzionale
 
-- **Processo di business**: Variante di controllo ATC con cui il programma misura il livello Clean Core: preparata dal Basis, è una copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con «Usage of APIs», «Allowed SAP enhancement technologies», la ricerca di modifiche con «Only Business Modifications» (nota 3679781) e «Critical statements»; note applicate 3627152 e 3679781 (docs/program/atc-variant.md). È configurazione di governance, non codice applicativo.
+- **Processo di business**: Variante di controllo ATC con cui il programma misura il livello Clean Core: preparata dal Basis, è una copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con «Usage of APIs», «Allowed SAP enhancement technologies», la ricerca di modifiche con «Only Business Modifications» (nota 3679781) e «Critical statements»; note applicate 3627152 e 3679781 la descrizione della variante ATC. È configurazione di governance, non codice applicativo.
 - **Chi la usa**: Il Basis la mantiene; il programma Nova la usa per ogni esecuzione ATC (73 esecuzioni il 12/12/2026, tutte con variantSource=requested). Owner di business: non letto.
-- **Quando**: A ogni misura ATC del programma e, secondo atc-variant.md, nei controlli di sviluppo.
+- **Quando**: A ogni misura ATC del programma e, secondo la descrizione della variante ATC, nei controlli di sviluppo.
 - **Impatti**: Se la variante cambia, cambiano i livelli di partenza di tutte le unità misurate; non ha impatto su dati o processi di business.
 
 ## Codice e where-used
 
-**Struttura**: oggetto CHKV (variante di controllo ATC) nel package ZNOVA. **Non leggibile**: il tipo CHKV non è supportato da SAPRead e l'ATC non lo accetta come oggetto; non c'è copia locale. Il contenuto e l'elenco dei check sono quindi noti solo da docs/program/atc-variant.md e dall'elenco delle varianti (research/atc-variants.json: nome Z_CLEAN_CORE, descrizione di sistema «Default ATC variant for ABAP Cloud Development»).
+**Struttura**: oggetto CHKV (variante di controllo ATC) nel package ZNOVA. **Non leggibile**: il tipo CHKV non è supportato da SAPRead e l'ATC non lo accetta come oggetto; non c'è copia locale. Il contenuto e l'elenco dei check sono quindi noti solo da la descrizione della variante ATC e dall'elenco delle varianti (research/atc-variants.json: nome Z_CLEAN_CORE, descrizione di sistema «Default ATC variant for ABAP Cloud Development»).
 
 **Indizio indiretto**: le esecuzioni con questa variante hanno prodotto finding dei check «Usage of APIs» e «Critical Statements» (per esempio ZNOVA_USAGE_JOB r.45 e r.57), quindi quei due check sono attivi nella variante effettivamente usata; «Search for customer modifications» e «Allowed SAP enhancement technologies» non hanno prodotto finding e la loro presenza non è provata.
 
@@ -32,9 +32,9 @@ Nessun oggetto SAP usato.
 
 ## Cosa dice SAP
 
-- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con objectClassifications_SAP.json: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
-- **NOTE** — SAP Note 3679781 (parametro «Only Business Modifications» del check ATC) — blog SAP 14186130 · letto il 2026-12-12. Dice: La nota introduce il parametro del check delle modifiche. Testo della nota non letto (me.sap.com non accessibile). Perché conta: È citata in atc-variant.md come parte della variante: la presenza effettiva non è verificata.
-- **GUIDE** — SAP Help / repository SAP/abap-atc-cr-cv-s4hc: objectClassifications_SAP.json; variante ABAP_CLEAN_CORE_DEVELOPMENT per 2025 FPS01+ (nota 3449860 supporto API classiche) · letto il 2026-12-12. Dice: Per S/4HANA 2025 FPS01 e successivi SAP indica la variante ATC ABAP_CLEAN_CORE_DEVELOPMENT; mapping SAP_BASIS 816 / S4CORE 109 → FPS/PCE2025: non trovato. Perché conta: system-info.md indica ABAP_CLEAN_CORE_DEVELOPMENT per lo sviluppo: Z_CLEAN_CORE è la variante preparata dal Basis e la coincidenza dei finding non è verificata.
+- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
+- **NOTE** — SAP Note 3679781 (parametro «Only Business Modifications» del check ATC) — blog SAP 14186130 · letto il 2026-12-12. Dice: La nota introduce il parametro del check delle modifiche. Testo della nota non letto (me.sap.com non accessibile). Perché conta: È citata in la descrizione della variante ATC come parte della variante: la presenza effettiva non è verificata.
+- **GUIDE** — SAP Help / repository SAP/abap-atc-cr-cv-s4hc: il catalogo delle classificazioni degli oggetti SAP; variante ABAP_CLEAN_CORE_DEVELOPMENT per 2025 FPS01+ (nota 3449860 supporto API classiche) · letto il 2026-12-12. Dice: Per S/4HANA 2025 FPS01 e successivi SAP indica la variante ATC ABAP_CLEAN_CORE_DEVELOPMENT; mapping SAP_BASIS 816 / S4CORE 109 → FPS/PCE2025: non trovato. Perché conta: le informazioni di sistema indica ABAP_CLEAN_CORE_DEVELOPMENT per lo sviluppo: Z_CLEAN_CORE è la variante preparata dal Basis e la coincidenza dei finding non è verificata.
 
 ## Rilievi ATC
 
@@ -44,7 +44,8 @@ Nessun finding Clean Core.
 
 ## Ragionamento
 
-Fatti: (1) l'oggetto CHKV non è leggibile e non è eseguibile con l'ATC: nessuna misura del livello; (2) la sola descrizione è in atc-variant.md (Basis) e nell'elenco varianti. La regola del programma è che Unknown sia un'evidenza mancante, mai un D, quindi il livello di partenza è Unknown. Il livello raggiungibile è A, ma da confermare: non usa API SAP in codice ABAP (nessun touchpoint) perché è configurazione, non un programma. Non c'è un refactoring da disegnare: la matrice non ha evidenze complete e dà ANY_TO_RESEARCH, in attesa della decisione D-NOVA-TOOLS (resta come strumento del Basis, fuori dalle wave). Non è un caso singolo per un problema tecnico dell'oggetto, ma perché è configurazione del Basis e non c'è un'attività di sviluppo da portare avanti.
+Fatti: (1) l'oggetto CHKV non è leggibile e non è eseguibile con l'ATC: nessuna misura del livello; (2) la sola descrizione è in la descrizione della variante ATC (Basis) e nell'elenco varianti. La regola del programma è che Unknown sia un'evidenza mancante, mai un D, quindi il livello di partenza è Unknown. Il livello raggiungibile è A, ma da confermare: non usa API SAP in codice ABAP (nessun touchpoint) perché è configurazione, non un programma. Non c'è un refactoring da disegnare: la matrice non ha evidenze complete e dà ricerca, in attesa della decisione D-NOVA-TOOLS (resta come strumento del Basis, fuori dalle wave). Non è un caso singolo per un problema tecnico dell'oggetto, ma perché è configurazione del Basis e non c'è un'attività di sviluppo da portare avanti.
+- Stima (CR_ESTIMATE): il piano dà da 0,25 a 0,5 giorni persona con confidenza bassa; non cambia il livello né la strada.
 
 ## Opzioni
 
@@ -56,7 +57,7 @@ Nessuna modifica; il Basis conferma il contenuto effettivo della variante e la t
 |---|---|---|
 | Livello Clean Core raggiunto | 3 | Ipotesi: oggetto non misurabile (ATC non accettato, CHKV non leggibile); il livello A raggiungibile è un'ipotesi basata sull'assenza di codice ABAP. |
 | Impegno | 5 | Fatto: nessuna modifica di codice; ipotesi: solo conferma del contenuto da parte del Basis. |
-| Rischio | 4 | Ipotesi: nessun impatto sui dati; il rischio è che il contenuto reale differisca da atc-variant.md (non verificato). |
+| Rischio | 4 | Ipotesi: nessun impatto sui dati; il rischio è che il contenuto reale differisca da la descrizione della variante ATC (non verificato). |
 | Impatto sul business | 5 | Fatto: la variante non ha impatto su processi di business. |
 | Dipendenze e prerequisiti | 3 | Fatto: dipende dal Basis (preparazione e aggiornamento con le note 3627152 e 3679781); ipotesi sullo stato delle note sul sistema (non letto). |
 | Sostenibilità negli upgrade | 3 | Cosa dice SAP: i check si aggiornano con la nota 3627152 (Note Analyzer); ipotesi: il Basis la mantiene aggiornata. |
@@ -104,9 +105,9 @@ Contro:
 
 ## Alternative scartate
 
-- **Back to standard (STANDARD_FIRST)**: La variante SAP ABAP_CLEAN_CORE_DEVELOPMENT è citata dalle fonti ma non è stata eseguita in questa analisi e la coincidenza dei finding con Z_CLEAN_CORE non è verificata: «non verificato».
+- **Back to standard**: La variante SAP ABAP_CLEAN_CORE_DEVELOPMENT è citata dalle fonti ma non è stata eseguita in questa analisi e la coincidenza dei finding con Z_CLEAN_CORE non è verificata: «non verificato».
 - **Side-by-side BTP / ibrido / wrapper / Key User / livello B**: Z_CLEAN_CORE: Non applicabili: è configurazione ATC senza codice ABAP da rifattorizzare.
-- **Ritiro (ANY_TO_REMOVED)**: Z_CLEAN_CORE: La variante serve a tutte le misure ATC del programma (73 esecuzioni): ritirarla ora le invaliderebbe; eventuale ritiro solo a fine pilota (D-NOVA-TOOLS), non punteggiato.
+- **Ritiro**: Z_CLEAN_CORE: La variante serve a tutte le misure ATC del programma (73 esecuzioni): ritirarla ora le invaliderebbe; eventuale ritiro solo a fine pilota (D-NOVA-TOOLS), non punteggiato.
 
 ## Decisione comune
 
@@ -114,8 +115,25 @@ D-NOVA-TOOLS (strumenti del pilota Nova e controllo ATC): le unità Z_CLEAN_CORE
 
 ## Dubbi
 
-- Oggetto CHKV non letto (tipo non supportato da SAPRead) e ATC non eseguibile: contenuto effettivo e elenco dei check non verificati rispetto a atc-variant.md. — Il Basis esporta o mostra la variante da SCI/ADT; oppure un secondo ricercatore la legge con uno strumento che supporti CHKV.
-- Descrizione di sistema «Default ATC variant for ABAP Cloud Development» diversa dalla descrizione in atc-variant.md (copia con check Clean Core aggiuntivi): non riconciliata. — Confronto fra SCI e atc-variant.md.
+- Oggetto CHKV non letto (tipo non supportato da SAPRead) e ATC non eseguibile: contenuto effettivo e elenco dei check non verificati rispetto a la descrizione della variante ATC. — Il Basis esporta o mostra la variante da SCI/ADT; oppure un secondo ricercatore la legge con uno strumento che supporti CHKV.
+- Descrizione di sistema «Default ATC variant for ABAP Cloud Development» diversa dalla descrizione in la descrizione della variante ATC (copia con check Clean Core aggiuntivi): non riconciliata. — Confronto fra SCI e la descrizione della variante ATC.
 - Stato della nota 3627152 sul sistema e testo di 3627152 e 3679781: non letti. — Lettura in SNOTE / me.sap.com.
-- Coincidenza dei finding fra Z_CLEAN_CORE e ABAP_CLEAN_CORE_DEVELOPMENT (indicata da system-info.md): non verificata. — Eseguire l'ATC con la seconda variante su un campione e confrontare.
+- Coincidenza dei finding fra Z_CLEAN_CORE e ABAP_CLEAN_CORE_DEVELOPMENT (indicata da le informazioni di sistema): non verificata. — Eseguire l'ATC con la seconda variante su un campione e confrontare.
 - Se il package ZNOVA_TOOLS sia tra i package esclusi dal potenziale (impostazione cleancore.excludedPackages): non letto. — Chiedere al Lead/architetto A-02; incide su come l'unità è contata nel rapporto.
+
+## Stima dell'impegno
+
+- Impegno: da 0,25 a 0,5 giorni persona; confidenza bassa.
+- Perché: un solo controllo del Basis su un oggetto di configurazione non leggibile con gli strumenti dell'analisi; l'impegno è minimo ma il livello non è misurabile.
+- Livello obiettivo del piano: A.
+
+Sintesi del piano:
+Nessuna modifica di codice: la variante è configurazione senza ABAP; il Basis conferma il contenuto e lo stato delle note.
+
+- Passo 1 (organizzativo): Il Basis legge il contenuto della variante e lo confronta con la variante SAP (0,25-0,5 giorni persona).
+
+Dipende da: D-NOVA-TOOLS.
+
+Punti aperti:
+- Contenuto effettivo della variante: oggetto CHKV non leggibile con gli strumenti dell'analisi.
+- Mappatura fra SAP_BASIS 816 e il rilascio FPS che introduce ABAP_CLEAN_CORE_DEVELOPMENT: non trovata.

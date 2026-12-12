@@ -4,7 +4,7 @@
 - **Oggetti**: CLAS ZCL_NOVA_MM_MATERIAL (package ZNOVA_MM, livello di partenza C)
 - **Package**: ZNOVA_MM
 - **Livello oggi → raggiungibile**: C → A
-- **Strada**: ON_STACK_LEVEL_A
+- **Strada**: adeguamento on-stack a livello A
 - **Impegno (ipotesi, qualitativo)**: basso · **Rischio**: medio
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
 
@@ -52,6 +52,8 @@ Avviso sulla configurazione dei fusi orari del sistema S4H (cache SLIN): non Cle
 ## Ragionamento
 
 I fatti: un solo rilievo Clean Core, la SELECT SINGLE su MARA (livello C, successore disponibile, quick fix ATC). La classe non chiama altre API SAP e le altre due funzioni sono logica di stringhe. Le fonti: I_PRODUCT è rilasciata (C1) e ProductType è verificato nel sorgente della vista. Il livello raggiungibile è A senza condizioni aperte (destinazione confermata): basta un SELECT su vista rilasciata. La strada è sullo stack perché il dato è un'anagrafica locale di S/4. Il rischio medio non viene dal rilievo ATC ma dal troncamento di 18 caratteri del numero materiale (MATNR di 40 in S/4HANA 2025): la chiave WMS ZNOVA_DOC_KEY con materiale di 18 caratteri taglia i numeri lunghi, e il comportamento con numeri oltre 18 caratteri non è verificato.
+
+Stima: l'impegno del piano è 0,75-1,5 giorni persona con confidenza media; non cambia il livello obiettivo né la strada.
 
 ## Opzioni
 
@@ -137,3 +139,19 @@ Cosa servirebbe per verificare:
 
 - Comportamento con numeri materiale oltre 18 caratteri: Prova su materiali di 40 caratteri e confronto con chi gestisce il WMS
 - Chiamanti e uso reale della classe: SCMON/SUSG e log con Basis
+
+## Stima dell'impegno
+
+- **Intervallo**: 0,75-1,5 giorni persona (somma dei passi del piano).
+- **Confidenza**: media.
+- **Da cosa dipende**: una sola SELECT da sostituire in tre righe; l'incertezza è la lunghezza della chiave WMS e il tipo ZNOVA_DOC_KEY.
+- **Livello obiettivo**: A, scelta primaria (da confermare dove scritto nei punti aperti).
+
+**Sintesi del piano** (scheda .json, campo implementation): SELECT SINGLE da I_Product; i due metodi di chiave non toccano oggetti SAP e restano; la lunghezza della chiave WMS va confermata.
+
+1. Metodo GET_MATERIAL_TYPE: SELECT SINGLE da I_Product al posto di MARA: 0,25-0,5 giorni persona. una SELECT di tre righe in un metodo, due campi in mappa e un test con test double della vista
+2. Chiave WMS di 22 posizioni e spostamento della classe nel package ABAP Cloud: 0,5-1 giorni persona. una decisione con chi usa il WMS sulla lunghezza della chiave, lo spostamento della classe con i tipi ZNOVA_DOC_KEY e ZNOVA_MATNR18 e un campione con materiali di 40 caratteri
+
+**Punti aperti**:
+- Comportamento con numeri materiale oltre 18 caratteri: non verificato
+- Se MTART, MATNR e WERKS_D come tipi dei parametri sono usabili in ABAP for Cloud Development: da confermare in ADT

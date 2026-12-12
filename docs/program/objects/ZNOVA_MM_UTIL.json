@@ -1,4 +1,8 @@
 {
+  "effortLowPd": 1.5,
+  "effortHighPd": 3,
+  "confidence": "media",
+  "effortWhy": "due moduli di circa quaranta righe in tutto, tre punti di accesso SAP, una classe nuova e un wrapper; il sostituto della conversione MATN1 non è letto",
   "unit": "ZNOVA_MM_UTIL",
   "title": "Funzioni di utilità materiale e giacenza di stabilimento",
   "functional": "Due funzioni di servizio per il magazzino: la prima trasforma il numero materiale letto dai lettori scanner (formato esterno di 18 cifre) nel numero interno e verifica che il materiale esista in anagrafica; la seconda restituisce la giacenza libera (LABST) e in controllo qualità (INSME) di un materiale in uno stabilimento. Chi le chiama e con che frequenza non è noto: nessun chiamante statico, nessun dato d'uso (SCMON/SUSG non attivi), proprietario di business non letto. Impatto: un errore di conversione o di giacenza si vedrebbe subito dove le funzioni sono usate (scanner di magazzino, controlli di disponibilità); l'entità non è quantificabile senza i chiamanti.",
@@ -157,7 +161,7 @@
       "kind": "STANDARD",
       "name": "Ritorno allo standard",
       "applicable": false,
-      "why": "Nessuna funzione SAP standard verificata che sostituisca Z_NOVA_MM_MATNR_INPUT (conversione dello scanner) e Z_NOVA_MM_PLANT_STOCK; «Stock - Multiple Materials» è documentata solo per la 2021 e la parità con la giacenza di stabilimento non è verificata. Nessuna funzione standard identificata."
+      "why": "Per ZNOVA_MM_UTIL: nessuna funzione SAP standard verificata che sostituisca Z_NOVA_MM_MATNR_INPUT (conversione dello scanner) e Z_NOVA_MM_PLANT_STOCK; «Stock - Multiple Materials» è documentata solo per la 2021 e la parità con la giacenza di stabilimento non è verificata. Nessuna funzione standard identificata."
     },
     {
       "kind": "RETIRE",
@@ -245,7 +249,7 @@
   ],
   "solution": {
     "code": {
-      "text": "Gruppo di funzioni ZNOVA_MM_UTIL, copia locale di 87 righe lette (include U01 e U02 compresi), due moduli funzione:\n- **Z_NOVA_MM_MATNR_INPUT** (IV_EXTERNAL CLIKE → EV_MATNR di tipo ZNOVA_MATNR18, eccezione NOT_FOUND): chiama CONVERSION_EXIT_MATN1_INPUT (r.15 del modulo), poi `SELECT SINGLE matnr FROM mara INTO lv_matnr WHERE matnr = lv_matnr` (r.27); NOT_FOUND se la conversione fallisce o il materiale non esiste. La variabile locale è di tipo MATNR (40 caratteri in S/4HANA 2025), l'uscita è di 18 caratteri.\n- **Z_NOVA_MM_PLANT_STOCK** (IV_MATNR, IV_WERKS → EV_LABST, EV_INSME): `SELECT SUM( labst ), SUM( insme ) FROM mard WHERE matnr = @iv_matnr AND werks = @iv_werks` (r.14 del modulo).\n\nTabelle lette: MARA, MARD; nessuna scritta. Chiamate: CONVERSION_EXIT_MATN1_INPUT. Dipendenze interne: DTEL ZNOVA_MATNR18 (unità ZNOVA_MATNR18, livello A, destinazione da confermare per il troncamento di 18 caratteri). Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici o RFC non sono visibili (il driver del pilota esegue 47 passi con nomi variabili: se includano questi moduli non è verificato) e se i moduli siano remote enabled non è dichiarato dal sorgente.",
+      "text": "Gruppo di funzioni ZNOVA_MM_UTIL, copia locale di 87 righe lette (include U01 e U02 compresi), due moduli funzione:\n- **Z_NOVA_MM_MATNR_INPUT** (IV_EXTERNAL CLIKE → EV_MATNR di tipo ZNOVA_MATNR18, eccezione NOT_FOUND): chiama CONVERSION_EXIT_MATN1_INPUT (r.15 del modulo), poi `SELECT SINGLE matnr FROM mara INTO lv_matnr WHERE matnr = lv_matnr` (r.27); NOT_FOUND se la conversione fallisce o il materiale non esiste. La variabile locale è di tipo MATNR (40 caratteri in S/4HANA 2025), l'uscita è di 18 caratteri.\n- **Z_NOVA_MM_PLANT_STOCK** (IV_MATNR, IV_WERKS → EV_LABST, EV_INSME): `SELECT SUM( labst ), SUM( insme ) FROM mard WHERE matnr = @iv_matnr AND werks = @iv_werks` (r.14 del modulo).\n\nTabelle lette: MARA, MARD; nessuna scritta. Chiamate: CONVERSION_EXIT_MATN1_INPUT. Dipendenze interne: DTEL ZNOVA_MATNR18 (unità ZNOVA_MATNR18, livello A, destinazione da confermare per il troncamento di 18 caratteri). Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici o RFC non sono visibili (il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi con nomi variabili: se includano questi moduli non è verificato) e se i moduli siano remote enabled non è dichiarato dal sorgente.",
       "lines": 87,
       "callers": []
     },
@@ -553,11 +557,11 @@
     "discarded": [
       {
         "option": "Ritorno allo standard",
-        "why": "Nessuna funzione SAP standard verificata che sostituisca Z_NOVA_MM_MATNR_INPUT (conversione dello scanner) e Z_NOVA_MM_PLANT_STOCK; «Stock - Multiple Materials» è documentata solo per la 2021 e la parità con la giacenza di stabilimento non è verificata."
+        "why": "Per ZNOVA_MM_UTIL: nessuna funzione SAP standard verificata che sostituisca Z_NOVA_MM_MATNR_INPUT (conversione dello scanner) e Z_NOVA_MM_PLANT_STOCK; «Stock - Multiple Materials» è documentata solo per la 2021 e la parità con la giacenza di stabilimento non è verificata."
       },
       {
         "option": "Key User on-stack",
-        "why": "Z_NOVA_MM_MATNR_INPUT e Z_NOVA_MM_PLANT_STOCK sono logica dati richiamata da programmi, non un campo, una UI o un form di un'app standard: nessun punto di estensione Key User letto."
+        "why": "Per ZNOVA_MM_UTIL: z_NOVA_MM_MATNR_INPUT e Z_NOVA_MM_PLANT_STOCK sono logica dati richiamata da programmi, non un campo, una UI o un form di un'app standard: nessun punto di estensione Key User letto."
       },
       {
         "option": "Side-by-side su SAP BTP",
@@ -656,7 +660,7 @@
     "sections": [
       {
         "title": "Codice e where-used",
-        "text": "Gruppo di funzioni ZNOVA_MM_UTIL, copia locale di 87 righe lette (include U01 e U02 compresi), due moduli funzione:\n- **Z_NOVA_MM_MATNR_INPUT** (IV_EXTERNAL CLIKE → EV_MATNR di tipo ZNOVA_MATNR18, eccezione NOT_FOUND): chiama CONVERSION_EXIT_MATN1_INPUT (r.15 del modulo), poi `SELECT SINGLE matnr FROM mara INTO lv_matnr WHERE matnr = lv_matnr` (r.27); NOT_FOUND se la conversione fallisce o il materiale non esiste. La variabile locale è di tipo MATNR (40 caratteri in S/4HANA 2025), l'uscita è di 18 caratteri.\n- **Z_NOVA_MM_PLANT_STOCK** (IV_MATNR, IV_WERKS → EV_LABST, EV_INSME): `SELECT SUM( labst ), SUM( insme ) FROM mard WHERE matnr = @iv_matnr AND werks = @iv_werks` (r.14 del modulo).\n\nTabelle lette: MARA, MARD; nessuna scritta. Chiamate: CONVERSION_EXIT_MATN1_INPUT. Dipendenze interne: DTEL ZNOVA_MATNR18 (unità ZNOVA_MATNR18, livello A, destinazione da confermare per il troncamento di 18 caratteri). Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici o RFC non sono visibili (il driver del pilota esegue 47 passi con nomi variabili: se includano questi moduli non è verificato) e se i moduli siano remote enabled non è dichiarato dal sorgente."
+        "text": "Gruppo di funzioni ZNOVA_MM_UTIL, copia locale di 87 righe lette (include U01 e U02 compresi), due moduli funzione:\n- **Z_NOVA_MM_MATNR_INPUT** (IV_EXTERNAL CLIKE → EV_MATNR di tipo ZNOVA_MATNR18, eccezione NOT_FOUND): chiama CONVERSION_EXIT_MATN1_INPUT (r.15 del modulo), poi `SELECT SINGLE matnr FROM mara INTO lv_matnr WHERE matnr = lv_matnr` (r.27); NOT_FOUND se la conversione fallisce o il materiale non esiste. La variabile locale è di tipo MATNR (40 caratteri in S/4HANA 2025), l'uscita è di 18 caratteri.\n- **Z_NOVA_MM_PLANT_STOCK** (IV_MATNR, IV_WERKS → EV_LABST, EV_INSME): `SELECT SUM( labst ), SUM( insme ) FROM mard WHERE matnr = @iv_matnr AND werks = @iv_werks` (r.14 del modulo).\n\nTabelle lette: MARA, MARD; nessuna scritta. Chiamate: CONVERSION_EXIT_MATN1_INPUT. Dipendenze interne: DTEL ZNOVA_MATNR18 (unità ZNOVA_MATNR18, livello A, destinazione da confermare per il troncamento di 18 caratteri). Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici o RFC non sono visibili (il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi con nomi variabili: se includano questi moduli non è verificato) e se i moduli siano remote enabled non è dichiarato dal sorgente."
       },
       {
         "title": "Ragionamento",
@@ -665,6 +669,269 @@
       {
         "title": "Dubbi",
         "text": "- Sostituto rilasciato della conversione MATN1: non letto; serve per confermare il livello A.\n- Valori di InventoryStockType per LABST e INSME: ipotesi; serve la lettura del dominio in ADT.\n- Interfaccia (remote enabled?) e chiamanti esterni o dinamici dei moduli: non verificati; servono log RFC e dati d'uso.\n- Nota SAP 3627152 sul sistema e ID del Simplification Item MATNR 40 per la 2025: non letti.\n- Comportamento con numeri materiale oltre 18 caratteri: non verificato."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Le due funzioni diventano metodi di una classe nel package ABAP Cloud: lettura da I_Product e I_MaterialStock, conversione MATN1 isolata in un wrapper.",
+    "package": {
+      "name": "ZNOVA_MM_CLD",
+      "languageVersion": "ABAP for Cloud Development",
+      "note": "Nome proposto; il package vero lo fissa la decisione D-ABAP-CLOUD-TARGET."
+    },
+    "ui": {
+      "today": "Nessuna interfaccia: gruppo di funzioni",
+      "technology": "NONE",
+      "why": "Logica dati senza schermata.",
+      "decision": "D-ABAP-CLOUD-TARGET"
+    },
+    "order": "1) wrapper MATN1 in package Standard ABAP; 2) classe ZCL_NOVA_MM_UTIL e test; 3) un trasporto con la classe; 4) chiamanti e ritiro dei moduli.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET",
+      "ZNOVA_MATNR18 (tipo ZNOVA_MATNR18 usato dal ritorno)"
+    ],
+    "prerequisites": [
+      "Package ABAP Cloud ZNOVA_MM_CLD (nome da decidere) con language version ABAP for Cloud Development",
+      "Sostituto rilasciato di CONVERSION_EXIT_MATN1_INPUT, oppure wrapper in un package Standard ABAP con contratto C1",
+      "Valori di InventoryStockType letti in ADT"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "title": "Modulo Z_NOVA_MM_MATNR_INPUT: metodo MATNR_INPUT con lettura da I_PRODUCT e conversione isolata in un wrapper",
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_MM_UTIL",
+            "what": "classe nel package ABAP Cloud con i metodi MATNR_INPUT e PLANT_STOCK al posto dei due moduli funzione"
+          },
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_MM_MATN1_WRAPPER",
+            "what": "wrapper in un package Standard ABAP che chiama CONVERSION_EXIT_MATN1_INPUT e lo espone come interfaccia rilasciata (contratto C1 per ABAP Cloud); si scarta se si trova un sostituto rilasciato"
+          }
+        ],
+        "objects": [
+          "FUGR ZNOVA_MM_UTIL"
+        ],
+        "places": [
+          {
+            "object": "FUGR ZNOVA_MM_UTIL",
+            "include": "LZNOVA_MM_UTILU01",
+            "block": "FUNCTION Z_NOVA_MM_MATNR_INPUT",
+            "lines": "48-67"
+          }
+        ],
+        "before": {
+          "object": "FUGR ZNOVA_MM_UTIL",
+          "lines": "48-64",
+          "code": "  CALL FUNCTION 'CONVERSION_EXIT_MATN1_INPUT'\n    EXPORTING\n      input        = iv_external\n    IMPORTING\n      output       = lv_matnr\n    EXCEPTIONS\n      length_error = 1\n      OTHERS       = 2.\n  IF sy-subrc <> 0.\n    RAISE not_found.\n  ENDIF.\n\n  SELECT SINGLE matnr FROM mara INTO lv_matnr\n    WHERE matnr = lv_matnr.\n  IF sy-subrc <> 0.\n    RAISE not_found.\n  ENDIF.",
+          "include": "LZNOVA_MM_UTILU01"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_UTIL",
+          "code": "CLASS zcl_nova_mm_util DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES ty_matnr TYPE c LENGTH 18.\n    CLASS-METHODS matnr_input\n      IMPORTING iv_external      TYPE clike\n      RETURNING VALUE(rv_matnr)  TYPE ty_matnr\n      RAISING   zcx_nova_mm_not_found.\nENDCLASS.\n\nCLASS zcl_nova_mm_util IMPLEMENTATION.\n  METHOD matnr_input.\n    \" conversione MATN1 isolata nel wrapper (successore rilasciato non letto)\n    DATA(lv_matnr) = zcl_nova_mm_matn1_wrapper=>to_internal( CONV #( iv_external ) ).\n    SELECT SINGLE Product FROM I_Product\n      WHERE Product = @lv_matnr\n      INTO @lv_matnr.\n    IF sy-subrc <> 0.\n      RAISE EXCEPTION NEW zcx_nova_mm_not_found( ).\n    ENDIF.\n    rv_matnr = lv_matnr.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "MARA-MATNR",
+            "to": "I_Product.Product",
+            "type": "MATNR CHAR 40 in S/4HANA 2025 -> CHAR 40; il parametro di uscita resta CHAR 18",
+            "note": "verificato; un numero lungo oltre 18 caratteri non entra nel ritorno: decidere se il ritorno passa a 40"
+          }
+        ],
+        "authorization": "Nessun AUTHORITY-CHECK nel modulo di oggi; la vista I_Product è letta senza controllo di accesso aggiuntivo: i chiamanti mantengono i loro controlli.",
+        "performance": "SELECT SINGLE sulla chiave Product: una lettura per chiamata, come oggi su MARA.",
+        "ui": {
+          "today": "Nessuna interfaccia: modulo funzione richiamato da altri programmi",
+          "technology": "NONE",
+          "why": "Il codice è logica dati senza schermata: non servono abap2UI5 né RAP.",
+          "decision": "D-ABAP-CLOUD-TARGET"
+        },
+        "callers": [
+          {
+            "caller": "Chiamanti dinamici o RFC dei moduli Z_NOVA_MM_MATNR_INPUT e Z_NOVA_MM_PLANT_STOCK",
+            "where": "nessun chiamante statico trovato dal where-used; consumer RFC non verificati",
+            "change": "se esistono, passano ai metodi della classe; altrimenti il modulo resta come involucro sottile che chiama la classe fino al ritiro"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "numero materiale esistente nel formato dello scanner",
+            "input": "IV_EXTERNAL = codice di 18 cifre di un materiale presente in MARA, test double di I_Product con quel codice",
+            "expected": "RV_MATNR uguale al numero interno convertito",
+            "compare": "esecuzione del modulo vecchio e del metodo nuovo sullo stesso elenco di 50 codici reali e confronto riga per riga"
+          },
+          {
+            "case": "numero materiale inesistente",
+            "input": "IV_EXTERNAL = codice non presente nella vista",
+            "expected": "eccezione ZCX_NOVA_MM_NOT_FOUND, come l'eccezione NOT_FOUND di oggi",
+            "compare": "stesso elenco di codici sbagliati sul vecchio e sul nuovo: stesso esito"
+          },
+          {
+            "case": "conversione non riuscita",
+            "input": "IV_EXTERNAL = valore con caratteri non ammessi dalla conversione",
+            "expected": "eccezione ZCX_NOVA_MM_NOT_FOUND",
+            "compare": "confronto con il ramo length_error/OTHERS del vecchio modulo"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE senza rilievi sul metodo MATNR_INPUT e test unitari verdi",
+        "risks": [
+          "il sostituto rilasciato della conversione MATN1 non è letto: finché non c'è il wrapper resta una API classica (livello B)",
+          "il ritorno di 18 caratteri taglia i numeri materiale lunghi di S/4HANA 2025"
+        ],
+        "effortLowPd": 0.75,
+        "effortHighPd": 1.5,
+        "effortWhy": "due istruzioni da riscrivere (CALL FUNCTION e SELECT SINGLE) in un modulo di venti righe, un wrapper nuovo per la conversione MATN1 e un test unitario con test double della vista"
+      },
+      {
+        "n": 2,
+        "title": "Modulo Z_NOVA_MM_PLANT_STOCK: metodo PLANT_STOCK con somma da I_MaterialStock",
+        "create": [],
+        "objects": [
+          "CLAS ZCL_NOVA_MM_UTIL"
+        ],
+        "places": [
+          {
+            "object": "FUGR ZNOVA_MM_UTIL",
+            "include": "LZNOVA_MM_UTILU02",
+            "block": "FUNCTION Z_NOVA_MM_PLANT_STOCK",
+            "lines": "82-86"
+          }
+        ],
+        "before": {
+          "object": "FUGR ZNOVA_MM_UTIL",
+          "lines": "82-86",
+          "code": "  SELECT SUM( labst ), SUM( insme )\n    FROM mard\n    WHERE matnr = @iv_matnr\n      AND werks = @iv_werks\n    INTO (@ev_labst, @ev_insme).",
+          "include": "LZNOVA_MM_UTILU02"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_UTIL",
+          "code": "CLASS-METHODS plant_stock\n  IMPORTING iv_matnr TYPE matnr\n            iv_werks TYPE werks_d\n  EXPORTING ev_labst TYPE labst\n            ev_insme TYPE insme.\n\nMETHOD plant_stock.\n  \" InventoryStockType: libero utilizzo / controllo qualità; valori da confermare (ipotesi: 01 e 02)\n  SELECT SUM( CASE WHEN InventoryStockType = '01' THEN MatlWrhsStkQtyInMatlBaseUnit ELSE 0 END ),\n         SUM( CASE WHEN InventoryStockType = '02' THEN MatlWrhsStkQtyInMatlBaseUnit ELSE 0 END )\n    FROM I_MaterialStock\n    WHERE Material = @iv_matnr\n      AND Plant = @iv_werks\n      AND InventorySpecialStockType = @space\n    INTO (@ev_labst, @ev_insme).\nENDMETHOD."
+        },
+        "fieldMap": [
+          {
+            "from": "MARD-MATNR",
+            "to": "I_MaterialStock.Material",
+            "type": "MATNR CHAR 40 = CHAR 40",
+            "note": "verificato"
+          },
+          {
+            "from": "MARD-WERKS",
+            "to": "I_MaterialStock.Plant",
+            "type": "CHAR 4 = CHAR 4",
+            "note": "verificato"
+          },
+          {
+            "from": "MARD-LABST",
+            "to": "I_MaterialStock.MatlWrhsStkQtyInMatlBaseUnit con InventoryStockType libero utilizzo",
+            "type": "QUAN 13,3 = QUAN 13,3",
+            "note": "elemento verificato; il valore del tipo stock è un'ipotesi"
+          },
+          {
+            "from": "MARD-INSME",
+            "to": "I_MaterialStock.MatlWrhsStkQtyInMatlBaseUnit con InventoryStockType controllo qualità",
+            "type": "QUAN 13,3 = QUAN 13,3",
+            "note": "elemento verificato; il valore del tipo stock è un'ipotesi"
+          }
+        ],
+        "authorization": "Nessun controllo oggi; la lettura di giacenze resta libera come nella SELECT su MARD, da confermare con chi usa il modulo.",
+        "performance": "Somma su un materiale e uno stabilimento: poche righe per chiave; la vista aggrega anche lotti e stock speciali, per questo il filtro sullo stock speciale vuoto.",
+        "ui": {
+          "today": "Nessuna interfaccia",
+          "technology": "NONE",
+          "why": "Il codice è logica dati richiamata da programmi.",
+          "decision": "D-ABAP-CLOUD-TARGET"
+        },
+        "callers": [
+          {
+            "caller": "Chiamanti non noti di Z_NOVA_MM_PLANT_STOCK",
+            "where": "nessun chiamante statico; RFC non verificato",
+            "change": "passare al metodo PLANT_STOCK o lasciare un involucro sottile sul modulo"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "materiale con stock libero e in controllo qualità",
+            "input": "test double di I_MaterialStock con due righe dello stesso materiale e stabilimento 1000",
+            "expected": "EV_LABST e EV_INSME uguali alle somme dei due tipi stock",
+            "compare": "stessi materiali letti con il modulo vecchio su MARD e con il metodo nuovo: differenza zero"
+          },
+          {
+            "case": "materiale senza stock nello stabilimento",
+            "input": "test double senza righe per il materiale",
+            "expected": "EV_LABST e EV_INSME a 0",
+            "compare": "confronto con il vecchio modulo su un materiale senza giacenza"
+          },
+          {
+            "case": "materiale con stock speciale da fornitore",
+            "input": "riga con InventorySpecialStockType valorizzato",
+            "expected": "la quantità speciale non entra nelle somme",
+            "compare": "confronto con MARD, che non contiene stock speciali"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE senza rilievi, test unitari verdi e differenza zero su un campione di materiali reali",
+        "risks": [
+          "i valori di InventoryStockType non sono letti",
+          "la vista include stock speciali che MARD non ha: la somma può differire"
+        ],
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "una sola SELECT con due somme e il filtro per tipo stock, mappa di cinque campi, un test con test double e un confronto su campione di materiali"
+      },
+      {
+        "n": 3,
+        "kind": "ORGANISATIONAL",
+        "title": "Verifica dei chiamanti RFC e passaggio dei moduli alla classe",
+        "change": "Controllare con Basis il flag remote enabled dei due moduli e i consumer RFC; se ce ne sono, lasciare i moduli come involucri che chiamano ZCL_NOVA_MM_UTIL e ritirarli in un secondo momento; altrimenti cancellare i moduli dopo il trasporto della classe.",
+        "check": "Nessun consumer residuo del gruppo di funzioni ZNOVA_MM_UTIL nel log RFC e nel where-used",
+        "risks": [
+          "un chiamante RFC non visibile al where-used smette di funzionare"
+        ],
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "una verifica con Basis dei consumer RFC e l'adattamento dei chiamanti eventuali, senza codice nuovo",
+        "objects": []
+      }
+    ],
+    "tests": [
+      "Test unitari ABAP Unit della classe con CL_CDS_TEST_ENVIRONMENT per I_Product e I_MaterialStock",
+      "Confronto vecchio e nuovo su un campione di materiali di uno stabilimento reale"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a zero rilievi sul package ABAP Cloud",
+      "Sintassi corretta in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "Somme di LABST e INSME uguali a quelle di MARD sul campione"
+    ],
+    "effortLowPd": 1.5,
+    "effortHighPd": 3,
+    "effortWhy": "due moduli di circa quaranta righe in tutto, tre punti di accesso SAP, una classe nuova e un wrapper; il sostituto della conversione MATN1 non è letto",
+    "risks": [
+      {
+        "what": "il wrapper della conversione MATN1 tiene l'unità a livello B se non si trova un sostituto rilasciato",
+        "mitigation": "cercare il sostituto in ADT e su api.sap.com prima del passo 1; altrimenti dichiarare B come livello finale"
+      },
+      {
+        "what": "i chiamanti RFC non sono visibili al where-used",
+        "mitigation": "passo 3 con Basis sul log RFC"
+      }
+    ],
+    "openPoints": [
+      "Sostituto rilasciato di CONVERSION_EXIT_MATN1_INPUT: non letto",
+      "Valori di InventoryStockType per LABST e INSME: ipotesi 01 e 02",
+      "Il ritorno EV_MATNR di 18 caratteri taglia i numeri di 40: da decidere con ZNOVA_MATNR18",
+      "Il nome della classe di eccezione ZCX_NOVA_MM_NOT_FOUND è proposto, non esiste"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Stato di rilascio delle viste CDS citate, letto sul sistema il 12/12/2026"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
       }
     ]
   }

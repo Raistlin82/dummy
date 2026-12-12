@@ -4,7 +4,7 @@
 - **Oggetti**: PROG ZNOVA_MM_MATERIAL_LABELS (package ZNOVA_MM, livello di partenza C)
 - **Package**: ZNOVA_MM
 - **Livello oggi → raggiungibile**: C → A (da confermare)
-- **Strada**: ON_STACK_LEVEL_A
+- **Strada**: adeguamento on-stack a livello A
 - **Impegno (ipotesi, qualitativo)**: medio · **Rischio**: medio
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
 
@@ -54,6 +54,8 @@ Rilievi non Clean Core: warning SLIN su MARD («has a replacement object»), «W
 ## Ragionamento
 
 I fatti: due rilievi Clean Core sulla SELECT con JOIN MARD-MAKT (livello C; per MARD il successore è disponibile, per MAKT API_STATE non ne dichiara uno). Le fonti: I_PRODUCTSTORAGELOCATIONBASIC e I_PRODUCTTEXT sono rilasciate (C1) e i campi usati (chiave e descrizione) sono verificati, salvo l'elemento di lingua. Il livello raggiungibile è A solo se anche l'output a colonne fisse per stampante ad aghi trova una soluzione ABAP Cloud: WRITE e schermata di selezione non sono rilasciati (guida DSAG) e la strada di stampa (form, Adobe Forms, stampante) non è stata letta: per questo la destinazione resta «da confermare» e il rischio è medio. La parte dati è sullo stack e a basso rischio; la parte output dipende dalla decisione comune sui report classici e da chi stampa le etichette. Il ritorno allo standard non è punteggiato: nessuna app per le etichette scaffale è stata trovata.
+
+Stima: l'impegno del piano è 3-6 giorni persona con confidenza bassa; non cambia il livello obiettivo né la strada.
 
 ## Opzioni
 
@@ -119,7 +121,7 @@ Nessuna funzione standard identificata: non punteggiato. Nessuna funzione SAP st
 - **Ibrido**: ZNOVA_MM_MATERIAL_LABELS non ha una parte da tenere on-stack e una da portare su BTP: un report di etichette sullo stesso dato locale.
 - **Wrapper**: Non serve un wrapper per ZNOVA_MM_MATERIAL_LABELS: I_PRODUCTSTORAGELOCATIONBASIC e I_PRODUCTTEXT sono rilasciate e coprono i campi usati.
 - **Livello B**: Livello B per ZNOVA_MM_MATERIAL_LABELS: ripiego ammesso on-premise (WRITE e PARAMETERS restano), non primario perché A è raggiungibile se la soluzione di output è confermata.
-- **Interfaccia per il livello A**: abap2UI5: il frontend Z2UI5 è presente sul sistema S4H ma il ramo (main o cloud) e la compatibilità con SAP_BASIS 816 non sono verificati; abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis»; progetto community MIT senza supporto SAP. Per un'app di business a uso diffuso la strada è RAP con Fiori elements. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo.
+- **Interfaccia per il livello A**: Per l'interfaccia di ZNOVA_MM_MATERIAL_LABELS (la lettura di MARD e MAKT): abap2UI5: il frontend Z2UI5 è presente sul sistema S4H ma il ramo (main o cloud) e la compatibilità con SAP_BASIS 816 non sono verificati; abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis»; progetto community MIT senza supporto SAP. Per un'app di business a uso diffuso la strada è RAP con Fiori elements. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo.
 - **Ritiro**: Nessun segnale di non uso per ZNOVA_MM_MATERIAL_LABELS: l'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job), i chiamanti dinamici non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro.
 
 ## Decisione comune
@@ -141,3 +143,22 @@ Cosa servirebbe per verificare:
 - Soluzione di output per le etichette a colonne fisse: Colloquio con chi stampa e verifica delle opzioni di stampa con Basis
 - Elemento Language di I_PRODUCTTEXT: Elementi della vista in ADT
 - Uso reale: SCMON/SUSG con Basis
+
+## Stima dell'impegno
+
+- **Intervallo**: 3-6 giorni persona (somma dei passi del piano).
+- **Confidenza**: bassa.
+- **Da cosa dipende**: una SELECT con JOIN da riscrivere e un'uscita di stampa a colonne fisse il cui successore non è letto; il peso maggiore è la strada di stampa.
+- **Livello obiettivo**: A, scelta primaria (da confermare dove scritto nei punti aperti).
+
+**Sintesi del piano** (scheda .json, campo implementation): Lettura dalle viste rilasciate in una classe, anteprima abap2UI5 e una nuova uscita di stampa da decidere con chi stampa.
+
+1. Classe di lettura: JOIN fra I_ProductStorageLocationBasic e I_ProductText con ORDER BY: 0,5-1 giorni persona. una SELECT con JOIN di sei righe, sei campi in mappa (due da confermare), UP TO senza ordine da rendere deterministico e un test con test double
+2. Anteprima abap2UI5 e uscita di stampa delle etichette: 2-4 giorni persona. app di anteprima di circa quaranta righe e un'uscita di stampa il cui percorso (stampante ad aghi, form, Adobe Forms) non è letto; il layout va rifatto per il materiale di 40 caratteri
+3. Colloquio con chi stampa e decisione sulla strada di stampa: 0,5-1 giorni persona. un colloquio con il magazzino sulla stampante e sul formato delle etichette e una verifica con Basis sulle opzioni di stampa
+
+**Punti aperti**:
+- Strada di stampa delle etichette: non letta
+- Elemento di lingua di I_ProductText: ipotesi
+- Uso reale del report: dati d'uso non disponibili
+- Compatibilità di abap2UI5 con SAP_BASIS 816: non verificata; Metodi e nomi del framework come nel ramo main di abap2UI5: da confrontare con la versione installata sul sistema (ramo non determinato).

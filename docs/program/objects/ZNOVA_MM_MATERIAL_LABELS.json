@@ -1,4 +1,8 @@
 {
+  "effortLowPd": 3,
+  "effortHighPd": 6,
+  "confidence": "bassa",
+  "effortWhy": "una SELECT con JOIN da riscrivere e un'uscita di stampa a colonne fisse il cui successore non è letto; il peso maggiore è la strada di stampa",
   "unit": "ZNOVA_MM_MATERIAL_LABELS",
   "title": "Etichette scaffale per stampante ad aghi",
   "functional": "Report del 2005: stampa etichette per gli scaffali a colonne fisse (80 caratteri, bordi con sy-vline) per una stampante ad aghi, con materiale e descrizione dei materiali di un magazzino (default stabilimento 1000, magazzino 0001), al massimo 100 righe. Chi lo usa, dove e con quale stampante non è noto (nessun chiamante, dati d'uso assenti, proprietario di business non letto). Impatto: è un output fisico di magazzino; il formato a colonne fisse non si riproduce con ABAP Cloud, e la colonna del materiale è di 18 caratteri mentre il numero materiale di S/4HANA 2025 è di 40 caratteri.",
@@ -106,7 +110,15 @@
           "score": 3,
           "source": "Ipotesi: costo del wrapper e della sua manutenzione."
         }
-      }
+      },
+      "pros": [
+        "Cosa dice SAP: il livello B è ammesso on-premise per le API classiche (guida DSAG, nota 3578329 citata, testo non letto), ma nessuna API classica che sostituisca la lettura è stata letta: senza un wrapper la lettura resta livello C.",
+        "Ipotesi: le API classiche non hanno la stabilità dei contratti rilasciati (la guida DSAG indica A come preferito)."
+      ],
+      "cons": [
+        "Ipotesi: il wrapper è un oggetto in più da mantenere.",
+        "Ipotesi: il wrapper dipende da un API classica non letta."
+      ]
     },
     {
       "kind": "SIDE_BY_SIDE",
@@ -554,7 +566,7 @@
       },
       {
         "option": "Interfaccia per il livello A",
-        "why": "abap2UI5: il frontend Z2UI5 è presente sul sistema S4H ma il ramo (main o cloud) e la compatibilità con SAP_BASIS 816 non sono verificati; abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis»; progetto community MIT senza supporto SAP. Per un'app di business a uso diffuso la strada è RAP con Fiori elements. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo."
+        "why": "Per l'interfaccia di ZNOVA_MM_MATERIAL_LABELS (la lettura di MARD e MAKT): Per l'interfaccia di ZNOVA_MM_MATERIAL_LABELS (la lettura di MARD e MAKT): abap2UI5: il frontend Z2UI5 è presente sul sistema S4H ma il ramo (main o cloud) e la compatibilità con SAP_BASIS 816 non sono verificati; abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis»; progetto community MIT senza supporto SAP. Per un'app di business a uso diffuso la strada è RAP con Fiori elements. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo."
       },
       {
         "option": "Ritiro",
@@ -646,6 +658,268 @@
       {
         "title": "Dubbi",
         "text": "- Strada di stampa etichette (form/Adobe, stampante): non verificata.\n- Uso reale: non verificato (dati d'uso assenti).\n- Elemento di lingua di I_PRODUCTTEXT: da confermare.\n- MAKT senza successore dichiarato da API_STATE."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Lettura dalle viste rilasciate in una classe, anteprima abap2UI5 e una nuova uscita di stampa da decidere con chi stampa.",
+    "package": {
+      "name": "ZNOVA_MM_CLD",
+      "languageVersion": "ABAP for Cloud Development",
+      "note": "Nome proposto; il package vero lo fissa la decisione D-ABAP-CLOUD-TARGET."
+    },
+    "ui": {
+      "today": "Lista WRITE a colonne fisse su stampante ad aghi",
+      "technology": "ABAP2UI5",
+      "why": "abap2UI5 per l'anteprima; la stampa resta da decidere: decisione comune sui report classici aperta.",
+      "decision": "D-CLASSIC-REPORT-UI"
+    },
+    "order": "1) classe di lettura; 2) colloquio sulla stampa; 3) anteprima e uscita; 4) parallelo e ritiro.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET",
+      "D-CLASSIC-REPORT-UI"
+    ],
+    "prerequisites": [
+      "Package ABAP Cloud ZNOVA_MM_CLD (nome da decidere)",
+      "abap2UI5 installato e configurato per la produzione da Basis (attività preliminare una volta per sistema, fuori dall'unità)",
+      "Strada di stampa decisa con il magazzino"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "title": "Classe di lettura: JOIN fra I_ProductStorageLocationBasic e I_ProductText con ORDER BY",
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_MM_LABELS_READER",
+            "what": "classe nel package ABAP Cloud con GET_LABELS(iv_plant, iv_storage_location, iv_language) che restituisce materiale e descrizione"
+          }
+        ],
+        "objects": [
+          "PROG ZNOVA_MM_MATERIAL_LABELS"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_MM_MATERIAL_LABELS",
+            "block": "START-OF-SELECTION",
+            "lines": "14-20"
+          }
+        ],
+        "before": {
+          "object": "PROG ZNOVA_MM_MATERIAL_LABELS",
+          "lines": "14-20",
+          "code": "  SELECT d~matnr, t~maktx\n    FROM mard AS d\n    INNER JOIN makt AS t ON t~matnr = d~matnr AND t~spras = @sy-langu\n    WHERE d~werks = @p_werks\n      AND d~lgort = @p_lgort\n    INTO TABLE @DATA(lt_labels)\n    UP TO 100 ROWS."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_LABELS_READER",
+          "code": "CLASS zcl_nova_mm_labels_reader DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES: BEGIN OF ty_label,\n             matnr TYPE matnr,\n             maktx TYPE maktx,\n           END OF ty_label,\n           ty_labels TYPE STANDARD TABLE OF ty_label WITH EMPTY KEY.\n    METHODS get_labels\n      IMPORTING iv_plant TYPE werks_d iv_storage_location TYPE lgort_d iv_language TYPE sy-langu\n      RETURNING VALUE(rt_labels) TYPE ty_labels.\nENDCLASS.\n\nCLASS zcl_nova_mm_labels_reader IMPLEMENTATION.\n  METHOD get_labels.\n    SELECT d~Product AS matnr, t~ProductDescription AS maktx\n      FROM I_ProductStorageLocationBasic AS d\n      INNER JOIN I_ProductText AS t\n        ON t~Product = d~Product\n       AND t~Language = @iv_language\n      WHERE d~Plant = @iv_plant\n        AND d~StorageLocation = @iv_storage_location\n      ORDER BY d~Product\n      INTO TABLE @rt_labels\n      UP TO 100 ROWS.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "MARD-MATNR",
+            "to": "I_ProductStorageLocationBasic.Product",
+            "type": "MATNR CHAR 40 = CHAR 40",
+            "note": "verificato; la stampa lo taglia a 18 colonne"
+          },
+          {
+            "from": "MARD-WERKS",
+            "to": "I_ProductStorageLocationBasic.Plant",
+            "type": "CHAR 4 = CHAR 4",
+            "note": "filtro; verificato"
+          },
+          {
+            "from": "MARD-LGORT",
+            "to": "I_ProductStorageLocationBasic.StorageLocation",
+            "type": "CHAR 4 = CHAR 4",
+            "note": "filtro; verificato"
+          },
+          {
+            "from": "MAKT-MATNR",
+            "to": "I_ProductText.Product",
+            "type": "MATNR CHAR 40 = CHAR 40",
+            "note": "chiave del JOIN; ipotesi per conoscenza del modello"
+          },
+          {
+            "from": "MAKT-MAKTX",
+            "to": "I_ProductText.ProductDescription",
+            "type": "CHAR 40 = CHAR 40",
+            "note": "verificato (campo maktx)"
+          },
+          {
+            "from": "MAKT-SPRAS",
+            "to": "I_ProductText.Language",
+            "type": "LANG 1 = LANG 1",
+            "note": "ipotesi: elemento di lingua da confermare nella vista"
+          },
+          {
+            "from": "SY-LANGU",
+            "to": "CL_ABAP_CONTEXT_INFO=>GET_USER_LANGUAGE_ABAP_FORMAT( )",
+            "type": "LANG 1 = LANG 1",
+            "note": "sy-langu non è usabile in ABAP for Cloud Development"
+          }
+        ],
+        "authorization": "Nessun controllo oggi; la vista è di lettura anagrafica.",
+        "performance": "UP TO 100 ROWS con ORDER BY esplicito: oggi le 100 righe sono arbitrarie.",
+        "ui": {
+          "today": "Lista WRITE a colonne fisse su stampante ad aghi",
+          "technology": "ABAP2UI5",
+          "why": "La lista di oggi non è ABAP Cloud; la stampa a colonne fisse non ha un successore verificato: la schermata di anteprima va in abap2UI5, la stampa resta aperta.",
+          "decision": "D-CLASSIC-REPORT-UI"
+        },
+        "callers": [],
+        "testCases": [
+          {
+            "case": "stabilimento 1000 e magazzino 0001 con due materiali",
+            "input": "test double delle due viste con due materiali in italiano e uno in inglese",
+            "expected": "due righe con descrizione italiana, ordinate per materiale",
+            "compare": "stessi parametri sul vecchio report e sul nuovo: stessi materiali e stesse descrizioni"
+          },
+          {
+            "case": "più di cento materiali",
+            "input": "test double con centocinque materiali",
+            "expected": "cento righe, le prime per numero materiale",
+            "compare": "confronto con il vecchio report, che prendeva cento righe in ordine non definito: differenza voluta"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi sulla classe di lettura e stesse descrizioni del vecchio report sul campione",
+        "risks": [
+          "l'elemento di lingua di I_ProductText non è letto",
+          "il materiale di 40 caratteri non entra nelle 18 colonne di oggi"
+        ],
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "una SELECT con JOIN di sei righe, sei campi in mappa (due da confermare), UP TO senza ordine da rendere deterministico e un test con test double"
+      },
+      {
+        "n": 2,
+        "title": "Anteprima abap2UI5 e uscita di stampa delle etichette",
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_MM_LABELS_APP",
+            "what": "app abap2UI5 con stabilimento, magazzino e anteprima delle etichette; la stampa fisica dipende dalla decisione con chi stampa"
+          }
+        ],
+        "objects": [
+          "PROG ZNOVA_MM_MATERIAL_LABELS"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_MM_MATERIAL_LABELS",
+            "block": "PARAMETERS, REPORT ... LINE-SIZE 80 e LOOP con WRITE",
+            "lines": "7-10, 22-28"
+          }
+        ],
+        "before": {
+          "object": "PROG ZNOVA_MM_MATERIAL_LABELS",
+          "lines": "22-28",
+          "code": "  LOOP AT lt_labels INTO DATA(ls_label).\n    WRITE: /1 sy-vline,\n            2(18) ls_label-matnr,\n           21 sy-vline,\n           22(40) ls_label-maktx,\n           63 sy-vline.\n  ENDLOOP."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_LABELS_APP",
+          "code": "CLASS zcl_nova_mm_labels_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_plant TYPE werks_d VALUE '1000'.\n    DATA mv_lgort TYPE lgort_d VALUE '0001'.\n    DATA mt_labels TYPE zcl_nova_mm_labels_reader=>ty_labels.\nENDCLASS.\n\nCLASS zcl_nova_mm_labels_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      DATA(page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Etichette scaffale: anteprima' ).\n      page->simple_form( title = 'Selezione' editable = abap_true )->content( 'form'\n        )->label( 'Stabilimento' )->input( client->_bind_edit( mv_plant )\n        )->label( 'Magazzino' )->input( client->_bind_edit( mv_lgort )\n        )->button( text = 'Esegui' press = client->_event( 'GO' ) ).\n      page->table( items = client->_bind( mt_labels ) )->columns(\n        )->column( )->text( 'Materiale' )->get_parent(\n        )->column( )->text( 'Descrizione' )->get_parent( )->get_parent(\n        )->items( )->column_list_item( )->cells(\n        )->text( '{MATNR}' )->text( '{MAKTX}' ).\n      client->view_display( page->stringify( ) ).\n    ENDIF.\n    IF client->get( )-event = 'GO'.\n      mt_labels = NEW zcl_nova_mm_labels_reader( )->get_labels(\n                    iv_plant = mv_plant iv_storage_location = mv_lgort\n                    iv_language = cl_abap_context_info=>get_user_language_abap_format( ) ).\n      client->view_model_update( ).\n    ENDIF.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "P_WERKS / P_LGORT",
+            "to": "MV_PLANT / MV_LGORT",
+            "type": "WERKS_D CHAR 4, LGORT_D CHAR 4",
+            "note": "campi di selezione dell'app al posto dei PARAMETERS"
+          },
+          {
+            "from": "LS_LABEL-MATNR (colonna 2, 18 caratteri)",
+            "to": "MT_LABELS-MATNR",
+            "type": "MATNR CHAR 40",
+            "note": "la colonna fissa di 18 caratteri non esiste più nell'anteprima; per la stampa va riprogettata"
+          },
+          {
+            "from": "LS_LABEL-MAKTX (colonna 22, 40 caratteri)",
+            "to": "MT_LABELS-MAKTX",
+            "type": "MAKTX CHAR 40 = CHAR 40",
+            "note": "invariato"
+          }
+        ],
+        "authorization": "L'app gira con l'utente che la chiama; autorizzazione di avvio da fissare con Basis.",
+        "performance": "Al massimo cento etichette per esecuzione, come oggi.",
+        "ui": {
+          "today": "Lista WRITE a colonne fisse con linee verticali, stampa su stampante ad aghi",
+          "technology": "ABAP2UI5",
+          "why": "abap2UI5 per l'anteprima; la stampa su ago a colonne fisse non ha un successore verificato: serve un'uscita diversa (form o Adobe Forms) o il livello B.",
+          "decision": "D-CLASSIC-REPORT-UI"
+        },
+        "callers": [],
+        "testCases": [
+          {
+            "case": "anteprima di uno stabilimento",
+            "input": "stabilimento 1000, magazzino 0001, test double del lettore",
+            "expected": "tabella con materiale e descrizione per ogni etichetta",
+            "compare": "confronto delle righe con la lista WRITE del vecchio report"
+          },
+          {
+            "case": "materiale di 40 caratteri",
+            "input": "materiale con 30 caratteri nel test double",
+            "expected": "il numero compare intero nell'anteprima",
+            "compare": "il vecchio report lo taglia a 18: differenza voluta, da far vedere a chi stampa"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi sulla classe dell'app e prova di un'etichetta con chi la stampa",
+        "risks": [
+          "la stampante ad aghi non è raggiungibile da ABAP Cloud",
+          "il layout a 18 colonne non regge i numeri di 40 caratteri"
+        ],
+        "effortLowPd": 2,
+        "effortHighPd": 4,
+        "effortWhy": "app di anteprima di circa quaranta righe e un'uscita di stampa il cui percorso (stampante ad aghi, form, Adobe Forms) non è letto; il layout va rifatto per il materiale di 40 caratteri"
+      },
+      {
+        "n": 3,
+        "kind": "ORGANISATIONAL",
+        "title": "Colloquio con chi stampa e decisione sulla strada di stampa",
+        "change": "Chiedere a chi stampa le etichette se il processo resta su stampante ad aghi; verificare con Basis le opzioni di stampa disponibili; se resta, scegliere tra form, Adobe Forms o livello B per l'uscita; poi parallelo e ritiro di ZNOVA_MM_MATERIAL_LABELS.",
+        "check": "Decisione scritta sulla strada di stampa e prova di stampa riuscita",
+        "risks": [
+          "se la stampa a colonne fisse è indispensabile il livello A non è raggiungibile per l'uscita e l'unità resta a B"
+        ],
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "un colloquio con il magazzino sulla stampante e sul formato delle etichette e una verifica con Basis sulle opzioni di stampa",
+        "objects": []
+      }
+    ],
+    "tests": [
+      "Test unitari del lettore con CL_CDS_TEST_ENVIRONMENT per le due viste",
+      "Stampa di prova con chi usa le etichette"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a zero rilievi",
+      "Sintassi corretta in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "Etichette accettate dal magazzino"
+    ],
+    "effortLowPd": 3,
+    "effortHighPd": 6,
+    "effortWhy": "una SELECT con JOIN da riscrivere e un'uscita di stampa a colonne fisse il cui successore non è letto; il peso maggiore è la strada di stampa",
+    "risks": [
+      {
+        "what": "la stampante ad aghi non ha un successore ABAP Cloud",
+        "mitigation": "passo 3 prima della riscrittura; altrimenti livello B per la sola uscita"
+      }
+    ],
+    "openPoints": [
+      "Strada di stampa delle etichette: non letta",
+      "Elemento di lingua di I_ProductText: ipotesi",
+      "Uso reale del report: dati d'uso non disponibili",
+      "Compatibilità di abap2UI5 con SAP_BASIS 816: non verificata; Metodi e nomi del framework come nel ramo main di abap2UI5: da confrontare con la versione installata sul sistema (ramo non determinato)."
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Stato di rilascio delle viste CDS citate, letto sul sistema il 12/12/2026"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
       }
     ]
   }

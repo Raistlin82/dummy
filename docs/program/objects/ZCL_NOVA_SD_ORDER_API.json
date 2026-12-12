@@ -1,8 +1,12 @@
 {
   "unit": "ZCL_NOVA_SD_ORDER_API",
+  "effortLowPd": 3.75,
+  "effortHighPd": 7.5,
+  "confidence": "bassa",
+  "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 2–4, passo 3 1–2, passo 4 0.25–0.5. 2 passi di codice e 2 organizzativi; confidenza bassa.",
   "title": "Numero ordine cliente e nota di testata di un ordine",
   "functional": "Classe con due servizi sugli ordini di vendita: set_customer_reference imposta il numero d'ordine del cliente (BSTKD) con BAPI_SALESORDER_CHANGE, in simulazione per impostazione predefinita (iv_test vero) e con commit solo se non è simulazione e non ci sono errori; get_header_note legge la nota di testata (ID testo 0001, oggetto VBBK) con READ_TEXT e la restituisce come una stringa.\n\nChi la usa: nessun chiamante statico (where-used); consumer non verificati. Quando: non letto (SCMON/SUSG non attivi). Impatti: scrive dati d'ordine (BSTKD) e fa commit: qualunque cambio di tecnologia tocca una scrittura transazionale, da qui rischio medio.",
-  "technical": "Oggetti: CLAS ZCL_NOVA_SD_ORDER_API. Nessuna SELECT diretta. Scrive l'ordine (campo PURCH_NO_C della testata) tramite la BAPI; legge i testi tramite READ_TEXT. Nessuna dipendenza da altri oggetti Z. Nessun chiamante statico (whereused.md).",
+  "technical": "Oggetti: CLAS ZCL_NOVA_SD_ORDER_API. Nessuna SELECT diretta. Scrive l'ordine (campo PURCH_NO_C della testata) tramite la BAPI; legge i testi tramite READ_TEXT. Nessuna dipendenza da altri oggetti Z. Nessun chiamante statico (where-used statico).",
   "asIs": {
     "why": "La classe usa due API classiche documentate (BAPI_SALESORDER_CHANGE, READ_TEXT): per l'ATC è livello B.",
     "findings": [
@@ -56,7 +60,17 @@
           "score": 2,
           "source": "ipotesi: impegno medio-alto per scrittura e test"
         }
-      }
+      },
+      "pros": [
+        "I_SalesOrderTP RELEASED A (dataset, sesta tornata); la lettura rilasciata dei testi non è verificata",
+        "BO rilasciato con contratto: stabile negli upgrade (dataset)"
+      ],
+      "cons": [
+        "Dipende da D-WRITE-API e D-ABAP-CLOUD-TARGET (OPEN) e dalla lettura delle BDEF",
+        "Scrittura d'ordine con commit: rischio sui dati; BDEF non letta (estimate: rischio medio)"
+      ],
+      "effort": "Ipotesi: riscrittura di una scrittura transazionale con gestione di failed e reported, più ricerca della lettura dei testi",
+      "risk": "Scrittura d'ordine con commit: rischio sui dati; BDEF non letta (estimate: rischio medio)"
     },
     {
       "kind": "ON_STACK",
@@ -91,9 +105,19 @@
         },
         "COST": {
           "score": 3,
-          "source": "ipotesi"
+          "source": "ipotesi: costo medio-alto, la scrittura passa a EML su I_SalesOrderTP e la lettura dei testi resta in un wrapper isolato su READ_TEXT"
         }
-      }
+      },
+      "pros": [
+        "Consumer A con wrapper B su READ_TEXT: wrapper classico ammesso (guida DSAG, nota 3578329 non letta)",
+        "READ_TEXT è API classica: stabilità non garantita come per un oggetto rilasciato"
+      ],
+      "cons": [
+        "D-WRITE-API e D-ABAP-CLOUD-TARGET (OPEN); nuovo package per il wrapper",
+        "Ipotesi: READ_TEXT resta API classica ma isolata"
+      ],
+      "effort": "Ipotesi: un wrapper in più da creare e rilasciare",
+      "risk": "Ipotesi: READ_TEXT resta API classica ma isolata"
     },
     {
       "kind": "SIDE_BY_SIDE",
@@ -130,7 +154,8 @@
           "score": 1,
           "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
         }
-      }
+      },
+      "why": "Per ZCL_NOVA_SD_ORDER_API (legge BAPI_SALESORDER_CHANGE, READ_TEXT, BAPI_TRANSACTION_COMMIT, BAPISDH1X, TLINE, BAPIRET2): non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack)."
     },
     {
       "kind": "STANDARD",
@@ -153,7 +178,7 @@
     {
       "type": "NOTE",
       "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
-      "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+      "says": "Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
       "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza."
     },
     {
@@ -230,7 +255,7 @@
   ],
   "solution": {
     "code": {
-      "text": "- CLAS ZCL_NOVA_SD_ORDER_API (66 righe lette): metodi set_customer_reference (BAPI_SALESORDER_CHANGE con BAPISDH1 e BAPISDH1X, updateflag U, poi BAPI_TRANSACTION_COMMIT con wait) e get_header_note (READ_TEXT, righe TLINE concatenate con uno spazio).\n- Tabelle SAP: Nessuna SELECT diretta. Scrive l'ordine (campo PURCH_NO_C della testata) tramite la BAPI; legge i testi tramite READ_TEXT.\n- Chiamate: BAPI_SALESORDER_CHANGE, BAPI_TRANSACTION_COMMIT, READ_TEXT; strutture BAPISDH1, BAPISDH1X, BAPIRET2 (tabella bapiret2_t), TLINE.\n- Dipendenze: Nessuna dipendenza da altri oggetti Z.\n- Chiamanti: Nessun chiamante statico (whereused.md).",
+      "text": "- CLAS ZCL_NOVA_SD_ORDER_API (66 righe lette): metodi set_customer_reference (BAPI_SALESORDER_CHANGE con BAPISDH1 e BAPISDH1X, updateflag U, poi BAPI_TRANSACTION_COMMIT con wait) e get_header_note (READ_TEXT, righe TLINE concatenate con uno spazio).\n- Tabelle SAP: Nessuna SELECT diretta. Scrive l'ordine (campo PURCH_NO_C della testata) tramite la BAPI; legge i testi tramite READ_TEXT.\n- Chiamate: BAPI_SALESORDER_CHANGE, BAPI_TRANSACTION_COMMIT, READ_TEXT; strutture BAPISDH1, BAPISDH1X, BAPIRET2 (tabella bapiret2_t), TLINE.\n- Dipendenze: Nessuna dipendenza da altri oggetti Z.\n- Chiamanti: Nessun chiamante statico (where-used statico).",
       "lines": 66,
       "callers": []
     },
@@ -377,7 +402,7 @@
         "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
         "releaseState": "",
         "successor": "",
-        "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+        "says": "Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
         "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.",
         "date": "2026-12-12"
       },
@@ -575,11 +600,11 @@
     ],
     "discarded": [
       {
-        "option": "Ritorno allo standard (STANDARD_FIRST)",
+        "option": "Ritorno allo standard",
         "why": "Nessuna funzione standard SAP verificata che copra l'impostazione del numero ordine cliente e la lettura della nota di testata: il ricercatore non ha confermato nessuna app per ZCL_NOVA_SD_ORDER_API (modifica numero ordine cliente, nota di testata) (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZCL_NOVA_SD_ORDER_API va al decommissioning."
       },
       {
-        "option": "Key User extensibility (KEY_USER_LEVEL_A)",
+        "option": "Key User extensibility",
         "why": "Non applicabile a ZCL_NOVA_SD_ORDER_API: non è un'estensione di campo, UI o form di un'app standard ma logica dati; nessun punto di estensione Key User letto."
       },
       {
@@ -587,16 +612,16 @@
         "why": "Nessuna divisione di responsabilità fra una parte transazionale sullo stack e una side-by-side: ZCL_NOVA_SD_ORDER_API è una sola logica sui dati locali (l'ordine (BAPI_SALESORDER_CHANGE) e i testi (READ_TEXT))."
       },
       {
-        "option": "Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL)",
+        "option": "Wrapper",
         "why": "Valutato come variante dell'opzione A: un wrapper isolato su READ_TEXT (consumer A + wrapper B) è l'unica via se la lettura rilasciata dei testi non esiste; per BAPI_SALESORDER_CHANGE esiste invece un successore (I_SalesOrderTP) e il wrapper non serve."
       },
       {
-        "option": "Livello B (B_KEEP_PRIVATE)",
-        "why": "Già raggiunto (le due API classiche sono livello B secondo l'ATC) e ammesso on-premise come ripiego; non è la prima strada perché esiste un business object rilasciato (I_SalesOrderTP) per il livello A, con copertura dei campi e dei testi da verificare. Se la BDEF non copre il campo, B resta il risultato (B_KEEP_PRIVATE)."
+        "option": "Livello B",
+        "why": "Già raggiunto (le due API classiche sono livello B secondo l'ATC) e ammesso on-premise come ripiego; non è la prima strada perché esiste un business object rilasciato (I_SalesOrderTP) per il livello A, con copertura dei campi e dei testi da verificare. Se la BDEF non copre il campo, B resta il risultato."
       },
       {
-        "option": "Ritiro (ANY_TO_REMOVED)",
-        "why": "Nessun segnale di non uso letto per ZCL_NOVA_SD_ORDER_API: l'assenza di chiamanti statici è normale per questo perimetro (il driver del pilota esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (usage.md). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio."
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZCL_NOVA_SD_ORDER_API: l'assenza di chiamanti statici è normale per questo perimetro (il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (rilievo d'uso del 3/12/2026). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio."
       }
     ],
     "decision": "D-WRITE-API (strategia per le scritture sui dati SAP) e D-ABAP-CLOUD-TARGET: l'unità entra in wave dopo queste decisioni.",
@@ -667,5 +692,283 @@
         "how": "Confronto con il Cloudification Repository della release S4CORE 109 / SAP_BASIS 816 e stato della nota 3627152 con SNOTE"
       }
     ]
+  },
+  "implementation": {
+    "target": "A",
+    "package": "da decidere in D-ABAP-CLOUD-TARGET; il wrapper di READ_TEXT sta in un package classico (language version Standard ABAP) con contratto di rilascio per l'uso in ABAP Cloud",
+    "ui": {
+      "today": "nessuna interfaccia utente (oggetto richiamato da codice)",
+      "technology": "NONE",
+      "why": "l'oggetto non ha ALV, dynpro né WRITE: nessuna interfaccia da sostituire",
+      "decision": "nessuna"
+    },
+    "order": "Dopo D-WRITE-API e D-ABAP-CLOUD-TARGET. Passo 1 (lettura della BDEF) prima di tutto; passi 2 e 3 indipendenti tra loro; passo 4 per ultimo, con un solo trasporto per la classe e il wrapper.",
+    "dependsOn": [
+      "D-WRITE-API",
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Decisione D-WRITE-API sulle scritture",
+      "Lettura della BDEF di I_SalesOrderTP in ADT (campi e azioni modificabili, comportamento in simulazione)",
+      "Package ABAP Cloud di destinazione (D-ABAP-CLOUD-TARGET)",
+      "Un ordine di prova su S4H con numero ordine cliente e testo di testata 0001"
+    ],
+    "summary": "set_customer_reference passa dalla BAPI_SALESORDER_CHANGE all'EML MODIFY ENTITIES su I_SalesOrderTP (con ROLLBACK ENTITIES in simulazione e COMMIT ENTITIES altrimenti); get_header_note passa a un wrapper isolato su READ_TEXT chiamato dal codice cloud; la lettura della BDEF in ADT decide prima se il campo è coperto. Se la BDEF non copre il campo, la classe resta al livello B già raggiunto.",
+    "steps": [
+      {
+        "n": 1,
+        "kind": "ORGANISATIONAL",
+        "title": "Leggere la BDEF di I_SalesOrderTP e confermare campo, entità e comportamento in simulazione",
+        "objects": [
+          "CLAS ZCL_NOVA_SD_ORDER_API"
+        ],
+        "change": "In ADT leggere la BDEF di I_SalesOrderTP: nome dell'entità radice, campo modificabile per il numero ordine cliente (PurchaseOrderByCustomer secondo la stima), regole di blocco e se MODIFY ENTITIES senza COMMIT ENTITIES e con ROLLBACK ENTITIES riproduce la simulazione; cercare anche una vista o un BO rilasciato con i testi d'ordine 0001. Se il campo non è coperto, fermarsi: la classe resta al livello B con la BAPI.",
+        "check": "Nota con entità, campo, azioni e risposta alla simulazione; decisione A o B per set_customer_reference",
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "lettura di una BDEF e dei sorgenti collegati in ADT, con una prova di MODIFY ENTITIES in un report di prova su un ordine di test"
+      },
+      {
+        "n": 2,
+        "title": "set_customer_reference: MODIFY ENTITIES su I_SalesOrderTP al posto di BAPI_SALESORDER_CHANGE",
+        "objects": [
+          "CLAS ZCL_NOVA_SD_ORDER_API"
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_SD_ORDER_API",
+            "include": "zcl_nova_sd_order_api.clas.abap",
+            "block": "SET_CUSTOMER_REFERENCE",
+            "lines": "19-41"
+          }
+        ],
+        "technique": "EML su business object rilasciato con gestione di failed e reported",
+        "change": "La chiamata BAPI con BAPISDH1/BAPISDH1X (campo PURCH_NO_C e flag di aggiornamento) diventa un MODIFY ENTITIES che aggiorna il solo campo del numero ordine cliente; in simulazione (iv_test = abap_true) si fa ROLLBACK ENTITIES, altrimenti COMMIT ENTITIES al posto di BAPI_TRANSACTION_COMMIT; reported e failed riempiono rt_return come messaggi BAPIRET2.",
+        "before": {
+          "object": "CLAS ZCL_NOVA_SD_ORDER_API",
+          "include": "zcl_nova_sd_order_api.clas.abap",
+          "lines": "19-41",
+          "code": "  METHOD set_customer_reference.\r\n    DATA: ls_header_in  TYPE bapisdh1,\r\n          ls_header_inx TYPE bapisdh1x.\r\n\r\n    ls_header_in-purch_no_c   = iv_bstkd.\r\n    ls_header_inx-purch_no_c  = abap_true.\r\n    ls_header_inx-updateflag  = 'U'.\r\n\r\n    CALL FUNCTION 'BAPI_SALESORDER_CHANGE'\r\n      EXPORTING\r\n        salesdocument    = iv_vbeln\r\n        order_header_in  = ls_header_in\r\n        order_header_inx = ls_header_inx\r\n        simulation       = iv_test\r\n      TABLES\r\n        return           = rt_return.\r\n\r\n    IF iv_test = abap_false AND NOT line_exists( rt_return[ type = 'E' ] ).\r\n      CALL FUNCTION 'BAPI_TRANSACTION_COMMIT'\r\n        EXPORTING\r\n          wait = abap_true.\r\n    ENDIF.\r\n  ENDMETHOD.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_ORDER_API",
+          "code": "METHOD set_customer_reference.\n  MODIFY ENTITIES OF i_salesordertp\n    ENTITY salesorder\n      UPDATE FIELDS ( purchaseorderbycustomer )\n      WITH VALUE #( ( salesorder = iv_vbeln\n                      purchaseorderbycustomer = iv_bstkd ) )\n    FAILED DATA(ls_failed)\n    REPORTED DATA(ls_reported).\n\n  LOOP AT ls_reported-salesorder INTO DATA(ls_reported_order).\n    APPEND VALUE #( type    = COND #( WHEN ls_reported_order-%msg->m_severity = if_abap_behv_message=>severity-error\n                                      THEN 'E' ELSE 'W' )\n                    message = ls_reported_order-%msg->if_message~get_text( ) ) TO rt_return.\n  ENDLOOP.\n\n  IF iv_test = abap_true OR ls_failed IS NOT INITIAL.\n    ROLLBACK ENTITIES.\n    RETURN.\n  ENDIF.\n\n  COMMIT ENTITIES RESPONSE OF i_salesordertp\n    FAILED DATA(ls_commit_failed)\n    REPORTED DATA(ls_commit_reported).\n  IF ls_commit_failed IS NOT INITIAL.\n    APPEND VALUE #( type = 'E' message = 'Order not saved' ) TO rt_return.\n  ENDIF.\nENDMETHOD."
+        },
+        "fieldMap": [
+          {
+            "from": "BAPISDH1-PURCH_NO_C",
+            "to": "I_SalesOrderTP.PurchaseOrderByCustomer (ipotesi: BDEF non letta)",
+            "type": "CHAR 35 = CHAR 35; la vista di lettura I_SalesDocumentItem espone vbap.bstkd_ana come PurchaseOrderByCustomer a livello di posizione, da distinguere"
+          },
+          {
+            "from": "BAPISDH1X-PURCH_NO_C",
+            "to": "UPDATE FIELDS ( purchaseorderbycustomer ): il campo nell'elenco sostituisce il flag",
+            "type": "CHAR 1 → nessun campo"
+          },
+          {
+            "from": "BAPISDH1X-UPDATEFLAG",
+            "to": "non serve: UPDATE FIELDS è già un aggiornamento",
+            "type": "CHAR 1 → nessun campo"
+          },
+          {
+            "from": "BAPI_SALESORDER_CHANGE-SALESDOCUMENT (iv_vbeln)",
+            "to": "I_SalesOrderTP.SalesOrder",
+            "type": "CHAR 10 = CHAR 10"
+          },
+          {
+            "from": "BAPI_SALESORDER_CHANGE-SIMULATION (iv_test)",
+            "to": "ROLLBACK ENTITIES invece di COMMIT ENTITIES",
+            "type": "CHAR 1 → logica"
+          },
+          {
+            "from": "BAPIRET2 (rt_return)",
+            "to": "type e message riempiti dai messaggi di reported",
+            "type": "BAPIRET2 è rilasciata (A); campi id, number e message_v1..4 non riempiti dal codice proposto"
+          }
+        ],
+        "authorization": "Il business object applica i suoi controlli di autorizzazione sull'ordine (da leggere nella BDEF e nel DCL): oggi la BAPI usa quelli della transazione VA02. Verificare con l'utente che chiama la classe che il campo sia modificabile.",
+        "performance": "Una modifica per ordine, come oggi; il business object richiede blocco e determinazioni di ordine completo: più lento di una BAPI di testata, misurare su un ordine con molte posizioni.",
+        "ui": "nessuna",
+        "callers": [
+          {
+            "where": "nessun chiamante statico; chiamanti dinamici non verificati",
+            "change": "conservare la firma (iv_vbeln, iv_bstkd, iv_test, rt_return come BAPIRET2_T) per non toccarli"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "simulazione",
+            "input": "set_customer_reference con iv_test = abap_true su un ordine di test e un nuovo numero ordine cliente",
+            "expected": "Nessuna modifica salvata: il numero ordine cliente letto dopo da I_SalesDocument resta quello di prima; rt_return senza messaggi di errore",
+            "compare": "Eseguire la BAPI vecchia con simulation = X sullo stesso ordine e confrontare rt_return"
+          },
+          {
+            "case": "modifica reale",
+            "input": "iv_test = abap_false con un nuovo numero ordine cliente",
+            "expected": "Il numero ordine cliente dell'ordine è quello nuovo e rt_return non ha errori",
+            "compare": "Rilettura dell'ordine in VA03 e confronto con la modifica fatta dalla BAPI vecchia su un ordine gemello"
+          },
+          {
+            "case": "ordine bloccato da un altro utente",
+            "input": "Ordine aperto in VA02 da un altro utente",
+            "expected": "rt_return con messaggio di tipo E e nessuna modifica",
+            "compare": "Stesso caso con la BAPI vecchia: messaggio di blocco"
+          }
+        ],
+        "check": "Gli stessi risultati della BAPI su simulazione, modifica reale e ordine bloccato",
+        "effortLowPd": 2,
+        "effortHighPd": 4,
+        "effortWhy": "un metodo di 23 righe riscritto con EML, la mappa dei messaggi in BAPIRET2, test con test double dell'EML e prove su ordini reali (simulazione, modifica, blocco); i nomi dell'entità e del campo non sono verificati sulla BDEF",
+        "risks": [
+          "La BDEF potrebbe non coprire il campo o non permettere la simulazione: il passo cade e la classe resta al livello B",
+          "MODIFY ENTITIES senza COMMIT ENTITIES lascia il blocco sull'ordine fino a ROLLBACK ENTITIES: nel ramo di simulazione va sempre eseguito"
+        ]
+      },
+      {
+        "n": 3,
+        "title": "get_header_note: wrapper isolato su READ_TEXT chiamato dal codice cloud",
+        "objects": [
+          "CLAS ZCL_NOVA_SD_ORDER_API"
+        ],
+        "create": [
+          "INTF ZIF_NOVA_SD_TEXT_READER",
+          "CLAS ZCL_NOVA_SD_TEXT_WRAPPER"
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_SD_ORDER_API",
+            "include": "zcl_nova_sd_order_api.clas.abap",
+            "block": "GET_HEADER_NOTE",
+            "lines": "43-64"
+          }
+        ],
+        "technique": "wrapper di un'API classica (livello B) con contratto di rilascio, consumato da codice A",
+        "change": "La chiamata READ_TEXT (id 0001, oggetto VBBK, nome = ordine) e il tipo TLINE passano in una classe wrapper nel package classico, esposta con un'interfaccia rilasciata; get_header_note chiama l'interfaccia e conserva la concatenazione delle righe con uno spazio. Se si trova una vista o un BO rilasciato con i testi d'ordine (passo 1), il wrapper non serve.",
+        "before": {
+          "object": "CLAS ZCL_NOVA_SD_ORDER_API",
+          "include": "zcl_nova_sd_order_api.clas.abap",
+          "lines": "43-64",
+          "code": "  METHOD get_header_note.\r\n    DATA: lt_lines TYPE STANDARD TABLE OF tline,\r\n          lv_name  TYPE tdobname.\r\n\r\n    lv_name = iv_vbeln.\r\n    CALL FUNCTION 'READ_TEXT'\r\n      EXPORTING\r\n        id       = '0001'\r\n        language = sy-langu\r\n        name     = lv_name\r\n        object   = 'VBBK'\r\n      TABLES\r\n        lines    = lt_lines\r\n      EXCEPTIONS\r\n        OTHERS   = 1.\r\n    IF sy-subrc <> 0.\r\n      RETURN.\r\n    ENDIF.\r\n    LOOP AT lt_lines INTO DATA(ls_line).\r\n      rv_note = |{ rv_note }{ ls_line-tdline } |.\r\n    ENDLOOP.\r\n  ENDMETHOD.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_TEXT_WRAPPER (package classico) e CLAS ZCL_NOVA_SD_ORDER_API",
+          "code": "INTERFACE zif_nova_sd_text_reader PUBLIC.\n  METHODS get_header_lines\n    IMPORTING iv_vbeln        TYPE c\n    RETURNING VALUE(rt_lines) TYPE string_table.\nENDINTERFACE.\n\nCLASS zcl_nova_sd_text_wrapper DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES zif_nova_sd_text_reader.\nENDCLASS.\n\nCLASS zcl_nova_sd_text_wrapper IMPLEMENTATION.\n  METHOD zif_nova_sd_text_reader~get_header_lines.\n    DATA: lt_lines TYPE STANDARD TABLE OF tline,\n          lv_name  TYPE tdobname.\n\n    lv_name = iv_vbeln.\n    CALL FUNCTION 'READ_TEXT'\n      EXPORTING\n        id       = '0001'\n        language = sy-langu\n        name     = lv_name\n        object   = 'VBBK'\n      TABLES\n        lines    = lt_lines\n      EXCEPTIONS\n        OTHERS   = 1.\n    IF sy-subrc <> 0.\n      RETURN.\n    ENDIF.\n    rt_lines = VALUE #( FOR ls_line IN lt_lines ( CONV string( ls_line-tdline ) ) ).\n  ENDMETHOD.\nENDCLASS.\n\n\" in ZCL_NOVA_SD_ORDER_API (package cloud)\nMETHOD get_header_note.\n  DATA(lo_reader) = CAST zif_nova_sd_text_reader( NEW zcl_nova_sd_text_wrapper( ) ).\n  LOOP AT lo_reader->get_header_lines( iv_vbeln ) INTO DATA(lv_line).\n    rv_note = |{ rv_note }{ lv_line } |.\n  ENDLOOP.\nENDMETHOD."
+        },
+        "fieldMap": [
+          {
+            "from": "READ_TEXT-ID",
+            "to": "costante 0001 nel wrapper",
+            "type": "CHAR 4, nessuna conversione"
+          },
+          {
+            "from": "READ_TEXT-OBJECT",
+            "to": "costante VBBK nel wrapper",
+            "type": "CHAR 10"
+          },
+          {
+            "from": "READ_TEXT-NAME (lv_name, iv_vbeln)",
+            "to": "iv_vbeln del wrapper",
+            "type": "CHAR 10 (VBELN_VA) → TDOBNAME CHAR 70, riempimento con spazi"
+          },
+          {
+            "from": "TLINE-TDLINE",
+            "to": "riga della tabella string_table",
+            "type": "CHAR 132 → STRING; la concatenazione con uno spazio resta nel consumer"
+          },
+          {
+            "from": "READ_TEXT-LANGUAGE (sy-langu)",
+            "to": "sy-langu nel wrapper",
+            "type": "LANG 1"
+          }
+        ],
+        "authorization": "READ_TEXT non fa controlli di autorizzazione propri sul documento (come oggi): nessun cambio; chi vuole un controllo sul documento lo aggiunge nel consumer.",
+        "performance": "Una chiamata di funzione per ordine, come oggi; il wrapper aggiunge una istanziazione di classe, trascurabile.",
+        "ui": "nessuna",
+        "callers": [
+          {
+            "where": "nessun chiamante statico; chiamanti dinamici non verificati",
+            "change": "firma di get_header_note invariata"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "ordine con testo 0001 su più righe",
+            "input": "Ordine di test con un testo di testata di tre righe",
+            "expected": "rv_note con le tre righe concatenate da uno spazio, uguale al metodo vecchio",
+            "compare": "Eseguire il metodo vecchio (copia) e il nuovo sullo stesso ordine e confrontare la stringa"
+          },
+          {
+            "case": "ordine senza testo",
+            "input": "Ordine senza testo 0001",
+            "expected": "rv_note vuota",
+            "compare": "Metodo vecchio: stringa vuota (READ_TEXT con sy-subrc diverso da zero)"
+          },
+          {
+            "case": "sostituzione del wrapper con un doppio",
+            "input": "Doppio di ZIF_NOVA_SD_TEXT_READER con due righe",
+            "expected": "rv_note con le due righe e uno spazio finale",
+            "compare": "Valore atteso scritto a mano nel test unitario"
+          }
+        ],
+        "check": "Stesso testo del metodo vecchio sui tre casi e ATC a 0 rilievi sulla classe consumer",
+        "effortLowPd": 1,
+        "effortHighPd": 2,
+        "effortWhy": "una interfaccia e una classe nuove di una ventina di righe, il rilascio del contratto per ABAP Cloud, il metodo consumer di 7 righe e tre prove (due su ordini reali, una con doppio)",
+        "risks": [
+          "Il contratto di rilascio dell'interfaccia del wrapper per ABAP Cloud va impostato in ADT e approvato: senza non è utilizzabile da codice A",
+          "La lunghezza del testo cambia da CHAR 132 a STRING: la concatenazione non cambia, ma i caratteri finali vuoti vanno confrontati"
+        ]
+      },
+      {
+        "n": 4,
+        "kind": "ORGANISATIONAL",
+        "title": "Spostare CLAS ZCL_NOVA_SD_ORDER_API nel package ABAP Cloud e provare il livello A con l'ATC",
+        "objects": [
+          "CLAS ZCL_NOVA_SD_ORDER_API"
+        ],
+        "change": "Assegnare CLAS ZCL_NOVA_SD_ORDER_API al package di destinazione scelto in D-ABAP-CLOUD-TARGET con language version «ABAP for Cloud Development», trasportarlo con CTS e lanciare l'ATC con la variante Z_CLEAN_CORE nel package nuovo. Trasportare insieme INTF ZIF_NOVA_SD_TEXT_READER e CLAS ZCL_NOVA_SD_TEXT_WRAPPER, che restano nel package classico.",
+        "check": "ATC Z_CLEAN_CORE a 0 rilievi sull'oggetto nel package di destinazione",
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "trasferimento e ATC di un solo oggetto, senza modifiche al codice; il tempo dipende dalla coda dei trasporti"
+      }
+    ],
+    "tests": [
+      "Prova con un test double dell'EML su i_salesordertp (framework di test per EML, nome da verificare in ADT)",
+      "Prove su un ordine di test di S4H: simulazione, modifica reale, ordine bloccato, testo su più righe",
+      "Confronto con la copia della classe vecchia su BAPIRET2 e sulla stringa del testo"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a 0 rilievi sull'oggetto nel package di destinazione",
+      "Sintassi corretta con ABAP language version «ABAP for Cloud Development»",
+      "Test unitari verdi",
+      "Confronto vecchio/nuovo identico sui casi di test del piano"
+    ],
+    "risks": [
+      {
+        "what": "La BDEF di I_SalesOrderTP non copre il numero ordine cliente o la simulazione",
+        "mitigation": "Passo 1 prima del 2: se non è coperto la classe resta al livello B già raggiunto, con la BAPI documentata"
+      },
+      {
+        "what": "Il blocco sull'ordine resta se si dimentica il ROLLBACK ENTITIES in simulazione",
+        "mitigation": "Test unitario sul ramo iv_test = abap_true e rilettura del blocco in SM12"
+      }
+    ],
+    "openPoints": [
+      "BDEF di I_SalesOrderTP non letta: nomi dell'entità (salesorder) e del campo (purchaseorderbycustomer) sono ipotesi",
+      "Componenti dei messaggi di EML (m_severity, if_message~get_text) e sintassi del codice proposto non verificate: non c'è sistema in questa analisi",
+      "Lettura rilasciata dei testi d'ordine (vista o BO): non trovata, il wrapper è il ripiego",
+      "Nome del framework di test per l'EML: da verificare in ADT",
+      "Messaggi BAPIRET2: id, numero e variabili non riempiti dal codice proposto, decidere con i chiamanti se servono"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Cloudification Repository: I_SalesOrderTP released A, READ_TEXT classic API senza successore, letti il 12/12/2026"
+      }
+    ],
+    "effortLowPd": 3.75,
+    "effortHighPd": 7.5,
+    "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 2–4, passo 3 1–2, passo 4 0.25–0.5. 2 passi di codice e 2 organizzativi; confidenza bassa."
   }
 }

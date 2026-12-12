@@ -4,10 +4,10 @@
 - **Oggetti**: PROG ZNOVA_SD_ORDER_STATUS
 - **Package**: ZNOVA_SD
 - **Livello oggi → raggiungibile**: C → A
-- **Strada**: ON_STACK_LEVEL_A (stato nel registro: TO_ADAPT)
+- **Strada**: adeguamento on-stack a livello A (stato nel registro: TO_ADAPT)
 - **Impegno / rischio** (ipotesi qualitative dell'estimate): medio / basso
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
-- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, release-states.md, fieldmaps.md, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
+- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, stato di rilascio letto sul sistema, mappe campi verificate sui DDLS, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
 
 ## Analisi funzionale
 
@@ -169,4 +169,20 @@ Per ZNOVA_SD_ORDER_STATUS il ricercatore non ha trovato l'ID dell'app standard �
 - Dati d'uso: SCMON/SUSG non attivi, nessun utente né frequenza letti; servono gli snapshot di Basis.
 - Release del dataset di rilascio (proxy private_cloud/on_premise) non dichiarata: corrispondenza con S4CORE 109 / SAP_BASIS 816 non verificata; l'API_STATE letto sul sistema è la fonte primaria.
 - Testi delle note 3627152 e 3578329 non letti (me.sap.com non accessibile); stato della 3627152 sul sistema non letto.
-- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di system-info.md non è verificata.
+- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di le informazioni di sistema non è verificata.
+
+## Stima dell'impegno
+
+- **Intervallo**: 2.5-4.5 giorni persona (somma dei passi del piano, scelta primaria: livello A).
+- **Confidenza**: media.
+- **Da cosa dipende**: Report di 51 righe con tre SELECT (due FOR ALL ENTRIES) e un ciclo che conta le posizioni aperte: diventano una SELECT con LEFT OUTER JOIN e COUNT; una classe dati e una app abap2UI5, test double con tre casi sugli stati.
+- **Sintesi del piano**: Una classe dati ZCL_NOVA_SD_ORDSTA_DATA legge testata, stati complessivi e posizioni aperte con una SELECT sola su I_SalesDocument e I_SalesDocumentItem; una app abap2UI5 ZCL_NOVA_SD_ORDSTA_APP sostituisce schermata di selezione e lista WRITE; parallelo e dismissione.
+- Passo 1: Una SELECT su I_SalesDocument con conteggio delle posizioni aperte da I_SalesDocumentItem al posto di VBAK, VBUK e VBUP (1-1.5 giorni persona)
+- Passo 2: App abap2UI5 con due parametri al posto di schermata di selezione e lista WRITE (1-2 giorni persona)
+- Passo 3: Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_ORDER_STATUS (0.5-1 giorni persona)
+- **Punti aperti**:
+  - Valori degli stati nelle viste rispetto a VBUK e VBUP non letti: da confermare con dati del sistema di test.
+  - Non verificato se VBUK e VBUP sono riempite sul sistema: da controllare per capire se la lettura di oggi è affidabile.
+  - I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.
+  - La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare.
+  - Utenti e uso reale non noti.

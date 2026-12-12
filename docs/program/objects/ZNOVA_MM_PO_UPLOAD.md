@@ -4,7 +4,7 @@
 - **Oggetti**: PROG ZNOVA_MM_PO_UPLOAD (package ZNOVA_MM, livello di partenza B)
 - **Package**: ZNOVA_MM
 - **Livello oggi → raggiungibile**: B → A (da confermare)
-- **Strada**: ON_STACK_LEVEL_A
+- **Strada**: adeguamento on-stack a livello A
 - **Impegno (ipotesi, qualitativo)**: alto · **Rischio**: medio
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
 
@@ -57,6 +57,8 @@ Rilievi non Clean Core: stringa senza elemento di testo («No file given», prio
 ## Ragionamento
 
 I fatti: due rilievi Clean Core di priorità 3, le API classiche GUI_UPLOAD e BAPI_PO_CHANGE: livello B di partenza; l'ATC e API_STATE concordano (NOT_RELEASED senza successore dichiarato). Le fonti: il business object I_PURCHASEORDERTP_2 è rilasciato A nel dato del ricercatore e può sostituire BAPI_PO_CHANGE con EML, ma la BDEF non è stata letta: copertura delle schedulazioni (BAPIMEPOSCHEDULE e BAPIMEPOSCHEDULX) e modificabilità delle date di consegna sono ipotesi, quindi la destinazione A è «da confermare». GUI_UPLOAD non ha un'API rilasciata di sostituzione: la lettura del file dal PC locale va riprogettata, con abap2UI5 solo per la schermata (stato «dopo l'installazione da parte di Basis») o con un file su server: non verificato. Il livello raggiungibile è A con riscrittura (EML più gestione del file), impegno alto e rischio medio; il livello B, già quello di oggi, resta il ripiego ammesso on-premise. La strada è sullo stack: l'ordine d'acquisto è un dato transazionale locale. L'unità dipende dalle decisioni comuni sulle scritture, sui report classici e sul package ABAP Cloud.
+
+Stima: l'impegno del piano è 4-8,5 giorni persona con confidenza bassa; non cambia il livello obiettivo né la strada.
 
 ## Opzioni
 
@@ -148,3 +150,22 @@ Cosa servirebbe per verificare:
 - Copertura delle schedulazioni nella BDEF di I_PURCHASEORDERTP_2: Lettura della BDEF in ADT
 - Gestione del file in ABAP Cloud: Decisione con gli acquisti e Basis (abap2UI5 o server applicativo)
 - Utenti, frequenza e criticità: SCMON/SUSG con Basis e intervista agli acquisti
+
+## Stima dell'impegno
+
+- **Intervallo**: 4-8,5 giorni persona (somma dei passi del piano).
+- **Confidenza**: bassa.
+- **Da cosa dipende**: scrittura con EML al posto di BAPI_PO_CHANGE, parsing e conversione del file, un'app con caricamento file e una definizione del business object non letta; l'impegno alto copre il ripiego a livello B.
+- **Livello obiettivo**: A, scelta primaria (da confermare dove scritto nei punti aperti).
+
+**Sintesi del piano** (scheda .json, campo implementation): Modifica delle date di consegna con EML su I_PurchaseOrderTP_2 in una classe e app abap2UI5 con caricamento del file al posto di GUI_UPLOAD.
+
+1. Classe di servizio: lettura delle righe del file e modifica della data di consegna con EML su I_PurchaseOrderTP_2: 2-4 giorni persona. il blocco BAPI_PO_CHANGE di sedici righe diventa una MODIFY ENTITIES con failed e reported, più il parsing del file e la conversione CHAR 8 in data; la definizione del business object non è letta
+2. App abap2UI5 ZCL_NOVA_MM_PO_UPLOAD_APP con selezione del file al posto di GUI_UPLOAD e PARAMETERS: 1,5-3 giorni persona. una classe applicativa di circa cinquanta righe con caricamento del file nel browser e una lista di risultati; il componente di upload del framework va controllato sulla versione installata
+3. Lettura della definizione di I_PurchaseOrderTP_2 e scelta del ripiego a livello B: 0,5-1,5 giorni persona. la lettura in ADT della definizione del business object e del suo stato di rilascio e, se le schedulazioni non sono modificabili, la decisione sul ripiego a livello B
+
+**Punti aperti**:
+- Definizione di I_PurchaseOrderTP_2 e copertura delle schedulazioni: non letta
+- Stato di rilascio di I_PurchaseOrderTP_2 sul sistema: letto solo dal dataset del ricercatore
+- Gestione del file in ABAP Cloud: abap2UI5 o server applicativo, da decidere con gli acquisti e Basis
+- Compatibilità di abap2UI5 con SAP_BASIS 816: non verificata; Metodi e nomi del framework come nel ramo main di abap2UI5: da confrontare con la versione installata sul sistema (ramo non determinato).

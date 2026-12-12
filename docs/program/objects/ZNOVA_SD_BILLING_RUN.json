@@ -1,5 +1,9 @@
 {
   "unit": "ZNOVA_SD_BILLING_RUN",
+  "effortLowPd": 5,
+  "effortHighPd": 10,
+  "confidence": "bassa",
+  "effortWhy": "Report di 21 righe più un include di 36: la lettura passa a I_BillingDocument con elementi verificati, ma la scrittura dell'UPDATE su VBRK-ZUONR non ha un'API verificata: I_BillingDocumentTP è rilasciata ma la sua BDEF non è letta e non si sa se ammette la modifica di AssignmentReference; l'intervallo è largo perché la scrittura può cadere in un caso singolo o nel processo standard.",
   "title": "Assegnazione del numero sulle fatture del giorno",
   "functional": "Report di fatturazione che assegna alle fatture del giorno senza riferimento il numero di assegnazione (organizzazione commerciale più numero della fattura) e, a richiesta, lo scrive direttamente sulle fatture già contabilizzate. Lo usa chi gestisce la fatturazione clienti; lanciato a mano o da job dopo la fatturazione del giorno.",
   "technical": "Report ZNOVA_SD_BILLING_RUN con include ZNOVA_SD_BILLING_RUN_F01. Legge VBRK con SELECT * e scrive VBRK-ZUONR con UPDATE diretto e COMMIT WORK. Nessun controllo di autorizzazione nel sorgente, interfaccia con schermata di selezione e WRITE. Nessun chiamante statico; il driver di test lo richiama in modo dinamico.",
@@ -604,5 +608,380 @@
         "date": "2026-12-12"
       }
     ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Si legge la BDEF di I_BillingDocumentTP e si verifica se lo standard assegna ZUONR; una classe dati ZCL_NOVA_SD_BILLRUN_DATA legge I_BillingDocument; una classe ZCL_NOVA_SD_BILLRUN_ASSIGN scrive AssignmentReference con EML, se la BDEF lo ammette; una app abap2UI5 ZCL_NOVA_SD_BILLRUN_APP sostituisce selezione e log; parallelo e dismissione.",
+    "package": {
+      "name": "ZNOVA_SD_CLOUD (nome da decidere)",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "ui": {
+      "today": "Schermata di selezione (data fattura, organizzazione commerciale, casella di aggiornamento) e log WRITE",
+      "technology": "ABAP2UI5",
+      "why": "Monitor interno con una tabella di fatture e una casella di aggiornamento: WRITE e schermata di selezione non sono rilasciati per ABAP Cloud; abap2UI5 per un report interno, come da D-CLASSIC-REPORT-UI.",
+      "decision": "D-CLASSIC-REPORT-UI (aperta: abap2UI5 per i report piccoli e interni) e D-WRITE-API (aperta)"
+    },
+    "order": "Dopo D-WRITE-API, D-ABAP-CLOUD-TARGET e D-CLASSIC-REPORT-UI e dopo la lettura della BDEF (passo 1); se la BDEF non ammette la modifica, i passi 3 e 4 non si fanno e l'unità resta un caso singolo.",
+    "dependsOn": [
+      "D-WRITE-API",
+      "D-CLASSIC-REPORT-UI",
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Package ZNOVA_SD_CLOUD (nome da decidere) con language version ABAP for Cloud Development approvato",
+      "Framework abap2UI5 installato in produzione dal Basis, ramo compatibile con SAP_BASIS 816 (attività preliminare una tantum per sistema, fuori dalle unità)",
+      "BDEF di I_BillingDocumentTP letta in ADT (entità, campi modificabili, azioni)",
+      "Risposta del responsabile FI sull'effetto di ZUONR della fattura sul documento contabile"
+    ],
+    "steps": [
+      {
+        "title": "Lettura della BDEF di I_BillingDocumentTP e verifica dell'assegnazione di ZUONR nel processo standard",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_BILLING_RUN"
+        ],
+        "change": "In ADT si legge la BDEF di I_BillingDocumentTP per sapere se AssignmentReference è modificabile su una fattura già registrata; si chiede al responsabile SD come lo standard assegna ZUONR alla creazione della fattura (configurazione del tipo di fattura) e al responsabile FI se il valore deve riflettersi sul documento contabile; se né la BDEF né il processo standard coprono il bisogno, i passi 3 e 4 cadono e il report resta un caso singolo da ritirare o da riprogettare.",
+        "effortPd": [
+          0.5,
+          1.5
+        ],
+        "effortWhy": "Lettura di una BDEF, una domanda a SD e una a FI; il margine alto copre la ricerca di un'azione al posto del campo.",
+        "n": 1
+      },
+      {
+        "title": "Lettura delle fatture da I_BillingDocument al posto di SELECT * da VBRK",
+        "objects": [
+          "PROG ZNOVA_SD_BILLING_RUN"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_BILLRUN_DATA",
+            "what": "Classe finale nel package cloud con il metodo get_invoices, che legge le fatture non stornate della data e dell'organizzazione indicate, e la sua parte di test locale con CL_CDS_TEST_ENVIRONMENT su I_BillingDocument."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_BILLING_RUN",
+            "include": "ZNOVA_SD_BILLING_RUN_F01",
+            "block": "FORM read_invoices",
+            "lines": "5-10"
+          }
+        ],
+        "technique": "SELECT con i soli cinque elementi usati sulla vista rilasciata I_BillingDocument al posto di SELECT * da VBRK; il filtro fksto vuoto diventa BillingDocumentIsCancelled vuoto.",
+        "before": {
+          "object": "PROG ZNOVA_SD_BILLING_RUN",
+          "include": "ZNOVA_SD_BILLING_RUN_F01",
+          "lines": "5-10",
+          "code": "FORM read_invoices.\r\n  SELECT * FROM vbrk INTO TABLE gt_vbrk\r\n    WHERE fkdat = p_fkdat\r\n      AND vkorg = p_vkorg\r\n      AND fksto = space.\r\nENDFORM.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_BILLRUN_DATA",
+          "code": "CLASS zcl_nova_sd_billrun_data DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES: BEGIN OF ty_invoice,\n             billing_document      TYPE i_billingdocument-billingdocument,\n             billing_document_date TYPE i_billingdocument-billingdocumentdate,\n             sales_organization    TYPE i_billingdocument-salesorganization,\n             assignment_reference  TYPE i_billingdocument-assignmentreference,\n           END OF ty_invoice,\n           tt_invoice TYPE STANDARD TABLE OF ty_invoice WITH EMPTY KEY.\n    METHODS get_invoices\n      IMPORTING iv_billing_date    TYPE i_billingdocument-billingdocumentdate\n                iv_sales_org       TYPE i_billingdocument-salesorganization\n      RETURNING VALUE(rt_invoices) TYPE tt_invoice.\nENDCLASS.\n\nCLASS zcl_nova_sd_billrun_data IMPLEMENTATION.\n  METHOD get_invoices.\n    SELECT FROM i_billingdocument\n      FIELDS billingdocument, billingdocumentdate, salesorganization, assignmentreference\n      WHERE billingdocumentdate = @iv_billing_date\n        AND salesorganization = @iv_sales_org\n        AND billingdocumentiscancelled = @space\n      ORDER BY billingdocument\n      INTO TABLE @rt_invoices.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "VBRK-VBELN",
+            "to": "I_BillingDocument.BillingDocument",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "verificato nel sorgente della vista (key BillingDocument)"
+          },
+          {
+            "from": "VBRK-FKDAT",
+            "to": "I_BillingDocument.BillingDocumentDate",
+            "type": "DATS 8 → DATS 8",
+            "note": "filtro, verificato"
+          },
+          {
+            "from": "VBRK-VKORG",
+            "to": "I_BillingDocument.SalesOrganization",
+            "type": "CHAR 4 → CHAR 4",
+            "note": "filtro, verificato"
+          },
+          {
+            "from": "VBRK-FKSTO",
+            "to": "I_BillingDocument.BillingDocumentIsCancelled",
+            "type": "CHAR 1 → CHAR 1",
+            "note": "verificato; il filtro fksto = space diventa BillingDocumentIsCancelled = space"
+          },
+          {
+            "from": "VBRK-ZUONR",
+            "to": "I_BillingDocument.AssignmentReference",
+            "type": "CHAR 18 → CHAR 18",
+            "note": "lettura verificata; la scrittura è nel passo 3"
+          }
+        ],
+        "authorization": "Il report di oggi non controlla autorizzazioni; I_BillingDocument ha il proprio controllo di accesso CDS (non letto in dettaglio): chi non ha le autorizzazioni di fatturazione vedrà meno fatture.",
+        "performance": "Una SELECT sui cinque elementi usati al posto di SELECT * su tutte le colonne di VBRK.",
+        "callers": [
+          {
+            "caller": "PROG ZNOVA_SD_BILLING_RUN",
+            "where": "FORM read_invoices dell'include ZNOVA_SD_BILLING_RUN_F01, r.5-10",
+            "change": "Il report non chiama la classe: la sostituisce l'app del passo 4."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "fatture del giorno non stornate",
+            "input": "data fattura di prova e organizzazione 1000 con due fatture e una stornata",
+            "expected": "le due fatture non stornate, ordinate per numero",
+            "compare": "stessa data e organizzazione nel vecchio report: confrontare numeri fattura e valore di ZUONR"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe; test unitari verdi con test double di I_BillingDocument.",
+        "effortPd": [
+          1,
+          1.5
+        ],
+        "effortWhy": "Una SELECT di 6 righe con cinque campi, tutti con elemento letto nel sorgente della vista, un test double con un caso.",
+        "risks": [
+          "SELECT * leggeva tutte le colonne di VBRK: se il codice del cliente usa altri campi di gs_vbrk non letti nelle 57 righe, vanno aggiunti."
+        ],
+        "n": 2
+      },
+      {
+        "title": "Scrittura di AssignmentReference con EML su I_BillingDocumentTP al posto dell'UPDATE su VBRK",
+        "objects": [
+          "PROG ZNOVA_SD_BILLING_RUN"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_BILLRUN_ASSIGN",
+            "what": "Classe finale nel package cloud che compone il valore da assegnare (organizzazione commerciale e numero fattura) e lo scrive con MODIFY ENTITIES, con failed e reported, e la sua parte di test con test double EML."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_BILLING_RUN",
+            "include": "ZNOVA_SD_BILLING_RUN_F01",
+            "block": "FORM set_assignment",
+            "lines": "12-31"
+          }
+        ],
+        "technique": "MODIFY ENTITIES OF I_BillingDocumentTP con UPDATE FIELDS ( AssignmentReference ) e COMMIT ENTITIES al posto di UPDATE vbrk SET zuonr e COMMIT WORK; entità e campo da confermare con la BDEF letta nel passo 1, e solo se la BDEF ammette la modifica di una fattura già registrata.",
+        "before": {
+          "object": "PROG ZNOVA_SD_BILLING_RUN",
+          "include": "ZNOVA_SD_BILLING_RUN_F01",
+          "lines": "12-31",
+          "code": "FORM set_assignment.\r\n  DATA lv_zuonr TYPE ordnr_v.\r\n\r\n  LOOP AT gt_vbrk INTO gs_vbrk.\r\n    IF gs_vbrk-zuonr IS NOT INITIAL.\r\n      CONTINUE.\r\n    ENDIF.\r\n    CONCATENATE gs_vbrk-vkorg gs_vbrk-vbeln INTO lv_zuonr.\r\n    IF p_upd = 'X'.\r\n*     the invoice is already posted: set the field directly\r\n      UPDATE vbrk SET zuonr = lv_zuonr\r\n        WHERE vbeln = gs_vbrk-vbeln.\r\n    ENDIF.\r\n    gs_vbrk-zuonr = lv_zuonr.\r\n    MODIFY gt_vbrk FROM gs_vbrk.\r\n  ENDLOOP.\r\n  IF p_upd = 'X'.\r\n    COMMIT WORK.\r\n  ENDIF.\r\nENDFORM.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_BILLRUN_ASSIGN",
+          "code": "CLASS zcl_nova_sd_billrun_assign DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    METHODS assign\n      IMPORTING it_invoices        TYPE zcl_nova_sd_billrun_data=>tt_invoice\n                iv_update          TYPE abap_boolean\n      RETURNING VALUE(rt_invoices) TYPE zcl_nova_sd_billrun_data=>tt_invoice.\nENDCLASS.\n\nCLASS zcl_nova_sd_billrun_assign IMPLEMENTATION.\n  METHOD assign.\n    rt_invoices = it_invoices.\n    LOOP AT rt_invoices ASSIGNING FIELD-SYMBOL(<ls_inv>).\n      IF <ls_inv>-assignment_reference IS NOT INITIAL.\n        CONTINUE.\n      ENDIF.\n      DATA(lv_zuonr) = |{ <ls_inv>-sales_organization }{ <ls_inv>-billing_document }|.\n      IF iv_update = abap_true.\n        \" entità e campo da confermare con la BDEF di I_BillingDocumentTP (non letta)\n        MODIFY ENTITIES OF i_billingdocumenttp\n          ENTITY billingdocument\n            UPDATE FIELDS ( assignmentreference )\n            WITH VALUE #( ( billingdocument     = <ls_inv>-billing_document\n                            assignmentreference = lv_zuonr ) )\n          FAILED   DATA(ls_failed)\n          REPORTED DATA(ls_reported).\n        IF ls_failed IS NOT INITIAL.\n          ROLLBACK ENTITIES.\n          CONTINUE.\n        ENDIF.\n      ENDIF.\n      <ls_inv>-assignment_reference = lv_zuonr.\n    ENDLOOP.\n    IF iv_update = abap_true.\n      COMMIT ENTITIES RESPONSE OF i_billingdocumenttp\n        FAILED   DATA(ls_commit_failed)\n        REPORTED DATA(ls_commit_reported).\n    ENDIF.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "VBRK-ZUONR",
+            "to": "I_BillingDocumentTP.AssignmentReference (nome da confermare con la BDEF)",
+            "type": "CHAR 18 → CHAR 18",
+            "note": "ipotesi: lettura verificata su I_BillingDocument, scrittura non verificata; ORDNR_V del report è CHAR 18"
+          },
+          {
+            "from": "VBRK-VBELN",
+            "to": "I_BillingDocumentTP.BillingDocument (chiave dell'entità, da confermare)",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "ipotesi: BDEF non letta"
+          },
+          {
+            "from": "VBRK-VKORG",
+            "to": "I_BillingDocument.SalesOrganization",
+            "type": "CHAR 4 → CHAR 4",
+            "note": "prima parte del valore assegnato, già letta nel passo 2"
+          }
+        ],
+        "authorization": "Il business object RAP applica i propri controlli di autorizzazione alla modifica della fattura (non letti), con l'utente che esegue la classe; l'UPDATE diretto di oggi non controllava nulla.",
+        "performance": "Un MODIFY per fattura e un solo COMMIT alla fine, come oggi un UPDATE per fattura e un COMMIT WORK.",
+        "callers": [
+          {
+            "caller": "PROG ZNOVA_SD_BILLING_RUN",
+            "where": "PERFORM set_assignment, r.19",
+            "change": "Il report non chiama la classe: la sostituisce l'app del passo 4."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "fattura senza assegnazione, modalità di aggiornamento",
+            "input": "una fattura di prova con ZUONR vuoto, casella di aggiornamento attiva",
+            "expected": "ZUONR uguale a organizzazione più numero fattura, nessun errore in failed",
+            "compare": "lanciare il vecchio report su una seconda fattura di prova con lo stesso stato e confrontare il valore di ZUONR scritto"
+          },
+          {
+            "case": "fattura già assegnata",
+            "input": "una fattura con ZUONR già valorizzato",
+            "expected": "nessuna scrittura e valore invariato",
+            "compare": "il vecchio report la salta con CONTINUE: stesso risultato"
+          },
+          {
+            "case": "modifica rifiutata dal business object",
+            "input": "una fattura contabilizzata che la BDEF non lascia modificare",
+            "expected": "failed valorizzato, valore non scritto, le altre fatture proseguono",
+            "compare": "l'UPDATE diretto scriveva comunque: la differenza è il motivo per cui il passo 1 viene prima"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe; test unitari con test double EML; scrittura provata su fatture del sistema di test.",
+        "effortPd": [
+          2,
+          4
+        ],
+        "effortWhy": "Un UPDATE in un ciclo di 20 righe diventa una MODIFY ENTITIES con failed e COMMIT ENTITIES su un nome di entità e un campo non letti; tre test con test double EML e prova su fatture; il margine alto copre la BDEF che chiede azioni o campi diversi.",
+        "risks": [
+          "La BDEF potrebbe non ammettere la modifica di AssignmentReference su una fattura registrata: il passo cade e il caso resta singolo.",
+          "ZUONR della fattura può riflettersi sul documento contabile: effetto non verificato, da chiarire con FI."
+        ],
+        "n": 3
+      },
+      {
+        "title": "App abap2UI5 al posto di schermata di selezione e log WRITE",
+        "objects": [
+          "PROG ZNOVA_SD_BILLING_RUN"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_BILLRUN_APP",
+            "what": "App abap2UI5 con data fattura, organizzazione commerciale, casella di aggiornamento e una tabella delle fatture con il valore di ZUONR."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_BILLING_RUN",
+            "include": "ZNOVA_SD_BILLING_RUN_F01",
+            "block": "FORM write_log",
+            "lines": "33-37"
+          }
+        ],
+        "technique": "Classe che implementa z2ui5_if_app: PARAMETERS p_fkdat, p_vkorg e p_upd diventano tre campi, il log WRITE una tabella UI5, e il pulsante chiama le classi dei passi 2 e 3.",
+        "before": {
+          "object": "PROG ZNOVA_SD_BILLING_RUN",
+          "include": "ZNOVA_SD_BILLING_RUN_F01",
+          "lines": "33-37",
+          "code": "FORM write_log.\r\n  LOOP AT gt_vbrk INTO gs_vbrk.\r\n    WRITE: / gs_vbrk-vbeln, gs_vbrk-fkdat, gs_vbrk-zuonr.\r\n  ENDLOOP.\r\nENDFORM."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_BILLRUN_APP",
+          "code": "CLASS zcl_nova_sd_billrun_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_date      TYPE d.\n    DATA mv_sales_org TYPE i_billingdocument-salesorganization VALUE '1000'.\n    DATA mv_update    TYPE abap_boolean VALUE abap_false.\n    DATA mt_invoices  TYPE zcl_nova_sd_billrun_data=>tt_invoice.\n  PRIVATE SECTION.\n    METHODS build_view IMPORTING client TYPE REF TO z2ui5_if_client.\nENDCLASS.\n\nCLASS zcl_nova_sd_billrun_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      mv_date = cl_abap_context_info=>get_system_date( ).\n      build_view( client ).\n      RETURN.\n    ENDIF.\n    CASE client->get( )-event.\n      WHEN 'GO'.\n        DATA(lt_inv) = NEW zcl_nova_sd_billrun_data( )->get_invoices(\n          iv_billing_date = mv_date\n          iv_sales_org    = mv_sales_org ).\n        mt_invoices = NEW zcl_nova_sd_billrun_assign( )->assign(\n          it_invoices = lt_inv\n          iv_update   = mv_update ).\n        client->view_model_update( ).\n      WHEN 'BACK'.\n        client->nav_app_leave( ).\n    ENDCASE.\n  ENDMETHOD.\n\n  METHOD build_view.\n    DATA(lo_page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Assegnazione sulle fatture del giorno' ).\n    lo_page->date_picker( value = client->_bind_edit( mv_date ) ).\n    lo_page->input( value = client->_bind_edit( mv_sales_org ) ).\n    lo_page->checkbox( selected = client->_bind_edit( mv_update ) text = 'Aggiorna le fatture' ).\n    lo_page->button( text = 'Esegui' press = client->_event( 'GO' ) ).\n    DATA(lo_table) = lo_page->table( items = client->_bind( mt_invoices ) ).\n    lo_table->columns( )->column( )->text( 'Fattura' )->get_parent( )->column( )->text( 'Data' )->get_parent( )->column( )->text( 'Assegnazione' ).\n    lo_table->items( )->column_list_item( )->cells(\n      )->text( '{BILLING_DOCUMENT}' )->text( '{BILLING_DOCUMENT_DATE}' )->text( '{ASSIGNMENT_REFERENCE}' ).\n    client->view_display( lo_page->stringify( ) ).\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "P_FKDAT",
+            "to": "ZCL_NOVA_SD_BILLRUN_APP.mv_date",
+            "type": "FKDAT DATS 8 → D",
+            "note": "default la data di sistema come oggi (sy-datum)"
+          },
+          {
+            "from": "P_VKORG",
+            "to": "ZCL_NOVA_SD_BILLRUN_APP.mv_sales_org",
+            "type": "VKORG CHAR 4 → CHAR 4",
+            "note": "default 1000 come oggi"
+          },
+          {
+            "from": "P_UPD",
+            "to": "ZCL_NOVA_SD_BILLRUN_APP.mv_update",
+            "type": "CHAR 1 → ABAP_BOOLEAN",
+            "note": "default spento come oggi"
+          },
+          {
+            "from": "GS_VBRK-VBELN, FKDAT, ZUONR",
+            "to": "ty_invoice-billing_document, billing_document_date, assignment_reference",
+            "type": "CHAR 10, DATS 8, CHAR 18",
+            "note": "colonne della tabella al posto della riga WRITE"
+          }
+        ],
+        "authorization": "La casella di aggiornamento modifica fatture: accesso alla app con ruolo dedicato deciso con il Basis e il responsabile FI (non letto).",
+        "performance": "Una chiamata alla classe dati e una alla classe di scrittura per ogni pressione di Esegui.",
+        "ui": "Tabella UI5 a tre colonne con data, organizzazione e casella di aggiornamento al posto del log WRITE.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.95, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "esecuzione di sola lettura e poi con aggiornamento",
+            "input": "data e organizzazione di prova con la casella spenta e poi accesa",
+            "expected": "prima la tabella con ZUONR calcolato in memoria e senza scritture, poi la scrittura sulle fatture non assegnate",
+            "compare": "stesse esecuzioni con il vecchio report su fatture analoghe e confronto di ZUONR riga per riga"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe app; prova manuale con e senza aggiornamento.",
+        "effortPd": [
+          1,
+          2
+        ],
+        "effortWhy": "Una classe app di circa 45 righe con tre campi, un evento e una tabella a tre colonne; il margine alto copre la firma della libreria del ramo installato.",
+        "risks": [
+          "La firma della libreria abap2UI5 del ramo installato può differire da quella scritta qui.",
+          "Una app con una casella che modifica fatture ha bisogno di un ruolo dedicato e di una conferma prima di scrivere."
+        ],
+        "n": 4
+      },
+      {
+        "title": "Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_BILLING_RUN",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_BILLING_RUN",
+          "CLAS ZCL_NOVA_SD_BILLRUN_APP"
+        ],
+        "change": "Sul sistema di test si lanciano il vecchio report ZNOVA_SD_BILLING_RUN e la nuova app ZCL_NOVA_SD_BILLRUN_APP con gli stessi parametri, in sola lettura e in aggiornamento su fatture analoghe, si confrontano i valori di ZUONR, SD e FI firmano, poi il vecchio report esce dal trasporto e si segnala al programma di decommissioning.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.95, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "effortPd": [
+          0.5,
+          1
+        ],
+        "effortWhy": "Un confronto di ZUONR su fatture di prova e la firma di SD e FI.",
+        "n": 5
+      }
+    ],
+    "tests": [
+      "Test unitari della classe dati con CL_CDS_TEST_ENVIRONMENT su I_BillingDocument e della classe di scrittura con test double EML (successo, già assegnata, failed).",
+      "Confronto di ZUONR fra vecchio report e app su fatture di prova."
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a zero rilievi sulle classi nuove",
+      "Sintassi in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "Il valore di ZUONR scritto dalla app coincide con quello del vecchio report sulle fatture di prova"
+    ],
+    "risks": [
+      {
+        "what": "La BDEF di I_BillingDocumentTP non ammette la modifica di AssignmentReference",
+        "mitigation": "Il passo 1 lo verifica per primo; in quel caso l'assegnazione passa al processo standard di fatturazione oppure il report va al programma di decommissioning, senza scrittura diretta."
+      },
+      {
+        "what": "Il valore di ZUONR della fattura deve riflettersi sul documento contabile",
+        "mitigation": "Chiedere al responsabile FI nel passo 1 prima di scrivere codice."
+      }
+    ],
+    "openPoints": [
+      "BDEF di I_BillingDocumentTP non letta: entità, campo modificabile e azioni sono ipotesi; senza API di scrittura verificata l'unità resta un caso singolo (D-WRITE-API).",
+      "Come lo standard assegna ZUONR alla creazione della fattura non verificato (configurazione del tipo di fattura, Simplification List 2025 non letta).",
+      "Effetto di ZUONR della fattura sul documento contabile non verificato.",
+      "Uso reale e proprietario di business del report non noti; il driver di test lo lancia, il che non indica un uso di business.",
+      "I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.",
+      "La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare."
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Cloudification Repository / API_STATE, VBRK, I_BILLINGDOCUMENT e I_BILLINGDOCUMENTTP, sistema S4H 12/12/2026"
+      },
+      {
+        "kind": "API_HUB",
+        "ref": "Sorgente DDLS I_BILLINGDOCUMENT letto sul sistema S4H 12/12/2026"
+      }
+    ],
+    "effortLowPd": 5,
+    "effortHighPd": 10,
+    "effortWhy": "Report di 21 righe più un include di 36: la lettura passa a I_BillingDocument con elementi verificati, ma la scrittura dell'UPDATE su VBRK-ZUONR non ha un'API verificata: I_BillingDocumentTP è rilasciata ma la sua BDEF non è letta e non si sa se ammette la modifica di AssignmentReference; l'intervallo è largo perché la scrittura può cadere in un caso singolo o nel processo standard."
   }
 }

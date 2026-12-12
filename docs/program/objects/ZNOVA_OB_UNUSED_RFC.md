@@ -44,7 +44,7 @@
 - **CR** — Cloudification Repository / API Release State, MARD; sorgenti DDLS I_MATERIALSTOCK e I_PRODUCTSTORAGELOCATIONBASIC · stato: C1 NOT_TO_BE_RELEASED -> I_PRODUCTSTORAGELOCATIONBASIC · successore: I_PRODUCTSTORAGELOCATIONBASIC (solo chiave); I_MATERIALSTOCK per le quantità · letto il 2026-12-12. Dice: MARD notToBeReleased C; I_MATERIALSTOCK released A (S4CORE); I_PRODUCTSTORAGELOCATIONBASIC letta senza elementi di quantità. Perché conta: Per sostituire SUM(LABST) serve I_MATERIALSTOCK, non il successore indicato da API_STATE.
 - **SIMPLIFICATION_ITEM** — Field Length Extension (MATNR 18 → 40 caratteri), SAP Help S/4HANA on-premise 2025.002: help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html; Simplification List 2025 (snippet) · letto il 2026-12-12. Dice: «the field length of the MATNR field on the database has been extended from 18 to 40 characters». ID dell'item 2025 e nota: non verificati (il PDF SIMPL_OP2025 non è leggibile). Perché conta: I campi a 18 caratteri troncano i material number lunghi dove il dato lascia il sistema.
 - **NOTE** — SAP Note 3690029 (interfacce RFC, citata dalla procedura del passo; testo non letto né verificato dal ricercatore) · letto il 2026-12-12. Dice: Non letta. Perché conta: Riferita dalla decisione comune sulle interfacce RFC: il consumer va individuato prima del ritiro.
-- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con objectClassifications_SAP.json: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
+- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
 
 ## Rilievi ATC
 
@@ -61,10 +61,11 @@
 ## Ragionamento
 
 Fatti: (1) un solo finding Clean Core (lettura di MARD, C) con successore I_PRODUCTSTORAGELOCATIONBASIC che però non ha quantità: per la quantità serve I_MATERIALSTOCK (letto); (2) il segnale di non uso è debole: il nome («unused») e il package; il sorgente dice «Stock for the old WMS interface (RFC destination ACME_WMS_OLD)», non che sia dismessa; (3) è un modulo pensato per l'RFC: i consumer esterni non compaiono nel where-used statico (D-RFC-INTERFACES). Strada ANY_TO_REMOVED, candidata alla verifica nel decommissioning, che deve controllare uso e consumer (SM59, SMGW, log RFC: non letti); senza ulteriori prove la scelta è debole. Un eventuale adeguamento sarebbe una lettura da I_MATERIALSTOCK dietro un'interfaccia concordata con il consumer, con il materiale a 18 caratteri da riguardare.
+- Stima (CR_ESTIMATE): nessuna stima di refactoring, candidato al decommissioning.
 
 ## Opzioni
 
-### Ritiro tramite il programma di decommissioning (ANY_TO_REMOVED)  (RETIRE)
+### Ritiro tramite il programma di decommissioning  (RETIRE)
 
 Candidata alla verifica nel decommissioning, con segnale di non uso debole (nome e package) e possibili consumer RFC esterni: verifica d'uso e consumer sono condizione.
 
@@ -78,7 +79,7 @@ Contro:
 - richiede la verifica d'uso prima di togliere
 - il ripristino va previsto
 
-### Adeguare on-stack a livello A solo se l'uso fosse confermato (ON_STACK_LEVEL_A)  (ON_STACK, livello A)
+### Adeguare on-stack a livello A solo se l'uso fosse confermato (adeguamento on-stack a livello A)  (ON_STACK, livello A)
 
 Se l'uso fosse confermato: lettura da I_MATERIALSTOCK dietro un servizio rilasciato concordato con il consumer del vecchio WMS.
 
@@ -121,19 +122,24 @@ _Nessuna funzione standard identificata: non punteggiata._
 
 ## Alternative scartate
 
-- **Back to standard (STANDARD_FIRST)**: ZNOVA_OB_UNUSED_RFC: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning.
-- **Livello B (B_KEEP_PRIVATE)**: ZNOVA_OB_UNUSED_RFC: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro.
+- **Back to standard**: ZNOVA_OB_UNUSED_RFC: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning.
+- **Livello B**: ZNOVA_OB_UNUSED_RFC: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro.
 - **Side-by-side BTP / ibrido / wrapper / Key User**: ZNOVA_OB_UNUSED_RFC: Scartati: non si investe su un oggetto candidato al ritiro; nessuna estensione di app standard e nessuna logica di business attiva letta.
 - **Servizio rilasciato / ritiro dell'interfaccia RFC (D-RFC-INTERFACES)**: ZNOVA_OB_UNUSED_RFC: Z_NOVA_OB_GET_STOCK_OLD è chiamabile da fuori (destinazione ACME_WMS_OLD secondo il commento): finché i consumer non sono elencati non si può scegliere fra servizio rilasciato, interfaccia RFC mantenuta o ritiro; la strada è la verifica nel decommissioning.
 
 ## Decisione comune
 
-D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ANY_TO_RESEARCH. D-RFC-INTERFACES (interfacce RFC verso terzi) elenca l'unità: elencare prima i consumer (Basis: SM59, SMGW, log RFC, non letti), poi l'accordo con loro; per questa unità il ritiro passa dal decommissioning.
+D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ricerca. D-RFC-INTERFACES (interfacce RFC verso terzi) elenca l'unità: elencare prima i consumer (Basis: SM59, SMGW, log RFC, non letti), poi l'accordo con loro; per questa unità il ritiro passa dal decommissioning.
 
 ## Dubbi
 
-- Dati d'uso reali: SCMON/SUSG non attivi (usage.md del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.
+- Dati d'uso reali: SCMON/SUSG non attivi (il rilievo d'uso del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.
 - Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede. — Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis.
 - Consumer RFC esterni (destinazione ACME_WMS_OLD): non elencati; attributo remote-enabled del modulo non letto (solo commento e parametri per valore). — Basis: SM59, SMGW e log RFC; lettura degli attributi del modulo in SE37/ADT.
 - Valore del tipo stock libero utilizzo in I_MATERIALSTOCK ('01'): ipotesi. — Lettura della BDEF/DDLS e dei dati.
 - SAP Note 3690029 e ID del Simplification Item 2025 per MATNR: non letti/verificati. — me.sap.com e PDF SIMPL_OP2025.
+
+## Stima dell'impegno
+
+Nessuna stima di refactoring: candidato al decommissioning. Nessuna stima di refactoring: candidato al decommissioning (nome e contesto indicano un'interfaccia superata; i chiamanti RFC esterni non sono visibili). La verifica d'uso e il ritiro appartengono al programma di decommissioning e non sono stimati qui.
+

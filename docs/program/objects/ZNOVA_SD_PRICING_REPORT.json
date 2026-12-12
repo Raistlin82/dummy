@@ -1,5 +1,9 @@
 {
   "unit": "ZNOVA_SD_PRICING_REPORT",
+  "effortLowPd": 3.5,
+  "effortHighPd": 6,
+  "confidence": "media",
+  "effortWhy": "Report di 63 righe con una SELECT di testata e una SELECT su KONV dentro un ciclo; diventano due letture sulle viste di pricing e testata con ricerca del documento condizioni via associazione, una app abap2UI5 con due intervalli e un filtro; stato di rilascio delle viste di pricing da rileggere e rischio sulle decimali di ConditionRateValue.",
   "title": "Valori di condizione per ordine (KONV)",
   "functional": "Report del controllo di gestione vendite: per un insieme di ordini mostra i valori delle condizioni di prezzo di un tipo scelto (di default il prezzo di listino), con importo unitario e valore per posizione, nella valuta dell'ordine.",
   "technical": "Report ZNOVA_SD_PRICING_REPORT di sola lettura. Legge gli ordini da VBAK e, per ogni ordine in un ciclo, le condizioni da KONV tramite il numero del documento condizioni, poi stampa con WRITE. Nessun chiamante statico; il driver di test lo richiama in modo dinamico.",
@@ -647,5 +651,313 @@
         "date": "2026-12-12"
       }
     ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Una classe dati ZCL_NOVA_SD_PRCREP_DATA legge gli ordini (con il limite) e poi le condizioni dalle viste PricingElement rilasciate, sia di posizione sia di testata; una app abap2UI5 ZCL_NOVA_SD_PRCREP_APP sostituisce selezione e lista WRITE; parallelo e dismissione.",
+    "package": {
+      "name": "ZNOVA_SD_CLOUD (nome da decidere)",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "ui": {
+      "today": "Schermata di selezione (intervalli ordine e data, tipo condizione, massimo) e lista WRITE con ULINE",
+      "technology": "ABAP2UI5",
+      "why": "Report interno di sola lettura per il controllo vendite: una tabella con quattro parametri; WRITE e schermata di selezione non sono rilasciati per ABAP Cloud.",
+      "decision": "D-CLASSIC-REPORT-UI (aperta: abap2UI5 per i report piccoli e interni)"
+    },
+    "order": "Dopo D-ABAP-CLOUD-TARGET e D-CLASSIC-REPORT-UI; la rilettura dello stato di rilascio delle viste PricingElement è il primo lavoro del passo 1.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET",
+      "D-CLASSIC-REPORT-UI"
+    ],
+    "prerequisites": [
+      "Package ZNOVA_SD_CLOUD (nome da decidere) con language version ABAP for Cloud Development approvato",
+      "Framework abap2UI5 installato in produzione dal Basis, ramo compatibile con SAP_BASIS 816 (attività preliminare una tantum per sistema, fuori dalle unità)",
+      "Stato di rilascio delle viste I_SalesDocItemPricingElement e I_SalesDocumentPricingElement riletto con API_STATE (l'output originale non è archiviato)"
+    ],
+    "steps": [
+      {
+        "title": "Letture su I_SalesDocument e sulle viste PricingElement al posto della SELECT di testata e della SELECT su KONV nel ciclo",
+        "objects": [
+          "PROG ZNOVA_SD_PRICING_REPORT"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_PRCREP_DATA",
+            "what": "Classe finale nel package cloud con il metodo get_conditions, che legge gli ordini nel limite richiesto e poi le condizioni del tipo scelto, e la sua parte di test locale con CL_CDS_TEST_ENVIRONMENT sulle tre viste."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_PRICING_REPORT",
+            "block": "START-OF-SELECTION",
+            "lines": "31-55"
+          }
+        ],
+        "technique": "Prima SELECT su I_SalesDocument con il limite di ordini, poi SELECT con INNER JOIN fra I_SalesDocItemPricingElement (condizioni di posizione) e I_SalesDocument, più una seconda SELECT su I_SalesDocumentPricingElement per le condizioni di testata che KONV teneva con posizione zero; spariscono la SELECT dentro il ciclo e la ricerca di KNUMV, che le viste non espongono.",
+        "before": {
+          "object": "PROG ZNOVA_SD_PRICING_REPORT",
+          "lines": "31-55",
+          "code": "  SELECT vbeln, knumv, waerk\r\n    FROM vbak\r\n    WHERE vbeln IN @s_vbeln\r\n      AND erdat IN @s_erdat\r\n    INTO TABLE @DATA(lt_orders)\r\n    UP TO @p_max ROWS.\r\n\r\n  LOOP AT lt_orders INTO DATA(ls_order).\r\n*   read the pricing result of the order\r\n    SELECT kposn, kschl, kbetr, kwert\r\n      FROM konv\r\n      WHERE knumv = @ls_order-knumv\r\n        AND kschl = @p_kschl\r\n      INTO TABLE @DATA(lt_konv).\r\n\r\n    LOOP AT lt_konv INTO DATA(ls_konv).\r\n      gs_cond-vbeln = ls_order-vbeln.\r\n      gs_cond-kposn = ls_konv-kposn.\r\n      gs_cond-kschl = ls_konv-kschl.\r\n      gs_cond-kbetr = ls_konv-kbetr.\r\n      gs_cond-kwert = ls_konv-kwert.\r\n      gs_cond-waerk = ls_order-waerk.\r\n      APPEND gs_cond TO gt_cond.\r\n    ENDLOOP.\r\n  ENDLOOP.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_PRCREP_DATA",
+          "code": "CLASS zcl_nova_sd_prcrep_data DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES: BEGIN OF ty_cond,\n             sales_document       TYPE i_salesdocument-salesdocument,\n             item                 TYPE i_salesdocitempricingelement-salesdocumentitem,\n             condition_type       TYPE i_salesdocitempricingelement-conditiontype,\n             condition_rate_value TYPE i_salesdocitempricingelement-conditionratevalue,\n             condition_amount     TYPE i_salesdocitempricingelement-conditionamount,\n             currency             TYPE i_salesdocument-transactioncurrency,\n           END OF ty_cond,\n           tt_cond       TYPE STANDARD TABLE OF ty_cond WITH EMPTY KEY,\n           tt_vbeln_rng  TYPE RANGE OF i_salesdocument-salesdocument,\n           tt_erdat_rng  TYPE RANGE OF i_salesdocument-creationdate.\n    METHODS get_conditions\n      IMPORTING it_sales_document TYPE tt_vbeln_rng\n                it_creation_date  TYPE tt_erdat_rng\n                iv_condition_type TYPE i_salesdocitempricingelement-conditiontype DEFAULT 'PR00'\n                iv_max_orders     TYPE i DEFAULT 200\n      RETURNING VALUE(rt_cond)    TYPE tt_cond.\nENDCLASS.\n\nCLASS zcl_nova_sd_prcrep_data IMPLEMENTATION.\n  METHOD get_conditions.\n    SELECT FROM i_salesdocument\n      FIELDS salesdocument\n      WHERE salesdocument IN @it_sales_document\n        AND creationdate IN @it_creation_date\n      ORDER BY salesdocument\n      INTO TABLE @DATA(lt_orders)\n      UP TO @iv_max_orders ROWS.\n    IF lt_orders IS INITIAL.\n      RETURN.\n    ENDIF.\n    DATA(lt_docs) = VALUE tt_vbeln_rng( FOR ls_o IN lt_orders ( sign = 'I' option = 'EQ' low = ls_o-salesdocument ) ).\n\n    \" condizioni di posizione (KPOSN diverso da zero)\n    SELECT FROM i_salesdocitempricingelement AS pe\n      INNER JOIN i_salesdocument AS doc ON doc~salesdocument = pe~salesdocument\n      FIELDS pe~salesdocument, pe~salesdocumentitem, pe~conditiontype,\n             pe~conditionratevalue, pe~conditionamount, doc~transactioncurrency\n      WHERE pe~salesdocument IN @lt_docs\n        AND pe~conditiontype = @iv_condition_type\n      ORDER BY pe~salesdocument, pe~salesdocumentitem\n      INTO TABLE @rt_cond.\n\n    \" condizioni di testata (KPOSN zero)\n    SELECT FROM i_salesdocumentpricingelement AS pe\n      INNER JOIN i_salesdocument AS doc ON doc~salesdocument = pe~salesdocument\n      FIELDS pe~salesdocument, '000000' AS salesdocumentitem, pe~conditiontype,\n             pe~conditionratevalue, pe~conditionamount, doc~transactioncurrency\n      WHERE pe~salesdocument IN @lt_docs\n        AND pe~conditiontype = @iv_condition_type\n      ORDER BY pe~salesdocument\n      APPENDING TABLE @rt_cond.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "VBAK-VBELN",
+            "to": "I_SalesDocument.SalesDocument",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "verificato; filtro s_vbeln"
+          },
+          {
+            "from": "VBAK-KNUMV",
+            "to": "non esposto: la chiave del documento condizioni si nasconde nell'associazione; la SELECT parte da SalesDocument",
+            "type": "CHAR 10",
+            "note": "verificato come assenza in I_SalesDocument; le viste PricingElement uniscono PricingElement.PricingDocument a SalesDocumentCondition di I_SalesDocumentBasic nel proprio sorgente"
+          },
+          {
+            "from": "VBAK-WAERK",
+            "to": "I_SalesDocument.TransactionCurrency",
+            "type": "CUKY 5 → CUKY 5",
+            "note": "valuta del documento come nel vecchio report"
+          },
+          {
+            "from": "VBAK-ERDAT",
+            "to": "I_SalesDocument.CreationDate",
+            "type": "DATS 8 → DATS 8",
+            "note": "filtro s_erdat, verificato"
+          },
+          {
+            "from": "KONV-KNUMV",
+            "to": "I_SalesDocItemPricingElement.SalesDocument (via PricingDocument interno)",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "la vista espone SalesDocument come chiave, non PricingDocument"
+          },
+          {
+            "from": "KONV-KPOSN",
+            "to": "I_SalesDocItemPricingElement.SalesDocumentItem",
+            "type": "NUMC 6 → NUMC 6",
+            "note": "verificato (cast PricingDocumentItem as posnr_va); le condizioni di testata hanno posizione 000000 e vengono dalla vista di testata"
+          },
+          {
+            "from": "KONV-KSCHL",
+            "to": "I_SalesDocItemPricingElement.ConditionType",
+            "type": "CHAR 4 → CHAR 4",
+            "note": "verificato; il parametro p_kschl è KSCHA"
+          },
+          {
+            "from": "KONV-KBETR",
+            "to": "I_SalesDocItemPricingElement.ConditionRateValue",
+            "type": "CURR 11,2 → tipo della vista non letto",
+            "note": "verificato il nome; per i tassi in importo esiste ConditionRateAmount; le decimali vanno controllate"
+          },
+          {
+            "from": "KONV-KWERT",
+            "to": "I_SalesDocItemPricingElement.ConditionAmount",
+            "type": "CURR 13,2 → tipo della vista non letto",
+            "note": "verificato il nome; la valuta di riferimento della vista è TransactionCurrency"
+          }
+        ],
+        "authorization": "Il report di oggi non fa AUTHORITY-CHECK; la vista rilasciata ha il proprio controllo di accesso CDS (authorizationCheck #CHECK nel sorgente letto): chi non ha le autorizzazioni di vendita vedrà meno righe di oggi. Le viste PricingElement hanno authorizationCheck #CHECK nel sorgente letto.",
+        "performance": "Due SELECT di condizioni per tutti gli ordini al posto di una SELECT su KONV per ogni ordine (fino a duecento); il numero di accessi al database non cresce con gli ordini.",
+        "callers": [
+          {
+            "caller": "PROG ZNOVA_SD_PRICING_REPORT",
+            "where": "START-OF-SELECTION, r.31-55",
+            "change": "Il report non chiama la classe: viene sostituito dall'app del passo 2 e poi dismesso."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "condizione PR00 su ordini con prezzi di posizione",
+            "input": "intervallo di ordini di prova con p_kschl PR00 e limite 200",
+            "expected": "una riga per ogni condizione PR00 di ogni ordine, con valuta del documento",
+            "compare": "esportare la lista del vecchio report e la tabella del metodo e confrontare documento, posizione, KBETR e KWERT riga per riga"
+          },
+          {
+            "case": "condizione di testata",
+            "input": "un tipo di condizione di testata (ad esempio sconto di testata) su un ordine di prova",
+            "expected": "riga con posizione 000000",
+            "compare": "KONV con KPOSN zero nel vecchio report: stessa riga attesa"
+          },
+          {
+            "case": "limite sugli ordini",
+            "input": "più di duecento ordini nell'intervallo",
+            "expected": "le condizioni dei primi duecento ordini per numero",
+            "compare": "il vecchio report prendeva duecento ordini senza ordine esplicito: confrontare sullo stesso insieme di ordini"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe; test unitari verdi con test double delle tre viste; stato di rilascio delle viste PricingElement riletto.",
+        "effortPd": [
+          1.5,
+          2.5
+        ],
+        "effortWhy": "Una SELECT di testata e una SELECT in ciclo su 25 righe diventano due SELECT di condizioni più una di ordini, mappa di 9 campi con tipi delle viste non letti, un test double con tre casi e la rilettura dello stato di rilascio delle viste.",
+        "risks": [
+          "Le decimali di ConditionRateValue e ConditionAmount possono differire da KBETR e KWERT: il confronto del test lo mostra.",
+          "Lo stato di rilascio delle viste PricingElement non è archiviato in originale: se risultassero non rilasciate la strada A cade.",
+          "I_SLSPRCGCONDITIONRECORD, indicato come successore di KONV, è un condition record e non va usata per i valori di documento."
+        ],
+        "n": 1
+      },
+      {
+        "title": "App abap2UI5 con due intervalli e il tipo di condizione al posto di selezione e lista WRITE",
+        "objects": [
+          "PROG ZNOVA_SD_PRICING_REPORT"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_PRCREP_APP",
+            "what": "App abap2UI5 con intervallo di ordini, intervallo di date, tipo condizione e massimo ordini, e una tabella delle condizioni."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_PRICING_REPORT",
+            "block": "END-OF-SELECTION con WRITE e ULINE",
+            "lines": "57-64"
+          }
+        ],
+        "technique": "Classe che implementa z2ui5_if_app: SELECT-OPTIONS s_vbeln e s_erdat diventano coppie da-a trasformate in intervalli, PARAMETERS p_kschl e p_max due campi, la lista WRITE con titolo e ULINE una tabella UI5 con titolo.",
+        "before": {
+          "object": "PROG ZNOVA_SD_PRICING_REPORT",
+          "lines": "57-64",
+          "code": "END-OF-SELECTION.\r\n\r\n  WRITE: / 'Condition values', p_kschl.\r\n  ULINE.\r\n  LOOP AT gt_cond INTO gs_cond.\r\n    WRITE: / gs_cond-vbeln, gs_cond-kposn, gs_cond-kschl,\r\n             gs_cond-kbetr, gs_cond-kwert CURRENCY gs_cond-waerk, gs_cond-waerk.\r\n  ENDLOOP."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_PRCREP_APP",
+          "code": "CLASS zcl_nova_sd_prcrep_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_vbeln_from TYPE i_salesdocument-salesdocument.\n    DATA mv_vbeln_to   TYPE i_salesdocument-salesdocument.\n    DATA mv_date_from  TYPE d.\n    DATA mv_date_to    TYPE d.\n    DATA mv_kschl      TYPE i_salesdocitempricingelement-conditiontype VALUE 'PR00'.\n    DATA mv_max        TYPE i VALUE 200.\n    DATA mt_cond       TYPE zcl_nova_sd_prcrep_data=>tt_cond.\n  PRIVATE SECTION.\n    METHODS build_view IMPORTING client TYPE REF TO z2ui5_if_client.\nENDCLASS.\n\nCLASS zcl_nova_sd_prcrep_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      build_view( client ).\n      RETURN.\n    ENDIF.\n    CASE client->get( )-event.\n      WHEN 'GO'.\n        DATA(lt_vbeln) = VALUE zcl_nova_sd_prcrep_data=>tt_vbeln_rng( ).\n        IF mv_vbeln_from IS NOT INITIAL OR mv_vbeln_to IS NOT INITIAL.\n          lt_vbeln = VALUE #( ( sign = 'I' option = 'BT' low = |{ mv_vbeln_from ALPHA = IN }| high = |{ mv_vbeln_to ALPHA = IN }| ) ).\n        ENDIF.\n        DATA(lt_erdat) = VALUE zcl_nova_sd_prcrep_data=>tt_erdat_rng( ).\n        IF mv_date_from IS NOT INITIAL OR mv_date_to IS NOT INITIAL.\n          lt_erdat = VALUE #( ( sign = 'I' option = 'BT' low = mv_date_from high = mv_date_to ) ).\n        ENDIF.\n        mt_cond = NEW zcl_nova_sd_prcrep_data( )->get_conditions(\n          it_sales_document = lt_vbeln\n          it_creation_date  = lt_erdat\n          iv_condition_type = mv_kschl\n          iv_max_orders     = mv_max ).\n        client->view_model_update( ).\n      WHEN 'BACK'.\n        client->nav_app_leave( ).\n    ENDCASE.\n  ENDMETHOD.\n\n  METHOD build_view.\n    DATA(lo_page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Valori di condizione per ordine' ).\n    lo_page->input( value = client->_bind_edit( mv_vbeln_from ) ).\n    lo_page->input( value = client->_bind_edit( mv_vbeln_to ) ).\n    lo_page->date_picker( value = client->_bind_edit( mv_date_from ) ).\n    lo_page->date_picker( value = client->_bind_edit( mv_date_to ) ).\n    lo_page->input( value = client->_bind_edit( mv_kschl ) ).\n    lo_page->input( value = client->_bind_edit( mv_max ) ).\n    lo_page->button( text = 'Esegui' press = client->_event( 'GO' ) ).\n    DATA(lo_table) = lo_page->table( items = client->_bind( mt_cond ) ).\n    lo_table->columns( )->column( )->text( 'Ordine' )->get_parent( )->column( )->text( 'Posizione' )->get_parent( )->column( )->text( 'Condizione' )->get_parent( )->column( )->text( 'Valore unitario' )->get_parent( )->column( )->text( 'Importo' )->get_parent( )->column( )->text( 'Valuta' ).\n    lo_table->items( )->column_list_item( )->cells(\n      )->text( '{SALES_DOCUMENT}' )->text( '{ITEM}' )->text( '{CONDITION_TYPE}'\n      )->text( '{CONDITION_RATE_VALUE}' )->text( '{CONDITION_AMOUNT}' )->text( '{CURRENCY}' ).\n    client->view_display( lo_page->stringify( ) ).\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "S_VBELN (SELECT-OPTIONS FOR VBAK-VBELN)",
+            "to": "ZCL_NOVA_SD_PRCREP_APP.mv_vbeln_from, mv_vbeln_to",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "intervallo da-a con ALPHA = IN sui numeri digitati; più righe di selezione o esclusioni non sono previste"
+          },
+          {
+            "from": "S_ERDAT (SELECT-OPTIONS FOR VBAK-ERDAT)",
+            "to": "ZCL_NOVA_SD_PRCREP_APP.mv_date_from, mv_date_to",
+            "type": "DATS 8 → D",
+            "note": "intervallo da-a"
+          },
+          {
+            "from": "P_KSCHL",
+            "to": "ZCL_NOVA_SD_PRCREP_APP.mv_kschl",
+            "type": "KSCHA CHAR 4 → CHAR 4",
+            "note": "default PR00 come oggi"
+          },
+          {
+            "from": "P_MAX",
+            "to": "ZCL_NOVA_SD_PRCREP_APP.mv_max",
+            "type": "INT4 → INT4",
+            "note": "default 200 come oggi"
+          },
+          {
+            "from": "GS_COND-KBETR, KWERT, WAERK",
+            "to": "ty_cond-condition_rate_value, condition_amount, currency",
+            "type": "CURR con CUKY 5",
+            "note": "la lista WRITE usava CURRENCY gs_cond-waerk per KWERT: la tabella UI5 mostra importo e valuta in colonne vicine"
+          }
+        ],
+        "authorization": "Nessun controllo aggiuntivo oltre a quello CDS delle viste; accesso alla app regolato dal Basis (non letto).",
+        "performance": "Una chiamata alla classe dati per ogni pressione di Esegui.",
+        "ui": "Tabella UI5 a sei colonne con quattro campi di selezione al posto della lista WRITE con titolo.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.85, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "esecuzione con PR00 e duecento ordini",
+            "input": "ordini di un periodo di prova, tipo PR00, massimo 200",
+            "expected": "stesse condizioni del vecchio report, ordinate per ordine e posizione",
+            "compare": "esportare lista WRITE e tabella della app e confrontare riga per riga documento, posizione, valore e importo"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe app; prova manuale con un intervallo di ordini.",
+        "effortPd": [
+          1.5,
+          2.5
+        ],
+        "effortWhy": "Una classe app di circa 70 righe con quattro campi di selezione trasformati in intervalli, un evento e una tabella a sei colonne; il margine alto copre la selezione multipla di s_vbeln e s_erdat, se richiesta.",
+        "risks": [
+          "Gli utenti possono usare più intervalli o esclusioni nei SELECT-OPTIONS: la app ne ha uno solo.",
+          "La firma della libreria abap2UI5 del ramo installato può differire da quella scritta qui."
+        ],
+        "n": 2
+      },
+      {
+        "title": "Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_PRICING_REPORT",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_PRICING_REPORT",
+          "CLAS ZCL_NOVA_SD_PRCREP_APP"
+        ],
+        "change": "Sul sistema di test si lanciano insieme il vecchio report ZNOVA_SD_PRICING_REPORT e la nuova app ZCL_NOVA_SD_PRCREP_APP con gli stessi parametri, si confrontano i risultati riga per riga, il responsabile di processo firma l'accettazione, poi il vecchio report esce dal trasporto e si segnala al programma di decommissioning.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.85, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "effortPd": [
+          0.5,
+          1
+        ],
+        "effortWhy": "Un confronto di valori di condizione su un periodo di prova, con le decimali, e la firma del controllo vendite.",
+        "n": 3
+      }
+    ],
+    "tests": [
+      "Test unitari della classe dati con CL_CDS_TEST_ENVIRONMENT sulle viste PricingElement e I_SalesDocument (i tre casi del passo 1).",
+      "Confronto di valori e importi di condizione fra vecchio report e app su un periodo del sistema di test."
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a zero rilievi sulle classi nuove",
+      "Sintassi in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "Valori e importi di condizione della app coincidono con il vecchio report, decimali comprese"
+    ],
+    "risks": [
+      {
+        "what": "Le viste PricingElement non risultano rilasciate alla rilettura",
+        "mitigation": "Il passo 1 parte dalla rilettura con API_STATE; se non sono rilasciate si ripiega sul livello B con un wrapper sulla lettura di KONV."
+      },
+      {
+        "what": "Le decimali di valori e importi cambiano",
+        "mitigation": "Confronto riga per riga nel passo di parallelo e, se serve, formattazione esplicita nella tabella."
+      }
+    ],
+    "openPoints": [
+      "Stato di rilascio delle viste PricingElement da rileggere con API_STATE (output originale non archiviato; il sorgente DDLS ha contratto di API locale pubblica).",
+      "Tipi di ConditionRateValue e ConditionAmount non letti: il confronto con KBETR e KWERT dice se le decimali coincidono.",
+      "Semantica di ConditionRateValue per i tassi in importo, dove esiste ConditionRateAmount: non verificata.",
+      "Non letto l'ID del Simplification Item 2025 sul pricing (KONV verso PRCD_ELEMENTS); la nota 2188735 non è stata letta.",
+      "I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.",
+      "La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare.",
+      "Utenti e uso reale non noti."
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Cloudification Repository / API_STATE, KONV e I_SLSPRCGCONDITIONRECORD, sistema S4H 12/12/2026"
+      },
+      {
+        "kind": "API_HUB",
+        "ref": "Sorgenti DDLS I_SALESDOCITEMPRICINGELEMENT, I_SALESDOCUMENTPRICINGELEMENT e I_SALESDOCUMENT letti sul sistema S4H 12/12/2026"
+      }
+    ],
+    "effortLowPd": 3.5,
+    "effortHighPd": 6,
+    "effortWhy": "Report di 63 righe con una SELECT di testata e una SELECT su KONV dentro un ciclo; diventano due letture sulle viste di pricing e testata con ricerca del documento condizioni via associazione, una app abap2UI5 con due intervalli e un filtro; stato di rilascio delle viste di pricing da rileggere e rischio sulle decimali di ConditionRateValue."
   }
 }

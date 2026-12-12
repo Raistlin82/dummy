@@ -4,10 +4,10 @@
 - **Oggetti**: PROG ZNOVA_SD_CREDIT_CHECK
 - **Package**: ZNOVA_SD
 - **Livello oggi → raggiungibile**: C → A (to_confirm)
-- **Strada**: ON_STACK_LEVEL_A (stato nel registro: TO_ADAPT)
+- **Strada**: adeguamento on-stack a livello A (stato nel registro: TO_ADAPT)
 - **Impegno / rischio** (ipotesi qualitative dell'estimate): medio / medio
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
-- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, release-states.md, fieldmaps.md, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
+- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, stato di rilascio letto sul sistema, mappe campi verificate sui DDLS, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
 
 ## Analisi funzionale
 
@@ -89,6 +89,8 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output: docs/program/research/
 
 **Livello e strada.** Raggiungibile A on-stack, con riserva sull'esposizione; dipende dalla decisione comune sulla fonte del credito (D-KNKK-CREDIT): se il cliente usa UKM si passa alle viste UKM, altrimenti serve un'eccezione tempificata con wrapper. Il livello B non è dimostrabile per la lettura di KNKK (nessuna API classica letta per leggerla). È un job, quindi non serve una UI nuova: il successore indicato dalla guida DSAG è l'application job.
 
+**Stima.** La stima conferma la scelta primaria (livello A, da confermare): con una fonte UKM senza viste di esposizione rilasciate il livello A regge solo con il wrapper tempificato; l'intervallo largo e la confidenza bassa dipendono dalla decisione sul credit management.
+
 ## Opzioni
 
 Punteggi da 1 a 5 (5 = meglio; per impegno, rischio e costo 5 = il più basso), nessun peso applicato in questo dossier; il totale su 100 indicato è il calcolo del metodo (pesi fissi del metodo di classifica). Ogni punteggio ha la sua fonte o fatto; «ipotesi» dove non c'è. Il totale non decide la strada: il livello obiettivo è A dove raggiungibile (regola del passo) e il livello B è il ripiego ammesso on-premise; la decisione spetta ad A-02 e alla persona che approva.
@@ -159,4 +161,23 @@ Per ZNOVA_SD_CREDIT_CHECK le app standard «Display Credit Exposure», «Display
 - Dati d'uso: SCMON/SUSG non attivi, nessun utente né frequenza letti; servono gli snapshot di Basis.
 - Release del dataset di rilascio (proxy private_cloud/on_premise) non dichiarata: corrispondenza con S4CORE 109 / SAP_BASIS 816 non verificata; l'API_STATE letto sul sistema è la fonte primaria.
 - Testi delle note 3627152 e 3578329 non letti (me.sap.com non accessibile); stato della 3627152 sul sistema non letto.
-- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di system-info.md non è verificata.
+- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di le informazioni di sistema non è verificata.
+
+## Stima dell'impegno
+
+- **Intervallo**: 4-8 giorni persona (somma dei passi del piano, scelta primaria: livello A, provvisorio).
+- **Confidenza**: bassa.
+- **Da cosa dipende**: Report di 26 righe con una sola SELECT su KNKK, ma il credit management in uso (classico o SAP Credit Management) non è noto e le viste rilasciate leggono il limite, non l'esposizione (SKFOR, SSOBL, SAUFT): il piano passa da un wrapper tempificato e un application job; l'intervallo è largo perché una fonte UKM può cambiare il lavoro.
+- **Sintesi del piano**: Si decide la fonte del credito e si leggono le viste di esposizione di Credit Management; la lettura di KNKK si isola in un wrapper tempificato ZCL_NOVA_SD_KNKK_WRAPPER; un application job ZCL_NOVA_SD_CREDIT_JOB sostituisce il report con un log; parallelo e dismissione.
+- Passo 1: Decisione sulla fonte del credito e lettura delle viste di esposizione di Credit Management (0.5-1.5 giorni persona)
+- Passo 2: Wrapper tempificato sulla lettura di KNKK per limite ed esposizione (1-2 giorni persona)
+- Passo 3: Application job con parametri e log al posto del report con lista WRITE (2-3.5 giorni persona)
+- Passo 4: Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_CREDIT_CHECK (0.5-1 giorni persona)
+- **Punti aperti**:
+  - Credit management in uso (classico o SAP Credit Management) non noto.
+  - Viste di esposizione di SAP Credit Management non lette (I_CreditManagementExposure e I_CreditExposure non trovate).
+  - Mappatura cliente verso business partner e area di controllo verso segmento non letta.
+  - Definizione del job notturno di oggi non letta (frequenza, utente, destinatari).
+  - Firme di if_apj_dt_exec_object, if_apj_rt_exec_object e delle classi del log applicativo da verificare in ADT.
+  - Una fonte UKM con viste di esposizione rilasciate cambierebbe i passi 2 e 3 e l'impegno.
+  - I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.

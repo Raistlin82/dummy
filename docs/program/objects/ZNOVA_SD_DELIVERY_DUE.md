@@ -4,10 +4,10 @@
 - **Oggetti**: PROG ZNOVA_SD_DELIVERY_DUE
 - **Package**: ZNOVA_SD
 - **Livello oggi → raggiungibile**: C → A
-- **Strada**: ON_STACK_LEVEL_A (stato nel registro: TO_ADAPT)
+- **Strada**: adeguamento on-stack a livello A (stato nel registro: TO_ADAPT)
 - **Impegno / rischio** (ipotesi qualitative dell'estimate): medio / basso
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
-- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, release-states.md, fieldmaps.md, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
+- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, stato di rilascio letto sul sistema, mappe campi verificate sui DDLS, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
 
 ## Analisi funzionale
 
@@ -170,4 +170,19 @@ Per ZNOVA_SD_DELIVERY_DUE non è stata confermata alcuna app standard che dia la
 - Dati d'uso: SCMON/SUSG non attivi, nessun utente né frequenza letti; servono gli snapshot di Basis.
 - Release del dataset di rilascio (proxy private_cloud/on_premise) non dichiarata: corrispondenza con S4CORE 109 / SAP_BASIS 816 non verificata; l'API_STATE letto sul sistema è la fonte primaria.
 - Testi delle note 3627152 e 3578329 non letti (me.sap.com non accessibile); stato della 3627152 sul sistema non letto.
-- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di system-info.md non è verificata.
+- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di le informazioni di sistema non è verificata.
+
+## Stima dell'impegno
+
+- **Intervallo**: 2-4 giorni persona (somma dei passi del piano, scelta primaria: livello A).
+- **Confidenza**: alta.
+- **Da cosa dipende**: Report di 37 righe con due SELECT che diventano una, tutti i campi con elemento letto nel sorgente della vista, una classe dati con test double e una app abap2UI5 con una tabella; il confronto è su una lista semplice.
+- **Sintesi del piano**: Una classe dati ZCL_NOVA_SD_DELDUE_DATA legge I_SalesDocumentItem con una SELECT sola (stato di consegna incluso), una app abap2UI5 ZCL_NOVA_SD_DELDUE_APP sostituisce schermata di selezione e lista WRITE, poi parallelo e dismissione del report.
+- Passo 1: SELECT unica su I_SalesDocumentItem al posto di VBAP e VBUP con FOR ALL ENTRIES (0.5-1 giorni persona)
+- Passo 2: App abap2UI5 al posto della schermata di selezione e della lista WRITE (1-2 giorni persona)
+- Passo 3: Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_DELIVERY_DUE (0.5-1 giorni persona)
+- **Punti aperti**:
+  - Valori di DeliveryStatus rispetto a LFSTA non letti: da confermare con dati sul sistema di test.
+  - I tipi della mappa sono quelli DDIC delle tabelle di origine, non letti dal sistema; i nomi degli elementi sono letti nel sorgente della vista (SalesDocument incluso, che la prima analisi aveva come ipotesi).
+  - La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare.
+  - Utenti e frequenza d'uso non noti: decidono se abap2UI5 basta o serve RAP.

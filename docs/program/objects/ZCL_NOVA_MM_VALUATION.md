@@ -4,7 +4,7 @@
 - **Oggetti**: CLAS ZCL_NOVA_MM_VALUATION (package ZNOVA_MM, livello di partenza C)
 - **Package**: ZNOVA_MM
 - **Livello oggi → raggiungibile**: C → A (da confermare)
-- **Strada**: ON_STACK_LEVEL_A
+- **Strada**: adeguamento on-stack a livello A
 - **Impegno (ipotesi, qualitativo)**: medio · **Rischio**: medio
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
 
@@ -50,6 +50,8 @@ Warning SLIN (priorità 3) sulla tabella MBEW («has a replacement object»); av
 ## Ragionamento
 
 I fatti: un rilievo Clean Core, la SELECT su MBEW (livello C; il messaggio non dice «successor available» e API_STATE non dà un successore). Le fonti: I_PRODUCTVALUATION è rilasciata (C1) e i campi TotalValStockQuantity e TotalValStockValue esistono nel sorgente della vista, ma con la semplificazione del modello dati della valutazione (Simplification Item «Material Valuation Data Model», lista 2022 voce 25.10; ID 2025 non verificato) il valore corrente deriva da ACDOCA e MATDOC, e la vista è dato anagrafico. Quindi il livello A è raggiungibile solo se la semantica dei due campi è confermata: la destinazione resta «da confermare» e il rischio è medio. La strada è sullo stack perché il dato è locale di S/4. Il ritorno allo standard non è punteggiato: l'app «Material Valuation» non è stata trovata dal ricercatore.
+
+Stima: l'impegno del piano è 1-2,5 giorni persona con confidenza media; non cambia il livello obiettivo né la strada.
 
 ## Opzioni
 
@@ -135,3 +137,20 @@ Cosa servirebbe per verificare:
 
 - Semantica di LBKUM e SALK3 rispetto ai campi della vista: Confronto su un'area di valutazione campione con Finance
 - ID 2025 del Simplification Item della valutazione: Simplification List 2025 (SIMPL_OP2025)
+
+## Stima dell'impegno
+
+- **Intervallo**: 1-2,5 giorni persona (somma dei passi del piano).
+- **Confidenza**: media.
+- **Da cosa dipende**: una SELECT di cinque righe su MBEW; l'impegno alto dipende dal confronto con Finance e da una vista alternativa se TotalValStockQuantity non coincide con LBKUM.
+- **Livello obiettivo**: A, scelta primaria (da confermare dove scritto nei punti aperti).
+
+**Sintesi del piano** (scheda .json, campo implementation): SELECT da I_ProductValuation per area di valutazione, dopo il confronto dei valori con Finance.
+
+1. Metodo GET_VALUES: SELECT da I_ProductValuation al posto di MBEW: 0,5-1 giorni persona. una SELECT di cinque righe, quattro campi in mappa, un test con test double e un confronto dei valori su un'area di valutazione
+2. Confronto dei valori con Finance e ricerca di una vista alternativa se differiscono: 0,5-1,5 giorni persona. un confronto dei valori su un'area campione con Finance e, se differiscono, la lettura in ADT di viste rilasciate su ACDOCA e MATDOC e una seconda SELECT
+
+**Punti aperti**:
+- Semantica di LBKUM e SALK3 con la valutazione semplificata del 2025: non verificata
+- Vista rilasciata su ACDOCA o MATDOC: non letta
+- ID del Simplification Item per la 2025: non verificato

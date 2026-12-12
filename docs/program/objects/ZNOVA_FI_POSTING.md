@@ -4,7 +4,7 @@
 - **Oggetti**: FUGR ZNOVA_FI_POSTING; TTYP ZNOVA_TT_ACCCR; TTYP ZNOVA_TT_ACCGL
 - **Package**: ZNOVA_FI
 - **Livello oggi → raggiungibile**: B (misura ATC Z_CLEAN_CORE: 2 finding «Usage of classic API», prio 3) → A (to_confirm). **Conflitto**: ATC = B, API_STATE del sistema = C1 NOT_TO_BE_RELEASED, dataset = C notToBeReleased: nessun livello scelto in silenzio, il conflitto resta aperto. I due TTYP: Unknown (ATC non eseguibile sui tipi), mai D.
-- **Strada**: ON_STACK_LEVEL_A (stato del livello raggiungibile nel registro: to_confirm)
+- **Strada**: adeguamento on-stack a livello A (stato del livello raggiungibile nel registro: to_confirm)
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
 - **Sistema e data**: S4H (S/4HANA 2025 on-premise di sviluppo, SAP_BASIS 816, S4CORE 109), letture del 12/12/2026, sola lettura; nessuna scrittura in SAP.
 
@@ -49,7 +49,7 @@ Il modulo funzione Z_NOVA_FI_POST_DOCUMENT registra in contabilità le scritture
 - **CR** — Cloudification Repository e API_STATE: FUNC BAPI_ACC_DOCUMENT_CHECK, BAPI_ACC_DOCUMENT_POST, BAPI_TRANSACTION_COMMIT; strutture BAPIACHE09, BAPIACGL09, BAPIACCR09, BAPIRET2. Release: API_STATE sul sistema S4H; dataset (proxy private_cloud, seconda e quinta tornata, release non dichiarata). Dice: BAPI_ACC_DOCUMENT_POST: C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; dataset: C notToBeReleased -> I_JOURNALENTRYTP (A). BAPI_ACC_DOCUMENT_CHECK: C1=NOT_TO_BE_RELEASED, nessun successore. BAPI_TRANSACTION_COMMIT: C1=RELEASED (dataset: A released). BAPIACHE09/ACGL09/ACCR09: C1=NOT_RELEASED, non nel dataset. BAPIRET2: C1=RELEASED. Perché conta: Conflitto: l'ATC dà B («Usage of classic API», prio 3), il sistema e il dataset danno C/NOT_TO_BE_RELEASED. Nessun livello scelto in silenzio. (letto il 12/12/2026)
 - **API_HUB** — BDEF I_JOURNALENTRYTP (AC-INT), dataset Cloudification Repository, sesta tornata. Release: S4CORE (dataset on_premise, release non dichiarata); API_STATE non letto sul sistema. Dice: I_JOURNALENTRYTP è released A (AC-INT). Campi modificabili e azioni non letti: il tool non espone le BDEF. Perché conta: È il successore di scrittura candidato per la registrazione e per la modifica di XBLNR; senza la lettura della BDEF in ADT la copertura è un'ipotesi. (letto il 12/12/2026)
 - **GUIDE** — DSAG ABAP Guide, Clean Core solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/). Release: guida (nessuna release); nota 3578329 citata dalla guida, testo non letto. Dice: «Level B ... classic technologies such as IDOC or the ALV Grid ... note 3578329»; «reports are no longer part of ABAP Cloud ... successors: Fiori App (RAP), Application Job». Perché conta: Per un report classico il livello A richiede un'interfaccia nuova (Fiori app con RAP, o abap2UI5); la stessa guida fonda il livello B ammesso on-premise per le API classiche. (letto il 12/12/2026)
-- **GUIDE** — Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152 (https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130). Release: S/4HANA 2023+ on-premise (release esatta del sistema non mappata). Dice: Il check «Usage of APIs» usa objectClassifications_SAP.json; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D. Perché conta: È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto. (letto il 12/12/2026)
+- **GUIDE** — Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152 (https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130). Release: S/4HANA 2023+ on-premise (release esatta del sistema non mappata). Dice: Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D. Perché conta: È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto. (letto il 12/12/2026)
 
 ## Rilievi ATC
 
@@ -66,7 +66,7 @@ Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean
 
 **Livello raggiungibile**: A, con EML su I_JournalEntryTP (released A, AC-INT, dataset), senza estensione su SAP BTP. È «to_confirm» perché la BDEF non è letta: la copertura campo per campo rispetto a BAPIACHE09/ACGL09/ACCR09 e l'azione di sola verifica sono ipotesi.
 
-**Strada**: DECISION_MATRIX — STANDARD_FIRST e ANY_TO_REMOVED non hanno evidenza (parità e uso non verificati); KEY_USER non si applica; ON_STACK_LEVEL_A (riga 60) ha il successore rilasciato ed è la prima riga con i fatti completi; WRAPPER_CLASSIC (70) non regge perché la BAPI risulta NOT_TO_BE_RELEASED sul sistema, quindi non è una classic API documentata. Impegno e rischio alti perché scrive dati contabili. La strada dipende dalla decisione D-WRITE-API (strategia delle scritture) e da D-ABAP-CLOUD-TARGET.
+**Strada**: DECISION_MATRIX — STANDARD_FIRST e ANY_TO_REMOVED non hanno evidenza (parità e uso non verificati); KEY_USER non si applica; adeguamento on-stack a livello A (riga 60) ha il successore rilasciato ed è la prima riga con i fatti completi; WRAPPER_CLASSIC (70) non regge perché la BAPI risulta NOT_TO_BE_RELEASED sul sistema, quindi non è una classic API documentata. Impegno e rischio alti perché scrive dati contabili. La strada dipende dalla decisione D-WRITE-API (strategia delle scritture) e da D-ABAP-CLOUD-TARGET.
 
 **Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):
 
@@ -79,6 +79,8 @@ Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean
 | AWKEY (EV_OBJ_KEY) | chiave del documento creato (%key / AccountingDocument) | ipotesi: da verificare nella BDEF |
 
 **Tecnica**: On-stack livello A: riscrittura con EML (MODIFY ENTITIES / COMMIT ENTITIES) sul business object rilasciato I_JournalEntryTP, dopo la lettura della BDEF in ADT · I tipi tabella ZNOVA_TT_ACCGL/ACCCR e le strutture BAPIAC* escono dall'interfaccia: i chiamanti passano al nuovo tipo · Nessun wrapper: la BAPI non è un'API classica documentata (NOT_TO_BE_RELEASED sul sistema) · Se la funzione è chiamata da fuori (RFC) l'interfaccia va sostituita con un servizio rilasciato (ipotesi: remote enablement non letto)
+
+**Stima dell'impegno**: 4.25-9 giorni persona, confidenza bassa. La stima conferma che l'impegno è alto: la BDEF non è letta, i chiamanti sono sconosciuti e si scrivono dati contabili; l'alto impegno non abbassa il livello A.
 
 ## Opzioni
 
@@ -126,23 +128,23 @@ Ricostruire la registrazione contabile fuori da S/4 su SAP BTP: ipotesi di lavor
 | sostenibilità negli upgrade | 4 | Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP. |
 | costo | 1 | Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura. |
 
-### Ritiro (ANY_TO_REMOVED)
+### Ritiro
 
-Candidato alla verifica nel programma di decommissioning solo se l'uso risulta nullo; oggi nessun segnale di non uso letto (una sola revisione per oggetto non è un segnale; SCMON/SUSG non letti; l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico). Nessun punteggio.
+Candidato alla verifica nel programma di decommissioning solo se l'uso risulta nullo; oggi nessun segnale di non uso letto (una sola revisione per oggetto non è un segnale; SCMON/SUSG non letti; l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico). Nessun punteggio.
 
-### Ritorno allo standard (STANDARD_FIRST)
+### Ritorno allo standard
 
 Nessuna funzione standard identificata: nessuna app SAP verificata che registri accantonamenti da un foglio di budget con parità approvata. Nessun punteggio.
 
 ## Alternative scartate
 
-- **Ritorno allo standard (STANDARD_FIRST)**: Nessuna funzione SAP standard verificata che copra la registrazione degli accantonamenti con parità approvata (ricerca fino alla settima tornata); si scriverebbe «non verificato».
+- **Ritorno allo standard**: Per ZNOVA_FI_POSTING (BAPI_ACC_DOCUMENT_POST): nessuna funzione SAP standard verificata che copra la registrazione degli accantonamenti con parità approvata (ricerca fino alla settima tornata); si scriverebbe «non verificato».
 - **Key User on-stack**: Non applicabile a Z_NOVA_FI_POST_DOCUMENT: è logica di registrazione dati, non un'estensione di campo, UI o form.
-- **Side-by-side su SAP BTP**: Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Nessun servizio rilasciato di registrazione né destinazione letti; nessun requisito indipendente (utenti non SAP, hub multi-sistema).
-- **Ibrido**: Nessuna divisione fra parte on-stack e parte side-by-side nella funzione di registrazione.
-- **Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL)**: Non regge: BAPI_ACC_DOCUMENT_POST e _CHECK risultano NOT_TO_BE_RELEASED (C1) sul sistema, non API classiche documentate; esiste un successore rilasciato (I_JOURNALENTRYTP).
-- **Livello B (B_KEEP_PRIVATE)**: Non primario: A è raggiungibile; e il B non è dimostrato per il conflitto ATC/repository.
-- **Ritiro (ANY_TO_REMOVED)**: Nessun segnale di non uso letto; dati d'uso non disponibili.
+- **Side-by-side su SAP BTP**: Per ZNOVA_FI_POSTING (registra su dati locali con BAPI_ACC_DOCUMENT_POST): fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Nessun servizio rilasciato di registrazione né destinazione letti; nessun requisito indipendente (utenti non SAP, hub multi-sistema).
+- **Ibrido**: Per ZNOVA_FI_POSTING: nessuna divisione fra parte on-stack e parte side-by-side nella funzione di registrazione.
+- **Wrapper**: Non regge: BAPI_ACC_DOCUMENT_POST e _CHECK risultano NOT_TO_BE_RELEASED (C1) sul sistema, non API classiche documentate; esiste un successore rilasciato (I_JOURNALENTRYTP).
+- **Livello B**: Per ZNOVA_FI_POSTING: non primario: A è raggiungibile; e il B non è dimostrato per il conflitto ATC/repository.
+- **Ritiro**: Nessun segnale di non uso letto per ZNOVA_FI_POSTING; dati d'uso non disponibili.
 
 ## Decisione comune
 
@@ -154,9 +156,30 @@ La strada dipende da due decisioni comuni (docs/program/decisions.json), entramb
 - Conflitto ATC/repository sulle BAPI: aperto.
 - TTYP ZNOVA_TT_ACCCR/ACCGL: ATC non eseguibile sui tipi.
 - Chiamanti esterni e remote enablement: non verificati (il commento dice «foglio di budget»).
-- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (usage.md del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.
+- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.
 - Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).
 - Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.
 - Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).
-- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver del pilota ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.
+- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.
 - Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library.
+
+## Stima dell'impegno
+
+- **Impegno**: 4.25-9 giorni persona (somma dei passi del piano di implementazione, livello obiettivo A); **confidenza**: bassa.
+- **Da cosa dipende**: tre oggetti, 77 righe di codice, ma la BDEF di I_JournalEntryTP non è stata letta, i chiamanti sono sconosciuti e la scrittura contabile richiede prove: intervallo largo e confidenza bassa. Dipendenze: D-WRITE-API, D-ABAP-CLOUD-TARGET.
+- **Piano in breve**: Si legge la BDEF di I_JournalEntryTP, si scrive una classe nel package cloud che registra con MODIFY ENTITIES e COMMIT ENTITIES (la modalità di prova diventa ROLLBACK ENTITIES), si portano i chiamanti alla classe e si cancellano il gruppo di funzioni e i due tipi tabella.
+- **Package di destinazione** (nome proposto, da decidere in D-ABAP-CLOUD-TARGET): ZNOVA_FI_CLOUD, ABAP for Cloud Development. **Interfaccia**: NONE (non c'è un'interfaccia utente da sostituire: cambia solo l'interfaccia di programmazione della registrazione (da BAPI a EML)).
+
+- Passo 1 (organizzativo): Leggere la BDEF di I_JournalEntryTP e chiudere D-WRITE-API — 0.5-1 giorni persona. una BDEF da leggere, tre strutture BAPI da confrontare e i chiamanti da chiedere al Basis; nessun codice scritto.
+- Passo 2: Classe ZCL_NOVA_FI_POST_DOC con MODIFY ENTITIES su I_JournalEntryTP al posto delle due BAPI — 3-5.5 giorni persona. una classe di circa 50 righe, tre strutture da mappare senza la BDEF letta, la gestione di failed e reported, tre casi di test con confronto contabile; la scrittura di dati contabili richiede cautela.
+- Passo 3 (organizzativo): Portare i chiamanti dalla funzione alla classe — 0.5-2 giorni persona. nessun chiamante statico: il numero dei chiamanti esterni è sconosciuto; da mezza giornata (un solo chiamante) a due giorni (più chiamanti o un servizio RFC).
+- Passo 4 (organizzativo): Cancellare il gruppo di funzioni e i due tipi tabella — 0.25-0.5 giorni persona. tre oggetti da cancellare e un trasporto, senza riscrittura.
+
+**Punti aperti del piano**:
+- BDEF di I_JournalEntryTP non letta: nome dell'azione, dell'entità e dei campi usati nel codice proposto da confermare
+- Esistenza di un controllo senza registrazione nella BDEF; in alternativa vale ROLLBACK ENTITIES (ipotesi)
+- Nome del test double della EML per i test unitari: non verificato
+- Chiamanti esterni e remote enablement della funzione: non verificati
+- Ordine di composizione di AWKEY e campi di BAPIACHE09 realmente usati: da confrontare con il valore prodotto oggi dalla BAPI
+
+Il piano passo per passo (codice di oggi e proposto, mappa dei campi, casi di test) è nella scheda dell'unità, campo implementation. Parametri di costo e di wave: non in questa stima, che resta in giorni persona.

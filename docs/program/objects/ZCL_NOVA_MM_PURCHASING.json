@@ -1,4 +1,8 @@
 {
+  "effortLowPd": 0.75,
+  "effortHighPd": 1.5,
+  "confidence": "media",
+  "effortWhy": "una SELECT di sette righe con FOR ALL ENTRIES da riscrivere; l'incertezza è il filtro BSTYP e il significato di aperto",
   "unit": "ZCL_NOVA_MM_PURCHASING",
   "title": "Ordini d'acquisto aperti per fornitore",
   "functional": "Servizio per gli acquisti: data una lista di fornitori restituisce numero, fornitore e data degli ordini d'acquisto (BSTYP = 'F') non cancellati (LOEKZ vuoto). Chi la usa e quando non è noto (nessun chiamante statico, proprietario di business non letto, dati d'uso assenti). Impatto: il filtro «aperto» è espresso solo come «non cancellato»; non verifica consegne residue o stato: se serve il significato di «aperto» va definito con gli acquisti.",
@@ -500,6 +504,179 @@
       {
         "title": "Dubbi",
         "text": "- Filtro per categoria documento (BSTYP) nella vista: ipotesi; serve la lettura degli elementi in ADT.\n- Chiamanti dinamici e uso reale: non visibili, dati d'uso non attivi.\n- Definizione di «aperto»: da concordare con gli acquisti."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "SELECT da I_PurchaseOrderAPI01 con IN al posto di FOR ALL ENTRIES e controllo esplicito della lista fornitori vuota.",
+    "package": {
+      "name": "ZNOVA_MM_CLD",
+      "languageVersion": "ABAP for Cloud Development",
+      "note": "Nome proposto; il package vero lo fissa la decisione D-ABAP-CLOUD-TARGET."
+    },
+    "ui": {
+      "today": "Nessuna interfaccia",
+      "technology": "NONE",
+      "why": "Logica dati.",
+      "decision": "D-ABAP-CLOUD-TARGET"
+    },
+    "order": "1) SELECT e test; 2) conferma con gli acquisti; 3) trasporto con le altre classi MM.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Package ABAP Cloud ZNOVA_MM_CLD (nome da decidere)",
+      "Elementi di I_PurchaseOrderAPI01 letti in ADT"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "title": "Metodo GET_OPEN_ORDERS: SELECT da I_PurchaseOrderAPI01 con range di fornitori al posto di FOR ALL ENTRIES",
+        "create": [],
+        "objects": [
+          "CLAS ZCL_NOVA_MM_PURCHASING"
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_MM_PURCHASING",
+            "block": "ZCL_NOVA_MM_PURCHASING->GET_OPEN_ORDERS",
+            "lines": "21-29"
+          }
+        ],
+        "before": {
+          "object": "CLAS ZCL_NOVA_MM_PURCHASING",
+          "lines": "22-28",
+          "code": "    SELECT ebeln, lifnr, bedat\n      FROM ekko\n      FOR ALL ENTRIES IN @it_vendors\n      WHERE lifnr = @it_vendors-table_line\n        AND loekz = @space\n        AND bstyp = 'F'\n      INTO TABLE @rt_orders."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_MM_PURCHASING",
+          "code": "METHOD get_open_orders.\n  IF it_vendors IS INITIAL.\n    RETURN.   \" con FOR ALL ENTRIES su tabella vuota oggi si leggono tutti gli ordini: ora nessuno\n  ENDIF.\n  DATA(lr_vendors) = VALUE ty_vendor_range( FOR v IN it_vendors\n                       ( sign = 'I' option = 'EQ' low = v ) ).\n  SELECT PurchaseOrder AS ebeln, Supplier AS lifnr, PurchaseOrderDate AS bedat\n    FROM I_PurchaseOrderAPI01\n    WHERE Supplier IN @lr_vendors\n      AND PurchasingDocumentDeletionCode = @space\n    ORDER BY PurchaseOrder\n    INTO TABLE @rt_orders.\nENDMETHOD."
+        },
+        "fieldMap": [
+          {
+            "from": "EKKO-EBELN",
+            "to": "I_PurchaseOrderAPI01.PurchaseOrder",
+            "type": "CHAR 10 = CHAR 10",
+            "note": "verificato"
+          },
+          {
+            "from": "EKKO-LIFNR",
+            "to": "I_PurchaseOrderAPI01.Supplier",
+            "type": "CHAR 10 = CHAR 10",
+            "note": "verificato"
+          },
+          {
+            "from": "EKKO-BEDAT",
+            "to": "I_PurchaseOrderAPI01.PurchaseOrderDate",
+            "type": "DATS = DATS",
+            "note": "verificato"
+          },
+          {
+            "from": "EKKO-LOEKZ",
+            "to": "I_PurchaseOrderAPI01.PurchasingDocumentDeletionCode",
+            "type": "CHAR 1 = CHAR 1",
+            "note": "verificato (alias di PurchaseOrderDeletionCode)"
+          },
+          {
+            "from": "EKKO-BSTYP = F",
+            "to": "nessun elemento nella vista",
+            "type": "CHAR 1",
+            "note": "ipotesi: la vista contiene solo ordini d'acquisto; il filtro cade solo dopo il confronto dei conteggi"
+          }
+        ],
+        "authorization": "La vista I_PurchaseOrderAPI01 non porta un controllo di accesso letto in questa analisi: se ne esiste uno, restringe gli ordini per organizzazione acquisti rispetto a oggi.",
+        "performance": "Range di fornitori in un IN al posto di FOR ALL ENTRIES; ORDER BY aggiunto per risultati deterministici.",
+        "ui": {
+          "today": "Nessuna interfaccia: classe di servizio",
+          "technology": "NONE",
+          "why": "Solo logica dati.",
+          "decision": "D-ABAP-CLOUD-TARGET"
+        },
+        "callers": [
+          {
+            "caller": "Chiamanti dinamici di ZCL_NOVA_MM_PURCHASING",
+            "where": "nessun chiamante statico trovato",
+            "change": "nessuno se la firma resta; verificare che nessuno conti sulla lista vuota che restituisce tutti gli ordini"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "due fornitori con ordini aperti e uno cancellato",
+            "input": "test double di I_PurchaseOrderAPI01 con tre ordini, uno con deletion code X",
+            "expected": "restituisce i due ordini non cancellati dei fornitori richiesti",
+            "compare": "stessi fornitori con il vecchio metodo su EKKO e con il nuovo: stessi numeri d'ordine"
+          },
+          {
+            "case": "lista fornitori vuota",
+            "input": "IT_VENDORS vuota",
+            "expected": "tabella vuota",
+            "compare": "confronto con il vecchio metodo, che oggi restituisce tutti gli ordini: differenza voluta e comunicata agli acquisti"
+          },
+          {
+            "case": "ordine di categoria diversa da F",
+            "input": "riga di una richiesta d'offerta nella tabella EKKO di confronto",
+            "expected": "assente dal risultato nuovo perché la vista ha solo ordini d'acquisto",
+            "compare": "conteggio degli ordini vecchio con BSTYP F contro il nuovo sullo stesso insieme di fornitori"
+          }
+        ],
+        "check": "ATC con la variante Z_CLEAN_CORE a zero rilievi e conteggio degli ordini identico a EKKO con BSTYP F su un campione di fornitori",
+        "risks": [
+          "il filtro BSTYP non esiste nella vista",
+          "il significato di aperto non è definito: oggi basta non cancellato"
+        ],
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "una SELECT di sette righe, cinque campi in mappa, gestione della lista vuota (che oggi legge tutto) e due test con test double"
+      },
+      {
+        "n": 2,
+        "kind": "ORGANISATIONAL",
+        "title": "Conferma con gli acquisti: definizione di ordine aperto e lista fornitori vuota",
+        "change": "Confermare con gli acquisti se aperto significa solo non cancellato o anche consegne e quantità residue, e se la lista vuota deve restituire nulla; leggere in ADT gli elementi di I_PurchaseOrderAPI01 e confrontare i conteggi con EKKO per BSTYP F.",
+        "check": "Conteggio uguale sul campione di fornitori e definizione di aperto scritta dagli acquisti",
+        "risks": [
+          "una definizione di aperto più stretta richiede campi di consegna non mappati"
+        ],
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "un colloquio con gli acquisti e un confronto dei conteggi su un campione, senza codice",
+        "objects": []
+      }
+    ],
+    "tests": [
+      "Test unitari con CL_CDS_TEST_ENVIRONMENT per I_PurchaseOrderAPI01",
+      "Confronto dei conteggi con EKKO su un campione di fornitori"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a zero rilievi",
+      "Sintassi corretta in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "Conteggi uguali a EKKO sul campione"
+    ],
+    "effortLowPd": 0.75,
+    "effortHighPd": 1.5,
+    "effortWhy": "una SELECT di sette righe con FOR ALL ENTRIES da riscrivere; l'incertezza è il filtro BSTYP e il significato di aperto",
+    "risks": [
+      {
+        "what": "la lista vuota restituiva tutti gli ordini e ora restituisce nulla",
+        "mitigation": "comunicare la differenza agli acquisti e cercare i chiamanti prima del trasporto"
+      }
+    ],
+    "openPoints": [
+      "Filtro per categoria documento BSTYP nella vista: ipotesi",
+      "Definizione di aperto per gli acquisti",
+      "Il tipo ty_vendor_range va dichiarato nella classe: non esiste oggi",
+      "I tipi EBELN, LIFNR, EBDAT sono usabili in ABAP for Cloud Development: da confermare"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Stato di rilascio delle viste CDS citate, letto sul sistema il 12/12/2026"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "Piano di sostituzione dei report classici e delle scritture: decisioni comuni del programma"
       }
     ]
   }

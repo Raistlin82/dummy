@@ -1,8 +1,12 @@
 {
   "unit": "ZNOVA_SD_RFC",
+  "effortLowPd": 6.75,
+  "effortHighPd": 14.5,
+  "confidence": "bassa",
+  "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 0.75–1.5, passo 3 1–3, passo 4 4–8, passo 5 0.5–1. 3 passi di codice e 2 organizzativi; confidenza bassa.",
   "title": "Prezzo d'ordine esposto con funzione per l'e-shop",
   "functional": "Funzione Z_NOVA_SD_GET_ORDER_PRICE: dato un numero d'ordine restituisce valore netto, valuta e l'elenco delle condizioni di prezzo (tipo e importo per posizione). Il commento del sorgente la dichiara remote-enabled e «called by the e-shop middleware»; l'attributo RFC non è stato verificato sul sistema.\n\nChi la usa: il middleware dell'e-shop secondo il commento (consumer esterno non verificato: SM59, SMGW e log RFC non letti). Quando: a ogni richiesta di prezzo del negozio online (frequenza non letta). Impatti: un cambio di firma o di tecnologia tocca un sistema terzo; per questo la sostituzione richiede l'accordo con il consumer (D-RFC-INTERFACES). Differenza da notare: l'RFC restituisce tutte le condizioni del documento, mentre ZCL_NOVA_SD_PRICING filtra KINAK = spazio.",
-  "technical": "Oggetti: FUGR ZNOVA_SD_RFC, TABL ZNOVA_S_COND. Letta: VBAK (SELECT SINGLE netwr, waerk, knumv) e KONV (SELECT … ENDSELECT su KNUMV: kposn, kschl, kwert, senza filtro KINAK e senza ORDER BY). Nessuna scrittura. ZNOVA_S_COND (stesso package). Nessun'altra dipendenza. Nessun chiamante statico (whereused.md); il consumer dichiarato (middleware e-shop) è fuori dal sistema e non visibile al where-used. ZNOVA_S_COND è usata solo da questa funzione.",
+  "technical": "Oggetti: FUGR ZNOVA_SD_RFC, TABL ZNOVA_S_COND. Letta: VBAK (SELECT SINGLE netwr, waerk, knumv) e KONV (SELECT … ENDSELECT su KNUMV: kposn, kschl, kwert, senza filtro KINAK e senza ORDER BY). Nessuna scrittura. ZNOVA_S_COND (stesso package). Nessun'altra dipendenza. Nessun chiamante statico (where-used statico); il consumer dichiarato (middleware e-shop) è fuori dal sistema e non visibile al where-used. ZNOVA_S_COND è usata solo da questa funzione.",
   "asIs": {
     "why": "La funzione per l'e-shop legge due tabelle standard non rilasciate (VBAK, KONV); il codice interno è livello C, la struttura è A.",
     "findings": [
@@ -47,7 +51,7 @@
         },
         "DEPENDENCIES": {
           "score": 3,
-          "source": "D-ABAP-CLOUD-TARGET (decisions.json, OPEN): package di destinazione e language version non ancora scelti"
+          "source": "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti"
         },
         "SUSTAINABILITY": {
           "score": 4,
@@ -57,7 +61,17 @@
           "score": 4,
           "source": "ipotesi: impegno contenuto"
         }
-      }
+      },
+      "pros": [
+        "Viste C1=RELEASED per i campi letti; la presenza di una funzione RFC in un package ABAP Cloud non è stata verificata (ipotesi)",
+        "Viste con contratto pubblico (DDLS)"
+      ],
+      "cons": [
+        "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti",
+        "Firma e risultato invariati: il consumer non vede differenze (ipotesi da provare con un test sull'ordine reale)"
+      ],
+      "effort": "Due SELECT da sostituire in 31 righe di funzione; un quick fix ATC disponibile",
+      "risk": "Firma e risultato invariati: il consumer non vede differenze (ipotesi da provare con un test sull'ordine reale)"
     },
     {
       "kind": "ON_STACK",
@@ -93,7 +107,17 @@
           "score": 2,
           "source": "ipotesi: costo alto per coordinamento con il proprietario dell'e-shop"
         }
-      }
+      },
+      "pros": [
+        "Viste rilasciate (C1) per tutte le letture; resta da classificare l'interfaccia RFC (nota 3690029 non letta)",
+        "Viste con contratto pubblico (DDLS letti); la RFC resta un punto da governare"
+      ],
+      "cons": [
+        "D-RFC-INTERFACES e D-ABAP-CLOUD-TARGET entrambe OPEN; consumer da elencare",
+        "Estimate: rischio alto: consumer esterno non verificato (SM59/SMGW non letti)"
+      ],
+      "effort": "Estimate: impegno alto; due passi (viste, poi servizio) e un accordo con il consumer",
+      "risk": "Estimate: rischio alto: consumer esterno non verificato (SM59/SMGW non letti)"
     },
     {
       "kind": "SIDE_BY_SIDE",
@@ -130,12 +154,13 @@
           "score": 1,
           "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
         }
-      }
+      },
+      "why": "Per ZNOVA_SD_RFC (legge VBAK, KONV): non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack)."
     },
     {
       "kind": "STANDARD",
       "applicable": false,
-      "why": "Nessuna funzione standard identificata per Z_NOVA_SD_GET_ORDER_PRICE: il ricercatore non ha confermato nessuna app (ricerca fino alla settima tornata); senza funzione verificata la strada non si punteggia."
+      "why": "Per ZNOVA_SD_RFC: nessuna funzione standard identificata per Z_NOVA_SD_GET_ORDER_PRICE: il ricercatore non ha confermato nessuna app (ricerca fino alla settima tornata); senza funzione verificata la strada non si punteggia."
     },
     {
       "kind": "RETIRE",
@@ -153,7 +178,7 @@
     {
       "type": "NOTE",
       "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
-      "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+      "says": "Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
       "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza."
     },
     {
@@ -187,7 +212,7 @@
       "why": "Spiega la lettura di KONV classificata C."
     }
   ],
-  "reasoning": "Fatti: la funzione RFC legge VBAK e KONV (ATC C, priorità 2, quick fix solo sulla prima); la struttura ZNOVA_S_COND è A. Livello di partenza dell'unità C.\n\nDalle fonti: I_SalesDocument e le viste PricingElement sono rilasciate e coprono tutti i campi letti (fieldmaps.md, DDLS). Il livello del codice interno è quindi A con sole letture rilasciate. Resta aperto il confine: la funzione è esposta via RFC a un middleware terzo e il ricercatore non ha trovato un servizio rilasciato equivalente (API_SALES_ORDER_SRV non nel dataset).\n\nConclusione: A raggiungibile, ma «to_confirm» e con impegno e rischio alti per l'impatto sull'e-shop e per la dipendenza da D-RFC-INTERFACES. Se l'accordo con il consumer non arriva, la funzione resta con letture rilasciate e l'interfaccia RFC classificata sull'asse integrazione.",
+  "reasoning": "Fatti: la funzione RFC legge VBAK e KONV (ATC C, priorità 2, quick fix solo sulla prima); la struttura ZNOVA_S_COND è A. Livello di partenza dell'unità C.\n\nDalle fonti: I_SalesDocument e le viste PricingElement sono rilasciate e coprono tutti i campi letti (mappe campi verificate sui DDLS). Il livello del codice interno è quindi A con sole letture rilasciate. Resta aperto il confine: la funzione è esposta via RFC a un middleware terzo e il ricercatore non ha trovato un servizio rilasciato equivalente (API_SALES_ORDER_SRV non nel dataset).\n\nConclusione: A raggiungibile, ma «to_confirm» e con impegno e rischio alti per l'impatto sull'e-shop e per la dipendenza da D-RFC-INTERFACES. Se l'accordo con il consumer non arriva, la funzione resta con letture rilasciate e l'interfaccia RFC classificata sull'asse integrazione.",
   "unverified": [
     "Chi chiama davvero Z_NOVA_SD_GET_ORDER_PRICE (middleware e-shop) e con che frequenza",
     "Attributo remote-enabled della funzione e classificazione dell'interfaccia (nota 3690029)",
@@ -207,7 +232,7 @@
   ],
   "solution": {
     "code": {
-      "text": "- FUGR ZNOVA_SD_RFC: gruppo con la sola funzione Z_NOVA_SD_GET_ORDER_PRICE (include LZNOVA_SD_RFCU01, 31 righe di funzione) e gli include di sistema TOP e UXX.\n- Interfaccia: IV_VBELN (VBELN_VA); EV_NETWR (NETWR_AK), EV_WAERK (WAERK); tabella ET_CONDITIONS con struttura ZNOVA_S_COND (opzionale).\n- TABL ZNOVA_S_COND (struttura, 11 righe): KPOSN, KSCHL (elemento KSCHA), KWERT (con riferimento valuta WAERK), WAERK; categoria di estensione NOT_EXTENSIBLE.\n- Tabelle SAP: Letta: VBAK (SELECT SINGLE netwr, waerk, knumv) e KONV (SELECT … ENDSELECT su KNUMV: kposn, kschl, kwert, senza filtro KINAK e senza ORDER BY). Nessuna scrittura.\n- Chiamate: Nessuna chiamata a funzioni o classi SAP.\n- Dipendenze: ZNOVA_S_COND (stesso package). Nessun'altra dipendenza.\n- Chiamanti: Nessun chiamante statico (whereused.md); il consumer dichiarato (middleware e-shop) è fuori dal sistema e non visibile al where-used. ZNOVA_S_COND è usata solo da questa funzione.",
+      "text": "- FUGR ZNOVA_SD_RFC: gruppo con la sola funzione Z_NOVA_SD_GET_ORDER_PRICE (include LZNOVA_SD_RFCU01, 31 righe di funzione) e gli include di sistema TOP e UXX.\n- Interfaccia: IV_VBELN (VBELN_VA); EV_NETWR (NETWR_AK), EV_WAERK (WAERK); tabella ET_CONDITIONS con struttura ZNOVA_S_COND (opzionale).\n- TABL ZNOVA_S_COND (struttura, 11 righe): KPOSN, KSCHL (elemento KSCHA), KWERT (con riferimento valuta WAERK), WAERK; categoria di estensione NOT_EXTENSIBLE.\n- Tabelle SAP: Letta: VBAK (SELECT SINGLE netwr, waerk, knumv) e KONV (SELECT … ENDSELECT su KNUMV: kposn, kschl, kwert, senza filtro KINAK e senza ORDER BY). Nessuna scrittura.\n- Chiamate: Nessuna chiamata a funzioni o classi SAP.\n- Dipendenze: ZNOVA_S_COND (stesso package). Nessun'altra dipendenza.\n- Chiamanti: Nessun chiamante statico (where-used statico); il consumer dichiarato (middleware e-shop) è fuori dal sistema e non visibile al where-used. ZNOVA_S_COND è usata solo da questa funzione.",
       "lines": 42,
       "callers": [
         "middleware e-shop (dichiarato dal commento del sorgente)"
@@ -293,7 +318,7 @@
       {
         "from": "KONV-KWERT",
         "to": "…ConditionAmount (valuta: ConditionCurrency)",
-        "note": "verificato il nome; ZNOVA_S_COND-WAERK oggi riempita dalla valuta della testata"
+        "note": "verificato il nome; ZNOVA_S_COND-WAERK non è selezionata nel sorgente (SELECT … INTO CORRESPONDING FIELDS OF ls_cond, r.56-59) e oggi resta vuota"
       }
     ],
     "atc": [
@@ -332,7 +357,7 @@
         "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
         "releaseState": "",
         "successor": "",
-        "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+        "says": "Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
         "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.",
         "date": "2026-12-12"
       },
@@ -406,7 +431,7 @@
           },
           "DEPENDENCIES": {
             "score": 3,
-            "source": "D-ABAP-CLOUD-TARGET (decisions.json, OPEN): package di destinazione e language version non ancora scelti"
+            "source": "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti"
           },
           "SUSTAINABILITY": {
             "score": 4,
@@ -494,11 +519,11 @@
     ],
     "discarded": [
       {
-        "option": "Ritorno allo standard (STANDARD_FIRST)",
+        "option": "Ritorno allo standard",
         "why": "Nessuna funzione standard SAP verificata che copra l'esposizione del prezzo d'ordine all'e-shop: il ricercatore non ha confermato nessuna app per Z_NOVA_SD_GET_ORDER_PRICE (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZNOVA_SD_RFC va al decommissioning."
       },
       {
-        "option": "Key User extensibility (KEY_USER_LEVEL_A)",
+        "option": "Key User extensibility",
         "why": "Non applicabile a ZNOVA_SD_RFC: non è un'estensione di campo, UI o form ma un'interfaccia di integrazione verso un sistema terzo."
       },
       {
@@ -506,16 +531,16 @@
         "why": "Nessuna divisione di responsabilità fra una parte transazionale sullo stack e una side-by-side: ZNOVA_SD_RFC è una sola logica sui dati locali (VBAK e KONV)."
       },
       {
-        "option": "Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL)",
+        "option": "Wrapper",
         "why": "Non serve: per VBAK e KONV esiste un successore rilasciato (I_SalesDocument e le viste PricingElement), quindi nessun wrapper intorno a un'API non rilasciata."
       },
       {
-        "option": "Livello B (B_KEEP_PRIVATE)",
-        "why": "Ripiego ammesso on-premise: la funzione RFC con letture rilasciate può restare dove si trova e classificarsi sull'asse integrazione (opzione KEEP_RFC di D-RFC-INTERFACES); non è la prima strada perché A è raggiungibile con le viste, ma è la strada che resta se manca l'accordo con il consumer."
+        "option": "Livello B",
+        "why": "Per ZNOVA_SD_RFC (funzione Z_NOVA_SD_GET_ORDER_PRICE): ripiego ammesso on-premise: la funzione RFC con letture rilasciate può restare dove si trova e classificarsi sull'asse integrazione (opzione KEEP_RFC di D-RFC-INTERFACES); non è la prima strada perché A è raggiungibile con le viste, ma è la strada che resta se manca l'accordo con il consumer."
       },
       {
-        "option": "Ritiro (ANY_TO_REMOVED)",
-        "why": "Nessun segnale di non uso letto per ZNOVA_SD_RFC: l'assenza di chiamanti statici è normale per questo perimetro (il driver del pilota esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (usage.md). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio."
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZNOVA_SD_RFC: l'assenza di chiamanti statici è normale per questo perimetro (il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (rilievo d'uso del 3/12/2026). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio."
       }
     ],
     "decision": "D-RFC-INTERFACES (interfacce RFC verso terzi: elencare i consumer, poi accordo) e D-ABAP-CLOUD-TARGET: l'unità entra in wave dopo l'accordo con i consumer.",
@@ -594,5 +619,367 @@
         "how": "Lettura della nota su me.sap.com (non accessibile al ricercatore)"
       }
     ]
+  },
+  "implementation": {
+    "target": "A",
+    "package": "da decidere in D-ABAP-CLOUD-TARGET (package nuovo con ABAP for Cloud Development); la funzione RFC può restare fuori se il package cloud non la ammette",
+    "ui": {
+      "today": "nessuna interfaccia utente (oggetto richiamato da codice)",
+      "technology": "NONE",
+      "why": "l'oggetto non ha ALV, dynpro né WRITE: nessuna interfaccia da sostituire",
+      "decision": "nessuna"
+    },
+    "order": "Passi 1 e 2 (letture rilasciate nella funzione, firma RFC invariata) subito dopo D-ABAP-CLOUD-TARGET; passo 3 (elenco dei consumer) in parallelo e prima del 4; passo 4 solo dopo l'accordo con il proprietario dell'e-shop (D-RFC-INTERFACES); passo 5 quando il log delle chiamate RFC è a zero.",
+    "dependsOn": [
+      "D-RFC-INTERFACES",
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Elenco dei consumer della RFC da Basis (SM59, SMGW, log RFC)",
+      "Accordo con il proprietario dell'e-shop sul passaggio a un servizio rilasciato",
+      "Package ABAP Cloud di destinazione (D-ABAP-CLOUD-TARGET)",
+      "Verifica in ADT che una funzione remote-enabled possa stare in un package con ABAP for Cloud Development (non verificato)"
+    ],
+    "summary": "La funzione Z_NOVA_SD_GET_ORDER_PRICE legge dalle viste rilasciate (testata da I_SalesDocument, condizioni dalle viste PricingElement) con la stessa firma RFC; poi, dopo l'accordo con il consumer, un servizio OData in sola lettura basato su viste CDS sostituisce la RFC, che si ritira a log vuoto.",
+    "steps": [
+      {
+        "n": 1,
+        "title": "Testata: SELECT SINGLE su I_SalesDocument al posto di VBAK",
+        "objects": [
+          "FUGR ZNOVA_SD_RFC"
+        ],
+        "places": [
+          {
+            "object": "FUGR ZNOVA_SD_RFC",
+            "include": "LZNOVA_SD_RFCU01",
+            "block": "FUNCTION Z_NOVA_SD_GET_ORDER_PRICE",
+            "lines": "14-20"
+          }
+        ],
+        "technique": "SELECT sulla vista rilasciata, firma RFC invariata",
+        "change": "La SELECT di netwr, waerk e knumv da VBAK diventa una SELECT di TotalNetAmount e TransactionCurrency da I_SalesDocument; knumv non serve più perché le viste PricingElement legano il documento da sole.",
+        "before": {
+          "object": "FUGR ZNOVA_SD_RFC",
+          "include": "LZNOVA_SD_RFCU01",
+          "lines": "14-20",
+          "code": "  DATA: ls_cond  TYPE znova_s_cond,\r\n        lv_knumv TYPE knumv.\r\n\r\n  SELECT SINGLE netwr waerk knumv\r\n    FROM vbak\r\n    INTO (ev_netwr, ev_waerk, lv_knumv)\r\n    WHERE vbeln = iv_vbeln.\r"
+        },
+        "after": {
+          "object": "FUGR ZNOVA_SD_RFC",
+          "code": "DATA ls_cond TYPE znova_s_cond.\n\nSELECT SINGLE TotalNetAmount, TransactionCurrency\n  FROM I_SalesDocument\n  WHERE SalesDocument = @iv_vbeln\n  INTO (@ev_netwr, @ev_waerk)."
+        },
+        "fieldMap": [
+          {
+            "from": "VBAK-NETWR",
+            "to": "I_SalesDocument.TotalNetAmount",
+            "type": "CURR 15,2 = CURR 15,2 (NETWR_AK; da confermare in ADT)"
+          },
+          {
+            "from": "VBAK-WAERK",
+            "to": "I_SalesDocument.TransactionCurrency",
+            "type": "CUKY 5 = CUKY 5"
+          },
+          {
+            "from": "VBAK-KNUMV",
+            "to": "non serve più",
+            "type": "CHAR 10, rimosso con la variabile lv_knumv"
+          },
+          {
+            "from": "VBAK-VBELN",
+            "to": "I_SalesDocument.SalesDocument",
+            "type": "CHAR 10 = CHAR 10 (VBELN_VA)"
+          }
+        ],
+        "authorization": "I_SalesDocument ha authorizationCheck #CHECK: l'utente tecnico con cui l'e-shop chiama la RFC deve avere i diritti DCL sui documenti di vendita delle organizzazioni interessate, mentre la lettura di VBAK non li richiedeva. DCL non letto.",
+        "performance": "Una SELECT SINGLE per chiave, come oggi; la vista aggiunge join e campi calcolati: misurare il tempo di risposta con il volume dell'e-shop.",
+        "ui": "nessuna",
+        "callers": [
+          {
+            "where": "middleware e-shop (fuori sistema, dichiarato dal commento del sorgente)",
+            "change": "nessuna: la firma IV_VBELN, EV_NETWR, EV_WAERK, ET_CONDITIONS non cambia"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "ordine esistente",
+            "input": "IV_VBELN di un ordine reale di S4H",
+            "expected": "EV_NETWR e EV_WAERK uguali a quelli restituiti dalla funzione vecchia",
+            "compare": "Chiamare la funzione vecchia (copia) e quella nuova con SE37 sullo stesso ordine e confrontare i valori"
+          },
+          {
+            "case": "ordine inesistente",
+            "input": "IV_VBELN = 0000000000",
+            "expected": "Ritorno senza valori e tabella ET_CONDITIONS vuota",
+            "compare": "Stesso input sulla funzione vecchia: stesso risultato (RETURN con sy-subrc diverso da zero)"
+          },
+          {
+            "case": "utente senza diritti sul documento",
+            "input": "Utente tecnico senza ruolo DCL su I_SalesDocument",
+            "expected": "Nessun valore restituito: il comportamento va deciso con il proprietario dell'e-shop",
+            "compare": "Confronto con lo stesso utente sulla funzione vecchia, che invece restituisce il valore"
+          }
+        ],
+        "check": "Valori identici alla funzione vecchia sugli ordini del confronto",
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "una SELECT di 4 righe nella funzione, mappa di 4 campi, tre prove con SE37 e la verifica dei diritti dell'utente tecnico",
+        "risks": [
+          "Le funzioni RFC non si provano con test double: la prova è manuale con SE37 e il confronto con la copia",
+          "L'utente tecnico dell'e-shop senza ruolo DCL riceve un ordine vuoto"
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Condizioni: due SELECT sulle viste PricingElement al posto del SELECT … ENDSELECT su KONV",
+        "objects": [
+          "FUGR ZNOVA_SD_RFC"
+        ],
+        "places": [
+          {
+            "object": "FUGR ZNOVA_SD_RFC",
+            "include": "LZNOVA_SD_RFCU01",
+            "block": "FUNCTION Z_NOVA_SD_GET_ORDER_PRICE",
+            "lines": "25-30"
+          }
+        ],
+        "technique": "SELECT sulle viste rilasciate, senza filtro sulle condizioni inattive",
+        "change": "Il ciclo SELECT … ENDSELECT su KONV per KNUMV diventa una SELECT in tabella su I_SalesDocItemPricingElement più una su I_SalesDocumentPricingElement per la testata. Nessun filtro su ConditionInactiveReason, perché la funzione di oggi restituisce anche le condizioni inattive.",
+        "before": {
+          "object": "FUGR ZNOVA_SD_RFC",
+          "include": "LZNOVA_SD_RFCU01",
+          "lines": "25-30",
+          "code": "  SELECT kposn kschl kwert\r\n    FROM konv\r\n    INTO CORRESPONDING FIELDS OF ls_cond\r\n    WHERE knumv = lv_knumv.\r\n    APPEND ls_cond TO et_conditions.\r\n  ENDSELECT.\r"
+        },
+        "after": {
+          "object": "FUGR ZNOVA_SD_RFC",
+          "code": "SELECT SalesDocumentItem AS kposn, ConditionType AS kschl, ConditionAmount AS kwert\n  FROM I_SalesDocItemPricingElement\n  WHERE SalesDocument = @iv_vbeln\n  INTO CORRESPONDING FIELDS OF TABLE @et_conditions.\n\nSELECT '000000' AS kposn, ConditionType AS kschl, ConditionAmount AS kwert\n  FROM I_SalesDocumentPricingElement\n  WHERE SalesDocument = @iv_vbeln\n  APPENDING CORRESPONDING FIELDS OF TABLE @et_conditions."
+        },
+        "fieldMap": [
+          {
+            "from": "KONV-KNUMV",
+            "to": "non serve: filtro per SalesDocument",
+            "type": "CHAR 10"
+          },
+          {
+            "from": "KONV-KPOSN",
+            "to": "I_SalesDocItemPricingElement.SalesDocumentItem (posizioni); costante 000000 per la testata",
+            "type": "NUMC 6 = NUMC 6"
+          },
+          {
+            "from": "KONV-KSCHL",
+            "to": "…ConditionType",
+            "type": "CHAR 4 = CHAR 4"
+          },
+          {
+            "from": "KONV-KWERT",
+            "to": "…ConditionAmount",
+            "type": "CURR 15,2 = CURR 15,2; valuta in TransactionCurrency"
+          },
+          {
+            "from": "ZNOVA_S_COND-WAERK",
+            "to": "resta vuota come oggi (il codice di oggi non la riempie)",
+            "type": "CUKY 5, nessuna conversione"
+          }
+        ],
+        "authorization": "Come nel passo 1: authorizationCheck #CHECK sulle due viste; DCL non letto.",
+        "performance": "Due SELECT in tabella al posto di un ciclo ENDSELECT: meno accessi al database; le viste XL con join interno vanno misurate su un ordine con molte condizioni.",
+        "ui": "nessuna",
+        "callers": [
+          {
+            "where": "middleware e-shop (fuori sistema)",
+            "change": "nessuna: stessa struttura ET_CONDITIONS; l'ordine delle righe non era garantito neanche prima"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "ordine con condizioni di testata e di posizione",
+            "input": "IV_VBELN di un ordine reale con almeno una condizione di testata e due posizioni, una condizione inattiva",
+            "expected": "ET_CONDITIONS con le stesse righe kposn/kschl/kwert della funzione vecchia, comprese le inattive e la testata a kposn 000000",
+            "compare": "Confronto tabella per tabella dopo SORT tra funzione vecchia e nuova su SE37"
+          },
+          {
+            "case": "ordine senza condizioni",
+            "input": "Ordine di vendita con tipo senza schema prezzi",
+            "expected": "ET_CONDITIONS vuota e EV_NETWR valorizzato",
+            "compare": "Stesso ordine sulla funzione vecchia: stesso risultato"
+          }
+        ],
+        "check": "ET_CONDITIONS identica a quella della funzione vecchia sugli ordini del confronto",
+        "effortLowPd": 0.75,
+        "effortHighPd": 1.5,
+        "effortWhy": "due SELECT sostituiscono un ciclo di 6 righe, mappa di 5 campi, due confronti con SE37 e la ricerca della causa se la testata non coincide",
+        "risks": [
+          "KONV con KPOSN 000000 può contenere condizioni che le due viste non riportano uguali: il confronto sull'ordine reale lo mostra",
+          "ZNOVA_S_COND-WAERK oggi è vuota: se il consumer si aspetta la valuta, è un difetto già presente da non correggere in silenzio"
+        ]
+      },
+      {
+        "n": 3,
+        "kind": "ORGANISATIONAL",
+        "title": "Elencare i consumer della RFC e concordare con il proprietario dell'e-shop il passaggio a un servizio",
+        "objects": [
+          "FUGR ZNOVA_SD_RFC"
+        ],
+        "change": "Con Basis leggere SM59, SMGW e il log delle chiamate RFC per sapere chi chiama Z_NOVA_SD_GET_ORDER_PRICE e quanto spesso; con il proprietario dell'e-shop concordare formato e data del passaggio a un servizio rilasciato (D-RFC-INTERFACES).",
+        "check": "Elenco dei consumer con frequenza e accordo scritto con il proprietario dell'e-shop",
+        "effortLowPd": 1,
+        "effortHighPd": 3,
+        "effortWhy": "lettura dei log da parte di Basis e almeno un incontro con il proprietario esterno; la durata dipende dalla disponibilità del terzo"
+      },
+      {
+        "n": 4,
+        "title": "Servizio OData in sola lettura con viste CDS al posto della RFC",
+        "objects": [
+          "FUGR ZNOVA_SD_RFC"
+        ],
+        "create": [
+          "DDLS ZI_NOVA_SD_ORDER_PRICE",
+          "DDLS ZI_NOVA_SD_ORDER_COND",
+          "SRVD ZUI_NOVA_SD_ORDER_PRICE",
+          "SRVB ZUI_NOVA_SD_ORDER_PRICE_O4"
+        ],
+        "places": [
+          {
+            "object": "FUGR ZNOVA_SD_RFC",
+            "include": "LZNOVA_SD_RFCU01",
+            "block": "FUNCTION Z_NOVA_SD_GET_ORDER_PRICE",
+            "lines": "14-30"
+          }
+        ],
+        "technique": "servizio rilasciato di sola lettura su viste CDS del cliente (view entity con composizione), prezzo ordine e condizioni",
+        "change": "La logica della funzione si ripete in due view entity del cliente: la radice con valore netto e valuta dell'ordine, la composizione con le condizioni di posizione e di testata; una service definition e una binding OData V4 le espongono al middleware. La funzione RFC resta fino a quando il log mostra zero chiamate.",
+        "before": {
+          "object": "FUGR ZNOVA_SD_RFC",
+          "include": "LZNOVA_SD_RFCU01",
+          "lines": "14-30",
+          "code": "  DATA: ls_cond  TYPE znova_s_cond,\r\n        lv_knumv TYPE knumv.\r\n\r\n  SELECT SINGLE netwr waerk knumv\r\n    FROM vbak\r\n    INTO (ev_netwr, ev_waerk, lv_knumv)\r\n    WHERE vbeln = iv_vbeln.\r\n  IF sy-subrc <> 0.\r\n    RETURN.\r\n  ENDIF.\r\n\r\n  SELECT kposn kschl kwert\r\n    FROM konv\r\n    INTO CORRESPONDING FIELDS OF ls_cond\r\n    WHERE knumv = lv_knumv.\r\n    APPEND ls_cond TO et_conditions.\r\n  ENDSELECT.\r"
+        },
+        "after": {
+          "object": "DDLS ZI_NOVA_SD_ORDER_PRICE, ZI_NOVA_SD_ORDER_COND, SRVD ZUI_NOVA_SD_ORDER_PRICE",
+          "code": "@AccessControl.authorizationCheck: #CHECK\n@EndUserText.label: 'Order price (replaces Z_NOVA_SD_GET_ORDER_PRICE)'\ndefine root view entity ZI_NOVA_SD_ORDER_PRICE\n  as select from I_SalesDocument\n  composition [0..*] of ZI_NOVA_SD_ORDER_COND as _Conditions\n{\n  key SalesDocument,\n      @Semantics.amount.currencyCode: 'TransactionCurrency'\n      TotalNetAmount,\n      TransactionCurrency,\n      _Conditions\n}\n\n@AccessControl.authorizationCheck: #CHECK\n@EndUserText.label: 'Order pricing conditions'\ndefine view entity ZI_NOVA_SD_ORDER_COND\n  as select from I_SalesDocItemPricingElement\n  association to parent ZI_NOVA_SD_ORDER_PRICE as _Order on $projection.SalesDocument = _Order.SalesDocument\n{\n  key SalesDocument,\n  key SalesDocumentItem,\n  key PricingProcedureStep,\n  key PricingProcedureCounter,\n      ConditionType,\n      @Semantics.amount.currencyCode: 'TransactionCurrency'\n      ConditionAmount,\n      TransactionCurrency,\n      _Order\n}\nunion all\nselect from I_SalesDocumentPricingElement\n  association to parent ZI_NOVA_SD_ORDER_PRICE as _Order on $projection.SalesDocument = _Order.SalesDocument\n{\n  key SalesDocument,\n  key cast( '000000' as posnr_va ) as SalesDocumentItem,\n  key PricingProcedureStep,\n  key PricingProcedureCounter,\n      ConditionType,\n      @Semantics.amount.currencyCode: 'TransactionCurrency'\n      ConditionAmount,\n      TransactionCurrency,\n      _Order\n}\n\n@EndUserText.label: 'Order price service'\ndefine service ZUI_NOVA_SD_ORDER_PRICE {\n  expose ZI_NOVA_SD_ORDER_PRICE;\n  expose ZI_NOVA_SD_ORDER_COND;\n}"
+        },
+        "fieldMap": [
+          {
+            "from": "VBAK-NETWR",
+            "to": "ZI_NOVA_SD_ORDER_PRICE.TotalNetAmount",
+            "type": "CURR 15,2 = CURR 15,2"
+          },
+          {
+            "from": "VBAK-WAERK",
+            "to": "ZI_NOVA_SD_ORDER_PRICE.TransactionCurrency",
+            "type": "CUKY 5 = CUKY 5"
+          },
+          {
+            "from": "VBAK-KNUMV",
+            "to": "non esposto",
+            "type": "CHAR 10, non serve"
+          },
+          {
+            "from": "KONV-KPOSN",
+            "to": "ZI_NOVA_SD_ORDER_COND.SalesDocumentItem",
+            "type": "NUMC 6 = NUMC 6"
+          },
+          {
+            "from": "KONV-KSCHL",
+            "to": "ZI_NOVA_SD_ORDER_COND.ConditionType",
+            "type": "CHAR 4 = CHAR 4"
+          },
+          {
+            "from": "KONV-KWERT",
+            "to": "ZI_NOVA_SD_ORDER_COND.ConditionAmount",
+            "type": "CURR 15,2 = CURR 15,2"
+          }
+        ],
+        "authorization": "Le view entity partono con authorizationCheck #CHECK: serve un DCL del cliente (o l'ereditarietà da I_SalesDocument) e un ruolo per l'utente tecnico dell'e-shop; per l'accesso al servizio serve anche l'autorizzazione del servizio. Il ruolo si concorda con Basis.",
+        "performance": "Il servizio espone un ordine per chiave: stesso accesso delle SELECT del passo 2; da misurare con il volume del consumer (frequenza dall'elenco del passo 3).",
+        "ui": "nessuna (servizio per un middleware)",
+        "callers": [
+          {
+            "where": "middleware e-shop",
+            "change": "passa dalla chiamata RFC al servizio OData V4: richiede una modifica sul lato e-shop da concordare nel passo 3"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "prezzo di un ordine via servizio",
+            "input": "GET sul servizio per un ordine reale di S4H",
+            "expected": "Valore netto, valuta e condizioni uguali a quelli della funzione RFC sullo stesso ordine",
+            "compare": "Chiamare servizio e funzione RFC sullo stesso ordine e confrontare valori e righe"
+          },
+          {
+            "case": "utente tecnico con il solo ruolo del servizio",
+            "input": "Chiamata con l'utente tecnico dell'e-shop su un ordine della sua organizzazione di vendita",
+            "expected": "Dati restituiti per le organizzazioni autorizzate, nessun dato per le altre",
+            "compare": "Prova con due utenti con ruoli diversi"
+          }
+        ],
+        "check": "Il middleware e-shop legge gli stessi valori dal servizio e dalla RFC per gli ordini del confronto",
+        "effortLowPd": 4,
+        "effortHighPd": 8,
+        "effortWhy": "due view entity, una service definition e una binding nuove, un DCL e il ruolo dell'utente tecnico, il confronto con la RFC e la prova con il middleware; la sintassi delle view entity non è verificata sul sistema",
+        "risks": [
+          "L'unione delle condizioni di testata con quelle di posizione in una view entity con composizione non è verificata: potrebbe servire una view entity separata per la testata",
+          "Il proprietario dell'e-shop può non accettare il cambio di protocollo: in quel caso il passo cade e la funzione RFC resta in un package fuori da ABAP Cloud"
+        ]
+      },
+      {
+        "n": 5,
+        "kind": "ORGANISATIONAL",
+        "title": "Ritirare la funzione RFC a log vuoto e spostare ZNOVA_SD_RFC nel package cloud",
+        "objects": [
+          "FUGR ZNOVA_SD_RFC",
+          "TABL ZNOVA_S_COND"
+        ],
+        "change": "Quando il log RFC mostra zero chiamate per il periodo concordato, disattivare Z_NOVA_SD_GET_ORDER_PRICE e proporre FUGR ZNOVA_SD_RFC e TABL ZNOVA_S_COND al ritiro; se il consumer non passa al servizio, lasciare la funzione fuori dal package cloud con le sole letture rilasciate dei passi 1 e 2.",
+        "check": "Nessuna chiamata RFC nel log per il periodo concordato e ATC a 0 rilievi dove la funzione resta",
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "monitoraggio del log e un trasporto di disattivazione; la durata dipende dal periodo di osservazione concordato"
+      }
+    ],
+    "tests": [
+      "Confronto con SE37 della funzione vecchia e di quella nuova su ordini reali di S4H (testata, posizioni, condizioni inattive)",
+      "Prova con l'utente tecnico dell'e-shop per i diritti DCL",
+      "Confronto servizio / RFC sul middleware nel passo 4"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a 0 rilievi sull'oggetto nel package di destinazione",
+      "Sintassi corretta con ABAP language version «ABAP for Cloud Development»",
+      "Test unitari verdi",
+      "Confronto vecchio/nuovo identico sui casi di test del piano",
+      "Nessuna chiamata RFC nel log per il periodo concordato (se il passo 4 è eseguito)"
+    ],
+    "risks": [
+      {
+        "what": "Il middleware e-shop è fuori sistema e il suo proprietario non è noto: il passo 4 cambia un contratto verso terzi",
+        "mitigation": "Passo 3 prima del 4; la funzione RFC resta attiva fino a log vuoto"
+      },
+      {
+        "what": "Una funzione remote-enabled potrebbe non poter stare in un package ABAP for Cloud Development",
+        "mitigation": "Verifica in ADT sul package di destinazione prima dei passi 1 e 2; altrimenti la funzione resta fuori dal package e il servizio la sostituisce"
+      },
+      {
+        "what": "L'utente tecnico perde dati per i controlli DCL delle viste",
+        "mitigation": "Prova con l'utente tecnico nel passo 1; ruolo assegnato prima del trasporto"
+      }
+    ],
+    "openPoints": [
+      "Impegno: i passi 1, 2 e 5 (letture rilasciate e chiusura) sono la parte certa; i passi 3 e 4 dipendono dall'accordo con il consumer ed entrano nel totale perché senza il servizio la funzione RFC non arriva al livello A",
+      "Consumer reale della RFC e frequenza: non letti (SM59, SMGW, log)",
+      "Attributo remote-enabled e classificazione dell'interfaccia (nota 3690029, testo non letto)",
+      "I tipi dell'interfaccia della funzione (NETWR_AK, WAERK, VBELN_VA) e il parametro TABLES con riga di intestazione: ammessi o no in ABAP for Cloud Development, da verificare in ADT",
+      "Servizio rilasciato equivalente (API_SALES_ORDER_SRV non trovato nel dataset): se esiste va confrontato prima di creare le view entity del passo 4",
+      "ZNOVA_S_COND-WAERK oggi non è riempita dal codice: decidere con il consumer se riempirla",
+      "Possibile unificazione con ZCL_NOVA_SD_PRICING (stesse condizioni, ma la classe filtra le inattive e la funzione no): non pianificata"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "DDLS I_SalesDocument, I_SalesDocItemPricingElement, I_SalesDocumentPricingElement letti su S4H il 12/12/2026"
+      }
+    ],
+    "effortLowPd": 6.75,
+    "effortHighPd": 14.5,
+    "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 0.75–1.5, passo 3 1–3, passo 4 4–8, passo 5 0.5–1. 3 passi di codice e 2 organizzativi; confidenza bassa."
   }
 }

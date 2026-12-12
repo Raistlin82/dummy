@@ -4,10 +4,10 @@
 - **Oggetti**: PROG ZNOVA_SD_ORDER_UPLOAD
 - **Package**: ZNOVA_SD
 - **Livello oggi → raggiungibile**: B → A (to_confirm)
-- **Strada**: ON_STACK_LEVEL_A (stato nel registro: TO_ADAPT)
+- **Strada**: adeguamento on-stack a livello A (stato nel registro: TO_ADAPT)
 - **Impegno / rischio** (ipotesi qualitative dell'estimate): alto / medio
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
-- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, release-states.md, fieldmaps.md, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
+- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, stato di rilascio letto sul sistema, mappe campi verificate sui DDLS, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
 
 ## Analisi funzionale
 
@@ -87,6 +87,8 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output: docs/program/research/
 
 **Livello e strada.** Il successore rilasciato esiste: A raggiungibile on-stack con EML su I_SalesOrderTP (release A, SD-SLS-API). La copertura dei campi (testata, posizioni, partner, schedulazioni) è ipotesi perché la BDEF non è stata letta: A «to_confirm». GUI_UPLOAD non è disponibile in ABAP Cloud: serve una schermata di upload nuova (abap2UI5 solo per la schermata, decisione sui report) e il modo in cui l'e-shop consegna il file è da verificare. La scrittura segue la decisione comune sulle scritture (D-WRITE-API).
 
+**Stima.** La stima conferma l'A come scelta primaria ma con confidenza bassa: la BDEF di I_SalesOrderTP non è letta, quindi il piano di creazione è provvisorio e l'intervallo largo copre campi mancanti e un secondo giro di correzioni.
+
 ## Opzioni
 
 Punteggi da 1 a 5 (5 = meglio; per impegno, rischio e costo 5 = il più basso), nessun peso applicato in questo dossier; il totale su 100 indicato è il calcolo del metodo (pesi fissi del metodo di classifica). Ogni punteggio ha la sua fonte o fatto; «ipotesi» dove non c'è. Il totale non decide la strada: il livello obiettivo è A dove raggiungibile (regola del passo) e il livello B è il ripiego ammesso on-premise; la decisione spetta ad A-02 e alla persona che approva.
@@ -157,4 +159,24 @@ Per ZNOVA_SD_ORDER_UPLOAD il ricercatore non ha confermato alcuna app o funzione
 - Dati d'uso: SCMON/SUSG non attivi, nessun utente né frequenza letti; servono gli snapshot di Basis.
 - Release del dataset di rilascio (proxy private_cloud/on_premise) non dichiarata: corrispondenza con S4CORE 109 / SAP_BASIS 816 non verificata; l'API_STATE letto sul sistema è la fonte primaria.
 - Testi delle note 3627152 e 3578329 non letti (me.sap.com non accessibile); stato della 3627152 sul sistema non letto.
-- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di system-info.md non è verificata.
+- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di le informazioni di sistema non è verificata.
+
+## Stima dell'impegno
+
+- **Intervallo**: 5.5-11 giorni persona (somma dei passi del piano, scelta primaria: livello A, provvisorio).
+- **Confidenza**: bassa.
+- **Da cosa dipende**: Report di 92 righe con BAPI_SALESORDER_CREATEFROMDAT2, caricamento del file con GUI_UPLOAD e lista WRITE: la creazione passa a EML su I_SalesOrderTP la cui BDEF non è stata letta (campi e entità sono ipotesi), il caricamento diventa una app e la modalità di prova va rifatta con ROLLBACK ENTITIES; una classe di elaborazione, una app, test su ordini veri e un confronto con il vecchio report.
+- **Sintesi del piano**: Si legge la BDEF di I_SalesOrderTP e si decide come l'e-shop consegna il file; una classe ZCL_NOVA_SD_ORDUPL_PROC legge le righe e crea gli ordini con EML; una app abap2UI5 ZCL_NOVA_SD_ORDUPL_APP carica il file; parallelo in modalità di prova e dismissione.
+- Passo 1: Lettura della BDEF di I_SalesOrderTP e decisione sul canale del file dell'e-shop (0.5-1.5 giorni persona)
+- Passo 2: Creazione ordini con EML su I_SalesOrderTP al posto di BAPI_SALESORDER_CREATEFROMDAT2 (2.5-4.5 giorni persona)
+- Passo 3: App abap2UI5 di caricamento file al posto di GUI_UPLOAD, schermata di selezione e lista WRITE (1.5-3 giorni persona)
+- Passo 4: Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_ORDER_UPLOAD (1-2 giorni persona)
+- **Punti aperti**:
+  - BDEF di I_SalesOrderTP non letta: entità, campi, association verso posizioni e partner sono ipotesi.
+  - Conflitto sul livello di BAPI_SALESORDER_CREATEFROMDAT2 non risolto: il livello B non è dimostrato.
+  - Come l'e-shop consegna il file non verificato.
+  - Simulazione con ROLLBACK ENTITIES non confrontata con il testrun della BAPI.
+  - Firme di cl_web_http_utility, cl_abap_conv_codepage e del caricamento di file in abap2UI5 da verificare sul sistema.
+  - Un file con materiali di 18 caratteri deve essere accettato come oggi: ALPHA = IN sul materiale è un'ipotesi da provare.
+  - I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.
+  - La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare.

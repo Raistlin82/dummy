@@ -54,7 +54,7 @@
 
 - **SIMPLIFICATION_ITEM** — Simplified Data Model in Pricing and Condition Technique (KONV → PRCD_ELEMENTS), pre-check CL_S4_CHECKS_PRICING, nota 2188735: community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/simplification-item-simplified-data-model-in-pricing-and-condition-technique/ba-p/13204475 · letto il 2026-12-12. Dice: I dati di pricing sono in PRCD_ELEMENTS; KONV e PRCD_ELEMENTS sono C notToBeReleased (dataset); SAP Learning: KONV resta come struttura di comunicazione. ID 2025 non verificato. Perché conta: Le letture e gli UPDATE su KONV non sono il modo rilasciato di accedere alle condizioni del documento.
 - **CR** — Cloudification Repository / API Release State, KONV, KONP, A004, GUI_DOWNLOAD · stato: KONV, KONP: C1 NOT_TO_BE_RELEASED -> I_SLSPRCGCONDITIONRECORD; A004: NOT_RELEASED senza successore; GUI_DOWNLOAD: B classicAPI · successore: I_SLSPRCGCONDITIONRECORD · letto il 2026-12-12. Dice: API_STATE sul sistema S4H e dataset (quinta tornata): KONV e KONP notToBeReleased C con successore CDS; A004 non nel dataset; GUI_DOWNLOAD B. Perché conta: Spiegano i finding; il successore funzionale per le condizioni del documento sono le viste PricingElement.
-- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con objectClassifications_SAP.json: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
+- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
 - **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach: marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/ (nota 3578329 citata, testo non letto) · letto il 2026-12-12. Dice: Livello A = rilasciato / ABAP Cloud; livello B = API classiche (per esempio IDoc o ALV Grid); livello C = oggetti interni SAP; livello D = nessuna API. Perché conta: Definisce i quattro livelli e dice che il livello B è ammesso on-premise come ripiego.
 
 ## Rilievi ATC
@@ -77,10 +77,11 @@
 ## Ragionamento
 
 Fatti: (1) il sorgente dichiara «2019-01-31 portal switched off (do not schedule)»: segnale di non uso dichiarato, non prova; (2) GUI_DOWNLOAD richiede il PC locale e il default C:\temp\catalogue.txt: lo strumento non è eseguibile in background; (3) il report legge KONV (ZPOR) solo per stampare un conteggio: nessun dato entra nel catalogo; (4) 4 finding Clean Core (C su A004, KONP, KONV; B su GUI_DOWNLOAD); (5) nessun chiamante fuori dall'unità; l'assenza di chiamanti statici è normale in questo perimetro e non conta come segnale. La matrice sul livello non porta a una strada di adeguamento: portare 5 oggetti al livello A (viste PricingElement, I_SLSPRCGCONDITIONRECORD, altro canale per il file) avrebbe senso solo se il portale fosse ancora in uso, e il sorgente dice di no. Strada: ANY_TO_REMOVED, candidata alla verifica nel programma di decommissioning, che controlla l'uso e il contenuto di ZNOVA_OBEDILOG prima di togliere. L'adeguamento resta la strada alternativa se la verifica mostrasse uso.
+- Stima (CR_ESTIMATE): nessuna stima di refactoring, candidato al decommissioning.
 
 ## Opzioni
 
-### Ritiro tramite il programma di decommissioning (ANY_TO_REMOVED)  (RETIRE)
+### Ritiro tramite il programma di decommissioning  (RETIRE)
 
 Candidata alla verifica nel programma di decommissioning: segnale di non uso dichiarato dal sorgente (portale spento il 31/01/2019). Non è una prova: i dati d'uso non sono stati letti.
 
@@ -94,7 +95,7 @@ Contro:
 - richiede la verifica d'uso prima di togliere
 - il ripristino va previsto
 
-### Adeguare on-stack a livello A solo se l'uso fosse confermato (ON_STACK_LEVEL_A)  (ON_STACK, livello A)
+### Adeguare on-stack a livello A solo se l'uso fosse confermato (adeguamento on-stack a livello A)  (ON_STACK, livello A)
 
 Se l'uso fosse confermato: KONV/KONP/A004 con le viste CDS rilasciate (mappa da completare), file consegnato con un altro canale al posto di GUI_DOWNLOAD, nuova UI al posto dei WRITE e dei PARAMETERS.
 
@@ -137,18 +138,23 @@ _Nessuna funzione standard identificata: non punteggiata._
 
 ## Alternative scartate
 
-- **Back to standard (STANDARD_FIRST)**: ZNOVA_OB_EDI_EXPORT: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning.
-- **Livello B (B_KEEP_PRIVATE)**: ZNOVA_OB_EDI_EXPORT: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro.
+- **Back to standard**: ZNOVA_OB_EDI_EXPORT: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning.
+- **Livello B**: ZNOVA_OB_EDI_EXPORT: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro.
 - **Side-by-side BTP / ibrido / wrapper / Key User**: ZNOVA_OB_EDI_EXPORT: Scartati: non si investe su un oggetto candidato al ritiro; nessuna estensione di app standard e nessuna logica di business attiva letta.
 
 ## Decisione comune
 
-D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ANY_TO_RESEARCH.
+D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ricerca.
 
 ## Dubbi
 
-- Dati d'uso reali: SCMON/SUSG non attivi (usage.md del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.
+- Dati d'uso reali: SCMON/SUSG non attivi (il rilievo d'uso del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.
 - Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede. — Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis.
 - Mappa A004/KONP → I_SLSPRCGCONDITIONRECORD non completata (oggetto candidato al ritiro); A004 senza successore in API_STATE. — Da fare solo se la verifica d'uso mostra uso.
 - Contenuto di ZNOVA_OBEDILOG (dati da conservare?): non letto. — Lettura dei dati della tabella prima del ritiro (decommissioning).
 - ID dei Simplification Item 2025 (KONV) e testo delle note 2188735/2267306: non verificati. — Lettura del PDF SIMPL_OP2025 o delle note con credenziali SAP.
+
+## Stima dell'impegno
+
+Nessuna stima di refactoring: candidato al decommissioning. Nessuna stima di refactoring: candidato al decommissioning (portale spento dal 31/01/2019, dichiarato dal sorgente). La verifica d'uso e il ritiro appartengono al programma di decommissioning e non sono stimati qui.
+

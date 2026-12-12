@@ -4,7 +4,7 @@
 - **Oggetti**: TTYP ZNOVA_TT_MATKEY; TABL ZNOVA_S_MATKEY; DOMA ZNOVA_MATNR18; DTEL ZNOVA_MATNR18; DOMA ZNOVA_DOC_KEY; DTEL ZNOVA_DOC_KEY
 - **Package**: ZNOVA
 - **Livello oggi → raggiungibile**: A (TTYP ZNOVA_TT_MATKEY: da confermare, ATC non eseguito sul tipo) → A (to_confirm)
-- **Strada**: A_RETAIN (TTYP: stato TO_ADAPT, conferma da fare)
+- **Strada**: mantenimento a livello A (TTYP: stato TO_ADAPT, conferma da fare)
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
 - **Letture**: 12/12/2026, sola lettura (Nova ARC-1), fonti in docs/program/research/ e docs/program/estimate/ZNOVA.md
 
@@ -45,7 +45,7 @@
 
 - **SIMPLIFICATION_ITEM** — Field Length Extension (MATNR 18 → 40 caratteri), SAP Help S/4HANA on-premise 2025.002: help.sap.com/docs/SAP_S4HANA_ON-PREMISE/22bbe89ef68b4d0e98d05f0d56a7f6c8/8aecfa1ef4914cd1bb9b9da3c9b16dbf.html; Simplification List 2025 (snippet) · letto il 2026-12-12. Dice: «the field length of the MATNR field on the database has been extended from 18 to 40 characters». ID dell'item 2025 e nota: non verificati (il PDF SIMPL_OP2025 non è leggibile). Perché conta: I campi a 18 caratteri troncano i material number lunghi dove il dato lascia il sistema.
 - **CR** — Cloudification Repository / API Release State, MARA; sorgente DDLS I_PRODUCT · stato: C1 NOT_TO_BE_RELEASED -> I_PRODUCT · successore: I_PRODUCT (campo Product) · letto il 2026-12-12. Dice: API_STATE sul sistema S4H: MARA non rilasciata, successore I_PRODUCT (elemento Product verificato nel sorgente della vista, 12/12/2026). La lunghezza dell'elemento Product non è stata letta. Perché conta: Il successore di MARA-MATNR non ha la stessa lunghezza dei tipi a 18 caratteri dell'unità.
-- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con objectClassifications_SAP.json: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
+- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
 
 ## Rilievi ATC
 
@@ -55,11 +55,12 @@ Nessun finding Clean Core sui 5 oggetti su cui l'ATC è stato eseguito (dominio,
 
 ## Ragionamento
 
-Fatti: (1) i 5 oggetti su cui l'ATC è stato eseguito (due domini, due elementi dati, la struttura) hanno 0 finding Clean Core: sono tipi DDIC senza accesso a oggetti SAP, quindi A; (2) il TTYP non è accettato dall'ATC: nessuna misura, ma la sua definizione dipende solo dalla struttura ZNOVA_S_MATKEY (A) e da nessun altro oggetto, per cui l'unità resta A «da confermare» e l'oggetto ha stato TO_ADAPT (evidenza che manca, mai D); (3) nessuna chiamata, nessuna UI, nessuna tabella SAP letta o scritta. Ne segue A_RETAIN. Il rischio che le fonti segnalano (MATNR 40 caratteri, Simplification List 2025, Help 2025.002) non cambia il livello: è un rischio funzionale che si manifesta dove il dato lascia il sistema (chiave WMS a 30 caratteri, record della cache prezzi a 18 caratteri, parametro dell'RFC del vecchio WMS). Il ritiro non è possibile finché 4 unità usano i tipi; il back to standard non ha una funzione SAP verificata (il tipo SAP MATNR esiste ma la sostituzione cambia il contratto con il vecchio WMS, non letto).
+Fatti: (1) i 5 oggetti su cui l'ATC è stato eseguito (due domini, due elementi dati, la struttura) hanno 0 finding Clean Core: sono tipi DDIC senza accesso a oggetti SAP, quindi A; (2) il TTYP non è accettato dall'ATC: nessuna misura, ma la sua definizione dipende solo dalla struttura ZNOVA_S_MATKEY (A) e da nessun altro oggetto, per cui l'unità resta A «da confermare» e l'oggetto ha stato TO_ADAPT (evidenza che manca, mai D); (3) nessuna chiamata, nessuna UI, nessuna tabella SAP letta o scritta. Ne segue mantenimento a livello A. Il rischio che le fonti segnalano (MATNR 40 caratteri, Simplification List 2025, Help 2025.002) non cambia il livello: è un rischio funzionale che si manifesta dove il dato lascia il sistema (chiave WMS a 30 caratteri, record della cache prezzi a 18 caratteri, parametro dell'RFC del vecchio WMS). Il ritiro non è possibile finché 4 unità usano i tipi; il back to standard non ha una funzione SAP verificata (il tipo SAP MATNR esiste ma la sostituzione cambia il contratto con il vecchio WMS, non letto).
+- Stima (CR_ESTIMATE): il piano dà da 0,5 a 1,0 giorni persona con confidenza media; non cambia il livello né la strada.
 
 ## Opzioni
 
-### Mantenere i tipi a 18 caratteri (A_RETAIN), TTYP da confermare  (ON_STACK, livello A)
+### Mantenere i tipi a 18 caratteri, TTYP da confermare  (ON_STACK, livello A)
 
 Nessuna modifica; si conferma il TTYP con ATC o language version e si lascia a una decisione separata la lunghezza dei material number.
 
@@ -138,14 +139,14 @@ Contro:
 
 ## Alternative scartate
 
-- **Back to standard (STANDARD_FIRST)**: ZNOVA_MATNR18: I tipi descrivono il formato della chiave del vecchio WMS (plant 4 + materiale 18); non esiste una funzione SAP verificata che li sostituisca con parità: «non verificato».
-- **Ritiro (ANY_TO_REMOVED)**: ZNOVA_MATNR18: Usati da 4 unità (ZNOVA_PRCACHE, ZNOVA_MM_UTIL, ZCL_NOVA_MM_MATERIAL, ZNOVA_OB_UNUSED_RFC); nessun segnale di non uso. Non punteggiato.
+- **Back to standard**: ZNOVA_MATNR18: I tipi descrivono il formato della chiave del vecchio WMS (plant 4 + materiale 18); non esiste una funzione SAP verificata che li sostituisca con parità: «non verificato».
+- **Ritiro**: ZNOVA_MATNR18: Usati da 4 unità (ZNOVA_PRCACHE, ZNOVA_MM_UTIL, ZCL_NOVA_MM_MATERIAL, ZNOVA_OB_UNUSED_RFC); nessun segnale di non uso. Non punteggiato.
 - **Side-by-side BTP / ibrido / wrapper / Key User**: ZNOVA_MATNR18: Non applicabili: tipi DDIC già A, senza logica, senza API classica da isolare.
 - **Allineamento a 40 caratteri come prima scelta**: ZNOVA_MATNR18: Non scelto ora: cambia l'interfaccia con il vecchio WMS (contratto non letto) e non alza il livello Clean Core (già A); va deciso separatamente con i proprietari delle 4 unità.
 
 ## Decisione comune
 
-Nessuna decisione comune di refactoring: l'unità è A_RETAIN. Il tema MATNR 40 caratteri tocca altre unità (ZNOVA_SD_PRICE_LIST, ZNOVA_MM_UTIL, ZCL_NOVA_MM_MATERIAL, ZNOVA_OB_UNUSED_RFC) ma non è in decisions.json: è un punto da portare all'architetto A-02 (CC_POTENTIAL_REVIEW).
+Nessuna decisione comune di refactoring: l'unità è mantenimento a livello A. Il tema MATNR 40 caratteri tocca altre unità (ZNOVA_SD_PRICE_LIST, ZNOVA_MM_UTIL, ZCL_NOVA_MM_MATERIAL, ZNOVA_OB_UNUSED_RFC) ma non è in decisions.json: è un punto da portare all'architetto A-02 (CC_POTENTIAL_REVIEW).
 
 ## Dubbi
 
@@ -154,3 +155,21 @@ Nessuna decisione comune di refactoring: l'unità è A_RETAIN. Il tema MATNR 40 
 - Uso reale dei campi a 18 caratteri con material number a 40 caratteri; contratto di interfaccia con il vecchio WMS: non letti. — Servono dati di prodotto (lunghezza reale dei numeri materiale) e il proprietario dell'interfaccia WMS.
 - ID del Simplification Item 2025 sul campo MATNR e testo della nota: non verificati (PDF SIMPL_OP2025 non leggibile, me.sap.com non accessibile). — Leggere il PDF della Simplification List 2025 o la nota con le credenziali SAP.
 - Language version del package: non letta (invariante 6). — Come per il TTYP.
+
+## Stima dell'impegno
+
+- Impegno: da 0,5 a 1,0 giorni persona; confidenza media.
+- Perché: solo spostamento di package e misura del tipo tabella; nessuna modifica ai tipi; l'allargamento dei campi dei numeri materiale è fuori dalla stima perché dipende da una decisione con il vecchio magazzino.
+- Livello obiettivo del piano: A.
+
+Sintesi del piano:
+Nessuna modifica ai tipi: si spostano nel package cloud e si misura il tipo tabella. L'allargamento da 18 a 40 caratteri non è nel piano.
+
+- Passo 1 (organizzativo): Portare i tipi DDIC della chiave materiale nel package con ABAP for Cloud Development (0,25-0,5 giorni persona).
+- Passo 2 (organizzativo): Confermare il livello del tipo tabella ZNOVA_TT_MATKEY con l'ATC e la sintassi cloud (0,25-0,5 giorni persona).
+
+Dipende da: D-ABAP-CLOUD-TARGET.
+
+Punti aperti:
+- Allargamento di ZNOVA_MATNR18 da 18 a 40 caratteri: impegno non stimato qui (toccherebbe ZNOVA_PRCACHE come campo chiave, i parametri dei moduli Z_NOVA_MM_MATNR_INPUT e Z_NOVA_OB_GET_STOCK_OLD e ZCL_NOVA_MM_MATERIAL); serve la decisione con il proprietario del vecchio WMS.
+- Se WERKS_D e LGORT_D sono ammessi in ABAP for Cloud Development: non letto.

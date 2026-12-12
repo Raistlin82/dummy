@@ -4,7 +4,7 @@
 - **Oggetti**: PROG ZNOVA_MM_GOODS_MVT_LIST (package ZNOVA_MM, livello di partenza C)
 - **Package**: ZNOVA_MM
 - **Livello oggi → raggiungibile**: C → A
-- **Strada**: ON_STACK_LEVEL_A
+- **Strada**: adeguamento on-stack a livello A
 - **Impegno (ipotesi, qualitativo)**: medio · **Rischio**: basso
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
 
@@ -53,6 +53,8 @@ Rilievi non Clean Core: warning SLIN su MKPF e MSEG («has a replacement object�
 ## Ragionamento
 
 I fatti: due rilievi Clean Core, la lettura di MKPF e MSEG (livello C, successori disponibili senza quick fix). Le fonti: i due successori I_MATERIALDOCUMENTHEADER_2 e I_MATERIALDOCUMENTITEM_2 hanno C1 = RELEASED sul sistema, coincidono con il dato del ricercatore (C notToBeReleased) e tutti i campi usati sono verificati nel sorgente delle viste. Il livello raggiungibile è A (destinazione confermata per i dati). Resta la lista WRITE con la schermata di selezione, non rilasciate per ABAP Cloud (guida DSAG): la UI dell'obiettivo A dipende dalla decisione comune sui report classici. Per un report piccolo e interno la scelta naturale è abap2UI5 (stato: framework presente sul sistema, ramo e compatibilità con SAP_BASIS 816 non verificati, installazione «dopo l'installazione da parte di Basis»); per un uso diffuso, RAP con Fiori elements: utenti e criticità non sono verificati. Nessuna app standard verificata per i documenti materiale, quindi nessun back to standard punteggiato. Il rischio è basso: lettura sola e campi corrispondenti verificati.
+
+Stima: l'impegno del piano è 2,5-4,5 giorni persona con confidenza media; non cambia il livello obiettivo né la strada.
 
 ## Opzioni
 
@@ -120,7 +122,7 @@ Nessuna funzione standard identificata: non punteggiato. Nessuna funzione SAP st
 - **Ibrido**: ZNOVA_MM_GOODS_MVT_LIST non ha una parte da tenere on-stack e una da portare su BTP: una lista di sola lettura sugli stessi dati locali.
 - **Wrapper**: Non serve un wrapper per ZNOVA_MM_GOODS_MVT_LIST: i successori I_MATERIALDOCUMENTHEADER_2 e I_MATERIALDOCUMENTITEM_2 sono rilasciati e coprono i campi usati.
 - **Livello B**: Livello B per ZNOVA_MM_GOODS_MVT_LIST: ripiego ammesso on-premise (WRITE e PARAMETERS restano), non primario perché A è raggiungibile.
-- **Interfaccia per il livello A**: abap2UI5: il frontend Z2UI5 è presente sul sistema S4H ma il ramo (main o cloud) e la compatibilità con SAP_BASIS 816 non sono verificati; abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis»; progetto community MIT senza supporto SAP. Per un'app di business a uso diffuso la strada è RAP con Fiori elements. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo.
+- **Interfaccia per il livello A**: Per l'interfaccia di ZNOVA_MM_GOODS_MVT_LIST (la lettura di MKPF e MSEG): abap2UI5: il frontend Z2UI5 è presente sul sistema S4H ma il ramo (main o cloud) e la compatibilità con SAP_BASIS 816 non sono verificati; abapGit non è disponibile (servizio ICF non attivo; da SAP_BASIS 816 fallisce sui package, issue abapGit 7479): per ogni installazione o aggiornamento lo stato è «dopo l'installazione da parte di Basis»; progetto community MIT senza supporto SAP. Per un'app di business a uso diffuso la strada è RAP con Fiori elements. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo.
 - **Ritiro**: Nessun segnale di non uso per ZNOVA_MM_GOODS_MVT_LIST: l'assenza di chiamanti statici è normale per questo perimetro (report lanciati a mano o da job), i chiamanti dinamici non sono visibili e i dati d'uso (SCMON/SUSG) non sono attivi; nessun punteggio al ritiro.
 
 ## Decisione comune
@@ -142,3 +144,21 @@ Cosa servirebbe per verificare:
 - Utenti e criticità del report: SCMON/SUSG con Basis e intervista ai responsabili del magazzino
 - Compatibilità di abap2UI5 con SAP_BASIS 816: Ramo del frontend Z2UI5 presente sul sistema, a cura di Basis
 - App standard per i documenti materiale: Fiori Apps Reference Library per la 2025
+
+## Stima dell'impegno
+
+- **Intervallo**: 2,5-4,5 giorni persona (somma dei passi del piano).
+- **Confidenza**: media.
+- **Da cosa dipende**: una SELECT con JOIN di sette righe e un'app di interfaccia nuova in un framework di cui il ramo non è determinato; il peso maggiore è la schermata.
+- **Livello obiettivo**: A, scelta primaria (da confermare dove scritto nei punti aperti).
+
+**Sintesi del piano** (scheda .json, campo implementation): Classe di lettura sulle viste dei documenti materiale e app abap2UI5 al posto di PARAMETERS e WRITE.
+
+1. Classe di lettura: JOIN fra I_MaterialDocumentHeader_2 e I_MaterialDocumentItem_2 con ORDER BY: 0,5-1 giorni persona. una SELECT con JOIN di sette righe, undici campi in mappa, una classe nuova e un test con test double delle due viste
+2. App abap2UI5 ZCL_NOVA_MM_GOODS_MVT_APP al posto di PARAMETERS e WRITE: 1,5-2,5 giorni persona. una classe applicativa di circa sessanta righe con modulo di selezione, tabella e un evento, in un framework installato ma di cui il ramo non è determinato; un test del solo modello
+3. Controllo del framework, verifica con gli utenti e ritiro del vecchio report: 0,5-1 giorni persona. un controllo della versione di abap2UI5 sul sistema con Basis, un confronto con il magazzino per un periodo e il ritiro del vecchio report dopo il parallelo
+
+**Punti aperti**:
+- Utenti e criticità del report: dati d'uso non disponibili
+- Compatibilità di abap2UI5 con SAP_BASIS 816: non verificata; Metodi e nomi del framework come nel ramo main di abap2UI5: da confrontare con la versione installata sul sistema (ramo non determinato).
+- App standard per i documenti materiale: non verificata

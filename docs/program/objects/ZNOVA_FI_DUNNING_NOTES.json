@@ -1,449 +1,1015 @@
 {
- "unit": "ZNOVA_FI_DUNNING_NOTES",
- "title": "Riferimento del sollecito sul documento contabile",
- "functional": "Segna sul documento contabile il riferimento «DUN<data>» delle partite sollecitate in una data; senza la spunta mostra soltanto la lista.",
- "technical": "Un report con un include di tipi: legge BSID (campo di sollecito MADAT) e aggiorna BKPF-XBLNR con UPDATE diretto, vietato a ogni livello Clean Core.",
- "asIs": {
-  "why": "Il report modifica con un UPDATE diretto una tabella standard della contabilità: l'ATC lo segnala come non consentito (livello D). Per la lettura di BSID vale il livello C.",
-  "findings": [
-   "Usage of APIs — Usage of internal API (riga 20, PROG ZNOVA_FI_DUNNING_NOTES)",
-   "Usage of APIs — Updating DDIC database tables or DDIC table views is not allowed (riga 30, PROG ZNOVA_FI_DUNNING_NOTES)"
-  ]
- },
- "unverified": [
-  "Successore di scrittura per BKPF-XBLNR non letto; I_JournalEntryTP released A ma campi modificabili ignoti.",
-  "MADAT senza elemento.",
-  "Livello D vs controllo di sintassi: nessun errore, il D deriva solo dall'ATC (UPDATE r.30).",
-  "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (usage.md del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
-  "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
-  "Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.",
-  "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).",
-  "Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver del pilota ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.",
-  "Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
- ],
- "sources": [
-  "SOURCE",
-  "ATC",
-  "CR",
-  "RELATIONS",
-  "RESEARCH",
-  "ESTIMATE"
- ],
- "solution": {
-  "code": {
-   "text": "**Struttura**: report ZNOVA_FI_DUNNING_NOTES con include ZNOVA_FI_DUNNING_NOTES_TOP (tipo ty_dunned: bukrs, belnr, gjahr, madat; gt_dunned, gs_dunned, gv_xblnr TYPE xblnr1).\n\n**Logica** (r.9-37): parametri p_bukrs (default 1000), p_laufd (default sy-datum), p_upd (spunta, default vuoto); read_dunned_items: SELECT bukrs belnr gjahr madat FROM bsid ... WHERE bukrs = p_bukrs AND madat = p_laufd (r.20-23); mark_documents: per ogni riga gv_xblnr = «DUN» + madat (r.28) e, se p_upd = X, UPDATE bkpf SET xblnr = gv_xblnr WHERE bukrs, belnr, gjahr (r.30-33); WRITE di belnr, gjahr, xblnr (r.35).\n\n**Tabelle**: legge BSID; **scrive BKPF (UPDATE diretto, r.30)**. Nessuna AUTHORITY-CHECK nel sorgente letto. Controllo di sintassi: nessun errore, un warning SELECT(533) «Use the associated entity BSID_VIEW» a r.20.",
-   "lines": 48,
-   "callers": []
+  "unit": "ZNOVA_FI_DUNNING_NOTES",
+  "effortLowPd": 4.8,
+  "effortHighPd": 10.6,
+  "confidence": "bassa",
+  "effortWhy": "tre blocchi di 48 righe ma la scrittura di XBLNR non ha un'API verificata (BDEF non letta) e la destinazione del riferimento va decisa con l'ufficio incassi: intervallo largo e confidenza bassa",
+  "title": "Riferimento del sollecito sul documento contabile",
+  "functional": "Segna sul documento contabile il riferimento «DUN<data>» delle partite sollecitate in una data; senza la spunta mostra soltanto la lista.",
+  "technical": "Un report con un include di tipi: legge BSID (campo di sollecito MADAT) e aggiorna BKPF-XBLNR con UPDATE diretto, vietato a ogni livello Clean Core.",
+  "asIs": {
+    "why": "Il report modifica con un UPDATE diretto una tabella standard della contabilità: l'ATC lo segnala come non consentito (livello D). Per la lettura di BSID vale il livello C.",
+    "findings": [
+      "Usage of APIs — Usage of internal API (riga 20, PROG ZNOVA_FI_DUNNING_NOTES)",
+      "Usage of APIs — Updating DDIC database tables or DDIC table views is not allowed (riga 30, PROG ZNOVA_FI_DUNNING_NOTES)"
+    ]
   },
-  "uses": [
-   {
-    "object": "TABL BSID",
-    "kind": "TABL",
-    "how": "SELECT bukrs belnr gjahr madat WHERE bukrs, madat (r.20-23)",
-    "releaseState": "nessun contratto restituito (vista, C3=NOT_RELEASED)",
-    "successor": "I_OPERATIONALACCTGDOCITEM (da fonti del ricercatore); MADAT: nessun elemento",
-    "source": "API_STATE sul sistema S4H e ricerca, 12/12/2026",
-    "note": ""
-   },
-   {
-    "object": "TABL BKPF",
-    "kind": "TABL",
-    "how": "UPDATE bkpf SET xblnr WHERE bukrs, belnr, gjahr (r.30-33)",
-    "releaseState": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED",
-    "successor": "I_JOURNALENTRY (sola lettura); I_JOURNALENTRYTP released A, modifica di XBLNR non verificata",
-    "source": "API_STATE sul sistema S4H e dataset (quarta e sesta tornata), 12/12/2026",
-    "note": ""
-   }
+  "toBe": {
+    "where": "Sullo stack, a livello A in via provvisoria: scrittura con EML su I_JournalEntryTP, lettura da vista rilasciata e interfaccia nuova.",
+    "how": "La lettura delle partite sollecitate passa a I_OperationalAcctgDocItem, che ha LastDunningDate; per la scrittura del riferimento sul documento non c'è un'API verificata: prima si legge la definizione di I_JournalEntryTP e si decide con l'ufficio incassi se il riferimento serve ancora; la lista WRITE diventa un'app abap2UI5.",
+    "when": "In wave dopo la chiusura delle decisioni comuni D-WRITE-API e D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET, ancora aperte.",
+    "priority": "alta",
+    "prerequisites": [
+      "Lettura in ADT della BDEF di I_JournalEntryTP: campi aggiornabili su documenti registrati",
+      "Risposta dell'ufficio incassi sul perché il riferimento DUN si scrive in XBLNR e se serve ancora",
+      "abap2UI5 installato e funzionante su S4H da parte di Basis (attività una tantum per sistema)",
+      "Package cloud approvato (D-ABAP-CLOUD-TARGET)"
+    ]
+  },
+  "approaches": [
+    {
+      "kind": "ON_STACK",
+      "applicable": true,
+      "summary": "La lettura delle partite sollecitate passa a I_OperationalAcctgDocItem, che ha LastDunningDate; per la scrittura del riferimento sul documento non c'è un'API verificata: prima si legge la definizione di I_JournalEntryTP e si decide con l'ufficio incassi se il riferimento serve ancora; la lista WRITE diventa un'app abap2UI5.",
+      "pros": [
+        "La lettura ha una vista rilasciata con il campo della data di sollecito",
+        "Elimina l'UPDATE diretto su una tabella standard, non ammesso a nessun livello"
+      ],
+      "cons": [
+        "Non esiste un'API di scrittura verificata per il campo di riferimento: è l'ostacolo principale",
+        "Serve una interfaccia nuova e abap2UI5 è un progetto della community senza supporto SAP",
+        "Dipende da tre decisioni comuni ancora aperte"
+      ],
+      "effort": "alto",
+      "risk": "alto",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 5,
+          "source": "Cosa dice SAP: I_JOURNALENTRYTP released A (AC-INT); livello A solo se la BDEF copre XBLNR (ipotesi non verificata)."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Stima qualitativa dell'analisi (ipotesi): impegno alto; BDEF da leggere, scrittura da riprogettare, UI da rifare."
+        },
+        "RISK": {
+          "score": 1,
+          "source": "Stima qualitativa dell'analisi (ipotesi): rischio alto; scrive un documento contabile e non c'è un successore di scrittura verificato."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Ipotesi: il processo di sollecito potrebbe cambiare se XBLNR non è modificabile su documenti contabilizzati."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Fatto: dipende da D-WRITE-API, D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET (tutte aperte) e dalla lettura della BDEF."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Cosa dice SAP: BO rilasciato; l'UI (abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati) è la parte meno stabile."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: segue l'impegno alto."
+        }
+      }
+    },
+    {
+      "kind": "SIDE_BY_SIDE",
+      "applicable": false,
+      "why": "Seconda scelta in classifica (punteggi bassi, quasi tutti ipotesi): Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Per ZNOVA_FI_DUNNING_NOTES richiederebbe servizi rilasciati e una destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo autonomo) letto. Ricostruire la registrazione del sollecito fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti). Scrivere un documento S/4 da BTP non è stato letto in nessuna fonte.",
+      "scores": {
+        "CLEAN_CORE": {
+          "score": 4,
+          "source": "Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi."
+        },
+        "EFFORT": {
+          "score": 1,
+          "source": "Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire."
+        },
+        "RISK": {
+          "score": 2,
+          "source": "Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire."
+        },
+        "BUSINESS": {
+          "score": 2,
+          "source": "Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack)."
+        },
+        "DEPENDENCIES": {
+          "score": 1,
+          "source": "Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto."
+        },
+        "SUSTAINABILITY": {
+          "score": 4,
+          "source": "Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP."
+        },
+        "COST": {
+          "score": 1,
+          "source": "Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura."
+        }
+      }
+    },
+    {
+      "kind": "STANDARD",
+      "applicable": false,
+      "why": "Per ZNOVA_FI_DUNNING_NOTES (lettura di BSID, scrittura di BKPF-XBLNR): «Manage Dunning» e «Dunning Proposal» non trovate dal ricercatore: nessun back to standard; dove registrare il sollecito nel modello standard non è verificato."
+    },
+    {
+      "kind": "RETIRE",
+      "applicable": false,
+      "why": "Nessun segnale di non uso letto per ZNOVA_FI_DUNNING_NOTES (una sola revisione per oggetto, SCMON/SUSG non letti, l'assenza di chiamanti statici è normale per report lanciati a mano o da job); candidato alla verifica nel decommissioning solo con uso nullo provato. Nessun punteggio. Candidato alla verifica del programma di decommissioning, senza punteggio."
+    }
   ],
-  "replacements": [
-   {
-    "from": "TABL BSID (lettura)",
-    "to": "I_OPERATIONALACCTGDOCITEM",
-    "toKind": "vista CDS rilasciata",
-    "releaseState": "C1 RELEASED",
-    "source": "API_STATE sul sistema, 12/12/2026",
-    "note": "gap: MADAT (data sollecito) senza elemento corrispondente"
-   },
-   {
-    "from": "UPDATE bkpf SET xblnr",
-    "to": "MODIFY ENTITIES OF I_JOURNALENTRYTP ... UPDATE FIELDS ( DocumentReferenceID )",
-    "toKind": "RAP BO + EML",
-    "releaseState": "released A (AC-INT) nel dataset; campi modificabili non letti",
-    "source": "Cloudification Repository, sesta tornata, 12/12/2026",
-    "note": "ipotesi non verificata: che il BO consenta di cambiare XBLNR su un documento già contabilizzato; destinazione provvisoria"
-   }
-  ],
-  "technique": [
-   "Strada ANY_TO_RESEARCH: nessuna riga della matrice con evidenze complete; destinazione provvisoria A (EML su I_JournalEntryTP) da confermare dopo la lettura della BDEF",
-   "Lettura: I_OPERATIONALACCTGDOCITEM; MADAT senza elemento: da trovare (altra vista o configurazione del sollecito)",
-   "Dove registrare il sollecito nel modello standard (dunning SAP): non verificato"
-  ],
-  "fieldMap": [
-   {
-    "from": "BSID-BUKRS",
-    "to": "I_OPERATIONALACCTGDOCITEM.CompanyCode",
-    "note": "verificato"
-   },
-   {
-    "from": "BSID-BELNR",
-    "to": "I_OPERATIONALACCTGDOCITEM.AccountingDocument",
-    "note": "verificato"
-   },
-   {
-    "from": "BSID-GJAHR",
-    "to": "I_OPERATIONALACCTGDOCITEM.FiscalYear",
-    "note": "verificato"
-   },
-   {
-    "from": "BSID-MADAT (data sollecito)",
-    "to": "nessun elemento trovato",
-    "note": "gap"
-   },
-   {
-    "from": "BKPF-XBLNR (UPDATE)",
-    "to": "I_JOURNALENTRY.DocumentReferenceID (sola lettura); scrittura via I_JOURNALENTRYTP",
-    "note": "lettura verificata; scrittura: BDEF non letta, ipotesi"
-   },
-   {
-    "from": "BKPF-BUKRS, BELNR, GJAHR (WHERE dell'UPDATE)",
-    "to": "I_JOURNALENTRY.CompanyCode, AccountingDocument, FiscalYear",
-    "note": "verificato (chiave)"
-   }
-  ],
-  "atc": [
-   {
-    "check": "Usage of APIs",
-    "message": "Usage of internal API",
-    "priority": 2,
-    "count": 1,
-    "quickFix": "no",
-    "solution": "Lettura da I_OPERATIONALACCTGDOCITEM; MADAT senza elemento: gap."
-   },
-   {
-    "check": "Usage of APIs",
-    "message": "Updating DDIC database tables or DDIC table views is not allowed",
-    "priority": 1,
-    "count": 1,
-    "quickFix": "no",
-    "solution": "Nessun quick fix: UPDATE diretto non ammesso a nessun livello; successore di scrittura da verificare (I_JournalEntryTP o altra API)."
-   }
-  ],
-  "objectFindings": [
-   {
-    "object": "PROG ZNOVA_FI_DUNNING_NOTES",
-    "check": "Usage of APIs",
-    "message": "Usage of internal API",
-    "priority": 2,
-    "line": "20",
-    "quickFix": "no",
-    "solution": "FROM bsid → I_OPERATIONALACCTGDOCITEM; MADAT: gap."
-   },
-   {
-    "object": "PROG ZNOVA_FI_DUNNING_NOTES",
-    "check": "Usage of APIs",
-    "message": "Updating DDIC database tables or DDIC table views is not allowed",
-    "priority": 1,
-    "line": "30",
-    "quickFix": "no",
-    "solution": "UPDATE bkpf SET xblnr: da sostituire con un'API di scrittura rilasciata (EML su I_JournalEntryTP, se la BDEF lo consente) o con la funzione standard di dunning."
-   }
-  ],
-  "sap": [
-   {
-    "type": "CR",
-    "ref": "Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H",
-    "releaseState": "NOT_TO_BE_RELEASED",
-    "successor": "I_JOURNALENTRY",
-    "says": "BKPF: notToBeReleased, livello C, successore I_JOURNALENTRY. API_STATE: C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_JOURNALENTRY; C3=NOT_RELEASED.",
-    "why": "Dà il successore rilasciato per ogni accesso a BKPF dell'unità; la corrispondenza fra release del dataset e S4CORE 109 non è verificata.",
-    "date": "2026-12-12"
-   },
-   {
-    "type": "SIMPLIFICATION_ITEM",
-    "ref": "BSID/BSAD/BSIK/BSAK/BSIS come viste di compatibilità su BKPF/BSEG (ACDOCA); ID del Simplification Item 2025 non verificato",
-    "releaseState": "NOT_RELEASED",
-    "successor": "",
-    "says": "Le tabelle BSID, BSAD, BSIK, BSAK, BSIS sono indici secondari / viste di compatibilità di BKPF/BSEG; il dato è in ACDOCA. Su S4H sono viste (C3=NOT_RELEASED, nessun contratto, nessun successore da API_STATE); non sono nel Cloudification Repository letto.",
-    "why": "Spiega perché l'ATC dà «Usage of internal API» (C) e perché il successore va cercato fra le viste CDS operative. Il PDF SIMPL_OP2025 non è stato letto: ID e nota 2025 «non verificato».",
-    "date": "2026-12-12"
-   },
-   {
-    "type": "API_HUB",
-    "ref": "I_OPERATIONALACCTGDOCITEM e I_JOURNALENTRYITEM (DDLS), stato di rilascio sul sistema S4H",
-    "releaseState": "RELEASED",
-    "successor": "",
-    "says": "I_OPERATIONALACCTGDOCITEM: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. I_JOURNALENTRYITEM: C0=RELEASED; C1=RELEASED; C2=NOT_RELEASED. La prima ha DueCalculationBaseDate, CashDiscount1Days, ClearingDate, ClearingAccountingDocument; la seconda non ha DueCalculationBaseDate e CashDiscount1Days (NetDueDate presente).",
-    "why": "Successore rilasciato per BSEG e per le viste logiche BSID, BSAD, BSIK, BSAK, BSIS. La semantica aperta/compensata su ClearingAccountingDocument è un'ipotesi (campo presente, semantica da confermare).",
-    "date": "2026-12-12"
-   },
-   {
-    "type": "API_HUB",
-    "ref": "BDEF I_JOURNALENTRYTP (AC-INT), dataset Cloudification Repository, sesta tornata",
-    "releaseState": "RELEASED",
-    "successor": "",
-    "says": "I_JOURNALENTRYTP è released A (AC-INT). Campi modificabili e azioni non letti: il tool non espone le BDEF.",
-    "why": "È il successore di scrittura candidato per la registrazione e per la modifica di XBLNR; senza la lettura della BDEF in ADT la copertura è un'ipotesi.",
-    "date": "2026-12-12"
-   },
-   {
-    "type": "GUIDE",
-    "ref": "DSAG ABAP Guide, Clean Core solution approach",
-    "releaseState": "",
-    "successor": "",
-    "says": "«Level B ... classic technologies such as IDOC or the ALV Grid ... note 3578329»; «reports are no longer part of ABAP Cloud ... successors: Fiori App (RAP), Application Job».",
-    "why": "Per un report classico il livello A richiede un'interfaccia nuova (Fiori app con RAP, o abap2UI5); la stessa guida fonda il livello B ammesso on-premise per le API classiche.",
-    "date": "2026-12-12"
-   },
-   {
-    "type": "GUIDE",
-    "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5) e stato sul sistema S4H",
-    "releaseState": "",
-    "successor": "",
-    "says": "«Build UI5 Apps Purely in ABAP - no JavaScript, OData, or RAP needed». Sul sistema S4H il frontend Z2UI5 è presente (WAPA Z2UI5, package $ABAP2UI5_03_02); il ramo (main/cloud) non è determinato.",
-    "why": "Alternativa per un report classico piccolo e interno; stato: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. Nessun supporto SAP. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo.",
-    "date": "2026-12-12"
-   },
-   {
-    "type": "GUIDE",
-    "ref": "abapGit issue #7479 (16/12/2025)",
-    "releaseState": "",
-    "successor": "",
-    "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
-    "why": "abapGit non è disponibile su S4H (servizio ICF non attivo): installare o aggiornare abap2UI5 e portare il codice in un package nuovo passa da CTS e dal Basis.",
-    "date": "2026-12-12"
-   },
-   {
-    "type": "GUIDE",
-    "ref": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152",
-    "releaseState": "",
-    "successor": "",
-    "says": "Il check «Usage of APIs» usa objectClassifications_SAP.json; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D.",
-    "why": "È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto.",
-    "date": "2026-12-12"
-   }
-  ],
-  "options": [
-   {
-    "option": "On-stack livello A (provvisorio): EML su I_JournalEntryTP + letture rilasciate + UI nuova",
+  "recommendation": {
     "kind": "ON_STACK",
-    "level": "A",
-    "scores": {
-     "CLEAN_CORE": {
-      "score": 5,
-      "source": "Cosa dice SAP: I_JOURNALENTRYTP released A (AC-INT); livello A solo se la BDEF copre XBLNR (ipotesi non verificata)."
-     },
-     "EFFORT": {
-      "score": 1,
-      "source": "Stima qualitativa dell'analisi (ipotesi): impegno alto; BDEF da leggere, scrittura da riprogettare, MADAT da risolvere, UI da rifare."
-     },
-     "RISK": {
-      "score": 1,
-      "source": "Stima qualitativa dell'analisi (ipotesi): rischio alto; scrive un documento contabile e non c'è un successore di scrittura verificato."
-     },
-     "BUSINESS": {
-      "score": 2,
-      "source": "Ipotesi: il processo di sollecito potrebbe cambiare se XBLNR non è modificabile su documenti contabilizzati."
-     },
-     "DEPENDENCIES": {
-      "score": 1,
-      "source": "Fatto: dipende da D-WRITE-API, D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET (tutte aperte) e dalla lettura della BDEF."
-     },
-     "SUSTAINABILITY": {
-      "score": 4,
-      "source": "Cosa dice SAP: BO rilasciato; l'UI (abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati) è la parte meno stabile."
-     },
-     "COST": {
-      "score": 1,
-      "source": "Ipotesi: segue l'impegno alto."
-     }
+    "why": "La lettura ha un successore rilasciato, ma la scrittura non ha un'API verificata: il livello A è una destinazione provvisoria e per questo la confidenza è bassa e il caso resta singolo."
+  },
+  "firstVsSecond": "Il side-by-side su SAP BTP non è mai stato letto come modo di scrivere un documento di S/4 da fuori e aggiungerebbe una piattaforma. Il livello B non è disponibile: l'UPDATE diretto non è ammesso e nessuna API classica di scrittura è stata letta.",
+  "reversal": "Se la definizione di I_JournalEntryTP non permette di aggiornare il riferimento, o se l'ufficio incassi non ha più bisogno della scrittura, la strada cambia: senza scrittura il caso si riduce a una lettura, altrimenti resta una decisione da prendere.",
+  "reasoning": "La lettura ha un successore rilasciato, ma la scrittura non ha un'API verificata: il livello A è una destinazione provvisoria e per questo la confidenza è bassa e il caso resta singolo.",
+  "sap": [
+    {
+      "type": "CR",
+      "ref": "Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H",
+      "releaseState": "NOT_TO_BE_RELEASED",
+      "successor": "I_JOURNALENTRY",
+      "says": "BKPF: notToBeReleased, livello C, successore I_JOURNALENTRY. API_STATE: C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_JOURNALENTRY; C3=NOT_RELEASED.",
+      "why": "Dà il successore rilasciato per ogni accesso a BKPF dell'unità; la corrispondenza fra release del dataset e S4CORE 109 non è verificata.",
+      "date": "2026-12-12"
     },
-    "why": "Destinazione provvisoria da confermare: UPDATE → MODIFY ENTITIES su I_JournalEntryTP (se la BDEF consente XBLNR), lettura da I_OPERATIONALACCTGDOCITEM, UI secondo D-CLASSIC-REPORT-UI. Report con lista WRITE e schermata di selezione: per il livello A serve un'interfaccia nuova (decisione D-CLASSIC-REPORT-UI, aperta). abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati)."
-   },
-   {
-    "option": "Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma)",
-    "kind": "SIDE_BY_SIDE",
-    "level": "A",
-    "scores": {
-     "CLEAN_CORE": {
-      "score": 4,
-      "source": "Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi."
-     },
-     "EFFORT": {
-      "score": 1,
-      "source": "Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire."
-     },
-     "RISK": {
-      "score": 2,
-      "source": "Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire."
-     },
-     "BUSINESS": {
-      "score": 2,
-      "source": "Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack)."
-     },
-     "DEPENDENCIES": {
-      "score": 1,
-      "source": "Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto."
-     },
-     "SUSTAINABILITY": {
-      "score": 4,
-      "source": "Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP."
-     },
-     "COST": {
-      "score": 1,
-      "source": "Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura."
-     }
+    {
+      "type": "SIMPLIFICATION_ITEM",
+      "ref": "BSID/BSAD/BSIK/BSAK/BSIS come viste di compatibilità su BKPF/BSEG (ACDOCA); ID del Simplification Item 2025 non verificato",
+      "releaseState": "NOT_RELEASED",
+      "successor": "",
+      "says": "Le tabelle BSID, BSAD, BSIK, BSAK, BSIS sono indici secondari / viste di compatibilità di BKPF/BSEG; il dato è in ACDOCA. Su S4H sono viste (C3=NOT_RELEASED, nessun contratto, nessun successore da API_STATE); non sono nel Cloudification Repository letto.",
+      "why": "Spiega perché l'ATC dà «Usage of internal API» (C) e perché il successore va cercato fra le viste CDS operative. Il PDF SIMPL_OP2025 non è stato letto: ID e nota 2025 «non verificato».",
+      "date": "2026-12-12"
     },
-    "why": "Ricostruire la registrazione del sollecito fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti). Scrivere un documento S/4 da BTP non è stato letto in nessuna fonte."
-   }
+    {
+      "type": "API_HUB",
+      "ref": "I_OPERATIONALACCTGDOCITEM e I_JOURNALENTRYITEM (DDLS), stato di rilascio sul sistema S4H",
+      "releaseState": "RELEASED",
+      "successor": "",
+      "says": "I_OPERATIONALACCTGDOCITEM: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. I_JOURNALENTRYITEM: C0=RELEASED; C1=RELEASED; C2=NOT_RELEASED. La prima ha DueCalculationBaseDate, CashDiscount1Days, ClearingDate, ClearingAccountingDocument; la seconda non ha DueCalculationBaseDate e CashDiscount1Days (NetDueDate presente).",
+      "why": "Successore rilasciato per BSEG e per le viste logiche BSID, BSAD, BSIK, BSAK, BSIS. La semantica aperta/compensata su ClearingAccountingDocument è un'ipotesi (campo presente, semantica da confermare).",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "API_HUB",
+      "ref": "BDEF I_JOURNALENTRYTP (AC-INT), dataset Cloudification Repository, sesta tornata",
+      "releaseState": "RELEASED",
+      "successor": "",
+      "says": "I_JOURNALENTRYTP è released A (AC-INT). Campi modificabili e azioni non letti: il tool non espone le BDEF.",
+      "why": "È il successore di scrittura candidato per la registrazione e per la modifica di XBLNR; senza la lettura della BDEF in ADT la copertura è un'ipotesi.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "DSAG ABAP Guide, Clean Core solution approach",
+      "releaseState": "",
+      "successor": "",
+      "says": "«Level B ... classic technologies such as IDOC or the ALV Grid ... note 3578329»; «reports are no longer part of ABAP Cloud ... successors: Fiori App (RAP), Application Job».",
+      "why": "Per un report classico il livello A richiede un'interfaccia nuova (Fiori app con RAP, o abap2UI5); la stessa guida fonda il livello B ammesso on-premise per le API classiche.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5) e stato sul sistema S4H",
+      "releaseState": "",
+      "successor": "",
+      "says": "«Build UI5 Apps Purely in ABAP - no JavaScript, OData, or RAP needed». Sul sistema S4H il frontend Z2UI5 è presente (WAPA Z2UI5, package $ABAP2UI5_03_02); il ramo (main/cloud) non è determinato.",
+      "why": "Alternativa per un report classico piccolo e interno; stato: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. Nessun supporto SAP. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "abapGit issue #7479 (16/12/2025)",
+      "releaseState": "",
+      "successor": "",
+      "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+      "why": "abapGit non è disponibile su S4H (servizio ICF non attivo): installare o aggiornare abap2UI5 e portare il codice in un package nuovo passa da CTS e dal Basis.",
+      "date": "2026-12-12"
+    },
+    {
+      "type": "GUIDE",
+      "ref": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152",
+      "releaseState": "",
+      "successor": "",
+      "says": "Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D.",
+      "why": "È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto.",
+      "date": "2026-12-12"
+    }
   ],
-  "discarded": [
-   {
-    "option": "Ritorno allo standard (STANDARD_FIRST)",
-    "why": "«Manage Dunning» e «Dunning Proposal» non trovate dal ricercatore: nessun back to standard; dove registrare il sollecito nel modello standard non è verificato."
-   },
-   {
-    "option": "Key User on-stack",
-    "why": "Non applicabile a ZNOVA_FI_DUNNING_NOTES: è un report/logica dati, non un'estensione di campo, UI o form di un'app standard; nessun punto di estensione Key User letto."
-   },
-   {
-    "option": "Ibrido",
-    "why": "Nessuna divisione fra parte transazionale on-stack e parte side-by-side in ZNOVA_FI_DUNNING_NOTES."
-   },
-   {
-    "option": "Side-by-side su SAP BTP",
-    "why": "Seconda scelta in classifica (punteggi bassi, quasi tutti ipotesi): Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Per ZNOVA_FI_DUNNING_NOTES richiederebbe servizi rilasciati e una destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo autonomo) letto."
-   },
-   {
-    "option": "Wrapper",
-    "why": "Non valutabile: nessun successore di scrittura verificato per BKPF-XBLNR (i successori CDS sono di lettura)."
-   },
-   {
-    "option": "Livello B (B_KEEP_PRIVATE)",
-    "why": "Non disponibile: l'UPDATE diretto non è ammesso a nessun livello e nessuna API classica di scrittura è stata letta."
-   },
-   {
-    "option": "Ritiro (ANY_TO_REMOVED)",
-    "why": "Nessun segnale di non uso letto (una sola revisione per oggetto, SCMON/SUSG non letti, l'assenza di chiamanti statici è normale per report lanciati a mano o da job); candidato alla verifica nel decommissioning solo con uso nullo provato. Nessun punteggio."
-   }
-  ],
-  "decision": "Caso singolo: manca un'API di scrittura verificata per XBLNR; dipende anche da D-WRITE-API, D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET.",
-  "gaps": [
-   {
-    "what": "Successore di scrittura per BKPF-XBLNR: non letto (le viste CDS sono di sola lettura)",
-    "handling": "Leggere la BDEF di I_JournalEntryTP in ADT (campi e azioni modificabili) o individuare un'altra API."
-   },
-   {
-    "what": "MADAT (data sollecito di BSID): nessun elemento in I_OPERATIONALACCTGDOCITEM",
-    "handling": "Cercare un'altra vista rilasciata o la configurazione del dunning."
-   },
-   {
-    "what": "Dove registrare il sollecito nel modello standard (dunning SAP)",
-    "handling": "Non verificato: chiedere all'ufficio incassi."
-   }
-  ],
-  "verified": [
-   "Sorgente letto per intero (36 + 12 righe)",
-   "ATC: 2 finding Clean Core (C r.20, D r.30)",
-   "Controllo di sintassi: nessun errore (warning SELECT 533 a r.20)"
-  ],
-  "notVerified": [
-   {
-    "what": "Copertura di XBLNR nella BDEF di I_JournalEntryTP",
-    "how": "SAPRead della BDEF in ADT"
-   },
-   {
-    "what": "Elemento corrispondente a MADAT",
-    "how": "Lettura di altre DDLS FI/AR"
-   }
+  "singleReason": "Il programma non sa portarla avanti nemmeno dopo le decisioni comuni: manca un'API di scrittura verificata per XBLNR su documenti contabilizzati e il sorgente scrive con UPDATE diretto (ATC D); serve la lettura della BDEF di I_JournalEntryTP (campi e azioni modificabili) o un'altra API di scrittura.",
+  "unverified": [
+    "Successore di scrittura per BKPF-XBLNR non letto; I_JournalEntryTP released A ma campi modificabili ignoti.",
+    "Livello D vs controllo di sintassi: nessun errore, il D deriva solo dall'ATC (UPDATE r.30).",
+    "Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.",
+    "Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).",
+    "Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.",
+    "Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).",
+    "Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.",
+    "Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
   ],
   "sources": [
-   {
-    "kind": "CR",
-    "title": "Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H",
-    "ref": "Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H",
-    "date": "2026-12-12"
-   },
-   {
-    "kind": "SIMPLIFICATION_ITEM",
-    "title": "BSID/BSAD/BSIK/BSAK/BSIS come viste di compatibilità su BKPF/BSEG (ACDOCA); ID del Simplification Item 2025 non verifica",
-    "ref": "https://help.sap.com/docs/SUPPORT_CONTENT/abaphowto/3353523831.html ; https://community.sap.com/t5/technology-q-a/how-to-update-bsik-table-in-s-4-hana/qaq-p/12738026 ; https://community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/new-data-architecture-in-sap-fi-on-s-4hana-cloud-what-every-functional/ba-p/14129021",
-    "date": "2026-12-12"
-   },
-   {
-    "kind": "API_HUB",
-    "title": "I_OPERATIONALACCTGDOCITEM e I_JOURNALENTRYITEM (DDLS), stato di rilascio sul sistema S4H",
-    "ref": "I_OPERATIONALACCTGDOCITEM e I_JOURNALENTRYITEM (DDLS), stato di rilascio sul sistema S4H",
-    "date": "2026-12-12"
-   },
-   {
-    "kind": "API_HUB",
-    "title": "BDEF I_JOURNALENTRYTP (AC-INT), dataset Cloudification Repository, sesta tornata",
-    "ref": "BDEF I_JOURNALENTRYTP (AC-INT), dataset Cloudification Repository, sesta tornata",
-    "date": "2026-12-12"
-   },
-   {
-    "kind": "GUIDE",
-    "title": "DSAG ABAP Guide, Clean Core solution approach",
-    "ref": "https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/",
-    "date": "2026-12-12"
-   },
-   {
-    "kind": "GUIDE",
-    "title": "abap2UI5 (github.com/abap2UI5/abap2UI5) e stato sul sistema S4H",
-    "ref": "https://github.com/abap2UI5/abap2UI5",
-    "date": "2026-12-12"
-   },
-   {
-    "kind": "GUIDE",
-    "title": "abapGit issue #7479 (16/12/2025)",
-    "ref": "https://github.com/abapGit/abapGit/issues/7479",
-    "date": "2026-12-12"
-   },
-   {
-    "kind": "GUIDE",
-    "title": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3",
-    "ref": "https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
-    "date": "2026-12-12"
-   }
+    "SOURCE",
+    "ATC",
+    "CR",
+    "RELATIONS",
+    "RESEARCH",
+    "ESTIMATE"
   ],
-  "sections": [
-   {
-    "title": "Analisi funzionale",
-    "text": "Report del 2011 (ufficio incassi): legge da BSID le partite sollecitate alla data indicata (campo MADAT = p_laufd, società p_bukrs) e, con la spunta p_upd, scrive il riferimento «DUN<data>» nel campo XBLNR del documento contabile con un UPDATE diretto su BKPF. Senza la spunta mostra solo la lista (documento, esercizio, riferimento).\n\n**Chi la usa e quando**: Ufficio incassi (collections team, 2011), secondo il commento del sorgente; frequenza, utenti e owner non letti. Utenti, frequenza e owner di business non letti (nessun dato d'uso).\n\n**Impatti**: Alto: scrive un campo di un documento contabile già contabilizzato fuori dai controlli SAP; un'API di scrittura che non consenta di cambiare XBLNR su un documento contabilizzato cambierebbe il processo di sollecito. Chi legge «DUN…» in altri report o interfacce non è noto."
-   },
-   {
-    "title": "Codice e where-used",
-    "text": "**Struttura**: report ZNOVA_FI_DUNNING_NOTES con include ZNOVA_FI_DUNNING_NOTES_TOP (tipo ty_dunned: bukrs, belnr, gjahr, madat; gt_dunned, gs_dunned, gv_xblnr TYPE xblnr1).\n\n**Logica** (r.9-37): parametri p_bukrs (default 1000), p_laufd (default sy-datum), p_upd (spunta, default vuoto); read_dunned_items: SELECT bukrs belnr gjahr madat FROM bsid ... WHERE bukrs = p_bukrs AND madat = p_laufd (r.20-23); mark_documents: per ogni riga gv_xblnr = «DUN» + madat (r.28) e, se p_upd = X, UPDATE bkpf SET xblnr = gv_xblnr WHERE bukrs, belnr, gjahr (r.30-33); WRITE di belnr, gjahr, xblnr (r.35).\n\n**Tabelle**: legge BSID; **scrive BKPF (UPDATE diretto, r.30)**. Nessuna AUTHORITY-CHECK nel sorgente letto. Controllo di sintassi: nessun errore, un warning SELECT(533) «Use the associated entity BSID_VIEW» a r.20.\n\n**Oggetti SAP usati**:\n\n| Oggetto | Uso | Stato di rilascio letto | Successore | Fonte |\n|---|---|---|---|---|\n| TABL BSID | SELECT bukrs belnr gjahr madat WHERE bukrs, madat (r.20-23) | nessun contratto restituito (vista, C3=NOT_RELEASED) | I_OPERATIONALACCTGDOCITEM (da fonti del ricercatore); MADAT: nessun elemento | API_STATE sul sistema S4H e ricerca, 12/12/2026 |\n| TABL BKPF | UPDATE bkpf SET xblnr WHERE bukrs, belnr, gjahr (r.30-33) | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED | I_JOURNALENTRY (sola lettura); I_JOURNALENTRYTP released A, modifica di XBLNR non verificata | API_STATE sul sistema S4H e dataset (quarta e sesta tornata), 12/12/2026 |\n\n**Chiamanti (where-used statico, SAPNavigate, 12/12/2026)**: PROG ZNOVA_FI_DUNNING_NOTES: nessun chiamante statico; PROG ZNOVA_FI_DUNNING_NOTES_TOP è incluso solo dal report padre. Lanciato a mano o da job (non visibile).\n\n**Righe lette**: znova_fi_dunning_notes.prog.abap (36 righe) e znova_fi_dunning_notes_top.prog.abap (12 righe), per intero; syntax-ZNOVA_FI_DUNNING_NOTES.txt."
-   },
-   {
-    "title": "Cosa dice SAP",
-    "text": "- **CR** — Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H. Release: dataset SAP/abap-atc-cr-cv-s4hc (on_premise, release non dichiarata); API_STATE sul sistema (SAP_BASIS 816). Dice: BKPF: notToBeReleased, livello C, successore I_JOURNALENTRY. API_STATE: C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_JOURNALENTRY; C3=NOT_RELEASED. Perché conta: Dà il successore rilasciato per ogni accesso a BKPF dell'unità; la corrispondenza fra release del dataset e S4CORE 109 non è verificata. (letto il 12/12/2026)\n- **SIMPLIFICATION_ITEM** — BSID/BSAD/BSIK/BSAK/BSIS come viste di compatibilità su BKPF/BSEG (ACDOCA); ID del Simplification Item 2025 non verificato (https://help.sap.com/docs/SUPPORT_CONTENT/abaphowto/3353523831.html ; https://community.sap.com/t5/technology-q-a/how-to-update-bsik-table-in-s-4-hana/qaq-p/12738026 ; https://community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/new-data-architecture-in-sap-fi-on-s-4hana-cloud-what-every-functional/ba-p/14129021). Release: S/4HANA (2025 non verificata; la pagina community su Cloud Public non è una fonte on-premise). Dice: Le tabelle BSID, BSAD, BSIK, BSAK, BSIS sono indici secondari / viste di compatibilità di BKPF/BSEG; il dato è in ACDOCA. Su S4H sono viste (C3=NOT_RELEASED, nessun contratto, nessun successore da API_STATE); non sono nel Cloudification Repository letto. Perché conta: Spiega perché l'ATC dà «Usage of internal API» (C) e perché il successore va cercato fra le viste CDS operative. Il PDF SIMPL_OP2025 non è stato letto: ID e nota 2025 «non verificato». (letto il 12/12/2026)\n- **API_HUB** — I_OPERATIONALACCTGDOCITEM e I_JOURNALENTRYITEM (DDLS), stato di rilascio sul sistema S4H. Release: S4CORE 109 (sistema S4H). Dice: I_OPERATIONALACCTGDOCITEM: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. I_JOURNALENTRYITEM: C0=RELEASED; C1=RELEASED; C2=NOT_RELEASED. La prima ha DueCalculationBaseDate, CashDiscount1Days, ClearingDate, ClearingAccountingDocument; la seconda non ha DueCalculationBaseDate e CashDiscount1Days (NetDueDate presente). Perché conta: Successore rilasciato per BSEG e per le viste logiche BSID, BSAD, BSIK, BSAK, BSIS. La semantica aperta/compensata su ClearingAccountingDocument è un'ipotesi (campo presente, semantica da confermare). (letto il 12/12/2026)\n- **API_HUB** — BDEF I_JOURNALENTRYTP (AC-INT), dataset Cloudification Repository, sesta tornata. Release: S4CORE (dataset on_premise, release non dichiarata); API_STATE non letto sul sistema. Dice: I_JOURNALENTRYTP è released A (AC-INT). Campi modificabili e azioni non letti: il tool non espone le BDEF. Perché conta: È il successore di scrittura candidato per la registrazione e per la modifica di XBLNR; senza la lettura della BDEF in ADT la copertura è un'ipotesi. (letto il 12/12/2026)\n- **GUIDE** — DSAG ABAP Guide, Clean Core solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/). Release: guida (nessuna release); nota 3578329 citata dalla guida, testo non letto. Dice: «Level B ... classic technologies such as IDOC or the ALV Grid ... note 3578329»; «reports are no longer part of ABAP Cloud ... successors: Fiori App (RAP), Application Job». Perché conta: Per un report classico il livello A richiede un'interfaccia nuova (Fiori app con RAP, o abap2UI5); la stessa guida fonda il livello B ammesso on-premise per le API classiche. (letto il 12/12/2026)\n- **GUIDE** — abap2UI5 (github.com/abap2UI5/abap2UI5) e stato sul sistema S4H (https://github.com/abap2UI5/abap2UI5). Release: progetto community (MIT), CI su Standard ABAP e ABAP Cloud; ramo main candidato per S/4HANA 2025. Dice: «Build UI5 Apps Purely in ABAP - no JavaScript, OData, or RAP needed». Sul sistema S4H il frontend Z2UI5 è presente (WAPA Z2UI5, package $ABAP2UI5_03_02); il ramo (main/cloud) non è determinato. Perché conta: Alternativa per un report classico piccolo e interno; stato: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. Nessun supporto SAP. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. (letto il 12/12/2026)\n- **GUIDE** — abapGit issue #7479 (16/12/2025) (https://github.com/abapGit/abapGit/issues/7479). Release: da SAP_BASIS 816. Dice: Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit. Perché conta: abapGit non è disponibile su S4H (servizio ICF non attivo): installare o aggiornare abap2UI5 e portare il codice in un package nuovo passa da CTS e dal Basis. (letto il 12/12/2026)\n- **GUIDE** — Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152 (https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130). Release: S/4HANA 2023+ on-premise (release esatta del sistema non mappata). Dice: Il check «Usage of APIs» usa objectClassifications_SAP.json; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D. Perché conta: È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto. (letto il 12/12/2026)"
-   },
-   {
-    "title": "Rilievi ATC",
-    "text": "Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core), esecuzione del 12/12/2026 con variantSource=requested, complete=true, nessun troncamento. Output originale: docs/program/research/atc-ZNOVA_FI.json. 4 finding di altri check non Clean Core non conteggiati. ZNOVA_FI_DUNNING_NOTES_TOP: 0 finding propri (include coperto dall'ATC del padre).\n\n| Oggetto | Check | Messaggio | Prio | Riga | Quick fix | Soluzione progettata |\n|---|---|---|---|---|---|---|\n| PROG ZNOVA_FI_DUNNING_NOTES | Usage of APIs | Usage of internal API | 2 | 20 | no | FROM bsid → I_OPERATIONALACCTGDOCITEM; MADAT: gap. |\n| PROG ZNOVA_FI_DUNNING_NOTES | Usage of APIs | Updating DDIC database tables or DDIC table views is not allowed | 1 | 30 | no | UPDATE bkpf SET xblnr: da sostituire con un'API di scrittura rilasciata (EML su I_JournalEntryTP, se la BDEF lo consente) o con la funzione standard di dunning. |"
-   },
-   {
-    "title": "Ragionamento",
-    "text": "**Fatti**: UPDATE diretto su BKPF-XBLNR (ATC prio 1, D); lettura di BSID (C). Il controllo di sintassi non dà errori. Le viste CDS trovate per BKPF sono di sola lettura; I_JournalEntryTP è released A (AC-INT, sesta tornata) ma campi modificabili e azioni non sono letti: che consenta di cambiare XBLNR di un documento già contabilizzato è un'ipotesi non verificata. MADAT non ha elemento in I_OPERATIONALACCTGDOCITEM.\n\n**Strada**: nessuna riga della DECISION_MATRIX ha evidenze complete → ANY_TO_RESEARCH con destinazione provvisoria A (to_confirm), stessa trattazione di ZNOVA_SD_EXIT e ZNOVA_SD_OUTPUT_MONITOR. Rettifica rispetto a un'assunzione precedente: «successore rilasciato verificato sul sistema» era falsa per questa unità (il dataset dà solo successori di lettura). **Livello**: D oggi, A provvisorio; B non è disponibile (UPDATE diretto non ammesso a nessun livello e nessuna API classica di scrittura letta). **Caso singolo**: il programma non sa portarla avanti nemmeno dopo le decisioni comuni finché manca un'API di scrittura verificata per XBLNR.\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\n| Campo di oggi | Successore | Nota |\n|---|---|---|\n| BSID-BUKRS | I_OPERATIONALACCTGDOCITEM.CompanyCode | verificato |\n| BSID-BELNR | I_OPERATIONALACCTGDOCITEM.AccountingDocument | verificato |\n| BSID-GJAHR | I_OPERATIONALACCTGDOCITEM.FiscalYear | verificato |\n| BSID-MADAT (data sollecito) | nessun elemento trovato | gap |\n| BKPF-XBLNR (UPDATE) | I_JOURNALENTRY.DocumentReferenceID (sola lettura); scrittura via I_JOURNALENTRYTP | lettura verificata; scrittura: BDEF non letta, ipotesi |\n| BKPF-BUKRS, BELNR, GJAHR (WHERE dell'UPDATE) | I_JOURNALENTRY.CompanyCode, AccountingDocument, FiscalYear | verificato (chiave) |\n\n**Tecnica**: Strada ANY_TO_RESEARCH: nessuna riga della matrice con evidenze complete; destinazione provvisoria A (EML su I_JournalEntryTP) da confermare dopo la lettura della BDEF · Lettura: I_OPERATIONALACCTGDOCITEM; MADAT senza elemento: da trovare (altra vista o configurazione del sollecito) · Dove registrare il sollecito nel modello standard (dunning SAP): non verificato"
-   },
-   {
-    "title": "Opzioni",
-    "text": "Punteggi da 1 a 5 (5 = il migliore) sui sette criteri del metodo, senza pesi; ogni punteggio ha la fonte o il fatto, altrimenti «ipotesi». Il totale lo calcola WOLF.\n\n### On-stack livello A (provvisorio): EML su I_JournalEntryTP + letture rilasciate + UI nuova (livello A)\n\nDestinazione provvisoria da confermare: UPDATE → MODIFY ENTITIES su I_JournalEntryTP (se la BDEF consente XBLNR), lettura da I_OPERATIONALACCTGDOCITEM, UI secondo D-CLASSIC-REPORT-UI. Report con lista WRITE e schermata di selezione: per il livello A serve un'interfaccia nuova (decisione D-CLASSIC-REPORT-UI, aperta). abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati).\n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 5 | Cosa dice SAP: I_JOURNALENTRYTP released A (AC-INT); livello A solo se la BDEF copre XBLNR (ipotesi non verificata). |\n| impegno | 1 | Stima qualitativa dell'analisi (ipotesi): impegno alto; BDEF da leggere, scrittura da riprogettare, MADAT da risolvere, UI da rifare. |\n| rischio | 1 | Stima qualitativa dell'analisi (ipotesi): rischio alto; scrive un documento contabile e non c'è un successore di scrittura verificato. |\n| impatto sul business | 2 | Ipotesi: il processo di sollecito potrebbe cambiare se XBLNR non è modificabile su documenti contabilizzati. |\n| dipendenze e prerequisiti | 1 | Fatto: dipende da D-WRITE-API, D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET (tutte aperte) e dalla lettura della BDEF. |\n| sostenibilità negli upgrade | 4 | Cosa dice SAP: BO rilasciato; l'UI (abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati) è la parte meno stabile. |\n| costo | 1 | Ipotesi: segue l'impegno alto. |\n\n### Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma) (livello A)\n\nRicostruire la registrazione del sollecito fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti). Scrivere un documento S/4 da BTP non è stato letto in nessuna fonte.\n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 4 | Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi. |\n| impegno | 1 | Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire. |\n| rischio | 2 | Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire. |\n| impatto sul business | 2 | Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). |\n| dipendenze e prerequisiti | 1 | Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto. |\n| sostenibilità negli upgrade | 4 | Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP. |\n| costo | 1 | Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura. |\n\n### Ritorno allo standard (STANDARD_FIRST)\n\nNessuna funzione standard identificata: «Manage Dunning» e «Dunning Proposal» non trovate dal ricercatore (settima tornata). Nessun punteggio.\n\n### Livello B\n\nNon disponibile: l'UPDATE diretto non è ammesso a nessun livello e nessuna API classica di scrittura è stata letta.\n\n### Ritiro (ANY_TO_REMOVED)\n\nCandidato alla verifica nel programma di decommissioning solo se l'uso risulta nullo; oggi nessun segnale di non uso letto (una sola revisione per oggetto non è un segnale; SCMON/SUSG non letti; l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico). Nessun punteggio."
-   },
-   {
-    "title": "Alternative scartate",
-    "text": "- **Ritorno allo standard (STANDARD_FIRST)**: «Manage Dunning» e «Dunning Proposal» non trovate dal ricercatore: nessun back to standard; dove registrare il sollecito nel modello standard non è verificato.\n- **Key User on-stack**: Non applicabile a ZNOVA_FI_DUNNING_NOTES: è un report/logica dati, non un'estensione di campo, UI o form di un'app standard; nessun punto di estensione Key User letto.\n- **Ibrido**: Nessuna divisione fra parte transazionale on-stack e parte side-by-side in ZNOVA_FI_DUNNING_NOTES.\n- **Side-by-side su SAP BTP**: Seconda scelta in classifica (punteggi bassi, quasi tutti ipotesi): Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Per ZNOVA_FI_DUNNING_NOTES richiederebbe servizi rilasciati e una destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo autonomo) letto.\n- **Wrapper**: Non valutabile: nessun successore di scrittura verificato per BKPF-XBLNR (i successori CDS sono di lettura).\n- **Livello B (B_KEEP_PRIVATE)**: Non disponibile: l'UPDATE diretto non è ammesso a nessun livello e nessuna API classica di scrittura è stata letta.\n- **Ritiro (ANY_TO_REMOVED)**: Nessun segnale di non uso letto (una sola revisione per oggetto, SCMON/SUSG non letti, l'assenza di chiamanti statici è normale per report lanciati a mano o da job); candidato alla verifica nel decommissioning solo con uso nullo provato. Nessun punteggio."
-   },
-   {
-    "title": "Decisione comune",
-    "text": "È un **caso singolo**: il programma non sa portarla avanti nemmeno dopo le decisioni comuni **D-WRITE-API**, **D-CLASSIC-REPORT-UI** e **D-ABAP-CLOUD-TARGET** (tutte aperte), perché manca un'API di scrittura verificata per XBLNR su documenti contabilizzati e il sorgente scrive con UPDATE diretto (ATC D). Serve la lettura della BDEF di I_JournalEntryTP (campi e azioni modificabili) o un'altra API di scrittura."
-   },
-   {
-    "title": "Dubbi",
-    "text": "- Successore di scrittura per BKPF-XBLNR non letto; I_JournalEntryTP released A ma campi modificabili ignoti.\n- MADAT senza elemento.\n- Livello D vs controllo di sintassi: nessun errore, il D deriva solo dall'ATC (UPDATE r.30).\n- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (usage.md del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.\n- Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).\n- Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.\n- Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).\n- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver del pilota ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.\n- Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
-   }
-  ]
- },
- "singleReason": "Il programma non sa portarla avanti nemmeno dopo le decisioni comuni: manca un'API di scrittura verificata per XBLNR su documenti contabilizzati e il sorgente scrive con UPDATE diretto (ATC D); serve la lettura della BDEF di I_JournalEntryTP (campi e azioni modificabili) o un'altra API di scrittura."
+  "solution": {
+    "code": {
+      "text": "**Struttura**: report ZNOVA_FI_DUNNING_NOTES con include ZNOVA_FI_DUNNING_NOTES_TOP (tipo ty_dunned: bukrs, belnr, gjahr, madat; gt_dunned, gs_dunned, gv_xblnr TYPE xblnr1).\n\n**Logica** (r.9-37): parametri p_bukrs (default 1000), p_laufd (default sy-datum), p_upd (spunta, default vuoto); read_dunned_items: SELECT bukrs belnr gjahr madat FROM bsid ... WHERE bukrs = p_bukrs AND madat = p_laufd (r.20-23); mark_documents: per ogni riga gv_xblnr = «DUN» + madat (r.28) e, se p_upd = X, UPDATE bkpf SET xblnr = gv_xblnr WHERE bukrs, belnr, gjahr (r.30-33); WRITE di belnr, gjahr, xblnr (r.35).\n\n**Tabelle**: legge BSID; **scrive BKPF (UPDATE diretto, r.30)**. Nessuna AUTHORITY-CHECK nel sorgente letto. Controllo di sintassi: nessun errore, un warning SELECT(533) «Use the associated entity BSID_VIEW» a r.20.",
+      "lines": 48,
+      "callers": []
+    },
+    "uses": [
+      {
+        "object": "TABL BSID",
+        "kind": "TABL",
+        "how": "SELECT bukrs belnr gjahr madat WHERE bukrs, madat (r.20-23)",
+        "releaseState": "nessun contratto restituito (vista, C3=NOT_RELEASED)",
+        "successor": "I_OPERATIONALACCTGDOCITEM (da fonti del ricercatore); MADAT → LastDunningDate (DDLS letta, r.487)",
+        "source": "API_STATE sul sistema S4H e ricerca, 12/12/2026",
+        "note": ""
+      },
+      {
+        "object": "TABL BKPF",
+        "kind": "TABL",
+        "how": "UPDATE bkpf SET xblnr WHERE bukrs, belnr, gjahr (r.30-33)",
+        "releaseState": "C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED",
+        "successor": "I_JOURNALENTRY (sola lettura); I_JOURNALENTRYTP released A, modifica di XBLNR non verificata",
+        "source": "API_STATE sul sistema S4H e dataset (quarta e sesta tornata), 12/12/2026",
+        "note": ""
+      }
+    ],
+    "replacements": [
+      {
+        "from": "TABL BSID (lettura)",
+        "to": "I_OPERATIONALACCTGDOCITEM",
+        "toKind": "vista CDS rilasciata",
+        "releaseState": "C1 RELEASED",
+        "source": "API_STATE sul sistema, 12/12/2026",
+        "note": "MADAT (data sollecito) → LastDunningDate (DDLS letta, r.487); il gap resta la scrittura di BKPF-XBLNR"
+      },
+      {
+        "from": "UPDATE bkpf SET xblnr",
+        "to": "MODIFY ENTITIES OF I_JOURNALENTRYTP ... UPDATE FIELDS ( DocumentReferenceID )",
+        "toKind": "RAP BO + EML",
+        "releaseState": "released A (AC-INT) nel dataset; campi modificabili non letti",
+        "source": "Cloudification Repository, sesta tornata, 12/12/2026",
+        "note": "ipotesi non verificata: che il BO consenta di cambiare XBLNR su un documento già contabilizzato; destinazione provvisoria"
+      }
+    ],
+    "technique": [
+      "Strada di ricerca: nessuna riga della matrice con evidenze complete; destinazione provvisoria A (EML su I_JournalEntryTP) da confermare dopo la lettura della BDEF",
+      "Lettura: I_OPERATIONALACCTGDOCITEM, con MADAT → LastDunningDate (DDLS letta, r.487)",
+      "Dove registrare il sollecito nel modello standard (dunning SAP): non verificato"
+    ],
+    "fieldMap": [
+      {
+        "from": "BSID-BUKRS",
+        "to": "I_OPERATIONALACCTGDOCITEM.CompanyCode",
+        "note": "verificato"
+      },
+      {
+        "from": "BSID-BELNR",
+        "to": "I_OPERATIONALACCTGDOCITEM.AccountingDocument",
+        "note": "verificato"
+      },
+      {
+        "from": "BSID-GJAHR",
+        "to": "I_OPERATIONALACCTGDOCITEM.FiscalYear",
+        "note": "verificato"
+      },
+      {
+        "from": "BSID-MADAT (data sollecito)",
+        "to": "I_OPERATIONALACCTGDOCITEM.LastDunningDate",
+        "note": "verificato (madat as LastDunningDate, DDLS r.487)"
+      },
+      {
+        "from": "BKPF-XBLNR (UPDATE)",
+        "to": "I_JOURNALENTRY.DocumentReferenceID (sola lettura); scrittura via I_JOURNALENTRYTP",
+        "note": "lettura verificata; scrittura: BDEF non letta, ipotesi"
+      },
+      {
+        "from": "BKPF-BUKRS, BELNR, GJAHR (WHERE dell'UPDATE)",
+        "to": "I_JOURNALENTRY.CompanyCode, AccountingDocument, FiscalYear",
+        "note": "verificato (chiave)"
+      }
+    ],
+    "atc": [
+      {
+        "check": "Usage of APIs",
+        "message": "Usage of internal API",
+        "priority": 2,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "Lettura da I_OPERATIONALACCTGDOCITEM; MADAT → LastDunningDate."
+      },
+      {
+        "check": "Usage of APIs",
+        "message": "Updating DDIC database tables or DDIC table views is not allowed",
+        "priority": 1,
+        "count": 1,
+        "quickFix": "no",
+        "solution": "Nessun quick fix: UPDATE diretto non ammesso a nessun livello; successore di scrittura da verificare (I_JournalEntryTP o altra API)."
+      }
+    ],
+    "objectFindings": [
+      {
+        "object": "PROG ZNOVA_FI_DUNNING_NOTES",
+        "check": "Usage of APIs",
+        "message": "Usage of internal API",
+        "priority": 2,
+        "line": "20",
+        "quickFix": "no",
+        "solution": "FROM bsid → I_OPERATIONALACCTGDOCITEM; MADAT → LastDunningDate."
+      },
+      {
+        "object": "PROG ZNOVA_FI_DUNNING_NOTES",
+        "check": "Usage of APIs",
+        "message": "Updating DDIC database tables or DDIC table views is not allowed",
+        "priority": 1,
+        "line": "30",
+        "quickFix": "no",
+        "solution": "UPDATE bkpf SET xblnr: da sostituire con un'API di scrittura rilasciata (EML su I_JournalEntryTP, se la BDEF lo consente) o con la funzione standard di dunning."
+      }
+    ],
+    "sap": [
+      {
+        "type": "CR",
+        "ref": "Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H",
+        "releaseState": "NOT_TO_BE_RELEASED",
+        "successor": "I_JOURNALENTRY",
+        "says": "BKPF: notToBeReleased, livello C, successore I_JOURNALENTRY. API_STATE: C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_JOURNALENTRY; C3=NOT_RELEASED.",
+        "why": "Dà il successore rilasciato per ogni accesso a BKPF dell'unità; la corrispondenza fra release del dataset e S4CORE 109 non è verificata.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "SIMPLIFICATION_ITEM",
+        "ref": "BSID/BSAD/BSIK/BSAK/BSIS come viste di compatibilità su BKPF/BSEG (ACDOCA); ID del Simplification Item 2025 non verificato",
+        "releaseState": "NOT_RELEASED",
+        "successor": "",
+        "says": "Le tabelle BSID, BSAD, BSIK, BSAK, BSIS sono indici secondari / viste di compatibilità di BKPF/BSEG; il dato è in ACDOCA. Su S4H sono viste (C3=NOT_RELEASED, nessun contratto, nessun successore da API_STATE); non sono nel Cloudification Repository letto.",
+        "why": "Spiega perché l'ATC dà «Usage of internal API» (C) e perché il successore va cercato fra le viste CDS operative. Il PDF SIMPL_OP2025 non è stato letto: ID e nota 2025 «non verificato».",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "I_OPERATIONALACCTGDOCITEM e I_JOURNALENTRYITEM (DDLS), stato di rilascio sul sistema S4H",
+        "releaseState": "RELEASED",
+        "successor": "",
+        "says": "I_OPERATIONALACCTGDOCITEM: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. I_JOURNALENTRYITEM: C0=RELEASED; C1=RELEASED; C2=NOT_RELEASED. La prima ha DueCalculationBaseDate, CashDiscount1Days, ClearingDate, ClearingAccountingDocument; la seconda non ha DueCalculationBaseDate e CashDiscount1Days (NetDueDate presente).",
+        "why": "Successore rilasciato per BSEG e per le viste logiche BSID, BSAD, BSIK, BSAK, BSIS. La semantica aperta/compensata su ClearingAccountingDocument è un'ipotesi (campo presente, semantica da confermare).",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "API_HUB",
+        "ref": "BDEF I_JOURNALENTRYTP (AC-INT), dataset Cloudification Repository, sesta tornata",
+        "releaseState": "RELEASED",
+        "successor": "",
+        "says": "I_JOURNALENTRYTP è released A (AC-INT). Campi modificabili e azioni non letti: il tool non espone le BDEF.",
+        "why": "È il successore di scrittura candidato per la registrazione e per la modifica di XBLNR; senza la lettura della BDEF in ADT la copertura è un'ipotesi.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "DSAG ABAP Guide, Clean Core solution approach",
+        "releaseState": "",
+        "successor": "",
+        "says": "«Level B ... classic technologies such as IDOC or the ALV Grid ... note 3578329»; «reports are no longer part of ABAP Cloud ... successors: Fiori App (RAP), Application Job».",
+        "why": "Per un report classico il livello A richiede un'interfaccia nuova (Fiori app con RAP, o abap2UI5); la stessa guida fonda il livello B ammesso on-premise per le API classiche.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abap2UI5 (github.com/abap2UI5/abap2UI5) e stato sul sistema S4H",
+        "releaseState": "",
+        "successor": "",
+        "says": "«Build UI5 Apps Purely in ABAP - no JavaScript, OData, or RAP needed». Sul sistema S4H il frontend Z2UI5 è presente (WAPA Z2UI5, package $ABAP2UI5_03_02); il ramo (main/cloud) non è determinato.",
+        "why": "Alternativa per un report classico piccolo e interno; stato: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. Nessun supporto SAP. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "abapGit issue #7479 (16/12/2025)",
+        "releaseState": "",
+        "successor": "",
+        "says": "Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit.",
+        "why": "abapGit non è disponibile su S4H (servizio ICF non attivo): installare o aggiornare abap2UI5 e portare il codice in un package nuovo passa da CTS e dal Basis.",
+        "date": "2026-12-12"
+      },
+      {
+        "type": "GUIDE",
+        "ref": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152",
+        "releaseState": "",
+        "successor": "",
+        "says": "Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D.",
+        "why": "È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto.",
+        "date": "2026-12-12"
+      }
+    ],
+    "options": [
+      {
+        "option": "On-stack livello A (provvisorio): EML su I_JournalEntryTP + letture rilasciate + UI nuova",
+        "kind": "ON_STACK",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 5,
+            "source": "Cosa dice SAP: I_JOURNALENTRYTP released A (AC-INT); livello A solo se la BDEF copre XBLNR (ipotesi non verificata)."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Stima qualitativa dell'analisi (ipotesi): impegno alto; BDEF da leggere, scrittura da riprogettare, UI da rifare."
+          },
+          "RISK": {
+            "score": 1,
+            "source": "Stima qualitativa dell'analisi (ipotesi): rischio alto; scrive un documento contabile e non c'è un successore di scrittura verificato."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Ipotesi: il processo di sollecito potrebbe cambiare se XBLNR non è modificabile su documenti contabilizzati."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Fatto: dipende da D-WRITE-API, D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET (tutte aperte) e dalla lettura della BDEF."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Cosa dice SAP: BO rilasciato; l'UI (abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati) è la parte meno stabile."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: segue l'impegno alto."
+          }
+        },
+        "why": "Destinazione provvisoria da confermare: UPDATE → MODIFY ENTITIES su I_JournalEntryTP (se la BDEF consente XBLNR), lettura da I_OPERATIONALACCTGDOCITEM, UI secondo D-CLASSIC-REPORT-UI. Report con lista WRITE e schermata di selezione: per il livello A serve un'interfaccia nuova (decisione D-CLASSIC-REPORT-UI, aperta). abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati)."
+      },
+      {
+        "option": "Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma)",
+        "kind": "SIDE_BY_SIDE",
+        "level": "A",
+        "scores": {
+          "CLEAN_CORE": {
+            "score": 4,
+            "source": "Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi."
+          },
+          "EFFORT": {
+            "score": 1,
+            "source": "Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire."
+          },
+          "RISK": {
+            "score": 2,
+            "source": "Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire."
+          },
+          "BUSINESS": {
+            "score": 2,
+            "source": "Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack)."
+          },
+          "DEPENDENCIES": {
+            "score": 1,
+            "source": "Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto."
+          },
+          "SUSTAINABILITY": {
+            "score": 4,
+            "source": "Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP."
+          },
+          "COST": {
+            "score": 1,
+            "source": "Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura."
+          }
+        },
+        "why": "Ricostruire la registrazione del sollecito fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti). Scrivere un documento S/4 da BTP non è stato letto in nessuna fonte."
+      }
+    ],
+    "discarded": [
+      {
+        "option": "Ritorno allo standard",
+        "why": "Per ZNOVA_FI_DUNNING_NOTES (lettura di BSID, scrittura di BKPF-XBLNR): Per ZNOVA_FI_DUNNING_NOTES (lettura di BSID, scrittura di BKPF-XBLNR): «Manage Dunning» e «Dunning Proposal» non trovate dal ricercatore: nessun back to standard; dove registrare il sollecito nel modello standard non è verificato."
+      },
+      {
+        "option": "Key User on-stack",
+        "why": "Non applicabile a ZNOVA_FI_DUNNING_NOTES: è un report/logica dati, non un'estensione di campo, UI o form di un'app standard; nessun punto di estensione Key User letto."
+      },
+      {
+        "option": "Ibrido",
+        "why": "Nessuna divisione fra parte transazionale on-stack e parte side-by-side in ZNOVA_FI_DUNNING_NOTES."
+      },
+      {
+        "option": "Side-by-side su SAP BTP",
+        "why": "Seconda scelta in classifica (punteggi bassi, quasi tutti ipotesi): Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Per ZNOVA_FI_DUNNING_NOTES richiederebbe servizi rilasciati e una destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo autonomo) letto."
+      },
+      {
+        "option": "Wrapper",
+        "why": "Non valutabile: nessun successore di scrittura verificato per BKPF-XBLNR (i successori CDS sono di lettura)."
+      },
+      {
+        "option": "Livello B",
+        "why": "Non disponibile: l'UPDATE diretto non è ammesso a nessun livello e nessuna API classica di scrittura è stata letta."
+      },
+      {
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZNOVA_FI_DUNNING_NOTES (una sola revisione per oggetto, SCMON/SUSG non letti, l'assenza di chiamanti statici è normale per report lanciati a mano o da job); candidato alla verifica nel decommissioning solo con uso nullo provato. Nessun punteggio."
+      }
+    ],
+    "decision": "Caso singolo: manca un'API di scrittura verificata per XBLNR; dipende anche da D-WRITE-API, D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET.",
+    "gaps": [
+      {
+        "what": "Successore di scrittura per BKPF-XBLNR: non letto (le viste CDS sono di sola lettura)",
+        "handling": "Leggere la BDEF di I_JournalEntryTP in ADT (campi e azioni modificabili) o individuare un'altra API."
+      },
+      {
+        "what": "Dove registrare il sollecito nel modello standard (dunning SAP)",
+        "handling": "Non verificato: chiedere all'ufficio incassi."
+      }
+    ],
+    "verified": [
+      "Sorgente letto per intero (36 + 12 righe)",
+      "ATC: 2 finding Clean Core (C r.20, D r.30)",
+      "Controllo di sintassi: nessun errore (warning SELECT 533 a r.20)"
+    ],
+    "notVerified": [
+      {
+        "what": "Copertura di XBLNR nella BDEF di I_JournalEntryTP",
+        "how": "lettura della BDEF in ADT"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "title": "Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H",
+        "ref": "Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "SIMPLIFICATION_ITEM",
+        "title": "BSID/BSAD/BSIK/BSAK/BSIS come viste di compatibilità su BKPF/BSEG (ACDOCA); ID del Simplification Item 2025 non verifica",
+        "ref": "https://help.sap.com/docs/SUPPORT_CONTENT/abaphowto/3353523831.html ; https://community.sap.com/t5/technology-q-a/how-to-update-bsik-table-in-s-4-hana/qaq-p/12738026 ; https://community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/new-data-architecture-in-sap-fi-on-s-4hana-cloud-what-every-functional/ba-p/14129021",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "API_HUB",
+        "title": "I_OPERATIONALACCTGDOCITEM e I_JOURNALENTRYITEM (DDLS), stato di rilascio sul sistema S4H",
+        "ref": "I_OPERATIONALACCTGDOCITEM e I_JOURNALENTRYITEM (DDLS), stato di rilascio sul sistema S4H",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "API_HUB",
+        "title": "BDEF I_JOURNALENTRYTP (AC-INT), dataset Cloudification Repository, sesta tornata",
+        "ref": "BDEF I_JOURNALENTRYTP (AC-INT), dataset Cloudification Repository, sesta tornata",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "DSAG ABAP Guide, Clean Core solution approach",
+        "ref": "https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "abap2UI5 (github.com/abap2UI5/abap2UI5) e stato sul sistema S4H",
+        "ref": "https://github.com/abap2UI5/abap2UI5",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "abapGit issue #7479 (16/12/2025)",
+        "ref": "https://github.com/abapGit/abapGit/issues/7479",
+        "date": "2026-12-12"
+      },
+      {
+        "kind": "GUIDE",
+        "title": "Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3",
+        "ref": "https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130",
+        "date": "2026-12-12"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Analisi funzionale",
+        "text": "Report del 2011 (ufficio incassi): legge da BSID le partite sollecitate alla data indicata (campo MADAT = p_laufd, società p_bukrs) e, con la spunta p_upd, scrive il riferimento «DUN<data>» nel campo XBLNR del documento contabile con un UPDATE diretto su BKPF. Senza la spunta mostra solo la lista (documento, esercizio, riferimento).\n\n**Chi la usa e quando**: Ufficio incassi (collections team, 2011), secondo il commento del sorgente; frequenza, utenti e owner non letti. Utenti, frequenza e owner di business non letti (nessun dato d'uso).\n\n**Impatti**: Alto: scrive un campo di un documento contabile già contabilizzato fuori dai controlli SAP; un'API di scrittura che non consenta di cambiare XBLNR su un documento contabilizzato cambierebbe il processo di sollecito. Chi legge «DUN…» in altri report o interfacce non è noto."
+      },
+      {
+        "title": "Codice e where-used",
+        "text": "**Struttura**: report ZNOVA_FI_DUNNING_NOTES con include ZNOVA_FI_DUNNING_NOTES_TOP (tipo ty_dunned: bukrs, belnr, gjahr, madat; gt_dunned, gs_dunned, gv_xblnr TYPE xblnr1).\n\n**Logica** (r.9-37): parametri p_bukrs (default 1000), p_laufd (default sy-datum), p_upd (spunta, default vuoto); read_dunned_items: SELECT bukrs belnr gjahr madat FROM bsid ... WHERE bukrs = p_bukrs AND madat = p_laufd (r.20-23); mark_documents: per ogni riga gv_xblnr = «DUN» + madat (r.28) e, se p_upd = X, UPDATE bkpf SET xblnr = gv_xblnr WHERE bukrs, belnr, gjahr (r.30-33); WRITE di belnr, gjahr, xblnr (r.35).\n\n**Tabelle**: legge BSID; **scrive BKPF (UPDATE diretto, r.30)**. Nessuna AUTHORITY-CHECK nel sorgente letto. Controllo di sintassi: nessun errore, un warning SELECT(533) «Use the associated entity BSID_VIEW» a r.20.\n\n**Oggetti SAP usati**:\n\n| Oggetto | Uso | Stato di rilascio letto | Successore | Fonte |\n|---|---|---|---|---|\n| TABL BSID | SELECT bukrs belnr gjahr madat WHERE bukrs, madat (r.20-23) | nessun contratto restituito (vista, C3=NOT_RELEASED) | I_OPERATIONALACCTGDOCITEM (da fonti del ricercatore); MADAT → LastDunningDate (DDLS letta, r.487) | API_STATE sul sistema S4H e ricerca, 12/12/2026 |\n| TABL BKPF | UPDATE bkpf SET xblnr WHERE bukrs, belnr, gjahr (r.30-33) | C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED; C3=NOT_RELEASED | I_JOURNALENTRY (sola lettura); I_JOURNALENTRYTP released A, modifica di XBLNR non verificata | API_STATE sul sistema S4H e dataset (quarta e sesta tornata), 12/12/2026 |\n\n**Chiamanti (where-used statico, SAPNavigate, 12/12/2026)**: PROG ZNOVA_FI_DUNNING_NOTES: nessun chiamante statico; PROG ZNOVA_FI_DUNNING_NOTES_TOP è incluso solo dal report padre. Lanciato a mano o da job (non visibile).\n\n**Righe lette**: znova_fi_dunning_notes.prog.abap (36 righe) e znova_fi_dunning_notes_top.prog.abap (12 righe), per intero; syntax-ZNOVA_FI_DUNNING_NOTES.txt."
+      },
+      {
+        "title": "Cosa dice SAP",
+        "text": "- **CR** — Cloudification Repository, TABL BKPF; stato di rilascio sul sistema S4H. Release: dataset SAP/abap-atc-cr-cv-s4hc (on_premise, release non dichiarata); API_STATE sul sistema (SAP_BASIS 816). Dice: BKPF: notToBeReleased, livello C, successore I_JOURNALENTRY. API_STATE: C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_JOURNALENTRY; C3=NOT_RELEASED. Perché conta: Dà il successore rilasciato per ogni accesso a BKPF dell'unità; la corrispondenza fra release del dataset e S4CORE 109 non è verificata. (letto il 12/12/2026)\n- **SIMPLIFICATION_ITEM** — BSID/BSAD/BSIK/BSAK/BSIS come viste di compatibilità su BKPF/BSEG (ACDOCA); ID del Simplification Item 2025 non verificato (https://help.sap.com/docs/SUPPORT_CONTENT/abaphowto/3353523831.html ; https://community.sap.com/t5/technology-q-a/how-to-update-bsik-table-in-s-4-hana/qaq-p/12738026 ; https://community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/new-data-architecture-in-sap-fi-on-s-4hana-cloud-what-every-functional/ba-p/14129021). Release: S/4HANA (2025 non verificata; la pagina community su Cloud Public non è una fonte on-premise). Dice: Le tabelle BSID, BSAD, BSIK, BSAK, BSIS sono indici secondari / viste di compatibilità di BKPF/BSEG; il dato è in ACDOCA. Su S4H sono viste (C3=NOT_RELEASED, nessun contratto, nessun successore da API_STATE); non sono nel Cloudification Repository letto. Perché conta: Spiega perché l'ATC dà «Usage of internal API» (C) e perché il successore va cercato fra le viste CDS operative. Il PDF SIMPL_OP2025 non è stato letto: ID e nota 2025 «non verificato». (letto il 12/12/2026)\n- **API_HUB** — I_OPERATIONALACCTGDOCITEM e I_JOURNALENTRYITEM (DDLS), stato di rilascio sul sistema S4H. Release: S4CORE 109 (sistema S4H). Dice: I_OPERATIONALACCTGDOCITEM: C0=NOT_RELEASED; C1=RELEASED; C2=NOT_RELEASED. I_JOURNALENTRYITEM: C0=RELEASED; C1=RELEASED; C2=NOT_RELEASED. La prima ha DueCalculationBaseDate, CashDiscount1Days, ClearingDate, ClearingAccountingDocument; la seconda non ha DueCalculationBaseDate e CashDiscount1Days (NetDueDate presente). Perché conta: Successore rilasciato per BSEG e per le viste logiche BSID, BSAD, BSIK, BSAK, BSIS. La semantica aperta/compensata su ClearingAccountingDocument è un'ipotesi (campo presente, semantica da confermare). (letto il 12/12/2026)\n- **API_HUB** — BDEF I_JOURNALENTRYTP (AC-INT), dataset Cloudification Repository, sesta tornata. Release: S4CORE (dataset on_premise, release non dichiarata); API_STATE non letto sul sistema. Dice: I_JOURNALENTRYTP è released A (AC-INT). Campi modificabili e azioni non letti: il tool non espone le BDEF. Perché conta: È il successore di scrittura candidato per la registrazione e per la modifica di XBLNR; senza la lettura della BDEF in ADT la copertura è un'ipotesi. (letto il 12/12/2026)\n- **GUIDE** — DSAG ABAP Guide, Clean Core solution approach (https://marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/). Release: guida (nessuna release); nota 3578329 citata dalla guida, testo non letto. Dice: «Level B ... classic technologies such as IDOC or the ALV Grid ... note 3578329»; «reports are no longer part of ABAP Cloud ... successors: Fiori App (RAP), Application Job». Perché conta: Per un report classico il livello A richiede un'interfaccia nuova (Fiori app con RAP, o abap2UI5); la stessa guida fonda il livello B ammesso on-premise per le API classiche. (letto il 12/12/2026)\n- **GUIDE** — abap2UI5 (github.com/abap2UI5/abap2UI5) e stato sul sistema S4H (https://github.com/abap2UI5/abap2UI5). Release: progetto community (MIT), CI su Standard ABAP e ABAP Cloud; ramo main candidato per S/4HANA 2025. Dice: «Build UI5 Apps Purely in ABAP - no JavaScript, OData, or RAP needed». Sul sistema S4H il frontend Z2UI5 è presente (WAPA Z2UI5, package $ABAP2UI5_03_02); il ramo (main/cloud) non è determinato. Perché conta: Alternativa per un report classico piccolo e interno; stato: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. Nessun supporto SAP. Il livello lo misura l'ATC sul codice dell'app: il framework non lo alza da solo. (letto il 12/12/2026)\n- **GUIDE** — abapGit issue #7479 (16/12/2025) (https://github.com/abapGit/abapGit/issues/7479). Release: da SAP_BASIS 816. Dice: Da SAP_BASIS 816 un controllo sui package (KORRFLAG) fa fallire pull e creazione package di abapGit. Perché conta: abapGit non è disponibile su S4H (servizio ICF non attivo): installare o aggiornare abap2UI5 e portare il codice in un package nuovo passa da CTS e dal Basis. (letto il 12/12/2026)\n- **GUIDE** — Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152 (https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130). Release: S/4HANA 2023+ on-premise (release esatta del sistema non mappata). Dice: Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D. Perché conta: È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto. (letto il 12/12/2026)"
+      },
+      {
+        "title": "Rilievi ATC",
+        "text": "Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean Core), esecuzione del 12/12/2026 con variantSource=requested, complete=true, nessun troncamento. Output originale: docs/program/research/atc-ZNOVA_FI.json. 4 finding di altri check non Clean Core non conteggiati. ZNOVA_FI_DUNNING_NOTES_TOP: 0 finding propri (include coperto dall'ATC del padre).\n\n| Oggetto | Check | Messaggio | Prio | Riga | Quick fix | Soluzione progettata |\n|---|---|---|---|---|---|---|\n| PROG ZNOVA_FI_DUNNING_NOTES | Usage of APIs | Usage of internal API | 2 | 20 | no | FROM bsid → I_OPERATIONALACCTGDOCITEM; MADAT → LastDunningDate. |\n| PROG ZNOVA_FI_DUNNING_NOTES | Usage of APIs | Updating DDIC database tables or DDIC table views is not allowed | 1 | 30 | no | UPDATE bkpf SET xblnr: da sostituire con un'API di scrittura rilasciata (EML su I_JournalEntryTP, se la BDEF lo consente) o con la funzione standard di dunning. |"
+      },
+      {
+        "title": "Ragionamento",
+        "text": "**Fatti**: UPDATE diretto su BKPF-XBLNR (ATC prio 1, D); lettura di BSID (C). Il controllo di sintassi non dà errori. Le viste CDS trovate per BKPF sono di sola lettura; I_JournalEntryTP è released A (AC-INT, sesta tornata) ma campi modificabili e azioni non sono letti: che consenta di cambiare XBLNR di un documento già contabilizzato è un'ipotesi non verificata. MADAT è mappabile: la DDLS di I_OPERATIONALACCTGDOCITEM ha madat as LastDunningDate (r.487); il gap resta la scrittura di BKPF-XBLNR.\n\n**Strada**: nessuna riga della DECISION_MATRIX ha evidenze complete → ricerca con destinazione provvisoria A (to_confirm), stessa trattazione di ZNOVA_SD_EXIT e ZNOVA_SD_OUTPUT_MONITOR. Rettifica rispetto a un'assunzione precedente: «successore rilasciato verificato sul sistema» era falsa per questa unità (il dataset dà solo successori di lettura). **Livello**: D oggi, A provvisorio; B non è disponibile (UPDATE diretto non ammesso a nessun livello e nessuna API classica di scrittura letta). **Caso singolo**: il programma non sa portarla avanti nemmeno dopo le decisioni comuni finché manca un'API di scrittura verificata per XBLNR.\n\n**Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):\n\n| Campo di oggi | Successore | Nota |\n|---|---|---|\n| BSID-BUKRS | I_OPERATIONALACCTGDOCITEM.CompanyCode | verificato |\n| BSID-BELNR | I_OPERATIONALACCTGDOCITEM.AccountingDocument | verificato |\n| BSID-GJAHR | I_OPERATIONALACCTGDOCITEM.FiscalYear | verificato |\n| BSID-MADAT (data sollecito) | I_OPERATIONALACCTGDOCITEM.LastDunningDate | verificato (madat as LastDunningDate, r.487) |\n| BKPF-XBLNR (UPDATE) | I_JOURNALENTRY.DocumentReferenceID (sola lettura); scrittura via I_JOURNALENTRYTP | lettura verificata; scrittura: BDEF non letta, ipotesi |\n| BKPF-BUKRS, BELNR, GJAHR (WHERE dell'UPDATE) | I_JOURNALENTRY.CompanyCode, AccountingDocument, FiscalYear | verificato (chiave) |\n\n**Tecnica**: Strada di ricerca: nessuna riga della matrice con evidenze complete; destinazione provvisoria A (EML su I_JournalEntryTP) da confermare dopo la lettura della BDEF · Lettura: I_OPERATIONALACCTGDOCITEM, con MADAT → LastDunningDate (DDLS letta, r.487) · Dove registrare il sollecito nel modello standard (dunning SAP): non verificato"
+      },
+      {
+        "title": "Opzioni",
+        "text": "Punteggi da 1 a 5 (5 = il migliore) sui sette criteri del metodo, senza pesi; ogni punteggio ha la fonte o il fatto, altrimenti «ipotesi». Il totale lo calcola WOLF.\n\n### On-stack livello A (provvisorio): EML su I_JournalEntryTP + letture rilasciate + UI nuova (livello A)\n\nDestinazione provvisoria da confermare: UPDATE → MODIFY ENTITIES su I_JournalEntryTP (se la BDEF consente XBLNR), lettura da I_OPERATIONALACCTGDOCITEM, UI secondo D-CLASSIC-REPORT-UI. Report con lista WRITE e schermata di selezione: per il livello A serve un'interfaccia nuova (decisione D-CLASSIC-REPORT-UI, aperta). abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati. Per le app di business la strada resta RAP con Fiori elements (utenti e criticità non verificati).\n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 5 | Cosa dice SAP: I_JOURNALENTRYTP released A (AC-INT); livello A solo se la BDEF copre XBLNR (ipotesi non verificata). |\n| impegno | 1 | Stima qualitativa dell'analisi (ipotesi): impegno alto; BDEF da leggere, scrittura da riprogettare, UI da rifare. |\n| rischio | 1 | Stima qualitativa dell'analisi (ipotesi): rischio alto; scrive un documento contabile e non c'è un successore di scrittura verificato. |\n| impatto sul business | 2 | Ipotesi: il processo di sollecito potrebbe cambiare se XBLNR non è modificabile su documenti contabilizzati. |\n| dipendenze e prerequisiti | 1 | Fatto: dipende da D-WRITE-API, D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET (tutte aperte) e dalla lettura della BDEF. |\n| sostenibilità negli upgrade | 4 | Cosa dice SAP: BO rilasciato; l'UI (abap2UI5: installato, ramo e compatibilità con SAP_BASIS 816 non verificati) è la parte meno stabile. |\n| costo | 1 | Ipotesi: segue l'impegno alto. |\n\n### Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma) (livello A)\n\nRicostruire la registrazione del sollecito fuori da S/4 su SAP BTP: ipotesi di lavoro, non valutata nei dettagli perché mancano i requisiti che la giustificherebbero (utenti non SAP, hub multi-sistema, ciclo di rilascio autonomo non letti). Scrivere un documento S/4 da BTP non è stato letto in nessuna fonte.\n\n| Criterio | Punteggio | Fonte o fatto |\n|---|---|---|\n| livello Clean Core raggiunto | 4 | Ipotesi: A raggiungibile anche side-by-side; nessun servizio rilasciato né destinazione letti in questa analisi. |\n| impegno | 1 | Ipotesi: riscrittura completa, servizio rilasciato di lettura/scrittura e connessione di destinazione da costruire. |\n| rischio | 2 | Ipotesi: replica o chiamata remota dei dati contabili locali, consistenza da garantire. |\n| impatto sul business | 2 | Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). |\n| dipendenze e prerequisiti | 1 | Ipotesi: richiede SAP BTP, destinazione e servizi rilasciati; nessuno di questi è stato letto. |\n| sostenibilità negli upgrade | 4 | Ipotesi: gli oggetti BTP seguono il ciclo cloud di SAP. |\n| costo | 1 | Ipotesi: costo di piattaforma e di sviluppo oltre a quello della riscrittura. |\n\n### Ritorno allo standard\n\nNessuna funzione standard identificata: «Manage Dunning» e «Dunning Proposal» non trovate dal ricercatore (settima tornata). Nessun punteggio.\n\n### Livello B\n\nNon disponibile: l'UPDATE diretto non è ammesso a nessun livello e nessuna API classica di scrittura è stata letta.\n\n### Ritiro\n\nCandidato alla verifica nel programma di decommissioning solo se l'uso risulta nullo; oggi nessun segnale di non uso letto (una sola revisione per oggetto non è un segnale; SCMON/SUSG non letti; l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico). Nessun punteggio."
+      },
+      {
+        "title": "Alternative scartate",
+        "text": "- **Ritorno allo standard**: Per ZNOVA_FI_DUNNING_NOTES (lettura di BSID, scrittura di BKPF-XBLNR): «Manage Dunning» e «Dunning Proposal» non trovate dal ricercatore: nessun back to standard; dove registrare il sollecito nel modello standard non è verificato.\n- **Key User on-stack**: Non applicabile a ZNOVA_FI_DUNNING_NOTES: è un report/logica dati, non un'estensione di campo, UI o form di un'app standard; nessun punto di estensione Key User letto.\n- **Ibrido**: Nessuna divisione fra parte transazionale on-stack e parte side-by-side in ZNOVA_FI_DUNNING_NOTES.\n- **Side-by-side su SAP BTP**: Seconda scelta in classifica (punteggi bassi, quasi tutti ipotesi): Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Per ZNOVA_FI_DUNNING_NOTES richiederebbe servizi rilasciati e una destinazione che in questa simulazione non esistono, senza un requisito indipendente (utenti non SAP, hub multi-sistema, ciclo autonomo) letto.\n- **Wrapper**: Non valutabile: nessun successore di scrittura verificato per BKPF-XBLNR (i successori CDS sono di lettura).\n- **Livello B**: Non disponibile: l'UPDATE diretto non è ammesso a nessun livello e nessuna API classica di scrittura è stata letta.\n- **Ritiro**: Nessun segnale di non uso letto per ZNOVA_FI_DUNNING_NOTES (una sola revisione per oggetto, SCMON/SUSG non letti, l'assenza di chiamanti statici è normale per report lanciati a mano o da job); candidato alla verifica nel decommissioning solo con uso nullo provato. Nessun punteggio."
+      },
+      {
+        "title": "Decisione comune",
+        "text": "È un **caso singolo**: il programma non sa portarla avanti nemmeno dopo le decisioni comuni **D-WRITE-API**, **D-CLASSIC-REPORT-UI** e **D-ABAP-CLOUD-TARGET** (tutte aperte), perché manca un'API di scrittura verificata per XBLNR su documenti contabilizzati e il sorgente scrive con UPDATE diretto (ATC D). Serve la lettura della BDEF di I_JournalEntryTP (campi e azioni modificabili) o un'altra API di scrittura."
+      },
+      {
+        "title": "Dubbi",
+        "text": "- Successore di scrittura per BKPF-XBLNR non letto; I_JournalEntryTP released A ma campi modificabili ignoti.\n- Livello D vs controllo di sintassi: nessun errore, il D deriva solo dall'ATC (UPDATE r.30).\n- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.\n- Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).\n- Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.\n- Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).\n- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.\n- Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library."
+      }
+    ]
+  },
+  "implementation": {
+    "target": "A",
+    "package": {
+      "name": "ZNOVA_FI_CLOUD",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "summary": "Piano provvisorio: la lettura delle partite sollecitate passa a I_OperationalAcctgDocItem (LastDunningDate è presente nella vista); la scrittura di XBLNR su BKPF non ha un'API verificata, quindi prima si legge la BDEF di I_JournalEntryTP e si decide con l'ufficio incassi se il riferimento DUN va ancora scritto lì; la lista WRITE diventa un'app abap2UI5.",
+    "ui": {
+      "today": "schermata di selezione con PARAMETERS (società, data, spunta di aggiornamento) e lista WRITE dei documenti segnati",
+      "technology": "ABAP2UI5",
+      "why": "ALV, dynpro e WRITE non sono rilasciati per ABAP Cloud; il report è piccolo e usato dall'ufficio incassi, quindi abap2UI5",
+      "decision": "D-CLASSIC-REPORT-UI e D-ABAP-CLOUD-TARGET; la scrittura dipende da D-WRITE-API (caso singolo finché non c'è un'API di scrittura verificata)"
+    },
+    "order": "1) ricerca: BDEF e uso del riferimento sul documento; 2) lettura; 3) scrittura (solo se il passo 1 trova un'API); 4) app abap2UI5; 5) package cloud, confronto e ritiro del report vecchio",
+    "dependsOn": [
+      "D-WRITE-API",
+      "D-CLASSIC-REPORT-UI",
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Lettura in ADT della BDEF di I_JournalEntryTP: campi aggiornabili su documenti registrati",
+      "Risposta dell'ufficio incassi sul perché il riferimento DUN si scrive in XBLNR e se serve ancora",
+      "abap2UI5 installato e funzionante su S4H da parte di Basis (attività una tantum per sistema)",
+      "Package cloud approvato (D-ABAP-CLOUD-TARGET)"
+    ],
+    "steps": [
+      {
+        "title": "Ricerca: scrittura di DocumentReferenceID e destinazione del riferimento del sollecito",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_FI_DUNNING_NOTES"
+        ],
+        "change": "In ADT si legge la BDEF di I_JournalEntryTP per sapere se DocumentReferenceID (XBLNR) di un documento già registrato è aggiornabile e con quale azione; con l'ufficio incassi si chiarisce se il riferimento «DUN<data>» deve restare in XBLNR (che sovrascrive il riferimento originale del documento) o se basta LastDunningDate, già presente nella vista; si cerca dove registra il sollecito il modello standard di SAP (non verificato).",
+        "check": "Decisione scritta: scrittura con EML su I_JournalEntryTP (campi e azione letti), altra API verificata, oppure ritiro della scrittura con la sola lettura",
+        "effortLowPd": 1,
+        "effortHighPd": 2,
+        "effortWhy": "nessun codice: una BDEF da leggere, un incontro con l'ufficio incassi e una ricerca sul modello standard dei solleciti; l'esito può cambiare il resto del piano",
+        "risks": [
+          "Nessuna API di scrittura verificata per XBLNR: la scrittura resta un caso singolo fino alla decisione"
+        ],
+        "n": 1
+      },
+      {
+        "title": "Partite sollecitate: SELECT su I_OperationalAcctgDocItem con LastDunningDate al posto di BSID",
+        "objects": [
+          "PROG ZNOVA_FI_DUNNING_NOTES",
+          "PROG ZNOVA_FI_DUNNING_NOTES_TOP"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_FI_DUNNING_APP",
+            "what": "app abap2UI5 del passo 4: contiene la lettura e il segno nel metodo load_data"
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_FI_DUNNING_NOTES",
+            "include": "main",
+            "block": "FORM READ_DUNNED_ITEMS",
+            "lines": "19-24"
+          },
+          {
+            "object": "PROG ZNOVA_FI_DUNNING_NOTES_TOP",
+            "include": "TOP",
+            "block": "TYPES ty_dunned",
+            "lines": "4-9"
+          }
+        ],
+        "technique": "SELECT sulla vista rilasciata con tipo conto cliente, documento di compensazione iniziale e LastDunningDate",
+        "change": "FROM bsid diventa FROM i_operationalacctgdocitem con FinancialAccountType = 'D' e ClearingAccountingDocument iniziale; madat diventa LastDunningDate. La mappa del ricercatore indicava MADAT senza elemento, ma la DDLS letta ha LastDunningDate.",
+        "before": {
+          "object": "PROG ZNOVA_FI_DUNNING_NOTES",
+          "include": "main",
+          "lines": "19-24",
+          "code": "FORM read_dunned_items.\n  SELECT bukrs belnr gjahr madat FROM bsid\n    INTO CORRESPONDING FIELDS OF TABLE gt_dunned\n    WHERE bukrs = p_bukrs\n      AND madat = p_laufd.\nENDFORM."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_FI_DUNNING_APP",
+          "code": "    SELECT FROM i_operationalacctgdocitem\n      FIELDS companycode     AS bukrs,\n             accountingdocument AS belnr,\n             fiscalyear      AS gjahr,\n             lastdunningdate AS madat\n      WHERE companycode = @mv_bukrs\n        AND lastdunningdate = @mv_laufd\n        AND financialaccounttype = 'D'\n        AND clearingaccountingdocument = ''\n      INTO CORRESPONDING FIELDS OF TABLE @mt_dunned."
+        },
+        "fieldMap": [
+          {
+            "from": "BSID-BUKRS",
+            "to": "I_OperationalAcctgDocItem.CompanyCode",
+            "type": "CHAR 4 = CHAR 4",
+            "note": "verificato"
+          },
+          {
+            "from": "BSID-BELNR",
+            "to": "I_OperationalAcctgDocItem.AccountingDocument",
+            "type": "CHAR 10 = CHAR 10",
+            "note": "verificato"
+          },
+          {
+            "from": "BSID-GJAHR",
+            "to": "I_OperationalAcctgDocItem.FiscalYear",
+            "type": "NUMC 4 = NUMC 4",
+            "note": "verificato"
+          },
+          {
+            "from": "BSID-MADAT",
+            "to": "I_OperationalAcctgDocItem.LastDunningDate",
+            "type": "DATS 8 = DATS 8",
+            "note": "elemento trovato nella DDLS letta (madat as LastDunningDate); la mappa campo per campo del ricercatore lo dava come gap"
+          }
+        ],
+        "authorization": "La vista ha authorizationCheck #CHECK (DDLS letta); DCL non letta. BSID oggi si legge senza controllo.",
+        "performance": "Filtro su società e data di sollecito; la vista legge i documenti contabili: il filtro su LastDunningDate non ha un indice dedicato noto, da misurare su S4Q.",
+        "ui": "Il risultato va nella tabella dell'app (passo 4).",
+        "callers": [
+          {
+            "caller": "nessun chiamante statico",
+            "where": "report lanciato a mano dall'ufficio incassi",
+            "change": "nessuna"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "partite sollecitate in una data",
+            "input": "test double con tre partite cliente aperte con LastDunningDate 2026-11-30 e due con altra data, società 1000",
+            "expected": "tre righe con società, documento ed esercizio",
+            "compare": "BSID su S4Q con MADAT uguale alla data: stesse chiavi di documento"
+          }
+        ],
+        "check": "Test con CL_CDS_TEST_ENVIRONMENT verdi e confronto delle chiavi con BSID su S4Q a differenza zero",
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "una SELECT di 6 righe, la mappa di 4 campi e un test; il campo LastDunningDate è già nella vista",
+        "risks": [
+          "BSID e la vista possono differire sulle partite speciali o parcheggiate: mitigazione, confronto su dati reali"
+        ],
+        "n": 2
+      },
+      {
+        "title": "Scrittura del riferimento DUN: EML su I_JournalEntryTP, solo se il passo 1 conferma l'API",
+        "objects": [
+          "PROG ZNOVA_FI_DUNNING_NOTES"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_FI_DUNNING_NOTES",
+            "include": "main",
+            "block": "FORM MARK_DOCUMENTS",
+            "lines": "26-37"
+          }
+        ],
+        "technique": "MODIFY ENTITIES con aggiornamento di DocumentReferenceID e COMMIT ENTITIES; ipotesi di lavoro, la BDEF non è stata letta",
+        "change": "UPDATE bkpf SET xblnr diventa MODIFY ENTITIES OF I_JournalEntryTP con UPDATE FIELDS ( DocumentReferenceID ), con la gestione di failed e reported e un solo COMMIT ENTITIES a fine ciclo; se la BDEF non permette l'aggiornamento il passo non si fa e il report resta di sola lettura.",
+        "before": {
+          "object": "PROG ZNOVA_FI_DUNNING_NOTES",
+          "include": "main",
+          "lines": "26-37",
+          "code": "FORM mark_documents.\n  LOOP AT gt_dunned INTO gs_dunned.\n    gv_xblnr = |DUN{ gs_dunned-madat }|.\n    IF p_upd = 'X'.\n      UPDATE bkpf SET xblnr = gv_xblnr\n        WHERE bukrs = gs_dunned-bukrs\n          AND belnr = gs_dunned-belnr\n          AND gjahr = gs_dunned-gjahr.\n    ENDIF.\n    WRITE: / gs_dunned-belnr, gs_dunned-gjahr, gv_xblnr.\n  ENDLOOP.\nENDFORM."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_FI_DUNNING_APP",
+          "code": "  METHOD mark_documents.\n    LOOP AT mt_dunned INTO DATA(ls_dunned).\n      DATA(lv_xblnr) = CONV xblnr1( |DUN{ ls_dunned-madat }| ).\n      IF mv_update = abap_true.\n        \" Azione, entità e campo da confermare con la BDEF letta nel passo 1\n        MODIFY ENTITIES OF i_journalentrytp\n          ENTITY journalentry\n            UPDATE FIELDS ( documentreferenceid )\n            WITH VALUE #( ( companycode        = ls_dunned-bukrs\n                            accountingdocument = ls_dunned-belnr\n                            fiscalyear         = ls_dunned-gjahr\n                            documentreferenceid = lv_xblnr ) )\n          FAILED   DATA(ls_failed)\n          REPORTED DATA(ls_reported).\n        IF ls_failed-journalentry IS NOT INITIAL.\n          APPEND |Documento { ls_dunned-belnr } non aggiornato| TO mt_messages.\n        ENDIF.\n      ENDIF.\n      APPEND VALUE #( belnr = ls_dunned-belnr gjahr = ls_dunned-gjahr xblnr = lv_xblnr ) TO mt_rows.\n    ENDLOOP.\n    IF mv_update = abap_true.\n      COMMIT ENTITIES RESPONSE OF i_journalentrytp\n        FAILED   DATA(ls_commit_failed)\n        REPORTED DATA(ls_commit_reported).\n    ENDIF.\n  ENDMETHOD."
+        },
+        "fieldMap": [
+          {
+            "from": "BKPF-XBLNR",
+            "to": "I_JournalEntryTP.DocumentReferenceID (aggiornabile solo se la BDEF lo consente)",
+            "type": "CHAR 16 (XBLNR1) = CHAR 16",
+            "note": "elemento di lettura verificato in I_JournalEntry (xblnr as DocumentReferenceID); l'aggiornabilità in I_JournalEntryTP non è letta"
+          },
+          {
+            "from": "GV_XBLNR",
+            "to": "lv_xblnr",
+            "type": "CHAR 16 = CHAR 16",
+            "note": "«DUN» più la data di sollecito in 8 cifre = 11 caratteri, entra in 16"
+          },
+          {
+            "from": "GS_DUNNED-MADAT",
+            "to": "ls_dunned-madat",
+            "type": "DATS 8 = DATS 8",
+            "note": "data di sollecito letta nel passo 2"
+          },
+          {
+            "from": "GS_DUNNED-BUKRS, BELNR, GJAHR (chiave del documento)",
+            "to": "%key di I_JournalEntryTP: CompanyCode, AccountingDocument, FiscalYear",
+            "type": "CHAR 4, CHAR 10, NUMC 4 = uguali",
+            "note": "nomi dei campi chiave da confermare con la BDEF"
+          }
+        ],
+        "authorization": "Oggi l'UPDATE su BKPF non controlla autorizzazioni: è la ragione del livello D. Con il BO i diritti li applica la BDEF o la sua DCL (non lette); in ogni caso serve un ruolo limitato all'ufficio incassi.",
+        "performance": "Un MODIFY ENTITIES per documento nel ciclo; se i documenti sono centinaia si raggruppano in un solo MODIFY con più righe e un solo COMMIT ENTITIES.",
+        "ui": "La spunta di aggiornamento diventa una casella dell'app (passo 4).",
+        "callers": [
+          {
+            "caller": "nessun chiamante statico",
+            "where": "report lanciato a mano dall'ufficio incassi",
+            "change": "nessuna"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "aggiornamento con spunta",
+            "input": "spunta attiva su S4Q con due documenti sollecitati il 2026-11-30, società 1000",
+            "expected": "i due documenti hanno XBLNR uguale a DUN20261130",
+            "compare": "BKPF-XBLNR dei due documenti letta dopo il report vecchio e dopo la EML su due copie dello stesso dato"
+          },
+          {
+            "case": "solo lista senza spunta",
+            "input": "spunta spenta con gli stessi documenti",
+            "expected": "nessun documento modificato e la lista mostra i riferimenti calcolati",
+            "compare": "stessa lista del report vecchio senza spunta"
+          }
+        ],
+        "check": "Test con test double della EML verdi (nome del framework da confermare) e confronto di BKPF-XBLNR su S4Q tra vecchio e nuovo",
+        "effortLowPd": 1.5,
+        "effortHighPd": 4,
+        "effortWhy": "un metodo di circa 25 righe su un BO la cui BDEF non è letta, gestione di failed e reported e due casi di test; l'intervallo è largo perché l'API potrebbe non esistere e il passo cadere",
+        "risks": [
+          "La BDEF non permette l'aggiornamento di DocumentReferenceID su documenti registrati: il passo cade e la scrittura si ritira o si sostituisce con un'altra API",
+          "Il riferimento DUN sovrascrive XBLNR come oggi, perdendo il riferimento originale"
+        ],
+        "n": 3
+      },
+      {
+        "title": "App abap2UI5 ZCL_NOVA_FI_DUNNING_APP al posto di PARAMETERS e WRITE",
+        "objects": [
+          "PROG ZNOVA_FI_DUNNING_NOTES"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_FI_DUNNING_APP",
+            "what": "app abap2UI5 con società, data, casella di aggiornamento, pulsante Esegui e tabella dei documenti segnati"
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_FI_DUNNING_NOTES",
+            "include": "main",
+            "block": "PARAMETERS e START-OF-SELECTION",
+            "lines": "9-17"
+          },
+          {
+            "object": "PROG ZNOVA_FI_DUNNING_NOTES",
+            "include": "main",
+            "block": "FORM MARK_DOCUMENTS (WRITE)",
+            "lines": "35-35"
+          }
+        ],
+        "technique": "classe che implementa z2ui5_if_app con campi collegati, una casella e una tabella collegata",
+        "change": "INCLUDE del TOP, PARAMETERS e START-OF-SELECTION con i due PERFORM diventano attributi e i due metodi load_data e mark_documents della classe; WRITE diventa la tabella dell'app. Sintassi del framework abap2UI5 da confermare con il ramo installato (compatibilità con SAP_BASIS 816 non verificata).",
+        "before": {
+          "object": "PROG ZNOVA_FI_DUNNING_NOTES",
+          "include": "main",
+          "lines": "9-17",
+          "code": "INCLUDE znova_fi_dunning_notes_top.\n\nPARAMETERS: p_bukrs TYPE bukrs DEFAULT '1000',\n            p_laufd TYPE laufd DEFAULT sy-datum,\n            p_upd   AS CHECKBOX DEFAULT space.\n\nSTART-OF-SELECTION.\n  PERFORM read_dunned_items.\n  PERFORM mark_documents."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_FI_DUNNING_APP",
+          "code": "CLASS zcl_nova_fi_dunning_app DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    TYPES: BEGIN OF ty_dunned,\n             bukrs TYPE bukrs,\n             belnr TYPE belnr_d,\n             gjahr TYPE gjahr,\n             madat TYPE madat,\n           END OF ty_dunned.\n    TYPES: BEGIN OF ty_row,\n             belnr TYPE belnr_d,\n             gjahr TYPE gjahr,\n             xblnr TYPE xblnr1,\n           END OF ty_row.\n    DATA mv_bukrs  TYPE bukrs VALUE '1000'.\n    DATA mv_laufd  TYPE laufd.\n    DATA mv_update TYPE abap_bool.\n    DATA mt_dunned TYPE STANDARD TABLE OF ty_dunned WITH EMPTY KEY.\n    DATA mt_rows   TYPE STANDARD TABLE OF ty_row WITH EMPTY KEY.\n    DATA mt_messages TYPE string_table.\n  PRIVATE SECTION.\n    METHODS load_data.\n    METHODS mark_documents.\nENDCLASS.\n\nCLASS zcl_nova_fi_dunning_app IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    IF client->check_on_init( ).\n      mv_laufd = cl_abap_context_info=>get_system_date( ).\n      DATA(lo_page) = z2ui5_cl_xml_view=>factory( )->shell( )->page( title = 'Riferimento del sollecito' ).\n      lo_page->simple_form( editable = abap_true )->content( 'form' )\n        ->label( 'Società' )->input( client->_bind_edit( mv_bukrs ) )\n        ->label( 'Data sollecito' )->input( client->_bind_edit( mv_laufd ) )\n        ->label( 'Aggiorna i documenti' )->checkbox( selected = client->_bind_edit( mv_update ) )\n        ->button( text = 'Esegui' press = client->_event( 'LOAD' ) ).\n      DATA(lo_tab) = lo_page->table( items = client->_bind( mt_rows ) ).\n      lo_tab->columns( )->column( )->text( 'Documento' ).\n      lo_tab->columns( )->column( )->text( 'Esercizio' ).\n      lo_tab->columns( )->column( )->text( 'Riferimento' ).\n      DATA(lo_cells) = lo_tab->items( )->column_list_item( )->cells( ).\n      lo_cells->text( '{BELNR}' ).\n      lo_cells->text( '{GJAHR}' ).\n      lo_cells->text( '{XBLNR}' ).\n      client->view_display( lo_page->stringify( ) ).\n    ELSEIF client->check_on_event( 'LOAD' ).\n      load_data( ).\n      mark_documents( ).\n      client->view_model_update( ).\n    ENDIF.\n  ENDMETHOD.\n\n  METHOD load_data.\n    \" SELECT del passo 2\n  ENDMETHOD.\n\n  METHOD mark_documents.\n    \" ciclo del passo 3 (solo se il passo 1 conferma l'API di scrittura)\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "P_BUKRS",
+            "to": "mv_bukrs",
+            "type": "CHAR 4 = CHAR 4",
+            "note": "campo Società"
+          },
+          {
+            "from": "P_LAUFD",
+            "to": "mv_laufd",
+            "type": "DATS 8 = DATS 8",
+            "note": "campo Data sollecito; valore iniziale dalla data di sistema"
+          },
+          {
+            "from": "P_UPD",
+            "to": "mv_update",
+            "type": "CHAR 1 = ABAP_BOOL CHAR 1",
+            "note": "la spunta diventa una casella"
+          },
+          {
+            "from": "GS_DUNNED-BELNR",
+            "to": "mt_rows-belnr",
+            "type": "CHAR 10 = CHAR 10",
+            "note": "colonna Documento"
+          },
+          {
+            "from": "GS_DUNNED-GJAHR",
+            "to": "mt_rows-gjahr",
+            "type": "NUMC 4 = NUMC 4",
+            "note": "colonna Esercizio"
+          },
+          {
+            "from": "GV_XBLNR",
+            "to": "mt_rows-xblnr",
+            "type": "CHAR 16 = CHAR 16",
+            "note": "colonna Riferimento"
+          }
+        ],
+        "authorization": "Nessun AUTHORITY-CHECK oggi; l'app eredita la DCL delle viste (non letta) e l'accesso all'app si limita con il ruolo dell'ufficio incassi.",
+        "performance": "Un lancio per data di sollecito, poche decine di documenti: nessun problema.",
+        "ui": "Due campi, una casella, un pulsante e una tabella dei documenti segnati.",
+        "callers": [
+          {
+            "caller": "ufficio incassi, lancio manuale dopo ogni ciclo di solleciti",
+            "where": "avvio del report",
+            "change": "la procedura dell'ufficio incassi punta all'app abap2UI5"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "lista senza aggiornamento",
+            "input": "società 1000, data di un ciclo di solleciti su S4Q, casella spenta",
+            "expected": "una riga per ogni partita sollecitata con il riferimento DUN più la data",
+            "compare": "lista WRITE del report vecchio con la spunta spenta e gli stessi dati"
+          }
+        ],
+        "check": "Prova manuale su S4Q con casella spenta e confronto della lista; ATC Clean Core a 0 rilievi sulla classe",
+        "effortLowPd": 1.5,
+        "effortHighPd": 3,
+        "effortWhy": "una classe di circa 60 righe con tre campi, una casella e una tabella, e prove manuali; abap2UI5 non è stato provato su questo sistema",
+        "risks": [
+          {
+            "what": "abap2UI5 non è un prodotto SAP e la compatibilità con SAP_BASIS 816 non è verificata",
+            "mitigation": "Prova di installazione su S4Q e RAP con Fiori elements come ripiego"
+          }
+        ],
+        "n": 4
+      },
+      {
+        "title": "Spostare nel package cloud, eseguire l'ATC con la variante Clean Core e trasportare",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_FI_DUNNING_NOTES",
+          "PROG ZNOVA_FI_DUNNING_NOTES_TOP",
+          "CLAS ZCL_NOVA_FI_DUNNING_APP"
+        ],
+        "change": "La classe dell'app passa nel package ZNOVA_FI_CLOUD con ABAP for Cloud Development, si esegue l'ATC con la variante Clean Core, si confrontano vecchio e nuovo e il report ZNOVA_FI_DUNNING_NOTES con il suo include si ritira con il suo trasporto. Se il passo 3 cade, l'app resta di sola lettura e la scrittura va al decommissioning.",
+        "check": "ATC Clean Core a 0 rilievi sulla classe nuova e report vecchio assente dal package dopo il trasporto",
+        "effortLowPd": 0.3,
+        "effortHighPd": 0.6,
+        "effortWhy": "un solo trasporto per la wave, nessuna riscrittura: lavoro di Basis e di sviluppo",
+        "risks": [
+          "Il package cloud non è ancora approvato (D-ABAP-CLOUD-TARGET)"
+        ],
+        "n": 5
+      }
+    ],
+    "tests": [
+      "Test unitari della lettura con CL_CDS_TEST_ENVIRONMENT",
+      "Prova su S4Q: confronto delle chiavi con BSID e, se la scrittura si fa, di BKPF-XBLNR tra vecchio e nuovo"
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a 0 rilievi: nessun UPDATE su tabelle SAP",
+      "Sintassi in ABAP for Cloud Development senza errori",
+      "Lista uguale al report vecchio su S4Q",
+      "Scrittura del riferimento con API verificata, oppure decisione scritta di ritirarla",
+      "Report vecchio ritirato dopo il confronto"
+    ],
+    "risks": [
+      {
+        "what": "Nessuna API di scrittura verificata per XBLNR: il livello A è provvisorio",
+        "mitigation": "Passo 1: lettura della BDEF e decisione con l'ufficio incassi; D-WRITE-API"
+      },
+      {
+        "what": "abap2UI5 non è un prodotto SAP e la compatibilità con SAP_BASIS 816 non è verificata",
+        "mitigation": "Prova di installazione su S4Q e RAP con Fiori elements come ripiego"
+      }
+    ],
+    "openPoints": [
+      "Aggiornabilità di DocumentReferenceID in I_JournalEntryTP: BDEF non letta",
+      "Perché il riferimento del sollecito è in XBLNR e dove registra il sollecito il modello standard: non verificato",
+      "Il ricercatore dava MADAT come gap; la DDLS letta ha madat as LastDunningDate (r.487): resta da confermare la lettura con dati reali",
+      "Sintassi di abap2UI5 e ramo installato: da confermare",
+      "DCL della vista: non letta"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "API_STATE: BKPF → I_JOURNALENTRY; I_JOURNALENTRYTP rilasciata A (AC-INT), campi modificabili non letti"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "DSAG ABAP Guide: successori dei report, app Fiori (RAP) e application job"
+      }
+    ],
+    "effortLowPd": 4.8,
+    "effortHighPd": 10.6
+  }
 }

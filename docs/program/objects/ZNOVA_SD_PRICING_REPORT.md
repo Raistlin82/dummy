@@ -4,10 +4,10 @@
 - **Oggetti**: PROG ZNOVA_SD_PRICING_REPORT
 - **Package**: ZNOVA_SD
 - **Livello oggi → raggiungibile**: C → A
-- **Strada**: ON_STACK_LEVEL_A (stato nel registro: TO_ADAPT)
+- **Strada**: adeguamento on-stack a livello A (stato nel registro: TO_ADAPT)
 - **Impegno / rischio** (ipotesi qualitative dell'estimate): medio / basso
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
-- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, release-states.md, fieldmaps.md, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
+- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, stato di rilascio letto sul sistema, mappe campi verificate sui DDLS, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
 
 ## Analisi funzionale
 
@@ -169,4 +169,22 @@ Per ZNOVA_SD_PRICING_REPORT non è stata confermata alcuna app standard che most
 - Dati d'uso: SCMON/SUSG non attivi, nessun utente né frequenza letti; servono gli snapshot di Basis.
 - Release del dataset di rilascio (proxy private_cloud/on_premise) non dichiarata: corrispondenza con S4CORE 109 / SAP_BASIS 816 non verificata; l'API_STATE letto sul sistema è la fonte primaria.
 - Testi delle note 3627152 e 3578329 non letti (me.sap.com non accessibile); stato della 3627152 sul sistema non letto.
-- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di system-info.md non è verificata.
+- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di le informazioni di sistema non è verificata.
+
+## Stima dell'impegno
+
+- **Intervallo**: 3.5-6 giorni persona (somma dei passi del piano, scelta primaria: livello A).
+- **Confidenza**: media.
+- **Da cosa dipende**: Report di 63 righe con una SELECT di testata e una SELECT su KONV dentro un ciclo; diventano due letture sulle viste di pricing e testata con ricerca del documento condizioni via associazione, una app abap2UI5 con due intervalli e un filtro; stato di rilascio delle viste di pricing da rileggere e rischio sulle decimali di ConditionRateValue.
+- **Sintesi del piano**: Una classe dati ZCL_NOVA_SD_PRCREP_DATA legge gli ordini (con il limite) e poi le condizioni dalle viste PricingElement rilasciate, sia di posizione sia di testata; una app abap2UI5 ZCL_NOVA_SD_PRCREP_APP sostituisce selezione e lista WRITE; parallelo e dismissione.
+- Passo 1: Letture su I_SalesDocument e sulle viste PricingElement al posto della SELECT di testata e della SELECT su KONV nel ciclo (1.5-2.5 giorni persona)
+- Passo 2: App abap2UI5 con due intervalli e il tipo di condizione al posto di selezione e lista WRITE (1.5-2.5 giorni persona)
+- Passo 3: Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_PRICING_REPORT (0.5-1 giorni persona)
+- **Punti aperti**:
+  - Stato di rilascio delle viste PricingElement da rileggere con API_STATE (output originale non archiviato; il sorgente DDLS ha contratto di API locale pubblica).
+  - Tipi di ConditionRateValue e ConditionAmount non letti: il confronto con KBETR e KWERT dice se le decimali coincidono.
+  - Semantica di ConditionRateValue per i tassi in importo, dove esiste ConditionRateAmount: non verificata.
+  - Non letto l'ID del Simplification Item 2025 sul pricing (KONV verso PRCD_ELEMENTS); la nota 2188735 non è stata letta.
+  - I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.
+  - La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare.
+  - Utenti e uso reale non noti.

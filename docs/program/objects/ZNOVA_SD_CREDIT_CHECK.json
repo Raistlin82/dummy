@@ -1,5 +1,9 @@
 {
   "unit": "ZNOVA_SD_CREDIT_CHECK",
+  "effortLowPd": 4,
+  "effortHighPd": 8,
+  "confidence": "bassa",
+  "effortWhy": "Report di 26 righe con una sola SELECT su KNKK, ma il credit management in uso (classico o SAP Credit Management) non è noto e le viste rilasciate leggono il limite, non l'esposizione (SKFOR, SSOBL, SAUFT): il piano passa da un wrapper tempificato e un application job; l'intervallo è largo perché una fonte UKM può cambiare il lavoro.",
   "title": "Clienti vicini al fido (job notturno)",
   "functional": "Job notturno dell'ufficio crediti: elenca i clienti che hanno usato almeno la percentuale scelta (default 90 per cento) del fido nell'area di controllo crediti, sommando fatture aperte, impegni speciali e ordini. Serve a intervenire prima che il cliente superi il limite.",
   "technical": "Report ZNOVA_SD_CREDIT_CHECK, un solo programma senza include, solo lettura. Legge KNKK (limite, crediti, impegni, valore ordini), calcola la percentuale di utilizzo e stampa con WRITE i clienti sopra la soglia. Nessun chiamante statico; il driver di test lo richiama in modo dinamico.",
@@ -599,5 +603,310 @@
         "date": "2026-12-12"
       }
     ]
+  },
+  "implementation": {
+    "target": "A",
+    "summary": "Si decide la fonte del credito e si leggono le viste di esposizione di Credit Management; la lettura di KNKK si isola in un wrapper tempificato ZCL_NOVA_SD_KNKK_WRAPPER; un application job ZCL_NOVA_SD_CREDIT_JOB sostituisce il report con un log; parallelo e dismissione.",
+    "package": {
+      "name": "ZNOVA_SD_CLOUD (nome da decidere)",
+      "languageVersion": "ABAP for Cloud Development"
+    },
+    "ui": {
+      "today": "Job notturno senza schermata di lavoro: schermata di selezione con area di controllo e percentuale e lista WRITE",
+      "technology": "NONE",
+      "why": "Il report è un job notturno: WRITE e schermata di selezione non sono rilasciati per ABAP Cloud e non serve una interfaccia utente, ma un application job con parametri e un log applicativo (successore indicato dalla guida DSAG).",
+      "decision": "D-CLASSIC-REPORT-UI (nota per ZNOVA_SD_CREDIT_CHECK: application job) e D-KNKK-CREDIT (aperta)"
+    },
+    "order": "Dopo D-KNKK-CREDIT, D-ABAP-CLOUD-TARGET e D-CLASSIC-REPORT-UI. Il wrapper è un trasporto a parte nel package standard ABAP, prima del job.",
+    "dependsOn": [
+      "D-KNKK-CREDIT",
+      "D-ABAP-CLOUD-TARGET",
+      "D-CLASSIC-REPORT-UI"
+    ],
+    "prerequisites": [
+      "Package ZNOVA_SD_CLOUD (nome da decidere) con language version ABAP for Cloud Development approvato",
+      "Decisione D-KNKK-CREDIT sul credit management in uso (classico KNKK o SAP Credit Management)",
+      "Package standard ABAP per il wrapper tempificato e contratto di rilascio per l'uso dal package cloud (da decidere con il Basis)"
+    ],
+    "steps": [
+      {
+        "title": "Decisione sulla fonte del credito e lettura delle viste di esposizione di Credit Management",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_CREDIT_CHECK"
+        ],
+        "change": "Il responsabile del credito dice se il sistema usa il credit management classico (KNKK) o SAP Credit Management; in ADT si leggono i sorgenti delle viste di esposizione di Credit Management (I_CreditManagementExposure e I_CreditExposure non sono state trovate) e la mappatura cliente verso business partner e area di controllo verso segmento di credito; se l'esposizione ha una vista rilasciata, i passi 2 e 3 leggono quella e il wrapper cade.",
+        "effortPd": [
+          0.5,
+          1.5
+        ],
+        "effortWhy": "Una domanda al responsabile del credito e la lettura di alcune viste UKM in ADT; il margine alto copre la ricerca di una vista di esposizione che oggi non risulta.",
+        "n": 1
+      },
+      {
+        "title": "Wrapper tempificato sulla lettura di KNKK per limite ed esposizione",
+        "objects": [
+          "PROG ZNOVA_SD_CREDIT_CHECK"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_KNKK_WRAPPER",
+            "what": "Classe in un package standard ABAP, con contratto di rilascio per l'uso da ABAP Cloud, che legge limite ed esposizione dalla tabella KNKK; eccezione tempificata finché il credit management classico resta in uso, con la sua parte di test con CL_OSQL_TEST_ENVIRONMENT."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_CREDIT_CHECK",
+            "block": "START-OF-SELECTION",
+            "lines": "14-19"
+          }
+        ],
+        "technique": "La SELECT su KNKK si sposta tale e quale in una classe wrapper tempificata: il codice cloud chiama la classe, non la tabella non rilasciata; la lettura di I_CreditManagementAccount per il limite entra solo se il passo 1 conferma SAP Credit Management.",
+        "before": {
+          "object": "PROG ZNOVA_SD_CREDIT_CHECK",
+          "lines": "14-19",
+          "code": "* classic credit master data of the control area\r\n  SELECT kunnr, klimk, skfor, ssobl, sauft\r\n    FROM knkk\r\n    WHERE kkber = @p_kkber\r\n      AND klimk > 0\r\n    INTO TABLE @DATA(lt_credit).\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_KNKK_WRAPPER",
+          "code": "CLASS zcl_nova_sd_knkk_wrapper DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES: BEGIN OF ty_credit,\n             kunnr TYPE knkk-kunnr,\n             klimk TYPE knkk-klimk,\n             skfor TYPE knkk-skfor,\n             ssobl TYPE knkk-ssobl,\n             sauft TYPE knkk-sauft,\n           END OF ty_credit,\n           tt_credit TYPE STANDARD TABLE OF ty_credit WITH EMPTY KEY.\n    METHODS get_credit\n      IMPORTING iv_control_area  TYPE knkk-kkber\n      RETURNING VALUE(rt_credit) TYPE tt_credit.\nENDCLASS.\n\nCLASS zcl_nova_sd_knkk_wrapper IMPLEMENTATION.\n  METHOD get_credit.\n    \" eccezione tempificata: lettura diretta di KNKK, da togliere con il passaggio a SAP Credit Management\n    SELECT kunnr, klimk, skfor, ssobl, sauft\n      FROM knkk\n      WHERE kkber = @iv_control_area\n        AND klimk > 0\n      INTO TABLE @rt_credit.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "KNKK-KUNNR",
+            "to": "ZCL_NOVA_SD_KNKK_WRAPPER=>ty_credit-kunnr (alternativa UKM: I_CreditManagementAccount.BusinessPartner)",
+            "type": "CHAR 10 → CHAR 10",
+            "note": "con UKM serve la mappatura cliente verso business partner, non letta"
+          },
+          {
+            "from": "KNKK-KKBER",
+            "to": "filtro iv_control_area (alternativa UKM: I_CreditManagementAccount.CreditSegment)",
+            "type": "CHAR 4 → CHAR 4",
+            "note": "con UKM la mappatura area di controllo verso segmento dipende dalla configurazione, non letta (ipotesi)"
+          },
+          {
+            "from": "KNKK-KLIMK",
+            "to": "ty_credit-klimk (alternativa UKM: I_CreditManagementAccount.CustomerCreditLimitAmount)",
+            "type": "CURR 15,2 → CURR 15,2",
+            "note": "elemento UKM verificato nel sorgente della vista; valuta del segmento in CreditSegmentCurrency"
+          },
+          {
+            "from": "KNKK-SKFOR",
+            "to": "ty_credit-skfor",
+            "type": "CURR 15,2 → CURR 15,2",
+            "note": "esposizione: nessuna vista rilasciata letta (gap), resta nel wrapper"
+          },
+          {
+            "from": "KNKK-SSOBL",
+            "to": "ty_credit-ssobl",
+            "type": "CURR 15,2 → CURR 15,2",
+            "note": "impegni speciali: nessuna vista rilasciata letta (gap), resta nel wrapper"
+          },
+          {
+            "from": "KNKK-SAUFT",
+            "to": "ty_credit-sauft",
+            "type": "CURR 15,2 → CURR 15,2",
+            "note": "valore degli ordini: nessuna vista rilasciata letta (gap), resta nel wrapper"
+          }
+        ],
+        "authorization": "Il report di oggi non controlla autorizzazioni; il wrapper non le aggiunge. Chi lancia il job ha l'utente tecnico del job: va deciso quale ruolo ha accesso ai dati di credito.",
+        "performance": "Una SELECT sull'area di controllo come oggi; il job notturno non ha vincoli di tempo letti.",
+        "callers": [
+          {
+            "caller": "PROG ZNOVA_SD_CREDIT_CHECK",
+            "where": "START-OF-SELECTION, r.14-19",
+            "change": "Il report non chiama il wrapper: lo chiama il job del passo 3."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "clienti con limite positivo nell'area 1000",
+            "input": "tre clienti in KNKK per l'area 1000, uno con limite zero",
+            "expected": "due righe, il cliente con limite zero è escluso",
+            "compare": "stessa SELECT del vecchio report: confrontare le righe sul sistema di test"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sul codice cloud che chiama il wrapper; nessun rilievo di lettura diretta nel codice cloud; il wrapper resta un rilievo tempificato registrato.",
+        "effortPd": [
+          1,
+          2
+        ],
+        "effortWhy": "Una SELECT di 6 righe in una classe wrapper con test e rilascio del contratto verso il package cloud; il margine alto copre le regole del package standard e un eventuale passaggio alle viste UKM.",
+        "risks": [
+          "Se il Basis non rilascia il wrapper per il package cloud, l'unità resta al livello B.",
+          "Se il sistema usa SAP Credit Management, KNKK può essere vuota e il report darebbe nessuna riga."
+        ],
+        "n": 2
+      },
+      {
+        "title": "Application job con parametri e log al posto del report con lista WRITE",
+        "objects": [
+          "PROG ZNOVA_SD_CREDIT_CHECK"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_CREDIT_JOB",
+            "what": "Application job nel package cloud con i parametri area di controllo e percentuale, che chiama il wrapper e scrive nel log applicativo i clienti oltre la soglia."
+          },
+          {
+            "type": "SAJC",
+            "name": "ZNOVA_SD_CREDIT_JOB_CAT",
+            "what": "Catalogo di application job (da creare in ADT) che espone la classe, e il modello di job per il lancio notturno."
+          },
+          {
+            "type": "APLO",
+            "name": "ZNOVA_SD",
+            "what": "Oggetto del log applicativo con sottooggetto CREDIT per le segnalazioni (da creare)."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_CREDIT_CHECK",
+            "block": "LOOP con WRITE",
+            "lines": "21-27"
+          }
+        ],
+        "technique": "Classe che implementa if_apj_dt_exec_object e if_apj_rt_exec_object: PARAMETERS p_kkber e p_pct diventano parametri del job, la lista WRITE una voce del log applicativo per ogni cliente oltre la soglia.",
+        "before": {
+          "object": "PROG ZNOVA_SD_CREDIT_CHECK",
+          "lines": "21-27",
+          "code": "  LOOP AT lt_credit INTO DATA(ls_credit).\r\n    DATA(lv_used) = ls_credit-skfor + ls_credit-ssobl + ls_credit-sauft.\r\n    DATA(lv_pct) = lv_used * 100 / ls_credit-klimk.\r\n    IF lv_pct >= p_pct.\r\n      WRITE: / ls_credit-kunnr, ls_credit-klimk, lv_used, lv_pct.\r\n    ENDIF.\r\n  ENDLOOP."
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_CREDIT_JOB",
+          "code": "CLASS zcl_nova_sd_credit_job DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES if_apj_dt_exec_object.\n    INTERFACES if_apj_rt_exec_object.\nENDCLASS.\n\nCLASS zcl_nova_sd_credit_job IMPLEMENTATION.\n  METHOD if_apj_dt_exec_object~get_parameters.\n    et_parameter_def = VALUE #(\n      ( selname = 'P_KKBER' kind = if_apj_dt_exec_object=>parameter datatype = 'C' length = 4\n        param_text = 'Area di controllo crediti' mandatory_ind = abap_true changeable_ind = abap_true )\n      ( selname = 'P_PCT' kind = if_apj_dt_exec_object=>parameter datatype = 'C' length = 6\n        param_text = 'Soglia percentuale' changeable_ind = abap_true ) ).\n    et_parameter_val = VALUE #(\n      ( selname = 'P_KKBER' kind = if_apj_dt_exec_object=>parameter sign = 'I' option = 'EQ' low = '1000' )\n      ( selname = 'P_PCT'   kind = if_apj_dt_exec_object=>parameter sign = 'I' option = 'EQ' low = '90.00' ) ).\n  ENDMETHOD.\n\n  METHOD if_apj_rt_exec_object~execute.\n    DATA lv_kkber TYPE knkk-kkber.\n    DATA lv_limit TYPE decfloat34 VALUE 90.\n    LOOP AT it_parameters INTO DATA(ls_param).\n      CASE ls_param-selname.\n        WHEN 'P_KKBER'. lv_kkber = ls_param-low.\n        WHEN 'P_PCT'.   lv_limit = ls_param-low.\n      ENDCASE.\n    ENDLOOP.\n\n    DATA(lo_log) = cl_bali_log=>create_with_header(\n      cl_bali_header_setter=>create( object = 'ZNOVA_SD' subobject = 'CREDIT' ) ).\n    LOOP AT NEW zcl_nova_sd_knkk_wrapper( )->get_credit( lv_kkber ) INTO DATA(ls_credit).\n      DATA(lv_used) = ls_credit-skfor + ls_credit-ssobl + ls_credit-sauft.\n      DATA(lv_pct)  = CONV decfloat34( lv_used ) * 100 / ls_credit-klimk.\n      IF lv_pct >= lv_limit.\n        lo_log->add_item( cl_bali_free_text_setter=>create(\n          severity = if_bali_constants=>c_severity_warning\n          text     = |Cliente { ls_credit-kunnr }: limite { ls_credit-klimk }, usato { lv_used }, { lv_pct DECIMALS = 2 } %| ) ).\n      ENDIF.\n    ENDLOOP.\n    cl_bali_log_db=>get_instance( )->save_log( log = lo_log ).\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "P_KKBER",
+            "to": "parametro P_KKBER del job",
+            "type": "KKBER CHAR 4 → C 4",
+            "note": "obbligatorio come oggi, default 1000"
+          },
+          {
+            "from": "P_PCT",
+            "to": "parametro P_PCT del job",
+            "type": "P DECIMALS 2 → C 6 convertito in DECFLOAT34",
+            "note": "i parametri del job sono testo: la soglia 90.00 si converte nella classe"
+          },
+          {
+            "from": "LS_CREDIT-SKFOR + SSOBL + SAUFT",
+            "to": "lv_used",
+            "type": "CURR 15,2 somma → somma con tipo del primo operando",
+            "note": "stessa somma di oggi; la percentuale usa DECFLOAT34 per evitare l'arrotondamento del tipo inferito"
+          },
+          {
+            "from": "WRITE: / kunnr, klimk, lv_used, lv_pct",
+            "to": "testo della voce del log applicativo",
+            "type": "CHAR 10, CURR 15,2, DECFLOAT34",
+            "note": "la lista WRITE diventa un messaggio per cliente"
+          }
+        ],
+        "authorization": "L'esecuzione del job richiede l'utente tecnico e il ruolo sul catalogo di application job; il contenuto del log di credito va protetto con il ruolo del responsabile del credito (da decidere con il Basis).",
+        "performance": "Una chiamata al wrapper e un ciclo sulle righe come oggi; il log applicativo è scritto una volta alla fine.",
+        "ui": "Nessuna schermata: parametri del job e log applicativo, consultabile dal responsabile del credito.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.90, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          },
+          {
+            "caller": "Job notturno del credit department (definizione del job non letta)",
+            "where": "job in SM36 (da leggere)",
+            "change": "La definizione del job che lancia oggi il report va riposizionata sul modello di application job; il job di oggi non è stato letto."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "soglia 90 con tre clienti",
+            "input": "area 1000 con un cliente al 95 per cento, uno all'80 e uno con limite zero",
+            "expected": "una voce di log per il cliente al 95 per cento, nessuna per gli altri",
+            "compare": "lanciare il vecchio report e il job con gli stessi parametri e confrontare i clienti elencati nella lista WRITE e nel log"
+          }
+        ],
+        "check": "ATC Clean Core a zero rilievi sulla classe del job; esecuzione del job sul sistema di test con lettura del log.",
+        "effortPd": [
+          2,
+          3.5
+        ],
+        "effortWhy": "Una classe di circa 50 righe con parametri e log, un catalogo di application job, un oggetto di log applicativo e il modello di job; il margine alto copre le firme di application job e di log applicativo, non lette.",
+        "risks": [
+          "Le firme di if_apj_dt_exec_object e delle classi del log applicativo sono scritte dalla conoscenza e vanno verificate in ADT.",
+          "Il job di oggi non è stato letto: frequenza, utente e destinatari della lista non sono noti."
+        ],
+        "n": 3
+      },
+      {
+        "title": "Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_CREDIT_CHECK",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_CREDIT_CHECK",
+          "CLAS ZCL_NOVA_SD_CREDIT_JOB"
+        ],
+        "change": "Sul sistema di test si lanciano il vecchio report ZNOVA_SD_CREDIT_CHECK e il nuovo application job ZCL_NOVA_SD_CREDIT_JOB con gli stessi parametri, si confrontano i clienti elencati, il credit department firma l'accettazione, la definizione del job notturno passa al nuovo modello e il vecchio report esce dal trasporto verso il programma di decommissioning.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.90, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "effortPd": [
+          0.5,
+          1
+        ],
+        "effortWhy": "Un confronto fra lista e log su un'area di prova e la firma del credit department; nessun codice da cambiare.",
+        "n": 4
+      }
+    ],
+    "tests": [
+      "Test del wrapper con CL_OSQL_TEST_ENVIRONMENT su KNKK (clienti con limite zero e positivo).",
+      "Esecuzione del job sul sistema di test e confronto con la lista del vecchio report per la stessa area e soglia."
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core a zero rilievi sul job; il solo rilievo ammesso è quello tempificato del wrapper",
+      "Sintassi in ABAP for Cloud Development",
+      "Test unitari verdi",
+      "I clienti elencati nel log coincidono con quelli del vecchio report"
+    ],
+    "risks": [
+      {
+        "what": "Il sistema usa SAP Credit Management e KNKK non ha più dati aggiornati",
+        "mitigation": "Il passo 1 lo verifica per primo; con UKM si leggono le viste di esposizione e il wrapper non serve."
+      },
+      {
+        "what": "Il wrapper non viene rilasciato per il package cloud",
+        "mitigation": "L'unità resta al livello B con la lettura di KNKK nel wrapper."
+      }
+    ],
+    "openPoints": [
+      "Credit management in uso (classico o SAP Credit Management) non noto.",
+      "Viste di esposizione di SAP Credit Management non lette (I_CreditManagementExposure e I_CreditExposure non trovate).",
+      "Mappatura cliente verso business partner e area di controllo verso segmento non letta.",
+      "Definizione del job notturno di oggi non letta (frequenza, utente, destinatari).",
+      "Firme di if_apj_dt_exec_object, if_apj_rt_exec_object e delle classi del log applicativo da verificare in ADT.",
+      "Una fonte UKM con viste di esposizione rilasciate cambierebbe i passi 2 e 3 e l'impegno.",
+      "I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS."
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Cloudification Repository / API_STATE, KNKK e I_CREDITMANAGEMENTACCOUNT, sistema S4H 12/12/2026"
+      },
+      {
+        "kind": "API_HUB",
+        "ref": "Sorgente DDLS I_CREDITMANAGEMENTACCOUNT letto sul sistema S4H 12/12/2026"
+      },
+      {
+        "kind": "GUIDE",
+        "ref": "DSAG ABAP Guide, successore application job per i report in job"
+      }
+    ],
+    "effortLowPd": 4,
+    "effortHighPd": 8,
+    "effortWhy": "Report di 26 righe con una sola SELECT su KNKK, ma il credit management in uso (classico o SAP Credit Management) non è noto e le viste rilasciate leggono il limite, non l'esposizione (SKFOR, SSOBL, SAUFT): il piano passa da un wrapper tempificato e un application job; l'intervallo è largo perché una fonte UKM può cambiare il lavoro."
   }
 }

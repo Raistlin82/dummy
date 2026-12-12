@@ -1,8 +1,12 @@
 {
   "unit": "ZCL_NOVA_SD_ORDER_DAO",
+  "effortLowPd": 1.75,
+  "effortHighPd": 3.5,
+  "confidence": "media",
+  "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 0.5–1, passo 3 0.25–0.5, passo 4 0.25–0.5, passo 5 0.25–0.5. 3 passi di codice e 2 organizzativi; confidenza media.",
   "title": "Accesso ai dati di testata e posizioni d'ordine",
   "functional": "Classe di accesso ai dati (DAO) dell'ordine di vendita: get_header restituisce la testata (tutta la riga VBAK) e get_items le posizioni (tutte le righe VBAP, ordinate per chiave).\n\nChi la usa: nessun chiamante statico (where-used); consumer non verificati. Quando: non letto (SCMON/SUSG non attivi). Impatti: l'interfaccia pubblica restituisce strutture VBAK e VBAP intere, cioè tipi di tabelle non rilasciate: un cambio di vista obbliga a ridefinire i tipi di ritorno e quindi ogni chiamante (non visibile).",
-  "technical": "Oggetti: CLAS ZCL_NOVA_SD_ORDER_DAO. Letta: VBAK (SELECT SINGLE *) e VBAP (SELECT *, ORDER BY PRIMARY KEY). Nessuna scrittura. Nessuna dipendenza da altri oggetti Z. Modello da seguire nello stesso package: ZCL_NOVA_SD_ORDER_READER (livello A). Nessun chiamante statico (whereused.md).",
+  "technical": "Oggetti: CLAS ZCL_NOVA_SD_ORDER_DAO. Letta: VBAK (SELECT SINGLE *) e VBAP (SELECT *, ORDER BY PRIMARY KEY). Nessuna scrittura. Nessuna dipendenza da altri oggetti Z. Modello da seguire nello stesso package: ZCL_NOVA_SD_ORDER_READER (livello A). Nessun chiamante statico (where-used statico).",
   "asIs": {
     "why": "La classe legge testata e posizioni d'ordine direttamente da VBAK e VBAP, non rilasciate, e le espone con i loro tipi.",
     "findings": [
@@ -45,7 +49,7 @@
         },
         "DEPENDENCIES": {
           "score": 3,
-          "source": "D-ABAP-CLOUD-TARGET (decisions.json, OPEN): package di destinazione e language version non ancora scelti"
+          "source": "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti"
         },
         "SUSTAINABILITY": {
           "score": 5,
@@ -55,7 +59,17 @@
           "score": 4,
           "source": "ipotesi: impegno basso"
         }
-      }
+      },
+      "pros": [
+        "I_SalesDocument e I_SalesDocumentItem C1=RELEASED; ZCL_NOVA_SD_ORDER_READER è già A con lo stesso schema (ATC senza finding)",
+        "Viste con contratto rilasciato"
+      ],
+      "cons": [
+        "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti",
+        "I chiamanti (non visibili) dipendono da VBAK/VBAP interi: chiamanti dinamici non verificati"
+      ],
+      "effort": "Due SELECT con quick fix ATC, più la ridefinizione dei tipi di ritorno (estimate: impegno basso)",
+      "risk": "I chiamanti (non visibili) dipendono da VBAK/VBAP interi: chiamanti dinamici non verificati"
     },
     {
       "kind": "SIDE_BY_SIDE",
@@ -92,7 +106,8 @@
           "score": 1,
           "source": "ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto"
         }
-      }
+      },
+      "why": "Per ZCL_NOVA_SD_ORDER_DAO (legge VBAK, VBAP): non conviene: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → sullo stack)."
     },
     {
       "kind": "STANDARD",
@@ -115,7 +130,7 @@
     {
       "type": "NOTE",
       "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
-      "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+      "says": "Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
       "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza."
     },
     {
@@ -139,7 +154,7 @@
     {
       "type": "CR",
       "ref": "Cloudification Repository, VBAK → I_SALESDOCUMENT, VBAP → I_SALESDOCUMENTITEM",
-      "says": "API_STATE indica le due viste come successori; i DDLS letti espongono i campi usati dal codice (fieldmaps.md).",
+      "says": "API_STATE indica le due viste come successori; i DDLS letti espongono i campi usati dal codice (mappe campi verificate sui DDLS).",
       "why": "Giustifica la sostituzione delle due SELECT."
     }
   ],
@@ -160,7 +175,7 @@
   ],
   "solution": {
     "code": {
-      "text": "- CLAS ZCL_NOVA_SD_ORDER_DAO (31 righe lette): tipo ty_items (tabella di VBAP) e due metodi, get_header (RETURNING vbak) e get_items (RETURNING ty_items).\n- Tabelle SAP: Letta: VBAK (SELECT SINGLE *) e VBAP (SELECT *, ORDER BY PRIMARY KEY). Nessuna scrittura.\n- Chiamate: Nessuna chiamata a funzioni o classi SAP.\n- Dipendenze: Nessuna dipendenza da altri oggetti Z. Modello da seguire nello stesso package: ZCL_NOVA_SD_ORDER_READER (livello A).\n- Chiamanti: Nessun chiamante statico (whereused.md).",
+      "text": "- CLAS ZCL_NOVA_SD_ORDER_DAO (31 righe lette): tipo ty_items (tabella di VBAP) e due metodi, get_header (RETURNING vbak) e get_items (RETURNING ty_items).\n- Tabelle SAP: Letta: VBAK (SELECT SINGLE *) e VBAP (SELECT *, ORDER BY PRIMARY KEY). Nessuna scrittura.\n- Chiamate: Nessuna chiamata a funzioni o classi SAP.\n- Dipendenze: Nessuna dipendenza da altri oggetti Z. Modello da seguire nello stesso package: ZCL_NOVA_SD_ORDER_READER (livello A).\n- Chiamanti: Nessun chiamante statico (where-used statico).",
       "lines": 31,
       "callers": []
     },
@@ -312,7 +327,7 @@
         "ref": "Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025",
         "releaseState": "",
         "successor": "",
-        "says": "Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
+        "says": "Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile).",
         "why": "Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.",
         "date": "2026-12-12"
       },
@@ -348,7 +363,7 @@
         "ref": "Cloudification Repository, VBAK → I_SALESDOCUMENT, VBAP → I_SALESDOCUMENTITEM",
         "releaseState": "VBAK e VBAP NOT_RELEASED; I_SALESDOCUMENT e I_SALESDOCUMENTITEM RELEASED (C1)",
         "successor": "I_SalesDocument, I_SalesDocumentItem",
-        "says": "API_STATE indica le due viste come successori; i DDLS letti espongono i campi usati dal codice (fieldmaps.md).",
+        "says": "API_STATE indica le due viste come successori; i DDLS letti espongono i campi usati dal codice (mappe campi verificate sui DDLS).",
         "why": "Giustifica la sostituzione delle due SELECT.",
         "date": "2026-12-12"
       }
@@ -377,7 +392,7 @@
           },
           "DEPENDENCIES": {
             "score": 3,
-            "source": "D-ABAP-CLOUD-TARGET (decisions.json, OPEN): package di destinazione e language version non ancora scelti"
+            "source": "D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti"
           },
           "SUSTAINABILITY": {
             "score": 5,
@@ -429,11 +444,11 @@
     ],
     "discarded": [
       {
-        "option": "Ritorno allo standard (STANDARD_FIRST)",
+        "option": "Ritorno allo standard",
         "why": "Nessuna funzione standard SAP verificata che copra l'accesso ai dati di testata e posizioni d'ordine: il ricercatore non ha confermato nessuna app per il DAO d'ordine ZCL_NOVA_SD_ORDER_DAO (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZCL_NOVA_SD_ORDER_DAO va al decommissioning."
       },
       {
-        "option": "Key User extensibility (KEY_USER_LEVEL_A)",
+        "option": "Key User extensibility",
         "why": "Non applicabile a ZCL_NOVA_SD_ORDER_DAO: non è un'estensione di campo, UI o form di un'app standard ma logica dati; nessun punto di estensione Key User letto."
       },
       {
@@ -441,16 +456,16 @@
         "why": "Nessuna divisione di responsabilità fra una parte transazionale sullo stack e una side-by-side: ZCL_NOVA_SD_ORDER_DAO è una sola logica sui dati locali (VBAK e VBAP)."
       },
       {
-        "option": "Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL)",
+        "option": "Wrapper",
         "why": "Non serve: per VBAK e VBAP esiste un successore rilasciato (I_SalesDocument e I_SalesDocumentItem), quindi nessun wrapper intorno a un'API non rilasciata."
       },
       {
-        "option": "Livello B (B_KEEP_PRIVATE)",
+        "option": "Livello B",
         "why": "Non raggiungibile con la lettura diretta di VBAK e VBAP: l'ATC la classifica C (priorità 2) e non esiste un'API classica che la sostituisca; B non è un ripiego per questa unità, e A è raggiungibile con I_SalesDocument e I_SalesDocumentItem."
       },
       {
-        "option": "Ritiro (ANY_TO_REMOVED)",
-        "why": "Nessun segnale di non uso letto per ZCL_NOVA_SD_ORDER_DAO: l'assenza di chiamanti statici è normale per questo perimetro (il driver del pilota esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (usage.md). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio."
+        "option": "Ritiro",
+        "why": "Nessun segnale di non uso letto per ZCL_NOVA_SD_ORDER_DAO: l'assenza di chiamanti statici è normale per questo perimetro (il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (rilievo d'uso del 3/12/2026). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio."
       }
     ],
     "decision": "D-ABAP-CLOUD-TARGET: l'unità entra in wave dopo la scelta del package ABAP Cloud di destinazione e della language version.",
@@ -509,5 +524,364 @@
         "how": "Confronto con il Cloudification Repository della release S4CORE 109 / SAP_BASIS 816 e stato della nota 3627152 con SNOTE"
       }
     ]
+  },
+  "implementation": {
+    "target": "A",
+    "package": "da decidere in D-ABAP-CLOUD-TARGET (package nuovo con ABAP for Cloud Development)",
+    "ui": {
+      "today": "nessuna interfaccia utente (oggetto richiamato da codice)",
+      "technology": "NONE",
+      "why": "l'oggetto non ha ALV, dynpro né WRITE: nessuna interfaccia da sostituire",
+      "decision": "nessuna"
+    },
+    "order": "Dopo D-ABAP-CLOUD-TARGET; il passo 1 (censimento dei chiamanti) prima dei passi 2-4; passo 5 è il trasporto.",
+    "dependsOn": [
+      "D-ABAP-CLOUD-TARGET"
+    ],
+    "prerequisites": [
+      "Package ABAP Cloud di destinazione (D-ABAP-CLOUD-TARGET)",
+      "Elenco dei campi di VBAK e VBAP che i chiamanti leggono (censimento del passo 1)"
+    ],
+    "summary": "Le SELECT * su VBAK e VBAP diventano SELECT con campi espliciti su I_SalesDocument e I_SalesDocumentItem; i tipi di ritorno VBAK e VBAP diventano tipi propri con i campi fissati dal censimento dei chiamanti (la lista di partenza sono i campi già mappati); la classe si trasferisce nel package cloud. È l'unica unità del gruppo che cambia la propria interfaccia pubblica.",
+    "steps": [
+      {
+        "n": 1,
+        "kind": "ORGANISATIONAL",
+        "title": "Censire i chiamanti della classe e i campi di VBAK e VBAP che leggono",
+        "objects": [
+          "CLAS ZCL_NOVA_SD_ORDER_DAO"
+        ],
+        "change": "Il where-used statico non trova chiamanti: attivare SCMON/SUSG per un periodo o leggere i log di esecuzione dei job per trovare i chiamanti dinamici, e per ciascuno elencare i campi di get_header e get_items che usa; confrontare con ZCL_NOVA_SD_ORDER_READER (stessa vista, tre campi) per decidere se consolidare le due classi.",
+        "check": "Elenco dei chiamanti e dei campi richiesti, firmato dai responsabili del processo ordini",
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "lettura dei dati d'uso e del codice dei chiamanti; il tempo dipende dal numero di chiamanti dinamici trovati"
+      },
+      {
+        "n": 2,
+        "title": "Tipi propri per testata e posizioni al posto di VBAK e VBAP",
+        "objects": [
+          "CLAS ZCL_NOVA_SD_ORDER_DAO"
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_SD_ORDER_DAO",
+            "include": "zcl_nova_sd_order_dao.clas.abap",
+            "block": "definizione pubblica",
+            "lines": "3-13"
+          }
+        ],
+        "technique": "tipi del cliente costruiti con elementi di viste rilasciate",
+        "change": "ty_items (tabella di VBAP) e il ritorno di get_header (struttura VBAK) sono sostituiti da ty_header e ty_item con i campi già mappati; ogni campo in più richiesto dal censimento del passo 1 si aggiunge con l'elemento della vista corrispondente. Cambia l'interfaccia pubblica.",
+        "before": {
+          "object": "CLAS ZCL_NOVA_SD_ORDER_DAO",
+          "include": "zcl_nova_sd_order_dao.clas.abap",
+          "lines": "3-13",
+          "code": "    TYPES:\r\n      ty_items TYPE STANDARD TABLE OF vbap WITH EMPTY KEY.\r\n\r\n    METHODS get_header\r\n      IMPORTING iv_vbeln         TYPE vbeln_va\r\n      RETURNING VALUE(rs_header) TYPE vbak.\r\n\r\n    METHODS get_items\r\n      IMPORTING iv_vbeln        TYPE vbeln_va\r\n      RETURNING VALUE(rt_items) TYPE ty_items.\r\nENDCLASS.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_ORDER_DAO",
+          "code": "TYPES:\n  BEGIN OF ty_header,\n    salesdocument       TYPE i_salesdocument-salesdocument,\n    creationdate        TYPE i_salesdocument-creationdate,\n    salesorganization   TYPE i_salesdocument-salesorganization,\n    soldtoparty         TYPE i_salesdocument-soldtoparty,\n    totalnetamount      TYPE i_salesdocument-totalnetamount,\n    transactioncurrency TYPE i_salesdocument-transactioncurrency,\n  END OF ty_header,\n  BEGIN OF ty_item,\n    salesdocument           TYPE i_salesdocumentitem-salesdocument,\n    salesdocumentitem       TYPE i_salesdocumentitem-salesdocumentitem,\n    material                TYPE i_salesdocumentitem-material,\n    orderquantity           TYPE i_salesdocumentitem-orderquantity,\n    orderquantityunit       TYPE i_salesdocumentitem-orderquantityunit,\n    plant                   TYPE i_salesdocumentitem-plant,\n    salesdocumentrjcnreason TYPE i_salesdocumentitem-salesdocumentrjcnreason,\n  END OF ty_item,\n  ty_items TYPE STANDARD TABLE OF ty_item WITH EMPTY KEY.\n\nMETHODS get_header\n  IMPORTING iv_vbeln         TYPE i_salesdocument-salesdocument\n  RETURNING VALUE(rs_header) TYPE ty_header.\n\nMETHODS get_items\n  IMPORTING iv_vbeln        TYPE i_salesdocument-salesdocument\n  RETURNING VALUE(rt_items) TYPE ty_items."
+        },
+        "fieldMap": [
+          {
+            "from": "VBAK-VBELN",
+            "to": "I_SalesDocument.SalesDocument",
+            "type": "CHAR 10 = CHAR 10"
+          },
+          {
+            "from": "VBAK-ERDAT",
+            "to": "I_SalesDocument.CreationDate",
+            "type": "DATS 8 = DATS 8"
+          },
+          {
+            "from": "VBAK-VKORG",
+            "to": "I_SalesDocument.SalesOrganization",
+            "type": "CHAR 4 = CHAR 4"
+          },
+          {
+            "from": "VBAK-KUNNR",
+            "to": "I_SalesDocument.SoldToParty",
+            "type": "CHAR 10 = CHAR 10"
+          },
+          {
+            "from": "VBAK-NETWR",
+            "to": "I_SalesDocument.TotalNetAmount",
+            "type": "CURR 15,2 = CURR 15,2"
+          },
+          {
+            "from": "VBAK-WAERK",
+            "to": "I_SalesDocument.TransactionCurrency",
+            "type": "CUKY 5 = CUKY 5"
+          },
+          {
+            "from": "VBAP-POSNR",
+            "to": "I_SalesDocumentItem.SalesDocumentItem",
+            "type": "NUMC 6 = NUMC 6"
+          },
+          {
+            "from": "VBAP-MATNR",
+            "to": "I_SalesDocumentItem.Material",
+            "type": "CHAR 40 (MATNR lungo in S/4HANA 2025) = CHAR 40: nessuna conversione se il tipo è preso dalla vista"
+          },
+          {
+            "from": "VBAP-KWMENG",
+            "to": "I_SalesDocumentItem.OrderQuantity",
+            "type": "QUAN 15,3 = QUAN 15,3"
+          },
+          {
+            "from": "VBAP-VRKME",
+            "to": "I_SalesDocumentItem.OrderQuantityUnit",
+            "type": "UNIT 3 = UNIT 3"
+          },
+          {
+            "from": "VBAP-WERKS",
+            "to": "I_SalesDocumentItem.Plant",
+            "type": "CHAR 4 = CHAR 4"
+          },
+          {
+            "from": "VBAP-ABGRU",
+            "to": "I_SalesDocumentItem.SalesDocumentRjcnReason",
+            "type": "CHAR 2 = CHAR 2"
+          },
+          {
+            "from": "altri campi di VBAK e VBAP (SELECT *)",
+            "to": "da fissare con il censimento del passo 1",
+            "type": "non noti"
+          }
+        ],
+        "authorization": "Le viste hanno authorizationCheck #CHECK: chi chiama senza diritti sui documenti di vendita riceve una struttura vuota, mentre VBAK e VBAP si leggono senza controlli. DCL non letto.",
+        "performance": "L'elenco esplicito di campi legge meno colonne di SELECT *; nessun problema atteso.",
+        "ui": "nessuna",
+        "callers": [
+          {
+            "where": "chiamanti dinamici da trovare nel passo 1 (nessun chiamante statico)",
+            "change": "ogni chiamante che legge un campo di VBAK o VBAP fuori dall'elenco va adeguato al nuovo tipo"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "attivazione con i tipi nuovi",
+            "input": "Attivazione della classe con ty_header e ty_item",
+            "expected": "Nessun errore di sintassi in ABAP for Cloud Development",
+            "compare": "Controllo di sintassi in ADT sulla classe e su un chiamante di prova"
+          }
+        ],
+        "check": "Attivazione senza errori e ogni campo del censimento presente nei tipi",
+        "effortLowPd": 0.5,
+        "effortHighPd": 1,
+        "effortWhy": "due tipi di 6 e 7 campi e le firme di due metodi, più i campi aggiunti dal censimento e l'adeguamento dei chiamanti trovati",
+        "risks": [
+          "La lista dei campi è quella già mappata: i chiamanti dinamici possono usarne altri"
+        ]
+      },
+      {
+        "n": 3,
+        "title": "get_header: SELECT SINGLE con campi espliciti su I_SalesDocument",
+        "objects": [
+          "CLAS ZCL_NOVA_SD_ORDER_DAO"
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_SD_ORDER_DAO",
+            "include": "zcl_nova_sd_order_dao.clas.abap",
+            "block": "GET_HEADER",
+            "lines": "19-21"
+          }
+        ],
+        "technique": "SELECT sulla vista rilasciata con elenco di campi (quick fix ATC applicabile)",
+        "change": "SELECT SINGLE * FROM vbak diventa una SELECT SINGLE dei sei campi di ty_header da I_SalesDocument, più quelli aggiunti dal censimento.",
+        "before": {
+          "object": "CLAS ZCL_NOVA_SD_ORDER_DAO",
+          "include": "zcl_nova_sd_order_dao.clas.abap",
+          "lines": "19-21",
+          "code": "    SELECT SINGLE * FROM vbak\r\n      WHERE vbeln = @iv_vbeln\r\n      INTO @rs_header.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_ORDER_DAO",
+          "code": "SELECT SINGLE SalesDocument, CreationDate, SalesOrganization,\n              SoldToParty, TotalNetAmount, TransactionCurrency\n  FROM I_SalesDocument\n  WHERE SalesDocument = @iv_vbeln\n  INTO @rs_header."
+        },
+        "fieldMap": [
+          {
+            "from": "VBAK-VBELN",
+            "to": "I_SalesDocument.SalesDocument",
+            "type": "CHAR 10 = CHAR 10"
+          },
+          {
+            "from": "VBAK-NETWR / VBAK-WAERK",
+            "to": "I_SalesDocument.TotalNetAmount / TransactionCurrency",
+            "type": "CURR 15,2 e CUKY 5 invariati"
+          }
+        ],
+        "authorization": "Come nel passo 2: #CHECK sulla vista, DCL non letto.",
+        "performance": "SELECT SINGLE per chiave con meno colonne di SELECT *.",
+        "ui": "nessuna",
+        "callers": [
+          {
+            "where": "chiamanti dinamici del passo 1",
+            "change": "rs_header ha il nuovo tipo ty_header"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "ordine esistente",
+            "input": "iv_vbeln di un ordine reale di S4H",
+            "expected": "rs_header con i sei campi uguali ai campi omonimi di VBAK nel metodo vecchio",
+            "compare": "Confronto campo per campo con la copia della classe vecchia sullo stesso ordine"
+          },
+          {
+            "case": "test unitario con doppio di I_SalesDocument",
+            "input": "CL_CDS_TEST_ENVIRONMENT con una riga di testata",
+            "expected": "get_header restituisce i sei campi; ordine inesistente → struttura vuota",
+            "compare": "Asserzioni cl_abap_unit_assert"
+          }
+        ],
+        "check": "Campi uguali a quelli del metodo vecchio sull'ordine reale e test unitari verdi",
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "una SELECT di 5 righe con 6 campi, la classe di test con il doppio e un confronto su un ordine reale",
+        "risks": [
+          "Se il censimento trova campi di testata ulteriori, la SELECT e il tipo crescono"
+        ]
+      },
+      {
+        "n": 4,
+        "title": "get_items: SELECT con campi espliciti su I_SalesDocumentItem",
+        "objects": [
+          "CLAS ZCL_NOVA_SD_ORDER_DAO"
+        ],
+        "places": [
+          {
+            "object": "CLAS ZCL_NOVA_SD_ORDER_DAO",
+            "include": "zcl_nova_sd_order_dao.clas.abap",
+            "block": "GET_ITEMS",
+            "lines": "25-28"
+          }
+        ],
+        "technique": "SELECT sulla vista rilasciata con elenco di campi e ORDER BY sulle chiavi (quick fix ATC applicabile)",
+        "change": "SELECT * FROM vbap ORDER BY PRIMARY KEY diventa una SELECT dei sette campi di ty_item da I_SalesDocumentItem con ORDER BY SalesDocument, SalesDocumentItem (la chiave primaria di VBAP è VBELN, POSNR).",
+        "before": {
+          "object": "CLAS ZCL_NOVA_SD_ORDER_DAO",
+          "include": "zcl_nova_sd_order_dao.clas.abap",
+          "lines": "25-28",
+          "code": "    SELECT * FROM vbap\r\n      WHERE vbeln = @iv_vbeln\r\n      ORDER BY PRIMARY KEY\r\n      INTO TABLE @rt_items.\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_ORDER_DAO",
+          "code": "SELECT SalesDocument, SalesDocumentItem, Material, OrderQuantity,\n       OrderQuantityUnit, Plant, SalesDocumentRjcnReason\n  FROM I_SalesDocumentItem\n  WHERE SalesDocument = @iv_vbeln\n  ORDER BY SalesDocument, SalesDocumentItem\n  INTO TABLE @rt_items."
+        },
+        "fieldMap": [
+          {
+            "from": "VBAP-VBELN",
+            "to": "I_SalesDocumentItem.SalesDocument",
+            "type": "CHAR 10 = CHAR 10"
+          },
+          {
+            "from": "VBAP-POSNR",
+            "to": "I_SalesDocumentItem.SalesDocumentItem",
+            "type": "NUMC 6 = NUMC 6"
+          },
+          {
+            "from": "VBAP-MATNR",
+            "to": "I_SalesDocumentItem.Material",
+            "type": "CHAR 40 = CHAR 40 (MATNR lungo)"
+          },
+          {
+            "from": "VBAP-KWMENG / VBAP-VRKME",
+            "to": "I_SalesDocumentItem.OrderQuantity / OrderQuantityUnit",
+            "type": "QUAN 15,3 e UNIT 3 invariati"
+          },
+          {
+            "from": "VBAP-WERKS",
+            "to": "I_SalesDocumentItem.Plant",
+            "type": "CHAR 4 = CHAR 4"
+          },
+          {
+            "from": "VBAP-ABGRU",
+            "to": "I_SalesDocumentItem.SalesDocumentRjcnReason",
+            "type": "CHAR 2 = CHAR 2"
+          }
+        ],
+        "authorization": "Come nel passo 2: #CHECK sulla vista, DCL non letto.",
+        "performance": "ORDER BY sulle chiavi come oggi; meno colonne lette.",
+        "ui": "nessuna",
+        "callers": [
+          {
+            "where": "chiamanti dinamici del passo 1",
+            "change": "rt_items ha il nuovo tipo ty_items"
+          }
+        ],
+        "testCases": [
+          {
+            "case": "ordine con più posizioni",
+            "input": "Ordine reale di S4H con almeno tre posizioni",
+            "expected": "rt_items con le posizioni nello stesso ordine di VBAP e gli stessi valori dei sette campi",
+            "compare": "Confronto posizione per posizione con la copia della classe vecchia"
+          },
+          {
+            "case": "test unitario con doppio di I_SalesDocumentItem",
+            "input": "CL_CDS_TEST_ENVIRONMENT con due posizioni di ordini diversi",
+            "expected": "get_items restituisce solo le posizioni dell'ordine richiesto, ordinate",
+            "compare": "Asserzioni cl_abap_unit_assert"
+          }
+        ],
+        "check": "Posizioni identiche a quelle del metodo vecchio sui campi mappati e test unitari verdi",
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "una SELECT di 6 righe con 7 campi, mappa di 7 campi, test con doppio e un confronto su un ordine reale",
+        "risks": [
+          "Quantità e unità di misura hanno unità proprie: il tipo preso dalla vista le conserva"
+        ]
+      },
+      {
+        "n": 5,
+        "kind": "ORGANISATIONAL",
+        "title": "Spostare CLAS ZCL_NOVA_SD_ORDER_DAO nel package ABAP Cloud e provare il livello A con l'ATC",
+        "objects": [
+          "CLAS ZCL_NOVA_SD_ORDER_DAO"
+        ],
+        "change": "Assegnare CLAS ZCL_NOVA_SD_ORDER_DAO al package di destinazione scelto in D-ABAP-CLOUD-TARGET con language version «ABAP for Cloud Development», trasportarlo con CTS e lanciare l'ATC con la variante Z_CLEAN_CORE nel package nuovo. ",
+        "check": "ATC Z_CLEAN_CORE a 0 rilievi sull'oggetto nel package di destinazione",
+        "effortLowPd": 0.25,
+        "effortHighPd": 0.5,
+        "effortWhy": "trasferimento e ATC di un solo oggetto, senza modifiche al codice; il tempo dipende dalla coda dei trasporti"
+      }
+    ],
+    "tests": [
+      "Classe di test locale con CL_CDS_TEST_ENVIRONMENT su I_SalesDocument e I_SalesDocumentItem",
+      "Confronto con la copia della classe vecchia su ordini reali di S4H (testata, posizioni, valuta)"
+    ],
+    "acceptance": [
+      "ATC con la variante Z_CLEAN_CORE a 0 rilievi sull'oggetto nel package di destinazione",
+      "Sintassi corretta con ABAP language version «ABAP for Cloud Development»",
+      "Test unitari verdi",
+      "Confronto vecchio/nuovo identico sui casi di test del piano",
+      "Ogni campo del censimento del passo 1 è nei tipi ty_header e ty_item"
+    ],
+    "risks": [
+      {
+        "what": "Chiamanti dinamici che leggono campi di VBAK o VBAP non mappati",
+        "mitigation": "Censimento del passo 1 prima di cambiare i tipi; elenco campi firmato dai responsabili"
+      },
+      {
+        "what": "Cambio dell'interfaccia pubblica: tipi di ritorno diversi",
+        "mitigation": "Nessun chiamante statico; per i dinamici adeguamento nello stesso trasporto"
+      }
+    ],
+    "openPoints": [
+      "Campi di VBAK e VBAP usati dai chiamanti: non noti (SELECT *); la lista del piano è quella già mappata dall'analisi",
+      "Consolidamento con ZCL_NOVA_SD_ORDER_READER (stessa vista, tre campi): da decidere dopo il censimento",
+      "DCL delle viste non letto",
+      "Tipi e lunghezze delle colonne dai nomi nei sorgenti delle viste, non dal dizionario del sistema"
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "DDLS I_SalesDocument e I_SalesDocumentItem letti su S4H il 12/12/2026"
+      }
+    ],
+    "effortLowPd": 1.75,
+    "effortHighPd": 3.5,
+    "effortWhy": "Somma dei passi del piano: passo 1 0.5–1, passo 2 0.5–1, passo 3 0.25–0.5, passo 4 0.25–0.5, passo 5 0.25–0.5. 3 passi di codice e 2 organizzativi; confidenza media."
   }
 }

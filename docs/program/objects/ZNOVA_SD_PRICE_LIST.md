@@ -4,10 +4,10 @@
 - **Oggetti**: PROG ZNOVA_SD_PRICE_LIST; TABL ZNOVA_PRCACHE
 - **Package**: ZNOVA_SD, ZNOVA (ZNOVA_SD_PRICE_LIST → ZNOVA_SD; ZNOVA_PRCACHE → ZNOVA)
 - **Livello oggi → raggiungibile**: C → A (to_confirm)
-- **Strada**: ON_STACK_LEVEL_A (stato nel registro: TO_ADAPT (report); NO_CHANGE (tabella ZNOVA_PRCACHE))
+- **Strada**: adeguamento on-stack a livello A (stato nel registro: TO_ADAPT (report); NO_CHANGE (tabella ZNOVA_PRCACHE))
 - **Impegno / rischio** (ipotesi qualitative dell'estimate): medio / medio
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
-- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, release-states.md, fieldmaps.md, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
+- **Fonti di questo dossier**: docs/program/estimate/ZNOVA_SD.md (sezione dell'unità), docs/program/objects-registry.json, decisions.json, assumptions.json, docs/program/research/ (atc-ZNOVA_SD.json, whereused.md, stato di rilascio letto sul sistema, mappe campi verificate sui DDLS, sap-tables-used.md, researcher-CR_DISCOVER.md, discover-notes.md, clones.md), sorgenti in .nova-work/abap/ letti il 12/12/2026.
 
 ## Analisi funzionale
 
@@ -167,4 +167,23 @@ Per ZNOVA_SD_PRICE_LIST il ricercatore non ha confermato alcuna funzione standar
 - Dati d'uso: SCMON/SUSG non attivi, nessun utente né frequenza letti; servono gli snapshot di Basis.
 - Release del dataset di rilascio (proxy private_cloud/on_premise) non dichiarata: corrispondenza con S4CORE 109 / SAP_BASIS 816 non verificata; l'API_STATE letto sul sistema è la fonte primaria.
 - Testi delle note 3627152 e 3578329 non letti (me.sap.com non accessibile); stato della 3627152 sul sistema non letto.
-- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di system-info.md non è verificata.
+- La coincidenza dei finding fra Z_CLEAN_CORE e la variante ABAP_CLEAN_CORE_DEVELOPMENT di le informazioni di sistema non è verificata.
+
+## Stima dell'impegno
+
+- **Intervallo**: 3-6.5 giorni persona (somma dei passi del piano, scelta primaria: livello A).
+- **Confidenza**: media.
+- **Da cosa dipende**: Report di 48 righe con una lettura della cache ZNOVA_PRCACHE e una di MARA, record a formato fisso di 37 caratteri e uscita WRITE; la logica è piccola ma il formato del file con materiale di 40 caratteri va concordato con i destinatari e la consegna del file senza WRITE è da progettare.
+- **Sintesi del piano**: Si concorda con i destinatari formato e canale del file; una classe ZCL_NOVA_SD_PRCLST_FILE costruisce i record leggendo ZNOVA_PRCACHE e I_Product; una app abap2UI5 ZCL_NOVA_SD_PRCLST_APP mostra e scarica il listino; parallelo con confronto del file e dismissione.
+- Passo 1: Accordo con i destinatari su formato del record, materiale a quaranta caratteri e canale di consegna (0.5-1 giorni persona)
+- Passo 2: Classe che costruisce i record da ZNOVA_PRCACHE e I_Product al posto di MARA e dei WRITE TO (1-2 giorni persona)
+- Passo 3: App abap2UI5 che mostra il listino e lo consegna agli agenti al posto della lista WRITE (1-2 giorni persona)
+- Passo 4: Esecuzione in parallelo, confronto dei risultati e dismissione del vecchio report ZNOVA_SD_PRICE_LIST (0.5-1.5 giorni persona)
+- **Punti aperti**:
+  - Destinatari del file degli agenti e formato di importazione non noti.
+  - Chi popola la cache ZNOVA_PRCACHE non è noto (nessun chiamante statico).
+  - Meccanismo di download o di consegna del file senza WRITE da progettare.
+  - Utilizzabilità di ZNOVA_PRCACHE e di ZNOVA_MATNR18 da un package ABAP Cloud (contratto di rilascio dei due oggetti non letto).
+  - Uscita di conversione del materiale che WRITE TO applicava: ALPHA = OUT è un'ipotesi, da confrontare con il file.
+  - I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS.
+  - La costruzione della view con z2ui5_cl_xml_view e le chiamate client->_bind, _bind_edit, _event e view_display sono scritte dalla conoscenza della libreria abap2UI5: la firma esatta dipende dal ramo installato (non determinato) e va verificata sul sistema prima di implementare.

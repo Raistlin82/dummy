@@ -4,7 +4,7 @@
 - **Oggetti**: CLAS ZCL_NOVA_MM_STOCK (package ZNOVA_MM, livello di partenza C); INTF ZIF_NOVA_MM_STOCK (package ZNOVA_MM, livello di partenza A)
 - **Package**: ZNOVA_MM
 - **Livello oggi → raggiungibile**: C → A (da confermare)
-- **Strada**: ON_STACK_LEVEL_A
+- **Strada**: adeguamento on-stack a livello A
 - **Impegno (ipotesi, qualitativo)**: basso · **Rischio**: basso
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
 
@@ -50,6 +50,8 @@ Nessun altro rilievo se non l'avviso sui fusi orari del sistema S4H (cache SLIN)
 ## Ragionamento
 
 I fatti: un rilievo Clean Core, l'uso di Native SQL (EXEC SQL) su MARD (livello C, nessun quick fix). Le fonti: l'interfaccia è già a livello A; il successore per le quantità è I_MATERIALSTOCK (C1 = RELEASED, elemento della quantità verificato) mentre I_PRODUCTSTORAGELOCATIONBASIC non ha quantità. Il livello raggiungibile è A, da confermare per il valore di InventoryStockType del libero utilizzo. La strada è sullo stack perché il dato è locale di S/4 e il motivo del Native SQL (prestazioni su Oracle, 2016) è superato dal sistema HANA dedotto, da verificare con una misura. L'app standard «Stock - Multiple Materials» non è verificata per la 2025, quindi il back to standard non è punteggiato.
+
+Stima: l'impegno del piano è 0,75-1,75 giorni persona con confidenza media; non cambia il livello obiettivo né la strada.
 
 ## Opzioni
 
@@ -137,3 +139,20 @@ Cosa servirebbe per verificare:
 - Valore di InventoryStockType per il libero utilizzo: Dominio dell'elemento in ADT e confronto con MARD
 - Piattaforma DB e prestazioni: Conferma Basis e misura dei tempi dopo la riscrittura
 - App standard «Stock - Multiple Materials» per la 2025: Fiori Apps Reference Library
+
+## Stima dell'impegno
+
+- **Intervallo**: 0,75-1,75 giorni persona (somma dei passi del piano).
+- **Confidenza**: media.
+- **Da cosa dipende**: un blocco di Native SQL di sei righe e una interfaccia invariata; l'incertezza è il valore del tipo stock e la misura dei tempi.
+- **Livello obiettivo**: A, scelta primaria (da confermare dove scritto nei punti aperti).
+
+**Sintesi del piano** (scheda .json, campo implementation): Il Native SQL su MARD diventa ABAP SQL su I_MaterialStock con filtro sul tipo stock; l'interfaccia ZIF_NOVA_MM_STOCK non cambia.
+
+1. Metodo ZIF_NOVA_MM_STOCK~GET_UNRESTRICTED: ABAP SQL su I_MaterialStock al posto del Native SQL: 0,5-1 giorni persona. un blocco EXEC SQL di sei righe da riscrivere, due campi in mappa, un test con test double e un confronto con MARD
+2. Misura dei tempi e conferma del tipo stock libero: 0,25-0,75 giorni persona. una misura dei tempi sul volume reale e la lettura dei valori del dominio in ADT, senza codice nuovo
+
+**Punti aperti**:
+- Valore di InventoryStockType per il libero utilizzo: ipotesi 01
+- Piattaforma database dedotta HANA, non confermata
+- App standard Stock - Multiple Materials per la 2025: non verificata

@@ -1,5 +1,9 @@
 {
   "unit": "ZNOVA_SD_OUTPUT_MONITOR",
+  "effortLowPd": 1.3,
+  "effortHighPd": 3.1,
+  "confidence": "bassa",
+  "effortWhy": "Report di 30 righe con una sola SELECT su NAST, senza successore rilasciato verificato: il piano al livello B isola la lettura in un wrapper tempificato e lascia la lista WRITE, che al livello B è ammessa; l'intervallo è largo perché la ricerca del successore su Output Management (CL_APOC_OUTPUT_REQUEST_API) può portare al livello A con più lavoro, non incluso.",
   "title": "Documenti di output in errore (conferme d'ordine e fatture)",
   "functional": "Report dell'helpdesk: elenca le conferme d'ordine e le fatture il cui output è andato in errore negli ultimi giorni, per applicazione. Serve a ritrovare i documenti che non sono usciti.",
   "technical": "Report ZNOVA_SD_OUTPUT_MONITOR di sola lettura. Legge NAST (record di output con stato in errore) e stampa con WRITE oggetto, tipo di output, modalità e data. Nessun chiamante statico; il driver di test lo richiama senza parametri.",
@@ -625,5 +629,251 @@
         "date": "2026-12-12"
       }
     ]
+  },
+  "implementation": {
+    "target": "B",
+    "summary": "Si cerca il successore di NAST (CL_APOC_OUTPUT_REQUEST_API) e si verifica il modello di output in uso; la lettura di NAST si isola nel wrapper ZCL_NOVA_SD_NAST_READER; il report chiama il wrapper e resta con la lista WRITE.",
+    "package": {
+      "name": "ZNOVA_SD_WRAP (nome da decidere, package standard ABAP per il wrapper tempificato)",
+      "languageVersion": "ABAP standard (livello B: wrapper per l'API classica)"
+    },
+    "ui": {
+      "today": "Schermata di selezione (applicazione, giorni) e lista WRITE",
+      "technology": "NONE",
+      "why": "Il livello obiettivo è B: lista WRITE e schermata di selezione restano ammesse al livello B e la lettura di NAST non ha un successore rilasciato verificato; se la ricerca porta ad A, la lista passa a una interfaccia nuova con la stessa soluzione degli altri report (D-CLASSIC-REPORT-UI).",
+      "decision": "D-CLASSIC-REPORT-UI (aperta: abap2UI5 per i report piccoli e interni)"
+    },
+    "order": "Dopo la ricerca del successore di NAST (passo 1); i passi 2 e 3 nello stesso trasporto.",
+    "dependsOn": [
+      "D-CLASSIC-REPORT-UI"
+    ],
+    "prerequisites": [
+      "Ricerca del successore di NAST su S/4HANA 2025 on-premise",
+      "Package standard ABAP per il wrapper tempificato e contratto di rilascio per l'uso dal codice che lo chiama (da decidere con il Basis)"
+    ],
+    "steps": [
+      {
+        "title": "Ricerca del successore di NAST e verifica del modello di output in uso",
+        "kind": "ORGANISATIONAL",
+        "objects": [
+          "PROG ZNOVA_SD_OUTPUT_MONITOR"
+        ],
+        "change": "In ADT si legge CL_APOC_OUTPUT_REQUEST_API (rilasciata, componente CA-GTF-OC) per vedere se espone lo stato di errore degli output (equivalente di NAST-VSTAT uguale a 2) e si chiede al responsabile SD se il cliente usa ancora l'output con NAST o il nuovo Output Management; se la classe copre il bisogno, la lettura passa a quella e il livello A diventa raggiungibile con un piano da rifare.",
+        "effortPd": [
+          0.5,
+          1.5
+        ],
+        "effortWhy": "Lettura di una classe in ADT e una domanda al responsabile SD; il margine alto copre la ricerca di documentazione sul successore, non trovata.",
+        "n": 1
+      },
+      {
+        "title": "Wrapper tempificato sulla lettura di NAST",
+        "objects": [
+          "PROG ZNOVA_SD_OUTPUT_MONITOR"
+        ],
+        "create": [
+          {
+            "type": "CLAS",
+            "name": "ZCL_NOVA_SD_NAST_READER",
+            "what": "Classe in un package standard ABAP, con contratto di rilascio per l'uso dal chiamante, che legge gli output in errore da NAST; eccezione tempificata finché non c'è un successore verificato, con la sua parte di test con CL_OSQL_TEST_ENVIRONMENT."
+          }
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_OUTPUT_MONITOR",
+            "block": "START-OF-SELECTION",
+            "lines": "17-23"
+          }
+        ],
+        "technique": "La SELECT su NAST si sposta tale e quale in un metodo del wrapper: il report chiama la classe e la tabella non rilasciata resta in un solo punto da togliere quando si trova il successore.",
+        "before": {
+          "object": "PROG ZNOVA_SD_OUTPUT_MONITOR",
+          "lines": "17-23",
+          "code": "* output records in error (processing status 2)\r\n  SELECT objky, kschl, nacha, erdat, vstat\r\n    FROM nast\r\n    WHERE kappl = @p_kappl\r\n      AND vstat = '2'\r\n      AND erdat >= @gv_from\r\n    INTO TABLE @DATA(lt_nast).\r"
+        },
+        "after": {
+          "object": "CLAS ZCL_NOVA_SD_NAST_READER",
+          "code": "CLASS zcl_nova_sd_nast_reader DEFINITION PUBLIC FINAL CREATE PUBLIC.\n  PUBLIC SECTION.\n    TYPES: BEGIN OF ty_nast,\n             objky TYPE nast-objky,\n             kschl TYPE nast-kschl,\n             nacha TYPE nast-nacha,\n             erdat TYPE nast-erdat,\n             vstat TYPE nast-vstat,\n           END OF ty_nast,\n           tt_nast TYPE STANDARD TABLE OF ty_nast WITH EMPTY KEY.\n    METHODS get_in_error\n      IMPORTING iv_application TYPE nast-kappl\n                iv_from_date   TYPE nast-erdat\n      RETURNING VALUE(rt_nast) TYPE tt_nast.\nENDCLASS.\n\nCLASS zcl_nova_sd_nast_reader IMPLEMENTATION.\n  METHOD get_in_error.\n    \" eccezione tempificata: lettura diretta di NAST, da sostituire con il successore verificato\n    SELECT objky, kschl, nacha, erdat, vstat\n      FROM nast\n      WHERE kappl = @iv_application\n        AND vstat = '2'\n        AND erdat >= @iv_from_date\n      INTO TABLE @rt_nast.\n  ENDMETHOD.\nENDCLASS."
+        },
+        "fieldMap": [
+          {
+            "from": "NAST-KAPPL",
+            "to": "filtro iv_application del wrapper",
+            "type": "CHAR 2 → CHAR 2",
+            "note": "nessun successore rilasciato letto: il campo resta nel wrapper"
+          },
+          {
+            "from": "NAST-OBJKY",
+            "to": "ty_nast-objky",
+            "type": "CHAR 30 → CHAR 30",
+            "note": "chiave dell'oggetto (documento) dell'output"
+          },
+          {
+            "from": "NAST-KSCHL",
+            "to": "ty_nast-kschl",
+            "type": "CHAR 4 → CHAR 4",
+            "note": "tipo di output"
+          },
+          {
+            "from": "NAST-NACHA",
+            "to": "ty_nast-nacha",
+            "type": "CHAR 1 → CHAR 1",
+            "note": "tipo di trasmissione"
+          },
+          {
+            "from": "NAST-ERDAT",
+            "to": "ty_nast-erdat",
+            "type": "DATS 8 → DATS 8",
+            "note": "filtro e colonna"
+          },
+          {
+            "from": "NAST-VSTAT",
+            "to": "ty_nast-vstat",
+            "type": "CHAR 1 → CHAR 1",
+            "note": "stato di elaborazione, 2 in errore; equivalente in Output Management non verificato"
+          }
+        ],
+        "authorization": "Il report di oggi non controlla autorizzazioni e il wrapper non le aggiunge; chi usa il monitor vede gli output in errore di tutte le applicazioni indicate.",
+        "performance": "Una SELECT con filtri su applicazione, stato e data come oggi; nessun cambio di accesso.",
+        "callers": [
+          {
+            "caller": "PROG ZNOVA_SD_OUTPUT_MONITOR",
+            "where": "START-OF-SELECTION, r.17-23",
+            "change": "Il report chiama il wrapper al posto della SELECT: passo 3."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "output in errore nell'ultima settimana",
+            "input": "tre righe di NAST per applicazione V1, due con stato 2 recenti e una con stato 2 di un mese prima",
+            "expected": "due righe restituite",
+            "compare": "stessa SELECT del vecchio report su dati di prova: confrontare le righe restituite"
+          }
+        ],
+        "check": "ATC Clean Core: il rilievo sulla lettura di NAST sta solo nel wrapper, registrato come tempificato; test unitari verdi con CL_OSQL_TEST_ENVIRONMENT.",
+        "effortPd": [
+          0.5,
+          1
+        ],
+        "effortWhy": "Una SELECT di 6 righe spostata in una classe wrapper con un test; il margine alto copre il rilascio del contratto verso il chiamante.",
+        "risks": [
+          "Se il Basis non rilascia il wrapper, l'unità resta al livello C con la lettura diretta.",
+          "Il wrapper ripete la lettura di NAST: se il cliente è passato a Output Management NAST può essere vuota."
+        ],
+        "n": 2
+      },
+      {
+        "title": "Il report chiama il wrapper al posto della SELECT su NAST",
+        "objects": [
+          "PROG ZNOVA_SD_OUTPUT_MONITOR"
+        ],
+        "places": [
+          {
+            "object": "PROG ZNOVA_SD_OUTPUT_MONITOR",
+            "block": "START-OF-SELECTION",
+            "lines": "14-31"
+          }
+        ],
+        "technique": "La SELECT si cancella e la tabella lt_nast si riempie con il metodo get_in_error; il ciclo con WRITE e il messaggio finale restano com'erano, ammessi al livello B.",
+        "before": {
+          "object": "PROG ZNOVA_SD_OUTPUT_MONITOR",
+          "lines": "14-31",
+          "code": "START-OF-SELECTION.\r\n  gv_from = sy-datum - p_days.\r\n\r\n* output records in error (processing status 2)\r\n  SELECT objky, kschl, nacha, erdat, vstat\r\n    FROM nast\r\n    WHERE kappl = @p_kappl\r\n      AND vstat = '2'\r\n      AND erdat >= @gv_from\r\n    INTO TABLE @DATA(lt_nast).\r\n\r\n  LOOP AT lt_nast INTO DATA(ls_nast).\r\n    WRITE: / ls_nast-objky, ls_nast-kschl, ls_nast-nacha, ls_nast-erdat.\r\n  ENDLOOP.\r\n\r\n  IF sy-subrc <> 0.\r\n    WRITE / 'No output in error'.\r\n  ENDIF."
+        },
+        "after": {
+          "object": "PROG ZNOVA_SD_OUTPUT_MONITOR",
+          "code": "START-OF-SELECTION.\n  gv_from = sy-datum - p_days.\n\n* output records in error (processing status 2), read through the wrapper\n  DATA(lt_nast) = NEW zcl_nova_sd_nast_reader( )->get_in_error(\n                    iv_application = p_kappl\n                    iv_from_date   = gv_from ).\n\n  LOOP AT lt_nast INTO DATA(ls_nast).\n    WRITE: / ls_nast-objky, ls_nast-kschl, ls_nast-nacha, ls_nast-erdat.\n  ENDLOOP.\n\n  IF sy-subrc <> 0.\n    WRITE / 'No output in error'.\n  ENDIF."
+        },
+        "fieldMap": [
+          {
+            "from": "NAST-OBJKY, KSCHL, NACHA, ERDAT",
+            "to": "ZCL_NOVA_SD_NAST_READER=>ty_nast-objky, kschl, nacha, erdat",
+            "type": "CHAR 30, CHAR 4, CHAR 1, DATS 8",
+            "note": "le quattro colonne stampate dal ciclo WRITE sono le stesse di oggi"
+          },
+          {
+            "from": "P_KAPPL",
+            "to": "iv_application",
+            "type": "NAST-KAPPL CHAR 2 → CHAR 2",
+            "note": "default V1 come oggi"
+          },
+          {
+            "from": "GV_FROM",
+            "to": "iv_from_date",
+            "type": "SY-DATUM DATS 8 → NAST-ERDAT DATS 8",
+            "note": "data di sistema meno i giorni indicati, come oggi"
+          }
+        ],
+        "authorization": "Nessun cambiamento: il report non controllava autorizzazioni.",
+        "performance": "Nessun cambiamento di accesso: una chiamata al wrapper al posto della SELECT.",
+        "ui": "Invariata: schermata di selezione e lista WRITE, ammesse al livello B.",
+        "callers": [
+          {
+            "caller": "CLAS ZCL_NOVA_USAGE_DRIVER",
+            "where": "metodo plan(), r.89, passo SD di tipo PROG: lancio dinamico per nome",
+            "change": "Lo strumento di test lancia il report per nome: finché il vecchio report esiste resta valido; alla dismissione il passo va tolto o puntato alla nuova classe (la correzione dello strumento è fuori dalle wave, decisione comune sugli strumenti di test)."
+          }
+        ],
+        "testCases": [
+          {
+            "case": "esecuzione con i parametri di default",
+            "input": "applicazione V1 e sette giorni sul sistema di test con output in errore",
+            "expected": "le stesse righe della lista di prima, con il messaggio finale solo se non ce ne sono",
+            "compare": "lanciare la versione vecchia e quella nuova sullo stesso sistema di test e confrontare le due liste riga per riga"
+          }
+        ],
+        "check": "ATC Clean Core sul report senza rilievi di lettura diretta di NAST; sintassi del report sul sistema; lista identica a quella di prima.",
+        "effortPd": [
+          0.3,
+          0.6
+        ],
+        "effortWhy": "Una SELECT di 6 righe sostituita da una chiamata di 4 righe nel report, un confronto della lista; nessuna logica nuova.",
+        "risks": [
+          "sy-subrc dopo il LOOP dipende dall'esecuzione del ciclo: la chiamata del wrapper non deve inserire istruzioni fra il LOOP e il controllo."
+        ],
+        "n": 3
+      }
+    ],
+    "tests": [
+      "Test unitari del wrapper con CL_OSQL_TEST_ENVIRONMENT su NAST (output in errore recenti e vecchi).",
+      "Confronto della lista del vecchio report e di quella nuova sullo stesso sistema di test."
+    ],
+    "acceptance": [
+      "ATC con la variante Clean Core: la lettura di NAST sta solo nel wrapper tempificato",
+      "Sintassi del report e del wrapper",
+      "Test unitari verdi",
+      "La lista del report coincide con quella di prima"
+    ],
+    "risks": [
+      {
+        "what": "Il successore di NAST non esiste per l'Output Management in uso",
+        "mitigation": "Il livello obiettivo resta B con il wrapper tempificato, registrato come eccezione."
+      },
+      {
+        "what": "Il wrapper non viene rilasciato per il chiamante",
+        "mitigation": "Il report resta con la lettura diretta e al livello C finché il Basis non decide il contratto."
+      }
+    ],
+    "openPoints": [
+      "Successore rilasciato di NAST non verificato: CL_APOC_OUTPUT_REQUEST_API è rilasciata ma non è verificato che dia lo stato di errore; I_OutputRequest e I_OutputRequestItem non sono rilasciate.",
+      "Modello di output in uso (NAST o Output Management) non noto.",
+      "Equivalente di VSTAT uguale a 2 nel nuovo modello non verificato.",
+      "Il piano è al livello B provvisorio: se la ricerca porta al livello A servono una vista o una classe rilasciata e una interfaccia nuova al posto di WRITE, con un nuovo piano e un nuovo impegno, non inclusi nella stima.",
+      "Uso reale non noto.",
+      "I tipi della mappa sono quelli DDIC delle tabelle di origine (conoscenza, non letti dal sistema); i nomi degli elementi delle viste sono letti nei sorgenti DDLS."
+    ],
+    "sources": [
+      {
+        "kind": "CR",
+        "ref": "Cloudification Repository / API_STATE, NAST e CL_APOC_OUTPUT_REQUEST_API, sistema S4H 12/12/2026"
+      },
+      {
+        "kind": "SIMPLIFICATION_ITEM",
+        "ref": "S4TWL - OUTPUT MANAGEMENT (nota 2470711, da verificare per la release 2025)"
+      }
+    ],
+    "effortLowPd": 1.3,
+    "effortHighPd": 3.1,
+    "effortWhy": "Report di 30 righe con una sola SELECT su NAST, senza successore rilasciato verificato: il piano al livello B isola la lettura in un wrapper tempificato e lascia la lista WRITE, che al livello B è ammessa; l'intervallo è largo perché la ricerca del successore su Output Management (CL_APOC_OUTPUT_REQUEST_API) può portare al livello A con più lavoro, non incluso."
   }
 }

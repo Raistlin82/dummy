@@ -4,7 +4,7 @@
 - **Oggetti** (TYPE NAME, livello di partenza, stato nel registro): CLAS ZCL_NOVA_SD_PRICING (C, TO_ADAPT); INTF ZIF_NOVA_SD_PRICING (A, NO_CHANGE)
 - **Package**: ZNOVA_SD
 - **Livello oggi → raggiungibile**: C → A (to_confirm)
-- **Strada**: ON_STACK_LEVEL_A
+- **Strada**: adeguamento on-stack a livello A
 - **Impegno e rischio** (ipotesi qualitative dell'estimate): basso / basso
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
 - **Fonti**: letture in sola lettura sul sistema S4H del 12/12/2026 (ATC Z_CLEAN_CORE, API Release State, DDLS, where-used, sorgenti locali) e ricerca del ricercatore; estimate docs/program/estimate/ZNOVA_SD.md.
@@ -22,7 +22,7 @@ Chi la usa: nessun chiamante statico (where-used); chi la chiama dinamicamente n
 - **Tabelle SAP**: Letta: VBAK (testata) e KONV (condizioni) con JOIN su KNUMV, filtro KINAK = spazio, campi KPOSN, KSCHL, KWERT. Nessuna scrittura.
 - **Chiamate**: Nessuna chiamata a funzioni o classi SAP; get_net_value richiama get_conditions e somma KWERT su tutte le righe (senza distinguere tipo di condizione né valuta: comportamento da conservare).
 - **Dipendenze**: ZIF_NOVA_SD_PRICING (stesso package). Nessuna dipendenza verso ZNOVA.
-- **Chiamanti (where-used)**: Nessun chiamante statico (whereused.md). L'interfaccia è referenziata solo dalla classe.
+- **Chiamanti (where-used)**: Nessun chiamante statico (where-used statico). L'interfaccia è referenziata solo dalla classe.
 - **Righe lette**: 43 (copia locale in .nova-work/abap/ZNOVA_SD, lettura del 12/12/2026)
 
 Oggetti SAP usati e stato di rilascio:
@@ -34,7 +34,7 @@ Oggetti SAP usati e stato di rilascio:
 
 ## Cosa dice SAP
 
-- **NOTE** — Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025 · letto il 12/12/2026. Estratto: Il check «Usage of APIs» legge objectClassifications_SAP.json: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile). Perché conta: Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.
+- **NOTE** — Nota SAP 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP Community ba-p/14186130 del 26/08/2025 · letto il 12/12/2026. Estratto: Il check «Usage of APIs» legge il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica B, warning = C, error = D (nessuna API con successore). Testo della nota non letto (me.sap.com non accessibile). Perché conta: Fissa la regola che trasforma i finding ATC dell'unità in livello di partenza.
 - **GUIDE** — DSAG ABAP Guide, Clean Core, solution approach (marianfoo.github.io/DSAG-ABAP-Guide/clean-core/solution-approach/) · letto il 12/12/2026. Estratto: Livello A = oggetti rilasciati / ABAP Cloud; livello B = API classiche (nota 3578329, testo non letto); livello C = interne o condizionate; livello D = nessuna API. Per i report e le UI classiche i successori sono app Fiori (RAP) e application job. Perché conta: Dà la scala dei livelli usata per le opzioni A e B dell'unità.
 - **CR** — API Release State del sistema S4H, TABL VBAK · stato: NOT_RELEASED · successore: I_SalesDocument · letto il 12/12/2026. Estratto: API_STATE sistema S4H (C0=NOT_RELEASED; C1=NOT_TO_BE_RELEASED->I_SALESDOCUMENT; C3=NOT_RELEASED), 12/12/2026. KNUMV non è esposto dalla vista: il pricing si legge dall'associazione _PricingElement Perché conta: Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_PRICING: decide il livello di partenza e la sostituzione.
 - **CR** — API Release State del sistema S4H, TABL KONV · stato: NOT_RELEASED · successore: I_SalesDocItemPricingElement / I_SalesDocumentPricingElement · letto il 12/12/2026. Estratto: API_STATE sistema S4H (C1=NOT_TO_BE_RELEASED->I_SLSPRCGCONDITIONRECORD); dataset Cloudification Repository: C notToBeReleased; DDLS delle viste lette il 12/12/2026. I_SLSPRCGCONDITIONRECORD è il condition record (master data), non il valore del documento: il successore funzionale sono le viste PricingElement Perché conta: Stato di rilascio di un oggetto usato da ZCL_NOVA_SD_PRICING: decide il livello di partenza e la sostituzione.
@@ -53,9 +53,13 @@ Variante Z_CLEAN_CORE, esecuzione del 12/12/2026 (output originale in docs/progr
 
 Fatti: la classe legge VBAK e KONV con una JOIN; API_STATE dà entrambe NOT_RELEASED, con successori CDS; l'ATC classifica i due accessi C (priorità 2) e non offre quick fix. Il livello di partenza dell'unità è C (l'interfaccia ZIF_NOVA_SD_PRICING non ha finding, A).
 
-Dalle fonti: le viste I_SalesDocItemPricingElement e I_SalesDocumentPricingElement (DDLS letti, release-states.md) espongono ConditionType, ConditionAmount, ConditionInactiveReason e la chiave SalesDocument. Il successore che API_STATE indica per KONV (I_SLSPRCGCONDITIONRECORD) è un condition record, quindi non va usato.
+Dalle fonti: le viste I_SalesDocItemPricingElement e I_SalesDocumentPricingElement (DDLS letti, stato di rilascio sul sistema) espongono ConditionType, ConditionAmount, ConditionInactiveReason e la chiave SalesDocument. Il successore che API_STATE indica per KONV (I_SLSPRCGCONDITIONRECORD) è un condition record, quindi non va usato.
 
-Conclusione: A raggiungibile sullo stack con sole letture da viste rilasciate; nessuna estensione su BTP. «to_confirm» perché la semantica di ConditionInactiveReason rispetto a KINAK e la copertura delle condizioni di testata sono ipotesi non verificate sul sistema. Strada ON_STACK_LEVEL_A come da DECISION_MATRIX (estimate): la classe va adeguata, non ritirata.
+Conclusione: A raggiungibile sullo stack con sole letture da viste rilasciate; nessuna estensione su BTP. «to_confirm» perché la semantica di ConditionInactiveReason rispetto a KINAK e la copertura delle condizioni di testata sono ipotesi non verificate sul sistema. Strada adeguamento on-stack a livello A come da DECISION_MATRIX (estimate): la classe va adeguata, non ritirata.
+
+
+
+- Stima (CR_ESTIMATE): l'impegno è 1–2 giorni persona con confidenza media; il piano passo per passo è nella scheda (campo implementation) e nella sezione «Stima dell'impegno».
 
 ## Opzioni
 
@@ -67,11 +71,11 @@ Viste rilasciate al posto di VBAK/KONV, interfaccia invariata.
 
 | Criterio | Punteggio | Fonte o fatto |
 |---|---|---|
-| Livello Clean Core raggiunto | 5 | le viste PricingElement e I_SalesDocument hanno C1=RELEASED (release-states.md; DDLS con contratto PUBLIC_LOCAL_API) |
+| Livello Clean Core raggiunto | 5 | le viste PricingElement e I_SalesDocument hanno C1=RELEASED (stato di rilascio letto sul sistema; DDLS con contratto PUBLIC_LOCAL_API) |
 | Impegno | 4 | classe di 26 righe, due metodi, nessun quick fix ATC: sostituzione manuale (estimate: impegno basso) |
 | Rischio | 4 | estimate: rischio basso; semantica KINAK e condizioni di testata sono ipotesi da provare con un test |
 | Impatto sul business | 4 | nessun chiamante statico (where-used); chiamanti dinamici non visibili |
-| Dipendenze e prerequisiti | 3 | D-ABAP-CLOUD-TARGET (decisions.json, OPEN): package di destinazione e language version non ancora scelti |
+| Dipendenze e prerequisiti | 3 | D-ABAP-CLOUD-TARGET (decisione comune, aperta): package di destinazione e language version non ancora scelti |
 | Sostenibilità negli upgrade | 5 | successori rilasciati con contratto pubblico (DDLS letti) |
 | Costo | 4 | ipotesi: impegno basso, un solo passo di codice |
 
@@ -89,22 +93,22 @@ Non conviene: dati transazionali locali S/4 con consistenza e volume locali (seg
 | Sostenibilità negli upgrade | 3 | ipotesi: dipende dal ciclo di rilascio delle API usate |
 | Costo | 1 | ipotesi: costo di piattaforma e di sviluppo maggiore dell'adeguamento sul posto |
 
-### Ritiro (ANY_TO_REMOVED)
+### Ritiro
 
 Candidato alla verifica nel programma di decommissioning solo se l'uso risultasse nullo; oggi nessun segnale di non uso letto. Nessun punteggio.
 
-### Ritorno allo standard (STANDARD_FIRST)
+### Ritorno allo standard
 
 Nessuna funzione standard identificata (app, transazione o processo verificati nelle fonti): non punteggiato.
 
 ## Alternative scartate
 
-- **Ritorno allo standard (STANDARD_FIRST)**: Nessuna funzione standard SAP verificata che copra il calcolo delle condizioni d'ordine: il ricercatore non ha confermato nessuna app per il calcolo del prezzo d'ordine (ZCL_NOVA_SD_PRICING) (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZCL_NOVA_SD_PRICING va al decommissioning.
-- **Key User extensibility (KEY_USER_LEVEL_A)**: Non applicabile a ZCL_NOVA_SD_PRICING: non è un'estensione di campo, UI o form di un'app standard ma logica dati; nessun punto di estensione Key User letto.
+- **Ritorno allo standard**: Nessuna funzione standard SAP verificata che copra il calcolo delle condizioni d'ordine: il ricercatore non ha confermato nessuna app per il calcolo del prezzo d'ordine (ZCL_NOVA_SD_PRICING) (ricerca fino alla settima tornata); senza una funzione verificata il ritorno allo standard non si punteggia. In due tempi: prima si adotta lo standard, poi ZCL_NOVA_SD_PRICING va al decommissioning.
+- **Key User extensibility**: Non applicabile a ZCL_NOVA_SD_PRICING: non è un'estensione di campo, UI o form di un'app standard ma logica dati; nessun punto di estensione Key User letto.
 - **Ibrido (HYBRID)**: Nessuna divisione di responsabilità fra una parte transazionale sullo stack e una side-by-side: ZCL_NOVA_SD_PRICING è una sola logica sui dati locali (VBAK e KONV).
-- **Wrapper (WRAPPER_CLASSIC / WRAPPER_INTERNAL)**: Non serve: per VBAK e KONV esiste un successore rilasciato (I_SalesDocItemPricingElement e I_SalesDocumentPricingElement), quindi nessun wrapper intorno a un'API non rilasciata.
-- **Livello B (B_KEEP_PRIVATE)**: Non raggiungibile con la lettura diretta di VBAK e KONV: l'ATC la classifica C (priorità 2) e non esiste un'API classica che la sostituisca; B non è un ripiego per questa unità, e A è raggiungibile con I_SalesDocItemPricingElement e I_SalesDocumentPricingElement.
-- **Ritiro (ANY_TO_REMOVED)**: Nessun segnale di non uso letto per ZCL_NOVA_SD_PRICING: l'assenza di chiamanti statici è normale per questo perimetro (il driver del pilota esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (usage.md). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio.
+- **Wrapper**: Non serve: per VBAK e KONV esiste un successore rilasciato (I_SalesDocItemPricingElement e I_SalesDocumentPricingElement), quindi nessun wrapper intorno a un'API non rilasciata.
+- **Livello B**: Non raggiungibile con la lettura diretta di VBAK e KONV: l'ATC la classifica C (priorità 2) e non esiste un'API classica che la sostituisca; B non è un ripiego per questa unità, e A è raggiungibile con I_SalesDocItemPricingElement e I_SalesDocumentPricingElement.
+- **Ritiro**: Nessun segnale di non uso letto per ZCL_NOVA_SD_PRICING: l'assenza di chiamanti statici è normale per questo perimetro (il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico che il where-used non vede), le versioni (una sola per oggetto) non sono un segnale e SCMON/SUSG non sono attivi (rilievo d'uso del 3/12/2026). Candidato alla verifica nel programma di decommissioning solo se emergessero prove d'uso nullo; nessun punteggio.
 
 ## Decisione comune
 
@@ -118,3 +122,21 @@ D-ABAP-CLOUD-TARGET: l'unità entra in wave dopo la scelta del package ABAP Clou
 - Release esatta del Cloudification Repository: il dataset non dichiara la release (proxy on_premise/private_cloud); serve il confronto con S4CORE 109 / SAP_BASIS 816. — per verificare: Confronto con il Cloudification Repository della release S4CORE 109 / SAP_BASIS 816 e stato della nota 3627152 con SNOTE.
 - Stato della nota 3627152 sul sistema e testo delle note 3627152, 3578329: non letti. — per verificare: Confronto con il Cloudification Repository della release S4CORE 109 / SAP_BASIS 816 e stato della nota 3627152 con SNOTE.
 - Confronto con un oggetto SAP clonato: nessun indizio di clonazione per questa unità (clones.md: cloneOf vuoto, cloneSimilarity 0; confronto solo su 7 originali candidati).
+
+## Stima dell'impegno
+
+- Impegno: 1–2 giorni persona (somma dei passi del piano), confidenza media.
+- Da cosa dipende: D-ABAP-CLOUD-TARGET. Dopo D-ABAP-CLOUD-TARGET. Prima si cambia la classe (passo 1) e l'interfaccia (passo 2) nel package classico, con i test; poi un solo trasporto verso il package cloud (passo 3). Può viaggiare nella stessa wave di ZNOVA_SD_RFC, che legge le stesse viste.
+- Livello obiettivo: A (scelta primaria della scheda).
+- Sintesi del piano: Il JOIN VBAK–KONV diventa due SELECT sulle viste PricingElement rilasciate (posizioni e testata); i tipi pubblici di ZIF_NOVA_SD_PRICING passano a elementi di viste rilasciate; la classe si trasferisce nel package cloud. Le firme dei metodi restano come sono.
+
+Passi:
+- Passo 1: get_conditions: due SELECT sulle viste PricingElement al posto del JOIN VBAK–KONV — 0.5–1 giorni persona. un metodo di 6 righe con due SELECT, la mappa di 6 campi, tre test (due unitari con doppi e un confronto su un ordine reale) e la lettura delle viste in ADT
+- Passo 2: ZIF_NOVA_SD_PRICING: tipi di ty_condition e dei parametri da elementi di viste rilasciate — 0.25–0.5 giorni persona. interfaccia di 14 righe con quattro tipi da cambiare, nessuna logica; il tempo va nella verifica di sintassi e nell'eventuale lettura dello stato di rilascio degli elementi di dati
+- Passo 3 (organizzativo): Spostare CLAS ZCL_NOVA_SD_PRICING nel package ABAP Cloud e provare il livello A con l'ATC — 0.25–0.5 giorni persona. trasferimento e ATC di un solo oggetto, senza modifiche al codice; il tempo dipende dalla coda dei trasporti
+
+Punti aperti:
+- Stato di rilascio degli elementi di dati KPOSN, KSCHA, KWERT, VBELN_VA: non letto; se rilasciati il passo 2 cade
+- Sintassi del codice proposto (literal 000000 nella lista della SELECT, APPENDING CORRESPONDING): da verificare in ADT, non c'è sistema in questa analisi
+- DCL delle viste PricingElement: non letto, effetto sui diritti di chi chiama
+- Tipi e lunghezze delle colonne delle viste dichiarati dai nomi dei DDLS; non letti dal dizionario del sistema

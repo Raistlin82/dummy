@@ -43,7 +43,7 @@
 - **SIMPLIFICATION_ITEM** — Simplified Data Model in Pricing and Condition Technique (KONV → PRCD_ELEMENTS), pre-check CL_S4_CHECKS_PRICING, nota 2188735: community.sap.com/t5/enterprise-resource-planning-blog-posts-by-sap/simplification-item-simplified-data-model-in-pricing-and-condition-technique/ba-p/13204475 · letto il 2026-12-12. Dice: I dati di pricing sono in PRCD_ELEMENTS; KONV e PRCD_ELEMENTS sono C notToBeReleased (dataset); SAP Learning: KONV resta come struttura di comunicazione. ID 2025 non verificato. Perché conta: Le letture e gli UPDATE su KONV non sono il modo rilasciato di accedere alle condizioni del documento.
 - **CR** — Cloudification Repository / API Release State, KONV; ricerca sui successori di scrittura · stato: C1 NOT_TO_BE_RELEASED -> I_SLSPRCGCONDITIONRECORD · successore: I_SLSPRCGCONDITIONRECORD (sola lettura) · letto il 2026-12-12. Dice: I successori letti per KONV sono di sola lettura; il ricercatore non ha trovato un successore di scrittura per i dati di pricing del documento. Perché conta: Il livello D (UPDATE su tabella SAP) non ha una strada di adeguamento verificata.
 - **API_HUB** — I_SALESORDERTP (BDEF, SD-SLS-API), dataset on_premise, sesta tornata · stato: A released · letto il 2026-12-12. Dice: Business object rilasciato; campi e azioni modificabili non letti (la BDEF non è esposta dallo strumento). Perché conta: Sarebbe il candidato per una scrittura rilasciata, ma non è provato che permetta di cambiare il valore di una condizione.
-- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con objectClassifications_SAP.json: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
+- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
 
 ## Rilievi ATC
 
@@ -60,10 +60,11 @@
 ## Ragionamento
 
 Fatti: (1) il commento dichiara «One-off» per la correzione dopo il caricamento prezzi errato di marzo 2014 (ticket 2014-0311): segnale di non uso dichiarato, non prova; (2) l'ATC dà D (prio 1) per UPDATE su KONV (r.16), la sintassi non ha errori; (3) nessun successore di scrittura per KONV-KBETR è stato letto; (4) nessun chiamante statico (normale nel perimetro, non è un segnale). Con un livello D senza strada di adeguamento verificata, e un correttivo dichiarato una tantum, la matrice dà il ritiro come strada primaria: ANY_TO_REMOVED, candidata alla verifica nel programma di decommissioning (decisioni D-OBSOLETE-DECOM e D-WRITE-API: la seconda raccomanda il ritiro per i correttivi una tantum). Il livello A con scrittura rilasciata resta un'alternativa solo se l'uso fosse confermato.
+- Stima (CR_ESTIMATE): nessuna stima di refactoring, candidato al decommissioning.
 
 ## Opzioni
 
-### Ritiro tramite il programma di decommissioning (ANY_TO_REMOVED)  (RETIRE)
+### Ritiro tramite il programma di decommissioning  (RETIRE)
 
 Candidata alla verifica nel decommissioning: correttivo una tantum del 2014 dichiarato dal sorgente. Non è una prova: i dati d'uso non sono stati letti.
 
@@ -77,7 +78,7 @@ Contro:
 - richiede la verifica d'uso prima di togliere
 - il ripristino va previsto
 
-### Adeguare on-stack a livello A solo se l'uso fosse confermato (ON_STACK_LEVEL_A)  (ON_STACK, livello A)
+### Adeguare on-stack a livello A solo se l'uso fosse confermato (adeguamento on-stack a livello A)  (ON_STACK, livello A)
 
 Solo se l'uso fosse confermato: scrittura rilasciata (EML) su un business object rilasciato; campi e azioni modificabili non letti.
 
@@ -120,18 +121,23 @@ _Nessuna funzione standard identificata: non punteggiata._
 
 ## Alternative scartate
 
-- **Back to standard (STANDARD_FIRST)**: ZNOVA_OB_KONV_FIX_2014: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning.
-- **Livello B (B_KEEP_PRIVATE)**: ZNOVA_OB_KONV_FIX_2014: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro.
+- **Back to standard**: ZNOVA_OB_KONV_FIX_2014: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning.
+- **Livello B**: ZNOVA_OB_KONV_FIX_2014: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro.
 - **Side-by-side BTP / ibrido / wrapper / Key User**: ZNOVA_OB_KONV_FIX_2014: Scartati: non si investe su un oggetto candidato al ritiro; nessuna estensione di app standard e nessuna logica di business attiva letta.
 
 ## Decisione comune
 
-D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ANY_TO_RESEARCH. D-WRITE-API (strategia per le scritture dirette sui dati SAP) elenca l'unità: la sua raccomandazione è il ritiro dei correttivi una tantum.
+D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ricerca. D-WRITE-API (strategia per le scritture dirette sui dati SAP) elenca l'unità: la sua raccomandazione è il ritiro dei correttivi una tantum.
 
 ## Dubbi
 
-- Dati d'uso reali: SCMON/SUSG non attivi (usage.md del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.
+- Dati d'uso reali: SCMON/SUSG non attivi (il rilievo d'uso del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.
 - Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede. — Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis.
 - Successore di scrittura per KONV-KBETR: non letto (I_SALESORDERTP released A ma BDEF non esposta dallo strumento). — Lettura della BDEF in ADT, solo se la verifica d'uso mostra uso.
 - Comportamento a runtime dell'UPDATE su KONV in S/4HANA 2025: non letto; l'effetto «nessun effetto sui dati» è un'ipotesi dell'analista. — Prova in un sistema di test o lettura della nota 2188735 e della Simplification List 2025.
 - ID del Simplification Item 2025 per KONV: non verificato. — Lettura del PDF SIMPL_OP2025.
+
+## Stima dell'impegno
+
+Nessuna stima di refactoring: candidato al decommissioning. Nessuna stima di refactoring: candidato al decommissioning (correttivo una tantum del 2014 dichiarato dal sorgente). La verifica d'uso e il ritiro appartengono al programma di decommissioning e non sono stimati qui.
+

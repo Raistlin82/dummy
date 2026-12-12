@@ -4,7 +4,7 @@
 - **Oggetti**: CLAS ZCL_NOVA_FI_CREDIT_EXPOSURE
 - **Package**: ZNOVA_FI
 - **Livello oggi → raggiungibile**: C (ATC: 1 finding «Reading from DDIC database tables… not recommended», prio 2) → A (to_confirm: l'esposizione non ha una vista rilasciata letta)
-- **Strada**: ON_STACK_LEVEL_A (stato del livello raggiungibile nel registro: to_confirm)
+- **Strada**: adeguamento on-stack a livello A (stato del livello raggiungibile nel registro: to_confirm)
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
 - **Sistema e data**: S4H (S/4HANA 2025 on-premise di sviluppo, SAP_BASIS 816, S4CORE 109), letture del 12/12/2026, sola lettura; nessuna scrittura in SAP.
 
@@ -40,7 +40,7 @@ La classe calcola il credito libero di un cliente in un'area di controllo credit
 - **SIMPLIFICATION_ITEM** — Credit Management → SAP Credit Management (FIN-FSCM-CR, UKM): note 2270544, 2217124, 2227014, 2267306, 2518127. Release: ID 2025 non verificato; testi delle note non letti. Dice: Il ricercatore indica queste note per KNKK (successore SAP Credit Management, UKM). Nessun testo letto; nella terza tornata nessuna evidenza specifica su KNKK. Perché conta: Il credit management classico (KNKK) è sostituito da SAP Credit Management: la fonte del dato di credito è una scelta comune (D-KNKK-CREDIT). (letto il 12/12/2026)
 - **CR** — API_STATE TABL KNKK; DDLS I_CREDITMANAGEMENTACCOUNT, _BP, _SEGMENT, _SEGMENTTXT (sesta tornata). Release: S4CORE 109 (API_STATE); dataset on_premise (release non dichiarata). Dice: KNKK: C0/C1/C3=NOT_RELEASED, nessun successore. I_CREDITMANAGEMENTACCOUNT: C1=RELEASED, espone il limite (credit_limit as CustomerCreditLimitAmount), non SKFOR/SSOBL/SAUFT. I_CREDITMANAGEMENTACCOUNT, _BP, _SEGMENT, _SEGMENTTXT released A (FIN-FSCM-CR); I_CREDITMANAGEMENTEXPOSURE e I_CREDITEXPOSURE non trovate; I_BUSINESSPARTNERCREDITPROFILE C0/C1/C2=NOT_RELEASED. Perché conta: Il successore rilasciato copre il limite ma non l'esposizione: gap sul calcolo del credito libero. (letto il 12/12/2026)
 - **HELP** — SAP Help 2021.000: app «Display Credit Exposure», «Display Credit Master Data», «Manage Documented Credit Decisions» (https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e296651f454c4284ade361292c633d69/3490dc3c142648479bbafd378ac5438f.html?version=2021.000). Release: S/4HANA 2021.000 (snippet); successore 2025 da verificare. Dice: Le tre app sono eliminate dal launchpad da S/4HANA 2021. Perché conta: Esclude un back to standard sulle app di credito di allora; l'app che copre oggi l'esposizione non è verificata. (letto il 12/12/2026)
-- **GUIDE** — Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152 (https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130). Release: S/4HANA 2023+ on-premise (release esatta del sistema non mappata). Dice: Il check «Usage of APIs» usa objectClassifications_SAP.json; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D. Perché conta: È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto. (letto il 12/12/2026)
+- **GUIDE** — Blog SAP «ATC recommendations for governance of clean core ABAP» (community.sap.com, ba-p/14186130, 26/08/2025) e nota 3627152 (https://community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130). Release: S/4HANA 2023+ on-premise (release esatta del sistema non mappata). Dice: Il check «Usage of APIs» usa il catalogo delle classificazioni degli oggetti SAP; esito ATC: nessun finding = A, info = API classica (B), warning = C, error = D. Perché conta: È la regola con cui il livello di partenza dell'unità è stato misurato (prio 1 = D, 2 = C, 3 = B). Il testo della nota 3627152 non è stato letto (me.sap.com non accessibile) e il suo stato sul sistema non è letto. (letto il 12/12/2026)
 
 ## Rilievi ATC
 
@@ -54,7 +54,7 @@ Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean
 
 **Fatti**: la classe legge KNKK, NOT_RELEASED su S4H (C0/C1/C3) e senza successore in API_STATE; l'ATC dà C (prio 2). Il Simplification Item sul credit management (note 2270544 e collegate, ID 2025 non verificato) porta a SAP Credit Management (UKM). Le viste rilasciate lette (I_CREDITMANAGEMENTACCOUNT, _BP, _SEGMENT, _SEGMENTTXT, released A) danno il limite ma non l'esposizione; I_CREDITMANAGEMENTEXPOSURE e I_CREDITEXPOSURE non sono state trovate.
 
-**Livello raggiungibile**: A, con le viste UKM, **to_confirm**: manca la vista rilasciata per SKFOR/SSOBL, la mappatura cliente→business partner e area→credit segment non è letta, e non è verificato quale credit management sia in uso (KNKK classico o UKM). **Strada**: ON_STACK_LEVEL_A (DECISION_MATRIX riga 60, successore rilasciato letto sul sistema); wrapper non serve per il limite. Dipende da D-KNKK-CREDIT.
+**Livello raggiungibile**: A, con le viste UKM, **to_confirm**: manca la vista rilasciata per SKFOR/SSOBL, la mappatura cliente→business partner e area→credit segment non è letta, e non è verificato quale credit management sia in uso (KNKK classico o UKM). **Strada**: adeguamento on-stack a livello A (DECISION_MATRIX riga 60, successore rilasciato letto sul sistema); wrapper non serve per il limite. Dipende da D-KNKK-CREDIT.
 
 **Mappa campo per campo** (successore rilasciato letto sul sistema; «verificato» = elemento trovato nel sorgente DDLS, «ipotesi» = da confermare, «gap» = nessun elemento):
 
@@ -66,6 +66,8 @@ Variante Z_CLEAN_CORE (copia di ABAP_CLOUD_DEVELOPMENT_DEFAULT con i check Clean
 | KNKK-SKFOR, KNKK-SSOBL (e SAUFT, non letto dal codice) | nessun elemento di esposizione nella vista | gap: esposizione in altre viste UKM, non lette |
 
 **Tecnica**: On-stack livello A: lettura del limite da I_CREDITMANAGEMENTACCOUNT; l'esposizione da una vista UKM rilasciata ancora da individuare · Passaggio cliente → business partner e area di controllo → credit segment da configurazione (non letta) · Se la scelta comune D-KNKK-CREDIT è «KNKK come eccezione tempificata»: wrapper con scadenza (non punteggiato)
+
+**Stima dell'impegno**: 1.75-4 giorni persona, confidenza bassa. La stima non cambia il livello né la strada: ricalcola l'impegno del primo ragionamento dal piano di implementazione.
 
 ## Opzioni
 
@@ -103,9 +105,9 @@ Ricostruire il calcolo del credito fuori da S/4 su SAP BTP: ipotesi di lavoro, n
 
 Tenere KNKK con un wrapper a scadenza finché non c'è la vista di esposizione: non punteggiata come livello raggiunto perché KNKK è NOT_RELEASED senza classic API documentata (il livello B non è dimostrato). Resta un'opzione della decisione comune.
 
-### Ritiro (ANY_TO_REMOVED)
+### Ritiro
 
-Candidato alla verifica nel programma di decommissioning solo se l'uso risulta nullo; oggi nessun segnale di non uso letto (una sola revisione per oggetto non è un segnale; SCMON/SUSG non letti; l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver del pilota esegue 47 passi in modo dinamico). Nessun punteggio.
+Candidato alla verifica nel programma di decommissioning solo se l'uso risulta nullo; oggi nessun segnale di non uso letto (una sola revisione per oggetto non è un segnale; SCMON/SUSG non letti; l'assenza di chiamanti statici è normale per report lanciati a mano o da job e il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico). Nessun punteggio.
 
 ### Ritorno allo standard
 
@@ -113,13 +115,13 @@ Nessuna funzione standard identificata: le app «Display Credit Exposure», «Di
 
 ## Alternative scartate
 
-- **Ritorno allo standard (STANDARD_FIRST)**: Le app di credito (Display Credit Exposure, Display Credit Master Data, Manage Documented Credit Decisions) sono eliminate dal launchpad da S/4HANA 2021; l'app attuale non è verificata: nessun back to standard.
-- **Key User on-stack**: Non applicabile: la classe è logica dati, non un'estensione di campo, UI o form.
+- **Ritorno allo standard**: Per ZCL_NOVA_FI_CREDIT_EXPOSURE (credito letto da KNKK): le app di credito (Display Credit Exposure, Display Credit Master Data, Manage Documented Credit Decisions) sono eliminate dal launchpad da S/4HANA 2021; l'app attuale non è verificata: nessun back to standard.
+- **Key User on-stack**: Non applicabile a ZCL_NOVA_FI_CREDIT_EXPOSURE: la classe legge il credito da KNKK (logica dati), non è un'estensione di campo, UI o form.
 - **Side-by-side su SAP BTP**: Fatto: dati transazionali locali S/4 con consistenza e volume locali (segnali del selettore AEM: stessa transazione S/4, accesso a dati locali → on-stack). Il dato KNKK/UKM è locale al S/4; nessun servizio né destinazione letti.
-- **Ibrido**: Nessuna divisione fra parte transazionale e parte side-by-side.
+- **Ibrido**: Nessuna divisione fra parte transazionale e parte side-by-side: ZCL_NOVA_FI_CREDIT_EXPOSURE è una sola lettura di KNKK e delle viste UKM.
 - **Wrapper**: Per il limite esiste un successore rilasciato; per l'esposizione il wrapper di KNKK è solo l'opzione KNKK_EXCEPTION di D-KNKK-CREDIT, non punteggiata.
-- **Livello B (B_KEEP_PRIVATE)**: Non dimostrato: la lettura diretta di KNKK (C1 NOT_RELEASED) non è un'API classica documentata; il ripiego B ammesso on-premise non vale per una tabella non rilasciata.
-- **Ritiro (ANY_TO_REMOVED)**: Nessun segnale di non uso letto; dati d'uso non disponibili.
+- **Livello B**: Non dimostrato: la lettura diretta di KNKK (C1 NOT_RELEASED) non è un'API classica documentata; il ripiego B ammesso on-premise non vale per una tabella non rilasciata.
+- **Ritiro**: Nessun segnale di non uso letto per ZCL_NOVA_FI_CREDIT_EXPOSURE; dati d'uso non disponibili.
 
 ## Decisione comune
 
@@ -130,9 +132,28 @@ Dipende da **D-KNKK-CREDIT** (fonte del dato di credito: KNKK o SAP Credit Manag
 - Esposizione senza vista rilasciata letta.
 - Credit management in uso (KNKK o UKM) non verificato.
 - Successore 2025 delle app di credito eliminate dal 2021: non verificato.
-- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (usage.md del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.
+- Dati d'uso reali: SCMON/SUSG non letti in questa analisi (il rilievo d'uso del 3/12/2026 li dice non attivi, senza fonte); numero di utenti e criticità non verificati. Per leggerli servono gli snapshot di SUSG consegnati dal Basis.
 - Owner di business: non letto (autore di tutte le versioni lette KEY2_ADMIN, 2026-11-20, «NOVA - Setup package»; una sola revisione per oggetto, non è un segnale di non uso).
 - Corrispondenza fra il dataset SAP/abap-atc-cr-cv-s4hc (release non dichiarata, proxy on_premise/private_cloud) e S4CORE 109 / SAP_BASIS 816: non verificata; stato e testo della nota 3627152 sul sistema: non letti.
 - Language version «ABAP for Cloud Development» e package ABAP Cloud di destinazione: non disponibili in simulazione (decisione D-ABAP-CLOUD-TARGET, aperta).
-- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver del pilota ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.
+- Chiamanti esterni o dinamici (job, SUBMIT/CALL con nome variabile, RFC): invisibili al where-used statico; il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi in modo dinamico, FI 10.
 - Funzioni SAP standard che coprano il bisogno: verificate solo in parte (settima tornata del ricercatore); nessun back to standard senza conferma nella Fiori Apps Reference Library.
+
+## Stima dell'impegno
+
+- **Impegno**: 1.75-4 giorni persona (somma dei passi del piano di implementazione, livello obiettivo A); **confidenza**: bassa.
+- **Da cosa dipende**: metodo di 10 righe e una tabella, ma l'esposizione non ha una vista rilasciata letta e mancano configurazione e scelta del credit management: confidenza bassa. Dipendenze: D-KNKK-CREDIT, D-ABAP-CLOUD-TARGET.
+- **Piano in breve**: Si chiude D-KNKK-CREDIT e si leggono in ADT le viste UKM di esposizione; poi il limite si legge da I_CreditManagementAccount e l'esposizione dalla vista trovata; la classe passa al package cloud.
+- **Package di destinazione** (nome proposto, da decidere in D-ABAP-CLOUD-TARGET): ZNOVA_FI_CLOUD, ABAP for Cloud Development. **Interfaccia**: NONE (la classe non ha schermata: cambia solo la sorgente dati e la firma del metodo).
+
+- Passo 1 (organizzativo): Chiudere D-KNKK-CREDIT e leggere le viste UKM di esposizione — 0.5-1.5 giorni persona. nessun codice: una domanda al Finance, la lettura di alcune viste UKM e la raccolta della configurazione di conversione.
+- Passo 2: Leggere il limite da I_CreditManagementAccount e l'esposizione dalla vista trovata — 1-2 giorni persona. un metodo di 10 righe, una vista per il limite e una ancora da individuare per l'esposizione, la mappa di 5 campi e due test con test double.
+- Passo 3 (organizzativo): Spostare nel package cloud, eseguire l'ATC con la variante Clean Core e trasportare — 0.25-0.5 giorni persona. un solo trasporto per la wave, nessuna riscrittura: lavoro di Basis e di sviluppo per package, language version e controllo ATC.
+
+**Punti aperti del piano**:
+- Quale credit management è in uso: non verificato
+- Viste UKM rilasciate per l'esposizione: non trovate (I_CREDITMANAGEMENTEXPOSURE e I_CREDITEXPOSURE assenti nel repository)
+- Conversione cliente → business partner e area di controllo → credit segment: configurazione non letta
+- Autorizzazioni della DCL della vista: non lette
+
+Il piano passo per passo (codice di oggi e proposto, mappa dei campi, casi di test) è nella scheda dell'unità, campo implementation. Parametri di costo e di wave: non in questa stima, che resta in giorni persona.

@@ -44,7 +44,7 @@
 
 - **SIMPLIFICATION_ITEM** — S4TWL - SD Simplified Data Models, nota 2267306 (secondo il ricercatore; testo non letto); SAP Learning «Identifying Data Model Simplifications in SAP S/4HANA Sales»; community.sap.com/t5/enterprise-resource-planning-q-a/what-table-in-s-4-hana-replaced-vbup/qaq-p/12633099 · letto il 2026-12-12. Dice: Gli stati di documento sono in VBAK/VBAP, LIKP/LIPS, VBRK; VBUK e VBUP sono presenti ma non riempite alla creazione di un ordine. ID 2025 non verificato. Perché conta: Un report che legge VBUK-GBSTK potrebbe non misurare più quello che dichiara.
 - **CR** — Cloudification Repository / API Release State, VBAK e VBUK; sorgente DDLS I_SALESDOCUMENT · stato: VBAK: C1 NOT_TO_BE_RELEASED -> I_SALESDOCUMENT; VBUK: C1 NOT_RELEASED, nessun successore · successore: I_SALESDOCUMENT (OverallSDProcessStatus) · letto il 2026-12-12. Dice: VBAK notToBeReleased C con successore CDS; VBUK non nel dataset e senza successore: gli stati sono in VBAK/VBAP. Perché conta: Spiega i finding e dove si legge oggi lo stato.
-- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con objectClassifications_SAP.json: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
+- **NOTE** — SAP Note 3627152 (aggiornamenti dei check ATC Clean Core) e blog SAP del 26/08/2025: community.sap.com/t5/technology-blog-posts-by-sap/abap-test-cockpit-atc-recommendations-for-governance-of-clean-core-abap/ba-p/14186130 · letto il 2026-12-12. Dice: Il check «Usage of APIs» classifica con il catalogo delle classificazioni degli oggetti SAP: nessun finding = A, info = API classica (B), warning = C, error = D (nessuna API con successore). Il testo della nota non è stato letto (me.sap.com non accessibile). Perché conta: È la regola con cui il programma assegna il livello di partenza; lo stato della nota sul sistema non è stato letto.
 
 ## Rilievi ATC
 
@@ -63,10 +63,11 @@
 ## Ragionamento
 
 Fatti: (1) 2 finding Clean Core (VBAK e VBUK, entrambi C); (2) il segnale di non uso è debole: la data 2003, il nome e il package; il sorgente non dichiara dismissione; (3) la semantica potrebbe essere cambiata: VBUK in S/4HANA non è riempita alla creazione dell'ordine (fonte: SAP Learning e community, citate dal ricercatore), quindi il report potrebbe non misurare più ciò che dichiara — ipotesi, comportamento reale non letto. La sostituzione con I_SALESDOCUMENT è diretta (OverallSDProcessStatus verificato) ma serve solo se il report è usato. Strada ANY_TO_REMOVED, candidata alla verifica d'uso; senza ulteriori prove la scelta è debole.
+- Stima (CR_ESTIMATE): nessuna stima di refactoring, candidato al decommissioning.
 
 ## Opzioni
 
-### Ritiro tramite il programma di decommissioning (ANY_TO_REMOVED)  (RETIRE)
+### Ritiro tramite il programma di decommissioning  (RETIRE)
 
 Candidata alla verifica nel decommissioning, con segnale di non uso debole (solo data 2003, nome e package).
 
@@ -80,7 +81,7 @@ Contro:
 - richiede la verifica d'uso prima di togliere
 - il ripristino va previsto
 
-### Adeguare on-stack a livello A solo se l'uso fosse confermato (ON_STACK_LEVEL_A)  (ON_STACK, livello A)
+### Adeguare on-stack a livello A solo se l'uso fosse confermato (adeguamento on-stack a livello A)  (ON_STACK, livello A)
 
 Se l'uso fosse confermato: SELECT su I_SALESDOCUMENT con OverallSDProcessStatus al posto del JOIN VBAK/VBUK; nuova UI.
 
@@ -122,18 +123,23 @@ _Nessuna funzione standard identificata: non punteggiata._
 
 ## Alternative scartate
 
-- **Back to standard (STANDARD_FIRST)**: ZNOVA_OB_STATUS_REPAIR: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning.
-- **Livello B (B_KEEP_PRIVATE)**: ZNOVA_OB_STATUS_REPAIR: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro.
+- **Back to standard**: ZNOVA_OB_STATUS_REPAIR: Nessuna funzione SAP standard verificata che copra il bisogno con parità approvata (nessuna app standard confermata dal ricercatore per questo package): «non verificato». In due tempi: prima si adotta lo standard, poi il codice custom va al decommissioning.
+- **Livello B**: ZNOVA_OB_STATUS_REPAIR: Non applicabile come stato finale: il codice è C/D (o A di prova) e non si investe su un oggetto candidato al ritiro.
 - **Side-by-side BTP / ibrido / wrapper / Key User**: ZNOVA_OB_STATUS_REPAIR: Scartati: non si investe su un oggetto candidato al ritiro; nessuna estensione di app standard e nessuna logica di business attiva letta.
 
 ## Decisione comune
 
-D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ANY_TO_RESEARCH.
+D-OBSOLETE-DECOM (trattamento di ZNOVA_OBSOLETE e dei correttivi una tantum): le unità vanno al programma di decommissioning, non nelle wave automatiche, che verifica l'uso, mette in quarantena e sa ripristinare; nessuna modifica prima. Raccomandazione della decisione: avviare il decommissioning; per le tre unità con segnale debole la verifica d'uso è condizione e, in assenza di prove, si possono trattare come ricerca.
 
 ## Dubbi
 
-- Dati d'uso reali: SCMON/SUSG non attivi (usage.md del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.
+- Dati d'uso reali: SCMON/SUSG non attivi (il rilievo d'uso del 3/12/2026, senza fonte), nessun candidato al ritiro è provato; vale «segnale di non uso». Le versioni lette (una sola revisione KEY2_ADMIN del 20/11/2026, «NOVA - Setup package») non sono un segnale di non uso. — Snapshot SCMON/SUSG consegnati da Basis; il decommissioning verifica uso, quarantena e ripristino.
 - Owner di business, chiamanti esterni e dinamici (job, SM36, RFC): non letti; il where-used statico non li vede. — Chiedere ai proprietari funzionali; log di esecuzione e job (SM37) dal Basis.
 - Comportamento reale di VBUK su S4H (riempita o no per gli ordini creati): non letto dai dati. — Lettura dei dati di VBUK sul sistema di test o della nota 2267306.
 - Il sorgente non dichiara dismissione: il segnale di non uso è debole. — La verifica d'uso del decommissioning è condizione.
 - ID del Simplification Item 2025 «S4TWL - SD Simplified Data Models» e testo della nota 2267306: non verificati. — Lettura del PDF SIMPL_OP2025.
+
+## Stima dell'impegno
+
+Nessuna stima di refactoring: candidato al decommissioning. Nessuna stima di refactoring: candidato al decommissioning (segnale di non uso debole: solo la data del 2003). La verifica d'uso e il ritiro appartengono al programma di decommissioning e non sono stimati qui.
+

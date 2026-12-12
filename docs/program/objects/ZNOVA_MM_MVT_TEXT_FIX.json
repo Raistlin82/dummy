@@ -1,4 +1,8 @@
 {
+  "effortLowPd": 0,
+  "effortHighPd": 0,
+  "confidence": "media",
+  "effortWhy": "nessuna stima di refactoring: candidato al decommissioning (correttivo una tantum del 2011); l'uso va verificato nel programma di decommissioning",
   "unit": "ZNOVA_MM_MVT_TEXT_FIX",
   "title": "Correzione una tantum del testo righe di un documento materiale",
   "functional": "Report del 09/02/2011, dichiarato nel commento «one-off correction after the inventory 2010»: per un documento materiale (numero e anno) conta le righe e, con il flag p_upd, scrive lo stesso testo (SGTXT) su tutte le righe con un UPDATE diretto su MSEG e COMMIT WORK. Chi l'ha usato è il team che ha corretto i testi dopo l'inventario 2010; se è ancora lanciato non è noto (nessun chiamante, dati d'uso assenti, proprietario di business non letto). Impatto: una scrittura diretta su una tabella dei documenti materiale contabilizzati salta i controlli di SAP; il rischio sta nell'eventuale uso ripetuto.",

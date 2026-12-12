@@ -4,7 +4,7 @@
 - **Oggetti**: CLAS ZCL_NOVA_MM_PURCHASING (package ZNOVA_MM, livello di partenza C)
 - **Package**: ZNOVA_MM
 - **Livello oggi → raggiungibile**: C → A (da confermare)
-- **Strada**: ON_STACK_LEVEL_A
+- **Strada**: adeguamento on-stack a livello A
 - **Impegno (ipotesi, qualitativo)**: basso · **Rischio**: basso
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
 
@@ -49,6 +49,8 @@ Rilievo non Clean Core: «Tenuous use of FOR ALL ENTRIES» (priorità 3, r.22): 
 ## Ragionamento
 
 I fatti: un rilievo Clean Core (SELECT con FOR ALL ENTRIES su EKKO, livello C, successore disponibile, nessun quick fix). Le fonti: EKKO ha come successore I_PURCHASEORDERAPI01 (C1 = RELEASED sul sistema); ordine, fornitore, data e codice di cancellazione sono verificati nel sorgente della vista, mentre il filtro BSTYP = 'F' non ha un elemento. Il livello raggiungibile è A, da confermare solo per il filtro BSTYP e per il significato di «aperto». La strada è sullo stack: dato transazionale locale, nessuna esigenza di utenti esterni. FOR ALL ENTRIES si sostituisce con IN o JOIN sulla vista rilasciata e risolve anche il rilievo di priorità 3 sulla lista vuota.
+
+Stima: l'impegno del piano è 0,75-1,5 giorni persona con confidenza media; non cambia il livello obiettivo né la strada.
 
 ## Opzioni
 
@@ -134,3 +136,21 @@ Cosa servirebbe per verificare:
 
 - Filtro BSTYP nella vista: Elementi della vista in ADT e confronto sul numero di ordini
 - Chiamanti e uso reale: SCMON/SUSG con Basis
+
+## Stima dell'impegno
+
+- **Intervallo**: 0,75-1,5 giorni persona (somma dei passi del piano).
+- **Confidenza**: media.
+- **Da cosa dipende**: una SELECT di sette righe con FOR ALL ENTRIES da riscrivere; l'incertezza è il filtro BSTYP e il significato di aperto.
+- **Livello obiettivo**: A, scelta primaria (da confermare dove scritto nei punti aperti).
+
+**Sintesi del piano** (scheda .json, campo implementation): SELECT da I_PurchaseOrderAPI01 con IN al posto di FOR ALL ENTRIES e controllo esplicito della lista fornitori vuota.
+
+1. Metodo GET_OPEN_ORDERS: SELECT da I_PurchaseOrderAPI01 con range di fornitori al posto di FOR ALL ENTRIES: 0,5-1 giorni persona. una SELECT di sette righe, cinque campi in mappa, gestione della lista vuota (che oggi legge tutto) e due test con test double
+2. Conferma con gli acquisti: definizione di ordine aperto e lista fornitori vuota: 0,25-0,5 giorni persona. un colloquio con gli acquisti e un confronto dei conteggi su un campione, senza codice
+
+**Punti aperti**:
+- Filtro per categoria documento BSTYP nella vista: ipotesi
+- Definizione di aperto per gli acquisti
+- Il tipo ty_vendor_range va dichiarato nella classe: non esiste oggi
+- I tipi EBELN, LIFNR, EBDAT sono usabili in ABAP for Cloud Development: da confermare

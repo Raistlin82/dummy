@@ -4,7 +4,7 @@
 - **Oggetti**: FUGR ZNOVA_MM_UTIL (package ZNOVA_MM, livello di partenza C)
 - **Package**: ZNOVA_MM
 - **Livello oggi → raggiungibile**: C → A (da confermare)
-- **Strada**: ON_STACK_LEVEL_A
+- **Strada**: adeguamento on-stack a livello A
 - **Impegno (ipotesi, qualitativo)**: medio · **Rischio**: medio
 - **Revisione A-02**: da fare in CC_POTENTIAL_REVIEW
 
@@ -20,7 +20,7 @@ Gruppo di funzioni ZNOVA_MM_UTIL, copia locale di 87 righe lette (include U01 e 
 - **Z_NOVA_MM_MATNR_INPUT** (IV_EXTERNAL CLIKE → EV_MATNR di tipo ZNOVA_MATNR18, eccezione NOT_FOUND): chiama CONVERSION_EXIT_MATN1_INPUT (r.15 del modulo), poi `SELECT SINGLE matnr FROM mara INTO lv_matnr WHERE matnr = lv_matnr` (r.27); NOT_FOUND se la conversione fallisce o il materiale non esiste. La variabile locale è di tipo MATNR (40 caratteri in S/4HANA 2025), l'uscita è di 18 caratteri.
 - **Z_NOVA_MM_PLANT_STOCK** (IV_MATNR, IV_WERKS → EV_LABST, EV_INSME): `SELECT SUM( labst ), SUM( insme ) FROM mard WHERE matnr = @iv_matnr AND werks = @iv_werks` (r.14 del modulo).
 
-Tabelle lette: MARA, MARD; nessuna scritta. Chiamate: CONVERSION_EXIT_MATN1_INPUT. Dipendenze interne: DTEL ZNOVA_MATNR18 (unità ZNOVA_MATNR18, livello A, destinazione da confermare per il troncamento di 18 caratteri). Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici o RFC non sono visibili (il driver del pilota esegue 47 passi con nomi variabili: se includano questi moduli non è verificato) e se i moduli siano remote enabled non è dichiarato dal sorgente.
+Tabelle lette: MARA, MARD; nessuna scritta. Chiamate: CONVERSION_EXIT_MATN1_INPUT. Dipendenze interne: DTEL ZNOVA_MATNR18 (unità ZNOVA_MATNR18, livello A, destinazione da confermare per il troncamento di 18 caratteri). Chiamanti: nessun chiamante statico (where-used del 12/12/2026); i richiami dinamici o RFC non sono visibili (il driver di test ZCL_NOVA_USAGE_DRIVER esegue 47 passi con nomi variabili: se includano questi moduli non è verificato) e se i moduli siano remote enabled non è dichiarato dal sorgente.
 
 Righe lette: 87 (copia locale dei sorgenti, ognuna una sola revisione KEY2_ADMIN del 20/11/2026, che non è un segnale di non uso).
 
@@ -58,6 +58,8 @@ Warning SLIN (priorità 3) sulla tabella MARD («has a replacement object») e a
 ## Ragionamento
 
 I fatti: tre rilievi Clean Core sulle due funzioni. Due sono letture di tabelle non rilasciate con successore CDS rilasciato (MARA → I_PRODUCT, MARD → I_MATERIALSTOCK) e valgono livello C; il terzo è la chiamata a CONVERSION_EXIT_MATN1_INPUT, API classica di livello B. Il livello di partenza è il peggiore dei tre: C. Le fonti: le due viste hanno C1 = RELEASED sul sistema e i campi usati (Product, Material, Plant, quantità) sono verificati nel sorgente delle viste; per la conversione MATN1 non c'è un sostituto letto. Il livello raggiungibile è A perché i due accessi in C hanno un successore rilasciato e, anche senza il sostituto della conversione, il codice si può riscrivere in una classe ABAP Cloud; la destinazione resta «da confermare» finché il sostituto della conversione non è letto (altrimenti il livello finale sarebbe B per quel punto). La strada è sullo stack perché i dati sono locali di S/4 e transazionali, senza requisito di utenti esterni o di ciclo di rilascio autonomo. Il passaggio da gruppo di funzioni a classe è necessario perché i moduli funzione non sono rilasciati per ABAP Cloud. Il rischio medio viene dal troncamento di 18 caratteri del numero materiale (MATNR è di 40 caratteri in S/4HANA 2025) e dai chiamanti non noti.
+
+Stima: l'impegno del piano è 1,5-3 giorni persona con confidenza media; non cambia il livello obiettivo né la strada.
 
 ## Opzioni
 
@@ -115,12 +117,12 @@ Senza punteggio. Nessun segnale di non uso per ZNOVA_MM_UTIL: l'assenza di chiam
 
 ### Back to standard
 
-Nessuna funzione standard identificata: non punteggiato. Nessuna funzione SAP standard verificata che sostituisca Z_NOVA_MM_MATNR_INPUT (conversione dello scanner) e Z_NOVA_MM_PLANT_STOCK; «Stock - Multiple Materials» è documentata solo per la 2021 e la parità con la giacenza di stabilimento non è verificata.
+Nessuna funzione standard identificata: non punteggiato. Per ZNOVA_MM_UTIL: nessuna funzione SAP standard verificata che sostituisca Z_NOVA_MM_MATNR_INPUT (conversione dello scanner) e Z_NOVA_MM_PLANT_STOCK; «Stock - Multiple Materials» è documentata solo per la 2021 e la parità con la giacenza di stabilimento non è verificata.
 
 ## Alternative scartate
 
-- **Ritorno allo standard**: Nessuna funzione SAP standard verificata che sostituisca Z_NOVA_MM_MATNR_INPUT (conversione dello scanner) e Z_NOVA_MM_PLANT_STOCK; «Stock - Multiple Materials» è documentata solo per la 2021 e la parità con la giacenza di stabilimento non è verificata.
-- **Key User on-stack**: Z_NOVA_MM_MATNR_INPUT e Z_NOVA_MM_PLANT_STOCK sono logica dati richiamata da programmi, non un campo, una UI o un form di un'app standard: nessun punto di estensione Key User letto.
+- **Ritorno allo standard**: Per ZNOVA_MM_UTIL: nessuna funzione SAP standard verificata che sostituisca Z_NOVA_MM_MATNR_INPUT (conversione dello scanner) e Z_NOVA_MM_PLANT_STOCK; «Stock - Multiple Materials» è documentata solo per la 2021 e la parità con la giacenza di stabilimento non è verificata.
+- **Key User on-stack**: Per ZNOVA_MM_UTIL: z_NOVA_MM_MATNR_INPUT e Z_NOVA_MM_PLANT_STOCK sono logica dati richiamata da programmi, non un campo, una UI o un form di un'app standard: nessun punto di estensione Key User letto.
 - **Side-by-side su SAP BTP (ABAP environment, CAP su Cloud Foundry o Kyma)**: Z_NOVA_MM_PLANT_STOCK legge MARD e Z_NOVA_MM_MATNR_INPUT legge MARA, dati transazionali locali di S/4: su BTP ABAP Environment o CAP servirebbero servizi rilasciati e una connessione di destinazione inesistenti, senza un requisito indipendente letto.
 - **Ibrido**: Z_NOVA_MM_UTIL non ha una parte da tenere on-stack e una da portare su BTP: due funzioni sugli stessi dati locali MARA e MARD.
 - **Wrapper**: Il wrapper serve solo per CONVERSION_EXIT_MATN1_INPUT se il sostituto non esiste; per MARA e MARD i successori I_PRODUCT e I_MATERIALSTOCK sono rilasciati.
@@ -146,3 +148,22 @@ Cosa servirebbe per verificare:
 - Sostituto rilasciato della conversione MATN1: Cloudification Repository o api.sap.com per CONVERSION_EXIT_MATN1_INPUT
 - Valori di InventoryStockType per libero utilizzo e controllo qualità: Dominio dell'elemento in ADT e confronto con MARD
 - Chiamanti dinamici e RFC: Log RFC e SCMON/SUSG con Basis
+
+## Stima dell'impegno
+
+- **Intervallo**: 1,5-3 giorni persona (somma dei passi del piano).
+- **Confidenza**: media.
+- **Da cosa dipende**: due moduli di circa quaranta righe in tutto, tre punti di accesso SAP, una classe nuova e un wrapper; il sostituto della conversione MATN1 non è letto.
+- **Livello obiettivo**: A, scelta primaria (da confermare dove scritto nei punti aperti).
+
+**Sintesi del piano** (scheda .json, campo implementation): Le due funzioni diventano metodi di una classe nel package ABAP Cloud: lettura da I_Product e I_MaterialStock, conversione MATN1 isolata in un wrapper.
+
+1. Modulo Z_NOVA_MM_MATNR_INPUT: metodo MATNR_INPUT con lettura da I_PRODUCT e conversione isolata in un wrapper: 0,75-1,5 giorni persona. due istruzioni da riscrivere (CALL FUNCTION e SELECT SINGLE) in un modulo di venti righe, un wrapper nuovo per la conversione MATN1 e un test unitario con test double della vista
+2. Modulo Z_NOVA_MM_PLANT_STOCK: metodo PLANT_STOCK con somma da I_MaterialStock: 0,5-1 giorni persona. una sola SELECT con due somme e il filtro per tipo stock, mappa di cinque campi, un test con test double e un confronto su campione di materiali
+3. Verifica dei chiamanti RFC e passaggio dei moduli alla classe: 0,25-0,5 giorni persona. una verifica con Basis dei consumer RFC e l'adattamento dei chiamanti eventuali, senza codice nuovo
+
+**Punti aperti**:
+- Sostituto rilasciato di CONVERSION_EXIT_MATN1_INPUT: non letto
+- Valori di InventoryStockType per LABST e INSME: ipotesi 01 e 02
+- Il ritorno EV_MATNR di 18 caratteri taglia i numeri di 40: da decidere con ZNOVA_MATNR18
+- Il nome della classe di eccezione ZCX_NOVA_MM_NOT_FOUND è proposto, non esiste

@@ -52,6 +52,8 @@ Rilievi non Clean Core: warning SLIN su MSEG (r.16, r.22, «has a replacement ob
 
 I fatti: due rilievi Clean Core, la lettura di MSEG (livello C) e soprattutto l'UPDATE diretto di MSEG-SGTXT, che l'ATC classifica D (priorità 1, «not allowed»); il controllo di sintassi è senza errori, quindi il D è un finding dell'ATC e non una mancanza di evidenza. Le fonti: per la lettura c'è il successore I_MATERIALDOCUMENTITEM_2; per la scrittura nessun successore rilasciato letto (I_MaterialDocumentTP gestisce creazione e storno). Il sorgente dichiara il report una correzione una tantum del 2011 dopo l'inventario 2010: è un segnale di non uso, non una prova (dati d'uso non letti, versione unica, assenza di chiamanti statici non conta). La strada è quindi il ritiro tramite il programma di decommissioning, che verifica l'uso, mette in quarantena e sa ripristinare; non ha livello raggiungibile né punteggio. Se l'uso risultasse ricorrente la strada valida sarebbe sullo stack a livello A, ma richiederebbe un'API di scrittura che oggi non è stata letta.
 
+Stima: nessuna stima di refactoring, candidato al decommissioning.
+
 ## Opzioni
 
 Punteggi da 1 a 5 (5 il migliore: impegno, rischio e costo bassi valgono 5); nessun peso; «ipotesi» dove la fonte non è un fatto letto. Il totale lo calcola WOLF.
@@ -86,7 +88,7 @@ ZNOVA_MM_MVT_TEXT_FIX legge e scrive MSEG-SGTXT, dati transazionali locali di S/
 | Sostenibilità negli upgrade | 4 | Ipotesi: disaccoppiato dagli upgrade S/4 se usa API rilasciate. |
 | Costo | 1 | Ipotesi: licenze e operatività BTP in più. |
 
-### Ritiro (ANY_TO_REMOVED)
+### Ritiro
 
 Strada scelta in via provvisoria: ritiro di ZNOVA_MM_MVT_TEXT_FIX tramite il programma di decommissioning, con prove di non uso (commento del sorgente «one-off correction after the inventory 2010», nessun chiamante statico, UPDATE D senza successore di scrittura); dati d'uso non letti: è un segnale, non una prova.
 
@@ -124,3 +126,7 @@ Cosa servirebbe per verificare:
 
 - Uso reale del report: SCMON/SUSG o log di esecuzione con Basis, nel programma di decommissioning
 - API rilasciata per modificare il testo riga di MSEG: Cloudification Repository e BDEF di I_MATERIALDOCUMENTTP in ADT
+
+## Stima dell'impegno
+
+Nessuna stima di refactoring: candidato al decommissioning (strada ritiro, senza punteggio). L'uso va verificato nel programma di decommissioning; se risultasse ricorrente servirebbe una stima nuova per la scrittura su MSEG-SGTXT, per cui non è letto alcun successore.
