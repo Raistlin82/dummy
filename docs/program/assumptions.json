@@ -1,0 +1,57 @@
+[
+ {
+  "step": "CC_PERIMETER",
+  "kind": "ASSUMPTION",
+  "text": "Il perimetro è solo il contenuto dei package ZNOVA e dei suoi sotto-package (ZNOVA_FI, ZNOVA_MM, ZNOVA_OBSOLETE, ZNOVA_SD, ZNOVA_TOOLS, ZNOVA_CLEAN). ZNOVA_STR è il package di struttura sopra ZNOVA: contiene solo ZNOVA e non è oggetto di analisi."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "ASSUMPTION",
+  "text": "I namespace non Z (/ACCGO/, /1BS/, /1CRMES/, /1CRMWSC/, /1FTLM/, /1SAP1/, /1SDBF12L/, /1WDA/) sono namespace SAP e restano fuori dal perimetro; nessun namespace di partner o cliente è stato identificato (la ricerca è troncata a 200 risultati)."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "ASSUMPTION",
+  "text": "Le routine cliente nel namespace SAP (VOFM, GGB0/GGB1, workflow, HR) sono fuori perimetro in quanto non controllate."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "ASSUMPTION",
+  "text": "Il package ZNOVA_CLEAN (descrizione «Clean Test») esiste ma la lettura non ha restituito alcun contenuto: non si può affermare che sia vuoto, ha l'aspetto di un package vuoto; non verificato."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "ASSUMPTION",
+  "text": "Gli include ZNOVA_FI_DUNNING_NOTES_TOP, ZNOVA_MM_MASS_CHANGE_TOP, ZNOVA_SD_BILLING_RUN_F01 sono assegnati al report che li include (dai sorgenti) e vanno nella stessa unità; restano righe distinte del registro."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "ASSUMPTION",
+  "text": "Il controllo Z_CLEAN_CORE (tipo CHKV) è nel perimetro come oggetto del package ZNOVA ma non è presente nella copia locale dei sorgenti; è registrato senza parti."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "NOT_CHECKED",
+  "text": "Non controllato: TRNSPACE (namespace registrati) — lettura dati di tabella non consentita in questo passo."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "NOT_CHECKED",
+  "text": "Non controllato: TFRM (routine formula) — lettura dati di tabella non consentita in questo passo."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "NOT_CHECKED",
+  "text": "Non controllato: T80D (routine di formula/VOFM) — lettura dati di tabella non consentita in questo passo."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "NOT_CHECKED",
+  "text": "Non controllato: SWETYPECOU (collegamenti eventi) — lettura dati di tabella non consentita in questo passo."
+ },
+ {
+  "step": "CC_PERIMETER",
+  "kind": "NOT_CHECKED",
+  "text": "Non controllato: ricerche PDWS/PDTS (workflow), GGB0/GGB1 (sostituzioni/regole), HR — lettura dati di tabella non consentita in questo passo."
+ }
+]
