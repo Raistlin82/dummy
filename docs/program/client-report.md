@@ -1,4 +1,4 @@
-<!-- program-docs.mjs client · it · 41630dde34e64dafc422d3791c2dba0fc7447bc9d3f02447a3ac04dcc0c7f7bf · il testo tra i marcatori author resta a una nuova esecuzione, il resto è riscritto dai dati -->
+<!-- program-docs.mjs client · it · 361fa07496ba1e153156d0b163771f32eaa0d04708e5e42b4e8ee59f097d6f13 · il testo tra i marcatori author resta a una nuova esecuzione, il resto è riscritto dai dati -->
 
 # Analisi Clean Core: rapporto per il cliente
 
@@ -34,6 +34,15 @@
 
 <!-- sintesi per la direzione: che cosa è emerso, che cosa si raccomanda, perché; i numeri con i segnaposto {{...}} -->
 <!-- author:summary:start -->
+L'analisi ha esaminato {{objects}} oggetti custom, raggruppati in {{units}} unità funzionali, nei package ZNOVA. Oggi {{today.AB}} oggetti sono già ai livelli A e B; con gli interventi proposti diventano {{target.AB}}. Il livello più alto raggiungibile su questo sistema è {{highest}}.
+
+Quasi tutto il codice si può portare al Clean Core sullo stack: si sostituiscono le letture dirette delle tabelle SAP con le viste rilasciate, e le scritture dirette e le funzioni classiche con le scritture rilasciate sugli oggetti business. Una parte più piccola, il codice obsoleto e i correttivi una tantum, non conviene riscriverla: è candidata al ritiro. Oggi per questo codice c'è solo un segnale di non uso, non una prova, e per questo il ritiro passa dal programma di decommissioning, che verifica l'uso prima di togliere qualcosa. Nessuna unità ha oggi una funzione standard SAP identificata che la sostituisca: il ritorno allo standard non è la strada principale.
+
+L'impegno è dato in due stime. Con l'approccio tradizionale (lavoro manuale) è di {{effort.range}}. Con WOLF le persone dedicano {{nova.range}}, per revisione, test di accettazione e decisioni; il risparmio stimato è di {{saving.range}}. La fiducia nella stima è media: è un intervallo, non un prezzo.
+
+Il programma non parte da solo. Servono {{decisions}} decisioni comuni, e la prima va presa per prima: dove si riscrive il codice che arriva al livello A. Finché non è presa, le wave non possono cominciare. Le altre riguardano le scritture dirette sui dati SAP, l'interfaccia dei report classici, la fonte del dato di credito, il ritiro del codice obsoleto, le interfacce usate da sistemi esterni, gli strumenti di misura di Nova e la lunghezza del numero materiale.
+
+Due unità vanno tenute d'occhio: ZNOVA_MM_MASS_CHANGE e ZNOVA_MM_PO_UPLOAD. Per entrambe il primo risultato sicuro è il livello B; il livello A è l'alternativa, da confermare con le prove durante la wave.
 <!-- author:summary:end -->
 
 ![Figura 1 – Oggetti per livello Clean Core, oggi e obiettivo](charts/levels.png)
@@ -49,6 +58,17 @@
 
 <!-- metodo: fonti lette, controlli fatti, che cosa non si è potuto leggere -->
 <!-- author:method:start -->
+Il lavoro è stato fatto in sola lettura sul sistema di sviluppo: non è stato modificato nulla in SAP. Si sono letti i sorgenti del codice custom, i risultati dei controlli ATC Clean Core, lo stato di rilascio degli oggetti SAP usati e i loro successori (dal repository di cloudificazione SAP e dal sistema), le relazioni tra gli oggetti e i chiamanti, la documentazione SAP. Il livello di oggi è quello misurato dal controllo ATC Clean Core. Un architetto SAP ha poi riletto ogni risultato, controllando campo per campo le sostituzioni proposte e correggendo i piani dove i fatti letti lo richiedevano.
+
+Gli oggetti sono stati raggruppati in unità funzionali, cioè gruppi che si cambiano insieme. Ogni unità è stata valutata su quattro strade: restare sullo stack con API rilasciate, costruire un'estensione affiancata, tornare alla funzione standard SAP, ritirare il codice. Le strade si confrontano con gli stessi criteri e gli stessi pesi, descritti più sotto. Il ritiro non riceve punteggi: si propone solo come candidato alla verifica.
+
+Che cosa non è stato possibile verificare, e va letto come limite dell'analisi:
+- i dati d'uso del sistema non sono stati letti: per il codice che sembra non più usato c'è solo un indizio (data, nome, package, commenti dei sorgenti), non la prova;
+- chi chiama dall'esterno le interfacce RFC non è visibile dal sistema: l'elenco dei consumatori va chiesto al Basis e ai responsabili dei sistemi collegati;
+- il numero di utenti dei report e le autorizzazioni di chi li usa non sono stati verificati;
+- le prove di esecuzione (simulazione, confronto dei risultati prima e dopo) si faranno durante le wave, non in questa analisi;
+- alcuni oggetti di configurazione (variante del controllo ATC, tabelle di formule e di workflow) non erano leggibili: sono indicati nelle ipotesi;
+- le cifre del rapporto sono quelle dei dati dell'analisi; non sono state confrontate con quelle registrate da WOLF nel configuratore.
 <!-- author:method:end -->
 
 Ogni scheda classifica le sue opzioni con gli stessi criteri e gli stessi pesi. Ogni criterio ha un punteggio da 1 a 5, dove 5 è il migliore (l'impegno, il rischio e il costo più bassi valgono 5); il totale è la somma dei punteggi per i pesi, su 100. Un punteggio senza una fonte dell'analisi è un'ipotesi da confermare.
@@ -498,6 +518,17 @@ Da verificare nel programma di decommissioning: 10 unità. Ritorno allo standard
 
 <!-- roadmap: ordine delle fasi e perché, dipendenze, che cosa si fa prima -->
 <!-- author:roadmap:start -->
+Il percorso ha quattro fasi, in quest'ordine.
+
+**Prima: le decisioni comuni.** Sono {{decisions}} e non richiedono sviluppo, ma sono la condizione di tutto il resto. La prima, il package di destinazione del codice cloud e la versione del linguaggio, sblocca quasi tutte le unità; senza il package approvato anche un controllo ATC senza rilievi non dimostra il livello A. Subito dopo servono le decisioni sulle scritture dirette e sull'interfaccia dei report, che riguardano molte delle stesse unità. Ogni decisione ha il suo elenco di unità che entrano in wave dopo di essa, riportato sopra: dopo la prima entrano quasi tutte; le altre ne sbloccano ciascuna un gruppo più piccolo, in parte già incluso.
+
+**Seconda: le wave dopo le decisioni.** Le unità entrano in wave appena le decisioni da cui dipendono sono prese. Conviene cominciare dalle classi di servizio e dalle unità di sola lettura (letture con viste rilasciate, interfaccia invariata), che hanno meno rischio, e lasciare per ultime le scritture sui dati SAP, dove il rischio è alto e le prove di simulazione si fanno durante la wave. Le unità che scrivono documenti contabili, ordini di vendita e ordini d'acquisto vanno provate sul sistema di sviluppo con lo stesso documento prima e dopo. Per ZNOVA_MM_MASS_CHANGE e ZNOVA_MM_PO_UPLOAD si arriva prima al livello B e si decide sul livello A dopo le prove.
+
+**Terza: i casi singoli.** Sono le unità che il programma non sa portare avanti da solo nemmeno dopo le decisioni: per esempio la fatturazione, dove il campo da scrivere è di sola lettura nell'oggetto SAP, e la variante del controllo ATC, che solo il Basis può controllare. Restano alle persone, con l'aiuto degli agenti.
+
+**Quarta: il ritiro.** Il codice candidato al ritiro passa dal programma di decommissioning di WOLF: prima si verifica l'uso reale, poi il codice va in quarantena, e il ripristino resta possibile. Nulla si toglie prima della verifica; per le unità con segnale debole la verifica dell'uso è una condizione. Se si identifica una funzione standard SAP che copre un'unità, il ritorno allo standard si fa in due tempi: prima si adotta la funzione standard (processo, configurazione, test di parità), poi il codice custom sostituito si toglie con lo stesso programma di decommissioning.
+
+Il numero materiale esteso va chiarito presto: non cambia il livello Clean Core, ma può troncare le chiavi se i tipi non si adeguano, e coinvolge il proprietario del vecchio sistema di magazzino.
 <!-- author:roadmap:end -->
 
 ![Figura 4 – Roadmap](charts/roadmap.png)
@@ -512,11 +543,13 @@ In quale package e software component si riscrive il codice che arriva al livell
 
 **Entrano in wave dopo la decisione:** 36 unità
 
-- **undefined**:
-- **undefined**:
-- **undefined**:
+- **Un nuovo package**: con il suo software component, dedicato al codice cloud, con un trasporto per ogni wave.
+- **I package ZNOVA attuali**: cambiando la versione del linguaggio oggetto per oggetto.
+- **Non riscrivere sullo stack**: restare al livello B dove è ammesso.
 
 **Raccomandazione:** Un nuovo package dedicato al codice cloud, creato prima della prima wave. I trasporti passano dal sistema di trasporto standard, perché gli strumenti alternativi non sono utilizzabili su questo sistema. È la prima decisione da prendere: tutte le wave la aspettano.
+
+**Chi decide:** Basis, architetto Clean Core e responsabile del programma
 
 ### 7.2 Come si sostituiscono le scritture dirette sui dati SAP
 
@@ -524,12 +557,14 @@ Alcune unità scrivono direttamente nelle tabelle SAP (riferimento del documento
 
 **Unità coinvolte:** ZNOVA_FI_POSTING, ZNOVA_FI_DUNNING_NOTES, ZNOVA_MM_MASS_CHANGE, ZNOVA_MM_MVT_TEXT_FIX, ZNOVA_SD_BILLING_RUN, ZNOVA_SD_ORDER_UPLOAD, ZNOVA_OB_KONV_FIX_2014, ZNOVA_MM_PO_UPLOAD, ZCL_NOVA_SD_ORDER_API
 
-- **undefined**:
-- **undefined**:
-- **undefined**:
-- **undefined**:
+- **Scrittura rilasciata sull'oggetto business SAP**: (livello A): impegno e rischio alti, campi e azioni già letti sul sistema.
+- **Funzione classica documentata**: (livello B), solo dove le fonti la ammettono senza conflitto.
+- **Ritiro dei correttivi una tantum**: tramite il programma di decommissioning.
+- **Funzione standard SAP che copra il bisogno**: da verificare.
 
 **Raccomandazione:** Scrittura rilasciata (livello A) per registrazione contabile, caricamento ordini di vendita, ordini d'acquisto, modifica materiali e note di sollecito, con il rischio alto dichiarato e le prove durante la wave. Ritiro tramite decommissioning per i due correttivi una tantum su movimenti merci e prezzi. L'unità di fatturazione resta un caso singolo: il campo da scrivere è di sola lettura nell'oggetto SAP. La funzione classica resta solo come ripiego se una prova fallisce.
+
+**Chi decide:** Architetto Clean Core con i responsabili funzionali di Finanza, Vendite e Acquisti
 
 ### 7.3 Quale interfaccia per i report classici (liste, ALV, schermate, caricamento file)
 
@@ -537,13 +572,15 @@ Per i report con lista, ALV classico, schermate o caricamento di file dal PC, qu
 
 **Unità coinvolte:** ZNOVA_FI_DOC_REPORT, ZNOVA_FI_DUNNING_NOTES, ZNOVA_FI_OPEN_ITEMS, ZNOVA_FI_PAYMENT_LIST, ZNOVA_FI_VENDOR_AGING, ZNOVA_FI_YEAR_END_CLOSE, ZNOVA_MM_GOODS_MVT_LIST, ZNOVA_MM_INVENTORY_LIST, ZNOVA_MM_MASS_CHANGE, ZNOVA_MM_MATERIAL_LABELS, ZNOVA_MM_PO_UPLOAD, ZNOVA_SD_BILLING_RUN, ZNOVA_SD_CREDIT_CHECK, ZNOVA_SD_DELIVERY_DUE, ZNOVA_SD_ORDER_ENTRY, ZNOVA_SD_ORDER_MONITOR, ZNOVA_SD_ORDER_STATUS, ZNOVA_SD_ORDER_UPLOAD, ZNOVA_SD_OUTPUT_MONITOR, ZNOVA_SD_PRICE_LIST, ZNOVA_SD_PRICING_REPORT, ZNOVA_PILOT_PREFLIGHT
 
-- **undefined**:
-- **undefined**:
-- **undefined**:
-- **undefined**:
-- **undefined**:
+- **abap2UI5 per i report piccoli**: interni e con pochi utenti. Il framework è già presente sul sistema, ma ramo e compatibilità con la release non sono verificati ed è un progetto di comunità, senza supporto SAP.
+- **Applicazione con RAP e Fiori elements**: per i report a uso diffuso.
+- **App standard SAP che copra il bisogno**: solo dove la parità è verificata (per esempio le app delle voci di contabilità generale e dei giornali contabili); per gli altri report nessuna app confermata.
+- **Tenere l'interfaccia classica al livello B**: con le letture dalle viste rilasciate.
+- **Ritiro dove l'uso risulta nullo**: Ritiro dove l'uso risulta nullo.
 
 **Raccomandazione:** Prima di tutto, sostituire le letture con le viste rilasciate. Per l'interfaccia: abap2UI5 per i report piccoli e interni, dopo aver verificato ramo e compatibilità; Fiori elements per le applicazioni di business; app standard solo dove la parità è verificata; livello B come ripiego. Il controllo notturno del credito non ha schermate e diventa un job applicativo.
+
+**Chi decide:** Architetto Clean Core, Basis (installazione) e proprietari dei report
 
 ### 7.4 Da dove si legge il dato di credito dei clienti
 
@@ -551,11 +588,13 @@ Il credito dei clienti si legge dalla tabella classica del credit management o d
 
 **Unità coinvolte:** ZCL_NOVA_FI_CREDIT_EXPOSURE, ZNOVA_SD_CREDIT_CHECK
 
-- **undefined**:
-- **undefined**:
-- **undefined**:
+- **SAP Credit Management con le viste rilasciate**: limite dal conto di credito e somma dell'esposizione per categoria (livello A).
+- **SAP Credit Management con altre viste di esposizione**: ancora da leggere.
+- **Tenere la tabella classica come eccezione a tempo**: dietro un wrapper di livello C.
 
 **Raccomandazione:** Viste rilasciate di SAP Credit Management (livello A). L'eccezione sulla tabella classica è sconsigliata: resta al livello C e non è la fonte del credito in S/4HANA. Il responsabile del credito fissa le categorie e la corrispondenza cliente-partner; poi le due unità entrano in wave.
+
+**Chi decide:** Responsabile del credito (Finanza) e architetto Clean Core
 
 ### 7.5 Ritiro del codice obsoleto e dei correttivi una tantum
 
@@ -563,10 +602,12 @@ Le unità del package del codice obsoleto, il correttivo sui testi dei movimenti
 
 **Unità coinvolte:** ZNOVA_MM_MVT_TEXT_FIX, ZNOVA_OB_EDI_EXPORT, ZCL_NOVA_OB_OLD_PRICING, ZNOVA_OB_KONV_FIX_2014, ZNOVA_OB_MATNR_CONVERT, ZNOVA_OB_MIGRATION_1999, ZNOVA_OB_STATUS_REPAIR, ZNOVA_OB_TEST_JSB, ZNOVA_OB_UNUSED_RFC, ZNOVA_SD_EXIT
 
-- **undefined**:
-- **undefined**:
+- **Ritiro tramite il programma di decommissioning**: verifica dell'uso, quarantena e ripristino.
+- **Tenere e adeguare**: solo se l'uso viene confermato.
 
 **Raccomandazione:** Avviare il decommissioning per tutti i candidati; per i tre con segnale debole la verifica d'uso è una condizione. Nessuna modifica prima della verifica, e nessun punteggio al ritiro.
+
+**Chi decide:** Basis e proprietari funzionali
 
 ### 7.6 Interfacce RFC usate da sistemi esterni
 
@@ -574,11 +615,13 @@ Chi chiama la funzione di prezzo d'ordine per l'e-shop e la funzione RFC obsolet
 
 **Unità coinvolte:** ZNOVA_SD_RFC, ZNOVA_OB_UNUSED_RFC
 
-- **undefined**:
-- **undefined**:
-- **undefined**:
+- **Servizio rilasciato**: (OData con RAP o API rilasciata), concordato con chi lo usa.
+- **Tenere la RFC**: valutata come interfaccia a parte.
+- **Ritirare l'interfaccia se nessuno la usa**: Ritirare l'interfaccia se nessuno la usa.
 
 **Raccomandazione:** Prima elencare chi usa le RFC (Basis). Poi, per la funzione di prezzo, separare le letture rilasciate, che partono in wave dopo la decisione sul package, dalla sostituzione dell'interfaccia, che parte dopo l'accordo con chi la usa. La RFC obsoleta passa dal decommissioning.
+
+**Chi decide:** Basis, proprietario dell'e-shop e architetto Clean Core
 
 ### 7.7 Strumenti di misura Nova e controllo di qualità
 
@@ -586,11 +629,13 @@ Gli strumenti di misura dell'uso, il programma di verifica preliminare e il cont
 
 **Unità coinvolte:** Z_CLEAN_CORE, ZNOVA_USAGE_JOB, ZNOVA_PILOT_PREFLIGHT
 
-- **undefined**:
-- **undefined**:
-- **undefined**:
+- **Tenerli fuori dalle wave finché dura la fase di prova**: Tenerli fuori dalle wave finché dura la fase di prova.
+- **Correggere la sintassi e tenerli al livello B**: Correggere la sintassi e tenerli al livello B.
+- **Ritirarli alla fine della fase di prova**: Ritirarli alla fine della fase di prova.
 
 **Raccomandazione:** Tenerli fuori dalle wave finché dura la fase di prova. Alla fine: correzione meccanica e livello B per lo strumento di misura dell'uso, riscrittura al livello A del programma di verifica preliminare solo se resta in uso; per il controllo di qualità decide il Basis.
+
+**Chi decide:** Team Nova e Basis
 
 ### 7.8 Lunghezza del numero materiale e della chiave documento
 
@@ -598,11 +643,13 @@ In S/4HANA 2025 il numero materiale può essere di 40 caratteri. Il tipo del cli
 
 **Unità coinvolte:** ZNOVA_MATNR18, ZNOVA_SD_PRICE_LIST, ZNOVA_MM_UTIL, ZCL_NOVA_MM_MATERIAL, ZNOVA_MM_MATERIAL_LABELS, ZNOVA_OB_UNUSED_RFC, ZNOVA_SD_ORDER_UPLOAD, ZNOVA_MM_PO_UPLOAD, ZNOVA_OB_MATNR_CONVERT
 
-- **undefined**:
-- **undefined**:
-- **undefined**:
+- **Allargare i tipi del cliente fino a 40 caratteri**: con conversione della tabella di cache (impatto sul database).
+- **Restare sui 18 caratteri solo se la lunghezza in uso è al massimo 18**: con un controllo che rifiuta i numeri più lunghi invece di troncarli.
+- **Nuovo formato della chiave per il magazzino**: concordato con il suo proprietario.
 
 **Raccomandazione:** Leggere prima la lunghezza del materiale in uso. Poi allargare i tipi interni alla lunghezza di 40 caratteri e concordare con il proprietario del magazzino il nuovo formato della chiave; restare sui 18 caratteri solo come ripiego temporaneo. La scelta non cambia il livello Clean Core delle unità.
+
+**Chi decide:** Proprietario dei dati anagrafici di Acquisti e Magazzino, proprietario del vecchio magazzino, Basis e architetto Clean Core
 
 ## 8. Architettura AS-IS e TO-BE
 
@@ -21797,6 +21844,19 @@ Rischi:
 
 <!-- rischi: probabilità, impatto, come si riducono -->
 <!-- author:risks:start -->
+**Scritture sui dati SAP (rischio alto).** Sostituire le scritture dirette e le funzioni classiche con le scritture rilasciate cambia il modo in cui si controllano e si salvano i dati. Alcuni campi della registrazione contabile non hanno un parametro equivalente e vanno verificati con chi chiama il codice. Mitigazione: prove durante la wave sul sistema di sviluppo, con lo stesso documento nelle due versioni; la funzione classica resta solo come ripiego (livello B) se una prova fallisce.
+
+**Autorizzazioni più strette.** Le viste rilasciate hanno un controllo di accesso proprio: chi oggi legge senza controlli potrebbe vedere meno righe. Mitigazione: leggere i controlli di accesso e assegnarli ai ruoli degli utenti prima del collaudo.
+
+**Interfacce usate da sistemi esterni.** La funzione del prezzo d'ordine è chiamata dal middleware dell'e-shop, e il vecchio sistema di magazzino riceve lo stock libero e usa la chiave documento. Non sappiamo chi altro le chiami. Mitigazione: il Basis elenca i chiamanti prima di toccare l'interfaccia; si separano le letture, che partono subito, dalla sostituzione dell'interfaccia, che parte dopo l'accordo con chi la usa.
+
+**Numero materiale e chiave documento.** Il numero materiale sul sistema è più lungo di quello dei tipi del cliente: rischio di troncamento silenzioso. Mitigazione: leggere la lunghezza in uso, allargare i tipi interni e concordare il nuovo formato della chiave con il proprietario del magazzino.
+
+**Ritiro senza prova d'uso.** Il segnale di non uso è un indizio. Mitigazione: il decommissioning verifica l'uso, mette in quarantena e può ripristinare.
+
+**Nuove interfacce per i report classici.** Dove le schede propongono abap2UI5, va detto con chiarezza: è un progetto open source non supportato da SAP, e la manutenzione è a carico del cliente. Tutte le app abap2UI5 passano dallo stesso servizio, quindi ogni app deve controllare da sola le autorizzazioni dell'utente. Se il componente non è installato sul sistema, deve installarlo il Basis. Per le applicazioni di business a uso diffuso la scelta alternativa è Fiori elements, con più sviluppo ma con il supporto SAP.
+
+**Stima.** La fiducia nella stima è media e l'intervallo è ampio; si restringe con le prime wave chiuse. La parte delle persone con WOLF è una stima prudente finché le wave chiuse non la misurano.
 <!-- author:risks:end -->
 
 ## 11. Ipotesi e punti non verificati
@@ -21963,6 +22023,13 @@ Rischi:
 | Non verificato | Il controllo automatico del rapporto cliente non è stato eseguito su queste schede: le regole sono state riviste a mano. |
 | Ipotesi da confermare | Per ZNOVA_MM_MASS_CHANGE e ZNOVA_MM_PO_UPLOAD la classifica dei punteggi mette al primo posto il livello B (totali 66 contro 59 e 76 contro 62), perché il livello B non richiede lavoro. La revisione ha confermato che il livello A è raggiungibile con un oggetto di business rilasciato, ma i punteggi non sono stati cambiati per forzare la classifica: la scheda mostra il livello B come prima opzione e il livello A come strada proposta dall'analisi. Il livello raggiungibile registrato per le due unità va riallineato alla classifica (livello B) oppure la scelta del livello A va decisa e motivata dal team. |
 | Ipotesi da confermare | Potenziale allineato alla graduatoria delle opzioni per ZNOVA_MM_MASS_CHANGE e ZNOVA_MM_PO_UPLOAD: livello raggiungibile B (primo per i punteggi del metodo), route MECHANICAL_REMEDIATION come ZNOVA_USAGE_JOB; il livello A resta raggiungibile come alternativa, da confermare dal team. Impegni invariati; il piano tecnico (implementation.target A) descrive ancora la strada A. |
+| Ipotesi da confermare | Nel modello dei diagrammi (docs/program/architecture.json) gli accessi (lettura, scrittura, chiamata) e gli stati dei successori sono derivati dai campi «uses» delle schede delle unità: «released» se la scheda indica un successore I_* senza riserve, «verify» se la scheda lo dà come candidato o da fonti non di API_STATE, «classic» per le API classiche senza successore, «none» se nessun successore è letto. |
+| Ipotesi da confermare | I sistemi esterni dei diagrammi sono solo quelli evidenziati dalle schede: il middleware e-shop (commento del sorgente di ZNOVA_SD_RFC), la destinazione RFC ACME_WMS_OLD, il PC dell'utente per i file CSV (GUI_UPLOAD) e il portale del gruppo d'acquisto per l'esportazione EDI; i flussi F02-F05 sono dedotti («inferred») perché consumer e modo di consegna non sono verificati. |
+| Non verificato | I diagrammi di contesto e di area non sono generati in questa sessione: lo strumento cc-diagrams.py richiede la skill btp-diagram-generator, non installata; è pronto solo il modello architecture.json. |
+| Non verificato | Il modello dei diagrammi non indica i flussi del TO-BE (campo toBe dei flussi) perché le schede non descrivono la nuova consegna dei file né dei consumer RFC (decisioni comuni aperte). |
+| Non verificato | Non controllato: le cifre registrate da WOLF (export del configuratore) non sono state confrontate con quelle del rapporto, perché l'export non era raggiungibile; le cifre sono quelle dei dati dell'analisi. |
+| Non verificato | Non controllato: i diagrammi AS-IS e TO-BE non sono stati generati, perché il generatore di diagrammi non era disponibile in questa esecuzione; il modello dell'architettura è pronto. |
+| Ipotesi da confermare | Per ZNOVA_MM_MASS_CHANGE e ZNOVA_MM_PO_UPLOAD il rapporto dice che il primo risultato sicuro è il livello B e che il livello A è l'alternativa da confermare, come nel potenziale; le schede delle due unità indicano invece il livello A con il B come ripiego. |
 
 Dalle schede, quello che non è stato possibile verificare:
 
@@ -22187,6 +22254,11 @@ Dalle schede, quello che non è stato possibile verificare:
 
 <!-- chiusura: che cosa serve per confermare le ipotesi, prossimi passi -->
 <!-- author:closing:start -->
+**Limiti di questo rapporto.** I diagrammi dell'architettura di oggi e di arrivo non sono stati generati: in questa esecuzione lo strumento che li disegna non era disponibile. Il modello dell'architettura (sistemi esterni, flussi, componenti) è pronto e permette di produrli appena possibile; fino ad allora la sezione sull'architettura resta vuota e le relazioni con i sistemi esterni si leggono nelle schede e nelle decisioni. I dati d'uso e i chiamanti esterni non sono stati verificati (vedi il metodo), e le cifre sono quelle dei dati dell'analisi, non confrontate con quelle registrate da WOLF.
+
+**Che cosa serve da voi.** Prendere le decisioni comuni, cominciando dalla prima; indicare un responsabile per il credito, uno per il magazzino e uno per l'e-shop; far elencare al Basis i chiamanti delle interfacce e, se serve, installare il componente abap2UI5.
+
+**Il passo successivo.** Appena la prima decisione è presa, le unità che ne dipendono entrano in wave; il ritiro del codice obsoleto parte dal programma di decommissioning con la verifica dell'uso. Ogni scheda riporta il piano passo per passo, da cui il programma di refactoring parte direttamente.
 <!-- author:closing:end -->
 
 ## 12. Glossario

@@ -50,15 +50,21 @@
     "options": [
       {
         "id": "NEW_CLOUD_PACKAGE",
-        "label": "Un nuovo package, con il suo software component, dedicato al codice cloud, con un trasporto per ogni wave."
+        "label": "Un nuovo package, con il suo software component, dedicato al codice cloud, con un trasporto per ogni wave.",
+        "name": "Un nuovo package",
+        "text": "con il suo software component, dedicato al codice cloud, con un trasporto per ogni wave."
       },
       {
         "id": "EXISTING_PACKAGES",
-        "label": "I package ZNOVA attuali, cambiando la versione del linguaggio oggetto per oggetto."
+        "label": "I package ZNOVA attuali, cambiando la versione del linguaggio oggetto per oggetto.",
+        "name": "I package ZNOVA attuali",
+        "text": "cambiando la versione del linguaggio oggetto per oggetto."
       },
       {
         "id": "NONE",
-        "label": "Non riscrivere sullo stack: restare al livello B dove è ammesso."
+        "label": "Non riscrivere sullo stack: restare al livello B dove è ammesso.",
+        "name": "Non riscrivere sullo stack",
+        "text": "restare al livello B dove è ammesso."
       }
     ],
     "recommendation": "Un nuovo package dedicato al codice cloud, creato prima della prima wave. I trasporti passano dal sistema di trasporto standard, perché gli strumenti alternativi non sono utilizzabili su questo sistema. È la prima decisione da prendere: tutte le wave la aspettano.",
@@ -85,7 +91,8 @@
         "ZNOVA_SD_OUTPUT_MONITOR",
         "ZNOVA_PILOT_PREFLIGHT"
       ]
-    }
+    },
+    "owner": "Basis, architetto Clean Core e responsabile del programma"
   },
   {
     "id": "D-WRITE-API",
@@ -105,19 +112,27 @@
     "options": [
       {
         "id": "RELEASED_WRITE_A",
-        "label": "Scrittura rilasciata sull'oggetto business SAP (livello A): impegno e rischio alti, campi e azioni già letti sul sistema."
+        "label": "Scrittura rilasciata sull'oggetto business SAP (livello A): impegno e rischio alti, campi e azioni già letti sul sistema.",
+        "name": "Scrittura rilasciata sull'oggetto business SAP",
+        "text": "(livello A): impegno e rischio alti, campi e azioni già letti sul sistema."
       },
       {
         "id": "CLASSIC_API_B",
-        "label": "Funzione classica documentata (livello B), solo dove le fonti la ammettono senza conflitto."
+        "label": "Funzione classica documentata (livello B), solo dove le fonti la ammettono senza conflitto.",
+        "name": "Funzione classica documentata",
+        "text": "(livello B), solo dove le fonti la ammettono senza conflitto."
       },
       {
         "id": "RETIRE_ONE_OFF",
-        "label": "Ritiro dei correttivi una tantum, tramite il programma di decommissioning."
+        "label": "Ritiro dei correttivi una tantum, tramite il programma di decommissioning.",
+        "name": "Ritiro dei correttivi una tantum",
+        "text": "tramite il programma di decommissioning."
       },
       {
         "id": "STANDARD_FUNCTION",
-        "label": "Funzione standard SAP che copra il bisogno, da verificare."
+        "label": "Funzione standard SAP che copra il bisogno, da verificare.",
+        "name": "Funzione standard SAP che copra il bisogno",
+        "text": "da verificare."
       }
     ],
     "recommendation": "Scrittura rilasciata (livello A) per registrazione contabile, caricamento ordini di vendita, ordini d'acquisto, modifica materiali e note di sollecito, con il rischio alto dichiarato e le prove durante la wave. Ritiro tramite decommissioning per i due correttivi una tantum su movimenti merci e prezzi. L'unità di fatturazione resta un caso singolo: il campo da scrivere è di sola lettura nell'oggetto SAP. La funzione classica resta solo come ripiego se una prova fallisce.",
@@ -155,7 +170,8 @@
       },
       "readingStatus": "CLOSED — campi e azioni delle BDEF letti sul sistema (docs/program/research/review/summary.md sezione A)",
       "questionUpdated": "Si adotta la scrittura rilasciata (EML) per le unità in cui la BDEF copre i campi, accettando che il test run delle BAPI diventi MODIFY senza COMMIT + ROLLBACK ENTITIES (o Validate per I_JournalEntryTP) e che i controlli dinamici si provino a runtime nella wave?"
-    }
+    },
+    "owner": "Architetto Clean Core con i responsabili funzionali di Finanza, Vendite e Acquisti"
   },
   {
     "id": "D-CLASSIC-REPORT-UI",
@@ -188,23 +204,33 @@
     "options": [
       {
         "id": "ABAP2UI5",
-        "label": "abap2UI5 per i report piccoli, interni e con pochi utenti. Il framework è già presente sul sistema, ma ramo e compatibilità con la release non sono verificati ed è un progetto di comunità, senza supporto SAP."
+        "label": "abap2UI5 per i report piccoli, interni e con pochi utenti. Il framework è già presente sul sistema, ma ramo e compatibilità con la release non sono verificati ed è un progetto di comunità, senza supporto SAP.",
+        "name": "abap2UI5 per i report piccoli",
+        "text": "interni e con pochi utenti. Il framework è già presente sul sistema, ma ramo e compatibilità con la release non sono verificati ed è un progetto di comunità, senza supporto SAP."
       },
       {
         "id": "RAP_FIORI",
-        "label": "Applicazione con RAP e Fiori elements, per i report a uso diffuso."
+        "label": "Applicazione con RAP e Fiori elements, per i report a uso diffuso.",
+        "name": "Applicazione con RAP e Fiori elements",
+        "text": "per i report a uso diffuso."
       },
       {
         "id": "STANDARD_APP",
-        "label": "App standard SAP che copra il bisogno, solo dove la parità è verificata (per esempio le app delle voci di contabilità generale e dei giornali contabili); per gli altri report nessuna app confermata."
+        "label": "App standard SAP che copra il bisogno, solo dove la parità è verificata (per esempio le app delle voci di contabilità generale e dei giornali contabili); per gli altri report nessuna app confermata.",
+        "name": "App standard SAP che copra il bisogno",
+        "text": "solo dove la parità è verificata (per esempio le app delle voci di contabilità generale e dei giornali contabili); per gli altri report nessuna app confermata."
       },
       {
         "id": "KEEP_B",
-        "label": "Tenere l'interfaccia classica al livello B, con le letture dalle viste rilasciate."
+        "label": "Tenere l'interfaccia classica al livello B, con le letture dalle viste rilasciate.",
+        "name": "Tenere l'interfaccia classica al livello B",
+        "text": "con le letture dalle viste rilasciate."
       },
       {
         "id": "RETIRE",
-        "label": "Ritiro dove l'uso risulta nullo."
+        "label": "Ritiro dove l'uso risulta nullo.",
+        "name": "Ritiro dove l'uso risulta nullo",
+        "text": "Ritiro dove l'uso risulta nullo."
       }
     ],
     "recommendation": "Prima di tutto, sostituire le letture con le viste rilasciate. Per l'interfaccia: abap2UI5 per i report piccoli e interni, dopo aver verificato ramo e compatibilità; Fiori elements per le applicazioni di business; app standard solo dove la parità è verificata; livello B come ripiego. Il controllo notturno del credito non ha schermate e diventa un job applicativo.",
@@ -225,7 +251,8 @@
           "docs/program/research/researcher-CC_POTENTIAL_REVIEW.md"
         ]
       }
-    }
+    },
+    "owner": "Architetto Clean Core, Basis (installazione) e proprietari dei report"
   },
   {
     "id": "D-KNKK-CREDIT",
@@ -238,15 +265,21 @@
     "options": [
       {
         "id": "UKM_RELEASED_VIEWS",
-        "label": "SAP Credit Management con le viste rilasciate: limite dal conto di credito e somma dell'esposizione per categoria (livello A)."
+        "label": "SAP Credit Management con le viste rilasciate: limite dal conto di credito e somma dell'esposizione per categoria (livello A).",
+        "name": "SAP Credit Management con le viste rilasciate",
+        "text": "limite dal conto di credito e somma dell'esposizione per categoria (livello A)."
       },
       {
         "id": "UKM",
-        "label": "SAP Credit Management con altre viste di esposizione, ancora da leggere."
+        "label": "SAP Credit Management con altre viste di esposizione, ancora da leggere.",
+        "name": "SAP Credit Management con altre viste di esposizione",
+        "text": "ancora da leggere."
       },
       {
         "id": "KNKK_EXCEPTION",
-        "label": "Tenere la tabella classica come eccezione a tempo, dietro un wrapper di livello C."
+        "label": "Tenere la tabella classica come eccezione a tempo, dietro un wrapper di livello C.",
+        "name": "Tenere la tabella classica come eccezione a tempo",
+        "text": "dietro un wrapper di livello C."
       }
     ],
     "recommendation": "Viste rilasciate di SAP Credit Management (livello A). L'eccezione sulla tabella classica è sconsigliata: resta al livello C e non è la fonte del credito in S/4HANA. Il responsabile del credito fissa le categorie e la corrispondenza cliente-partner; poi le due unità entrano in wave.",
@@ -273,7 +306,8 @@
       },
       "readingStatus": "CLOSED per le viste: limite e esposizione hanno viste rilasciate",
       "questionUpdated": "Si legge il credito da SAP Credit Management (I_CreditManagementAccount per il limite, I_CreditExposureItem per l'esposizione) e quali categorie di esposizione (UKMCOMM_TYPES) corrispondono a SKFOR, SSOBL e SAUFT? Con quale mappatura cliente → business partner e area di controllo crediti → segmento?"
-    }
+    },
+    "owner": "Responsabile del credito (Finanza) e architetto Clean Core"
   },
   {
     "id": "D-OBSOLETE-DECOM",
@@ -294,11 +328,15 @@
     "options": [
       {
         "id": "DECOMMISSION",
-        "label": "Ritiro tramite il programma di decommissioning: verifica dell'uso, quarantena e ripristino."
+        "label": "Ritiro tramite il programma di decommissioning: verifica dell'uso, quarantena e ripristino.",
+        "name": "Ritiro tramite il programma di decommissioning",
+        "text": "verifica dell'uso, quarantena e ripristino."
       },
       {
         "id": "KEEP_AND_ADAPT",
-        "label": "Tenere e adeguare, solo se l'uso viene confermato."
+        "label": "Tenere e adeguare, solo se l'uso viene confermato.",
+        "name": "Tenere e adeguare",
+        "text": "solo se l'uso viene confermato."
       }
     ],
     "recommendation": "Avviare il decommissioning per tutti i candidati; per i tre con segnale debole la verifica d'uso è una condizione. Nessuna modifica prima della verifica, e nessun punteggio al ritiro.",
@@ -319,7 +357,8 @@
           "docs/program/potential-review.md"
         ]
       }
-    }
+    },
+    "owner": "Basis e proprietari funzionali"
   },
   {
     "id": "D-RFC-INTERFACES",
@@ -332,15 +371,21 @@
     "options": [
       {
         "id": "RELEASED_SERVICE",
-        "label": "Servizio rilasciato (OData con RAP o API rilasciata), concordato con chi lo usa."
+        "label": "Servizio rilasciato (OData con RAP o API rilasciata), concordato con chi lo usa.",
+        "name": "Servizio rilasciato",
+        "text": "(OData con RAP o API rilasciata), concordato con chi lo usa."
       },
       {
         "id": "KEEP_RFC",
-        "label": "Tenere la RFC, valutata come interfaccia a parte."
+        "label": "Tenere la RFC, valutata come interfaccia a parte.",
+        "name": "Tenere la RFC",
+        "text": "valutata come interfaccia a parte."
       },
       {
         "id": "RETIRE",
-        "label": "Ritirare l'interfaccia se nessuno la usa."
+        "label": "Ritirare l'interfaccia se nessuno la usa.",
+        "name": "Ritirare l'interfaccia se nessuno la usa",
+        "text": "Ritirare l'interfaccia se nessuno la usa."
       }
     ],
     "recommendation": "Prima elencare chi usa le RFC (Basis). Poi, per la funzione di prezzo, separare le letture rilasciate, che partono in wave dopo la decisione sul package, dalla sostituzione dell'interfaccia, che parte dopo l'accordo con chi la usa. La RFC obsoleta passa dal decommissioning.",
@@ -360,7 +405,8 @@
           "ZNOVA_MM_UTIL"
         ]
       }
-    }
+    },
+    "owner": "Basis, proprietario dell'e-shop e architetto Clean Core"
   },
   {
     "id": "D-NOVA-TOOLS",
@@ -374,15 +420,21 @@
     "options": [
       {
         "id": "KEEP_OUT_OF_WAVES",
-        "label": "Tenerli fuori dalle wave finché dura la fase di prova."
+        "label": "Tenerli fuori dalle wave finché dura la fase di prova.",
+        "name": "Tenerli fuori dalle wave finché dura la fase di prova",
+        "text": "Tenerli fuori dalle wave finché dura la fase di prova."
       },
       {
         "id": "FIX_AND_B",
-        "label": "Correggere la sintassi e tenerli al livello B."
+        "label": "Correggere la sintassi e tenerli al livello B.",
+        "name": "Correggere la sintassi e tenerli al livello B",
+        "text": "Correggere la sintassi e tenerli al livello B."
       },
       {
         "id": "RETIRE_AT_END",
-        "label": "Ritirarli alla fine della fase di prova."
+        "label": "Ritirarli alla fine della fase di prova.",
+        "name": "Ritirarli alla fine della fase di prova",
+        "text": "Ritirarli alla fine della fase di prova."
       }
     ],
     "recommendation": "Tenerli fuori dalle wave finché dura la fase di prova. Alla fine: correzione meccanica e livello B per lo strumento di misura dell'uso, riscrittura al livello A del programma di verifica preliminare solo se resta in uso; per il controllo di qualità decide il Basis.",
@@ -404,7 +456,8 @@
         ],
         "outcome": "ZNOVA_USAGE_JOB: livello B, strada MECHANICAL_REMEDIATION (r.221 e P_DAYS); ZNOVA_PILOT_PREFLIGHT: livello A da confermare, ON_STACK_LEVEL_A; Z_CLEAN_CORE: caso singolo (CHKV non leggibile)."
       }
-    }
+    },
+    "owner": "Team Nova e Basis"
   },
   {
     "id": "D-MATNR-40",
@@ -425,15 +478,21 @@
     "options": [
       {
         "id": "WIDEN_TO_40",
-        "label": "Allargare i tipi del cliente fino a 40 caratteri, con conversione della tabella di cache (impatto sul database)."
+        "label": "Allargare i tipi del cliente fino a 40 caratteri, con conversione della tabella di cache (impatto sul database).",
+        "name": "Allargare i tipi del cliente fino a 40 caratteri",
+        "text": "con conversione della tabella di cache (impatto sul database)."
       },
       {
         "id": "KEEP_18_WITH_GUARD",
-        "label": "Restare sui 18 caratteri solo se la lunghezza in uso è al massimo 18, con un controllo che rifiuta i numeri più lunghi invece di troncarli."
+        "label": "Restare sui 18 caratteri solo se la lunghezza in uso è al massimo 18, con un controllo che rifiuta i numeri più lunghi invece di troncarli.",
+        "name": "Restare sui 18 caratteri solo se la lunghezza in uso è al massimo 18",
+        "text": "con un controllo che rifiuta i numeri più lunghi invece di troncarli."
       },
       {
         "id": "WMS_KEY_NEW_FORMAT",
-        "label": "Nuovo formato della chiave per il magazzino, concordato con il suo proprietario."
+        "label": "Nuovo formato della chiave per il magazzino, concordato con il suo proprietario.",
+        "name": "Nuovo formato della chiave per il magazzino",
+        "text": "concordato con il suo proprietario."
       }
     ],
     "recommendation": "Leggere prima la lunghezza del materiale in uso. Poi allargare i tipi interni alla lunghezza di 40 caratteri e concordare con il proprietario del magazzino il nuovo formato della chiave; restare sui 18 caratteri solo come ripiego temporaneo. La scelta non cambia il livello Clean Core delle unità.",
@@ -447,6 +506,7 @@
       "readingStatus": "CLOSED per la lunghezza sul sistema: DOMA MATNR = CHAR 40, conversion exit MATN1; MARA-MATNR TYPE matnr (review/DOMA-MATNR.txt, DTEL-MATNR.txt, TABL-MARA-grepMATNR.txt r.15)",
       "questionUpdated": "Il dominio MATNR è a 40 caratteri sul sistema. Si allargano i tipi propri a 18 caratteri (ZNOVA_MATNR18, ZNOVA_PRCACHE-MATNR18, parametri di Z_NOVA_MM_MATNR_INPUT, campi dei file di ZNOVA_SD_ORDER_UPLOAD e ZNOVA_MM_PO_UPLOAD, record del listino) e con quale formato si cambia la chiave WMS ZNOVA_DOC_KEY (30 caratteri; con 40 servono 44)?",
       "note": "Fatto dai sorgenti letti (dossier di ZNOVA_MATNR18); estensione MATNR 40 attiva sul sistema: non verificata. Emersa dopo la revisione del challenger, da portare ad A-02 in CC_POTENTIAL_REVIEW."
-    }
+    },
+    "owner": "Proprietario dei dati anagrafici di Acquisti e Magazzino, proprietario del vecchio magazzino, Basis e architetto Clean Core"
   }
 ]
